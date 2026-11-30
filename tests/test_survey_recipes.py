@@ -131,3 +131,8 @@ def test_profile_comparison_is_row_aligned_and_unit_checked(survey):
     store.rename_channel(database, "offset", "offset", "mGal")
     with pytest.raises(ValueError, match="identical explicitly declared units"):
         compare_survey_profiles(store, database, "corrected", "offset")
+    result = compare_survey_profiles(store, database, "signal", "base", group="line")
+    assert result["units_undeclared"] and result["unit"] == ""
+    assert result["difference"]["valid_rows"] == 30
+    with pytest.raises(ValueError, match="identical explicitly declared units"):
+        compare_survey_profiles(store, database, "signal", "offset")

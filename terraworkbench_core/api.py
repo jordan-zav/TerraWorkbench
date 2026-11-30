@@ -1,0 +1,91 @@
+"""Supported public facade for TerraWorkbench 1.x.
+
+Exports are lazy aliases, preserving implementation signatures, types, docstrings
+and exceptions. Inspect ``__all__`` for the supported surface. New optional
+parameters may be added in minor versions; removal or incompatible changes need
+a major version and a DeprecationWarning in at least one prior minor release.
+Implementation modules and private identifiers have no such guarantee.
+
+Arrays use NumPy array-like inputs; workspace paths accept pathlib.Path or str.
+Units belong to individual contracts: metres/seconds, nT, mGal, SI susceptibility,
+density contrast g/cm3, and angles in degrees unless explicitly named otherwise.
+No CRS, datum, calibration acceptance or geological recovery is inferred.
+
+ValueError/TypeError: invalid data or parameters. ImportError: optional engine.
+OSError: I/O. InterruptedError: cancellation. RuntimeError: execution/solver
+failure. Existing more specific subclasses are preserved, including
+MirageUnavailable. Callers should catch these categories, not message strings.
+"""
+from __future__ import annotations
+
+from importlib import import_module
+from typing import Any
+
+_EXPORTS = {
+    "SurveyStore": ("survey_store", "SurveyStore"),
+    "ColumnSpec": ("survey_text_import", "ColumnSpec"),
+    "TextImportOptions": ("survey_text_import", "TextImportOptions"),
+    "inspect_text": ("text_import", "inspect_text"),
+    "MapChannels": ("survey_map", "MapChannels"),
+    "magnetic_line_corrections": ("survey_corrections", "magnetic_line_corrections"),
+    "fit_heading": ("survey_calibration", "fit_heading"),
+    "fit_lag": ("survey_calibration", "fit_lag"),
+    "save_calibration": ("survey_calibration", "save_calibration"),
+    "load_calibration": ("survey_calibration", "load_calibration"),
+    "fit_compensation": ("survey_compensation", "fit_compensation"),
+    "normalize_sensor_layout": ("survey_compensation", "normalize_sensor_layout"),
+    "sensor_gradient": ("survey_compensation", "sensor_gradient"),
+    "clean_crosshatch_levels": ("crossovers", "clean_crosshatch_levels"),
+    "microlevel_grid": ("microlevel", "microlevel_grid"),
+    "MinimumCurvatureGridder": ("gridding_methods", "MinimumCurvatureGridder"),
+    "DistanceGridder": ("gridding_methods", "DistanceGridder"),
+    "BidirectionalGridder": ("gridding_methods", "BidirectionalGridder"),
+    "SincGridder": ("gridding_methods", "SincGridder"),
+    "apply_proposals": ("filter_recipes", "apply_proposals"),
+    "euler_profile": ("source_depth", "euler_profile"),
+    "werner_profile": ("source_depth", "werner_profile"),
+    "spi_profile": ("source_depth", "spi_profile"),
+    "run_inversion_workflow": ("inversion", "run_inversion_workflow"),
+    "InversionModel": ("inversion_viewer", "InversionModel"),
+    "Section": ("inversion_viewer", "Section"),
+    "load_inversion_result": ("inversion_viewer", "load_inversion_result"),
+    "inversion_review": ("inversion_viewer", "inversion_review"),
+    "display_statistics": ("inversion_viewer", "display_statistics"),
+    "default_thresholds": ("inversion_viewer", "default_thresholds"),
+    "display_thresholds": ("inversion_viewer", "display_thresholds"),
+    "section_coordinates": ("inversion_viewer", "section_coordinates"),
+    "section_distance": ("inversion_viewer", "section_distance"),
+    "section_table": ("inversion_viewer", "section_table"),
+    "section_quads": ("inversion_viewer", "section_quads"),
+    "fit_diagnostics": ("inversion_viewer", "fit_diagnostics"),
+    "load_fit_diagnostics": ("inversion_viewer", "load_fit_diagnostics"),
+    "extract_lineaments": ("lineaments", "extract"),
+    "MirageUnavailable": ("lineaments", "MirageUnavailable"),
+    "create_survey_job": ("survey_jobs", "create_survey_job"),
+    "validate_survey_job": ("survey_jobs", "validate_survey_job"),
+    "run_survey_job": ("survey_jobs", "run_survey_job"),
+    "read_channels": ("survey_jobs", "read_channels"),
+    "prepare_channel_step": ("survey_recipes", "prepare_channel_step"),
+    "list_operations": ("operations", "list_operations"),
+    "operation_info": ("operations", "operation_info"),
+    "run_operation": ("operations", "run_operation"),
+    "run_core_job": ("operation_jobs", "run_core_job"),
+    "load_core_job": ("operation_jobs", "load_core_job"),
+    "validate_core_workflow": ("operation_workflows", "validate_core_workflow"),
+    "run_core_workflow": ("operation_workflows", "run_core_workflow"),
+}
+__all__ = list(_EXPORTS)
+
+
+def __getattr__(name: str) -> Any:
+    """Resolve a supported alias without eagerly loading optional engines."""
+    if name not in _EXPORTS:
+        raise AttributeError(f"{__name__!r} has no attribute {name!r}")
+    module, attribute = _EXPORTS[name]
+    value = getattr(import_module("." + module, __package__), attribute)
+    globals()[name] = value
+    return value
+
+
+def __dir__() -> list[str]:
+    return sorted(set(globals()) | set(__all__))

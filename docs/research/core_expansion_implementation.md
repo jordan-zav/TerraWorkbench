@@ -22,7 +22,7 @@ Los conteos y estados de las secciones siguientes corresponden a sus fechas.
 ## Extraccion y operadores del 26 de octubre de 2026
 
 Se agregaron API directas de QC, IGRF, terreno y reproyeccion horizontal:
-[contratos y limites](../development/standalone_acquisition.md). Los adaptadores historicos
+[contratos y limites](../guides/standalone_acquisition.md). Los adaptadores historicos
 se conservan. El terreno finito sigue siendo de coste cuadratico; no se
 declara resuelto todo el procesamiento regional. Hay una alternativa de
 [atraccion adaptativa del DEM en estaciones](../reference/methods/adaptive_terrain.md), con

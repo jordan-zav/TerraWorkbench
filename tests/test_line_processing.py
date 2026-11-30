@@ -1,5 +1,7 @@
 import numpy as np
 
+from terraworkbench_core.line_processing import leveling_neighbors
+
 from compat.line_processing import (
     evaluate_polynomial_correction,
     polynomial_residual_statistics,
@@ -28,6 +30,30 @@ def test_line_level_solution_reduces_crossover_rms_and_rejects_outlier():
 def test_zero_mean_anchor():
     corrections, _ = robust_line_corrections([("L1", "T1", 5.0)])
     assert np.isclose(sum(corrections.values()), 0.0)
+
+
+def test_neighbor_weight_only_smooths_adjacent_overlapping_supported_lines():
+    tracks = {
+        "L1": np.array([[0, 0], [0, 100]]),
+        "L2": np.array([[25, 100], [25, 0]]),
+        "L3": np.array([[50, 0], [50, 100]]),
+        "gap": np.array([[200, 0], [200, 100]]),
+        "separate": np.array([[225, 200], [225, 300]]),
+    }
+    links = leveling_neighbors(tracks)
+    assert {frozenset(link) for link in links} == {
+        frozenset(("L1", "L2")), frozenset(("L2", "L3"))
+    }
+    crossovers = [("L1", "T1", 5.), ("L2", "T1", -5.)]
+    baseline, keep = robust_line_corrections(crossovers)
+    zero, same_keep = robust_line_corrections(crossovers, neighbors=links, neighbor_weight=0)
+    smoothed, smoothed_keep = robust_line_corrections(crossovers, neighbors=links, neighbor_weight=1)
+    assert zero == baseline
+    np.testing.assert_array_equal(keep, same_keep)
+    np.testing.assert_array_equal(keep, smoothed_keep)
+    assert set(smoothed) == {"L1", "L2", "T1"}
+    assert abs(smoothed["L1"] - smoothed["L2"]) < abs(baseline["L1"] - baseline["L2"])
+    assert abs(sum(smoothed.values())) < 1e-12
 
 
 def test_polynomial_crossover_leveling_recovers_along_line_drift():

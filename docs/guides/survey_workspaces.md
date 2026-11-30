@@ -212,7 +212,7 @@ versioned branching lineage, and real QGIS UI/worker/graph checks in EN/ES/PT.
 
 SQLite is provided by Python; PyArrow is an explicit runtime dependency and
 uses the Apache-2.0 license.
-[Arrow Parquet documentation](https://arrow.apache.org/docs/python/parquet.html)
+[Arrow Parquet documentation](https://arrow.apache.org/docs/python/parquet/)
 and [batch-reading API](https://arrow.apache.org/docs/python/generated/pyarrow.parquet.ParquetFile.html).
 
 Tests cover selected columns, identifiers, filters, multiple batches, derived

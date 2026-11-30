@@ -1,0 +1,2 @@
+# Optional CPU inference runtime; this does not download model weights.
+onnxruntime>=1.18,<2

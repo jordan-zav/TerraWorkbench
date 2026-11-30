@@ -5,11 +5,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 import importlib
 from importlib import metadata
+import json
 import os
 from pathlib import Path
 import platform
 import site
 import sys
+import tempfile
 
 from packaging.markers import default_environment
 from packaging.requirements import Requirement
@@ -18,6 +20,7 @@ from qgis.core import Qgis, QgsApplication, QgsMessageLog
 from ..ui.i18n import text
 from qgis.PyQt.QtWidgets import QMessageBox
 
+from .diagnostics import diagnose, safe_resolved_pins
 from .install_progress import PipInstallProgressDialog
 
 
@@ -32,9 +35,12 @@ class RequirementStatus:
     requirement: Requirement
     installed_version: str | None
     satisfied: bool
+    diagnostic: object = None
 
     @property
     def state(self):
+        if self.diagnostic and self.diagnostic.state == "import_error":
+            return "Import error: " + self.diagnostic.cause + "; " + self.diagnostic.action
         if self.installed_version is None:
             return "Missing"
         if self.satisfied:
@@ -137,7 +143,10 @@ def dependency_status(include_inversion=False):
         except metadata.PackageNotFoundError:
             version = None
             satisfied = False
-        status.append(RequirementStatus(requirement, version, satisfied))
+        diagnostic = diagnose(requirement) if satisfied else None
+        if diagnostic and diagnostic.state != "ready":
+            satisfied = False
+        status.append(RequirementStatus(requirement, version, satisfied, diagnostic))
     return tuple(status)
 
 
@@ -191,7 +200,9 @@ def install_requirements(
     selected = [
         str(item.requirement)
         for item in status
-        if (not inversion_only or item.requirement.name.casefold() in inversion_names)
+        # The separate GDB preparation flow handles its runtime and terms.
+        if item.requirement.name.casefold() != "geosoft"
+        and (not inversion_only or item.requirement.name.casefold() in inversion_names)
         and (force_all or not item.satisfied)
     ]
     if not selected:
@@ -214,6 +225,35 @@ def install_requirements(
 
     target = dependency_directory()
     target.mkdir(parents=True, exist_ok=True)
+    # Resolve against the host and active profile before using --target. Pip's
+    # target mode otherwise reinstalls satisfied transitives, including DLLs
+    # already loaded by the functional dependency diagnostics on Windows.
+    if not force_all:
+        try:
+            with tempfile.TemporaryDirectory(prefix="tw-dependency-plan-") as temporary:
+                report = Path(temporary) / "report.json"
+                command = [python_command(), "-um", "pip", "install", *selected,
+                           "--dry-run", "--report", str(report),
+                           "--disable-pip-version-check"]
+                # Harmonica also uses choclo. Keep its initial resolution
+                # compatible with a later opt-in installation of inversion;
+                # a constraint does not install the optional stack itself.
+                if inversion_supported():
+                    command.extend(["--constraint", str(inversion_requirements_path())])
+                dialog = PipInstallProgressDialog(
+                    command, selected,
+                    text("Resolving TerraWorkbench dependencies", "Resolviendo dependencias de TerraWorkbench"),
+                    log_callback=_log, parent=parent, python_paths=tuple(sys.path),
+                )
+                code, cancelled, output = dialog.execute()
+                if cancelled or code:
+                    if not cancelled:
+                        QMessageBox.warning(parent, text("Dependency installation failed", "Falló la instalación de dependencias"), output)
+                    return False
+                selected = safe_resolved_pins(json.loads(report.read_text(encoding="utf-8")))
+        except (OSError, RuntimeError, ValueError) as error:
+            QMessageBox.warning(parent, text("Dependency installation failed", "Falló la instalación de dependencias"), str(error))
+            return False
     command = [
         python_command(),
         "-um",
@@ -229,12 +269,17 @@ def install_requirements(
         "--progress-bar",
         "raw",
     ]
+    if not force_all:
+        command.append("--no-deps")
+        if not selected:
+            return True
     dialog = PipInstallProgressDialog(
         command,
         selected,
         text("Installing TerraWorkbench scientific dependencies", "Instalando dependencias científicas de TerraWorkbench"),
         log_callback=_log,
         parent=parent,
+        python_paths=tuple(sys.path),
     )
     return_code, cancelled, output = dialog.execute()
     if return_code == 0:

@@ -137,7 +137,7 @@ Context sources:
 
 ### Continuation and inverse derivatives
 
-Upward continuation is a low-pass operation on a potential field. Stabilized downward continuation combines exponential gain, a cap and smoothing; the cap changes the ideal continuation operator. Integrating a horizontal derivative requires a policy at its zero-wavenumber axis; a constant cannot be recovered from derivatives alone. Document the floor or stabilization and inspect spectral amplification. Pseudogravity is conditional on magnetization and scaling, not an absolute gravity observation.
+Upward continuation is a low-pass operation on a potential field. Upward continuation defaults to height 100 in CRS units. Gaussian regional defaults to wavelength 1000. Older Processing IDs retain their historical defaults. Stabilized downward continuation combines exponential gain, a cap and smoothing; the cap changes the ideal continuation operator. Integrating a horizontal derivative requires a policy at its zero-wavenumber axis; a constant cannot be recovered from derivatives alone. Document the floor or stabilization and inspect spectral amplification. Pseudogravity is conditional on magnetization and scaling, not an absolute gravity observation.
 
 H_up = exp(-|k|h); H_down = min(exp(|k|h),Gmax) B_LP; Ix = 1/(i kx)
 
@@ -165,7 +165,7 @@ Chapter context:
 
 ## Magnetic derivatives and field direction
 
-DX and DY depend on coordinate orientation; DZ depends on the vertical sign convention. Derivatives amplify short-wavelength noise. Compare horizontal gradient, total gradient amplitude and tilt with the unfiltered anomaly. RTP and RTE require inducing-field direction and an assumed magnetization direction. IGRF also requires date and altitude; do not silently substitute terrain elevation for sensor altitude. Low-inclination RTP may be unstable even with a smooth-looking map. Remanence can invalidate induced-only interpretation. An edge maximum is not proof of a fault, depth or lithology; compare independent geological observations.
+DX and DY depend on coordinate orientation; DZ depends on the vertical sign convention. Derivatives amplify short-wavelength noise. Compare horizontal gradient, total gradient amplitude (analytic signal) and tilt with the unfiltered anomaly. RTP and RTE require inducing-field direction and an assumed magnetization direction. IGRF also requires date and altitude; do not silently substitute terrain elevation for sensor altitude. Low-inclination RTP may be unstable even with a smooth-looking map. Remanence can invalidate induced-only interpretation. An edge maximum is not proof of a fault, depth or lithology; compare independent geological observations.
 
 Sources and scope: methodological context or library documentation; these links do not independently validate the local implementation, equations or numerical equivalence. The method note above defines its actual assumptions and limits.
 
@@ -210,7 +210,7 @@ Context sources:
 
 ### Gradient and angular attributes
 
-Horizontal gradient and total gradient amplitude have physical derivative units; tilt and related normalized attributes are angles or dimensionless ratios. A directional horizontal derivative must state its azimuth reference and coordinate convergence. Normalization can make weak noisy areas visually strong, so inspect an amplitude mask beside angular products. Peaks can shift with source geometry and interference. Never turn an angular threshold into a fault classification without independent evidence.
+Horizontal gradient and total gradient amplitude (analytic signal) have physical derivative units; tilt and related normalized attributes are angles or dimensionless ratios. A directional horizontal derivative must state its azimuth reference and coordinate convergence. Normalization can make weak noisy areas visually strong, so inspect an amplitude mask beside angular products. Peaks can shift with source geometry and interference. To compare THDR, TGA and Tilt after RTP, run each derivative from the same saved RTP raster. Never turn an angular threshold into a fault classification without independent evidence.
 
 HGM = sqrt(Tx²+Ty²); TGA = sqrt(Tx²+Ty²+Tz²); tilt = atan2(Tz,HGM)
 
@@ -222,15 +222,51 @@ Context sources:
 
 ### RTP, RTE and IGRF direction
 
-Distinguish inducing-field direction from source magnetization. Date, altitude and geographic position determine an IGRF direction, not the remanent component. Inspect low-inclination gain stabilization and compare nearby direction assumptions. A transformation does not correct survey leveling or a wrong main-field subtraction. Keep the original anomaly and record manual versus model-derived directions. General direction transforms and pseudogravity remain conditional on the assumed magnetization model.
+Distinguish inducing-field direction from source magnetization. Date, altitude and geographic position determine an IGRF direction, not the remanent component. Inspect low-inclination gain stabilization and compare nearby direction assumptions. A transformation does not correct survey leveling or a wrong main-field subtraction. In automatic RTP, use date source 1 to read SURVEY_START from the raster. If a valid full date is missing, set source 0 and enter the acquisition year, month and day. Manual Harmonica RTP takes an explicit inclination. Keep the original anomaly and record manual versus model-derived directions. General direction transforms and pseudogravity remain conditional on the assumed magnetization model.
 
 I > 0: downward; D: clockwise from geographic North
 
-Parameters / quantities: INCLINATION, DECLINATION, MAX_GAIN, SURVEY_YEAR, SURVEY_MONTH, SURVEY_DAY
+Parameters / quantities: INCLINATION, DECLINATION, MAX_GAIN, USE_METADATA_DATE, YEAR, MONTH, DAY, ALTITUDE_KM
 
 Context sources:
 
 - [Harmonica transformations](https://www.fatiando.org/harmonica/latest/user_guide/transformations.html)
+
+### Apparent magnetic susceptibility (SI)
+
+Induced finite-layer model: chi(k)=2 exp(k h) T_RTP(k)/[F (1-exp(-k t))], k in rad/m, F in nT, t=1 m by default. Input RTP: inclination 90, declination 0; TMI: supply grid-north field angles for internal RTP. Output is SI contrast with zero mean. Use for a known flat source layer; remanence, unknown thickness and low inclinations bias results. Downward and RTP gains are capped separately. Blakely (1995), Potential Theory in Gravity and Magnetic Applications.
+
+chi=2 exp(k h) T_RTP/[F (1-exp(-k t))]
+
+Parameters / quantities: FIELD_NT, SOURCE_DEPTH, THICKNESS, INCLINATION, DECLINATION, MAX_GAIN
+
+Context sources:
+
+- [Harmonica transformations](https://www.fatiando.org/harmonica/latest/user_guide/transformations.html)
+
+### Decorrugation (flight-line stripes)
+
+H=1-B_HP(k) C(delta), where C=cos(pi delta/(2 w))^2 inside angular half-width w about the flight-line normal and zero outside. Azimuth is clockwise from grid north. Use to suppress short-wavelength acquisition stripes parallel to flight lines. Always inspect the removed component: parallel geological features may also be lost.
+
+H=1-B_HP C
+
+Parameters / quantities: LINE_AZIMUTH, CUTOFF_WAVELENGTH, ORDER, ANGULAR_WIDTH
+
+Context sources:
+
+- [Minty (1991): Simple Micro-Levelling for Aeromagnetic Data](https://doi.org/10.1071/EG991591)
+
+### Matched filter (shallow / deep layer)
+
+P_j=A_j exp(-2 k h_j); H_j=P_j/(P_shallow+P_deep). Positive layer powers are fitted to the radial spectrum. Zero depths request linear log-power fits to its high/low thirds; inspect those statistical depths before interpretation. Use for regional/residual separation of independent source ensembles. Overlapping spectra and correlated geology prevent exact separation. Spector and Grant (1970), doi:10.1190/1.1440092; Syberg (1972), doi:10.1111/j.1365-2478.1972.tb00619.x.
+
+P_j=A_j exp(-2 k h_j); H_j=P_j/sum(P)
+
+Parameters / quantities: SHALLOW_DEPTH, DEEP_DEPTH, COMPONENT
+
+Context sources:
+
+- [Spector and Grant (1970): statistical aeromagnetic models](https://doi.org/10.1190/1.1440092)
 
 Chapter context:
 

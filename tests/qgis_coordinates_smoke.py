@@ -48,7 +48,8 @@ def main():
                 app.processEvents()
                 assert dialog.grab().save(str(Path(tempfile.gettempdir()) / f"tw_coordinates_{lang}.png"))
                 dialog.accept()
-                assert dialog.request["output_x"] == "X_projected"
+                assert dialog.request["output_x"] == "X_EPSG32718"
+                assert dialog.request["output_y"] == "Y_EPSG32718"
                 request = dialog.request
                 sip.delete(dialog)
                 print(f"PASS {lang}: coordinate selector and reprojection panel", flush=True)
@@ -67,14 +68,14 @@ def main():
             result = results[0]
             sip.delete(worker)
             assert result["null_pairs"] == 1
-            values = next(store.batches(database, ["X_projected", "Y_projected"])).to_pydict()
-            assert abs(values["X_projected"][0] - 500000) < 0.001
-            assert abs(values["Y_projected"][0] - 10000000) < 0.001
-            assert abs(values["Y_projected"][1] - 8894587.5087) < 0.01
-            assert values["X_projected"][2] is None
+            values = next(store.batches(database, ["X_EPSG32718", "Y_EPSG32718"])).to_pydict()
+            assert abs(values["X_EPSG32718"][0] - 500000) < 0.001
+            assert abs(values["Y_EPSG32718"][0] - 10000000) < 0.001
+            assert abs(values["Y_EPSG32718"][1] - 8894587.5087) < 0.01
+            assert values["X_EPSG32718"][2] is None
             metadata = json.loads(store.databases()[0]["metadata"])
             assert QgsCoordinateReferenceSystem(metadata["geometry"]["crs"]).authid() == "EPSG:32718"
-            request.update(x="X_projected", y="Y_projected", source="EPSG:32718", target="EPSG:4326", output_x="lon_back", output_y="lat_back")
+            request.update(x="X_EPSG32718", y="Y_EPSG32718", source="EPSG:32718", target="EPSG:4326", output_x="lon_back", output_y="lat_back")
             coordinate_operation(store, database, request, QgsCoordinateTransformContext())(lambda: False, lambda n: None)
             back = next(store.batches(database, ["lon_back", "lat_back"])).to_pydict()
             assert abs(back["lon_back"][1] + 75) < 1e-8

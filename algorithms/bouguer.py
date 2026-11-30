@@ -4,6 +4,7 @@ import numpy as np
 from qgis.core import QgsProcessingParameterNumber
 
 from .base import RasterAlgorithmBase
+from ..terraworkbench_core.gravity_corrections import bouguer_plate_correction
 from ..qgis_plugin.dependencies import import_harmonica
 from ..qgis_plugin.qgis_compat import PROCESSING_NUMBER_DOUBLE
 from ..qgis_plugin.raster_io import nodata_mask, write_geotiff
@@ -20,11 +21,13 @@ class BouguerCorrectionAlgorithm(RasterAlgorithmBase):
     DENSITY_CRUST = "DENSITY_CRUST"
     DENSITY_WATER = "DENSITY_WATER"
 
+    raster_group = ("gravity_corrections", "Gravity corrections and anomalies")
+
     def name(self):
         return "bouguer_correction"
 
     def displayName(self):
-        return self.tr("Bouguer correction")
+        return self.tr("Bouguer slab correction (Bullard A)")
 
     def initAlgorithm(self, config=None):
         self.add_raster_parameters()
@@ -55,9 +58,9 @@ class BouguerCorrectionAlgorithm(RasterAlgorithmBase):
         mask = nodata_mask(grid)
 
         feedback.setProgress(15)
-        harmonica = import_harmonica()
+        import_harmonica()  # preserve the host's managed dependency search path
         values = np.asarray(
-            harmonica.bouguer_correction(
+            bouguer_plate_correction(
                 grid.values,
                 density_crust=density_crust,
                 density_water=density_water,
@@ -71,7 +74,7 @@ class BouguerCorrectionAlgorithm(RasterAlgorithmBase):
         feedback.setProgress(100)
         return {self.OUTPUT: output}
 
-    def shortHelpString(self):
+    def technicalHelpString(self):
         return self.tr(
             "Calculates the gravitational effect of topography using the infinite "
             "Bouguer plate approximation implemented by Harmonica. Input heights "

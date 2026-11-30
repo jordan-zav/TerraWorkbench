@@ -7,8 +7,11 @@ import math
 import numpy as np
 
 
-def robust_line_corrections(crossovers, outlier_sigma=4.5):
-    """Solve constant line corrections from ``(traverse, tie, residual)`` rows."""
+def robust_line_corrections(crossovers, outlier_sigma=4.5, *, neighbors=(), neighbor_weight=0.0):
+    """Solve constant line corrections with an optional penalty on neighboring offsets."""
+    neighbor_weight = float(neighbor_weight)
+    if not np.isfinite(neighbor_weight) or neighbor_weight < 0:
+        raise ValueError("Neighbor weight must be finite and nonnegative.")
     rows = list(crossovers)
     if not rows:
         return {}, np.zeros(0, dtype=bool)
@@ -25,16 +28,53 @@ def robust_line_corrections(crossovers, outlier_sigma=4.5):
         {str(row[0]) for row in accepted} | {str(row[1]) for row in accepted}
     )
     indices = {name: index for index, name in enumerate(names)}
-    matrix = np.zeros((len(accepted) + 1, len(names)), dtype=float)
-    target = np.zeros(len(accepted) + 1, dtype=float)
+    links = [(first, second) for first, second in neighbors
+             if neighbor_weight and first in indices and second in indices]
+    size = len(accepted) + len(links) + 1
+    matrix = np.zeros((size, len(names)), dtype=float)
+    target = np.zeros(size, dtype=float)
     for row_index, (traverse, tie, residual) in enumerate(accepted):
         matrix[row_index, indices[str(traverse)]] = 1.0
         matrix[row_index, indices[str(tie)]] = -1.0
         target[row_index] = -float(residual)
+    scale = math.sqrt(neighbor_weight)
+    for row_index, (first, second) in enumerate(links, start=len(accepted)):
+        matrix[row_index, indices[first]] = scale
+        matrix[row_index, indices[second]] = -scale
     # Zero-mean anchor removes the constant null space without privileging one line.
     matrix[-1, :] = 1.0
     solution, *_ = np.linalg.lstsq(matrix, target, rcond=None)
     return {name: float(solution[index]) for name, index in indices.items()}, keep
+
+
+def leveling_neighbors(lines):
+    """Pair adjacent parallel traverses with longitudinal overlap and local spacing."""
+    from .gridding_methods import _flight_frame
+
+    tracks = {name: points for name, points in lines.items() if len(points) >= 2}
+    if len(tracks) < 2:
+        return []
+    # Sample the full length of each flight so frame estimation stays bounded.
+    sampled = [points[np.linspace(0, len(points) - 1, min(len(points), 256), dtype=int)]
+               for points in tracks.values()]
+    offsets = np.r_[0, np.cumsum([len(points) for points in sampled])]
+    combined = np.concatenate(sampled)
+    groups = np.split(np.arange(len(combined)), offsets[1:-1])
+    frame = _flight_frame(combined, groups)
+    origin = combined.mean(axis=0)
+    profiles = []
+    for name, points in zip(tracks, sampled):
+        along, across = ((points - origin) @ frame).T
+        profiles.append((float(np.median(across)), float(along.min()), float(along.max()), name))
+    profiles.sort()
+    gaps = np.diff([profile[0] for profile in profiles])
+    spacing = gaps[gaps > 0]
+    if not len(spacing):
+        return []
+    reach = 2 * np.median(spacing)
+    return [(left[3], right[3]) for left, right in zip(profiles, profiles[1:])
+            if 0 < right[0] - left[0] <= reach
+            and min(left[2], right[2]) > max(left[1], right[1])]
 
 
 def residual_statistics(crossovers, corrections, keep=None):
@@ -200,3 +240,48 @@ def polynomial_residual_statistics(crossovers, corrections, keep=None):
         "rms_after": float(np.sqrt(np.mean(after**2))),
         "median_after": float(np.median(after)),
     }
+
+
+def crossover_sample(first_distance, second_distance, first_line, second_line):
+    """Interpolate two fields at a crossover and return normalized positions.
+
+    Distances and line lengths use the same projected units, typically metres.
+    The interpolated values keep their field units. Positions span [-1, 1].
+    Each line supplies distance, values and length.
+    """
+    vt = float(np.interp(first_distance, first_line["distance"], first_line["values"]))
+    vi = float(np.interp(second_distance, second_line["distance"], second_line["values"]))
+    position_traverse = (
+        2.0 * first_distance / first_line["length"] - 1.0
+        if first_line["length"] > 0.0
+        else 0.0
+    )
+    position_tie = (
+        2.0 * second_distance / second_line["length"] - 1.0
+        if second_line["length"] > 0.0
+        else 0.0
+    )
+    return vt - vi, vt, vi, position_traverse, position_tie
+
+
+def cumulative_line_distance(segment_lengths):
+    """Accumulate segment lengths in projected CRS units from a zero origin."""
+    return np.r_[0.0, np.cumsum(segment_lengths)]
+
+
+def apply_line_correction(value, coefficients, distance, length):
+    """Evaluate and add a field-unit correction at a projected line position."""
+    position = 2.0 * distance / length - 1.0 if length > 0.0 and distance >= 0.0 else 0.0
+    correction = float(evaluate_polynomial_correction(coefficients, position))
+    return correction, value + correction
+
+
+def corrected_crossover_residual(residual, corrections, order, first, second, u, v):
+    """Update a field-unit crossover residual at normalized positions u and v."""
+    first_correction = evaluate_polynomial_correction(
+        corrections.get(first, np.zeros(order + 1)), u
+    )
+    second_correction = evaluate_polynomial_correction(
+        corrections.get(second, np.zeros(order + 1)), v
+    )
+    return residual + float(first_correction) - float(second_correction)

@@ -34,11 +34,15 @@ Scalar gravity output is density contrast. Negative susceptibility, where allowe
 
 fit_prism_density and fit_prism_magnetization estimate properties of fixed-geometry prisms. This condition reduces ambiguity and differs from recovering a free voxel body. apparent_layer_property also conditions on layer geometry; stabilisation and background must be declared.
 
-See [standalone controls](../../development/standalone_inversion.md), [regularisation](../../reference/methods/regularization_conventions.md), [apparent properties](../../reference/methods/apparent_properties.md), [recovery](../../validation/reports/voxel_recovery_validation.md) and [SimPEG](https://simpeg.xyz/).
+See [standalone controls](../../guides/standalone_inversion.md), [regularisation](../../reference/methods/regularization_conventions.md), [apparent properties](../../reference/methods/apparent_properties.md), [recovery](../../validation/reports/voxel_recovery_validation.md) and [SimPEG](https://simpeg.xyz/).
 
 ## Related implementation
 
 [inversion](../../../terraworkbench_core/inversion.py), [inversion_workflows](../../../terraworkbench_core/inversion_workflows.py), [spatial_constraints](../../../terraworkbench_core/spatial_constraints.py), [regularization_profiles](../../../terraworkbench_core/regularization_profiles.py), [prism_inversion](../../../terraworkbench_core/prism_inversion.py), [apparent_properties](../../../terraworkbench_core/apparent_properties.py)
+
+![Magnetic susceptibility inversion form with the observed field and receiver elevation selected.](../assets/en/release120-inversion.png)
+
+![Horizontal section of the synthetic susceptibility model, 625 m below the mesh top, in QGIS.](../assets/shared/release120-inversion-map.png)
 
 ---
 

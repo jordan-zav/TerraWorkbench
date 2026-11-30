@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 import tempfile
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+sys.path.insert(0, str(Path(os.environ.get("TW_TEST_SOURCE_ROOT", Path(__file__).resolve().parents[1])) / "scripts"))
 sys.path.insert(0, str(Path(os.environ["QGIS_PREFIX_PATH"]) / "python/plugins"))
 
 from process_survey_asc import process

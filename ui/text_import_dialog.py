@@ -10,6 +10,7 @@ from qgis.PyQt.QtWidgets import (
     QDialog,
     QDialogButtonBox,
     QGridLayout,
+    QHeaderView,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -24,6 +25,7 @@ from qgis.PyQt.QtWidgets import (
     QWidget,
 )
 
+from qgis.PyQt.QtCore import QEvent, Qt
 from qgis.core import QgsCoordinateReferenceSystem
 from qgis.gui import QgsProjectionSelectionWidget
 
@@ -41,6 +43,43 @@ from ..compat.text_import import (
 
 def tr(en, es, pt):
     return {"en": en, "es": es, "pt": pt}.get(language(), en)
+
+
+class ImportFieldLabel(QLabel):
+    """Reserve complete wrapped lines after font or width changes."""
+
+    def __init__(self, text):
+        super().__init__(text)
+        self.setWordWrap(True)
+        self._fit_height()
+
+    def _fit_height(self):
+        if getattr(self, "_fitting_height", False):
+            return
+        self._fitting_height = True
+        try:
+            # Include native glyph descent beyond QLabel's tight wrap bounds.
+            # QLabel.heightForWidth honours minimumHeight. Feeding it back into
+            # that minimum plus descent grows the dialog on every layout pass.
+            width = max(1, self.contentsRect().width() - 2 * self.margin())
+            height = self.fontMetrics().boundingRect(
+                0, 0, width, 100000, Qt.TextWordWrap, self.text()
+            ).height()
+            height = max(self.fontMetrics().height(), height)
+            height += 2 * self.fontMetrics().descent()
+            if self.minimumHeight() != height:
+                self.setMinimumHeight(height)
+        finally:
+            self._fitting_height = False
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._fit_height()
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        if event.type() in (QEvent.FontChange, QEvent.StyleChange):
+            self._fit_height()
 
 
 class TextImportDialog(QDialog):
@@ -94,6 +133,7 @@ class TextImportDialog(QDialog):
         for labels, value in (
             (("Delimited", "Delimitado", "Delimitado"), "delimited"),
             (("Whitespace", "Espacios", "Espaços"), "whitespace"),
+            (("Geosoft XYZ sections", "Secciones XYZ de Geosoft", "Seções XYZ Geosoft"), "geosoft"),
             (("Fixed width", "Ancho fijo", "Largura fixa"), "fixed"),
         ):
             self.mode.addItem(tr(*labels), value)
@@ -173,12 +213,11 @@ class TextImportDialog(QDialog):
             ),
         ]
         for i, (labels, widget) in enumerate(fields):
-            row, col = i // 3, (i % 3) * 2
-            label = QLabel(tr(*labels))
-            label.setWordWrap(True)
+            row, col = (i // 3) * 2, i % 3
+            label = ImportFieldLabel(tr(*labels))
             form.addWidget(label, row, col)
-            form.addWidget(widget, row, col + 1)
-        form.addWidget(self.trim, 3, 0, 1, 3)
+            form.addWidget(widget, row + 1, col)
+        form.addWidget(self.trim, 6, 0, 1, 2)
         self.crs = QgsProjectionSelectionWidget()
         self.crs.setCrs(
             QgsCoordinateReferenceSystem(
@@ -193,10 +232,40 @@ class TextImportDialog(QDialog):
                     "SRC do levantamento (opcional)",
                 )
             ),
-            3,
-            3,
+            6,
+            2,
         )
-        form.addWidget(self.crs, 3, 4, 1, 2)
+        form.addWidget(self.crs, 7, 2)
+        self.time_scale = QComboBox()
+        self.time_scale.addItem(tr("Unspecified", "Sin declarar", "Não declarada"), "")
+        for scale in ("GPS", "UTC", "POSIX"):
+            self.time_scale.addItem(scale, scale)
+        form.addWidget(
+            QLabel(
+                tr(
+                    "Time scale (source)",
+                    "Escala de tiempo (origen)",
+                    "Escala de tempo (origem)",
+                )
+            ),
+            7,
+            0,
+        )
+        form.addWidget(self.time_scale, 8, 0)
+        self.create_map = QCheckBox(tr(
+            "Create survey map after import",
+            "Crear mapa del levantamiento al importar",
+            "Criar mapa do levantamento ao importar",
+        ))
+        self.create_map.setChecked(True)
+        self.create_map.setToolTip(tr(
+            "Coverage without navigation lines can take several minutes on large surveys. Uncheck to import the table first, then normalize the clock and segment tracks before mapping.",
+            "La cobertura sin líneas de navegación puede tardar varios minutos en levantamientos grandes. Desmarca para importar primero la tabla; después normaliza el reloj y segmenta las trayectorias antes de crear el mapa.",
+            "A cobertura sem linhas de navegação pode levar vários minutos em levantamentos grandes. Desmarque para importar primeiro a tabela; depois normalize o relógio e segmente as trajetórias antes de criar o mapa.",
+        ))
+        form.addWidget(self.create_map, 8, 1, 1, 2)
+        for column in range(3):
+            form.setColumnStretch(column, 1)
         self.tabs = QTabWidget()
         layout.addWidget(self.tabs, 1)
         self.raw = QPlainTextEdit()
@@ -219,6 +288,8 @@ class TextImportDialog(QDialog):
             )
         )
         self.channels = QTableWidget(0, 4)
+        self.channels.setWordWrap(False)
+        self.channels.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
         self.channels.setHorizontalHeaderLabels(
             [
                 tr("Name", "Nombre", "Nome"),
@@ -230,6 +301,8 @@ class TextImportDialog(QDialog):
         channel_layout.addWidget(self.channels)
         self.tabs.addTab(channel_tab, tr("Channels", "Canales", "Canais"))
         self.sample = QTableWidget()
+        self.sample.setWordWrap(False)
+        self.sample.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
         self.sample.setEditTriggers(
             qt_enum(QAbstractItemView, "EditTrigger", "NoEditTriggers")
         )
@@ -249,7 +322,21 @@ class TextImportDialog(QDialog):
             button.clicked.connect(callback)
             buttons.addWidget(button)
         layout.addLayout(buttons)
-        self.status = QLabel("\n".join(warnings))
+        detection_warning = (
+            "Detection uses a limited sample. Review the physical line numbers, "
+            "names and types before importing."
+        )
+        localized_warning = tr(
+            detection_warning,
+            "La detección usa una muestra limitada. Revise los números de línea, "
+            "los nombres y los tipos antes de importar.",
+            "A detecção usa uma amostra limitada. Revise os números das linhas, "
+            "os nomes e os tipos antes de importar.",
+        )
+        self.status = QLabel("\n".join(
+            localized_warning if warning == detection_warning else warning
+            for warning in warnings
+        ))
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
         box = QDialogButtonBox(
@@ -262,6 +349,9 @@ class TextImportDialog(QDialog):
                 "Importar con esta configuración",
                 "Importar com esta configuração",
             )
+        )
+        box.button(qt_enum(QDialogButtonBox, "StandardButton", "Cancel")).setText(
+            tr("Cancel", "Cancelar", "Cancelar")
         )
         box.accepted.connect(self.accept)
         box.rejected.connect(self.reject)
@@ -312,6 +402,7 @@ class TextImportDialog(QDialog):
                 )
             ),
             trim=self.trim.isChecked(),
+            time_scale=self.time_scale.currentData() if include_columns else "",
         )
         if include_columns:
             for i in range(self.channels.rowCount()):
@@ -348,6 +439,37 @@ class TextImportDialog(QDialog):
                 (("Time", "Tiempo", "Tempo"), "time"),
                 (("Line", "Línea", "Linha"), "line"),
                 (("Sensor", "Sensor", "Sensor"), "sensor"),
+                (("Flight", "Vuelo", "Voo"), "flight"),
+                (("Date", "Fecha", "Data"), "date"),
+                (("Magnetic", "Magnético", "Magnético"), "magnetic"),
+                (("IGRF", "IGRF", "IGRF"), "igrf"),
+                (("Diurnal", "Diurna", "Diurna"), "diurnal"),
+                (("Latitude", "Latitud", "Latitude"), "latitude"),
+                (("Longitude", "Longitud", "Longitude"), "longitude"),
+                (
+                    (
+                        "Line type (survey/control)",
+                        "Tipo de línea (levantamiento/control)",
+                        "Tipo de linha (levantamento/controle)",
+                    ),
+                    "line_type",
+                ),
+                (
+                    (
+                        "Height above ground (AGL)",
+                        "Altura sobre el terreno (AGL)",
+                        "Altura acima do terreno (AGL)",
+                    ),
+                    "height_agl",
+                ),
+                (
+                    ("Ellipsoidal height", "Altura elipsoidal", "Altura elipsoidal"),
+                    "height_ellipsoidal",
+                ),
+                (
+                    ("Orthometric height", "Altura ortométrica", "Altura ortométrica"),
+                    "height_orthometric",
+                ),
             ]:
                 role.addItem(tr(*labels), value)
             role.setCurrentIndex(role.findData(column.role))
@@ -407,11 +529,20 @@ class TextImportDialog(QDialog):
             self.sample.setColumnCount(len(options.columns))
             self.sample.setRowCount(len(rows))
             self.sample.setHorizontalHeaderLabels([c.name for c in options.columns])
+            for j, column in enumerate(options.columns):
+                count = sum(values[j] is None for _, values in rows)
+                self.sample.horizontalHeaderItem(j).setToolTip(
+                    tr(
+                        "{name}: {count} nulls in {rows} preview rows",
+                        "{name}: {count} nulos en {rows} filas de vista previa",
+                        "{name}: {count} nulos em {rows} linhas da prévia",
+                    ).format(name=column.name, count=count, rows=len(rows))
+                )
             self.sample.setVerticalHeaderLabels([str(number) for number, _ in rows])
             for i, (_, values) in enumerate(rows):
                 for j, value in enumerate(values):
                     self.sample.setItem(
-                        i, j, QTableWidgetItem("∅" if value is None else str(value))
+                        i, j, QTableWidgetItem("NULL" if value is None else str(value))
                     )
             self.sample.resizeColumnsToContents()
             self._preview_signature = json.dumps(options.to_dict(), sort_keys=True)
@@ -419,9 +550,12 @@ class TextImportDialog(QDialog):
             self.tabs.setCurrentIndex(2)
             self.status.setText(
                 tr(
-                    "Preview OK. Full import validates every row; an error aborts this database.",
-                    "Vista previa correcta. La importación valida todas las filas; un error cancela esta base.",
-                    "Prévia correta. A importação valida todas as linhas; um erro cancela este banco.",
+                    "Preview: {nulls} null cells (NULL) in {rows} rows. Full import validates every row.",
+                    "Vista previa: {nulls} celdas nulas (NULL) en {rows} filas. La importación valida todas las filas.",
+                    "Prévia: {nulls} células nulas (NULL) em {rows} linhas. A importação valida todas as linhas.",
+                ).format(
+                    nulls=sum(value is None for _, values in rows for value in values),
+                    rows=len(rows),
                 )
             )
             return True

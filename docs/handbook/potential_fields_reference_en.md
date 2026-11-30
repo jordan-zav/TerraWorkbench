@@ -36,7 +36,7 @@ Subtracting an upward-continued regional field emphasizes shallower components. 
 
 - **THDR:** sqrt(DX² + DY²), useful for lateral boundaries.
 - **Tilt:** atan2(DZ, THDR), normalizes amplitudes into an angle.
-- **Analytic signal amplitude:** sqrt(DX² + DY² + DZ²), less sensitive to magnetization direction than the original field.
+- **Total gradient amplitude (analytic signal):** sqrt(DX² + DY² + DZ²), less sensitive to magnetization direction than the original field.
 - **TDX:** atan2(THDR, abs(DZ)), a boundary-focused horizontal tilt measure.
 - **Theta map:** a normalized derivative product for source-edge interpretation.
 
@@ -52,7 +52,7 @@ Azimuth is a user parameter. No angle is encoded in the algorithm name or Proces
 
 ### IGRF-14
 
-Automatic mode evaluates IGRF-14 at the raster centre using survey date and ellipsoidal altitude. Manual mode accepts inclination and declination directly. Verify metadata, sign conventions and the field epoch.
+Automatic mode evaluates IGRF-14 at the raster centre using survey date and ellipsoidal altitude. Manual mode accepts inclination and declination directly. Date source 1 reads SURVEY_START from the raster. If it has no valid acquisition date, select source 0 and enter the year, month and day. The separate manual Harmonica RTP requires an explicit inclination.
 
 ### Reduction to the pole (RTP)
 

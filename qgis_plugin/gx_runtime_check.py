@@ -13,13 +13,18 @@ import sys
 DOTNET6_URL = "https://dotnet.microsoft.com/en-us/download/dotnet/6.0"
 
 
+def windows_directory(environment):
+    return Path(environment.get("SystemRoot") or environment.get("WINDIR")
+                or Path(environment.get("SystemDrive", "C:") + "/") / "Windows")
+
+
 def clean_environment(root, environment=None):
     """Exclude installed vendor programs and their discovery variables."""
     env = dict(os.environ if environment is None else environment)
     for key in list(env):
         if key.upper().startswith(("GEOSOFT", "GX_", "TERRAWORKBENCH_GX")):
             env.pop(key)
-    windows = Path(env.get("SystemRoot", "C:/Windows"))
+    windows = windows_directory(env)
     env["PATH"] = os.pathsep.join(map(str, (Path(root) / "bin", Path(sys.executable).parent,
                                            windows / "System32", windows)))
     env["TERRAWORKBENCH_GX_REDIST"] = str(Path(root).resolve())
@@ -98,7 +103,7 @@ def pe_imports(path):
 def missing_imports(root):
     folder = Path(root) / "bin"
     local = {p.name.casefold(): p for p in folder.iterdir() if p.is_file()}
-    system = Path(os.environ.get("SystemRoot", "C:/Windows")) / "System32"
+    system = windows_directory(os.environ) / "System32"
     pending, seen, missing = ["geodist.dll"], set(), set()
     while pending:
         name = pending.pop().casefold()
@@ -119,7 +124,9 @@ def missing_frameworks(root):
         options = json.loads(config.read_text(encoding="utf-8-sig")).get("runtimeOptions", {})
         for item in options.get("frameworks", []) + ([options["framework"]] if "framework" in options else []):
             required.add((item["name"], item["version"].split(".")[0]))
-    dotnet_roots = [Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "dotnet"]
+    dotnet_roots = []
+    if os.environ.get("ProgramFiles"):
+        dotnet_roots.append(Path(os.environ["ProgramFiles"]) / "dotnet")
     for key in ("DOTNET_ROOT", "DOTNET_ROOT_X64"):
         if os.environ.get(key):
             dotnet_roots.insert(0, Path(os.environ[key]))

@@ -32,6 +32,25 @@ Ver [MVI esférica](../../reference/methods/spherical_mvi.md), [estabilidade](..
 
 [spherical_mvi](../../../terraworkbench_core/spherical_mvi.py)
 
+## Unidades e referências comuns
+
+| Grandeza | Unidade e referência |
+| --- | --- |
+| X/Y, célula, separação | m; CRS projetado declarado explicitamente |
+| Z e altura | m; elevação absoluta positiva para cima, datum vertical declarado; AGL exige terreno compatível |
+| Tempo | s; referência GPS/UTC/POSIX declarada e normalização explícita; sem offset presumido |
+| Campo / gradiente magnético | nT / nT/m |
+| Gravidade / contraste de densidade de inversão | mGal / g/cm3; campos nomeados kg/m3 mantêm kg/m3 |
+| Suscetibilidade / MVI | suscetibilidade efetiva SI; campos explícitos _a_m em A/m não são intercambiáveis |
+| Direção | graus salvo radianos explícitos; azimute de grade horário do norte de grade; campo/heading geográficos usam norte verdadeiro e conversão explícita por convergência |
+| Residual / lag | observado menos previsto; lag positivo toma input(t + lag); falta de suporte permanece null |
+
+Cabeçalhos históricos são preservados; aliases e sidecars de colunas indicam unidades. CRS, offset temporal e datum vertical não são inferidos de magnitudes plausíveis. A profundidade do modelo refere-se ao topo da malha, não ao terreno variável.
+
+![Formulário de inversão vetorial magnética com o campo observado, a elevação do receptor e os limites do modelo.](../assets/pt/release120-mvi.png)
+
+![Corte horizontal da amplitude sintética MVI a 625 m abaixo do topo da malha, no QGIS.](../assets/shared/release120-mvi-map.png)
+
 ---
 
 [Índice](README.md) · [Anterior](15_inversion_potencial.md) · [Próximo](17_resolucion_incertidumbre.md)

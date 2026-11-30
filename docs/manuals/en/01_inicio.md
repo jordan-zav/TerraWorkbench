@@ -26,6 +26,14 @@ For database work, read chapters 2–7 first. For GRD and filters, continue with
 
 Chapters link to their implementations and detailed guides. The API reference derives signatures from the code, including utilities outside the process catalogue. Signatures explain how to call a function; chapters explain when its use is defensible.
 
+## Offline reading and figure privacy
+
+The integrated reader opens the manual and guide text from the installed plugin. When a page with PNG or JPEG figures opens, the reader checks its local cache first and downloads missing figures in the background. If a figure is unavailable, its caption and **View online** link remain visible. The packaged manual diagrams are available offline.
+
+Automatic requests go only to the listed figure files in the configured public TerraWorkbench repository on raw.githubusercontent.com, using the QGIS network and proxy settings. The reader sends no telemetry, project files or user data. GitHub receives normal connection information such as the source IP address.
+
+The cache holds up to 32 MiB of image data per QGIS profile. In **Settings → General**, use **Clear manual image cache** to remove the saved figures.
+
 ## Working vocabulary
 
 | Term | Meaning |
@@ -38,7 +46,7 @@ Chapters link to their implementations and detailed guides. The API reference de
 | QC | Observation integrity and quality checks |
 | Validation | Evidence that an operation meets defined criteria for a use |
 
-See also [repository structure](../../development/repository_structure.md) and the [evidence policy](../../handbook/README.md).
+See also [repository structure](../../guides/repository_structure.md) and the [evidence policy](../../handbook/README.md).
 
 ## Related implementation
 

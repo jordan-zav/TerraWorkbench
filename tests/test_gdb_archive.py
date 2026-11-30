@@ -125,7 +125,7 @@ class FakeGDB:
     def get_gx_metadata(self):
         return SimpleNamespace(meta_dict=lambda: {"internal": {"all": "metadata"}})
 
-    def _vector(self, line, name):
+    def _vector(self, line, name, dtype=None):
         key = (line, name)
         self.calls[key] = self.calls.get(key, 0) + 1
         if self.unreadable and name == "spectrum":
@@ -217,10 +217,36 @@ def test_native_round_trip_and_metadata(tmp_path):
     assert open_archive(root / "catalog.sqlite")[1] == database_id
     destination = SurveyStore(tmp_path / "other", create=True)
     attached = attach_archive(destination, root)
+    assert store._archive_line_ranges(database_id, "LINE") == [("L100", 0, 3), ("T200", 3, 6)]
+    assert destination._archive_line_ranges(attached, "LINE") == store._archive_line_ranges(database_id, "LINE")
     assert (
         next(destination.batches(attached, ["spectrum"]))["spectrum"].type.list_size
         == 256
     )
+
+
+def test_archive_progress_and_cancelled_attachment(tmp_path):
+    updates = []
+    root = tmp_path / "source"
+    report = convert_database(
+        reader(FakeGDB()), root, {"source_path": "test.gdb"},
+        progress=lambda *update: updates.append(update),
+    )
+    assert report["verified"]
+    assert updates == [
+        ("archive", 1, 2), ("archive", 2, 2),
+        ("verify", 1, 2), ("verify", 2, 2),
+    ]
+    destination = SurveyStore(tmp_path / "destination", create=True)
+    copied = []
+    with pytest.raises(InterruptedError):
+        attach_archive(
+            destination, root, canceled=lambda: bool(copied),
+            progress=lambda done, total: copied.append((done, total)),
+        )
+    assert copied and 0 < copied[-1][0] == copied[-1][1]
+    assert destination.databases() == []
+    assert list((destination.root / "results").iterdir()) == []
 
 
 @pytest.mark.parametrize(
@@ -660,3 +686,30 @@ def test_access_failure_retains_exact_diagnostic_without_claiming_zero_differenc
     failure = json.loads((tmp_path / "archive.failure.json").read_text())
     assert failure["error"] == "GXAccessRequired: Simulated Seequent checkout canceled"
     assert failure["differences"] is None and failure["channels"] is None
+
+
+def test_archive_default_geometry_requires_named_aligned_degree_channels():
+    from terraworkbench_core.gdb_archive import _archive_geometry
+
+    channels = [
+        {"name": field, "archive_field": field, "unit": "degrees"}
+        for field in ("long_wgs84", "lat_wgs84")
+    ]
+    manifest = {"channels": channels, "map_columns": [c["name"] for c in channels]}
+    assert _archive_geometry(manifest) == ("long_wgs84", "lat_wgs84", "EPSG:4326")
+    assert _archive_geometry({**manifest, "map_columns": ["long_wgs84"]}) == (None, None, None)
+    assert _archive_geometry({
+        **manifest, "x_field": "X", "y_field": "Y", "coordinate_system": {"esri_wkt": "EPSG:32610"},
+    }) == ("X", "Y", "EPSG:32610")
+
+
+def test_empty_gx_inventory_reports_signed_out_connector(tmp_path):
+    db = FakeGDB()
+    gx_reader = reader(db)
+    gx_reader.signed_in = lambda: False
+    # Some GX builds return empty lists rather than raising on denied reads.
+    db.list_channels = lambda: {}
+    db.list_lines = lambda _selected: {}
+    result = convert_database(gx_reader, tmp_path / "empty", {"source_path": "source.gdb"})
+    assert not result["verified"]
+    assert "Seequent Connect sign-in is required" in result["error"]

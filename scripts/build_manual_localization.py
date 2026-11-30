@@ -37,7 +37,7 @@ def product():
         records.append({"file": chapter["file"], "versions": versions})
     return {
         "schema_version": 1,
-        "scope": "28 complete chapters per locale; translated prose and editorial notes; original API docstrings and historical reports retain their language",
+        "scope": "31 complete chapters per locale; translated prose and editorial notes; original API docstrings and historical reports retain their language",
         "hash_scheme": "sha256 of UTF-8 files normalized to LF",
         "source_locale": "es",
         "review": "Authored translations share chapter IDs, figures, implementation targets and scientific caveats. Structural checks detect drift; they do not certify translation semantics.",

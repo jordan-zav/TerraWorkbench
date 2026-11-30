@@ -32,11 +32,13 @@ polygon_gravity_2d usa seção X/Z positiva para cima, densidade em kg/m³ e ext
 
 Conferir latitude, datum horizontal, alturas, escala instrumental, bases repetidas, deriva, ar livre, densidade e topografia. Examinar cada correção separadamente. Antes da inversão, confirmar componente para cima/baixo e se o dado é contraste em relação a um regional.
 
-Ver [reduções e convenções](../../development/standalone_acquisition.md), [redes e perfis](../../validation/reports/2d_extensions.md) e [gravidade normal do Boule](https://www.fatiando.org/boule/latest/user_guide/normal_gravity.html). Defaults não substituem metadados do levantamento.
+Ver [reduções e convenções](../../guides/standalone_acquisition.md), [redes e perfis](../../validation/reports/2d_extensions.md) e [gravidade normal do Boule](https://www.fatiando.org/boule/latest/user_guide/normal_gravity.html). Defaults não substituem metadados do levantamento.
 
 ## Implementação relacionada
 
 [gravity_corrections](../../../terraworkbench_core/gravity_corrections.py), [gravity_network](../../../terraworkbench_core/gravity_network.py), [gravity_profiles](../../../terraworkbench_core/gravity_profiles.py)
+
+![Formulário de anomalia de ar livre com os campos de entrada e correção.](../assets/pt/release120-gravity.png)
 
 ---
 

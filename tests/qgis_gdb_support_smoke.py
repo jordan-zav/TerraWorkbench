@@ -28,7 +28,7 @@ class NoGX(importlib.abc.MetaPathFinder):
 
 def main():
     assert os.environ["QT_QPA_PLATFORM"] == "offscreen"
-    assert os.environ["QT_QPA_FONTDIR"] == r"C:\Windows\Fonts"
+    assert Path(os.environ["QT_QPA_FONTDIR"]) == Path(os.environ["WINDIR"]) / "Fonts"
     evidence = Path(os.environ.get("TW_GDB_EVIDENCE", os.environ["TEMP"]))
     evidence.mkdir(parents=True, exist_ok=True)
     app = QgsApplication([], False)

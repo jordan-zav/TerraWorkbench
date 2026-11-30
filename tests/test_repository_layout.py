@@ -57,9 +57,14 @@ def test_installed_ui_paths_find_bundled_resources(tmp_path, monkeypatch):
     for relative in (
         "assets/branding/terraworkbench-logo.png",
         "assets/branding/terraworkbench-icon.png",
-        "assets/legacy/icon.svg",
-        "docs/handbook/README.md",
+        "docs/handbook/potential_fields_reference_en.md",
         "sample_data/workflows/gravity_layer.json",
         "qgis_plugin/geosoft_bridge.py",
     ):
         assert (module.PLUGIN_ROOT / relative).is_file()
+
+    icon = package_plugin.load_metadata()["general"]["icon"]
+    assert icon == "assets/branding/terraworkbench-icon.png"
+    assert (module.PLUGIN_ROOT / icon).is_file()
+    assert not (module.PLUGIN_ROOT / "assets/legacy").exists()
+    assert not (ROOT / "assets/legacy").exists()

@@ -2,19 +2,34 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-import math
-import re
+from dataclasses import replace
+from datetime import datetime, time
+from pathlib import Path
+
+import numpy as np
 
 from osgeo import osr
-from qgis.core import QgsProcessingException, QgsProcessingParameterNumber
+from qgis.core import (
+    QgsProcessingAlgorithm, QgsProcessingException, QgsProcessingParameterEnum, QgsProcessingParameterExtent, QgsProcessingParameterNumber,
+    QgsProcessingParameterRasterDestination,
+)
 
 from .spectral_filters import SpectralFilterBase
-from ..terraworkbench_core.geomagnetism import evaluate_igrf
+from ..terraworkbench_core.geomagnetism import igrf_direction_elements
 from ..qgis_plugin.dependencies import import_ppigrf
 from ..qgis_plugin.qgis_compat import PROCESSING_NUMBER_DOUBLE, PROCESSING_NUMBER_INTEGER
-from ..compat.spectral import magnetic_field_transform, set_rtp_mean
+from ..compat.spectral import (
+    apply_transfer, finish_fft_grid, frequency_grid,
+    magnetic_field_transform, prepare_fft_grid, set_rtp_mean,
+)
+from ..terraworkbench_core.spectral import tilt_from_prepared_grid
 from ..qgis_plugin.crs_utils import grid_convergence_degrees, raster_center
+from ..qgis_plugin.metadata_utils import parse_survey_date
+from ..qgis_plugin.output_transaction import publish_outputs
+from ..qgis_plugin.raster_io import (
+    nodata_mask, raster_window, restore_raster_order, spectral_context, to_regular_data_array, write_geotiff,
+)
+from ..ui.i18n import text
 
 
 class MagneticDirectionTransformBase(SpectralFilterBase):
@@ -37,11 +52,7 @@ class MagneticDirectionTransformBase(SpectralFilterBase):
     MAGNETIZATION_DECLINATION = "MAGNETIZATION_DECLINATION"
     MAX_GAIN = "MAX_GAIN"
 
-    def group(self):
-        return self.tr("MAG field-direction transforms")
-
-    def groupId(self):
-        return "magnetic_field_direction"
+    raster_group = ("magnetic_field_direction", "Magnetic field transformations")
 
     def add_filter_parameters(self):
         self.addParameter(
@@ -59,7 +70,7 @@ class MagneticDirectionTransformBase(SpectralFilterBase):
                 self.INCLINATION,
                 self.tr("Manual field inclination (degrees, positive down)"),
                 type=PROCESSING_NUMBER_DOUBLE,
-                defaultValue=-15.0,
+                optional=True,
                 minValue=-90.0,
                 maxValue=90.0,
             )
@@ -74,12 +85,13 @@ class MagneticDirectionTransformBase(SpectralFilterBase):
                 maxValue=360.0,
             )
         )
-        now = datetime.now(timezone.utc)
         self.addParameter(
             QgsProcessingParameterNumber(
                 self.USE_METADATA_DATE,
-                self.tr(
-                    "Survey date source: 1 = imported metadata when available, 0 = fields below"
+                text(
+                    "Survey date source: 1 = raster metadata, 0 = explicit date below",
+                    "Origen de fecha: 1 = metadatos del ráster, 0 = fecha explícita abajo",
+                    "Origem da data: 1 = metadados do raster, 0 = data explícita abaixo",
                 ),
                 type=PROCESSING_NUMBER_INTEGER,
                 defaultValue=1,
@@ -92,8 +104,8 @@ class MagneticDirectionTransformBase(SpectralFilterBase):
                 self.YEAR,
                 self.tr("Survey year (IGRF mode)"),
                 type=PROCESSING_NUMBER_INTEGER,
-                defaultValue=now.year,
-                minValue=1900,
+                defaultValue=0,
+                minValue=0,
                 maxValue=2035,
             )
         )
@@ -102,8 +114,8 @@ class MagneticDirectionTransformBase(SpectralFilterBase):
                 self.MONTH,
                 self.tr("Survey month (IGRF mode)"),
                 type=PROCESSING_NUMBER_INTEGER,
-                defaultValue=1,
-                minValue=1,
+                defaultValue=0,
+                minValue=0,
                 maxValue=12,
             )
         )
@@ -112,8 +124,8 @@ class MagneticDirectionTransformBase(SpectralFilterBase):
                 self.DAY,
                 self.tr("Survey day (IGRF mode)"),
                 type=PROCESSING_NUMBER_INTEGER,
-                defaultValue=1,
-                minValue=1,
+                defaultValue=0,
+                minValue=0,
                 maxValue=31,
             )
         )
@@ -175,6 +187,12 @@ class MagneticDirectionTransformBase(SpectralFilterBase):
             raise QgsProcessingException(str(error)) from error
         mode = self.parameterAsInt(parameters, self.FIELD_MODE, context)
         if mode == 0:
+            if parameters.get(self.INCLINATION) in (None, ""):
+                raise QgsProcessingException(text(
+                    "Enter the field inclination for the survey location before using manual mode.",
+                    "Introduzca la inclinación del campo en el lugar del levantamiento antes de usar el modo manual.",
+                    "Informe a inclinação do campo no local do levantamento antes de usar o modo manual.",
+                ))
             self._field_inclination = self.parameterAsDouble(
                 parameters, self.INCLINATION, context
             )
@@ -187,40 +205,48 @@ class MagneticDirectionTransformBase(SpectralFilterBase):
                 f"grid convergence={self._grid_convergence:.3f} degrees."
             )
             return
-        metadata_date = grid.metadata.get("SURVEY_START", "")
-        date_parts = re.search(
-            r"\b(\d{4})(?:[-/](\d{1,2})(?:[-/](\d{1,2}))?)?", metadata_date
+        metadata_date = parse_survey_date(grid.metadata.get("SURVEY_START"))
+        use_metadata = self.parameterAsInt(parameters, self.USE_METADATA_DATE, context) == 1
+        # Older Processing calls supplied a complete date before selecting a source.
+        legacy_explicit_date = (
+            self.USE_METADATA_DATE not in parameters
+            and all(parameters.get(key) not in (None, "") for key in (self.YEAR, self.MONTH, self.DAY))
+            and self.parameterAsInt(parameters, self.YEAR, context) >= 1900
         )
-        use_metadata = (
-            self.parameterAsInt(parameters, self.USE_METADATA_DATE, context) == 1
-        )
-        try:
-            if use_metadata and date_parts:
+        if use_metadata and metadata_date:
+            date = datetime.combine(metadata_date, time())
+            feedback.pushInfo(text(
+                "Survey date from raster metadata: {date}",
+                "Fecha del levantamiento de los metadatos del ráster: {date}",
+                "Data do levantamento dos metadados do raster: {date}",
+            ).format(date=metadata_date.isoformat()))
+        elif not use_metadata or legacy_explicit_date:
+            year = self.parameterAsInt(parameters, self.YEAR, context)
+            try:
+                if year < 1900:
+                    raise ValueError("invalid year")
                 date = datetime(
-                    int(date_parts.group(1)),
-                    int(date_parts.group(2) or 1),
-                    int(date_parts.group(3) or 1),
-                )
-                feedback.pushInfo(
-                    f"Survey date read from raster metadata: {metadata_date}"
-                )
-            else:
-                date = datetime(
-                    self.parameterAsInt(parameters, self.YEAR, context),
-                    self.parameterAsInt(parameters, self.MONTH, context),
+                    year, self.parameterAsInt(parameters, self.MONTH, context),
                     self.parameterAsInt(parameters, self.DAY, context),
                 )
-        except ValueError as error:
-            raise QgsProcessingException(f"Invalid survey date: {error}") from error
+            except ValueError as error:
+                raise QgsProcessingException(text(
+                    "Enter a valid survey date (year, month and day).",
+                    "Introduzca una fecha de levantamiento válida (año, mes y día).",
+                    "Informe uma data válida do levantamento (ano, mês e dia).",
+                )) from error
+        else:
+            raise QgsProcessingException(text(
+                "The raster has no valid survey date. Set the date source to 0 and enter the acquisition date.",
+                "El ráster no tiene una fecha de levantamiento válida. Cambie el origen de fecha a 0 e introduzca la fecha de adquisición.",
+                "O raster não tem uma data de levantamento válida. Altere a origem da data para 0 e informe a data de aquisição.",
+            ))
         longitude, latitude = self._grid_center_wgs84(grid)
         altitude = self.parameterAsDouble(parameters, self.ALTITUDE_KM, context)
         import_ppigrf()  # preserve the host's managed dependency search path
-        east, north, up = evaluate_igrf([longitude], [latitude], [altitude], date)
-        east, north, up = float(east[0]), float(north[0]), float(up[0])
-        horizontal = math.hypot(east, north)
-        self._field_inclination = math.degrees(math.atan2(-up, horizontal))
-        self._field_declination = math.degrees(math.atan2(east, north))
-        total = math.sqrt(east * east + north * north + up * up)
+        total, _horizontal, self._field_declination, self._field_inclination = (
+            igrf_direction_elements(longitude, latitude, altitude, date)
+        )
         feedback.pushInfo(
             "IGRF-14 (ppigrf/IAGA-VMOD) at raster center: "
             f"lon={longitude:.6f}, lat={latitude:.6f}, date={date.date()}, "
@@ -293,8 +319,8 @@ class MagneticDirectionTransformBase(SpectralFilterBase):
             self.parameterAsDouble(parameters, self.MAX_GAIN, context),
         )
 
-    def shortHelpString(self):
-        return super().shortHelpString() + self.tr(
+    def technicalHelpString(self):
+        return super().technicalHelpString() + self.tr(
             " Automatic mode evaluates IGRF-14 at the raster center and survey date. "
             "The gain cap stabilizes low-latitude singularities. Blank remanence angles "
             "assume induced magnetization parallel to the field."
@@ -318,10 +344,121 @@ class ReductionToPoleIgrfAlgorithm(MagneticDirectionTransformBase):
         return "reduction_to_pole_igrf"
 
     def displayName(self):
-        return self.tr("RTP — automatic IGRF-14 / manual (stabilized)")
+        return self.tr("RTP — Reduction to the pole (IGRF-14 / manual, stabilized)")
 
     def target_angles(self, parameters, context):
         return 90.0, 0.0
+
+
+class RtpTiltAlgorithm(ReductionToPoleIgrfAlgorithm):
+    """Legacy Processing entry point retained for saved models and recipes."""
+
+    FINAL_EXTENT = "FINAL_EXTENT"
+    TILT = "TILT"
+    TILT_LOWPASS = "TILT_LOWPASS"
+    TILT_HORIZONTAL_METHOD = "TILT_HORIZONTAL_METHOD"
+    def flags(self):
+        return super().flags() | QgsProcessingAlgorithm.FlagHideFromToolbox | QgsProcessingAlgorithm.FlagDeprecated
+
+    def name(self):
+        return "rtp_tilt"
+
+    def displayName(self):
+        return text("RTP + Tilt", "RTP + inclinación magnética (Tilt)", "RTP + inclinação magnética (Tilt)")
+
+    def initAlgorithm(self, config=None):
+        self.add_raster_parameters()
+        self.parameterDefinition(self.OUTPUT).setDescription(text(
+            "RTP GeoTIFF", "GeoTIFF de RTP", "GeoTIFF de RTP"))
+        self.addParameter(QgsProcessingParameterExtent(
+            self.FINAL_EXTENT, text("Final extent", "Extensión final", "Extensão final"),
+            optional=True,
+        ))
+        self.addParameter(QgsProcessingParameterRasterDestination(
+            self.TILT, text("Tilt GeoTIFF", "GeoTIFF de Tilt", "GeoTIFF de Tilt"),
+        ))
+        self.addParameter(QgsProcessingParameterNumber(
+            self.TILT_LOWPASS,
+            text("Tilt Butterworth cutoff (m, 0 = off)",
+                 "Corte Butterworth para Tilt (m, 0 = desactivado)",
+                 "Corte Butterworth para Tilt (m, 0 = desativado)"),
+            type=PROCESSING_NUMBER_DOUBLE, defaultValue=0.0, minValue=0.0,
+        ))
+        self.addParameter(QgsProcessingParameterEnum(
+            self.TILT_HORIZONTAL_METHOD,
+            text("Tilt X/Y derivatives", "Derivadas X/Y del Tilt", "Derivadas X/Y do Tilt"),
+            options=[
+                text("FFT (default)", "FFT (predeterminado)", "FFT (padrão)"),
+                text("Central differences", "Diferencias centrales", "Diferenças centrais"),
+            ],
+            defaultValue=0,
+        ))
+        self.add_filter_parameters()
+
+    def shortHelpString(self):
+        return text(
+            "Select the final extent within a projected magnetic RMI raster. RTP and positive-down Tilt in degrees are calculated together using up to 10 km of available data around the extent. If the extent is blank, the whole raster is used. Central differences change only the X/Y derivatives. The optional order-2 Butterworth affects Tilt only.",
+            "Selecciona la extensión final dentro de una grilla RMI magnética proyectada. El RTP y el Tilt positivo hacia abajo en grados se calculan juntos con hasta 10 km de datos disponibles alrededor. Si dejas la extensión vacía, se usa el ráster completo. Las diferencias centrales solo cambian las derivadas X/Y. El Butterworth opcional de orden 2 solo afecta al Tilt.",
+            "Selecione a extensão final dentro de uma grade RMI magnética projetada. O RTP e o Tilt positivo para baixo em graus são calculados juntos com até 10 km de dados disponíveis ao redor. Com a extensão vazia, usa-se todo o raster. As diferenças centrais mudam apenas as derivadas X/Y. O Butterworth opcional de ordem 2 afeta apenas o Tilt.",
+        )
+
+    def processAlgorithm(self, parameters, context, feedback):
+        source = self.input_grid(parameters, context, require_metric=True)
+        self.prepare(source, parameters, context, feedback)
+        layer = self.parameterAsRasterLayer(parameters, self.INPUT, context)
+        rect = self.parameterAsExtent(parameters, self.FINAL_EXTENT, context, layer.crs())
+        if parameters.get(self.FINAL_EXTENT) not in (None, "") and rect.isEmpty():
+            raise QgsProcessingException(text(
+                "Select a final extent with positive area.",
+                "Selecciona una extensión final con área positiva.",
+                "Selecione uma extensão final com área positiva.",
+            ))
+        working, out_slice = spectral_context(source, None if rect.isEmpty() else rect, feedback)
+        gt = working.geotransform
+        missing = nodata_mask(working)
+        orientation = to_regular_data_array(working, allow_missing=True)
+        prepared, state = prepare_fft_grid(orientation.data.values, 0, 25, 100)
+        e, n, k = frequency_grid(prepared.shape, abs(gt[5]), abs(gt[1]))
+        feedback.setProgress(25)
+        if feedback.isCanceled():
+            return {}
+        pole = apply_transfer(prepared, self.transfer(e, n, k, parameters, context))
+        rtp = restore_raster_order(finish_fft_grid(pole, state, False), orientation)
+        rtp = self.finalize_values(rtp, np.where(missing, np.nan, working.values), parameters, context)
+        cutoff = self.parameterAsDouble(parameters, self.TILT_LOWPASS, context)
+        feedback.setProgress(55)
+        if feedback.isCanceled():
+            return {}
+        central_xy = self.parameterAsEnum(parameters, self.TILT_HORIZONTAL_METHOD, context) == 1
+        tilt = tilt_from_prepared_grid(pole, e, n, k, abs(gt[5]), abs(gt[1]),
+                                      central_xy=central_xy, cutoff=cutoff)
+        tilt = restore_raster_order(finish_fft_grid(tilt, state, False), orientation)
+        metadata = dict(working.metadata,
+                        TW_NODATA="Nearest-filled FFT workspace only; original mask restored",
+                        TW_TILT_HORIZONTAL_METHOD="central_difference" if central_xy else "fft",
+                        TW_RTP_TILT_LOWPASS_METRES=str(cutoff))
+        final = replace(raster_window(working, *out_slice), metadata=metadata)
+        rtp_path = self.output_path(parameters, context)
+        tilt_path = self.parameterAsOutputLayer(parameters, self.TILT, context)
+        paths = {Path(name).resolve() for name in (rtp_path, tilt_path, source.source_path)}
+        if len(paths) != 3:
+            raise QgsProcessingException(text(
+                "Choose two distinct output files, different from the input.",
+                "Elige dos archivos de salida distintos entre sí y del archivo de entrada.",
+                "Escolha dois arquivos de saída distintos entre si e do arquivo de entrada.",
+            ))
+        def write_pair(paths):
+            write_geotiff(str(paths[0]), rtp[out_slice], final, self.output_description, output_nodata=np.nan)
+            write_geotiff(str(paths[1]), tilt[out_slice],
+                          replace(final, metadata=dict(metadata, TW_TILT_UNITS="degrees")),
+                          "Tilt angle in degrees (positive down)", output_nodata=np.nan)
+
+        try:
+            publish_outputs((rtp_path, tilt_path), write_pair, cancelled=feedback.isCanceled)
+        except InterruptedError:
+            return {}
+        feedback.setProgress(100)
+        return {self.OUTPUT: rtp_path, self.TILT: tilt_path}
 
 
 class ReductionToEquatorAlgorithm(MagneticDirectionTransformBase):
@@ -331,7 +468,7 @@ class ReductionToEquatorAlgorithm(MagneticDirectionTransformBase):
         return "reduction_to_equator"
 
     def displayName(self):
-        return self.tr("RTE — automatic IGRF-14 / manual (stabilized)")
+        return self.tr("RTE — Reduction to the equator (IGRF-14 / manual, stabilized)")
 
     def target_angles(self, parameters, context):
         return 0.0, self._field_declination

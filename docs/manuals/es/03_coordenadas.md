@@ -41,11 +41,28 @@ Comprobar tamaño, transformación afín, orientación de filas, centros de píx
 
 Mantener cero como dato válido cuando corresponda. NaN y máscara no significan amplitud nula. Revisar también escala y offset de las bandas para evitar aplicar el filtro a enteros almacenados en lugar de magnitudes físicas.
 
-Fuentes: [modelo raster GDAL](https://gdal.org/en/stable/user/raster_data_model.html), [transformaciones PROJ](https://proj.org/en/stable/usage/transformation.html) y [contrato independiente de coordenadas](../../development/standalone_acquisition.md).
+Fuentes: [modelo raster GDAL](https://gdal.org/en/stable/user/raster_data_model.html), [transformaciones PROJ](https://proj.org/en/stable/usage/transformation.html) y [contrato independiente de coordenadas](../../guides/standalone_acquisition.md).
 
 ## Implementación relacionada
 
 [coordinates](../../../terraworkbench_core/coordinates.py)
+
+## Unidades y marcos comunes
+
+| Magnitud | Unidad y marco |
+| --- | --- |
+| X/Y, celda, separación | m; CRS proyectado declarado explícitamente |
+| Z y altura | m; elevación absoluta positiva hacia arriba, datum vertical declarado; AGL requiere terreno compatible |
+| Tiempo | s; referencia GPS/UTC/POSIX declarada y normalización explícita; sin offset supuesto |
+| Campo / gradiente magnético | nT / nT/m |
+| Gravedad / contraste de densidad de inversión | mGal / g/cm3; campos nombrados kg/m3 conservan kg/m3 |
+| Susceptibilidad / MVI | susceptibilidad efectiva SI; campos explícitos _a_m en A/m no son intercambiables |
+| Dirección | grados salvo radianes explícitos; azimut de grilla horario desde norte de grilla; campo/heading geográficos usan norte verdadero y conversión explícita por convergencia |
+| Residual / lag | observado menos predicho; lag positivo toma input(t + lag); falta de soporte queda null |
+
+Se conservan cabeceras históricas; alias y sidecars de columnas indican unidades. No se infieren CRS, offset temporal ni datum vertical por magnitudes plausibles. La profundidad del modelo se refiere al techo de malla, no al terreno variable.
+
+![Formulario Reproyectar capa de QGIS con puntos UTM sintéticos y WGS 84 como CRS de destino.](../assets/es/release120-coordinates.png)
 
 ---
 

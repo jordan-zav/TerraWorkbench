@@ -32,11 +32,36 @@ Moving filters need complete windows and leave null edges. Butterworth uses forw
 
 Drift requires consistent times and epochs. Tide, Eötvös and motion corrections need compatible velocity channels and sign conventions; do not apply them merely because a heading field exists. These airborne steps do not automatically transfer to stationary land gravity.
 
-See [standalone acquisition](../../development/standalone_acquisition.md), [channel rules](../../guides/survey_workspaces.md) and [SciPy forward/backward SOS](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.sosfiltfilt.html).
+See [standalone acquisition](../../guides/standalone_acquisition.md), [channel rules](../../guides/survey_workspaces.md) and [SciPy forward/backward SOS](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.sosfiltfilt.html).
 
 ## Related implementation
 
 [channel_filters](../../../terraworkbench_core/channel_filters.py), [profile_distance](../../../terraworkbench_core/profile_distance.py), [profile_preparation](../../../terraworkbench_core/profile_preparation.py), [preprocessing](../../../terraworkbench_core/preprocessing.py), [survey_corrections](../../../terraworkbench_core/survey_corrections.py), [survey_correction_pipeline](../../../terraworkbench_core/survey_correction_pipeline.py), [magnetic_compensation](../../../terraworkbench_core/magnetic_compensation.py)
+
+## 1.2.0 operating contract
+
+A Connected survey job includes Flight QC after clock normalization and track segmentation. Its inputs identify original time, line, sensor, geometry and declared height channels. Every threshold and unit requires review before execution. The resulting QC layer provides a bit-combination legend, flag sources, missing-geometry counts and selection. The per-line/per-sensor summary, flagged rows, thresholds and source versions remain part of the review record. A missing flag is not evidence that an unconfigured check passed. Correcting a profile creates a versioned output, never an in-place table edit.
+
+The QC point layer retains the selected time channel, and preparation reports progress. The summary gives counts by check, including speed, clearance, heading, time, spacing and channel. Profile comparison allows two channels with undeclared units and shows a notice. The difference mode shows the subtraction at paired samples. Check units before interpreting the difference.
+
+![QC flags and legend](../assets/en/campaign_qc.png)
+
+![QC summary by line and sensor](../assets/en/qc_summary.png)
+
+## Shared units and frames
+
+| Quantity | Unit and frame |
+| --- | --- |
+| X/Y, cell size, baseline | m; explicitly declared projected CRS |
+| Z and height | m; absolute positive-up elevation, with declared vertical datum; AGL needs matching terrain |
+| Time | s; declared GPS/UTC/POSIX reference and explicit normalization; no guessed offset |
+| Magnetic field / gradient | nT / nT/m |
+| Gravity / inversion density contrast | mGal / g/cm3; explicitly named kg/m3 fields retain kg/m3 |
+| Susceptibility / MVI | SI effective susceptibility; explicit _a_m fields are A/m and are not interchangeable |
+| Direction | degrees unless explicitly radians; grid azimuth clockwise from grid north; geographic field/heading uses true north and explicit convergence conversion |
+| Residual / lag | observed minus predicted; positive lag samples input(t + lag); missing support remains null |
+
+Historical column names are preserved; display aliases and column sidecars carry units. No CRS, time offset or vertical datum is inferred from plausible magnitudes. Model depth is relative to the model top, not variable terrain.
 
 ---
 

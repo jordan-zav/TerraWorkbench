@@ -22,14 +22,7 @@ from .base import ProcessingAlgorithmBase
 
 from ..ui.i18n import translate
 from ..qgis_plugin.qgis_compat import FIELD_TYPE_BOOL, FIELD_TYPE_DOUBLE, PROCESSING_NUMBER_DOUBLE
-from ..compat.radiometry import (
-    background_correction,
-    dead_time_correction,
-    height_attenuation_correction,
-    sensitivity_calibration,
-    spectral_unmix,
-    terrestrial_dose_rate,
-)
+from ..terraworkbench_core.radiometry import correct_survey_record, spectral_unmix
 
 
 class RadiometricSurveyCorrectionAlgorithm(ProcessingAlgorithmBase):
@@ -239,29 +232,10 @@ class RadiometricSurveyCorrectionAlgorithm(ProcessingAlgorithmBase):
             ) and (dead_time <= 0.0 or (total_count is not None and total_count > 0.0))
             if valid:
                 try:
-                    if dead_time > 0.0:
-                        corrected_total = dead_time_correction([total_count], dead_time)[0]
-                        counts = np.asarray(raw) * (corrected_total / total_count)
-                    else:
-                        counts = np.asarray(raw, dtype=np.float64)
-                    counts = np.asarray(
-                        [background_correction([value], background)[0] for value, background in zip(counts, backgrounds)]
+                    values, valid = correct_survey_record(
+                        raw, total_count, dead_time, backgrounds, response, height,
+                        reference_height, attenuation, sensitivities,
                     )
-                    counts = spectral_unmix(
-                        [counts[0]], [counts[1]], [counts[2]], response
-                    )[:, 0]
-                    if fields["height"]:
-                        counts = np.asarray(
-                            [height_attenuation_correction([value], [height], reference_height, coefficient)[0] for value, coefficient in zip(counts, attenuation)]
-                        )
-                    concentrations = np.asarray(
-                        [sensitivity_calibration([value], sensitivity)[0] for value, sensitivity in zip(counts, sensitivities)]
-                    )
-                    dose = terrestrial_dose_rate(
-                        [concentrations[0]], [concentrations[1]], [concentrations[2]]
-                    )[0]
-                    values = [*counts.tolist(), *concentrations.tolist(), float(dose)]
-                    valid = bool(np.all(np.isfinite(values)))
                 except (ValueError, FloatingPointError):
                     valid = False
             output_feature = QgsFeature(output_fields)

@@ -33,11 +33,13 @@ from qgis.PyQt.QtWidgets import (
     QSplitter,
     QTabWidget,
     QMenu,
+    QMenuBar,
 )
 from qgis.core import QgsProject, QgsCoordinateReferenceSystem
 
 from ..qgis_plugin.qgis_compat import qt_enum
 from ..compat.survey_store import SurveyStore
+from ..terraworkbench_core.survey_store import available_name
 from ..terraworkbench_core.survey_explorer import (
     read_survey_page,
     read_survey_profile,
@@ -46,11 +48,41 @@ from ..terraworkbench_core.survey_explorer import (
 )
 from .survey_profile_widget import SurveyProfileWidget
 from .survey_sheet import (
-    SurveySheetModel, background, channel_description, channel_tooltip, line_spans, tr,
+    SurveySheetModel, background, channel_description, channel_tooltip, channel_label, line_label, line_spans, tr,
 )
+from .survey_properties_dialog import ACTION as PROPERTIES_ACTION
 from qgis.PyQt.QtCore import Qt
 
 KEY_WORKSPACE = "TerraWorkbench/surveyWorkspace"
+
+
+def describe_result(result):
+    """Short, translated status text for a finished database operation."""
+    items = result if isinstance(result, (list, tuple)) else [result]
+    if result is None or not items:
+        return tr("Done.", "Listo.", "Concluído.")
+    parts = []
+    for item in items:
+        if isinstance(item, dict) and item.get("name"):
+            text = str(item["name"])
+            if item.get("version") is not None:
+                text += f" v{item['version']}"
+            if isinstance(item.get("rows"), int):
+                text += " · " + f"{item['rows']:,} " + tr("rows", "filas", "linhas")
+            if item.get("invalid_rows"):
+                text += f" · {item['invalid_rows']:,} " + tr("invalid", "inválidas", "inválidas")
+            if "filled_values" in item:
+                text += f" · {item['filled_values']:,} " + tr("values filled", "valores rellenados", "valores preenchidos")
+            if "retained_values" in item:
+                text += f" · {item['valid_values']:,} " + tr("valid outputs", "salidas válidas", "saídas válidas")
+            parts.append(text)
+        elif isinstance(item, (str, Path)) and ("\\" in str(item) or "/" in str(item)):
+            parts.append(Path(item).name)
+        elif isinstance(item, (str, int, float)):
+            parts.append(str(item))
+        else:
+            return tr("Done.", "Listo.", "Concluído.")
+    return tr("Done: ", "Listo: ", "Concluído: ") + "; ".join(parts)
 
 
 def notify_survey_database(iface, root, database_id, name, owner):
@@ -59,7 +91,14 @@ def notify_survey_database(iface, root, database_id, name, owner):
     message_bar = iface.messageBar()
     widget = message_bar.createMessage("TerraWorkbench", name)
     button = QPushButton(widget)
-    widget.setWidget(button)
+    properties = QPushButton(widget)
+    properties.setObjectName('noticeViewPropertiesButton')
+    actions = QWidget(widget)
+    actions_layout = QHBoxLayout(actions)
+    actions_layout.setContentsMargins(0, 0, 0, 0)
+    actions_layout.addWidget(button)
+    actions_layout.addWidget(properties)
+    widget.setWidget(actions)
     notices = owner.__dict__.setdefault("_survey_notices", {})
     notices[id(widget)] = widget, button, name, message_bar
     widget.destroyed.connect(lambda _object=None, key=id(widget): notices.pop(key, None))
@@ -80,6 +119,26 @@ def notify_survey_database(iface, root, database_id, name, owner):
         message_bar.popWidget(widget)
 
     button.clicked.connect(open_database)
+
+    def view_properties():
+        target = reference()
+        if target is None or getattr(target, '_tw_disposing', False):
+            return
+        if isinstance(target, SurveyWorkspaceDialog):
+            workspace = target
+        else:
+            workspace = SurveyWorkspaceDialog(iface.mainWindow(), iface=iface)
+            target._import_properties_workspace = workspace
+        workspace.select_database(root, database_id)
+        workspace.show()
+        from qgis.PyQt.QtCore import QTimer
+        if workspace.worker is not None:
+            workspace.worker.finished.connect(lambda: QTimer.singleShot(0, lambda: workspace.survey_properties(database=database_id)))
+        else:
+            workspace.survey_properties(database=database_id)
+        message_bar.popWidget(widget)
+
+    properties.clicked.connect(view_properties)
     widget.setDuration(0)
     message_bar.pushItem(widget)
 
@@ -88,6 +147,9 @@ def translate_survey_notices(owner):
     for widget, button, name, _bar in getattr(owner, "_survey_notices", {}).values():
         widget.setText(tr("Survey imported", "Levantamiento importado", "Levantamento importado") + f" · {name}")
         button.setText(tr("Open database", "Abrir base de datos", "Abrir banco de dados"))
+        properties = widget.findChild(QPushButton, 'noticeViewPropertiesButton')
+        if properties is not None:
+            properties.setText(tr('View properties', 'Ver propiedades', 'Ver propriedades'))
 
 
 def close_survey_notices(owner):
@@ -120,6 +182,9 @@ class StoreWorker(QThread):
 
 class SurveyWorkspaceDialog(QDialog):
     profilesRequested = pyqtSignal(object, object)
+    inversionRequested = pyqtSignal(str)
+    gdbImportRequested = pyqtSignal()
+
     def __init__(self, parent=None, *, iface=None):
         super().__init__(parent)
         self._translations = []
@@ -131,7 +196,11 @@ class SurveyWorkspaceDialog(QDialog):
             "Bases de levantamientos",
             "Bancos de levantamentos",
         )
+        self.setWindowFlags(self.windowFlags() | qt_enum(Qt, "WindowType", "WindowMinMaxButtonsHint"))
         self.resize(1120, 760)
+        geometry = QSettings().value("TerraWorkbench/surveyWindowGeometry")
+        if geometry is not None:
+            self.restoreGeometry(geometry)
         self.setMinimumSize(780, 580)
         self.store = None
         self.worker = None
@@ -188,7 +257,139 @@ class SurveyWorkspaceDialog(QDialog):
         )
         processes.clicked.connect(self.show_processes)
         buttons.addWidget(processes)
+        grid = self._translated_widget(
+            QPushButton,
+            "Grid selected channel…",
+            "Crear grilla del canal seleccionado…",
+            "Gerar grade do canal selecionado…",
+        )
+        grid.clicked.connect(self.grid_selected_channel)
+        buttons.addWidget(grid)
+        analyze = self._translated_widget(
+            QPushButton, "Analyze channel", "Analizar canal", "Analisar canal"
+        )
+        menu = QMenu(analyze)
+        for labels, callback in (
+            (
+                ("Normalize clock…", "Normalizar reloj…", "Normalizar relógio…"),
+                self.normalize_clock,
+            ),
+            (
+                (
+                    "Segment flight tracks…",
+                    "Segmentar trayectorias…",
+                    "Segmentar trajetórias…",
+                ),
+                self.segment_tracks,
+            ),
+            (
+                (
+                    "Convert height reference…",
+                    "Convertir referencia de altura…",
+                    "Converter referência de altura…",
+                ),
+                self.convert_heights,
+            ),
+        ):
+            action = menu.addAction(tr(*labels))
+            self._bind_text(action.setText, *labels)
+            action.triggered.connect(callback)
+        menu.addSeparator()
+        for labels, algorithm in (
+            (
+                ("Flight QC…", "QC de vuelo…", "QC de voo…"),
+                "flight_line_quality_control",
+            ),
+            (
+                ("Line spacing QC…", "QC de espaciamiento…", "QC de espaçamento…"),
+                "interline_spacing_quality_control",
+            ),
+            (
+                ("Terrain clearance QC…", "QC de despeje…", "QC de altura livre…"),
+                "drape_dem_quality_control",
+            ),
+            (
+                (
+                    "Repeat line QC…",
+                    "QC de líneas repetidas…",
+                    "QC de linhas repetidas…",
+                ),
+                "repeat_line_quality_control",
+            ),
+            (
+                (
+                    "Estimate channel lag…",
+                    "Estimar desfase entre canales…",
+                    "Estimar atraso entre canais…",
+                ),
+                "automatic_channel_lag",
+            ),
+            (
+                ("Base station QC…", "QC de estación base…", "QC de estação base…"),
+                "base_station_quality_control",
+            ),
+            (
+                (
+                    "Magnetic corrections…",
+                    "Correcciones magnéticas…",
+                    "Correções magnéticas…",
+                ),
+                "correct_magnetic_survey_lines",
+            ),
+            (
+                (
+                    "Crossover leveling…",
+                    "Nivelación por cruces…",
+                    "Nivelamento por cruzamentos…",
+                ),
+                "crossover_line_leveling",
+            ),
+            (
+                (
+                    "Remove IGRF by date…",
+                    "Retirar IGRF por fecha…",
+                    "Remover IGRF por data…",
+                ),
+                "remove_igrf_main_field",
+            ),
+            (
+                (
+                    "Scalar magnetic inversion…",
+                    "Inversión magnética escalar…",
+                    "Inversão magnética escalar…",
+                ),
+                "invert_magnetic_susceptibility_3d",
+            ),
+            (
+                (
+                    "Magnetic vector inversion…",
+                    "Inversión magnética vectorial…",
+                    "Inversão magnética vetorial…",
+                ),
+                "invert_magnetic_vector_3d",
+            ),
+        ):
+            action = menu.addAction(tr(*labels))
+            self._bind_text(action.setText, *labels)
+            action.triggered.connect(
+                lambda checked=False, key=algorithm: self.to_qgis(process=key)
+            )
+        analyze.setMenu(menu)
+        self._analysis_menu = menu
+        buttons.addWidget(analyze)
         body.addWidget(self.path_label)
+        geometry_tools = QHBoxLayout()
+        self.crs_label = QLabel()
+        self.crs_label.setWordWrap(True)
+        geometry_tools.addWidget(self.crs_label, 1)
+        for labels, mode in (
+            (("Assign coordinates / CRS…", "Asignar coordenadas / CRS…", "Atribuir coordenadas / SRC…"), 0),
+            (("Reproject coordinates…", "Reproyectar coordenadas…", "Reprojetar coordenadas…"), 1),
+        ):
+            button = self._translated_widget(QPushButton, *labels)
+            button.clicked.connect(lambda checked=False, m=mode: self.coordinates(mode=m))
+            geometry_tools.addWidget(button)
+        body.addLayout(geometry_tools)
         splitter = QSplitter(qt_enum(Qt, "Orientation", "Horizontal"))
         body.addWidget(splitter, 1)
         sidebar = QWidget()
@@ -339,7 +540,20 @@ class SurveyWorkspaceDialog(QDialog):
         )
         menu = QMenu(self.actions_button)
         self.actions_button.setMenu(menu)
+        self._channel_actions = {}
+        self._bind_text(menu.setTitle, "Channel actions…", "Acciones de canales…", "Ações de canais…")
         side.addWidget(self.actions_button)
+        self.properties_button = self._translated_widget(QPushButton, *PROPERTIES_ACTION)
+        self.properties_button.setObjectName('surveyPropertiesButton')
+        self.properties_button.clicked.connect(self.survey_properties)
+        side.addWidget(self.properties_button)
+        self.import_properties_button = self._translated_widget(
+            QPushButton, 'View properties', 'Ver propiedades', 'Ver propriedades')
+        self.import_properties_button.setObjectName('importViewPropertiesButton')
+        self.import_properties_button.clicked.connect(
+            lambda: self.survey_properties(database=getattr(self, '_last_import_database', None)))
+        self.import_properties_button.hide()
+        side.addWidget(self.import_properties_button)
         for index, (labels, callback) in enumerate(
             (
                 (("Preview", "Vista previa", "Prévia"), self.preview),
@@ -353,6 +567,10 @@ class SurveyWorkspaceDialog(QDialog):
                     ),
                     self.rename,
                 ),
+                (("Statistics…", "Estadísticas…", "Estatísticas…"), self.channel_statistics),
+                (("Archive channel…", "Archivar canal…", "Arquivar canal…"), self.delete_channel),
+                (("Restore channel…", "Restaurar canal…", "Restaurar canal…"), self.restore_channel),
+                (("Delete permanently…", "Eliminar definitivamente…", "Excluir definitivamente…"), self.purge_channel),
                 (("Export CSV", "Exportar CSV", "Exportar CSV"), self.export),
                 (
                     (
@@ -379,11 +597,37 @@ class SurveyWorkspaceDialog(QDialog):
                     ("Channel pipeline…", "Pipeline del canal…", "Pipeline do canal…"),
                     self.channel_pipeline,
                 ),
+                (
+                    (
+                        "Connected survey job…",
+                        "Trabajo conectado del levantamiento…",
+                        "Trabalho conectado do levantamento…",
+                    ),
+                    self.survey_job,
+                ),
+                (
+                    (
+                        "Controls, lag and heading…",
+                        "Controles, lag y rumbo…",
+                        "Controles, lag e rumo…",
+                    ),
+                    self.survey_calibration,
+                ),
+                (
+                    ("UAV sensor compensation…", "Compensación de sensores UAV…", "Compensação de sensores UAV…"),
+                    self.survey_compensation,
+                ),
+                (
+                    ("Prepare wide sensors…", "Preparar sensores anchos…", "Preparar sensores largos…"),
+                    self.wide_sensors,
+                ),
             )
         ):
             action = menu.addAction("")
             self._bind_text(action.setText, *labels)
             action.triggered.connect(lambda checked=False, fn=callback: fn())
+            self._channel_actions[callback.__name__] = action
+        self._build_menus(body)
         self.views = QTabWidget()
         view.addWidget(self.views, 1)
         table_page = QWidget()
@@ -392,27 +636,58 @@ class SurveyWorkspaceDialog(QDialog):
         line_tools = QHBoxLayout()
         self.line_selector = QComboBox()
         self.line_selector.setEditable(True)
-        self.line_selector.setInsertPolicy(qt_enum(QComboBox, "InsertPolicy", "NoInsert"))
-        self.line_selector.completer().setFilterMode(qt_enum(Qt, "MatchFlag", "MatchContains"))
+        self.line_selector.setInsertPolicy(
+            qt_enum(QComboBox, "InsertPolicy", "NoInsert")
+        )
+        self.line_selector.completer().setFilterMode(
+            qt_enum(Qt, "MatchFlag", "MatchContains")
+        )
         self.line_previous = self._translated_widget(QPushButton, "‹", "‹", "‹")
         self.line_next = self._translated_widget(QPushButton, "›", "›", "›")
         self.line_previous.setFixedWidth(30)
         self.line_next.setFixedWidth(30)
-        self._bind_text(self.line_previous.setToolTip, "Previous line", "Línea anterior", "Linha anterior")
-        self._bind_text(self.line_next.setToolTip, "Next line", "Línea siguiente", "Próxima linha")
-        self.line_field = self._translated_widget(QPushButton, "Line channel…", "Canal de línea…", "Canal de linha…")
+        self._bind_text(
+            self.line_previous.setToolTip,
+            "Previous line",
+            "Línea anterior",
+            "Linha anterior",
+        )
+        self._bind_text(
+            self.line_next.setToolTip, "Next line", "Línea siguiente", "Próxima linha"
+        )
+        self.line_field = self._translated_widget(
+            QPushButton, "Line channel…", "Canal de línea…", "Canal de linha…"
+        )
         self.line_field.clicked.connect(self._choose_line_channel)
-        columns = self._translated_widget(QPushButton, "Columns…", "Columnas…", "Colunas…")
+        columns = self._translated_widget(
+            QPushButton, "Columns…", "Columnas…", "Colunas…"
+        )
         columns.clicked.connect(self._choose_columns)
-        profiles = self._translated_widget(QPushButton, "Profiles", "Perfiles", "Perfis")
+        profiles = self._translated_widget(
+            QPushButton, "Profiles", "Perfiles", "Perfis"
+        )
         profiles.setObjectName("surveyProfiles")
         profiles.clicked.connect(self._open_line_profiles)
-        for widget in (self.line_previous, self.line_selector, self.line_next,
-                       self.line_field, columns, profiles):
+        for widget in (
+            self.line_previous,
+            self.line_selector,
+            self.line_next,
+            self.line_field,
+            columns,
+            profiles,
+        ):
             line_tools.addWidget(widget, 1 if widget is self.line_selector else 0)
         table_layout.addLayout(line_tools)
-        self.line_previous.clicked.connect(lambda: self.line_selector.setCurrentIndex(self.line_selector.currentIndex() - 1))
-        self.line_next.clicked.connect(lambda: self.line_selector.setCurrentIndex(self.line_selector.currentIndex() + 1))
+        self.line_previous.clicked.connect(
+            lambda: self.line_selector.setCurrentIndex(
+                self.line_selector.currentIndex() - 1
+            )
+        )
+        self.line_next.clicked.connect(
+            lambda: self.line_selector.setCurrentIndex(
+                self.line_selector.currentIndex() + 1
+            )
+        )
         self.line_selector.currentIndexChanged.connect(self._select_line)
         navigation = QHBoxLayout()
         self.page_first = self._translated_widget(
@@ -463,14 +738,33 @@ class SurveyWorkspaceDialog(QDialog):
         table_layout.addWidget(self.page_controls)
         self.table = QTableView()
         self.sheet_model = SurveySheetModel(self.table)
-        self.sheet_model.failed.connect(lambda error: self._set_result(self.page_status, error))
+        self.sheet_model.failed.connect(
+            lambda error: self._set_result(self.page_status, error)
+        )
         self.table.setModel(self.sheet_model)
         self.table.setAlternatingRowColors(True)
-        self.table.verticalHeader().setSectionResizeMode(qt_enum(QHeaderView, "ResizeMode", "Fixed"))
-        self.table.verticalHeader().setDefaultSectionSize(self.table.fontMetrics().height() + 8)
-        self.table.horizontalHeader().setContextMenuPolicy(qt_enum(Qt, "ContextMenuPolicy", "CustomContextMenu"))
-        self.table.horizontalHeader().customContextMenuRequested.connect(self._column_menu)
+        self.table.verticalHeader().setSectionResizeMode(
+            qt_enum(QHeaderView, "ResizeMode", "Fixed")
+        )
+        self.table.verticalHeader().setDefaultSectionSize(
+            self.table.fontMetrics().height() + 8
+        )
+        self.table.horizontalHeader().setContextMenuPolicy(
+            qt_enum(Qt, "ContextMenuPolicy", "CustomContextMenu")
+        )
+        self.table.horizontalHeader().customContextMenuRequested.connect(
+            self._column_menu
+        )
         self.table.clicked.connect(self._sheet_clicked)
+        self.table.horizontalHeader().sectionClicked.connect(self._sheet_column_clicked)
+        self.table.selectionModel().currentChanged.connect(
+            lambda current, previous: self._sheet_clicked(current) if current.isValid() else None
+        )
+        for widget, callback in ((self.databases_list, self._database_menu),
+                                 (self.channels_list, self._channel_menu),
+                                 (self.line_selector, self._line_menu)):
+            widget.setContextMenuPolicy(qt_enum(Qt, "ContextMenuPolicy", "CustomContextMenu"))
+            widget.customContextMenuRequested.connect(callback)
         self.table.setEditTriggers(
             qt_enum(QAbstractItemView, "EditTrigger", "NoEditTriggers")
         )
@@ -612,9 +906,7 @@ class SurveyWorkspaceDialog(QDialog):
             "Amostra selecionada",
         )
         self.tasks.cancelRequested.connect(
-            lambda: (
-                self.worker.requestInterruption() if self.worker is not None else None
-            )
+            self._request_task_interruption
         )
         layout.addWidget(self.tasks)
         self._fill_line_selector()
@@ -625,6 +917,148 @@ class SurveyWorkspaceDialog(QDialog):
                 self.set_project(saved)
             except Exception as error:
                 self._set_result(self.status, str(error))
+
+    def _build_menus(self, body):
+        """One discoverable menu bar; existing actions keep their original slots."""
+        self.menu_bar = QMenuBar(self.controls)
+        self.menu_bar.setNativeMenuBar(False)
+        self.menu_bar.setObjectName("surveyMenuBar")
+        body.insertWidget(0, self.menu_bar)
+        self.workspace_menus = {}
+        for key, labels in (
+            ("database", ("Database", "Base", "Banco")),
+            ("line", ("Line", "Línea", "Linha")),
+            ("channel", ("Channel", "Canal", "Canal")),
+            ("tools", ("Tools", "Herramientas", "Ferramentas")),
+        ):
+            menu = self.menu_bar.addMenu("")
+            menu.setObjectName("surveyMenu_" + key)
+            self._bind_text(menu.setTitle, *labels)
+            self.workspace_menus[key] = menu
+
+        def add(menu, labels, callback, key):
+            action = menu.addAction("")
+            action.setObjectName("surveyAction_" + key)
+            self._bind_text(action.setText, *labels)
+            action.triggered.connect(lambda checked=False: callback())
+            return action
+
+        base = self.workspace_menus["database"]
+        add(base, PROPERTIES_ACTION, self.survey_properties, 'survey_properties')
+        for key, labels in (
+            ("new_project", ("New project…", "Nuevo proyecto…", "Novo projeto…")),
+            ("open_project", ("Open project…", "Abrir proyecto…", "Abrir projeto…")),
+        ):
+            add(base, labels, lambda key=key: getattr(self, key)(), key)
+        imports = base.addMenu("")
+        imports.setObjectName("surveyMenu_import")
+        self._bind_text(imports.setTitle, "Import", "Importar", "Importar")
+        add(imports, ("Text, CSV, XYZ or TSV…", "Texto, CSV, XYZ o TSV…", "Texto, CSV, XYZ ou TSV…"),
+            self.import_files, "import_text")
+        add(imports, ("Parquet…", "Parquet…", "Parquet…"), self.import_files, "import_parquet")
+        add(imports, ("Geosoft GeoDatabase (.gdb)…", "GeoDatabase Geosoft (.gdb)…", "GeoDatabase Geosoft (.gdb)…"),
+            self.gdbImportRequested.emit, "import_gdb")
+        base.addAction(self._channel_actions["export"])
+        base.addSeparator()
+        for key, labels in (
+            ("rename", ("Rename database…", "Renombrar base…", "Renomear banco…")),
+            ("duplicate", ("Duplicate database…", "Duplicar base…", "Duplicar banco…")),
+            ("delete", ("Archive database…", "Archivar base…", "Arquivar banco…")),
+            ("restore", ("Restore database…", "Restaurar base…", "Restaurar banco…")),
+            ("purge", ("Delete permanently…", "Eliminar definitivamente…", "Excluir definitivamente…")),
+        ):
+            add(base, labels, lambda key=key: self.database_action(key), "database_" + key)
+        base.addSeparator()
+        base.addAction(self._channel_actions["coordinates"])
+        add(base, ("Reproject coordinates…", "Reproyectar coordenadas…", "Reprojetar coordenadas…"),
+            lambda: self.coordinates(mode=1), "reproject")
+        base.addAction(self._channel_actions["to_qgis"])
+
+        line = self.workspace_menus["line"]
+        add(line, ("Choose line…", "Elegir línea…", "Escolher linha…"), lambda: self.line_selector.showPopup(), "choose_line")
+        add(line, ("All rows", "Todas las filas", "Todas as linhas"),
+            lambda: self.line_selector.setCurrentIndex(self.line_selector.count() - 1), "all_lines")
+        add(line, ("Line channel…", "Canal de línea…", "Canal de linha…"), self._choose_line_channel, "line_channel")
+        add(line, ("Profiles", "Perfiles", "Perfis"), self._open_line_profiles, "profiles")
+        for key, labels in (
+            ("traverse", ("Set traverse", "Asignar vuelo", "Atribuir voo")),
+            ("tie", ("Set tie", "Asignar control", "Atribuir controle")),
+            ("other", ("Set other", "Asignar otra", "Atribuir outra")),
+        ):
+            add(line, labels, lambda key=key: self.line_type(key), "line_type_" + key)
+
+        from .database_tools_dialog import TITLES as DATABASE_TITLES
+        for key in ("split", "join", "statistics"):
+            add(line, DATABASE_TITLES[key], lambda key=key: self.database_tool(key), "db_" + key)
+
+        from .database_structure_dialog import TITLES as STRUCTURE_TITLES
+        for key in ("renumber", "reverse", "kinematics"):
+            add(line, STRUCTURE_TITLES[key], lambda key=key: self.database_structure_tool(key), "db_" + key)
+        for key in ("clip", "resample"):
+            add(self.workspace_menus["database"], STRUCTURE_TITLES[key], lambda key=key: self.database_structure_tool(key), "db_" + key)
+        channel = self.workspace_menus["channel"]
+        for key in ("preview", "calculate", "filter_signal"):
+            channel.addAction(self._channel_actions[key])
+        from .channel_operation_dialog import TITLES
+        for key in ("fill_gaps", "decimate", "derivative"):
+            add(channel, TITLES[key], lambda key=key: self.channel_operation(key), key)
+        channel.addSeparator()
+        for key in ("duplicate", "rename", "channel_statistics"):
+            channel.addAction(self._channel_actions[key])
+        add(channel, STRUCTURE_TITLES["format"], lambda: self.database_structure_tool("format"), "db_format")
+        add(channel, ("Histogram…", "Histograma…", "Histograma…"), self.channel_histogram, "histogram")
+        for key in ("delete_channel", "restore_channel", "purge_channel", "history", "channel_pipeline"):
+            channel.addAction(self._channel_actions[key])
+
+        tools = self.workspace_menus["tools"]
+        for key in ("survey_job", "survey_calibration", "survey_compensation", "wide_sensors"):
+            tools.addAction(self._channel_actions[key])
+        add(tools, ("Grid selected channel…", "Crear grilla del canal seleccionado…", "Gerar grade do canal selecionado…"), self.grid_selected_channel, "grid")
+        tools.addMenu(self._analysis_menu)
+        self._bind_text(self._analysis_menu.setTitle, "Analyze channel", "Analizar canal", "Analisar canal")
+        add(tools, ("All geophysical processes…", "Todos los procesos geofísicos…", "Todos os processos geofísicos…"), self.show_processes, "all_processes")
+
+    def channel_operation(self, operation):
+        selection = self.require_selection(channels=False, single=True)
+        if not selection:
+            return
+        from .channel_operation_dialog import FillGapsDialog, DecimateChannelDialog, AlongLineDerivativeDialog
+        from ..terraworkbench_core.channel_operations import publish_channel_operation
+        database, names = selection[0][0], selection[1]
+        cls = {"fill_gaps": FillGapsDialog, "decimate": DecimateChannelDialog, "derivative": AlongLineDerivativeDialog}[operation]
+        dialog = cls(self.store, database, names[0] if names else "", self, line=getattr(self, "_line_channel", ""))
+        try:
+            if dialog.exec() != qt_enum(QDialog, "DialogCode", "Accepted"):
+                return
+            options, source, output = dialog.options, dialog.input_name, dialog.output_name
+        finally:
+            dialog.deleteLater()
+        store = self.store
+        names = {source, options.line} | ({options.axis} if options.domain != "samples" else set())
+        versions = {c["name"]: c["version_id"] for c in store.channels(database) if c["name"] in names}
+        self.start(lambda cancel, progress: publish_channel_operation(
+            store, database, source, output, options, cancel=cancel, progress=progress,
+            expected_versions=versions))
+
+    def channel_histogram(self):
+        selection = self.require_selection(single=True)
+        if not selection or len(selection[1]) != 1:
+            return
+        from ..terraworkbench_core.channel_operations import channel_histogram
+        from .channel_histogram_dialog import ChannelHistogramDialog
+        database, channel = selection[0][0], selection[1][0]
+        store, filters = self.store, self.filters()
+        line = self.line_selector.currentData()
+        if line is not None and getattr(self, "_line_channel", None):
+            filters[self._line_channel] = [str(line)]
+
+        def show(result):
+            self._set_result(self.status, lambda: describe_result(result))
+            dialog = ChannelHistogramDialog(result, self)
+            dialog.setAttribute(qt_enum(Qt, "WidgetAttribute", "WA_DeleteOnClose"))
+            dialog.show()
+        self.start(lambda cancel, progress: channel_histogram(store, database, channel,
+            filters=filters, cancel=cancel, progress=progress), show)
 
     def _bind_text(self, setter, *labels):
         self._translations.append((setter, labels))
@@ -674,6 +1108,7 @@ class SurveyWorkspaceDialog(QDialog):
         for widget, render in self._results.items():
             widget.setText(render())
         self.update_filter_caption()
+        self._update_crs_header(self.selected_databases())
         self.sheet_model.retranslate()
         translate_survey_notices(self)
         self._fill_line_selector(preserve=True)
@@ -782,9 +1217,16 @@ class SurveyWorkspaceDialog(QDialog):
         self.refresh_channels()
 
     def selected_databases(self):
-        return [item.data(256) for item in self.databases_list.selectedItems()]
+        selected = [item.data(256) for item in self.databases_list.selectedItems()]
+        if not selected and self.databases_list.count() == 1:
+            return [self.databases_list.item(0).data(256)]
+        return selected
 
     def selected_channels(self):
+        columns = self.table.selectionModel().selectedColumns()
+        if columns:
+            return [self.sheet_model.channels[index.column()]["name"] for index in columns
+                    if index.column() < len(self.sheet_model.channels)]
         if self._sheet_channel in self._channel_info:
             return [self._sheet_channel]
         return self._sidebar_channels()
@@ -807,6 +1249,7 @@ class SurveyWorkspaceDialog(QDialog):
         self.filter_channel.clear()
         self.filter_channel.addItem("—", None)
         ids = self.selected_databases()
+        self._update_crs_header(ids)
         changed = tuple(ids) != self._last_db_ids
         self._channel_info = {}
         for combo, _ in choices:
@@ -868,14 +1311,14 @@ class SurveyWorkspaceDialog(QDialog):
             if row["name"] not in common:
                 continue
             self._channel_info[row["name"]] = row
-            item = QListWidgetItem(channel_description(row) if len(ids) == 1 else row["name"])
+            item = QListWidgetItem(channel_description(row) if len(ids) == 1 else channel_label(row))
             item.setData(256, row["name"])
             item.setToolTip(channel_tooltip(row))
             self.channels_list.addItem(item)
             item.setSelected(row["name"] in selected)
-            self.filter_channel.addItem(row["name"], row["name"])
+            self.filter_channel.addItem(channel_label(row), row["name"])
             for combo, _ in choices:
-                combo.addItem(row["name"], row["name"])
+                combo.addItem(channel_label(row), row["name"])
         self.filter_channel.setCurrentIndex(
             max(0, self.filter_channel.findData(filter_name))
         )
@@ -887,6 +1330,9 @@ class SurveyWorkspaceDialog(QDialog):
             )
             roles = metadata.get("channel_roles", {})
             by_id = {row["id"]: row["name"] for row in rows}
+            date = by_id.get(roles.get("date"))
+            if date:
+                self.filter_channel.setCurrentIndex(self.filter_channel.findData(date))
             for combo, role, aliases in (
                 (self.profile_group, "line", ("line", "track", "transect", "traverse")),
                 (self.profile_sensor, "sensor", ("sensor", "sensor_id", "sensor id")),
@@ -937,6 +1383,7 @@ class SurveyWorkspaceDialog(QDialog):
         roles = metadata.get("channel_roles", {})
         override = QSettings().value(self._sheet_setting("line"), "", type=str)
         self._line_channel = by_id.get(override) or by_id.get(roles.get("line")) or channels.line
+        self.sheet_model.line_channel = self._line_channel
         leading = [self._line_channel, channels.fiducial or channels.time, channels.x, channels.y]
         ordered = dict.fromkeys(name for name in [*leading, *by_name] if name in by_name)
         self._sheet_columns = [by_name[name] for name in ordered]
@@ -983,13 +1430,14 @@ class SurveyWorkspaceDialog(QDialog):
         was_all = preserve and value is None
         self.line_selector.blockSignals(True)
         self.line_selector.clear()
+        kinds = {
+            "traverse": tr("Traverse", "Vuelo", "Voo"),
+            "tie": tr("Tie", "Control", "Controle"),
+            "other": tr("Other", "Otra", "Outra"),
+        }
         for line, (_, _, kind) in self._lines.items():
-            title = str(line)
-            label = {
-                "traverse": tr("Traverse", "Vuelo", "Voo"),
-                "tie": tr("Tie", "Control", "Controle"),
-                "other": tr("Other", "Otra", "Outra"),
-            }.get(kind)
+            title = line_label(line)
+            label = kinds.get(kind)
             self.line_selector.addItem(f"{title} · {label}" if label else title, line)
         self.line_selector.addItem(tr("All rows", "Todas las filas", "Todas as linhas"), None)
         index = self.line_selector.count() - 1 if was_all else self.line_selector.findData(value)
@@ -999,6 +1447,7 @@ class SurveyWorkspaceDialog(QDialog):
         channel = getattr(self, "_line_channel", None)
         caption = tr("Line channel…", "Canal de línea…", "Canal de linha…")
         if channel:
+            channel = channel_label(self._channel_info.get(channel, {"name": channel}))
             short = self.line_field.fontMetrics().elidedText(
                 channel, qt_enum(Qt, "TextElideMode", "ElideMiddle"), 135
             )
@@ -1053,13 +1502,15 @@ class SurveyWorkspaceDialog(QDialog):
             return
         automatic = tr("Automatic", "Automático", "Automático")
         names = [channel["name"] for channel in self._sheet_columns]
-        options = [automatic, *names]
-        initial = options.index(self._line_channel) if self._line_channel in names else 0
+        labels = [channel_label(channel) for channel in self._sheet_columns]
+        options = [automatic, *labels]
+        initial = names.index(self._line_channel) + 1 if self._line_channel in names else 0
         chosen, ok = QInputDialog.getItem(self, self.line_field.text(), tr(
             "Line identifier", "Identificador de línea", "Identificador de linha",
         ), options, initial, False)
         if ok:
-            value = self._channel_info[chosen]["id"] if chosen in names else ""
+            name = names[labels.index(chosen)] if chosen in labels else None
+            value = self._channel_info[name]["id"] if name else ""
             QSettings().setValue(self._sheet_setting("line"), value)
             self._refresh_sheet(self.selected_databases(), force=True)
 
@@ -1116,8 +1567,10 @@ class SurveyWorkspaceDialog(QDialog):
         if section < 0:
             return
         channel = self.sheet_model.channels[section]
+        self._sheet_column_clicked(section)
         hidden = self._hidden_columns()
         menu = QMenu(header)
+        menu.addMenu(self.actions_button.menu())
         hide = menu.addAction(tr("Hide column", "Ocultar columna", "Ocultar coluna"))
         hide.setEnabled(len(hidden) < len(self._sheet_columns) - 1)
         hide.triggered.connect(lambda: self._save_columns(hidden | {channel["id"]}))
@@ -1126,10 +1579,18 @@ class SurveyWorkspaceDialog(QDialog):
         menu.deleteLater()
 
     def _sidebar_channels_changed(self):
+        self.table.clearSelection()
         self._sheet_channel = None
         self._refresh_sheet_profile()
 
+    def _sheet_column_clicked(self, section):
+        if 0 <= section < len(self.sheet_model.channels):
+            self._sheet_channel = self.sheet_model.channels[section]["name"]
+            self._refresh_sheet_profile()
+
     def _sheet_clicked(self, index):
+        if not index.isValid() or index.column() >= len(self.sheet_model.channels):
+            return
         self._sheet_channel = self.sheet_model.channels[index.column()]["name"]
         self._sheet_row = index.row() + 1 if self.line_selector.currentData() is not None else None
         if self._auto_profile:
@@ -1242,7 +1703,7 @@ class SurveyWorkspaceDialog(QDialog):
                     )
                 return message
 
-            self._set_result(self.status, summary)
+            self.status.clear()
 
         self.start(
             run,
@@ -1270,12 +1731,10 @@ class SurveyWorkspaceDialog(QDialog):
             self,
         )
         self.worker = StoreWorker(operation, self)
-        self.progress_dialog.canceled.connect(self.worker.requestInterruption)
-        self.worker.progress.connect(
-            lambda n: self.progress_dialog.setLabelText(
-                tr("Rows: ", "Filas: ", "Linhas: ") + n
-            )
-        )
+        self.progress_dialog.setAutoClose(False)
+        self.progress_dialog.setAutoReset(False)
+        self.progress_dialog.canceled.connect(self.tasks.request_cancel)
+        self.worker.progress.connect(self._show_worker_progress)
         self.worker.completed.connect(lambda result: self.completed(result, success))
         self.worker.failed.connect(self.task_failed)
         self.worker.progress.connect(self.tasks.progress)
@@ -1294,10 +1753,31 @@ class SurveyWorkspaceDialog(QDialog):
         self.progress_dialog.show()
         self.worker.start()
 
+    def _request_task_interruption(self):
+        if self.worker is None:
+            return
+        self.worker.requestInterruption()
+        self.progress_dialog.setLabelText(tr(
+            'Cancelling…', 'Cancelando…', 'Cancelando…'))
+        button = self.progress_dialog.findChild(QPushButton)
+        if button is not None:
+            button.setEnabled(False)
+
+    def _show_worker_progress(self, value):
+        if self.tasks.active and self.tasks.active['state'] == 'cancel_requested':
+            return
+        if value.endswith("%") and value[:-1].isdecimal():
+            self.progress_dialog.setRange(0, 100)
+            self.progress_dialog.setValue(int(value[:-1]))
+            return
+        self.progress_dialog.setLabelText(
+            tr("Rows: ", "Filas: ", "Linhas: ") + value if value.isdecimal() else value
+        )
+
     def completed(self, result, callback):
         self._task_state = "completed"
         if callback is None:
-            self._set_result(self.status, str(result))
+            self._set_result(self.status, lambda: describe_result(result))
         self.refresh()
         if callback:
             try:
@@ -1315,6 +1795,7 @@ class SurveyWorkspaceDialog(QDialog):
             self._task_state if self._task_state != "running" else "failed",
             self.status.text(),
         )
+        self.progress_dialog.canceled.disconnect(self.tasks.request_cancel)
         self.progress_dialog.close()
         self.progress_dialog.deleteLater()
         self.worker.deleteLater()
@@ -1327,12 +1808,56 @@ class SurveyWorkspaceDialog(QDialog):
         elif self._close_requested:
             self.close()
 
+    @staticmethod
+    def _localized_error(message):
+        return {
+            "This database name is already in use (including archived entries).": tr(
+                "This database name is already in use (including archived entries).",
+                "El nombre de la base ya está en uso, incluidas las bases archivadas.",
+                "O nome do banco já está em uso, incluindo os bancos arquivados."),
+            "This channel name is already in use (including archived entries).": tr(
+                "This channel name is already in use (including archived entries).",
+                "El nombre del canal ya está en uso, incluidos los canales archivados.",
+                "O nome do canal já está em uso, incluindo os canais arquivados."),
+            "Archive the database before permanently deleting it.": tr(
+                "Archive the database before permanently deleting it.",
+                "Archiva la base antes de eliminarla definitivamente.",
+                "Arquive o banco antes de excluí-lo definitivamente."),
+            "Archive the channel before permanently deleting it.": tr(
+                "Archive the channel before permanently deleting it.",
+                "Archiva el canal antes de eliminarlo definitivamente.",
+                "Arquive o canal antes de excluí-lo definitivamente."),
+            "Channel operation exceeds the 3,000,000 row memory budget": tr(
+                "This operation supports up to 3,000,000 rows per database.",
+                "Esta operación admite hasta 3.000.000 de filas por base.",
+                "Esta operação admite até 3.000.000 de linhas por banco."),
+            "Choose a new output channel name": tr(
+                "Choose a new output channel name.", "Elige un nombre nuevo para el canal de salida.",
+                "Escolha um nome novo para o canal de saída."),
+            "Choose numeric signal and axis channels": tr(
+                "Choose numeric signal and axis channels.", "Elige canales numéricos de señal y eje.",
+                "Escolha canais numéricos de sinal e eixo."),
+            "Signal contains infinite values": tr(
+                "The input channel contains infinite values; review it before processing.",
+                "El canal de entrada contiene valores infinitos; revísalo antes de procesar.",
+                "O canal de entrada contém valores infinitos; revise antes de processar."),
+            "Channel has an assigned role; assign a replacement first": tr(
+                "Channel has an assigned role; assign a replacement first.",
+                "El canal tiene un rol asignado; asigna primero un reemplazo.",
+                "O canal tem uma função atribuída; atribua primeiro um substituto."),
+            "Unknown line type": tr("Unknown line type.", "Tipo de línea desconocido.", "Tipo de linha desconhecido."),
+            "Unknown database": tr("Unknown database.", "Base desconocida.", "Banco desconhecido."),
+            "Unknown channel": tr("Unknown channel.", "Canal desconocido.", "Canal desconhecido."),
+        }.get(message, message)
+
     def fail(self, message):
+        message = self._localized_error(message)
         self._set_result(self.status, message)
         if not self._dispose:
             QMessageBox.warning(self, "TerraWorkbench", message)
 
     def closeEvent(self, event):
+        QSettings().setValue("TerraWorkbench/surveyWindowGeometry", self.saveGeometry())
         if self.worker is not None:
             self._close_requested = True
             self.worker.requestInterruption()
@@ -1370,8 +1895,31 @@ class SurveyWorkspaceDialog(QDialog):
             return
         from .text_import_dialog import TextImportDialog
 
-        text_options, import_metadata = {}, {}
+        store = self.store
+        used_names = {row["name"] for row in store.databases(include_archived=True)}
+        text_options, import_metadata, create_maps, import_names = {}, {}, {}, {}
         for path in paths:
+            base = Path(path).stem
+            name = available_name(base, used_names)
+            if name != base:
+                name, ok = QInputDialog.getText(self, self.windowTitle(), tr(
+                    "That database name is in use, including archived databases. Choose a free name.",
+                    "Ese nombre ya está en uso, incluidas las bases archivadas. Elige un nombre libre.",
+                    "Esse nome já está em uso, incluindo bancos arquivados. Escolha um nome livre.",
+                ), text=name)
+                if not ok:
+                    return
+                name = name.strip()
+                if not name or len(name) > 200:
+                    self.fail(tr("Use a name with 1–200 characters.",
+                                 "Usa un nombre de 1 a 200 caracteres.",
+                                 "Use um nome de 1 a 200 caracteres."))
+                    return
+                if name in used_names:
+                    self.fail("This database name is already in use (including archived entries).")
+                    return
+            import_names[path] = name
+            used_names.add(name)
             if Path(path).suffix.lower() != ".parquet":
                 wizard = TextImportDialog(path, self)
                 accepted = wizard.exec() == qt_enum(QDialog, "DialogCode", "Accepted")
@@ -1380,42 +1928,56 @@ class SurveyWorkspaceDialog(QDialog):
                     return
                 text_options[path] = wizard.options
                 import_metadata[path] = wizard.survey_metadata
+                create_maps[path] = wizard.create_map.isChecked()
                 wizard.deleteLater()
-        store = self.store
-
         def run(cancel, progress):
             results = []
-            used_names = {row["name"] for row in store.databases()}
             for path in paths:
                 try:
-                    base = Path(path).stem
-                    name, suffix = base, 2
-                    while name in used_names:
-                        name = f"{base} ({suffix})"
-                        suffix += 1
+                    name = import_names[path]
+                    label = tr("Importing rows", "Importando filas", "Importando linhas")
+                    progress(f"{name} · {label}")
                     database_id = store.import_file(
                         path,
                         name=name,
                         canceled=cancel,
-                        progress=progress,
+                        progress=lambda rows: progress(f"{name} · {label} · {rows:,}"),
                         text_options=text_options.get(path),
                         metadata=import_metadata.get(path),
                     )
-                    used_names.add(name)
-                    results.append(
-                        self._try_survey_map(store, database_id, cancel, progress)
-                    )
+                    if create_maps.get(path, True):
+                        results.append(
+                            self._try_survey_map(store, database_id, cancel, progress, automatic=True)
+                        )
+                    else:
+                        results.append((database_id, name, None, tr(
+                            "Table imported. Map deferred; normalize the clock and segment tracks from Analyze channel to create the navigation map.",
+                            "Tabla importada. Mapa aplazado: normaliza el reloj y segmenta las trayectorias desde Analizar canal para crear el mapa de navegación.",
+                            "Tabela importada. Mapa adiado: normalize o relógio e segmente as trajetórias em Analisar canal para criar o mapa de navegação.",
+                        )))
                 except InterruptedError:
                     raise
                 except Exception as error:
-                    results.append((None, Path(path).name, None, str(error)))
+                    results.append((None, Path(path).name, None, self._localized_error(str(error))))
             return results
 
         def imported(results):
+            imported_ids = [r[0] for r in results if r[0]]
+            if imported_ids:
+                self._last_import_database = imported_ids[-1]
+                self.import_properties_button.show()
             for database_id, name, _package, _error in results:
                 if database_id:
                     notify_survey_database(self.iface, store.root, database_id, name, self)
-            self._show_survey_maps(store, results)
+            deferred = {import_names[path] for path in paths if not create_maps.get(path, True)}
+            self._show_survey_maps(store, results, informational=deferred)
+            if imported_ids:
+                rows = sum(d['rows'] for d in store.databases() if d['id'] in imported_ids)
+                self._set_result(self.status, tr(
+                    'Imported: {bases} databases, {rows:,} samples. View properties to inspect the survey.',
+                    'Importado: {bases} bases, {rows:,} muestras. Ver propiedades para revisar el levantamiento.',
+                    'Importado: {bases} bancos, {rows:,} amostras. Ver propriedades para revisar o levantamento.'
+                ).format(bases=len(imported_ids), rows=rows) + ' ' + self.status.text())
 
         self.start(run, imported)
 
@@ -1492,7 +2054,9 @@ class SurveyWorkspaceDialog(QDialog):
                 return message
 
             self._set_result(self.page_status, summary)
-            self._set_result(self.status, summary)
+            # Background table refreshes must preserve the last operation result.
+            if not automatic:
+                self._set_result(self.status, "")
             self.views.setCurrentIndex(0)
 
         if automatic:
@@ -1691,12 +2255,13 @@ class SurveyWorkspaceDialog(QDialog):
                     "Selected sample", "Muestra seleccionada", "Amostra selecionada"
                 )
             )
+            comparison_unit = f" [{comparison['unit']}]" if comparison and comparison["unit"] else ""
             self.profile_plot.set_profile(
                 result,
                 self._profile_axis_text(),
-                f"{comparison_channel} − {channel} [{comparison['unit']}]"
+                f"{comparison_channel} − {channel}{comparison_unit}"
                 if comparison and comparison_mode == "difference"
-                else f"{channel} / {comparison_channel} [{comparison['unit']}]"
+                else f"{channel} / {comparison_channel}{comparison_unit}"
                 if comparison
                 else label(channel),
             )
@@ -1733,6 +2298,12 @@ class SurveyWorkspaceDialog(QDialog):
                         "Envelope mín./máx. reduzido; as estatísticas usam toda a seleção válida.",
                     )
                 if comparison:
+                    if comparison["units_undeclared"]:
+                        message += "\n" + tr(
+                            "Neither channel declares a unit. Verify that both use the same unit before interpreting the comparison or difference.",
+                            "Ningún canal declara unidad. Verifica que ambos usen la misma antes de interpretar la comparación o la diferencia.",
+                            "Nenhum canal declara unidade. Confirme que ambos usam a mesma unidade antes de interpretar a comparação ou a diferença.",
+                        )
                     a, b, delta = (
                         comparison["primary"],
                         comparison["secondary"],
@@ -1757,6 +2328,11 @@ class SurveyWorkspaceDialog(QDialog):
                         dm=mean_text(delta),
                     )
                     if comparison_mode == "overlay":
+                        message += "\n" + tr(
+                            "Switch to Difference B − A to inspect the paired difference on its own scale.",
+                            "Selecciona Diferencia B − A para revisar la diferencia pareada en su propia escala.",
+                            "Selecione Diferença B − A para examinar a diferença pareada em sua própria escala.",
+                        )
                         message = (
                             tr(
                                 "Primary A statistics · ",
@@ -1813,56 +2389,63 @@ class SurveyWorkspaceDialog(QDialog):
             )
 
     def calculate(self):
-        selection = self.require_selection(channels=False)
+        self.database_tool("calculator")
+
+    def database_tool(self, operation):
+        from .database_tools_dialog import DatabaseToolDialog, LineStatisticsDialog
+        from ..terraworkbench_core.line_operations import publish_line_operation, line_statistics
+        selection = self.require_selection(channels=False, single=True)
         if not selection:
             return
-        ids, _ = selection
-        name, ok = QInputDialog.getText(
-            self,
-            tr("Derived channel", "Canal derivado", "Canal derivado"),
-            tr(
-                "Output name (existing derived name creates a version)",
-                "Nombre de salida (si ya es derivado crea una versión)",
-                "Nome de saída (se já for derivado cria uma versão)",
-            ),
-        )
-        if not ok or not name.strip():
-            return
-        expression, ok = QInputDialog.getText(
-            self,
-            tr("Formula", "Fórmula", "Fórmula"),
-            'c("channel") * 2 + 1; abs, sqrt, log10\n'
-            + tr(
-                "Full database; preview filter is not applied.",
-                "Base completa; no aplica el filtro de vista previa.",
-                "Banco completo; não aplica o filtro de prévia.",
-            ),
-        )
-        if not ok:
-            return
-        unit, ok = QInputDialog.getText(
-            self,
-            tr("Units", "Unidades", "Unidades"),
-            tr("Output units", "Unidades de salida", "Unidades de saída"),
-        )
-        if not ok:
-            return
+        database, names = selection[0][0], selection[1]
         store = self.store
+        dialog = DatabaseToolDialog(store, database, operation, names[0] if names else "",
+                                    getattr(self, "_line_channel", ""), self)
+        try:
+            if dialog.exec() != qt_enum(QDialog, "DialogCode", "Accepted"):
+                return
+            request = dialog.request
+        finally:
+            dialog.deleteLater()
+        if operation == "calculator":
+            from ..terraworkbench_core.survey_store import Formula
+            channels = Formula(request["expression"]).channels
+            versions = {c["name"]: c["version_id"] for c in store.channels(database) if c["name"] in channels}
+            self.start(lambda cancel, progress: store.derive(
+                database, request["output"], request["expression"], request["unit"], cancel, progress,
+                expected_versions=versions, new_channel_only=True))
+        elif operation == "statistics":
+            def show(result):
+                channel = next(c for c in store.channels(database) if c["name"] == request["channel"])
+                report = LineStatisticsDialog(result, self, channel=channel_label(channel), unit=channel["unit"],
+                                              decimals=channel.get("display_format", {}).get("decimals", 3))
+                report.setAttribute(qt_enum(Qt, "WidgetAttribute", "WA_DeleteOnClose"))
+                report.show()
+            self.start(lambda cancel, progress: line_statistics(store, database, cancel=cancel, **request), show)
+        else:
+            self.start(lambda cancel, progress: publish_line_operation(
+                store, database, operation=operation, cancel=cancel, **request))
 
-        def run(cancel, progress):
-            results = []
-            for database in ids:
-                try:
-                    results.append(
-                        store.derive(database, name, expression, unit, cancel, progress)
-                    )
-                except Exception as error:
-                    raise RuntimeError(
-                        f"{len(results)}/{len(ids)} completed; {database}: {error}"
-                    ) from error
-            return results
-
-        self.start(run)
+    def database_structure_tool(self, operation):
+        from .database_structure_dialog import DatabaseStructureDialog
+        from ..terraworkbench_core.database_operations import execute_database_operation, set_channel_format
+        selection = self.require_selection(channels=False, single=True)
+        if not selection:
+            return
+        database, names = selection[0][0], selection[1]
+        store = self.store
+        dialog = DatabaseStructureDialog(store, database, operation, names[0] if names else "",
+                                         getattr(self, "_line_channel", ""), self)
+        try:
+            if dialog.exec() != qt_enum(QDialog, "DialogCode", "Accepted"):
+                return
+            request = dialog.request
+        finally:
+            dialog.deleteLater()
+        if operation == "format":
+            self.start(lambda cancel, progress: set_channel_format(store, database, **request))
+        else:
+            self.start(lambda cancel, progress: execute_database_operation(store, database, cancel=cancel, **request))
 
     def duplicate(self):
         selection = self.require_selection(single=True)
@@ -1923,10 +2506,19 @@ class SurveyWorkspaceDialog(QDialog):
                     store.export_csv(database, names, path, filters, cancel, progress)
                     outputs.append(str(path))
                 except Exception as error:
-                    raise RuntimeError(f"Exported {outputs}; {error}") from error
+                    done = ", ".join(Path(item).name for item in outputs) or "-"
+                    raise RuntimeError(f"Exported {done}; {error}") from error
             return outputs
 
-        self.start(run)
+        def exported(outputs):
+            files = ", ".join(Path(item).name for item in outputs)
+            self._set_result(
+                self.status,
+                lambda: tr("Exported CSV: ", "CSV exportado: ", "CSV exportado: ")
+                + files,
+            )
+
+        self.start(run, exported)
 
     def channel_pipeline(self):
         selection = self.require_selection(single=True)
@@ -2109,7 +2701,301 @@ class SurveyWorkspaceDialog(QDialog):
             self.start(run, display)
         dialog.deleteLater()
 
-    def coordinates(self):
+    def _update_crs_header(self, ids):
+        text = tr("CRS: unassigned", "CRS: sin asignar", "SRC: não atribuído")
+        if self.store and len(ids) == 1:
+            from ..terraworkbench_core.survey_map import survey_map_channels
+            channels, _ = survey_map_channels(self.store, ids[0])
+            crs = QgsCoordinateReferenceSystem(channels.crs or "")
+            if crs.isValid():
+                text = f"{crs.authid() or crs.description()} · X: {channels.x} · Y: {channels.y}"
+        self.crs_label.setText(text)
+
+    def _database_menu(self, point):
+        item = self.databases_list.itemAt(point)
+        if item and not item.isSelected():
+            self.databases_list.clearSelection()
+            item.setSelected(True)
+        menu = QMenu(self)
+        menu.addAction(tr(*PROPERTIES_ACTION), self.survey_properties)
+        for labels, operation in (
+            (("Rename database…", "Renombrar base…", "Renomear banco…"), "rename"),
+            (("Duplicate database…", "Duplicar base…", "Duplicar banco…"), "duplicate"),
+            (("Archive database…", "Archivar base…", "Arquivar banco…"), "delete"),
+            (("Restore database…", "Restaurar base…", "Restaurar banco…"), "restore"),
+            (("Delete permanently…", "Eliminar definitivamente…", "Excluir definitivamente…"), "purge"),
+        ):
+            menu.addAction(tr(*labels), lambda checked=False, op=operation: self.database_action(op))
+        menu.exec(self.databases_list.mapToGlobal(point))
+        menu.deleteLater()
+
+    def survey_properties(self, checked=False, *, database=None, complete=False):
+        if not self.store or self.worker is not None:
+            return
+        if database is None:
+            selection = self.require_selection(channels=False, single=True)
+            if not selection:
+                return
+            database = selection[0][0]
+        from ..terraworkbench_core.survey_properties import estimate_survey_area, survey_properties
+        from .survey_properties_dialog import SurveyPropertiesDialog, TITLE
+        store = self.store
+
+        def snapshot():
+            row = next((row for row in store.databases() if row['id'] == database), None)
+            line_id = QSettings().value(
+                f"TerraWorkbench/surveySheet/{database}/line", "", type=str)
+            return row, store.channels(database) if row is not None else [], line_id
+
+        original_snapshot = snapshot()
+        line_channel_id = original_snapshot[2]
+
+        def require_same_snapshot():
+            if self.store is not store or snapshot() != original_snapshot:
+                raise ValueError(tr('Survey changed; reopen properties.',
+                                    'El levantamiento cambió. Vuelve a abrir sus propiedades.',
+                                    'O levantamento mudou. Reabra as propriedades.'))
+
+        def calculate(stage, canceled, progress):
+            if stage == 'estimate':
+                return estimate_survey_area(
+                    store, database, line_channel_id=line_channel_id, canceled=canceled)
+
+            def report(percent):
+                if stage == 'detailed' and percent == 95:
+                    progress(tr('Calculating survey boundary…', 'Calculando el contorno del levantamiento…',
+                                'Calculando o contorno do levantamento…'))
+                progress(f'{percent}%')
+
+            return survey_properties(store, database, line_channel_id=line_channel_id,
+                                     canceled=canceled, progress=report, stage=stage)
+
+        def display(summary):
+            require_same_snapshot()
+            previous = getattr(self, '_properties_dialog', None)
+            if previous is not None:
+                previous.close()
+            dialog = SurveyPropertiesDialog(summary, self, run_properties=run)
+            dialog.setAttribute(qt_enum(Qt, 'WidgetAttribute', 'WA_DeleteOnClose'))
+            dialog.destroyed.connect(lambda: self._clear_properties_dialog(dialog))
+            self._properties_dialog = dialog
+            dialog.show()
+
+        def run(stage):
+            dialog = getattr(self, '_properties_dialog', None)
+            if not dialog or self.worker is not None:
+                return
+            try:
+                require_same_snapshot()
+            except ValueError as error:
+                QMessageBox.warning(dialog, tr(*TITLE), str(error))
+                return
+            if stage == 'detailed':
+                message = tr(
+                    'The detailed area took 9 min 26 s on Search III and may take longer. You can cancel it while it runs. Continue?',
+                    'El área detallada tardó 9 min 26 s en Search III y puede tardar más. Puedes cancelarla mientras se calcula. ¿Continuar?',
+                    'A área detalhada levou 9 min 26 s em Search III e pode demorar mais. Você pode cancelar durante o cálculo. Continuar?')
+                yes = qt_enum(QMessageBox, 'StandardButton', 'Yes')
+                no = qt_enum(QMessageBox, 'StandardButton', 'No')
+                if QMessageBox.question(dialog, tr(*TITLE), message, yes | no, no) != yes:
+                    return
+
+            def update(result):
+                if getattr(self, '_properties_dialog', None) is not dialog:
+                    return
+                require_same_snapshot()
+                if stage == 'estimate':
+                    result = {**dialog.summary, 'estimated_area': result}
+                else:
+                    if 'estimated_area' in dialog.summary:
+                        result['estimated_area'] = dialog.summary['estimated_area']
+                    if stage == 'metrics':
+                        result['extent']['boundary_km2'] = dialog.summary['extent']['boundary_km2']
+                dialog.update_summary(result)
+
+            self.start(lambda cancel, progress: calculate(stage, cancel, progress), update,
+                       title=tr(*TITLE))
+
+        stage = 'detailed' if complete else 'inventory'
+        self.start(lambda cancel, progress: calculate(stage, cancel, progress), display,
+                   title=tr(*TITLE))
+
+    def _clear_properties_dialog(self, dialog):
+        if getattr(self, '_properties_dialog', None) is dialog:
+            self._properties_dialog = None
+
+    def _channel_menu(self, point):
+        item = self.channels_list.itemAt(point)
+        if item and not item.isSelected():
+            self.channels_list.clearSelection()
+            item.setSelected(True)
+        self._sheet_channel = None
+        self.actions_button.menu().exec(self.channels_list.mapToGlobal(point))
+
+    def _line_menu(self, point):
+        menu = QMenu(self)
+        menu.addAction(tr("All rows", "Todas las filas", "Todas as linhas"),
+                       lambda: self.line_selector.setCurrentIndex(self.line_selector.count() - 1))
+        menu.addAction(tr("Choose line…", "Elegir línea…", "Escolher linha…"), self.line_selector.showPopup)
+        for key, labels in (("traverse", ("Set traverse", "Asignar vuelo", "Atribuir voo")),
+                            ("tie", ("Set tie", "Asignar control", "Atribuir controle")),
+                            ("other", ("Set other", "Asignar otra", "Atribuir outra"))):
+            action = menu.addAction(tr(*labels), lambda checked=False, kind=key: self.line_type(kind))
+            action.setEnabled(self.line_selector.currentData() is not None)
+        menu.exec(self.line_selector.mapToGlobal(point))
+        menu.deleteLater()
+
+    def line_type(self, kind):
+        selection = self.require_selection(channels=False, single=True)
+        line = self.line_selector.currentData()
+        if selection and line is not None:
+            try:
+                self.store.set_line_type(selection[0][0], line, kind)
+                self._refresh_sheet(selection[0], force=True)
+            except Exception as error:
+                self.fail(str(error))
+
+    def _confirm_archive(self):
+        return QMessageBox.question(self, self.windowTitle(), tr(
+            "Remove from the catalogue view? Files and versions are retained. Use Restore to undo.",
+            "¿Retirar de la vista del catálogo? Se conservan archivos y versiones. Restaurar permite deshacer.",
+            "Remover da visualização do catálogo? Arquivos e versões são preservados. Restaurar permite desfazer."),
+            qt_enum(QMessageBox, "StandardButton", "Yes") | qt_enum(QMessageBox, "StandardButton", "No"),
+            qt_enum(QMessageBox, "StandardButton", "No")) == qt_enum(QMessageBox, "StandardButton", "Yes")
+
+    def database_action(self, operation):
+        try:
+            if operation in ("restore", "purge"):
+                if not self.store:
+                    return
+                rows = [d for d in self.store.databases(include_archived=True)
+                        if json.loads(d["metadata"]).get("archived")]
+                if not rows:
+                    if operation == "purge":
+                        self.fail(tr("There are no archived databases.", "No hay bases archivadas.",
+                                     "Não há bancos arquivados."))
+                    return
+                prompt = (tr("Restore database", "Restaurar base", "Restaurar banco")
+                          if operation == "restore" else self._purge_prompt())
+                name, ok = QInputDialog.getItem(self, self.windowTitle(), prompt, [d["name"] for d in rows], 0, False)
+                if ok:
+                    row = next(d for d in rows if d["name"] == name)
+                    if operation == "restore":
+                        self.store.archive(row["id"], archived=False)
+                    elif self._confirm_purge(name, row["rows"]):
+                        self.store.delete_archived_database(row["id"])
+            else:
+                selection = self.require_selection(channels=False, single=True)
+                if not selection:
+                    return
+                database = selection[0][0]
+                if operation == "delete":
+                    if self._confirm_archive():
+                        self.store.archive(database)
+                else:
+                    current = next(d["name"] for d in self.store.databases() if d["id"] == database)
+                    name, ok = QInputDialog.getText(self, self.windowTitle(),
+                        tr("Database name", "Nombre de la base", "Nome do banco"),
+                        text=current if operation == "rename" else available_name(current[:195] + "_copy", {
+                            d["name"] for d in self.store.databases(include_archived=True)
+                        }))
+                    if ok:
+                        function = self.store.rename_database if operation == "rename" else self.store.duplicate_database
+                        function(database, name)
+            self.refresh()
+        except Exception as error:
+            self.fail(str(error))
+
+    def delete_channel(self):
+        selection = self.require_selection(single=True)
+        if selection and len(selection[1]) == 1 and self._confirm_archive():
+            try:
+                self.store.archive(selection[0][0], selection[1][0])
+                self.refresh_channels()
+            except Exception as error:
+                self.fail(str(error))
+
+    def restore_channel(self):
+        self._archived_channel_action()
+
+    def purge_channel(self):
+        self._archived_channel_action(purge=True)
+
+    @staticmethod
+    def _purge_prompt():
+        return tr("Choose an archived entry to delete permanently.",
+                  "Elige una entrada archivada para eliminarla definitivamente.",
+                  "Escolha uma entrada arquivada para excluí-la definitivamente.")
+
+    def _confirm_purge(self, name, rows, *, channel=False):
+        message = tr(
+            'Permanently delete “{name}” ({rows:,} rows)? This cannot be undone.',
+            '¿Eliminar definitivamente «{name}» ({rows:,} filas)? No se puede deshacer.',
+            'Excluir definitivamente “{name}” ({rows:,} linhas)? Não é possível desfazer.',
+        ).format(name=name, rows=rows)
+        if channel:
+            message += "\n\n" + tr(
+                "Shared files remain intact and release no space. Derived channels keep their values and recorded provenance, including references to this channel.",
+                "Los archivos compartidos se conservan y no liberan espacio. Los canales derivados conservan sus valores y la procedencia registrada, incluidas las referencias a este canal.",
+                "Arquivos compartilhados são preservados e não liberam espaço. Os canais derivados mantêm seus valores e a proveniência registrada, incluindo referências a este canal.",
+            )
+        yes, no = (qt_enum(QMessageBox, "StandardButton", key) for key in ("Yes", "No"))
+        return QMessageBox.question(self, self.windowTitle(), message, yes | no, no) == yes
+
+    def _archived_channel_action(self, purge=False):
+        selection = self.require_selection(channels=False, single=True)
+        if not selection:
+            return
+        database = selection[0][0]
+        visible = {c["id"] for c in self.store.channels(database)}
+        names = [c["name"] for c in self.store.channels(database, include_archived=True) if c["id"] not in visible]
+        if purge and not names:
+            self.fail(tr("There are no archived channels in this database.",
+                         "No hay canales archivados en esta base.",
+                         "Não há canais arquivados neste banco."))
+        if names:
+            prompt = self._purge_prompt() if purge else tr("Restore channel", "Restaurar canal", "Restaurar canal")
+            name, ok = QInputDialog.getItem(self, self.windowTitle(), prompt, names, 0, False)
+            if ok:
+                try:
+                    if purge:
+                        rows = next(d["rows"] for d in self.store.databases() if d["id"] == database)
+                        if not self._confirm_purge(name, rows, channel=True):
+                            return
+                        self.store.delete_archived_channel(database, name)
+                    else:
+                        self.store.archive(database, name, archived=False)
+                    self.refresh_channels()
+                except Exception as error:
+                    self.fail(str(error))
+
+    def channel_statistics(self):
+        selection = self.require_selection(single=True)
+        if not selection or len(selection[1]) != 1:
+            return
+        database, channel = selection[0][0], selection[1][0]
+        store, filters = self.store, self.filters()
+        line = self.line_selector.currentData()
+        if line is not None and getattr(self, "_line_channel", None):
+            filters[self._line_channel] = [str(line)]
+        def show(result):
+            labels = (
+                ("rows", ("Rows", "Filas", "Linhas")),
+                ("valid_rows", ("Valid", "Válidas", "Válidas")),
+                ("excluded_rows", ("Excluded", "Excluidas", "Excluídas")),
+                ("minimum", ("Minimum", "Mínimo", "Mínimo")),
+                ("maximum", ("Maximum", "Máximo", "Máximo")),
+                ("mean", ("Mean", "Media", "Média")),
+                ("std", ("Population SD", "DE poblacional", "DP populacional")),
+            )
+            QMessageBox.information(self, tr("Channel statistics", "Estadísticas del canal", "Estatísticas do canal"),
+                channel + "\n" + tr("Active view filters; all valid samples.", "Filtros de vista activos; todas las muestras válidas.",
+                    "Filtros de visualização ativos; todas as amostras válidas.") + "\n" +
+                "\n".join(f"{tr(*label)}: {result[key]}" for key, label in labels))
+        self.start(lambda cancel, progress: read_survey_profile(
+            store, database, channel, filters=filters, cancel=cancel, progress=progress), show)
+
+    def coordinates(self, *, mode=0):
         selection = self.require_selection(channels=False, single=True)
         if not selection:
             return
@@ -2120,19 +3006,31 @@ class SurveyWorkspaceDialog(QDialog):
 
         database_id = selection[0][0]
         dialog = SurveyCoordinatesDialog(self.store, database_id, self)
+        dialog.mode.setCurrentIndex(mode)
         if dialog.exec() == qt_enum(QDialog, "DialogCode", "Accepted"):
             request = dialog.request
             if "target" in request:
                 self.start(
                     coordinate_operation(
                         self.store, database_id, request, dialog.context
-                    )
+                    ), lambda result: self.refresh_channels()
                 )
             else:
                 try:
+                    metadata = json.loads(next(
+                        row["metadata"] for row in self.store.databases()
+                        if row["id"] == database_id
+                    ))
+                    line_id = metadata.get("geometry", {}).get("line_channel_id")
+                    line_name = next((
+                        row["name"] for row in self.store.channels(database_id)
+                        if row["id"] == line_id
+                    ), None)
                     self.store.configure_geometry(
-                        database_id, request["x"], request["y"], request["source"]
+                        database_id, request["x"], request["y"], request["source"],
+                        line=line_name,
                     )
+                    self._update_crs_header([database_id])
                     self._set_result(
                         self.status,
                         lambda: tr(
@@ -2147,21 +3045,28 @@ class SurveyWorkspaceDialog(QDialog):
 
     @staticmethod
     def _try_survey_map(
-        store, database_id, cancel, progress, channels=None, columns=None, filters=None
+        store, database_id, cancel, progress, channels=None, columns=None, filters=None,
+        row_key=None, expected_versions=None, *, automatic=False,
     ):
+        from functools import partial
+
         from ..qgis_plugin.survey_map_layers import (
             write_survey_geopackage,
-            qgis_boundary,
+            qgis_boundary, qgis_overview_boundary,
         )
         from ..terraworkbench_core.survey_map import (
             build_survey_map,
             survey_map_channels,
         )
 
-        name = next(
-            row["name"] for row in store.databases() if row["id"] == database_id
-        )
+        database = next(row for row in store.databases() if row["id"] == database_id)
+        name = database["name"]
         try:
+            if columns is None:
+                columns = [row["name"] for row in store.channels(database_id)]
+            rows = database["rows"]
+            # Large imports only need the geometry channels for a styled overview.
+            overview = automatic and (rows > 500_000 or rows * len(columns) > 10_000_000)
             channels = channels or survey_map_channels(store, database_id)[0]
             if not (
                 channels.x
@@ -2170,17 +3075,30 @@ class SurveyWorkspaceDialog(QDialog):
                 and QgsCoordinateReferenceSystem(channels.crs or "").isValid()
             ):
                 return database_id, name, None, None
-            if columns is None:
-                columns = [row["name"] for row in store.channels(database_id)]
+            progress(tr(
+                "Building survey coverage and navigation map. Large surveys may take several minutes.",
+                "Creando cobertura y mapa de navegación. Los levantamientos grandes pueden tardar varios minutos.",
+                "Criando cobertura e mapa de navegação. Levantamentos grandes podem levar vários minutos.",
+            ))
             survey = build_survey_map(
                 store,
                 database_id,
                 channels=channels,
-                sample_columns=columns,
+                sample_columns=() if overview else columns,
+                overview_budget=60_000 if overview else None,
                 filters=filters,
                 canceled=cancel,
-                boundary_builder=qgis_boundary,
+                boundary_builder=partial(
+                    qgis_overview_boundary if overview else qgis_boundary, canceled=cancel
+                ),
+                row_key=row_key,
+                expected_versions=expected_versions,
             )
+            progress(tr(
+                "Writing survey map to GeoPackage…",
+                "Guardando mapa del levantamiento en GeoPackage…",
+                "Salvando mapa do levantamento em GeoPackage…",
+            ))
             return (
                 database_id,
                 name,
@@ -2192,7 +3110,7 @@ class SurveyWorkspaceDialog(QDialog):
         except Exception as error:
             return database_id, name, None, str(error)
 
-    def _show_survey_maps(self, store, results):
+    def _show_survey_maps(self, store, results, *, informational=()):
         from ..qgis_plugin.survey_map_layers import add_survey_map
 
         if self._dispose or self._close_requested:
@@ -2200,6 +3118,8 @@ class SurveyWorkspaceDialog(QDialog):
         messages, retry = [], []
         for database_id, name, package, error in results:
             if error:
+                if self.worker is not None and (not database_id or name not in informational):
+                    self._task_state = "failed"
                 messages.append(f"{name}: {error}")
             elif package is None:
                 from .survey_map_dialog import choose_map_channels
@@ -2268,7 +3188,256 @@ class SurveyWorkspaceDialog(QDialog):
 
             QTimer.singleShot(0, rebuild)
 
-    def to_qgis(self):
+    def grid_selected_channel(self):
+        self.to_qgis(process="grid_survey_points")
+
+    def survey_job(self):
+        from .survey_job_dialog import SurveyJobDialog
+
+        selection = self.require_selection(channels=False, single=True)
+        if selection:
+            self._survey_job_window = SurveyJobDialog(self, selection[0][0])
+            self._survey_job_window.show()
+
+    def survey_compensation(self):
+        if not self.require_selection(channels=False, single=True):
+            return
+        from .survey_compensation_dialog import SurveyCompensationDialog
+
+        dialog = SurveyCompensationDialog(self, self.selected_databases()[0])
+        dialog.exec()
+
+    def wide_sensors(self):
+        if not self.require_selection(channels=False, single=True):
+            return
+        from .survey_compensation_dialog import WideSensorDialog
+
+        dialog = WideSensorDialog(self, self.selected_databases()[0])
+        dialog.exec()
+
+    def survey_calibration(self):
+        from .survey_calibration_dialog import SurveyCalibrationDialog
+
+        selection = self.require_selection(channels=False, single=True)
+        if selection:
+            self._survey_calibration_window = SurveyCalibrationDialog(
+                self, selection[0][0]
+            )
+            self._survey_calibration_window.show()
+
+    def normalize_clock(self):
+        from ..terraworkbench_core.survey_acquisition import normalize_survey_clock
+        from ..terraworkbench_core.survey_map import survey_map_channels
+
+        selection = self.require_selection(channels=False, single=True)
+        if not selection:
+            return
+        store, database = self.store, selection[0][0]
+        channels, metadata = survey_map_channels(store, database)
+        time = channels.time
+        scale = metadata.get("text_import", {}).get("time_scale")
+        if not time or not scale:
+            self.fail(tr(
+                "Declare the source clock and scale on import.",
+                "Declara el reloj y la escala de origen al importar.",
+                "Declare o relógio e a escala de origem na importação.",
+            ))
+            return
+        rows = {row["name"]: row for row in store.channels(database)}
+        unit = rows[time]["unit"].strip().lower() or "s"
+        names = list(dict.fromkeys(name for name in (time, channels.date) if name))
+        inputs = {name: rows[name]["version_id"] for name in names}
+        output, accepted = QInputDialog.getText(
+            self, self.windowTitle(), tr("Output channel", "Canal de salida", "Canal de saída"),
+            text="time_gps_seconds",
+        )
+        if not accepted:
+            return
+
+        def run(cancel, progress):
+            import numpy as np
+
+            values = []
+            for batch in store.batches(database, names, canceled=cancel):
+                dates = batch.column(names.index(channels.date)).to_pylist() if channels.date else None
+                values.append(normalize_survey_clock(
+                    batch.column(0).to_pylist(), scale, unit=unit, dates=dates,
+                ))
+            store.publish_channels(
+                database, {output: np.concatenate(values)}, units={output: "s"},
+                inputs=inputs, canceled=cancel,
+                provenance={"operation": "normalize_survey_clock", "source_scale": scale,
+                            "source_unit": unit, "epoch": "1980-01-06", "scale": "GPS",
+                            "iers_table_valid_before": "2027-01-01"},
+            )
+
+        self.start(run, lambda _result: self.refresh_channels())
+
+    def segment_tracks(self):
+        from ..terraworkbench_core.survey_acquisition import segment_survey_track
+        from ..terraworkbench_core.survey_map import survey_map_channels
+
+        selection = self.require_selection(channels=False, single=True)
+        if not selection:
+            return
+        store, database = self.store, selection[0][0]
+        channels, metadata = survey_map_channels(store, database)
+        crs = QgsCoordinateReferenceSystem(channels.crs or "")
+        if not channels.x or not channels.y or not crs.isValid() or crs.isGeographic():
+            self.fail(tr(
+                "Configure projected survey coordinates first.",
+                "Configura primero las coordenadas proyectadas.",
+                "Configure primeiro as coordenadas projetadas.",
+            ))
+            return
+        rows = {row["name"]: row for row in store.channels(database)}
+        clocks = [name for name, row in rows.items() if row["unit"].strip().lower() == "s" and row["data_type"] != "string"]
+        if not clocks:
+            self.fail(tr(
+                "Normalize the clock or import a numeric seconds channel.",
+                "Normaliza el reloj o importa un canal numérico en segundos.",
+                "Normalize o relógio ou importe um canal numérico em segundos.",
+            ))
+            return
+        clock, accepted = QInputDialog.getItem(
+            self, self.windowTitle(), tr("Clock channel", "Canal de reloj", "Canal de relógio"),
+            clocks, clocks.index("time_gps_seconds") if "time_gps_seconds" in clocks else 0, False,
+        )
+        if not accepted:
+            return
+        gap, accepted = QInputDialog.getDouble(
+            self, self.windowTitle(), tr("Maximum time gap (s)", "Hueco temporal máximo (s)", "Intervalo máximo de tempo (s)"),
+            3.0, 0.001, 86400.0, 3,
+        )
+        if not accepted:
+            return
+        turn, accepted = QInputDialog.getDouble(
+            self, self.windowTitle(), tr("Maximum turn (degrees)", "Giro máximo (grados)", "Curva máxima (graus)"),
+            35.0, 0.01, 180.0, 2,
+        )
+        if not accepted:
+            return
+        output, accepted = QInputDialog.getText(
+            self, self.windowTitle(), tr("Output line channel", "Canal de línea de salida", "Canal de linha de saída"),
+            text="track_segment",
+        )
+        if not accepted:
+            return
+        role_names = {row["id"]: name for name, row in rows.items()}
+        flight = role_names.get(metadata.get("channel_roles", {}).get("flight"))
+        group_names = list(dict.fromkeys(name for name in (flight, channels.line) if name))
+        names = list(dict.fromkeys([channels.x, channels.y, clock, *group_names]))
+        inputs = {name: rows[name]["version_id"] for name in names}
+
+        def run(cancel, progress):
+            import pyarrow as pa
+
+            table = pa.Table.from_batches(list(store.batches(database, names, canceled=cancel)))
+            groups = list(zip(*(table[name].to_pylist() for name in group_names))) if group_names else [()] * len(table)
+            segments = segment_survey_track(
+                table[channels.x].to_numpy(), table[channels.y].to_numpy(), table[clock].to_numpy(),
+                groups, max_gap_s=gap, max_turn_deg=turn,
+            )
+            store.publish_channels(
+                database, {output: segments}, units={output: ""}, inputs=inputs,
+                canceled=cancel, provenance={"operation": "segment_survey_track", "max_gap_s": gap,
+                                             "max_turn_deg": turn, "clock": clock},
+            )
+            store.configure_geometry(database, channels.x, channels.y, channels.crs, line=output)
+            return [self._try_survey_map(store, database, cancel, progress)]
+
+        self.start(run, lambda results: self._show_survey_maps(store, results))
+
+    def convert_heights(self):
+        import pyarrow as pa
+
+        from ..terraworkbench_core.survey_acquisition import convert_survey_heights
+        from ..terraworkbench_core.survey_map import survey_map_channels
+
+        selection = self.require_selection(single=True)
+        if not selection or len(selection[1]) != 1:
+            return
+        store, database, height = self.store, selection[0][0], selection[1][0]
+        channels, metadata = survey_map_channels(store, database)
+        rows = {row["name"]: row for row in store.channels(database)}
+        types = {"agl": "AGL", "ellipsoidal": tr("Ellipsoidal", "Elipsoidal", "Elipsoidal"),
+                 "orthometric": tr("Orthometric", "Ortométrica", "Ortométrica")}
+        roles = metadata.get("channel_roles", {})
+        source = next((kind for kind in types if roles.get(f"height_{kind}") == rows[height]["id"]), None)
+        if source is None or rows[height]["unit"].strip().lower() != "m":
+            self.fail(tr(
+                "Select a declared height channel in metres.",
+                "Selecciona un canal de altura declarado en metros.",
+                "Selecione um canal de altura declarado em metros.",
+            ))
+            return
+        targets = [kind for kind in types if kind != source]
+        target_label, accepted = QInputDialog.getItem(
+            self, self.windowTitle(), tr("Target height reference", "Referencia de altura de destino",
+                                        "Referência de altura de destino"),
+            [types[kind] for kind in targets], 0, False,
+        )
+        if not accepted:
+            return
+        target = next(kind for kind in targets if types[kind] == target_label)
+        names = [height]
+        surface = vertical = None
+        if "agl" in (source, target):
+            absolute = target if source == "agl" else source
+            surfaces = [name for name, row in rows.items() if name != height
+                        and row["unit"].strip().lower() == "m" and row["data_type"] != "string"]
+            if not surfaces:
+                self.fail(tr("Import a terrain height channel in metres.", "Importa un canal de terreno en metros.",
+                             "Importe um canal de terreno em metros."))
+                return
+            surface, accepted = QInputDialog.getItem(
+                self, self.windowTitle(),
+                tr("Terrain channel confirmed in {datum} datum", "Canal de terreno confirmado en datum {datum}",
+                   "Canal de terreno confirmado no datum {datum}").format(datum=types[absolute]),
+                surfaces, 0, False,
+            )
+            if not accepted:
+                return
+            names.append(surface)
+        else:
+            if not channels.x or not channels.y or not channels.crs:
+                self.fail(tr("Configure survey coordinates first.", "Configura primero las coordenadas.",
+                             "Configure primeiro as coordenadas."))
+                return
+            vertical, accepted = QInputDialog.getInt(
+                self, self.windowTitle(),
+                tr("Orthometric vertical EPSG code", "Código EPSG vertical ortométrico", "Código EPSG vertical ortométrico"),
+                5773, 1,
+            )
+            if not accepted:
+                return
+            names.extend((channels.x, channels.y))
+        names = list(dict.fromkeys(names))
+        inputs = {name: rows[name]["version_id"] for name in names}
+        output, accepted = QInputDialog.getText(
+            self, self.windowTitle(), tr("Output channel", "Canal de salida", "Canal de saída"),
+            text=f"height_{target}_converted",
+        )
+        if not accepted:
+            return
+
+        def run(cancel, progress):
+            table = pa.Table.from_batches(list(store.batches(database, names, canceled=cancel)))
+            options = (
+                {"surface": table[surface].to_numpy(), "surface_datum": absolute}
+                if surface else {"x": table[channels.x].to_numpy(), "y": table[channels.y].to_numpy(),
+                                 "horizontal_crs": channels.crs, "orthometric_epsg": vertical}
+            )
+            values, details = convert_survey_heights(table[height].to_numpy(), source, target, **options)
+            return store.publish_channels(
+                database, {output: values}, units={output: "m"}, inputs=inputs, canceled=cancel,
+                provenance={"operation": "convert_survey_heights", "source": source,
+                            "target": target, "surface": surface, **details},
+            )
+
+        self.start(run, lambda _result: self.refresh_channels())
+
+    def to_qgis(self, *, process=None):
         from .survey_map_dialog import choose_map_channels
         from ..terraworkbench_core.survey_map import survey_map_channels
 
@@ -2276,10 +3445,20 @@ class SurveyWorkspaceDialog(QDialog):
         if not selection:
             return
         ids, names = selection
+        if process and len(names) != 1:
+            self.fail(
+                tr(
+                    "Select one observation channel.",
+                    "Selecciona un canal de observaciones.",
+                    "Selecione um canal de observações.",
+                )
+            )
+            return
         database_id = ids[0]
         store, filters = self.store, self.filters()
-        channels, _ = survey_map_channels(store, database_id)
-        fields = [row["name"] for row in store.channels(database_id)]
+        channels, metadata = survey_map_channels(store, database_id)
+        channel_rows = store.channels(database_id)
+        fields = [row["name"] for row in channel_rows]
         if (
             not channels.x
             or not channels.y
@@ -2301,6 +3480,109 @@ class SurveyWorkspaceDialog(QDialog):
                 self.fail(str(error))
                 return
 
+        gridding = process == "grid_survey_points"
+        versions = {row["name"]: row["version_id"] for row in channel_rows}
+        if gridding:
+            from ..qgis_plugin.metadata_utils import survey_date_channel
+
+            x, y, line = channels.x, channels.y, channels.line
+            date_field = survey_date_channel(fields)
+            gradient = next((key for key in fields if key.casefold() == "transgrad"), None)
+            source = {
+                "workspace": str(store.root), "database": database_id,
+                "x": x, "y": y, "crs": channels.crs,
+                "value": names[0], "line": line or "", "filters": filters,
+                "date_field": date_field,
+                "transverse_gradient": gradient or "",
+                "versions": {key: versions[key] for key in (x, y, line, names[0], date_field, gradient, *filters) if key},
+            }
+            name = next(row["name"] for row in store.databases() if row["id"] == database_id)
+            self._open_workspace_process(
+                store, (database_id, name, None, None), process, {}, filters,
+                survey_source=source,
+            )
+            return
+        qc = process == "flight_line_quality_control"
+        igrf = process == "remove_igrf_main_field"
+        inversion = process in (
+            "invert_magnetic_susceptibility_3d",
+            "invert_magnetic_vector_3d",
+        )
+        columns = names if not process else fields
+        defaults = {}
+        if process:
+            defaults = {
+                "DATA_FIELD": names[0],
+                "VALUE_FIELD": names[0],
+                "RESPONSE_FIELD": names[0],
+                "LINE_FIELD": channels.line,
+                "LINE_TYPE_FIELD": channels.line_type,
+            }
+            clock = next(
+                (
+                    row["name"]
+                    for row in channel_rows
+                    if row["name"] in ("time_gps_seconds", channels.time)
+                    and row["unit"].strip().lower() == "s"
+                    and row["data_type"] != "string"
+                ),
+                None,
+            )
+            defaults.update(TIME_FIELD=clock, ORDER_FIELD=clock)
+        if qc:
+            from ..terraworkbench_core.survey_map import qc_seconds_channel
+            from ..qgis_plugin.survey_map_layers import write_qc_source_geopackage
+
+            clock = qc_seconds_channel(channels, channel_rows)
+            defaults.update(TIME_FIELD=clock, ORDER_FIELD=clock)
+            defaults["CLEARANCE_FIELD"] = next((
+                row["name"] for row in channel_rows
+                if row["name"].casefold() == "altrad_heli" and row["unit"].casefold() == "m"
+            ), None)
+            name = next(row["name"] for row in store.databases() if row["id"] == database_id)
+
+            def qc_points(cancel, progress):
+                return database_id, name, write_qc_source_geopackage(
+                    store, database_id, channels, fields, filters, versions,
+                    canceled=cancel, progress=progress,
+                ), None
+
+            self.start(
+                qc_points,
+                lambda result: self._open_workspace_process(store, result, process, defaults, filters),
+                tr("Preparing QC points", "Preparando puntos para QC", "Preparando pontos para QC"),
+            )
+            return
+        elif igrf:
+            if channels.date:
+                defaults["DATE_FIELD"] = channels.date
+            height = metadata.get("channel_roles", {}).get("height_ellipsoidal")
+            for row in channel_rows:
+                if row["id"] == height and row["unit"].strip().lower() == "m":
+                    defaults["ALTITUDE_FIELD"] = row["name"]
+        elif inversion:
+            roles = metadata.get("channel_roles", {})
+            heights = [
+                row["name"]
+                for row in channel_rows
+                if row["id"]
+                in (roles.get("height_ellipsoidal"), roles.get("height_orthometric"))
+                and row["unit"].strip().lower() == "m"
+                and row["data_type"] != "string"
+            ]
+            if len(heights) == 1:
+                defaults["ELEVATION_FIELD"] = heights[0]
+
+        row_key = None
+        if not process or process in (
+            "crossover_line_leveling",
+            "remove_igrf_main_field",
+            "correct_magnetic_survey_lines",
+        ):
+            row_key = "__tw_source_row"
+            while row_key in fields:
+                row_key = "_" + row_key
+
         def run(cancel, progress):
             return [
                 self._try_survey_map(
@@ -2309,15 +3591,189 @@ class SurveyWorkspaceDialog(QDialog):
                     cancel,
                     progress,
                     channels,
-                    names or fields,
+                    columns or fields,
                     filters,
+                    row_key,
+                    versions,
                 )
             ]
 
         self.start(
             run,
-            lambda results: self._show_survey_maps(store, results),
+            lambda results: (
+                self._open_workspace_process(
+                    store, results[0], process, defaults, filters, row_key, versions
+                )
+                if process and results[0][2] is not None
+                else self._show_survey_maps(store, results)
+            ),
             tr("Build survey map", "Construir mapa", "Gerar mapa"),
+        )
+
+    def _open_workspace_process(self, store, result, process, defaults, filters,
+                                row_key=None, versions=None, *, survey_source=None):
+        from ..qgis_plugin.survey_map_layers import add_survey_map
+        from processing.gui.AlgorithmDialog import AlgorithmDialog
+        from .channel_gridding_dialog import ChannelGriddingDialog
+        from qgis.core import (
+            QgsApplication,
+            QgsProcessingFeatureSourceDefinition,
+            QgsProcessingParameterFeatureSink,
+            QgsProcessingOutputLayerDefinition,
+        )
+
+        database, name, package, _ = result
+        try:
+            algorithm = QgsApplication.processingRegistry().createAlgorithmById(
+                f"terraworkbench:{process}"
+            )
+            if algorithm is None:
+                raise ValueError(
+                    tr(
+                        "This survey process is unavailable.",
+                        "Este proceso de levantamiento no está disponible.",
+                        "Este processo de levantamento está indisponível.",
+                    )
+                )
+            if survey_source:
+                configured = type(algorithm)(survey_source)
+                configured.setProvider(algorithm.provider())
+                configured.initAlgorithm()
+                algorithm = configured
+                dialog = ChannelGriddingDialog(algorithm, parent=self)
+                dialog.setWindowTitle(f"{dialog.windowTitle()} — {name} · {survey_source['value']}")
+                fields, params = {}, {}
+            else:
+                layer_name = name
+                if process == "flight_line_quality_control":
+                    layer_name = tr("QC points", "Puntos para QC", "Pontos para QC") + " · " + name
+                layer = add_survey_map(
+                    QgsProject.instance(), store, database, layer_name, package,
+                    replace_existing=process != "flight_line_quality_control",
+                )["samples"]
+                dialog = AlgorithmDialog(algorithm, parent=self)
+                fields = package[2]["sample_fields"]
+                params = {key: fields[name] for key, name in defaults.items()
+                          if name and name in fields and algorithm.parameterDefinition(key) is not None}
+                params["INPUT"] = layer.id()
+            dialog.setAttribute(qt_enum(Qt, "WidgetAttribute", "WA_DeleteOnClose"))
+            destinations = {
+                parameter.name(): f"{parameter.name().lower()}.gpkg"
+                for parameter in algorithm.parameterDefinitions()
+                if isinstance(parameter, QgsProcessingParameterFeatureSink)
+            } or {"OUTPUT": "grid.tif" if process == "grid_survey_points" else "model"}
+
+            def new_job():
+                path = store.root / "results" / f"{process}_{uuid.uuid4().hex}"
+                path.mkdir()
+                return path
+
+            job = new_job()
+            params.update({key: str(job / value) for key, value in destinations.items()})
+            dialog.setParameters(params)
+            actual = None
+
+            def plain(value):
+                if isinstance(value, QgsProcessingOutputLayerDefinition):
+                    return value.sink.staticValue()
+                if survey_source and isinstance(value, QgsCoordinateReferenceSystem):
+                    return value.authid() or value.toWkt()
+                return value
+
+            def prepare(_context):
+                nonlocal job, actual
+                actual = None
+                try:
+                    current_dialog = getattr(dialog, "advanced_dialog", None) or dialog
+                    current = current_dialog.mainWidget().createProcessingParameters()
+                except Exception:
+                    # QGIS's Run handler displays its own parameter validation.
+                    return
+                if any(job.iterdir()):
+                    retained = [
+                        key for key, filename in destinations.items()
+                        if plain(current.get(key)) == str(job / filename)
+                    ]
+                    if retained:
+                        try:
+                            job = new_job()
+                        except OSError as error:
+                            current_dialog.setParameters({key: "" for key in retained})
+                            self.fail(str(error))
+                            return
+                        updates = {key: str(job / destinations[key]) for key in retained}
+                        current_dialog.setParameters(updates)
+                        current.update(updates)
+                actual = current
+
+            def record(successful, outputs):
+                if not successful or actual is None:
+                    return
+
+                try:
+                    source = actual.get("INPUT")
+                    if isinstance(source, QgsProcessingFeatureSourceDefinition):
+                        if source.selectedFeaturesOnly or source.filterExpression or source.featureLimit >= 0:
+                            return
+                        source = source.source.staticValue()
+                    if not survey_source and source != layer.id():
+                        return
+                    published = {}
+                    for key in destinations:
+                        if not outputs.get(key):
+                            continue
+                        path = Path(str(outputs[key])).resolve()
+                        if job.resolve() not in path.parents:
+                            continue
+                        published[key] = path.relative_to(store.root).as_posix()
+                    if published:
+                        recipe = {
+                            "algorithm": algorithm.id(),
+                            "input": (
+                                {"type": "survey_store", **{key: value for key, value in survey_source.items()
+                                                           if key != "workspace"}}
+                                if survey_source else package[0].relative_to(store.root).as_posix()
+                            ),
+                            "filters": filters,
+                            "parameters": json.loads(json.dumps(
+                                {key: plain(value) for key, value in actual.items()
+                                 if key not in ("INPUT", "SURVEY_SOURCE") and key not in published},
+                                default=str,
+                            )),
+                        }
+                        store.record_processing_result(
+                            database, recipe, published,
+                        )
+                        channel_outputs = {
+                            "crossover_line_leveling": ("CORRECTED", "tw_corrected"),
+                            "remove_igrf_main_field": ("OUTPUT", "tw_mag_anom"),
+                            "correct_magnetic_survey_lines": ("OUTPUT", "tw_mag"),
+                        }
+                        if row_key and process in channel_outputs:
+                            key, field = channel_outputs[process]
+                            if key in published:
+                                self._publish_processing_channel(
+                                    store, database, published[key], fields[row_key],
+                                    field, versions, recipe,
+                                )
+                except Exception as error:
+                    self.fail(str(error))
+
+            dialog.algorithmAboutToRun.connect(prepare)
+            dialog.algorithmFinished.connect(record)
+            dialog.show()
+        except Exception as error:
+            self.fail(str(error))
+
+    def _publish_processing_channel(self, store, database, relative, row_key,
+                                    field, versions, recipe):
+        from ..qgis_plugin.survey_map_layers import publish_processing_channel
+
+        self.start(
+            lambda cancel, progress: publish_processing_channel(
+                store, database, relative, row_key, field, versions, recipe, canceled=cancel,
+            ),
+            lambda _result: self.refresh_channels(),
         )
 
     def history(self):
@@ -2335,4 +3791,53 @@ class SurveyWorkspaceDialog(QDialog):
                 + str(len(rows))
             )
             dialog.setDetailedText(json.dumps(rows, ensure_ascii=False, indent=2))
+            models = {}
+            for row in rows:
+                if row["action"] != "processing_result":
+                    continue
+                entry = json.loads(row["details"])
+                for output in entry.get("outputs", {}).values():
+                    if str(output).endswith("/job.json"):
+                        manifest = self.store._path(output)
+                        job = json.loads(manifest.read_text(encoding="utf-8"))
+                        for step in job.get("steps", []):
+                            model = step.get("details", {}).get("model")
+                            if model:
+                                candidate = self.store._path(model)
+                                if candidate.is_file():
+                                    models[
+                                        f"{row['id']} · {step['id']} · {row['created']}"
+                                    ] = candidate
+                        continue
+                    path = self.store.root / output / "inversion_model.npz"
+                    if path.is_file():
+                        models[
+                            f"{row['id']} · {entry['recipe']['algorithm']} · {row['created']}"
+                        ] = path
+            opener = self.inversionRequested
+            if models and self.iface is not None:
+                dialog.setStandardButtons(
+                    qt_enum(QMessageBox, "StandardButton", "Close")
+                )
+                button = dialog.addButton(
+                    tr("Open inversion…", "Abrir inversión…", "Abrir inversão…"),
+                    qt_enum(QMessageBox, "ButtonRole", "ActionRole"),
+                )
+                dialog.exec()
+                if dialog.clickedButton() is button:
+                    model, selected = QInputDialog.getItem(
+                        self,
+                        dialog.windowTitle(),
+                        tr(
+                            "Published inversion",
+                            "Inversión publicada",
+                            "Inversão publicada",
+                        ),
+                        list(reversed(models)),
+                        0,
+                        False,
+                    )
+                    if selected:
+                        opener.emit(str(models[model]))
+                return
             dialog.exec()

@@ -41,6 +41,10 @@ class SpatialFilterBase(RasterAlgorithmBase):
 
 
 class NinePointSmoothingAlgorithm(SpatialFilterBase):
+    raster_group = ("spatial_smoothing", "Spatial smoothing")
+
+    processing_domain = "SPATIAL / CONVOLUTION"
+
     def name(self):
         return "smooth_nine_point"
 
@@ -56,7 +60,7 @@ class NinePointSmoothingAlgorithm(SpatialFilterBase):
         passes = self.parameterAsInt(parameters, "PASSES", context)
         return smooth_nine_point(values, passes, feedback.isCanceled), f"kernel=1,2,1;2,4,2;1,2,1; passes={passes}; valid-weight normalization"
 
-    def shortHelpString(self):
+    def technicalHelpString(self):
         return self.tr("Applies a normalized 3x3 binomial kernel. Missing cells and outside edges have zero weight; original NoData cells remain missing. Each pass uses the previous result.")
 
 
@@ -67,6 +71,10 @@ class CircularMedianAlgorithm(SpatialFilterBase):
         ("Host and raster I/O", "QGIS Processing and GDAL"),
         ("Compatibility", "Independent definitions; numerical equivalence to proprietary filters is not claimed"),
     )
+
+    raster_group = ("spatial_smoothing", "Spatial smoothing")
+
+    processing_domain = "SPATIAL / LOCAL WINDOW"
 
     def name(self):
         return "circular_median"
@@ -83,16 +91,20 @@ class CircularMedianAlgorithm(SpatialFilterBase):
         radius = self.parameterAsInt(parameters, "RADIUS", context)
         return circular_median(values, radius, feedback.isCanceled), f"radius_px={radius}; dx^2+dy^2<=radius^2; finite-neighbor median; NumPy {np.__version__}"
 
-    def shortHelpString(self):
+    def technicalHelpString(self):
         return self.tr("Nonlinear spatial median inside a circular pixel footprint. Radius 1 uses the center and four axial neighbors, not a square 3x3 window. NoData and outside neighbors are ignored; original missing cells stay missing. Radius is in pixels: unequal pixel dimensions produce an ellipse in map units. This is not an angular-data median or a Fourier filter.")
 
 
 class AutomaticGainControlAlgorithm(SpatialFilterBase):
+    raster_group = ("local_statistics", "Local statistics and gain")
+
+    processing_domain = "SPATIAL / LOCAL WINDOW"
+
     def name(self):
         return "automatic_gain_control"
 
     def displayName(self):
-        return self.tr("Automatic gain control (local RMS)")
+        return self.tr("AGC — Automatic gain control (local RMS)")
 
     def initAlgorithm(self, config=None):
         self.add_raster_parameters()
@@ -110,5 +122,5 @@ class AutomaticGainControlAlgorithm(SpatialFilterBase):
         cap = self.parameterAsDouble(parameters, "MAX_GAIN", context)
         return automatic_gain_control(values, window, floor, cap), f"window_px={window}; floor_fraction={floor}; max_gain={cap}; global_RMS/local_RMS"
 
-    def shortHelpString(self):
+    def technicalHelpString(self):
         return self.tr("Scales the field by global RMS divided by local RMS in a square pixel window, with an RMS floor and gain cap. No mean subtraction; original NoData is preserved. This changes physical amplitudes: use for enhancement, not quantitative inversion.")

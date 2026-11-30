@@ -38,9 +38,13 @@ def catalogue(provider):
         for parameter in clone.parameterDefinitions():
             original = algorithm.parameterDefinition(parameter.name())
             assert original.flags() == parameter.flags()
-            assert original.defaultValue() == parameter.defaultValue()
+            assert original.defaultValue() == parameter.defaultValue(), (
+                key, parameter.name(), repr(original.defaultValue()), repr(parameter.defaultValue())
+            )
             if parameter.flags() & QgsProcessingParameterDefinition.FlagOptional:
-                assert not re.search(r"\b(optional|opcional)\b", parameter.description(), re.I)
+                assert not re.search(r"\b(optional|opcional)\b", parameter.description(), re.I), (
+                    key, parameter.name(), parameter.description()
+                )
         for parameter in algorithm.parameterDefinitions():
             result[key + ":" + parameter.name()] = parameter.description()
             if hasattr(parameter, "options"):
@@ -122,13 +126,13 @@ def cached_windows_smoke(app, destination):
     assert centre.tree.currentItem().text(0) == "Euler window"
     assert "Euler window" in centre.browser.toPlainText()
     assert "Ventana Euler" not in centre.browser.toPlainText()
-    assert "visible /" in centre.count.text()
+    assert centre.count.text() == "1 processes"
     assert workspace.windowTitle() == "Survey databases"
     assert workspace.views.tabText(0) == "Table"
     assert workspace.filter_values.placeholderText() == "Values separated by commas"
     assert workspace.filter_values.text() == "3"
     assert "Selection rows 1" in workspace.page_status.text()
-    assert workspace.status.text() == workspace.page_status.text()
+    assert not workspace.status.text() and workspace.status not in workspace._results
     assert workspace.table.model().rowCount() == previous_rows
     assert (workspace.selected_databases(), workspace.selected_channels()) == previous_selection
     assert workspace.tasks.tree.topLevelItem(0).text(1) == "Completed"

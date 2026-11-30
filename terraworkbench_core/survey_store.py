@@ -13,7 +13,8 @@ from datetime import datetime, timezone
 import json
 from itertools import zip_longest
 import operator
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+import re
 import sqlite3
 import uuid
 
@@ -45,9 +46,50 @@ def _name(value):
     return value
 
 
+def available_name(base, used):
+    """Suggest a unique catalogue name, including reserved archived names."""
+    base = _name(base)
+    suffix, candidate = 2, base
+    while candidate in used:
+        ending = f"_{suffix}"
+        candidate = base[:200 - len(ending)] + ending
+        suffix += 1
+    return candidate
+
+
+def _check_name(db, table, name, *, database=None, exclude=None):
+    query = f"SELECT id FROM {table} WHERE name=?"
+    args = (name,)
+    if database is not None:
+        query += " AND database_id=?"
+        args += (database,)
+    if any(row[0] != exclude for row in db.execute(query, args)):
+        kind = "database" if database is None else "channel"
+        raise ValueError(f"This {kind} name is already in use (including archived entries).")
+
+
 def _check_cancel(canceled):
     if canceled and canceled():
         raise InterruptedError("Operation canceled; original data unchanged.")
+
+
+def _text_row_groups(pa, schema, batches, canceled):
+    """Combine parser batches into bounded Parquet row groups."""
+    pending = []
+    rows = size = 0
+    for batch in batches:
+        _check_cancel(canceled)
+        if pending and (
+            rows + batch.num_rows > BATCH_SIZE or size + batch.nbytes > 8 * 1024**2
+        ):
+            yield pa.Table.from_batches(pending, schema=schema)
+            pending = []
+            rows = size = 0
+        pending.append(batch)
+        rows += batch.num_rows
+        size += batch.nbytes
+    if pending:
+        yield pa.Table.from_batches(pending, schema=schema)
 
 
 def _verify_input_versions(snapshot, expected):
@@ -61,12 +103,18 @@ def _verify_input_versions(snapshot, expected):
 
 
 class Formula:
-    """Small arithmetic language: c('channel'), + - * / **, abs/sqrt/log10.
+    """Small arithmetic language with channel references, conditions and nulls.
 
     Parses an allowlisted AST; never uses Python eval or executes user code.
     """
 
-    functions = {"abs": np.abs, "sqrt": np.sqrt, "log10": np.log10}
+    functions = {"abs": np.abs, "sqrt": np.sqrt, "log10": np.log10,
+                 "log": np.log, "exp": np.exp, "sin": np.sin, "cos": np.cos,
+                 "isnull": np.isnan, "where": np.where,
+                 "minimum": np.minimum, "maximum": np.maximum}
+    comparisons = {ast.Lt: operator.lt, ast.LtE: operator.le,
+                   ast.Gt: operator.gt, ast.GtE: operator.ge,
+                   ast.Eq: operator.eq, ast.NotEq: operator.ne}
     operations = {
         ast.Add: operator.add,
         ast.Sub: operator.sub,
@@ -108,27 +156,41 @@ class Formula:
                 raise ValueError("Power must be a constant between 0 and 16.")
             self._validate(node.left)
             self._validate(node.right)
+        elif isinstance(node, ast.Name) and node.id == "null":
+            pass
+        elif isinstance(node, ast.Compare) and len(node.ops) == 1 and type(node.ops[0]) in self.comparisons:
+            self._validate(node.left)
+            self._validate(node.comparators[0])
         elif (
             isinstance(node, ast.Call)
             and isinstance(node.func, ast.Name)
-            and len(node.args) == 1
             and not node.keywords
         ):
             if (
                 node.func.id == "c"
+                and len(node.args) == 1
                 and isinstance(node.args[0], ast.Constant)
                 and isinstance(node.args[0].value, str)
             ):
                 self.channels.add(node.args[0].value)
-            elif node.func.id in self.functions:
-                self._validate(node.args[0])
+            elif node.func.id in self.functions and len(node.args) == (
+                3 if node.func.id == "where" else 2 if node.func.id in ("minimum", "maximum") else 1
+            ):
+                for argument in node.args:
+                    self._validate(argument)
             else:
-                raise ValueError("Use c('channel'), abs, sqrt or log10.")
+                raise ValueError("Use c('channel'), null, comparisons or supported numeric functions.")
         else:
             raise ValueError("Unsupported formula expression.")
 
     def calculate(self, arrays):
         def visit(node):
+            if isinstance(node, ast.Name):
+                return np.nan
+            if isinstance(node, ast.Compare):
+                left, right = visit(node.left), visit(node.comparators[0])
+                # Missing operands never satisfy a comparison, including !=.
+                return self.comparisons[type(node.ops[0])](left, right) & np.isfinite(left) & np.isfinite(right)
             if isinstance(node, ast.Constant):
                 return float(node.value)
             if isinstance(node, ast.UnaryOp):
@@ -143,10 +205,11 @@ class Formula:
                 )
             if node.func.id == "c":
                 return arrays[node.args[0].value]
-            return self.functions[node.func.id](visit(node.args[0]))
+            return self.functions[node.func.id](*(visit(arg) for arg in node.args))
 
         with np.errstate(all="ignore"):
-            return np.asarray(visit(self.tree), dtype=float)
+            result = np.asarray(visit(self.tree), dtype=float)
+            return np.where(np.isfinite(result), result, np.nan)
 
 
 class SurveyStore:
@@ -186,6 +249,8 @@ class SurveyStore:
                 != FORMAT_VERSION
             ):
                 raise ValueError("Unsupported project format version.")
+        if (self.root / ".survey-delete").exists():
+            self._recover_deletions()
 
     @contextmanager
     def _connection(self):
@@ -204,25 +269,304 @@ class SurveyStore:
             raise ValueError("Catalogue path escapes the project.")
         return path
 
-    def databases(self):
+    def databases(self, include_archived=False):
         with self._connection() as db:
             return [
                 dict(row) for row in db.execute("SELECT * FROM databases ORDER BY name")
+                if include_archived or not json.loads(row["metadata"]).get("archived", False)
             ]
 
-    def channels(self, database_id):
+    def channels(self, database_id, include_archived=False):
         with self._connection() as db:
-            return [
-                dict(row)
+            record = db.execute("SELECT metadata FROM databases WHERE id=?", (database_id,)).fetchone()
+            metadata = json.loads(record[0]) if record else {}
+            hidden = metadata.get("archived_channels", [])
+            from .survey_jobs import _channel_display_rows
+            return _channel_display_rows([
+                dict(row, display_format=metadata.get("channel_formats", {}).get(row["id"], {}))
                 for row in db.execute(
                     """
-                SELECT c.*, v.id AS version_id, v.number, v.path, v.field, v.data_type, v.provenance
+                SELECT c.*, v.id AS version_id, v.number, v.path, v.field, v.data_type, v.provenance, v.created
                 FROM channels c JOIN versions v ON c.id=v.channel_id
                 WHERE c.database_id=? AND v.number=(SELECT MAX(number) FROM versions WHERE channel_id=c.id)
                 ORDER BY c.name""",
                     (database_id,),
                 )
-            ]
+                if include_archived or row["id"] not in hidden
+            ])
+
+    def rename_database(self, database_id, name):
+        """Rename the catalogue entry, retaining immutable source paths."""
+        name = _name(name)
+        with self._connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            old = db.execute("SELECT name FROM databases WHERE id=?", (database_id,)).fetchone()
+            if old is None:
+                raise ValueError("Unknown database")
+            _check_name(db, "databases", name, exclude=database_id)
+            db.execute("UPDATE databases SET name=? WHERE id=?", (name, database_id))
+            self._event(db, database_id, "rename_database", {"old": old[0], "new": name})
+
+    def duplicate_database(self, database_id, name):
+        """Independent catalogue and version history sharing immutable Parquet files."""
+        identifier = uuid.uuid4().hex
+        name = _name(name)
+        with self._connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            _check_name(db, "databases", name)
+            source = db.execute("SELECT * FROM databases WHERE id=?", (database_id,)).fetchone()
+            if source is None:
+                raise ValueError("Unknown database")
+            channels = list(db.execute("SELECT * FROM channels WHERE database_id=?", (database_id,)))
+            remap = {row["id"]: uuid.uuid4().hex for row in channels}
+            def translated(value):
+                if isinstance(value, dict):
+                    return {k: translated(v) for k, v in value.items()}
+                if isinstance(value, list):
+                    return [translated(v) for v in value]
+                return remap.get(value, value) if isinstance(value, str) else value
+            metadata = translated(json.loads(source["metadata"]))
+            metadata.pop("archived", None)
+            db.execute("INSERT INTO databases VALUES(?,?,?,?,?,?)", (
+                identifier, name, source["rows"], source["source"], json.dumps(metadata), _now()))
+            for channel in channels:
+                db.execute("INSERT INTO channels VALUES(?,?,?,?)", (
+                    remap[channel["id"]], identifier, channel["name"], channel["unit"]))
+                for version in list(db.execute("SELECT * FROM versions WHERE channel_id=?", (channel["id"],))):
+                    db.execute("INSERT INTO versions VALUES(?,?,?,?,?,?,?,?)", (
+                        uuid.uuid4().hex, remap[channel["id"]], version["number"], version["path"],
+                        version["field"], version["data_type"], version["provenance"], version["created"]))
+            self._path("databases/" + identifier).mkdir()
+            self._event(db, identifier, "duplicate_database", {"source_database": database_id,
+                        "source_versions": {c["id"]: [v[0] for v in db.execute(
+                            "SELECT id FROM versions WHERE channel_id=?", (c["id"],))] for c in channels}})
+        return identifier
+
+    def delete_archived_database(self, database_id):
+        """Permanently remove an archived database and its exclusively held versions."""
+        self._delete_archived(database_id)
+
+    def delete_archived_channel(self, database_id, channel):
+        """Remove an archived channel, retaining any shared Parquet file intact."""
+        self._delete_archived(database_id, channel)
+
+    def _recover_deletions(self):
+        """Restore files after rollback or finish releasing files after commit."""
+        parent = self.root / ".survey-delete"
+        with self._connection() as db:
+            db.execute("BEGIN EXCLUSIVE")
+            for journal in sorted(parent.glob("*/paths.json")):
+                state = json.loads(journal.read_text(encoding="utf-8"))
+                database_survived = db.execute("SELECT 1 FROM databases WHERE id=?", (state["database"],)).fetchone()
+                for index, relative in enumerate(state["paths"]):
+                    backup = journal.parent / str(index)
+                    if not backup.exists():
+                        continue
+                    path = self._path(relative)
+                    referenced = database_survived or db.execute(
+                        "SELECT 1 FROM versions WHERE path=? LIMIT 1", (relative,)
+                    ).fetchone()
+                    if referenced and not path.exists():
+                        backup.replace(path)
+                    else:
+                        backup.unlink()
+                journal.unlink()
+                journal.parent.rmdir()
+            if parent.exists() and not any(parent.iterdir()):
+                parent.rmdir()
+
+    def _delete_archived(self, database_id, channel=None):
+        journal = None
+        try:
+            with self._connection() as db:
+                db.execute("BEGIN EXCLUSIVE")
+                row = db.execute("SELECT metadata FROM databases WHERE id=?", (database_id,)).fetchone()
+                if row is None:
+                    raise ValueError("Unknown database")
+                metadata = json.loads(row[0])
+                args = (database_id,)
+                channels = "SELECT id FROM channels WHERE database_id=?"
+                if channel is None:
+                    if not metadata.get("archived"):
+                        raise ValueError("Archive the database before permanently deleting it.")
+                else:
+                    channels += " AND name=?"
+                    args += (channel,)
+                    item = db.execute(channels, args).fetchone()
+                    if item is None or item[0] not in metadata.get("archived_channels", ()):
+                        raise ValueError("Archive the channel before permanently deleting it.")
+                    channel_id = item[0]
+                    if channel_id in (*metadata.get("geometry", {}).values(),
+                                      *metadata.get("channel_roles", {}).values()):
+                        raise ValueError("Channel has an assigned role; assign a replacement first")
+                    metadata["archived_channels"].remove(channel_id)
+                    metadata.get("channel_formats", {}).pop(channel_id, None)
+                selected = f"channel_id IN ({channels})"
+                paths = {row[0] for row in db.execute(f"SELECT DISTINCT path FROM versions WHERE {selected}", args)}
+                fields = {row[0] for row in db.execute(
+                    f"""SELECT DISTINCT field FROM versions WHERE {selected}
+                    AND json_extract(provenance, '$.operation')='gdb_open_archive'""", args)}
+                if channel is not None:
+                    removed = [dict(version, name=channel, database_id=database_id) for version in db.execute(
+                        f"""SELECT v.id, v.number, v.provenance, v.created, c.unit
+                        FROM versions v JOIN channels c ON c.id=v.channel_id WHERE {selected}""", args)]
+                else:
+                    paths.update(self._database_result_paths(db, database_id))
+                db.execute(f"DELETE FROM versions WHERE {selected}", args)
+                db.execute(f"DELETE FROM channels WHERE id IN ({channels})", args)
+                self._delete_gdb_rows(db, database_id, None if channel is None else fields)
+                if channel is None:
+                    db.execute("DELETE FROM events WHERE database_id=?", args)
+                    db.execute("DELETE FROM databases WHERE id=?", args)
+                else:
+                    db.execute("UPDATE databases SET metadata=? WHERE id=?", (json.dumps(metadata), database_id))
+                    db.execute(
+                        """DELETE FROM events WHERE database_id=? AND action IN ('archive', 'restore')
+                        AND json_extract(details, '$.channel')=?""", args,
+                    )
+                    self._event(db, database_id, "delete_archived_channel", {"versions": removed})
+                exclusive = [
+                    relative for relative in sorted(paths)
+                    if not db.execute("SELECT 1 FROM versions WHERE path=? LIMIT 1", (relative,)).fetchone()
+                    and self._path(relative).is_file()
+                ]
+                if exclusive:
+                    folder = self.root / ".survey-delete" / uuid.uuid4().hex
+                    folder.mkdir(parents=True)
+                    staging = folder / "paths.partial"
+                    staging.write_text(json.dumps({
+                        "paths": exclusive, "database": database_id if channel is None else None,
+                    }), encoding="utf-8")
+                    journal = staging.replace(folder / "paths.json")
+                    for index, relative in enumerate(exclusive):
+                        path = self._path(relative)
+                        (folder / str(index)).hardlink_to(path)
+                        path.unlink()
+        finally:
+            if journal is not None:
+                self._recover_deletions()
+        if channel is None:
+            folder = self._path(f"databases/{database_id}")
+            if folder.is_dir() and not any(folder.iterdir()):
+                folder.rmdir()
+
+    def _database_result_paths(self, db, database_id):
+        """Find managed artifacts and retain those referenced by another database."""
+        results = self._path("results")
+        map_name = re.compile(rf"survey_{re.escape(database_id)}_[a-f0-9]{{10}}\.gpkg")
+        paths = {path.relative_to(self.root).as_posix() for path in results.glob("survey_*.gpkg")
+                 if map_name.fullmatch(path.name)}
+        for event in db.execute(
+            """SELECT action,details FROM events WHERE database_id=?
+            AND action IN ('processing_result', 'magnetic_grid_pipeline')""", (database_id,),
+        ):
+            details = json.loads(event["details"])
+            if event["action"] == "processing_result":
+                outputs = details["outputs"]
+                manifest = outputs.get("JOB", "")
+                managed = ("results", "survey_job_", "job.json")
+                if details["recipe"].get("algorithm") != "terraworkbench:survey_job":
+                    manifest = ""
+            else:
+                manifest = details["recipe"]
+                outputs = {"RECIPE": manifest}
+                managed = ("grids", "", "recipe.json")
+            for relative in outputs.values():
+                if PurePosixPath(relative).parts[:1] in (("results",), ("grids",)):
+                    paths.add(relative)
+            parts = PurePosixPath(manifest).parts
+            if (len(parts) == 3 and parts[0] == managed[0] and parts[2] == managed[2]
+                    and re.fullmatch(managed[1] + r"[a-f0-9]{32}", parts[1])):
+                paths.update(path.relative_to(self.root).as_posix()
+                             for path in self._path(manifest).parent.rglob("*")
+                             if path.is_file() and not path.is_symlink())
+        shared = {row[0] for row in db.execute(
+            """SELECT entry.value FROM events, json_tree(events.details) AS entry
+            WHERE events.database_id<>? AND entry.type='text'
+            AND (entry.value LIKE 'results/%' OR entry.value LIKE 'grids/%')""", (database_id,),
+        )}
+        return paths - shared
+
+    @staticmethod
+    def _delete_gdb_rows(db, database_id, fields):
+        """Attached archives predate foreign keys to the survey catalogue."""
+        tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        for table in ("gdb_archives", "gdb_channels", "gdb_lines", "gdb_channel_lines"):
+            if table not in tables:
+                continue
+            if fields is None:
+                db.execute(f"DELETE FROM {table} WHERE database_id=?", (database_id,))
+            elif table in ("gdb_channels", "gdb_channel_lines"):
+                # Native names are the channel names in the archive manifest.
+                column = "name" if table == "gdb_channels" else "channel"
+                manifest = db.execute("SELECT metadata_json FROM gdb_archives WHERE database_id=?", (database_id,)).fetchone()
+                if manifest:
+                    names = [entry["name"] for entry in json.loads(manifest[0])["channels"]
+                             if entry["archive_field"] in fields]
+                    db.executemany(f"DELETE FROM {table} WHERE database_id=? AND {column}=?",
+                                   ((database_id, name) for name in names))
+
+    def archive(self, database_id, channel=None, *, archived=True):
+        """Reversible catalogue removal; source files and all versions are retained."""
+        with self._connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT metadata FROM databases WHERE id=?", (database_id,)).fetchone()
+            if row is None:
+                raise ValueError("Unknown database")
+            metadata = json.loads(row[0])
+            if channel is None:
+                metadata["archived"] = archived
+            else:
+                item = db.execute("SELECT id FROM channels WHERE database_id=? AND name=?", (database_id, channel)).fetchone()
+                if item is None:
+                    raise ValueError("Unknown channel")
+                hidden = set(metadata.get("archived_channels", []))
+                if archived:
+                    geometry = metadata.get("geometry", {})
+                    roles = metadata.get("channel_roles", {})
+                    if item[0] in (*geometry.values(), *roles.values()):
+                        raise ValueError("Channel has an assigned role; assign a replacement first")
+                    hidden.add(item[0])
+                else:
+                    hidden.discard(item[0])
+                metadata["archived_channels"] = sorted(hidden)
+            db.execute("UPDATE databases SET metadata=? WHERE id=?", (json.dumps(metadata), database_id))
+            self._event(db, database_id, "archive" if archived else "restore", {"channel": channel})
+
+    def set_line_type(self, database_id, line, kind):
+        """Record an explicit line classification without changing observations."""
+        if kind not in ("traverse", "tie", "other"):
+            raise ValueError("Unknown line type")
+        with self._connection() as db:
+            row = db.execute("SELECT metadata FROM databases WHERE id=?", (database_id,)).fetchone()
+            if row is None:
+                raise ValueError("Unknown database")
+            metadata = json.loads(row[0])
+            detail = metadata.setdefault("line_metadata", {}).setdefault(str(line), {})
+            before = dict(detail)
+            detail["kind"] = kind
+            db.execute("UPDATE databases SET metadata=? WHERE id=?", (json.dumps(metadata), database_id))
+            self._event(db, database_id, "line_type", {"line": str(line), "before": before, "kind": kind})
+
+    def _archive_line_ranges(self, database_id, name):
+        """Physical ranges recorded at GDB import, valid for the original LINE version."""
+        if name != "LINE":
+            return None
+        channel, = self._snapshot(database_id, [name])
+        if channel["number"] != 1 or json.loads(channel["provenance"]).get("operation") != "gdb_open_archive":
+            return None
+        with self._connection() as db:
+            rows = db.execute(
+                "SELECT name, metadata_json FROM gdb_lines WHERE database_id=? ORDER BY rowid",
+                (database_id,),
+            ).fetchall()
+        ranges = []
+        for name, raw in rows:
+            detail = json.loads(raw)
+            start, count = detail["row_offset"], detail["rows"]
+            if count:
+                ranges.append((name, start, start + count))
+        return ranges
 
     def _sheet_channels(self, database_id):
         """Latest versions in catalogue insertion order, for the survey sheet."""
@@ -287,6 +631,20 @@ class SurveyStore:
                 )
             ]
 
+    def record_processing_result(self, database_id, recipe, outputs):
+        """Record a completed Processing run and its workspace-relative outputs."""
+        if not outputs:
+            raise ValueError("At least one workspace output is required.")
+        for relative in outputs.values():
+            if Path(relative).is_absolute() or not self._path(relative).exists():
+                raise ValueError(f"Processing output does not exist: {relative}")
+        with self._connection() as db:
+            if not db.execute("SELECT 1 FROM databases WHERE id=?", (database_id,)).fetchone():
+                raise ValueError("Unknown survey database.")
+            self._event(
+                db, database_id, "processing_result", {"recipe": recipe, "outputs": outputs}
+            )
+
     @staticmethod
     def _event(db, database_id, action, details):
         db.execute(
@@ -298,11 +656,14 @@ class SurveyStore:
         """Resolve immutable version ancestry, including formulas and aliases.
 
         Labels use current channel names; edges use exact historical version IDs.
-        Missing or malformed references are errors, never invented ancestors.
+        Permanently deleted inputs retain their textual lineage.
         """
         root = self._snapshot(database_id, [channel])[0]["version_id"]
         nodes, edges, pending = {}, [], [root]
         with self._connection() as db:
+            removed = {version["id"]: version for event in db.execute(
+                "SELECT details FROM events WHERE database_id=? AND action='delete_archived_channel'",
+                (database_id,)) for version in json.loads(event[0])["versions"]}
             while pending:
                 version = pending.pop()
                 if version in nodes:
@@ -316,6 +677,8 @@ class SurveyStore:
                     JOIN channels c ON c.id=v.channel_id WHERE v.id=?""",
                     (version,),
                 ).fetchone()
+                if row is None and version in removed:
+                    row = dict(removed[version], deleted=True)
                 if row is None or row["database_id"] != database_id:
                     raise ValueError(
                         "Pipeline references a missing or foreign channel version."
@@ -344,9 +707,12 @@ class SurveyStore:
         progress=None,
         text_options=None,
     ):
+        _check_cancel(canceled)
         pa, pq = _arrow()
         source = Path(source).resolve()
         name = _name(name or source.stem)
+        with self._connection() as db:
+            _check_name(db, "databases", name)
         before = source.stat()
         if (
             text_options is not None
@@ -380,6 +746,8 @@ class SurveyStore:
                     schema, batches = arrow_batches(
                         source, text_options, canceled=canceled
                     )
+                    stack.callback(batches.close)
+                    batches = _text_row_groups(pa, schema, batches, canceled)
                     stack.callback(batches.close)
                 else:
                     import pyarrow.csv as arrow_csv
@@ -419,7 +787,7 @@ class SurveyStore:
                 )
                 for batch in batches:
                     _check_cancel(canceled)
-                    writer.write_batch(batch, row_group_size=BATCH_SIZE)
+                    writer.write(batch, row_group_size=BATCH_SIZE)
                     rows += batch.num_rows
                     if progress:
                         progress(rows)
@@ -446,6 +814,9 @@ class SurveyStore:
                 provenance.pop("csv_columns")
                 provenance["format"] = "Parquet"
             import_metadata = dict(metadata or {})
+            from . import __version__
+            import_metadata['terraworkbench_version'] = __version__
+            import_metadata['imported_at'] = _now()
             if text_options is not None:
                 provenance.pop("csv_columns")
                 provenance["text_import"] = text_options.to_dict()
@@ -462,6 +833,8 @@ class SurveyStore:
                 else {}
             )
             with self._connection() as db:
+                db.execute("BEGIN IMMEDIATE")
+                _check_name(db, "databases", name)
                 db.execute(
                     "INSERT INTO databases VALUES(?,?,?,?,?,?)",
                     (
@@ -563,10 +936,12 @@ class SurveyStore:
                 )
 
     def batches(
-        self, database_id, names, batch_size=BATCH_SIZE, filters=None, canceled=None
+        self, database_id, names, batch_size=BATCH_SIZE, filters=None, canceled=None,
+        *, row_key=None, expected_versions=None, scanned=None,
     ):
         """Only selected columns plus filter columns are read. Row order is stable.
 
+        The optional scanned callback receives the cumulative unfiltered row count.
         Filters are membership tests, e.g. {'line': ['L1', 'L2']}. They scan
         their selected columns; this is not yet a spatial or line index.
         """
@@ -577,13 +952,23 @@ class SurveyStore:
         if not names or len(set(names)) != len(names):
             raise ValueError("Select at least one channel, without duplicates.")
         snapshot = self._snapshot(database_id, list(dict.fromkeys([*names, *filters])))
+        if expected_versions:
+            _verify_input_versions(snapshot, {row["name"]: expected_versions[row["name"]] for row in snapshot})
+        if row_key in names or row_key in filters:
+            raise ValueError("Source row key conflicts with a survey channel")
+        offset = 0
         for batch in self._batches(snapshot, batch_size, canceled):
+            if row_key:
+                batch = batch.append_column(row_key, pa.array(range(offset, offset + batch.num_rows)))
+            offset += batch.num_rows
+            if scanned is not None:
+                scanned(offset)
             for name, values in filters.items():
                 array = batch.column(batch.schema.get_field_index(name))
                 choices = pa.array(values).cast(array.type)
                 batch = batch.filter(pc.is_in(array, value_set=choices))
             if batch.num_rows:
-                yield batch.select(names)
+                yield batch.select([*names, row_key] if row_key else names)
 
     def publish_channels(
         self,
@@ -635,6 +1020,7 @@ class SurveyStore:
         if rows * len(values) * 8 > max_bytes:
             raise ValueError("Computed channels exceed the declared array byte budget")
         existing = {row["name"] for row in self.channels(database_id)}
+        pa, pq = _arrow()
         arrays = {}
         for name, value in values.items():
             if _name(name) != name or name in existing:
@@ -645,17 +1031,23 @@ class SurveyStore:
                 or "\x00" in units[name]
             ):
                 raise ValueError("Channel units must be strings")
-            array = np.ma.asarray(value, dtype=float).filled(np.nan)
-            if array.shape != (rows,) or np.isinf(array).any():
-                raise ValueError(
-                    "Computed channels require aligned rows without infinities"
-                )
+            if isinstance(value, (pa.Array, pa.ChunkedArray)) and pa.types.is_string(value.type):
+                array = value.combine_chunks() if isinstance(value, pa.ChunkedArray) else value
+                if len(array) != rows:
+                    raise ValueError("Computed channels require aligned rows")
+            else:
+                numeric = np.ma.asarray(value, dtype=float).filled(np.nan)
+                if numeric.shape != (rows,) or np.isinf(numeric).any():
+                    raise ValueError("Computed channels require aligned rows without infinities")
+                array = pa.array(numeric, mask=~np.isfinite(numeric))
             arrays[name] = array
+        if sum(array.nbytes for array in arrays.values()) > max_bytes:
+            raise ValueError("Computed channels exceed the declared array byte budget")
         _check_cancel(canceled)
         pa, pq = _arrow()
         target = self._path(f"databases/{database_id}/{uuid.uuid4().hex}.parquet")
         staging = target.with_suffix(".partial")
-        schema = pa.schema([pa.field(name, pa.float64()) for name in arrays])
+        schema = pa.schema([pa.field(name, array.type) for name, array in arrays.items()])
         published = {}
         try:
             with pq.ParquetWriter(staging, schema, compression="zstd") as writer:
@@ -666,10 +1058,7 @@ class SurveyStore:
                     ]
                     writer.write_batch(
                         pa.record_batch(
-                            [
-                                pa.array(value, mask=~np.isfinite(value))
-                                for value in parts
-                            ],
+                            parts,
                             schema=schema,
                         )
                     )
@@ -704,7 +1093,7 @@ class SurveyStore:
                         "inputs": dict(inputs),
                         "output": name,
                         "unit": units[name],
-                        "invalid_rows": int(np.count_nonzero(~np.isfinite(value))),
+                        "invalid_rows": value.null_count,
                     }
                     db.execute(
                         "INSERT INTO channels VALUES(?,?,?,?)",
@@ -718,7 +1107,7 @@ class SurveyStore:
                             1,
                             target.relative_to(self.root).as_posix(),
                             name,
-                            "double",
+                            "string" if pa.types.is_string(value.type) else "double",
                             json.dumps(record, allow_nan=False),
                             _now(),
                         ),
@@ -1269,12 +1658,14 @@ class SurveyStore:
     def rename_channel(self, database_id, old, new, unit=None):
         new = _name(new)
         with self._connection() as db:
+            db.execute("BEGIN IMMEDIATE")
             row = db.execute(
                 "SELECT id,unit FROM channels WHERE database_id=? AND name=?",
                 (database_id, old),
             ).fetchone()
             if row is None:
                 raise ValueError("Unknown channel.")
+            _check_name(db, "channels", new, database=database_id, exclude=row[0])
             db.execute(
                 "UPDATE channels SET name=?,unit=? WHERE id=?",
                 (new, row[1] if unit is None else unit, row[0]),
@@ -1285,11 +1676,13 @@ class SurveyStore:
 
     def duplicate_channel(self, database_id, source_name, output_name):
         """Zero-copy alias of one immutable version; future versions are independent."""
-        source = self._snapshot(database_id, [source_name])[0]
         output_name = _name(output_name)
         channel_id = uuid.uuid4().hex
-        provenance = {"operation": "duplicate", "input_version": source["version_id"]}
         with self._connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            _check_name(db, "channels", output_name, database=database_id)
+            source = self._snapshot(database_id, [source_name])[0]
+            provenance = {"operation": "duplicate", "input_version": source["version_id"]}
             db.execute(
                 "INSERT INTO channels VALUES(?,?,?,?)",
                 (channel_id, database_id, output_name, source["unit"]),
@@ -1446,6 +1839,7 @@ class SurveyStore:
                     ).fetchone()[0]
                 )
                 metadata["geometry"] = {
+                    **metadata.get("geometry", {}),
                     "x_channel_id": channel_ids[0],
                     "y_channel_id": channel_ids[1],
                     "crs": target_crs,

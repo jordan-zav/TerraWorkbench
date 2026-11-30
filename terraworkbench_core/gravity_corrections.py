@@ -16,6 +16,20 @@ GRS80_ECCENTRICITY_SQUARED = 0.00669438002290
 MGAL_PER_MS2 = 100000.0
 
 
+def bouguer_plate_correction(elevation, density_crust=2670.0, density_water=1040.0):
+    """Harmonica infinite-plate effect in mGal, with elevation in metres.
+
+    Densities are kg/m3. Positive land and negative bathymetric elevations
+    retain Harmonica's crust/water contrast and signs. Requires the optional
+    harmonica extra; import is deferred until evaluation. No CRS/datum is inferred.
+    """
+    import harmonica
+
+    return harmonica.bouguer_correction(
+        elevation, density_crust=density_crust, density_water=density_water
+    )
+
+
 def normal_gravity_grs80(latitude_degrees):
     """Normal gravity on the GRS80 ellipsoid in mGal (Somigliana formula)."""
     return normal_gravity_somigliana(latitude_degrees)
@@ -153,7 +167,20 @@ def complete_bouguer_anomaly(
         bouguer_effect_mgal,
         vertical_gradient,
     )
+    return _apply_terrain_and_curvature(simple, terrain_mgal, curvature_mgal)
+
+
+def _apply_terrain_and_curvature(simple, terrain_mgal, curvature_mgal):
     return simple + np.asarray(terrain_mgal) - np.asarray(curvature_mgal)
+
+
+def complete_bouguer_anomaly_from_free_air(
+    free_air_mgal, bouguer_effect_mgal, terrain_mgal, curvature_mgal,
+):
+    """Complete Bouguer anomaly when the free-air anomaly is already available."""
+    return _apply_terrain_and_curvature(
+        np.asarray(free_air_mgal) - np.asarray(bouguer_effect_mgal), terrain_mgal, curvature_mgal
+    )
 
 
 def airy_root_thickness(height_m, density_crust=2670.0, density_mantle=3070.0):

@@ -3,6 +3,7 @@
 import json
 import hashlib
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 from zipfile import ZipFile
 
 import pytest
@@ -15,9 +16,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_plugin_keeps_runtime_index_and_public_export_keeps_provenance(tmp_path):
+    from scripts.check_documentation import runtime_public_links
+
     manifest = read_manifest(ROOT)
     included = {p.relative_to(ROOT).as_posix() for p in package_plugin.package_files()}
-    excluded = {p for p in manifest if not package_plugin.runtime_document(p)}
+    excluded = {p for p in manifest if p.startswith("docs/") and p not in included}
     assert excluded
     assert "docs/manuals/_meta/coverage.json" in included
     assert all(p not in included for p in excluded)
@@ -25,30 +28,55 @@ def test_plugin_keeps_runtime_index_and_public_export_keeps_provenance(tmp_path)
     assert excluded <= set(files)
     for relative in excluded:
         assert (tmp_path / "public" / relative).read_bytes() == (ROOT / relative).read_bytes()
+    assert not any(p.startswith("docs/development/") for p in files)
+    destinations = runtime_public_links(tmp_path / "public")
+    guide = "docs/guides/en/gravity_workflow.md"
+    assert guide in included and guide not in destinations
+    assert destinations["docs/manuals/assets/en/release120-gravity.png"].startswith(
+        "https://raw.githubusercontent.com/"
+    )
+    for relative, url in destinations.items():
+        parsed = urlsplit(url)
+        assert parsed.scheme == "https"
+        assert unquote(parsed.path).endswith("/" + relative)
+        assert (tmp_path / "public" / relative).exists()
     # Runtime navigation metadata is hash-free; retain it byte for byte.
     import re
     assert not re.search(r"[a-f0-9]{64}", (ROOT / "docs/manuals/_meta/coverage.json").read_text())
 
 
+def test_plugin_document_urls_follow_one_public_tag_setting(monkeypatch):
+    from ui import _paths
+
+    monkeypatch.setattr(
+        _paths, "PUBLIC_DOCS_BASE_URL", "https://github.com/jordan-zav/TerraWorkbench/blob/v1.2.0/"
+    )
+    manifest = {"docs/example.md", "docs/image with spaces.png"}
+    assert _paths.public_document_url("docs/example.md", manifest) == (
+        "https://github.com/jordan-zav/TerraWorkbench/blob/v1.2.0/docs/example.md"
+    )
+    assert _paths.public_document_url("docs/image with spaces.png", manifest) == (
+        "https://raw.githubusercontent.com/jordan-zav/TerraWorkbench/v1.2.0/docs/image%20with%20spaces.png"
+    )
+    assert _paths.public_document_url("docs", manifest) == (
+        "https://github.com/jordan-zav/TerraWorkbench/tree/v1.2.0/docs"
+    )
+    assert _paths.public_document_url("docs/missing.md", manifest) is None
+
+
 @pytest.mark.parametrize("cells,percent", [(9, 1), (100, 10), (123, 17.5), (10000, 35)])
 def test_equivalent_source_holdout_matches_previous_implementation(cells, percent):
-    import ast
     import numpy as np
+    from terraworkbench_core.equivalent_sources import _holdout_split
 
-    source = ast.parse((ROOT / "algorithms/equivalent_sources.py").read_text())
-    branch = next(node for node in ast.walk(source) if isinstance(node, ast.If)
-                  and ast.unparse(node.test) == "holdout_percent > 0.0")
-    # Execute the real sampling statements without importing the QGIS adapter.
-    statements = ast.Module(body=branch.body[:5], type_ignores=[])
-    values = {"np": np, "cells": cells, "holdout_percent": percent}
-    exec(compile(statements, "holdout", "exec"), values)
+    holdout, training_mask = _holdout_split(cells, percent)
     random = np.random.default_rng(0)
     count = max(1, int(round(cells * percent / 100.0)))
     expected = np.sort(random.choice(cells, count, replace=False))
-    np.testing.assert_array_equal(values["holdout"], expected)
+    np.testing.assert_array_equal(holdout, expected)
     training = np.ones(cells, dtype=bool)
     training[expected] = False
-    np.testing.assert_array_equal(values["training"], training)
+    np.testing.assert_array_equal(training_mask, training)
 
 
 def test_public_zip_rejects_unlisted_editorial_and_local_content(tmp_path, monkeypatch):
@@ -86,11 +114,21 @@ def test_public_export_resolves_imports_and_retains_confirmed_tellus(tmp_path):
         export(destination)
 
 
-@pytest.mark.parametrize("entry", ["../outside", "AGENTS.md", "docs/" + "publication/draft.md", "assets/branding/logo.psd"])
+@pytest.mark.parametrize("entry", [
+    "../outside", "AGENTS.md", "DEVRESOURCES_RUN.cmd", "docs/" + "publication/draft.md", "assets/branding/logo.psd",
+    "reproducibility/esi-replay-v1/README.md", "reproducibility/esi-replay-v2/README.md",
+    "scripts/validate_hydraulic_backend.py", "scripts/validate_hydraulic_connected.py",
+    "docs/development/private-handover.md",
+    "docs/development/repository_structure.md",
+])
 def test_manifest_refuses_forbidden_paths_even_if_added_by_accident(tmp_path, entry):
     (tmp_path / "public_manifest.txt").write_text(entry + "\n", encoding="utf-8")
     with pytest.raises(ValueError):
         read_manifest(tmp_path)
+
+
+def test_public_content_rejects_private_project_material():
+    assert content_findings("example.txt", b"NG" + b"EA") == ["example.txt: private_project"]
 
 
 def test_unconfirmed_case_requires_explicit_development_opt_in(tmp_path, monkeypatch):

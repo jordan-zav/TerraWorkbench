@@ -6,6 +6,13 @@ from qgis.PyQt.QtGui import QIcon
 from qgis.core import QgsProcessingProvider
 
 from .metadata_utils import plugin_version
+from ..algorithms.survey_job import SurveyJobAlgorithm
+from ..algorithms.directional_dwt import DirectionalDwtAlgorithm
+from ..algorithms.campaign_layout import CreateCampaignLayoutAlgorithm, ExportCampaignLayoutAlgorithm
+from ..algorithms.source_depth import EulerLayerAlgorithm, SpiLayerAlgorithm, WernerLayerAlgorithm
+from ..algorithms.inversion_viewer import LoadInversionResultAlgorithm
+from ..algorithms.lineaments import (LineamentsAlgorithm, WormingAlgorithm,
+                                     WaveletsAlgorithm, AnisotropyAlgorithm)
 from ..algorithms.bouguer import BouguerCorrectionAlgorithm
 from ..algorithms.gravity_corrections import (
     AiryFFTAnomalyAlgorithm,
@@ -20,23 +27,10 @@ from ..algorithms.gravity_corrections import (
     SimpleBouguerAnomalyAlgorithm,
     TerrainCorrectionAlgorithm,
 )
-from ..algorithms.gravity_filters import (
-    GravDxAlgorithm,
-    GravDyAlgorithm,
-    GravDz2Algorithm,
-    GravDzAlgorithm,
-    GravGaussianRegionalAlgorithm,
-    GravResidualAlgorithm,
-    GravThdrAlgorithm,
-    GravTiltAlgorithm,
-    GravTotalGradientAmplitudeAlgorithm,
-    GravityUpwardContinuationAlgorithm,
-)
+from ..algorithms.gravity_filters import LEGACY_FILTER_CLASSES
 from ..algorithms.magnetic_filters import (
     AnalyticSignalAlgorithm,
     DirectionalHorizontalGradientAlgorithm,
-    DxAlgorithm,
-    DyAlgorithm,
     Dz2Algorithm,
     DzAlgorithm,
     ResidualEnhancementAlgorithm,
@@ -44,18 +38,19 @@ from ..algorithms.magnetic_filters import (
     ThetaMapAlgorithm,
     ThdrAlgorithm,
     TiltAlgorithm,
-    MagneticUpwardContinuationAlgorithm,
 )
 from ..algorithms.transforms import (
     DerivativeEastingAlgorithm,
     DerivativeNorthingAlgorithm,
-    DerivativeUpwardAlgorithm,
     GaussianHighPassAlgorithm,
     GaussianLowPassAlgorithm,
     ReductionToPoleAlgorithm,
     UpwardContinuationAlgorithm,
 )
 from ..algorithms.spectral_filters import (
+    ApparentSusceptibilityAlgorithm,
+    DecorrugationAlgorithm,
+    MatchedFilterAlgorithm,
     ButterworthBandPassAlgorithm,
     ButterworthHighPassAlgorithm,
     ButterworthLowPassAlgorithm,
@@ -79,6 +74,7 @@ from ..algorithms.magnetic_transforms import (
     FieldDirectionTransformAlgorithm,
     ReductionToEquatorAlgorithm,
     ReductionToPoleIgrfAlgorithm,
+    RtpTiltAlgorithm,
 )
 from ..algorithms.sinc_interpolation import SincInterpolationAlgorithm
 from ..algorithms.survey_gridding import SurveyPointGriddingAlgorithm
@@ -124,25 +120,35 @@ from ..algorithms.preprocessing import (
 class TerraWorkbenchProvider(QgsProcessingProvider):
     """Expose gravity and magnetic algorithms through QGIS Processing."""
 
+    def addAlgorithm(self, algorithm):
+        # Also cover historical algorithms predating ProcessingAlgorithmBase.
+        from functools import wraps
+        from qgis.core import QgsProcessingException
+        from ..ui.host_errors import host_error
+        cls = type(algorithm)
+        operation = cls.processAlgorithm
+        if not getattr(operation, "_tw_localized", False):
+            @wraps(operation)
+            def localized(self, *args, **kwargs):
+                try:
+                    return operation(self, *args, **kwargs)
+                except InterruptedError:
+                    raise
+                except Exception as error:
+                    raise QgsProcessingException(host_error(error)) from error
+            localized._tw_localized = True
+            cls.processAlgorithm = localized
+        return super().addAlgorithm(algorithm)
+
     def loadAlgorithms(self):
+        self.addAlgorithm(DirectionalDwtAlgorithm())
+        for algorithm in (LineamentsAlgorithm, WormingAlgorithm, WaveletsAlgorithm, AnisotropyAlgorithm):
+            self.addAlgorithm(algorithm())
         self.addAlgorithm(NinePointSmoothingAlgorithm())
         self.addAlgorithm(CircularMedianAlgorithm())
         self.addAlgorithm(AutomaticGainControlAlgorithm())
-        self.addAlgorithm(GravDxAlgorithm())
-        self.addAlgorithm(GravDyAlgorithm())
-        self.addAlgorithm(GravDzAlgorithm())
-        self.addAlgorithm(GravDz2Algorithm())
-        self.addAlgorithm(GravityUpwardContinuationAlgorithm())
-        self.addAlgorithm(GravGaussianRegionalAlgorithm())
-        self.addAlgorithm(GravResidualAlgorithm())
-        self.addAlgorithm(GravThdrAlgorithm())
-        self.addAlgorithm(GravTiltAlgorithm())
-        self.addAlgorithm(GravTotalGradientAmplitudeAlgorithm())
-        self.addAlgorithm(DxAlgorithm())
-        self.addAlgorithm(DyAlgorithm())
         self.addAlgorithm(DzAlgorithm())
         self.addAlgorithm(Dz2Algorithm())
-        self.addAlgorithm(MagneticUpwardContinuationAlgorithm())
         self.addAlgorithm(ResidualEnhancementAlgorithm())
         self.addAlgorithm(ThdrAlgorithm())
         self.addAlgorithm(TiltAlgorithm())
@@ -168,7 +174,6 @@ class TerraWorkbenchProvider(QgsProcessingProvider):
         self.addAlgorithm(ReductionToPoleAlgorithm())
         self.addAlgorithm(DerivativeEastingAlgorithm())
         self.addAlgorithm(DerivativeNorthingAlgorithm())
-        self.addAlgorithm(DerivativeUpwardAlgorithm())
         self.addAlgorithm(ButterworthLowPassAlgorithm())
         self.addAlgorithm(ButterworthHighPassAlgorithm())
         self.addAlgorithm(ButterworthBandPassAlgorithm())
@@ -180,6 +185,9 @@ class TerraWorkbenchProvider(QgsProcessingProvider):
         self.addAlgorithm(DirectionalCosinePassAlgorithm())
         self.addAlgorithm(DirectionalCosineRejectAlgorithm())
         self.addAlgorithm(DownwardContinuationAlgorithm())
+        self.addAlgorithm(ApparentSusceptibilityAlgorithm())
+        self.addAlgorithm(DecorrugationAlgorithm())
+        self.addAlgorithm(MatchedFilterAlgorithm())
         self.addAlgorithm(FftDerivativeEastingAlgorithm())
         self.addAlgorithm(FftDerivativeNorthingAlgorithm())
         self.addAlgorithm(FftDerivativeUpwardAlgorithm())
@@ -188,6 +196,7 @@ class TerraWorkbenchProvider(QgsProcessingProvider):
         self.addAlgorithm(VerticalIntegrationAlgorithm())
         self.addAlgorithm(MagneticPseudogravityAlgorithm())
         self.addAlgorithm(ReductionToPoleIgrfAlgorithm())
+        self.addAlgorithm(RtpTiltAlgorithm())
         self.addAlgorithm(ReductionToEquatorAlgorithm())
         self.addAlgorithm(FieldDirectionTransformAlgorithm())
         self.addAlgorithm(SurveyPointGriddingAlgorithm())
@@ -195,6 +204,12 @@ class TerraWorkbenchProvider(QgsProcessingProvider):
         self.addAlgorithm(CrossoverLevelingAlgorithm())
         self.addAlgorithm(MicrolevelingAlgorithm())
         self.addAlgorithm(GravityDensityInversionAlgorithm())
+        self.addAlgorithm(LoadInversionResultAlgorithm())
+        self.addAlgorithm(EulerLayerAlgorithm())
+        self.addAlgorithm(WernerLayerAlgorithm())
+        self.addAlgorithm(SpiLayerAlgorithm())
+        self.addAlgorithm(CreateCampaignLayoutAlgorithm())
+        self.addAlgorithm(ExportCampaignLayoutAlgorithm())
         self.addAlgorithm(MagneticSusceptibilityInversionAlgorithm())
         self.addAlgorithm(MagneticVectorInversionAlgorithm())
         self.addAlgorithm(JointGravityMagneticInversionAlgorithm())
@@ -220,6 +235,9 @@ class TerraWorkbenchProvider(QgsProcessingProvider):
         self.addAlgorithm(InterlineSpacingQcAlgorithm())
         self.addAlgorithm(DrapeDemQcAlgorithm())
         self.addAlgorithm(EquivalentSourceContinuationAlgorithm())
+        self.addAlgorithm(SurveyJobAlgorithm())
+        for algorithm in LEGACY_FILTER_CLASSES:
+            self.addAlgorithm(algorithm())
 
     def id(self):
         return "terraworkbench"
@@ -231,7 +249,7 @@ class TerraWorkbenchProvider(QgsProcessingProvider):
         return "TerraWorkbench — Geophysical Processing"
 
     def icon(self):
-        return QIcon(os.path.join(os.path.dirname(os.path.dirname(__file__)), "assets/legacy/icon.svg"))
+        return QIcon(os.path.join(os.path.dirname(os.path.dirname(__file__)), "assets/branding/terraworkbench-icon.png"))
 
     def versionInfo(self):
         return plugin_version()

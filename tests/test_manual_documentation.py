@@ -1,4 +1,4 @@
-"""The full manual tracks actual source, resolves links and ships its images."""
+"""The full manual tracks source and separates offline text from online figures."""
 
 from pathlib import Path
 
@@ -23,21 +23,21 @@ def test_svg_integrity_is_portable_and_binary_integrity_remains_exact(tmp_path):
 
 def test_manual_covers_current_source_and_has_no_broken_links():
     result = check()
-    assert result["chapters"] == 28
+    assert result["chapters"] == 31
     assert result["locales"] == ["es", "en", "pt"]
-    assert result["numbered_figures"] == 18
+    assert result["numbered_figures"] == 21
     assert result["local_links_checked"] > 300
     assert not result["errors"], result["errors"]
 
 
-def test_manual_and_images_are_in_plugin_package():
-    from scripts.public_files import read_manifest
-    from scripts.package_plugin import runtime_document
-
-    included = set(package_files())
-    for relative in read_manifest(ROOT):
-        if relative.startswith("docs/manuals/"):
-            assert (ROOT / relative in included) == runtime_document(relative)
+def test_manual_ships_text_and_small_offline_diagrams():
+    included = {path.relative_to(ROOT).as_posix() for path in package_files()}
+    for locale in ("en", "es", "pt"):
+        chapters = ROOT / "docs/manuals" / locale
+        assert {path.relative_to(ROOT).as_posix() for path in chapters.glob("*.md")} <= included
+        for name in ("arquitectura.svg", "arquitectura_compacta.svg", "linaje.svg"):
+            assert f"docs/manuals/assets/{locale}/{name}" in included
+    assert not any(name.startswith("docs/manuals/assets/") and not name.endswith(".svg") for name in included)
 
 
 def test_translation_manifest_detects_source_drift(tmp_path, monkeypatch):

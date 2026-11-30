@@ -54,6 +54,7 @@ def temporary_import_smoke(app, source, evidence):
     from TerraWorkbench.qgis_plugin.data_import import (
         WORK_DIRECTORY_KEY, WORK_DIRECTORY_SCOPE, import_layer_path, is_temporary_import,
         recent_work_directories, temporary_import_root, write_project_work_directory,
+        import_working_directory,
     )
     from TerraWorkbench.ui.settings_dialog import KEY_OUTPUT
     from TerraWorkbench.ui import workflow_dock
@@ -118,6 +119,11 @@ def temporary_import_smoke(app, source, evidence):
             assert project.read(str(project_file))
             assert dock.work_directory_button.text().endswith(work.name)
             assert Path(dock.work_directory_button.toolTip()) == work
+        assert project.read(str(project_a))
+        assert project.write(str(zone_b / "north-copy.qgz"))
+        assert import_working_directory(project) == work_a
+        assert project.read(str(zone_b / "north-copy.qgz"))
+        assert import_working_directory(project) == work_a
         for number in range(5):
             folder = zone_b / f"Sector {number + 1}"
             folder.mkdir()
@@ -226,6 +232,7 @@ def temporary_import_smoke(app, source, evidence):
         class MockProcess(QObject):
             readyReadStandardOutput = pyqtSignal()
             finished = pyqtSignal(int, int)
+            errorOccurred = pyqtSignal(int)
 
             def setProcessEnvironment(self, environment):
                 pass
@@ -235,6 +242,9 @@ def temporary_import_smoke(app, source, evidence):
 
             def readAllStandardError(self):
                 return b""
+
+            def errorString(self):
+                return "Unknown error"
 
             def kill(self):
                 raise AssertionError("The mocked Geosoft import must finish normally.")

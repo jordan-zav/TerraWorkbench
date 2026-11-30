@@ -18,7 +18,7 @@ Activa Vista previa en vivo en la Pila de filtros. Los cambios y la navegación 
 
 La lectura cubre la extensión visible con un margen de observaciones del 50% por lado, recortado a la fuente, a resolución de pantalla (máximo 512 muestras por lado visible). Los filtros FFT conservan su reflexión y taper; otras pilas reciben un margen adicional reflejado con taper. Las longitudes regionales, los cortes bruscos y una RTP inestable pueden depender de observaciones externas a la ventana. Compara el resultado nativo antes de interpretar.
 
-Ajustar colores (GeoRamp) abre paletas científicas e histogramas interactivos para la vista previa o la entrada. Los productos magnéticos usan classic_geophysics; derivadas con signo y tilt usan blue_white_red con límites simétricos respecto de cero. Instalar GeoRamp abre su ficha en el gestor cuando falta. QGIS resuelve la dependencia declarada GeoRamp; desde ZIP puede requerirse instalarla por separado.
+Ajustar colores (GeoRamp) abre paletas científicas e histogramas interactivos para la vista previa o la entrada. Los productos magnéticos usan classic_geophysics; derivadas con signo y tilt usan blue_white_red con límites simétricos respecto de cero. Instalar GeoRamp abre su ficha en el gestor cuando falta. GeoRamp es opcional y se instala por separado; las rampas geofísicas integradas funcionan sin él.
 
     Continuación ascendente: H(k,h) = exp(−k h), h > 0
     Derivada en X: Hx = i kx
@@ -31,6 +31,12 @@ La derivada vertical necesita la convención vertical de la API. No trasladar el
 Figura 3. Demostración con una señal artificial periódica de dos longitudes de onda. Los puntos son la transferencia calculada con las funciones del Core; las curvas no representan un survey ni una comparación entre motores.
 
 ## Selección de transferencia
+
+El grupo de la pila indica el propósito. El dominio de la ayuda indica cómo se calcula. Los filtros de longitud de onda incluyen pasa altos gaussiano, Butterworth, transiciones de coseno y filtros ideales de banda. Los cosenos direccionales y la supresión de estrías también operan por Fourier. La continuación FFT transfiere de un plano a otro y la de fuentes equivalentes ajusta un modelo físico. La separación regional–residual incluye el regional gaussiano, el campo menos su continuación ascendente y el filtro adaptado.
+
+UC — Continuación ascendente empieza con altura 100. Regional — Pasa bajos gaussiano empieza con longitud de onda 1000. Residual — Campo menos continuación ascendente empieza con altura 500. Los tres parámetros son editables y usan unidades del SRC. Los IDs MAG/GRAV guardados en Processing conservan sus valores históricos si se omite el parámetro: 500 para la continuación y 5000 para el regional GRAV. Prevalece cualquier valor guardado explícitamente.
+
+Los accesos MAG y GRAV para DX/DY usan diferencias finitas. Las opciones FFT usan i kx o i ky para la primera derivada. La 1VD positiva hacia arriba usa −k y la integración vertical usa +1/k para una derivada positiva hacia abajo. Respete la convención de signo y exprese las unidades de derivada como U/Lⁿ, con U la unidad del campo, L la unidad horizontal del SRC y n el orden de derivación.
 
 Butterworth permite transiciones graduales; filtros ideales producen transiciones abruptas y pueden introducir oscilaciones. Los filtros direccionales requieren azimut y ancho angular. El notch puede retirar interferencia y señal a la vez. Una transferencia radial tabulada necesita números de onda crecientes desde cero y un presupuesto explícito de ganancia; retiene la última ganancia por encima del último nudo tabulado.
 
@@ -47,6 +53,12 @@ Ver [análisis espectral y alcance](../../research/core_expansion_implementation
 ## Implementación relacionada
 
 [spectral](../../../terraworkbench_core/spectral.py), [spectral_analysis](../../../terraworkbench_core/spectral_analysis.py), [radial_filters](../../../terraworkbench_core/radial_filters.py), [filter_recipes](../../../terraworkbench_core/filter_recipes.py), [classic_style](../../../terraworkbench_core/classic_style.py)
+
+## Contrato operativo 1.2.0
+
+La operación directional_dwt usa el extra wavelets (PyWavelets). Se registran familia, niveles, dirección en ejes de grilla, fuerza y máscara. Se inspeccionan resultado y señal retirada con el mismo rango físico de colores. Este filtro discreto difiere de las wavelets gaussianas derivativas de MIRAGE. La atenuación direccional puede retirar anomalías geológicas reales; se comparan parámetros y originales.
+
+![Formulario DWT direccional](../assets/es/dwt.png)
 
 ---
 

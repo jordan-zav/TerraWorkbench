@@ -58,9 +58,9 @@ def check():
                 localized_figures += len(
                     re.findall(r"^(?:Figura|Figure) \d+\.", content, re.M)
                 )
-        if localized_figures != 6:
+        if localized_figures != 7:
             errors.append(
-                f"Expected six numbered figures in {locale}, got {localized_figures}"
+                f"Expected seven numbered figures in {locale}, got {localized_figures}"
             )
         figures += localized_figures
         assets = MANUAL / "assets" / locale
@@ -75,8 +75,8 @@ def check():
                 or min(struct.unpack(">II", header[16:24])) < 200
             ):
                 errors.append("Invalid/small PNG: " + str(path.relative_to(ROOT)))
-    if len(chapters) != 28:
-        errors.append("Expected 28 chapters per locale")
+    if len(chapters) != 31:
+        errors.append("Expected 31 chapters per locale")
     for chapter in chapters:
         source = chapter["versions"]["es"]
         for locale in ("en", "pt"):

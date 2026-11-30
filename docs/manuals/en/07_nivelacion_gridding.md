@@ -59,6 +59,22 @@ Details: [interpolation](../../reference/methods/interpolation_methods.md), [bas
 
 [line_processing](../../../terraworkbench_core/line_processing.py), [gridding_methods](../../../terraworkbench_core/gridding_methods.py), [survey_processing](../../../terraworkbench_core/survey_processing.py), [survey_grid_pipeline](../../../terraworkbench_core/survey_grid_pipeline.py), [equivalent_sources](../../../terraworkbench_core/equivalent_sources.py), [geostatistics](../../../terraworkbench_core/geostatistics.py)
 
+## Weight between adjacent flight lines
+
+In a connected magnetic job, open the crossover leveling step after accepting the tie-line mask in **Controls, lag and heading**. Set the weight on offset differences between adjacent, overlapping flight lines. Zero preserves the original fit. A positive weight penalizes jumps in the estimated offsets. Compare residuals at the accepted crossovers and inspect the line corrections before publishing.
+
+![Connected leveling form with the weight set to zero and the reviewed control mask still pending.](../assets/en/release120-level.png)
+
+## Gridding with a measured transverse gradient
+
+Select bidirectional flight-line gridding and **Measured transverse gradient (25% blend)**. Choose a numeric gradient channel in nT/m, such as **transgrad** in Search Phase III. The algorithm aligns the sign of the gradient with the gridded field. Where measurements exist, 25% of the transverse slope comes from the measured gradient and 75% from PCHIP. Missing measurements use the PCHIP slope. Use PCHIP directly if the survey has no gradient channel. Exclude control lines and set masking and gap distances for the survey.
+
+![Bidirectional gridding form for Kemess points, with mag_rmi, measured transgrad, a 50 m cell and control lines excluded.](../../guides/images/kemess-en-transgrad.png)
+
+![Kemess grid in the QGIS canvas, with a 50 m cell and measured transverse gradient.](../assets/shared/release120-gridding-map.png)
+
 ---
 
 [Contents](README.md) · [Previous](06_perfiles_qc.md) · [Next](08_filtros_espaciales.md)
+
+Grid selected channel opens a form whose parameters change with the method, with a projected output CRS, a visible automatic cell size and control-line exclusion; Advanced opens full Processing.

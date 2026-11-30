@@ -4,15 +4,20 @@ import importlib.abc
 import os
 from pathlib import Path
 import sys
+from time import monotonic, sleep
 from unittest.mock import patch
 
 import numpy as np
 from qgis.core import QgsApplication, QgsProject
+from qgis.PyQt.QtWidgets import QMessageBox
 
+from TerraWorkbench.qgis_plugin.geosoft_runtime import GeosoftRuntime
 from TerraWorkbench.qgis_plugin.survey_map_layers import add_survey_map
 from TerraWorkbench.terraworkbench_core.gdb_archive import convert_database, open_archive
 from TerraWorkbench.terraworkbench_core.survey_store import SurveyStore
 from TerraWorkbench.ui.survey_workspace_dialog import SurveyWorkspaceDialog
+from TerraWorkbench.ui import workflow_dock
+from TerraWorkbench.ui.i18n import set_language
 from TerraWorkbench.ui.workflow_dock import FilterStackDock
 
 
@@ -72,9 +77,9 @@ def main():
 
         def start(folder, jobs):
             for name, job in jobs:
-                database_id = job(destination, lambda: False)
+                database_id = job(destination, lambda: False, lambda _message: None)
                 database_id, name, package, error = SurveyWorkspaceDialog._try_survey_map(
-                    destination, database_id, None, None
+                    destination, database_id, lambda: False, lambda _message: None
                 )
                 assert package and not error, error
                 imported.append(add_survey_map(project, destination, database_id, name, package))
@@ -89,8 +94,17 @@ def main():
         assert layers["survey_boundary"].featureCount() >= 1
         assert layers["samples"].featureCount() == 18
         assert all(layer.isValid() and layer.crs().authid() == "EPSG:32610" for layer in layers.values())
+        rows = store.databases()
+        rows[0]["rows"] = 500_001
+        with patch.object(store, "databases", return_value=rows):
+            overview = SurveyWorkspaceDialog._try_survey_map(
+                store, database_id, lambda: False, lambda _message: None, automatic=True,
+            )
+        assert overview[0] == database_id and overview[2] and not overview[3]
+        assert "samples" not in overview[2][1] and overview[2][2]["overview"]
         assert not any(name.startswith("geosoft") for name in sys.modules)
         print("PASS: verified open GDB, UI import, native samples, flight/tie/boundary layers; Geosoft imports blocked")
+        check_gx_access(app, dock, root)
     finally:
         if dock is not None:
             dock.disconnect_project()
@@ -98,6 +112,46 @@ def main():
         project.clear()
         sys.meta_path.remove(blocker)
         app.exitQgis()
+
+
+def check_gx_access(app, dock, root):
+    set_language("en")
+    fake_root = root / "fake_gx"
+    bridge = fake_root / "qgis_plugin" / "geosoft_bridge.py"
+    bridge.parent.mkdir(parents=True)
+    source = fake_root / "synthetic.gdb"
+    source.write_bytes(b"synthetic")
+    runtime = GeosoftRuntime(fake_root, None, Path(sys.executable), standalone=True)
+
+    def choose_archive(dialog):
+        dialog.defaultButton().click()
+        return 0
+
+    for simulated, expected, deadline in (
+        ("import sys; sys.exit('not signed in')", "Sign in to Seequent Connect", 15),
+        ("import time; print('TW_GX_PHASE wait', flush=True); time.sleep(100)", "did not respond within 60 seconds", 75),
+    ):
+        bridge.write_text(simulated, encoding="utf-8")
+        with (
+            patch.object(workflow_dock, "PLUGIN_ROOT", fake_root),
+            patch.object(dock, "_geosoft_runtime", return_value=runtime),
+            patch.object(dock, "_import_destination", return_value=(fake_root, None)),
+            patch.object(QMessageBox, "exec", choose_archive),
+            patch.object(QMessageBox, "critical") as error,
+        ):
+            started = monotonic()
+            observed_wait = False
+            dock._import_geosoft_gdb(source)
+            while dock._geosoft_process is not None and monotonic() - started < deadline:
+                app.processEvents()
+                dialog = dock._geosoft_progress
+                observed_wait |= dialog is not None and "up to 60 seconds" in dialog.labelText()
+                sleep(0.02)
+            assert dock._geosoft_process is None
+            assert error.call_count == 1 and expected in error.call_args.args[2]
+            if deadline == 75:
+                assert observed_wait and 58 < monotonic() - started < 75
+            print(f"PASS: {expected} ({monotonic() - started:.1f}s)", flush=True)
 
 
 if __name__ == "__main__":

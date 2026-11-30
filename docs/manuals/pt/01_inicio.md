@@ -26,6 +26,14 @@ Para trabalhar com uma base, ler primeiro os capítulos 2 a 7. Para GRD e filtro
 
 Os capítulos apontam para implementações e guias detalhados. A referência de API deriva assinaturas do código, incluindo utilitários fora do catálogo de processos. As assinaturas explicam como chamar uma função; os capítulos explicam quando seu uso é justificável.
 
+## Leitura off-line e privacidade das figuras
+
+O leitor integrado abre o texto do manual e dos guias a partir do complemento instalado. Ao abrir uma página com figuras PNG ou JPEG, o leitor consulta primeiro seu cache local e baixa em segundo plano as figuras ausentes. Quando uma figura está indisponível, sua legenda e o link **Ver on-line** continuam visíveis. Os diagramas do manual incluídos no complemento ficam disponíveis off-line.
+
+As solicitações automáticas se limitam aos arquivos de figuras listados no repositório público configurado do TerraWorkbench em raw.githubusercontent.com, usando as configurações de rede e proxy do QGIS. O leitor não envia telemetria, arquivos de projeto nem dados do usuário. O GitHub recebe informações normais da conexão, como o endereço IP de origem.
+
+O cache guarda até 32 MiB de imagens por perfil do QGIS. Em **Configurações → Geral**, use **Limpar cache de imagens do manual** para remover as figuras salvas.
+
 ## Vocabulário de trabalho
 
 | Termo | Significado |
@@ -38,7 +46,7 @@ Os capítulos apontam para implementações e guias detalhados. A referência de
 | QC | Controles de integridade e qualidade das observações |
 | Validação | Evidência de atendimento a critérios definidos para um uso |
 
-Consultar também a [estrutura do repositório](../../development/repository_structure.md) e a [política de evidência](../../handbook/README.md).
+Consultar também a [estrutura do repositório](../../guides/repository_structure.md) e a [política de evidência](../../handbook/README.md).
 
 ## Implementação relacionada
 

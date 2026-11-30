@@ -2,7 +2,7 @@
 
 [English](../en/README.md) · [Español](../es/README.md) · [Português](../pt/README.md)
 
-Edición en español · revisión del 6 de noviembre de 2026.
+Revisado el 16 de noviembre de 2026 · TerraWorkbench 1.2.0.
 
 Este manual desarrolla desde cero los conceptos, procedimientos, contratos y límites de los módulos disponibles. Complementa el manual práctico EN/ES/PT de la interfaz y las campañas científicas existentes. La documentación no equivale a nuevas pruebas de campo ni declara resuelta toda la geofísica.
 
@@ -44,6 +44,9 @@ Las firmas exhaustivas se generan desde el código. Los docstrings originales co
 | 26 | [Recursos, pruebas, empaquetado y mantenimiento](26_recursos_desarrollo.md) |
 | 27 | [Tutoriales reproducibles desde cero](27_tutoriales.md) |
 | 28 | [Evidencia científica, capítulos de resultados y publicación](28_evidencia_publicacion.md) |
+| 29 | [Cómo ver modelos de inversión](29_visor_inversiones.md) |
+| 30 | [Profundidad de fuentes y composiciones de campaña](30_interpretacion_mapas.md) |
+| 31 | [Lineamientos con el motor MIRAGE instalado](31_lineamientos.md) |
 
 ## Referencias y material de apoyo
 
@@ -57,14 +60,29 @@ Las firmas exhaustivas se generan desde el código. Los docstrings originales co
 - [Índice general](../../README.md)
 - [Manual práctico](../../handbook/handbook_es.md)
 
+## Recursos del proyecto
+
+- [Presentación del proyecto](../../../README.es.md)
+- [Historial de cambios](../../../CHANGELOG.es.md)
+- [Dirección anterior del manual](../../manual_es/README.md)
+- [Dirección histórica del capítulo de lineamientos](29_lineamientos.md)
+- [Datos de ejemplo incluidos](../../../sample_data/README.md)
+
 ## Imágenes y reproducibilidad
 
-Las figuras usan enlaces relativos a recursos del idioma: dos diagramas conceptuales, dos demostraciones numéricas controladas y dos capturas reales, del workspace sintético incluido y del lector de capítulos. Estas imágenes no redistribuyen un levantamiento real. Los scripts y ejemplos se conservan en el repositorio; Matplotlib se declara en el extra documentation.
+El inventario visual incluye diagramas conceptuales, figuras numéricas controladas, workspace y lector, importación de adquisición, compensación multisensor, banderas y resúmenes QC, DWT, visor/revisión, profundidad de fuentes, cuatro composiciones y MIRAGE. El registro distingue las imágenes de interfaz del 16 de noviembre de las históricas. Los hashes demuestran identidad; la paridad estructural y los renders offscreen no certifican usabilidad, aceptación de ventanas estrechas/DPI ni validez geológica.
 
 Para leer basta el árbol documental; los enlaces a código requieren el checkout completo. No se generan PDF. Los informes históricos se conservan en el idioma original y con sus métricas y fechas intactas.
 
 ## Qué significa completo
 
-Todos los módulos Python de terraworkbench_core tienen capítulo en la cobertura compartida. Las tres ediciones tienen los mismos 28 IDs, secciones, tablas y enlaces técnicos, comprobados por un manifiesto de paridad. Esto verifica cobertura documental y correspondencia estructural, no validación científica universal ni estabilidad de toda función.
+Todos los módulos Python de terraworkbench_core tienen capítulo en la cobertura compartida. Las tres ediciones tienen los mismos 31 IDs, secciones, tablas y enlaces técnicos, comprobados por un manifiesto de paridad. Esto verifica cobertura documental y correspondencia estructural, no validación científica universal ni estabilidad de toda función.
 
 La evidencia de cada área se evalúa con contratos, referencias, pruebas y resultados. Fechas y conteos históricos no certifican una revisión posterior.
+
+[31. Lineamientos con el motor MIRAGE instalado](31_lineamientos.md)
+
+
+[API](25_api_workflows.md#package-api) · [CLI](25_api_workflows.md#package-cli) · [BAS](27_tutoriales.md#bas-workflow) · [UAV](27_tutoriales.md#uav-workflow)
+
+[Referencia de herramientas por etapa](../../guides/es/tool_reference.md)

@@ -203,6 +203,8 @@ class ChannelPipelineDialog(QDialog):
             provenance = node["provenance"]
             operation = provenance.get("operation", "unknown")
             label = operation_labels.get(operation, operation)
+            if node.get("deleted"):
+                label += " · " + tr("Deleted", "Eliminado", "Excluído")
             method = provenance.get("parameters", {}).get("method")
             if method:
                 label += " · " + method
@@ -234,7 +236,8 @@ class ChannelPipelineDialog(QDialog):
     def show_node(self, key):
         self.current_key = key
         self.reuse_button.setEnabled(
-            self.pipeline["nodes"][key]["provenance"].get("operation")
+            not self.pipeline["nodes"][key].get("deleted")
+            and self.pipeline["nodes"][key]["provenance"].get("operation")
             in ("formula", "channel_filter")
         )
         self.stages.blockSignals(True)

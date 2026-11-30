@@ -230,3 +230,21 @@ def test_spacing_excludes_sister_segments_and_crossing_chords():
     _, _, local = _spacing(lines, classes, "traverse")
     assert local["FL1-1"] == pytest.approx(100)
     assert local["FL1-2"] == pytest.approx(80)
+
+
+def test_overview_reduces_vertices_and_preserves_navigation_endpoints(tmp_path):
+    rows = [
+        (easting, origin + index * 5, line, index)
+        for easting, origin, line in ((400000, 200000, "L01"), (400500, 201000, "T02"))
+        for index in range(101)
+    ]
+    store, database = survey(tmp_path, ("x", "y", "line", "fiducial"), rows)
+    result = build_survey_map(store, database, overview_budget=20)
+    assert result.summary["samples"] == len(rows)
+    assert result.summary["overview_vertices"] <= 24
+    assert [(segment.line, segment.kind) for segment in result.segments] == [
+        ("L01", "traverse"), ("T02", "tie")
+    ]
+    for segment, expected in zip(result.segments, (200000, 201000)):
+        np.testing.assert_array_equal(segment.xy[[0, -1], 1], [expected, expected + 500])
+    assert store.databases()[0]["rows"] == len(rows)

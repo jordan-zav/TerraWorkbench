@@ -7,7 +7,7 @@ import subprocess
 
 
 MANIFEST_NAME = "public_manifest.txt"
-ARCHIVED_PACKAGES = ("reproducibility/esi-replay-v1/",)
+ARCHIVED_PACKAGES = ("reproducibility/esi-replay-v1/", "reproducibility/esi-replay-v2/")
 PRIVATE_RECORDS = {
     "docs/validation/records/lagged_irls_20261102.json",
     "docs/validation/records/mvi_stability_20261102.json",
@@ -15,6 +15,7 @@ PRIVATE_RECORDS = {
 }
 
 DEVELOPMENT_FILES = {
+    "scripts/validate_hydraulic_backend.py", "scripts/validate_hydraulic_connected.py",
     "scripts/private_tellus.py", "scripts/paper_campaign.py", "scripts/paper_artifacts.py",
     "scripts/capture_paper_environment.py", "tests/test_paper_campaign.py",
     "docs/development/PROCESSING_CORE_OWNERSHIP.md",
@@ -57,8 +58,10 @@ def forbidden_path(relative):
         or "\\" in relative
         or ":" in relative
         or any(p in (".git", ".devresources", "local_private") for p in parts)
-        or parts[-1] == "AGENTS.md"
+        or parts[-1].casefold() in {"agents.md", "devresources_run.cmd"}
         or parts[:2] == ("docs", "publication")
+        or parts[:2] == ("docs", "development")
+        or parts[0] == "reproducibility"
         or parts[:2] == ("sample_data", "nrcan")
         or parts[:2] == (".github", "workflows")
         and relative != ".github/workflows/public-ci.yml"
@@ -96,7 +99,8 @@ def content_findings(relative, data):
             s.decode("utf-16-le") for s in re.findall(rb"(?:[\x20-\x7e]\x00){8,}", data)
         )
     patterns = {
-        "local_location": r"(?i)(?<!\w)[DNO]:[\\/]+[A-Za-z0-9_ ]|C:[\\/]+Users[\\/]",
+        "private_project": r"(?i)\b" + "NG" + "EA" + r"\b",
+        "local_location": r"(?i)(?<!\w)[CDENO]:[\\/]+[A-Za-z0-9_ ]",
         "machine_name": "Jz_" + "Workstation",
         "academic_email": r"(?i)[\w.+-]+@uni[.]pe\b",
         "editorial_location": "docs/" + "publication",

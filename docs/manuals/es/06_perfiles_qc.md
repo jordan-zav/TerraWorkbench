@@ -32,11 +32,36 @@ Los filtros móviles necesitan ventanas completas y dejan bordes nulos. El Butte
 
 La deriva exige tiempos y épocas consistentes. Marea, Eötvös y movimiento requieren convenciones de signo y canales de velocidad compatibles; no aplicar correcciones por simple disponibilidad de un campo llamado heading. En gravedad terrestre estacionaria estos pasos no se trasladan automáticamente desde un flujo aéreo.
 
-Ver [adquisición independiente](../../development/standalone_acquisition.md), [reglas de canales](../../guides/survey_workspaces.md) y [SOS forward/backward de SciPy](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.sosfiltfilt.html).
+Ver [adquisición independiente](../../guides/standalone_acquisition.md), [reglas de canales](../../guides/survey_workspaces.md) y [SOS forward/backward de SciPy](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.sosfiltfilt.html).
 
 ## Implementación relacionada
 
 [channel_filters](../../../terraworkbench_core/channel_filters.py), [profile_distance](../../../terraworkbench_core/profile_distance.py), [profile_preparation](../../../terraworkbench_core/profile_preparation.py), [preprocessing](../../../terraworkbench_core/preprocessing.py), [survey_corrections](../../../terraworkbench_core/survey_corrections.py), [survey_correction_pipeline](../../../terraworkbench_core/survey_correction_pipeline.py), [magnetic_compensation](../../../terraworkbench_core/magnetic_compensation.py)
+
+## Contrato operativo 1.2.0
+
+En un trabajo conectado se añade Flight QC después de normalizar relojes y segmentar trayectorias. Se seleccionan tiempo, línea, sensor, geometría y alturas declaradas originales. Se revisan todos los umbrales y unidades antes de ejecutar. Se abre la capa QC y su leyenda por combinación de bits; se inspeccionan fuente de cada bandera, muestras sin geometría y selección. Se conserva el resumen por línea/sensor, las filas señaladas, umbrales y versiones fuente. Una bandera ausente no acredita un control sin configurar. La corrección de un perfil crea una versión y nunca edita la tabla original.
+
+La capa de puntos de QC conserva el canal de tiempo seleccionado y su preparación indica el progreso. El resumen cuenta las banderas por prueba, incluidas velocidad, altura sobre el terreno, rumbo, tiempo, espaciado y canal. La comparación de perfiles admite dos canales sin unidades declaradas y muestra un aviso. El modo diferencia muestra la resta en las muestras emparejadas. Se revisan las unidades antes de interpretar la diferencia.
+
+![Banderas QC y leyenda](../assets/es/campaign_qc.png)
+
+![Resumen QC por línea y sensor](../assets/es/qc_summary.png)
+
+## Unidades y marcos comunes
+
+| Magnitud | Unidad y marco |
+| --- | --- |
+| X/Y, celda, separación | m; CRS proyectado declarado explícitamente |
+| Z y altura | m; elevación absoluta positiva hacia arriba, datum vertical declarado; AGL requiere terreno compatible |
+| Tiempo | s; referencia GPS/UTC/POSIX declarada y normalización explícita; sin offset supuesto |
+| Campo / gradiente magnético | nT / nT/m |
+| Gravedad / contraste de densidad de inversión | mGal / g/cm3; campos nombrados kg/m3 conservan kg/m3 |
+| Susceptibilidad / MVI | susceptibilidad efectiva SI; campos explícitos _a_m en A/m no son intercambiables |
+| Dirección | grados salvo radianes explícitos; azimut de grilla horario desde norte de grilla; campo/heading geográficos usan norte verdadero y conversión explícita por convergencia |
+| Residual / lag | observado menos predicho; lag positivo toma input(t + lag); falta de soporte queda null |
+
+Se conservan cabeceras históricas; alias y sidecars de columnas indican unidades. No se infieren CRS, offset temporal ni datum vertical por magnitudes plausibles. La profundidad del modelo se refiere al techo de malla, no al terreno variable.
 
 ---
 

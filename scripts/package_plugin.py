@@ -30,10 +30,64 @@ REQUIRED_METADATA = (
 )
 
 PLUGIN_FILES = (
+    "terraworkbench_core/survey_properties.py",
+    "ui/survey_properties_dialog.py",
+    "terraworkbench_core/database_operations.py",
+    "ui/database_structure_dialog.py",
+
+    "terraworkbench_core/magmap_filters.py",
+    "qgis_plugin/catalog_recipes.py",
+    "terraworkbench_core/line_operations.py",
+    "ui/database_tools_dialog.py",
+    "scripts/run_notebooks.py",
+    "scripts/prepare_kemess.py",
+    "terraworkbench_core/channel_operations.py",
+    "ui/channel_operation_dialog.py",
+    "ui/channel_histogram_dialog.py",
+    "ui/inversion_3d.py",
+    "qgis_plugin/inversion_scene.py",
+    "terraworkbench_core/inversion_scene.py",
+    "algorithms/directional_dwt.py",
+    "embedded_qpip/diagnostics.py",
+    "qgis_plugin/output_transaction.py",
+    "qgis_plugin/survey_qc.py",
+    "terraworkbench_core/host_helpers.py",
+    "ui/host_errors.py",
+    "ui/quantities.py",
+    "terraworkbench_core/api.py",
+    "terraworkbench_core/api.pyi",
+    "terraworkbench_core/cli.py",
+    "terraworkbench_core/__main__.py",
+    "terraworkbench_core/py.typed",
+
+    "algorithms/survey_job.py",
+    "qgis_plugin/survey_selection.py",
+    "ui/survey_job_dialog.py",
+    "ui/survey_calibration_dialog.py",
+    "ui/survey_level_dialog.py",
+    "ui/survey_compensation_dialog.py",
+    "qgis_plugin/survey_compensation_layers.py",
+    "terraworkbench_core/survey_compensation.py",
+    "terraworkbench_core/survey_jobs.py",
+    "terraworkbench_core/survey_calibration.py",
+    "terraworkbench_core/survey_job_products.py",
+    "terraworkbench_core/survey_job_gravity.py",
+    "ui/inversion_viewer.py",
+    "ui/inversion_review.py",
+    "qgis_plugin/inversion_layers.py",
+    "qgis_plugin/inversion_viewer_service.py",
+    "qgis_plugin/campaign_layout.py",
+    "terraworkbench_core/lineaments.py",
+    "qgis_plugin/lineaments.py",
+    "algorithms/lineaments.py",
+    "ui/lineaments_dialog.py",
+    "ui/lineament_text.py",
+    "requirements/lineaments.txt",
+    "requirements/lineaments-nn.txt",
     "qgis_plugin/gx_runtime_check.py",
+    "qgis_plugin/grid_drop.py",
     "assets/runtime/SHA256SUMS",
     "assets/runtime/SHA512SUMS",
-    "assets/legacy/icon.svg",
     "compat/__init__.py",
     "compat/redirects.py",
     "qgis_plugin/__init__.py",
@@ -46,6 +100,7 @@ PLUGIN_FILES = (
     "qgis_plugin/metadata_utils.py",
     "qgis_plugin/delimited_text.py",
     "ui/i18n.py",
+    "ui/tool_reference_data.json",
     "ui/knowledge_content.py",
     "ui/knowledge_methods.py",
     "ui/core_presentation.py",
@@ -53,7 +108,10 @@ PLUGIN_FILES = (
     "ui/core_field_editor.py",
     "ui/npz_inspector.py",
     "ui/evidence_api.py",
+    "ui/filter_search.py",
     "ui/full_manual.py",
+    "ui/manual_images.py",
+    "ui/manual_image_network.py",
     "ui/parameter_json.py",
     "qgis_plugin/qgis_compat.py",
     "qgis_plugin/crs_utils.py",
@@ -77,6 +135,7 @@ PLUGIN_FILES = (
     "ui/text_import_dialog.py",
     "ui/survey_coordinates_dialog.py",
     "ui/survey_gridding_dialog.py",
+    "ui/channel_gridding_dialog.py",
     "ui/survey_workspace_dialog.py",
     "ui/survey_sheet.py",
     "ui/survey_profile_widget.py",
@@ -113,94 +172,19 @@ PLUGIN_FILES = (
     "assets/branding/terraworkbench-logo.png",
     "assets/branding/terraworkbench-icon.png",
     "LICENSE",
-    "README.md",
-    "README.es.md",
-    "README.pt.md",
     "requirements/base.txt",
     "requirements/inversion.txt",
     "docs/legal/THIRD_PARTY_LICENSES.md",
 )
 
-DOC_FILES = (
-    "docs/path_migrations.json",
-    "docs/manual_es/README.md",
-    "docs/guides/README.md",
-    "docs/reference/README.md",
-    "docs/development/README.md",
-    "docs/research/README.md",
-    "docs/research/PAPER_BACKED_MAGNETIC_METHODS.md",
-    "docs/validation/README.md",
-    "docs/legal/README.md",
-    "docs/guides/api_evidence.md",
-    "docs/validation/reports/lagged_irls.md",
-    "docs/validation/records/public/lagged_irls_20261102.json",
-    "docs/validation/reports/mvi_outer_sensitivity.md",
-    "docs/validation/records/mvi_outer_20261105.json",
-    "docs/validation/reports/mvi_acceptance.md",
-    "docs/validation/records/mvi_acceptance_20261105.json",
-    "docs/validation/reports/mvi_stability.md",
-    "docs/validation/records/public/mvi_stability_20261102.json",
-    "docs/reference/methods/spherical_mvi.md",
-    "docs/validation/reports/mvi_causal_diagnosis.md",
-    "docs/validation/records/mvi_causal_diagnosis_20261102.json",
-    "docs/validation/records/spherical_mvi_20261029.json",
-    "docs/validation/reports/mvi_reference_validation.md",
-    "docs/validation/records/mvi_reference_20261029.json",
-    "docs/reference/methods/regularization_conventions.md",
-    "docs/validation/records/voxel_recovery_20261028.json",
-    "docs/validation/reports/voxel_recovery_validation.md",
-    "docs/validation/reports/inversion3d_extensions.md",
-    "docs/validation/reports/2d_extensions.md",
-    "docs/validation/records/README.md",
-    "docs/validation/records/2d_extensions_20261028.json",
-    "docs/validation/records/inversion3d_extensions_20261028.json",
-    "docs/validation/records/inversion3d_methods_20261028.json",
-    "docs/validation/records/public_processing_20261028.json",
-    "docs/validation/records/public_inversion_20261028.json",
-    "docs/README.md",
-    "docs/development/repository_structure.md",
-    "docs/reference/methods/ip_stacking.md",
-    "docs/reference/methods/ip_current_history.md",
-    "docs/reference/methods/dispersive_ip_mvi.md",
-    "docs/validation/reports/inversion_methods_validation.md",
-    "docs/validation/reports/inversion_convergence_resolution.md",
-    "docs/validation/reports/public_inversion_benchmark.md",
-    "docs/validation/reports/inversion_validation.md",
-    "docs/validation/reports/numerical_capacity_validation.md",
-    "docs/validation/reports/processing_overlap_audit.md",
-    "docs/handbook/handbook_sources.json",
-    "docs/guides/geophysical_workbench_gui.md",
-    "docs/guides/survey_explorer.md",
-    "docs/research/core_expansion_implementation.md",
-    "docs/research/geophysics_expansion.md",
-    "docs/research/geophysics_backlog.json",
-    "docs/reference/methods/source_depth.md",
-    "docs/development/standalone_inversion.md",
-    "docs/development/scientific_core.md",
-    "docs/development/standalone_acquisition.md",
-    "docs/reference/methods/magnetic_component_api.md",
-    "docs/reference/methods/compact_magnetics.md",
-    "docs/reference/methods/structural_attributes.md",
-    "docs/reference/methods/apparent_properties.md",
-    "docs/guides/core_workflows.md",
-    "docs/reference/methods/adaptive_terrain.md",
-    "docs/reference/methods/isostasy.md",
-    "docs/reference/methods/interpolation_methods.md",
-    "docs/guides/basic_processing_migration.md",
-    "docs/guides/survey_workspaces.md",
-    "docs/assets/filter-stack.png",
-    "docs/handbook/README.md",
-    "docs/guides/localization.md",
-    "docs/handbook/handbook_en.md",
-    "docs/handbook/handbook_es.md",
-    "docs/handbook/handbook_pt.md",
+RUNTIME_DOC_FILES = (
     "docs/handbook/geofisica_potencial_referencia.md",
     "docs/handbook/potential_fields_reference_en.md",
     "docs/handbook/potential_fields_reference_pt.md",
-    "docs/handbook/repositorios_referencia.md",
-    "docs/handbook/roadmap_cobertura.md",
-    "docs/handbook/sources.json",
+    "docs/manuals/README.md",
+    "docs/manuals/_meta/coverage.json",
 )
+
 
 EMBEDDED_QPIP_FILES = (
     "embedded_qpip/__init__.py",
@@ -215,6 +199,8 @@ SAMPLE_FILES = (
     "sample_data/workflows/gravity_layer.json",
     "sample_data/README.md",
     "sample_data/synthetic/manifest.json",
+    "sample_data/synthetic/gravity_workflow.csv",
+    "sample_data/synthetic/gravity_dem.tif",
     "sample_data/synthetic/synthetic_magnetic_anomaly.tif",
     "sample_data/synthetic/synthetic_gravity_anomaly.tif",
     "sample_data/synthetic/synthetic_dem.tif",
@@ -285,39 +271,37 @@ def update_version(version: str) -> None:
 
 
 def runtime_document(relative: str) -> bool:
-    """Leave repository provenance in public source, outside the runtime ZIP.
-
-    The manual reader consumes coverage.json; the other metadata, figure
-    digests, API inventory/notes and validation records are build/audit inputs.
-    Keep this filter separate from the authoritative public export manifest.
-    """
-    if relative == "docs/manuals/_meta/coverage.json":
-        return True
-    return not (
-        relative.endswith(".json")
-        and (
-            relative.startswith(("docs/manuals/_meta/", "docs/reference/api/notes/",
-                                 "docs/validation/records/"))
-            or relative == "docs/reference/api/core_inventory.json"
-            or (relative.startswith("docs/manuals/assets/")
-                and relative.endswith("/figuras.json"))
-        )
+    """Keep only the integrated text, offline diagrams, and required notices."""
+    path = PurePosixPath(relative)
+    return (
+        relative in RUNTIME_DOC_FILES
+        or relative == "docs/legal/THIRD_PARTY_LICENSES.md"
+        or path.parent.as_posix() in ("docs/manuals/en", "docs/manuals/es", "docs/manuals/pt")
+        and path.suffix == ".md"
+        or path.parts[:3] == ("docs", "manuals", "assets") and path.suffix == ".svg"
+        or path.parts[:2] == ("docs", "guides")
+        and path.suffix in (".md", ".txt", ".json")
     )
 
 
 def package_files() -> list[Path]:
-    # The explicit public source manifest is authoritative, including in a private checkout.
+    # The public source manifest is authoritative, including in a private checkout.
     try:
         from scripts.public_files import read_manifest
     except ModuleNotFoundError:
         from public_files import read_manifest
-    return [ROOT / relative for relative in read_manifest(ROOT)
-            if runtime_document(relative) and (relative.startswith(("algorithms/", "terraworkbench_core/", "compat/",
-                                    "qgis_plugin/", "ui/", "embedded_qpip/", "assets/",
-                                    "docs/", "sample_data/", "requirements/"))
-            or relative in PLUGIN_FILES or relative in ("__init__.py", "metadata.txt", "LICENSE", "README.md",
-                            "README.es.md", "README.pt.md", "CHANGELOG.md", "CHANGELOG.es.md",
-                            "CHANGELOG.pt.md", "public_manifest.txt"))]
+
+    return [
+        ROOT / relative
+        for relative in read_manifest(ROOT)
+        if relative in PLUGIN_FILES
+        or relative in SAMPLE_FILES
+        or relative.startswith(("algorithms/", "terraworkbench_core/", "compat/",
+                                "qgis_plugin/", "ui/", "embedded_qpip/", "assets/",
+                                "requirements/"))
+        or runtime_document(relative)
+        or relative == "public_manifest.txt"
+    ]
 
 
 def validate_source() -> list[str]:
@@ -338,9 +322,9 @@ def validate_source() -> list[str]:
     version = general.get("version", "").strip()
     if version and VERSION_PATTERN.fullmatch(version) is None:
         errors.append(f"invalid semantic version: {version}")
-    if general.get("plugin_dependencies", "").strip() != "GeoRamp":
+    if "GeoRamp" in general.get("plugin_dependencies", ""):
         errors.append(
-            "plugin_dependencies must declare the published QGIS plugin name GeoRamp"
+            "GeoRamp must remain optional; do not declare it in plugin_dependencies"
         )
     if "requirements/base.txt" not in general.get("about", ""):
         errors.append(
@@ -469,14 +453,15 @@ def validate_archive(archive: Path, expected_version: str) -> list[str]:
     return errors
 
 
-def build_archive() -> Path:
+def build_archive(output_dir: Path | None = None) -> Path:
     version = current_version()
-    DIST_DIR.mkdir(exist_ok=True)
-    archive = DIST_DIR / f"{PLUGIN_ID}-{version}.zip"
+    output_dir = DIST_DIR if output_dir is None else output_dir
+    output_dir.mkdir(parents=True, exist_ok=True)
+    archive = output_dir / f"{PLUGIN_ID}-{version}.zip"
     if archive.exists():
         archive.unlink()
 
-    with ZipFile(archive, "w", compression=ZIP_DEFLATED) as bundle:
+    with ZipFile(archive, "w", compression=ZIP_DEFLATED, compresslevel=9) as bundle:
         for source in package_files():
             archive_name = (
                 PurePosixPath(PLUGIN_ID) / source.relative_to(ROOT).as_posix()
@@ -496,6 +481,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--interactive", action="store_true", help="prompt for version")
     parser.add_argument("--version", help="set the package version non-interactively")
+    parser.add_argument("--output-dir", type=Path, help="write the ZIP to this directory")
     parser.add_argument(
         "--check-only",
         action="store_true",
@@ -521,7 +507,7 @@ def main() -> None:
     if args.check_only:
         return
 
-    archive = build_archive()
+    archive = build_archive(args.output_dir)
     errors = validate_archive(archive, version)
     if errors:
         archive.unlink(missing_ok=True)

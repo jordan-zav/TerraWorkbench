@@ -37,6 +37,25 @@ Ver [profundidad de fuentes](../../reference/methods/source_depth.md), [atributo
 
 [source_depth](../../../terraworkbench_core/source_depth.py), [structural_attributes](../../../terraworkbench_core/structural_attributes.py), [lineament_geometry](../../../terraworkbench_core/lineament_geometry.py)
 
+## Unidades y marcos comunes
+
+| Magnitud | Unidad y marco |
+| --- | --- |
+| X/Y, celda, separación | m; CRS proyectado declarado explícitamente |
+| Z y altura | m; elevación absoluta positiva hacia arriba, datum vertical declarado; AGL requiere terreno compatible |
+| Tiempo | s; referencia GPS/UTC/POSIX declarada y normalización explícita; sin offset supuesto |
+| Campo / gradiente magnético | nT / nT/m |
+| Gravedad / contraste de densidad de inversión | mGal / g/cm3; campos nombrados kg/m3 conservan kg/m3 |
+| Susceptibilidad / MVI | susceptibilidad efectiva SI; campos explícitos _a_m en A/m no son intercambiables |
+| Dirección | grados salvo radianes explícitos; azimut de grilla horario desde norte de grilla; campo/heading geográficos usan norte verdadero y conversión explícita por convergencia |
+| Residual / lag | observado menos predicho; lag positivo toma input(t + lag); falta de soporte queda null |
+
+Se conservan cabeceras históricas; alias y sidecars de columnas indican unidades. No se infieren CRS, offset temporal ni datum vertical por magnitudes plausibles. La profundidad del modelo se refiere al techo de malla, no al terreno variable.
+
+![Formulario de profundidad por Euler con el ráster magnético sintético, el índice estructural y los controles de ventana.](../assets/es/release120-euler.png)
+
+![Ubicación de las soluciones de Euler aceptadas sobre la anomalía magnética sintética en QGIS.](../assets/es/release120-euler-map.png)
+
 ---
 
 [Índice](README.md) · [Anterior](13_radiometria.md) · [Siguiente](15_inversion_potencial.md)

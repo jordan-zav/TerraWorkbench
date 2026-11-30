@@ -13,7 +13,7 @@ def _available_name(store, name):
     return name
 
 
-def import_geosoft_observations(store, path, name, manifest, canceled=None):
+def import_geosoft_observations(store, path, name, manifest, canceled=None, progress=None):
     from .data_import import read_sidecar_metadata, _projection_from_metadata
     from ..terraworkbench_core.survey_text_import import ColumnSpec, TextImportOptions
     import csv
@@ -44,11 +44,12 @@ def import_geosoft_observations(store, path, name, manifest, canceled=None):
         name=_available_name(store, name),
         metadata=metadata,
         canceled=canceled,
+        progress=progress,
         text_options=options,
     )
 
 
-def import_filegdb_points(store, source, layer_name, name, canceled=None):
+def import_filegdb_points(store, source, layer_name, name, canceled=None, progress=None):
     """Stream a native point feature class without editing its FileGDB."""
     from osgeo import gdal, ogr
     import pyarrow as pa
@@ -120,6 +121,8 @@ def import_filegdb_points(store, source, layer_name, name, canceled=None):
                     )
                 if len(columns[0]) == 4096:
                     writer.write_table(pa.Table.from_arrays(columns, schema=schema))
+                    if progress:
+                        progress(index + 1)
                     columns = [[] for _ in schema]
             if columns[0]:
                 writer.write_table(pa.Table.from_arrays(columns, schema=schema))

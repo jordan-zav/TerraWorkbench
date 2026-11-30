@@ -92,3 +92,108 @@ def equivalent_source_predict(
         "engine_version": harmonica.__version__,
         "kernel": "1/r, Cartesian equivalent sources; field units inherited",
     }
+
+
+def _holdout_split(cells, holdout_percent):
+    """Select held-out indices and the training mask with the recipe seed."""
+    rng = np.random.default_rng(0)
+    holdout_count = max(1, int(round(cells * holdout_percent / 100.0)))
+    holdout = np.sort(rng.choice(cells, holdout_count, replace=False))
+    training = np.ones(cells, dtype=bool)
+    training[holdout] = False
+    return holdout, training
+
+
+def continue_regular_grid(
+    values, easting_axis, northing_axis, *, depth, damping, block_size,
+    target_height, holdout_percent, limit, matrix_limit, harmonica=None,
+    notify=None, progress=None,
+):
+    """Predict on a plane relative to a complete projected grid at z=0.
+
+    Grid axes, depth, target height and block size are in metres. Damping
+    is the Harmonica ridge parameter; zero disables damping or blocking.
+    Holdout percentage uses deterministic seed zero and reports RMS in
+    field units and RMS normalized by the held-out standard deviation.
+    """
+    if harmonica is None:
+        import harmonica
+
+    cells = int(values.size)
+    if cells > limit:
+        raise ValueError(
+            f"Grid has {cells:,} cells; resample or raise the explicit safety limit ({limit:,})."
+        )
+    easting, northing = np.meshgrid(
+        np.asarray(easting_axis, dtype=float),
+        np.asarray(northing_axis, dtype=float),
+    )
+    upward = np.zeros(easting.size, dtype=float)
+    coordinates = (easting.ravel(), northing.ravel(), upward)
+    if block_size == 0.0:
+        estimated_sources = cells
+    else:
+        source_columns = max(
+            1, int(np.ceil(np.ptp(easting) / block_size)) + 1
+        )
+        source_rows = max(
+            1, int(np.ceil(np.ptp(northing) / block_size)) + 1
+        )
+        estimated_sources = min(cells, source_columns * source_rows)
+    matrix_elements = cells * estimated_sources
+    if matrix_elements > matrix_limit:
+        gibibytes = matrix_elements * 8.0 / (1024.0**3)
+        raise ValueError(
+            f"Estimated Jacobian has {matrix_elements:,} elements "
+            f"(~{gibibytes:.2f} GiB before working copies), exceeding the "
+            f"{matrix_limit:,}-element guard. Increase source block size or "
+            "resample the grid."
+        )
+
+    def new_model():
+        return harmonica.EquivalentSources(
+            damping=None if damping == 0.0 else damping,
+            depth=depth,
+            block_size=None if block_size == 0.0 else block_size,
+            parallel=True,
+        )
+
+    observations = np.asarray(values, dtype=float).ravel()
+    holdout_stats = None
+    if holdout_percent > 0.0:
+        holdout, training = _holdout_split(cells, holdout_percent)
+        holdout_count = len(holdout)
+        if int(training.sum()) < 4:
+            raise ValueError(
+                "Holdout validation leaves fewer than four training cells."
+            )
+        validation_model = new_model()
+        validation_model.fit(
+            tuple(component[training] for component in coordinates),
+            observations[training],
+        )
+        validation_prediction = validation_model.predict(
+            tuple(component[holdout] for component in coordinates)
+        )
+        residual = observations[holdout] - validation_prediction
+        holdout_rmse = float(np.sqrt(np.mean(residual**2)))
+        holdout_scale = float(np.std(observations[holdout]))
+        holdout_nrmse = (
+            holdout_rmse / holdout_scale if holdout_scale > 0.0 else None
+        )
+        holdout_stats = (holdout_count, holdout_rmse, holdout_nrmse)
+    model = new_model()
+    if notify is not None:
+        notify(
+            f"Fitting {cells:,} observations with approximately "
+            f"{estimated_sources:,} equivalent sources."
+        )
+    model.fit(coordinates, observations)
+    if progress is not None:
+        progress(65)
+    target_upward = np.full(
+        upward.shape,
+        target_height,
+    )
+    prediction = model.predict((coordinates[0], coordinates[1], target_upward))
+    return prediction.reshape(values.shape), holdout_stats

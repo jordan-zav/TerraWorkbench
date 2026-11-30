@@ -59,6 +59,22 @@ Detalhes: [interpolação](../../reference/methods/interpolation_methods.md), [p
 
 [line_processing](../../../terraworkbench_core/line_processing.py), [gridding_methods](../../../terraworkbench_core/gridding_methods.py), [survey_processing](../../../terraworkbench_core/survey_processing.py), [survey_grid_pipeline](../../../terraworkbench_core/survey_grid_pipeline.py), [equivalent_sources](../../../terraworkbench_core/equivalent_sources.py), [geostatistics](../../../terraworkbench_core/geostatistics.py)
 
+## Peso entre linhas de voo adjacentes
+
+Em um trabalho magnético conectado, abre-se a etapa de nivelamento por cruzamentos após aceitar a máscara de linhas de controle em **Controles, lag e rumo**. Define-se o peso das diferenças de ajuste entre linhas adjacentes sobrepostas. Zero mantém o ajuste histórico. Um peso positivo penaliza saltos entre as correções estimadas. Conferem-se os resíduos dos cruzamentos aceitos e as correções por linha antes da publicação.
+
+![Formulário de nivelamento conectado com peso zero e máscara de controles revisados pendente.](../assets/pt/release120-level.png)
+
+## Interpolação com gradiente transversal medido
+
+Seleciona-se a interpolação bidirecional de linhas de voo e **Gradiente transversal medido (mistura de 25%)**. Escolhe-se um canal numérico em nT/m, como **transgrad** em Search Phase III. O algoritmo alinha o sinal do gradiente ao campo interpolado. Onde há medições, 25% da inclinação transversal vêm do gradiente medido e 75% de PCHIP. Na falta de uma medição, usa-se a inclinação PCHIP. Sem um canal de gradiente, pode-se escolher PCHIP diretamente. Excluem-se as linhas de controle e ajustam-se as distâncias de máscara e lacuna ao levantamento.
+
+![Formulário de interpolação bidirecional para pontos de Kemess, com mag_rmi, transgrad medido, célula de 50 m e exclusão de linhas de controle.](../../guides/images/kemess-pt-transgrad.png)
+
+![Grade de Kemess no mapa do QGIS, com célula de 50 m e gradiente transversal medido.](../assets/shared/release120-gridding-map.png)
+
 ---
 
 [Índice](README.md) · [Anterior](06_perfiles_qc.md) · [Próximo](08_filtros_espaciales.md)
+
+Gerar grade do canal selecionado abre um formulário cujos parâmetros mudam conforme o método, com SRC projetado, célula automática visível e exclusão de linhas de controle; Avançado abre o Processing completo.

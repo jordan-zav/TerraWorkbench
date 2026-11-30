@@ -49,7 +49,7 @@ ui/knowledge_content.py and ui/knowledge_methods.py are the sources for the GUI 
 in docs/handbook. scripts/export_handbook.py regenerates those documents;
 its --check mode rejects drift. These generated practical handbooks contain no survey data or acquisition details.
 
-The full 28-chapter books live in docs/manuals/es, en and pt and are read by ui/full_manual.py in the Knowledge dialog. Chapter IDs, equations, implementation links and original API identifiers are preserved. Technical docstrings and historical reports retain their original language. scripts/build_manual_localization.py records source and translation hashes; scripts/check_manual.py checks coverage, structural parity and all local documentation links. Real Canadian-workspace screenshots have a separate capture manifest and do not represent a new inversion validation.
+The full 31-chapter books live in docs/manuals/es, en and pt and are read by ui/full_manual.py in the Knowledge dialog. Chapter IDs, equations, implementation links and original API identifiers are preserved. Technical docstrings and historical reports retain their original language. scripts/build_manual_localization.py records source and translation hashes; scripts/check_manual.py checks coverage, structural parity and all local documentation links. Historical real-workspace screenshots have a separate capture manifest. Current manual images distinguish synthetic examples and attributed acquisition QC, without claiming new inversion validation.
 
 ## Verification
 

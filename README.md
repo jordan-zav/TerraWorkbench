@@ -5,17 +5,25 @@
 
 The Filter Stack includes Live preview: editing parameters or moving the map updates a single temporary layer through the selected filter. F6 toggles before/after. Apply runs the whole stack at native resolution and records provenance. Preview uses an expanded screen-resolution window; regional wavelength filters can differ from the full result.
 
-TerraWorkbench declares GeoRamp as a QGIS dependency for interactive scientific palettes, colours and histograms. Adjust colours (GeoRamp) opens the preview or input layer. When unavailable, Install GeoRamp opens the plugin manager and processing remains available. ZIP installations may need GeoRamp installed separately.
+TerraWorkbench supports optional GeoRamp for interactive scientific palettes, colours and histograms. Built-in ramps work without it. Adjust colours (GeoRamp) opens the preview or input layer. When unavailable, Install GeoRamp opens the plugin manager and processing remains available. ZIP installations may need GeoRamp installed separately.
 
 [![Status: internal testing](https://img.shields.io/badge/status-internal%20testing-f59e0b)](#project-status)
-[![Version 1.1.0](https://img.shields.io/badge/version-1.1.0-2563eb)](metadata.txt)
-[![QGIS 3.28–3.x](https://img.shields.io/badge/QGIS-3.28%E2%80%933.x-589632?logo=qgis&logoColor=white)](metadata.txt)
+[![Version 1.2.0](https://img.shields.io/badge/version-1.2.0-2563eb)](metadata.txt)
+[![QGIS 3.44–3.x](https://img.shields.io/badge/QGIS-3.44%E2%80%933.x-589632?logo=qgis&logoColor=white)](metadata.txt)
 [![Python Core ≥3.10; inversion ≥3.11](https://img.shields.io/badge/Python-Core%203.10%2B%20%7C%20inversion%203.11%2B-3776ab)](pyproject.toml)
 [![2D dependencies](https://img.shields.io/badge/2D-requirements%2Fbase.txt-3776ab)](requirements/base.txt)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-0f766e)](LICENSE)
 </div>
 
-Adds axis tick marks to the profile viewer. Improves gridding robustness and warns when the requested grid scale is unsuitable for minimum curvature. Corrects IGRF and tilt processing. Preserves the mean by default in reduction to the pole (RTP), including the live filter preview. Adds live previews for the filter stack and recommends GeoRamp for color ramps.
+The 1.2.0 release connects acquisition roles, clocks and heights, map-based QC flags, chained magnetic corrections, accepted lag/heading calibrations, leveling and versioned result channels. It adds multisensor UAV compensation, inversion sections with guided fit review, Euler/Werner/SPI from layers, campaign map templates, optional external MIRAGE 1.4.1 lineaments, directional DWT and functional dependency diagnostics. The independent distribution is terraworkbench 1.2.0, imported as terraworkbench_core, with the stable terraworkbench_core.api facade and the terraworkbench command.
+
+- Inversion viewer and linked map profiles: Model/Slice/Section/Color/Data tabs, XYZ/property probes, depth playback, variant comparison and GeoTIFF/PNG/SVG/CSV exports. Recorded-fit review includes observed/predicted/residual maps, normalized residuals, parity plots and portable HTML reports.
+- Native QGIS 3D inversion scenes: bounded isosurfaces, sampled voxel centers, MVI arrows, mesh bounds, terrain and movable sections. Persistent GeoPackage scenes, cancellable tasks and explicit display exaggeration preserve canonical model values and coordinates.
+- 69 filters, including apparent susceptibility, flight-line decorrugation and a matched filter for shallow/deep source separation, with documented assumptions and limits. Directional DWT and live previews complement the filter stack.
+- Oasis-style survey databases with 45 reviewed tools: Geosoft XYZ section import, immutable channel versions, persistent formats/units, channel operations, line renumbering/reversal/clipping/resampling, projected distance/speed and channel-labelled CSV reports. Proprietary GDB access remains optional and separately licensed.
+- Reference for 142 tools in English, Spanish and Portuguese, updated guides and runnable notebooks. The standalone terraworkbench 1.2.0 distribution retains the terraworkbench_core import, stable API facade and CLI.
+- Perceptual color ramps, shared physical color state across 2D/3D and GeoRamp, P2–P98 defaults and signed MVI limits, editable histogram limits, compact units and independent terrain opacity. Display changes preserve original arrays; 3D lifecycle and cancellation have been hardened.
+
 
 GeoRamp is a QGIS plugin by the same author and is recommended for color ramps. [GeoRamp](https://plugins.qgis.org/plugins/georamp/) · [CHANGELOG.md](CHANGELOG.md)
 
@@ -31,7 +39,7 @@ Great Britain, 1 km local thin-plate spline (TPS) grid → total horizontal deri
 
 ### Survey databases
 
-Organize surveys through **Raster → TerraWorkbench → Survey databases…**: a SQLite catalogue, immutable Parquet channels, channel versions and exact input-version lineage. Import reviewed text or flat Parquet, read selected channels, calculate derived channels, export CSV and create QGIS point layers. Original source files remain unchanged. This is a local-project implementation: there is no destructive channel deletion, in-place cell editor or version-restoration GUI, and no field-scale performance certification. See [survey workspaces](docs/guides/survey_workspaces.md).
+Surveys are organized through **Raster → TerraWorkbench → Survey databases…**: a SQLite catalogue, immutable Parquet channels, channel versions and exact input-version lineage. The workspace imports reviewed text or flat Parquet, reads selected channels, calculates derived channels, exports CSV and creates QGIS point layers. Original source files remain unchanged. Profile editing publishes derived channel versions; the paginated table is a preview and does not overwrite source cells. Original channels remain immutable. Connected jobs cover magnetics and gravity, including gravity reduction, leveling, gridding and gravity filters. Radiometry uses individual tools. Version 1.3.0 is the announced target for connected 3D multiheight worms, connected radiometry workflows, out-of-core processing, QGIS 4 and Android; these are outside 1.2.0.
 
 ### Processing
 
@@ -62,7 +70,7 @@ Basic processing also includes global TPS gridding for up to 2,000 unique points
 
 A Geosoft channel database is not an Esri FileGDB. The optional bridge does not modify original surveys or bundle Geosoft code.
 
-On Windows, GDB conversion requires Seequent Connect and a free Seequent ID account. The dependency manager asks for consent before downloading the full GX 2024.2 runtime (about 345 MiB). If .NET 6 is missing, install [Microsoft .NET 6 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/6.0), which includes the desktop and core frameworks. If an organization account prompts for checkout, select While app is running. The checkout ends when GX closes. To work without a Seequent account, import XYZ or CSV. [GDB](docs/development/gdb_open_archive.md).
+On Windows, GDB conversion requires Seequent Connect and a free Seequent ID account. The dependency manager asks for consent before downloading the full GX 2024.2 runtime (about 345 MiB). If .NET 6 is missing, install [Microsoft .NET 6 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/6.0), which includes the desktop and core frameworks. If an organization account prompts for checkout, select While app is running. The checkout ends when GX closes. To work without a Seequent account, import XYZ or CSV. [GDB](docs/guides/gdb_open_archive.md).
 
 <details>
 <summary><strong>Magnetic and gravity exploration filters</strong></summary>
@@ -257,7 +265,7 @@ Coordinates must be projected in metres; geographic magnetic declination is conv
 
 ### Independent Core
 
-Installable as <code>terraworkbench-core</code>, the Core contains numerical kernels and storage/workflow APIs without importing QGIS or Qt. The plugin bundles the same implementation. It is not yet a standalone replacement for every Processing workflow; native GDAL export and some host orchestration remain separate. See [Core scope](docs/development/scientific_core.md).
+The independent terraworkbench 1.2.0 distribution imports terraworkbench_core without QGIS or Qt. The supported facade is terraworkbench_core.api, with the terraworkbench CLI. The plugin bundles the same numerical implementation. Native export and host orchestration have separate dependencies. See [Core scope](docs/guides/scientific_core.md) and the pip installation section below.
 
 ### Documentation and interface languages
 
@@ -273,7 +281,7 @@ From a checkout, generate the ZIP with the explicit allowlist packager:
 python scripts/package_plugin.py
 ~~~
 
-This validates source/metadata and creates <code>dist/TerraWorkbench-1.1.0.zip</code>. In QGIS, open **Plugins → Manage and Install Plugins → Install from ZIP** and select that file. The Windows interactive alternative is <code>scripts/build_dist.bat</code>; it asks for a version, so retain the current version when only packaging.
+This validates source/metadata and creates <code>dist/TerraWorkbench-1.2.0.zip</code>. In QGIS, open **Plugins → Manage and Install Plugins → Install from ZIP** and select that file. The Windows interactive alternative is <code>scripts/build_dist.bat</code>; it asks for a version, so retain the current version when only packaging.
 
 The current Windows installer can check discovery, then install/update the active profile:
 
@@ -284,19 +292,20 @@ scripts/install_update_open_qgis.bat
 
 Use <code>--no-launch</code> to avoid opening QGIS. Set <code>QGIS_ROOT</code> only if discovery does not select the intended installation.
 
-Plugin metadata declares QGIS 3.28–3.x. The 2D dependency contract is [requirements/base.txt](requirements/base.txt); it does not specify one global minimum Python version for every package combination. The independent Core declares Python ≥3.10. Inversion requires the QGIS/standalone Python runtime to be ≥3.11 and the optional [requirements/inversion.txt](requirements/inversion.txt) stack: SimPEG 0.25, discretize 0.12 and Choclo 0.3.
+Plugin metadata declares QGIS 3.44–3.x. The 2D dependency contract is [requirements/base.txt](requirements/base.txt); it does not specify one global minimum Python version for every package combination. The independent Core declares Python ≥3.10. Inversion requires the QGIS/standalone Python runtime to be ≥3.11 and the optional [requirements/inversion.txt](requirements/inversion.txt) stack: SimPEG 0.25, discretize 0.12 and Choclo 0.3.
 
 The embedded dependency manager reads those files, installs only with explicit approval into a TerraWorkbench-specific QGIS-profile directory and preserves host-package precedence. Optional 3D packages are separate from the 2D workflow. Restart QGIS after installing or repairing dependencies; compatible native libraries still depend on the host environment.
 
 ### Core with pip
 
-From the repository root, use Python ≥3.10 with NumPy/SciPy dependencies declared in <code>pyproject.toml</code>. Examples and QGIS components are not included in the standalone wheel; run the quick start from the checkout.
+The standalone distribution is terraworkbench; its import remains terraworkbench_core. Install it from PyPI in an isolated environment. From a checkout or the release source archive, use python -m pip install . instead.
 
-~~~sh
-python -m pip install .
-~~~
+    python -m pip install terraworkbench
+    python -m pip install "terraworkbench[all]"
+    terraworkbench info
+    python -m terraworkbench_core --help
 
-For inversion, first use Python ≥3.11 and install <code>python -m pip install ".[inversion]"</code>. Other extras, including <code>storage</code>, <code>prisms</code> and <code>coordinates</code>, are declared in <code>pyproject.toml</code>. Installing the Core does not install QGIS or a complete native GDAL environment.
+Base requirements: Python >=3.10, NumPy >=1.23,<3 and SciPy >=1.12,<2. Inversion and lineaments require Python >=3.11; their markers exclude the engines on 3.10. MIRAGE additionally needs NumPy >=1.26. The all extra includes portable engines and excludes native-export: GDAL needs a separately installed compatible native library. The [package, extras, API and CLI guide](docs/manuals/en/25_api_workflows.md#package-api) documents capabilities, errors and examples.
 
 ### Linux and macOS
 
@@ -339,7 +348,7 @@ Use the [processing benchmark guide](docs/validation/reports/public_processing_b
 
 - [English manual](docs/manuals/en/README.md), [Spanish manual](docs/manuals/es/README.md), [Portuguese manual](docs/manuals/pt/README.md) and [manual overview](docs/manuals/README.md).
 - [Handbook and knowledge base](docs/handbook/README.md).
-- [Documentation index](docs/README.md) and [repository structure](docs/development/repository_structure.md).
+- [Documentation index](docs/README.md) and [repository structure](docs/guides/repository_structure.md).
 
 ## Validation and limitations
 
@@ -359,11 +368,15 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for issue reports, tests, Ruff and the Co
 
 TerraWorkbench is licensed under [GPL-3.0-or-later](LICENSE). Third-party libraries retain their own licences; see [third-party notices](docs/legal/THIRD_PARTY_LICENSES.md). TerraWorkbench is an independent community project, not an official QGIS, Fatiando a Terra or SimPEG product. Copyright © Jordan Zavaleta.
 
+## Acknowledgements
+
+Mark Jessell's QGIS plugins [GRD_Loader](https://github.com/Loop3D/grd_loader) (Oasis montaj GRD grids in QGIS, MIT) and [SGTool](https://github.com/swaxi/SGTool) (potential-field processing, MIT) are prior open work that brought Geosoft grids and potential-field processing into QGIS. TerraWorkbench reads Geosoft GRD files with the [Harmonica](https://github.com/fatiando/harmonica) reader and contains no code from either plugin.
+
 <a id="project-status"></a>
 
 ## Project status
 
-Version **1.1.0** is the current release candidate, prepared locally and awaiting publication approval; the independent Core package is **0.1.0**. Individual methods documented as experimental keep that status.
+Version **1.2.0** is the current release; both plugin and standalone distribution use 1.2.0. The standalone distribution is published on PyPI as terraworkbench. Experimental methods retain their documented limits. The 1.2.0 version DOI is unassigned; [CITATION.cff](CITATION.cff) keeps the concept DOI. Software tests and screenshots do not certify geological recovery. Independent scientific review of the new workflows remains necessary.
 
 The [public processing campaign](docs/validation/reports/public_processing_benchmark.md) records pinned inputs and independent numerical references; the [inversion reports](docs/validation/README.md) distinguish execution, convergence and model recovery. Historical QGIS 3.44 smoke checks, Processing/Filter Stack runs and ZIP validation are evidence for their recorded revisions.
 
@@ -376,3 +389,14 @@ First open the TerraWorkbench dependency manager and select **Remove dependencie
 Manual alternative: close QGIS and remove only <code>ACTIVE_PROFILE/python/dependencies/TerraWorkbench/PYTHON_MAJOR.MINOR</code>, using the active profile shown by QGIS (including a custom profiles root). Remove only keys under <code>TerraWorkbench/</code> from that profile's QSettings configuration: defaultOutputDirectory, keepIntermediate, defaultBand, openInspectorAfterAdd, confirmClearStack, addFinalResultToProject, showScientificTooltips, geosoftLocation, localTestDataDirectory, language, dependencyDialogVersion and surveyWorkspace. Review any additional keys in the same namespace. Preserve other profiles, Python versions and plugins. The automatic action refuses linked directories or junctions; it never deletes files during unload or simple deactivation. Loaded DLLs may prevent deletion on Windows; stop using the plugin, restart QGIS and use the manual alternative if needed.
 
 Oasis montaj, Geosoft and Seequent are trademarks of their respective owners. TerraWorkbench is neither affiliated with nor endorsed by them.
+
+## 1.2.0 operating contract
+
+The plugin declares QGIS 3.44–3.99; only QGIS 3.44.12 on Windows has been tested. GeoRamp is an optional QGIS colour editor; built-in ramps work without it. External scientific dependencies are diagnosed in the active QGIS profile, preserving host Python/Qt/GDAL packages. Installing the standalone package does not install the plugin or QGIS.
+
+Profile editing publishes derived channel versions; the paginated table is a preview and does not overwrite source cells. Original channels remain immutable. Connected jobs cover magnetics and gravity, including gravity reduction, leveling, gridding and gravity filters. Radiometry uses individual tools. Version 1.3.0 is the announced target for connected 3D multiheight worms, connected radiometry workflows, out-of-core processing, QGIS 4 and Android; these are outside 1.2.0.
+
+
+## Illustrated workflow guides
+
+[EN / ES / PT](docs/guides/en/README.md) · [Python notebooks](notebooks/README.md).

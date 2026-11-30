@@ -1,0 +1,407 @@
+{
+  "host": "QGIS 3.44.12-Solothurn, Windows, offscreen isolated profile",
+  "code_commit": "a2e7e131d15ebd94e37d159c7f9f46c9ebf31abf",
+  "script": "tests/qgis_gravity_workflow_smoke.py",
+  "sample": {
+    "gravity_workflow.csv": "c70addd637bbef91f6764a2f5091bdf36f6b2f5ba874097a0b6ff6e05ea20c78",
+    "gravity_dem.tif": "310bb1ce68532ddb1926bf49c871324e2da5162ea3834b6d024779a77bdb8957"
+  },
+  "captures": [
+    {
+      "asset": "gravity-en-chain-result.png",
+      "sha256": "b98b5e7559f3df0d8eb84387e0f3a3083fcecb430add5a3795de11d3a6fef01e"
+    },
+    {
+      "asset": "gravity-en-complete-result.png",
+      "sha256": "779d87407d657e4d6d5b8684da535d071469b3261ae697be3723c177e0b8fdc7"
+    },
+    {
+      "asset": "gravity-en-complete.png",
+      "sha256": "d1b7b5c7ccde3321c95faf02db63faa40824148e5a1eea481749382e1a06e8a1"
+    },
+    {
+      "asset": "gravity-en-continuation-result.png",
+      "sha256": "6e54dcf1dff1bf4fc2e5cf8e4fa1bf67b2ffa7aa4171c4a3b928a0c9c648eb14"
+    },
+    {
+      "asset": "gravity-en-continuation.png",
+      "sha256": "4dd83a2f92887a46086850b07d77f62a573f03a7969b2dbe39de3a0a3196a5a5",
+      "refreshed_2026_11_30": {
+        "code_commit": "73a61b4",
+        "script": "tests/qgis_gravity_workflow_smoke.py"
+      }
+    },
+    {
+      "asset": "gravity-en-density-result.png",
+      "sha256": "5d3977052fd98c37bdc9fc09b2c55a030a25f1d431025af00c76ee121798e5b8"
+    },
+    {
+      "asset": "gravity-en-density.png",
+      "sha256": "3615a8b20b78006e2f31f9ddc4de8546bfc9cf24d11af0b3d266249e5dbfe045"
+    },
+    {
+      "asset": "gravity-en-derivative-result.png",
+      "sha256": "ec0ff5acc0344102f9cfa671ebc96dceff3065dc222368adace312b1d88cd5e0"
+    },
+    {
+      "asset": "gravity-en-derivative.png",
+      "sha256": "a0c55ce5c957b337552aa3a1bf55403912b46013a37142eef335f4fe6b4836e1",
+      "refreshed_2026_11_30": {
+        "code_commit": "73a61b4",
+        "script": "tests/qgis_gravity_workflow_smoke.py"
+      }
+    },
+    {
+      "asset": "gravity-en-faa-result.png",
+      "sha256": "4499eb19c34e4a238056f400830d8c12a10d0d19942a84c71e3048470a948c0a"
+    },
+    {
+      "asset": "gravity-en-faa.png",
+      "sha256": "fda56f65484d853076fdf03a61140b5759aaa07ac965f32fa37bdd67994f0a33"
+    },
+    {
+      "asset": "gravity-en-filter-result.png",
+      "sha256": "4c0a02536be86f031506cd00067ee8aab0319ecd30daaa6147f6e6bc675e74a0"
+    },
+    {
+      "asset": "gravity-en-filter.png",
+      "sha256": "26e93163d91f926106e33e67b81699caf63164644f36425c1abbb79e1eac7cf2",
+      "refreshed_2026_11_30": {
+        "code_commit": "73a61b4",
+        "script": "tests/qgis_gravity_workflow_smoke.py"
+      }
+    },
+    {
+      "asset": "gravity-en-grid-result.png",
+      "sha256": "7740a83cfd0cf2decde1271d6797e5d4e7b0f8ca9429712fd5710d538f388422"
+    },
+    {
+      "asset": "gravity-en-grid.png",
+      "sha256": "61572b4ac47381aaa65b8b54dfc86ab70e7e34968abeb8bd9d33d8055c8fb5bd"
+    },
+    {
+      "asset": "gravity-en-import-result.png",
+      "sha256": "247cecb2401b3ed795041b1f9c17c17831be6bac373d47b0b3d0797cc0138e36"
+    },
+    {
+      "asset": "gravity-en-import.png",
+      "sha256": "58bcb3c0e5052be193133e101cd96f8a5aa58c7b880215ce7909ced3460e8856"
+    },
+    {
+      "asset": "gravity-en-level-result.png",
+      "sha256": "a7a8ade594e377925e195250144e9a89a5b8a3567fb76c4dfe53291c98307f8b"
+    },
+    {
+      "asset": "gravity-en-level.png",
+      "sha256": "5b5fa7762aa3ee8b2eb4d75b341ffa5ba421e3c42904dae1dd73c62a1857aeb0"
+    },
+    {
+      "asset": "gravity-en-micro-result.png",
+      "sha256": "8f621a9c495fb8abb5cfe69c471f493af64c27cd6765c5bf91f068a7002eddcf"
+    },
+    {
+      "asset": "gravity-en-micro.png",
+      "sha256": "f6a1ddb8d9f6d1b535e59ba318658b41be41dabdfa00bf8759e145ef6cf2841a"
+    },
+    {
+      "asset": "gravity-en-normal-result.png",
+      "sha256": "641eab1ac7abca36e4b4919f1ea2130656cce383d83bb468c5137f9338c581f0"
+    },
+    {
+      "asset": "gravity-en-normal.png",
+      "sha256": "884bbe980877d471f878e7ec553761b165142a43433f8ae58a64da5e31e4e352"
+    },
+    {
+      "asset": "gravity-en-record-result.png",
+      "sha256": "31457d5650fb55872cf3e02a5916fc271302a847e8fd97473cfaa0921c101aa9"
+    },
+    {
+      "asset": "gravity-en-record.png",
+      "sha256": "b103be203670c2ac65961da9f7c4b4c86acb9c8d18a31dc25fde1e48cbffc195"
+    },
+    {
+      "asset": "gravity-en-residual-result.png",
+      "sha256": "6c635b5fcdb3d8bd0ddb8ca678da10d12f581eb04c4c41f22b0f6d7894f2ee7b"
+    },
+    {
+      "asset": "gravity-en-residual.png",
+      "sha256": "973c5626d36738f2137b2e91b4a4130053cf55e9c600312f29f359bc1f3d5ab7",
+      "refreshed_2026_11_30": {
+        "code_commit": "73a61b4",
+        "script": "tests/qgis_gravity_workflow_smoke.py"
+      }
+    },
+    {
+      "asset": "gravity-en-simple-result.png",
+      "sha256": "304a25ec63088b9a748ddf7066027ad1a5c16e341bf784401e02bce2cd31087f"
+    },
+    {
+      "asset": "gravity-en-simple.png",
+      "sha256": "1abefb69dc362ca0cc03b1a497261fb86512e8d2d90872cabc9bbfb08bd550c0"
+    },
+    {
+      "asset": "gravity-es-chain-result.png",
+      "sha256": "afc60fc4a6e86c6b31ba61360467cbc88cfe890dae78cff35afa745d60e8b706"
+    },
+    {
+      "asset": "gravity-es-complete-result.png",
+      "sha256": "3f16380b208ec3985ba85474ae4792e6f84dd0811c189b6c480869e0d1de7226"
+    },
+    {
+      "asset": "gravity-es-complete.png",
+      "sha256": "ab07f37b18ffd74e61baa71510e312d7a264523aa02e388344738873880fd92a"
+    },
+    {
+      "asset": "gravity-es-continuation-result.png",
+      "sha256": "6e54dcf1dff1bf4fc2e5cf8e4fa1bf67b2ffa7aa4171c4a3b928a0c9c648eb14"
+    },
+    {
+      "asset": "gravity-es-continuation.png",
+      "sha256": "2cc428331703a23692f39768ff8eed047beec636a63eb209740dfe885321524d",
+      "refreshed_2026_11_30": {
+        "code_commit": "73a61b4",
+        "script": "tests/qgis_gravity_workflow_smoke.py"
+      }
+    },
+    {
+      "asset": "gravity-es-density-result.png",
+      "sha256": "a1837d237aed33ddeabc8f57b3f0ddf9feec8f0d404855812778e5bb96cf886d"
+    },
+    {
+      "asset": "gravity-es-density.png",
+      "sha256": "daa06430e33b58b242de84d5c2d3c05aae0730a1de321b6a7ff10d745ab29686"
+    },
+    {
+      "asset": "gravity-es-derivative-result.png",
+      "sha256": "ec0ff5acc0344102f9cfa671ebc96dceff3065dc222368adace312b1d88cd5e0"
+    },
+    {
+      "asset": "gravity-es-derivative.png",
+      "sha256": "b855eeaee3584ef21e940fd8f96e1767fc4571310a1abd062599ffdf4a124fa1",
+      "refreshed_2026_11_30": {
+        "code_commit": "73a61b4",
+        "script": "tests/qgis_gravity_workflow_smoke.py"
+      }
+    },
+    {
+      "asset": "gravity-es-faa-result.png",
+      "sha256": "718f37faf78ed9ab4414f5a3281f780138ce290c326aa9e776eec848cca9c0f7"
+    },
+    {
+      "asset": "gravity-es-faa.png",
+      "sha256": "24899da044584b6d4ef1ddd81b721e17b22bb14544129a11c27f9d11b128ae3c"
+    },
+    {
+      "asset": "gravity-es-filter-result.png",
+      "sha256": "4c0a02536be86f031506cd00067ee8aab0319ecd30daaa6147f6e6bc675e74a0"
+    },
+    {
+      "asset": "gravity-es-filter.png",
+      "sha256": "a7859e0d1f8e2bcc070a1696ea82404a0eb9838c638eedf1745f9aca56fadac8",
+      "refreshed_2026_11_30": {
+        "code_commit": "73a61b4",
+        "script": "tests/qgis_gravity_workflow_smoke.py"
+      }
+    },
+    {
+      "asset": "gravity-es-grid-result.png",
+      "sha256": "7740a83cfd0cf2decde1271d6797e5d4e7b0f8ca9429712fd5710d538f388422"
+    },
+    {
+      "asset": "gravity-es-grid.png",
+      "sha256": "a38d0680c809829f70ec0b4fc46d575a7c3c5c34565853cb7b031b5d87db9393"
+    },
+    {
+      "asset": "gravity-es-import-result.png",
+      "sha256": "435ca3836923d3db3824069251ede512d25b166141ab226d507b60a2d1cadc31"
+    },
+    {
+      "asset": "gravity-es-import.png",
+      "sha256": "b12ea8517f4d565b37db2485ba5f1bda29667df446e1b1b7d73c368dc5490978"
+    },
+    {
+      "asset": "gravity-es-level-result.png",
+      "sha256": "37d997272ad2a495047740ffc522a0d16c662a2cad20c6cfa556ade52298683f"
+    },
+    {
+      "asset": "gravity-es-level.png",
+      "sha256": "731a7e2167bdb7f80e411ec2908ec1e68ec59addf78879cc27e24ca34f349499"
+    },
+    {
+      "asset": "gravity-es-micro-result.png",
+      "sha256": "8f621a9c495fb8abb5cfe69c471f493af64c27cd6765c5bf91f068a7002eddcf"
+    },
+    {
+      "asset": "gravity-es-micro.png",
+      "sha256": "f0b88a7ab41d9aedaff047d13585d02b957c45d5413e1c7f83b9e8012c3d7514"
+    },
+    {
+      "asset": "gravity-es-normal-result.png",
+      "sha256": "cf7bd44d44d0063acc7c2b098d5c87c6ff82b7e8e1e9f5f478a3357ae5192e94"
+    },
+    {
+      "asset": "gravity-es-normal.png",
+      "sha256": "53acf0fb4600958ff816d601284d37a3141750d193bcdf7aa8c686450f158014"
+    },
+    {
+      "asset": "gravity-es-record-result.png",
+      "sha256": "6afec9ce5b4142c51752952a5842a1829d33f2b587fd5fcbb381ac21c9aa4e47"
+    },
+    {
+      "asset": "gravity-es-record.png",
+      "sha256": "c2178979db51f868c02fd5caab03afa7350d91e13a0e8e79ec44f133673f613f"
+    },
+    {
+      "asset": "gravity-es-residual-result.png",
+      "sha256": "6c635b5fcdb3d8bd0ddb8ca678da10d12f581eb04c4c41f22b0f6d7894f2ee7b"
+    },
+    {
+      "asset": "gravity-es-residual.png",
+      "sha256": "e9a405de3bf06b832a0227df5293ce0d39242fc1dc2f439e7d2d9e390533a4c5",
+      "refreshed_2026_11_30": {
+        "code_commit": "73a61b4",
+        "script": "tests/qgis_gravity_workflow_smoke.py"
+      }
+    },
+    {
+      "asset": "gravity-es-simple-result.png",
+      "sha256": "0c8cb1570d165468c35b33cf33a60847db0d6f4cc5da3e137685a26c04004b27"
+    },
+    {
+      "asset": "gravity-es-simple.png",
+      "sha256": "45ba5477d0b3bd4097ff2ce83d78c3890b9bfe9d1474cde285e89836898074e9"
+    },
+    {
+      "asset": "gravity-pt-chain-result.png",
+      "sha256": "9564c790437140db67c75003176a4ea6d8cc5c6c28730b9b0583dcd2cc0f2806"
+    },
+    {
+      "asset": "gravity-pt-complete-result.png",
+      "sha256": "f8c4fbaf2334731f21e9c5243dae52627274c654c0ca551f710f4883de90dbb5"
+    },
+    {
+      "asset": "gravity-pt-complete.png",
+      "sha256": "c79303cadb86cb615865323ab0f438b47cd90893f05a63dc0fc34be11dabaae3"
+    },
+    {
+      "asset": "gravity-pt-continuation-result.png",
+      "sha256": "6e54dcf1dff1bf4fc2e5cf8e4fa1bf67b2ffa7aa4171c4a3b928a0c9c648eb14"
+    },
+    {
+      "asset": "gravity-pt-continuation.png",
+      "sha256": "d503ab7d18dee82f4b9c5fc05f34bb8407361e9128db95cdb97c2e073c08ead4",
+      "refreshed_2026_11_30": {
+        "code_commit": "73a61b4",
+        "script": "tests/qgis_gravity_workflow_smoke.py"
+      }
+    },
+    {
+      "asset": "gravity-pt-density-result.png",
+      "sha256": "5f68c49179627614f34b3d2d35db09f010fce16a5adb2a063a34f8668cd8d666"
+    },
+    {
+      "asset": "gravity-pt-density.png",
+      "sha256": "37c4fab1415b7e8e6c0f93f3c0aae206b3d22851afce0464b0860f65d0eb0a64"
+    },
+    {
+      "asset": "gravity-pt-derivative-result.png",
+      "sha256": "ec0ff5acc0344102f9cfa671ebc96dceff3065dc222368adace312b1d88cd5e0"
+    },
+    {
+      "asset": "gravity-pt-derivative.png",
+      "sha256": "0165dd4bfa67abd2cdd5399e209e4d9360a62c51d7d856920ddb87474b2c749f",
+      "refreshed_2026_11_30": {
+        "code_commit": "73a61b4",
+        "script": "tests/qgis_gravity_workflow_smoke.py"
+      }
+    },
+    {
+      "asset": "gravity-pt-faa-result.png",
+      "sha256": "4d96963bec677e4c65450b56cb1a990dcf0457eb0bce22ee9cff7b77749b0d2c"
+    },
+    {
+      "asset": "gravity-pt-faa.png",
+      "sha256": "a2671e5432e94b1b8b398793e1dacca6f677a52a7224de1b9bfa02bba3a70d9a"
+    },
+    {
+      "asset": "gravity-pt-filter-result.png",
+      "sha256": "4c0a02536be86f031506cd00067ee8aab0319ecd30daaa6147f6e6bc675e74a0"
+    },
+    {
+      "asset": "gravity-pt-filter.png",
+      "sha256": "b62e0fd7e35d9388186708d09ece5aa7cbc02d4941d279ba3737e63ad49702b6",
+      "refreshed_2026_11_30": {
+        "code_commit": "73a61b4",
+        "script": "tests/qgis_gravity_workflow_smoke.py"
+      }
+    },
+    {
+      "asset": "gravity-pt-grid-result.png",
+      "sha256": "7740a83cfd0cf2decde1271d6797e5d4e7b0f8ca9429712fd5710d538f388422"
+    },
+    {
+      "asset": "gravity-pt-grid.png",
+      "sha256": "d04f778dcc813c682eddeb875d0af4c2600a05d395a13ea83d7ffc0ae530f816"
+    },
+    {
+      "asset": "gravity-pt-import-result.png",
+      "sha256": "997af74dc083536b7187315c5b6987dc5672e00a01c6b2e01cb057e0ce932d1e"
+    },
+    {
+      "asset": "gravity-pt-import.png",
+      "sha256": "0f03be19293057153145a83184378f5f8ea6fc039b07117296f943a0802bdbdf"
+    },
+    {
+      "asset": "gravity-pt-level-result.png",
+      "sha256": "94a1f8c22402852fd63b6c38ec09f74c745fc84cc2748051bbfa3496473deec2"
+    },
+    {
+      "asset": "gravity-pt-level.png",
+      "sha256": "49d841eab4025d73a8b489a337236bbbd612bf05676d1d9239fe0fb813bb57cf"
+    },
+    {
+      "asset": "gravity-pt-micro-result.png",
+      "sha256": "8f621a9c495fb8abb5cfe69c471f493af64c27cd6765c5bf91f068a7002eddcf"
+    },
+    {
+      "asset": "gravity-pt-micro.png",
+      "sha256": "3cedbb28345844ee247cd1f28bfd567840dc3657403540aaa70ae1bf1611a6cf"
+    },
+    {
+      "asset": "gravity-pt-normal-result.png",
+      "sha256": "46838831310dafa601fb206cf9b446f51915614ada66f6ec88d75c48938a785b"
+    },
+    {
+      "asset": "gravity-pt-normal.png",
+      "sha256": "e1be7ca5fd4d435a78d3c264c903aa087555db4a20ac6e8cd366f2c032815834"
+    },
+    {
+      "asset": "gravity-pt-record-result.png",
+      "sha256": "f7b205ec980fe1e91b5c4d58d0e212aa2a0c595839412818b8aee07101e115b7"
+    },
+    {
+      "asset": "gravity-pt-record.png",
+      "sha256": "a4597794c77990247058273e21db52a270279102e6f27aa8a685b18a1ba42f13"
+    },
+    {
+      "asset": "gravity-pt-residual-result.png",
+      "sha256": "6c635b5fcdb3d8bd0ddb8ca678da10d12f581eb04c4c41f22b0f6d7894f2ee7b"
+    },
+    {
+      "asset": "gravity-pt-residual.png",
+      "sha256": "b058c435f84d5f912709a883ac913f2b6a81d8dabaf8abe2fde2b11e9d0c62a5",
+      "refreshed_2026_11_30": {
+        "code_commit": "73a61b4",
+        "script": "tests/qgis_gravity_workflow_smoke.py"
+      }
+    },
+    {
+      "asset": "gravity-pt-simple-result.png",
+      "sha256": "e7c92ce60d8133aed20ee06b887da96fe7c5ca7ac775109bc963e743293fafb4"
+    },
+    {
+      "asset": "gravity-pt-simple.png",
+      "sha256": "818cc9505beb972f9092edb23f1f54db9b323912929f145b6d602148e1c0eb18"
+    }
+  ]
+}

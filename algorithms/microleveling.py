@@ -1,6 +1,5 @@
 """Directional microleveling of already leveled magnetic grids."""
 
-import numpy as np
 from qgis.core import (
     QgsProcessingException,
     QgsProcessingParameterNumber,
@@ -8,7 +7,7 @@ from qgis.core import (
 )
 
 from .base import RasterAlgorithmBase
-from ..qgis_plugin.microlevel import microlevel_grid
+from ..terraworkbench_core.microlevel import correction_rms, microlevel_grid
 from ..qgis_plugin.qgis_compat import PROCESSING_NUMBER_DOUBLE
 from ..qgis_plugin.raster_io import nodata_mask, write_geotiff
 
@@ -99,7 +98,7 @@ class MicrolevelingAlgorithm(RasterAlgorithmBase):
             correction_path, correction, grid, "Estimated microlevel correction"
         )
         feedback.pushInfo(
-            f"Correction RMS: {float(np.sqrt(np.mean(correction**2))):.4g} field units."
+            f"Correction RMS: {correction_rms(correction):.4g} field units."
         )
         return {self.OUTPUT: output, self.CORRECTION: correction_path}
 

@@ -45,7 +45,7 @@ channel names and a new PNG destination. It opens the existing workspace,
 loads its real paginated preview, waits for the worker and captures the result.
 The optional workspace_label changes only the displayed path label, allowing public screenshots to use a dataset title without exposing workstation paths. It does not rename or modify the database.
 
-scripts/capture_documentation.py exposes this API through the QGIS Python launcher. Required flags are --workspace, --output and --profile-dir; choose --database-id, --channels, --language and --dataset-label for a real survey. Optional --filter-channel and --filter-values constrain the preview. --manual-output captures the actual 28-chapter reader, and --catalog-dir exports the registered provider catalogue. New PNG destinations and isolated profile directories preserve prior evidence and user settings. scripts/capture_manual_ui.py retains the earlier command entry point.
+scripts/capture_documentation.py exposes this API through the QGIS Python launcher. Required flags are --workspace, --output and --profile-dir; choose --database-id, --channels, --language and --dataset-label for a real survey. Optional --filter-channel and --filter-values constrain the preview. --manual-output captures the actual 31-chapter reader, and --catalog-dir exports the registered provider catalogue. New PNG destinations and isolated profile directories preserve prior evidence and user settings. scripts/capture_manual_ui.py retains the earlier command entry point.
 Optional filter_channel and filter_values configure a real read-only view
 filter. ChannelPipelineDialog can be passed directly to capture_widget using
 the graph returned by SurveyStore.channel_pipeline. CoreParameterForm can be

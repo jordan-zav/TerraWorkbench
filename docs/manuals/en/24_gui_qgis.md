@@ -4,7 +4,7 @@
 
 ## Interface entry points
 
-In QGIS, open Raster → TerraWorkbench → Geophysical processes. The same menu exposes the database explorer, filter stack, dependencies and knowledge base. Visible wording depends on language and host version.
+In QGIS, open Raster → TerraWorkbench → **TerraWorkbench — Geophysical processes…**. The same menu exposes the database explorer, filter stack, dependencies and knowledge base. Visible wording depends on language and host version.
 
 The process centre combines the QGIS provider and advanced Core catalogue. The survey explorer opens workspaces, selects databases/channels, previews pages, applies view filters and displays profiles. The filter dock works on rasters. These spaces do not represent the same data types or share every parameter.
 
@@ -53,3 +53,9 @@ Figure 6. Actual 28-chapter reader captured through the offscreen API. The reade
 ---
 
 [Contents](README.md) · [Previous](23_integracion_experimentos.md) · [Next](25_api_workflows.md)
+
+## QGIS integration references
+
+- [Interface structure](../../../ui/README.md)
+- [QGIS host integration](../../../qgis_plugin/README.md)
+- [Plugin branding assets](../../../assets/branding/README.md)

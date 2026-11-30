@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 import re
+import struct
 from uuid import uuid4
 
 from .qgis_compat import qt_enum
@@ -33,7 +34,28 @@ def survey_layer_database(project, layer):
     return None
 
 
-def qgis_boundary(lines, samples, plan, factor):
+def _line_wkb(xy):
+    import numpy as np
+
+    return struct.pack("<BII", 1, 2, len(xy)) + np.asarray(xy, dtype="<f8", order="C").tobytes()
+
+
+def qgis_overview_boundary(_lines, samples, plan, factor, *, canceled=None):
+    """Draw a fast envelope of the overview vertices in the map CRS."""
+    from types import SimpleNamespace
+    from qgis.core import QgsGeometry, QgsPointXY
+
+    if canceled and canceled():
+        raise InterruptedError("Survey map cancelled.")
+    coverage = QgsGeometry.fromMultiPointXY(
+        [QgsPointXY(float(x / factor), float(y / factor)) for x, y in samples]
+    ).convexHull()
+    if coverage.area() <= 0:
+        coverage = coverage.buffer(plan.degenerate_buffer_m / factor, 8)
+    return SimpleNamespace(wkb=bytes(coverage.asWkb()), method="convex_hull_overview")
+
+
+def qgis_boundary(lines, samples, plan, factor, *, canceled=None):
     """Consolidated coverage using the same plan and ring filters as Core."""
     from types import SimpleNamespace
     from qgis.core import QgsGeometry, QgsPointXY
@@ -41,12 +63,13 @@ def qgis_boundary(lines, samples, plan, factor):
     from ..terraworkbench_core.survey_map import _coverage_rings
 
     if lines and plan.spacing_m:
-        buffers = [
-            QgsGeometry.fromPolylineXY([QgsPointXY(float(x), float(y)) for x, y in xy])
-            .simplify(plan.simplify_m)
-            .buffer(radius, 8)
-            for xy, radius in zip(lines, plan.line_buffer_m)
-        ]
+        buffers = []
+        for xy, radius in zip(lines, plan.line_buffer_m):
+            if canceled and canceled():
+                raise InterruptedError("Survey map cancelled.")
+            line = QgsGeometry()
+            line.fromWkb(_line_wkb(xy))
+            buffers.append(line.simplify(plan.simplify_m).buffer(radius, 8))
         boundary = QgsGeometry.unaryUnion(buffers)
         boundary = boundary.buffer(plan.closing_m, 8).buffer(-plan.closing_m, 8)
     else:
@@ -87,6 +110,173 @@ def _ogr_field(ogr, arrow_type):
     if types.is_floating(arrow_type):
         return ogr.OFTReal
     return ogr.OFTString
+
+
+def _write_point_batch(layer, xy, names, columns):
+    """Write Arrow points without round-tripping every value through Python."""
+    import numpy as np
+    import pyarrow as pa
+    from osgeo import ogr
+    from ..ui.i18n import text
+
+    if hasattr(layer, "WritePyArrow"):
+        types = {ogr.OFTInteger64: pa.int64(), ogr.OFTReal: pa.float64()}
+        arrays = [
+            array.cast(types.get(_ogr_field(ogr, array.type), pa.string()))
+            for array in columns
+        ]
+        points = np.empty(len(xy), dtype=[("order", "u1"), ("type", "<u4"), ("xy", "<f8", 2)])
+        points["order"], points["type"], points["xy"] = 1, 1, xy
+        offsets = np.arange(len(xy) + 1, dtype="<i4") * points.dtype.itemsize
+        geometry = pa.Array.from_buffers(
+            pa.binary(), len(xy), [None, pa.py_buffer(offsets), pa.py_buffer(points)]
+        )
+        fields = [pa.field(name, array.type) for name, array in zip(names, arrays)]
+        fields.append(pa.field(
+            layer.GetGeometryColumn(), pa.binary(), metadata={b"ARROW:extension:name": b"ogc.wkb"}
+        ))
+        if layer.WritePyArrow(pa.RecordBatch.from_arrays([*arrays, geometry], schema=pa.schema(fields))):
+            raise OSError(text(
+                "Could not write a batch of survey points.",
+                "No se pudo escribir un lote de puntos del levantamiento.",
+                "Não foi possível gravar um lote de pontos do levantamento.",
+            ))
+        return
+
+    definition = layer.GetLayerDefn()
+    string_columns = [
+        index for index in range(len(names))
+        if definition.GetFieldDefn(index).GetType() == ogr.OFTString
+    ]
+    for (x, y), values in zip(xy, zip(*(array.to_pylist() for array in columns))):
+        point = ogr.Geometry(ogr.wkbPoint)
+        point.AddPoint_2D(float(x), float(y))
+        feature = ogr.Feature(definition)
+        feature.SetGeometry(point)
+        for index, value in enumerate(values):
+            if value is not None:
+                feature.SetField(index, str(value) if index in string_columns else value)
+        if layer.CreateFeature(feature):
+            raise OSError(text(
+                "Could not write a survey point.",
+                "No se pudo escribir un punto del levantamiento.",
+                "Não foi possível gravar um ponto do levantamento.",
+            ))
+
+
+def write_qc_source_geopackage(store, database_id, channels, names, filters, versions,
+                              canceled=None, progress=None):
+    """Stage all selected QC sample attributes in bounded, ordered batches."""
+    from contextlib import closing
+
+    import numpy as np
+    import pyarrow as pa
+    from osgeo import ogr, osr
+
+    from ..terraworkbench_core.survey_map import _number
+    from ..ui.i18n import text
+
+    database = next(row for row in store.databases() if row["id"] == database_id)
+    total = database["rows"]
+    labels = {row["name"]: row.get("display_name", row["name"])
+              for row in store.channels(database_id)}
+    names = list(dict.fromkeys([channels.x, channels.y, *names]))
+    sample_fields, used = {}, {"fid", "geom"}
+    for name in names:
+        label = labels.get(name, name)
+        while label.casefold() in used:
+            label = "source_" + label
+        sample_fields[name] = label
+        used.add(label.casefold())
+    root = store.root / "results"
+    root.mkdir(exist_ok=True)
+    target = root / f"survey_{database_id}_{uuid4().hex[:10]}.gpkg"
+    staging = target.with_suffix(".partial.gpkg")
+    dataset = ogr.GetDriverByName("GPKG").CreateDataSource(str(staging))
+    if dataset is None:
+        raise OSError(text(
+            "Could not create the QC points GeoPackage.",
+            "No se pudo crear el GeoPackage de puntos para QC.",
+            "Não foi possível criar o GeoPackage de pontos de QC.",
+        ))
+    source_crs = osr.SpatialReference()
+    source_crs.SetFromUserInput(channels.crs)
+    scanned_rows = seen = 0
+    layer = None
+
+    def scanned(rows):
+        nonlocal scanned_rows
+        scanned_rows = rows
+
+    def numeric(array):
+        if pa.types.is_integer(array.type) or pa.types.is_floating(array.type):
+            return array.to_numpy(zero_copy_only=False).astype(float, copy=False)
+        return _number(array.to_pylist())
+
+    try:
+        if progress:
+            progress("0%")
+        if dataset.StartTransaction():
+            raise OSError(text(
+                "Could not begin writing QC points.",
+                "No se pudo iniciar la escritura de los puntos para QC.",
+                "Não foi possível iniciar a gravação dos pontos de QC.",
+            ))
+        with closing(store.batches(
+            database_id, names, batch_size=8192, filters=filters, canceled=canceled,
+            expected_versions=versions, scanned=scanned,
+        )) as batches:
+            for batch in batches:
+                if layer is None:
+                    layer = dataset.CreateLayer("samples", source_crs, ogr.wkbPoint)
+                    if layer is None:
+                        raise OSError(text(
+                            "Could not create the QC point layer.",
+                            "No se pudo crear la capa de puntos para QC.",
+                            "Não foi possível criar a camada de pontos de QC.",
+                        ))
+                    for field in batch.schema:
+                        if layer.CreateField(ogr.FieldDefn(sample_fields[field.name], _ogr_field(ogr, field.type))):
+                            raise OSError(text(
+                                "Could not create QC field {name}.",
+                                "No se pudo crear el campo de QC {name}.",
+                                "Não foi possível criar o campo de QC {name}.",
+                            ).format(name=field.name))
+                xy = np.column_stack([numeric(batch.column(name)) for name in (channels.x, channels.y)])
+                valid = np.isfinite(xy).all(axis=1)
+                if valid.any():
+                    _write_point_batch(layer, xy[valid], tuple(sample_fields.values()),
+                                       batch.filter(pa.array(valid)).columns)
+                    seen += int(valid.sum())
+                if progress and total:
+                    progress(f"{min(99, scanned_rows * 100 // total)}%")
+        if not seen:
+            raise ValueError(text(
+                "No located QC points match the selection.",
+                "La selección no contiene puntos de QC con ubicación.",
+                "A seleção não contém pontos de QC com localização.",
+            ))
+        if canceled and canceled():
+            raise InterruptedError()
+        if dataset.CommitTransaction():
+            raise OSError(text(
+                "Could not save the QC point layer.",
+                "No se pudo guardar la capa de puntos para QC.",
+                "Não foi possível salvar a camada de pontos de QC.",
+            ))
+    except BaseException:
+        dataset.RollbackTransaction()
+        layer = dataset = None
+        staging.unlink(missing_ok=True)
+        raise
+    layer = dataset = None
+    staging.replace(target)
+    if progress:
+        progress("100%")
+    return target, ("samples",), {
+        "sample_fields": sample_fields, "input_versions": versions,
+        "line_channel": channels.line, "samples": seen,
+    }
 
 
 def write_survey_geopackage(store, database_id, survey, canceled=None, progress=None):
@@ -135,9 +325,7 @@ def write_survey_geopackage(store, database_id, survey, canceled=None, progress=
 
     def line_rows(segments):
         for segment in segments:
-            line = ogr.Geometry(ogr.wkbLineString)
-            for x, y in segment.xy:
-                line.AddPoint_2D(float(x), float(y))
+            line = ogr.CreateGeometryFromWkb(_line_wkb(segment.xy))
             yield (
                 line,
                 (
@@ -206,15 +394,22 @@ def write_survey_geopackage(store, database_id, survey, canceled=None, progress=
         )
         keys.append("survey_boundary")
         fields = []
+        labels = {row["name"]: row.get("display_name", row["name"])
+                  for row in store.channels(database_id)}
+        sample_fields = {}
         used = {"fid", "geom"}
         for field in survey.samples.schema:
-            name = field.name
+            name = labels.get(field.name, field.name)
             while name.casefold() in used:
                 name = "source_" + name
             used.add(name.casefold())
+            sample_fields[field.name] = name
             fields.append((name, _ogr_field(ogr, field.type)))
-        write(create("samples", ogr.wkbPoint, fields), sample_rows())
-        keys.append("samples")
+        if not survey.summary.get("overview") or not survey.segments:
+            write(create("samples", ogr.wkbPoint, fields), sample_rows())
+            keys.append("samples")
+        else:
+            sample_fields = {}
         if dataset.CommitTransaction():
             raise OSError("Could not commit the survey GeoPackage.")
     except BaseException:
@@ -224,7 +419,7 @@ def write_survey_geopackage(store, database_id, survey, canceled=None, progress=
         raise
     dataset = None
     staging.replace(target)
-    return target, tuple(keys), survey.summary
+    return target, tuple(keys), {**survey.summary, "sample_fields": sample_fields}
 
 
 def _survey_line_symbol(key):
@@ -290,7 +485,45 @@ def _survey_line_symbol(key):
     return symbol
 
 
-def add_survey_map(project, store, database_id, name, package):
+def publish_processing_channel(store, database, relative, row_key, field, versions, recipe, canceled=None):
+    """Use explicit original row indices to publish a numerical correction."""
+    import math
+
+    import numpy as np
+    from qgis.core import QgsVectorLayer
+
+    path = store.root / relative
+    result = QgsVectorLayer(str(path), path.stem, "ogr")
+    if not result.isValid() or any(result.fields().indexOf(name) < 0 for name in (row_key, field)):
+        raise ValueError("Processing output is missing the source row key or corrected field.")
+    rows = next(row["rows"] for row in store.databases() if row["id"] == database)
+    values = np.full(rows, np.nan)
+    seen = np.zeros(rows, dtype=bool)
+    for feature in result.getFeatures():
+        if canceled and canceled():
+            raise InterruptedError("Processing channel publication cancelled.")
+        row = feature[row_key]
+        if not isinstance(row, int) or not 0 <= row < rows or seen[row]:
+            raise ValueError("Processing output has invalid or duplicate source row keys.")
+        seen[row] = True
+        try:
+            value = float(feature[field])
+        except (TypeError, ValueError):
+            continue
+        if math.isfinite(value):
+            values[row] = value
+    if not np.isfinite(values).any():
+        raise ValueError("Processing output has no finite correction to publish.")
+    name = f"{field}_{path.parent.name.rsplit('_', 1)[-1][:12]}"
+    store.publish_channels(
+        database, {name: values}, units={name: "nT"}, inputs=versions, canceled=canceled,
+        provenance={"operation": recipe["algorithm"], "processing": recipe, "artifact": relative},
+    )
+
+
+def add_survey_map(
+    project, store, database_id, name, package, *, replace_existing=True
+):
     """Load a completed package and publish one styled group on the GUI thread."""
     from qgis.core import (
         Qgis,
@@ -328,6 +561,17 @@ def add_survey_map(project, store, database_id, name, package):
             raise ValueError(f"QGIS could not open survey layer {key}.")
         layer.setCustomProperty(SURVEY_PROPERTY, database_id)
         layer.setCustomProperty(WORKSPACE_PROPERTY, str(store.root))
+        layer.setCustomProperty(
+            "TerraWorkbench/sourceRowField",
+            summary.get("sample_fields", {}).get(summary.get("source_row_field"), ""),
+        )
+        layer.setCustomProperty(
+            "TerraWorkbench/sourceVersions",
+            json.dumps(summary.get("input_versions", {})),
+        )
+        layer.setCustomProperty(
+            "TerraWorkbench/lineChannel", summary.get("line_channel") or ""
+        )
         metadata = layer.metadata()
         metadata.setTitle(layer.name())
         metadata.setAbstract(json.dumps(summary, ensure_ascii=False, indent=2))
@@ -351,7 +595,9 @@ def add_survey_map(project, store, database_id, name, package):
             font.setBold(True)
             label_format.setFont(font)
             label_format.setSize(9)
-            label_format.setColor(QColor("#b5440c" if key == "tie_lines" else "#15191d"))
+            label_format.setColor(
+                QColor("#b5440c" if key == "tie_lines" else "#15191d")
+            )
             buffer = QgsTextBufferSettings()
             buffer.setEnabled(True)
             buffer.setSize(0.8)
@@ -372,14 +618,26 @@ def add_survey_map(project, store, database_id, name, package):
             glow.setDistanceUnit(qt_enum(Qgis, "RenderUnit", "Millimeters"))
             glow.setIgnoreRings(True)
             boundary = QgsFillSymbol([glow])
-            boundary.appendSymbolLayer(QgsSimpleFillSymbolLayer.create({
-                "style": "no", "outline_color": "#ffffff", "outline_width": "1.8",
-                "joinstyle": "round",
-            }))
-            boundary.appendSymbolLayer(QgsSimpleFillSymbolLayer.create({
-                "style": "no", "outline_color": "#00838f", "outline_width": "0.95",
-                "joinstyle": "round",
-            }))
+            boundary.appendSymbolLayer(
+                QgsSimpleFillSymbolLayer.create(
+                    {
+                        "style": "no",
+                        "outline_color": "#ffffff",
+                        "outline_width": "1.8",
+                        "joinstyle": "round",
+                    }
+                )
+            )
+            boundary.appendSymbolLayer(
+                QgsSimpleFillSymbolLayer.create(
+                    {
+                        "style": "no",
+                        "outline_color": "#00838f",
+                        "outline_width": "0.95",
+                        "joinstyle": "round",
+                    }
+                )
+            )
             layer.renderer().setSymbol(boundary)
         else:
             layer.renderer().setSymbol(
@@ -399,15 +657,30 @@ def add_survey_map(project, store, database_id, name, package):
     root = project.layerTreeRoot()
     identity = f"{Path(store.root).resolve().as_posix()}:{database_id}"
     group = root.insertGroup(0, name)
-    group.setCustomProperty(SURVEY_PROPERTY, identity)
+    if replace_existing:
+        group.setCustomProperty(SURVEY_PROPERTY, identity)
     for key, layer in layers.items():
         project.addMapLayer(layer, False)
         node = group.addLayer(layer)
         node.setExpanded(False)
         node.setItemVisibilityChecked(key != "samples")
-    for previous in root.findGroups():
-        if previous != group and previous.customProperty(SURVEY_PROPERTY) == identity:
-            project.removeMapLayers([node.layerId() for node in previous.findLayers()])
-            if previous.parent() is not None:
-                previous.parent().removeChildNode(previous)
+    if replace_existing:
+        for previous in root.findGroups():
+            if (
+                previous != group
+                and previous.customProperty(SURVEY_PROPERTY) == identity
+            ):
+                owned = []
+                for node in previous.findLayers():
+                    layer = node.layer()
+                    if (layer.customProperty(SURVEY_PROPERTY) == database_id
+                            and layer.customProperty(WORKSPACE_PROPERTY) == str(store.root)):
+                        owned.append(node.layerId())
+                    else:
+                        # QGIS may insert processing results into the active group.
+                        # Rebuilding navigation must preserve those independent products.
+                        root.addChildNode(node.clone())
+                project.removeMapLayers(owned)
+                if previous.parent() is not None:
+                    previous.parent().removeChildNode(previous)
     return layers

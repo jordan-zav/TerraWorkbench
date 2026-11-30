@@ -19,11 +19,43 @@ La importación de surveys usa survey_text_import. El módulo histórico text_im
 
 Un identificador como 001 puede ser texto significativo. Convertirlo a entero elimina los ceros iniciales. Un FID de exportación no necesariamente es un tiempo ni una distancia, y el nombre Z puede representar altura de plataforma, terreno u otra cantidad.
 
+### Roles de adquisición
+
+La opción **Crear mapa del levantamiento al importar** está activada por defecto. El progreso indica las filas escritas en el levantamiento. Por encima de 500.000 filas o 10 millones de celdas de atributos, TerraWorkbench crea un mapa simplificado con los canales de coordenadas. **Construir mapa** permite generar las capas detalladas desde el workspace. Si el archivo carece de líneas de navegación, normaliza el reloj y usa **Segmentar trayectorias** en **Analizar canal**.
+
+Al convertir un GDB de Geosoft en un archivo abierto, el cuadro de progreso muestra el porcentaje completado y el tiempo restante estimado de cada etapa que puede medir. El archivo conserva todas las observaciones nativas para la hoja, los perfiles y el grillado.
+
+En Canales asigna vuelo, línea, tipo de línea (levantamiento o control), sensor y fecha a canales distintos. Identifica por separado las alturas sobre el terreno (AGL), elipsoidal y ortométrica, y escribe sus unidades. Para el reloj de origen, elige GPS, UTC o POSIX y escribe su unidad en la tabla de canales. La declaración se guarda con la configuración de importación. El reloj y las alturas conservan sus valores de origen.
+
+Escribe NaN u otro marcador de ausencia en Valores nulos. Separa varios marcadores con punto y coma y actualiza la vista interpretada. La vista previa cuenta sus nulos e indica las celdas nulas con NULL. Pasa el puntero sobre un encabezado para ver el recuento de su columna.
+
+En el workspace se propone la fecha declarada como filtro de vista. Escribe la fecha tal como aparece en la fuente. Selecciona un canal numérico y pulsa **Crear grilla del canal seleccionado…** para abrir el formulario existente con la capa de muestras filtrada, el canal seleccionado y el campo de línea configurado. Elige el método, el tamaño de celda y el destino del ráster antes de ejecutar.
+
+![Vista interpretada de observaciones Thwaites con reloj GPS y nulos declarados.](../assets/es/acquisition_preview.png)
+
+Contiene información de BAS / UK Polar Data Centre de Jordan y Robinson (2021), versión 1.0. [DOI](https://doi.org/10.5285/eb6bf8df-ea87-4c3c-8f27-33fa8d5ac663) · [OGL v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+
+Usa **Analizar canal** para abrir QC de vuelo o inversión magnética escalar o vectorial con la misma selección filtrada del workspace. En QC se propone un reloj numérico con unidad s. En inversión se propone la elevación del receptor si se declaró una sola altura elipsoidal u ortométrica en metros. Revisa los otros campos, parámetros técnicos y destinos en cada formulario.
+Conserva los destinos propuestos para guardar cada ejecución en una carpeta separada de resultados. Si la ejecución termina correctamente, el historial de la base conserva el algoritmo, la capa de entrada, los filtros, los parámetros y las rutas de salida relativas al workspace. Processing abre en QGIS las capas configuradas.
+
+### Navegación y correcciones desde el workspace
+
+En **Analizar canal**, normaliza el reloj GPS, UTC o POSIX importado a segundos continuos desde el 06/01/1980. Para relojes numéricos usa segundos o milisegundos. Los relojes de calendario aceptan una marca completa o una hora con canal de fecha. Se conservan los segundos intercalares UTC. La vigencia adoptada para la tabla IERS termina antes del 01/01/2027. [Tabla IERS](https://hpiers.obspm.fr/iers/bul/bulc/ntp/leap-seconds.list) Con una fecha de vuelo GPS separada, una hora corrida como 24:00:00.7 avanza al día siguiente.
+
+Segmenta las trayectorias proyectadas en orden de adquisición con el reloj, los canales de vuelo y línea, el límite de hueco temporal y el ángulo entre tramos consecutivos. El canal nuevo se publica y se muestra en el mapa. Revisa giros, huecos y orden de adquisición antes de corregir.
+
+Selecciona una altura declarada en metros y su referencia de destino. AGL requiere un canal de terreno en el datum absoluto correspondiente. Para convertir entre elipsoidal y ortométrica, indica el EPSG vertical e instala la rejilla de geoide PROJ requerida. La publicación se detiene si falta la rejilla.
+
+Elige el campo de fecha de IGRF para una sola ejecución con varios días. Usa fechas AAAA-MM-DD o AAAA/MM/DD. Los controles de fecha constante siguen disponibles. El workspace también abre los formularios de QC, lag, estación base, correcciones magnéticas y nivelación por cruces. Indica el DEM, estación o información de líneas de control que requiera cada operación. Con los destinos propuestos, IGRF, correcciones magnéticas y nivelación publican canales corregidos por fila de origen. Desde Historial abre una inversión publicada, guarda el proyecto QGIS y usa **Visor de inversiones** para volver a abrir el resultado.
+
+
 ## GRD y otros raster
 
 La extensión GRD puede corresponder a varias codificaciones. El adaptador debe reconocer el formato; no tratar cualquier archivo GRD como un raster binario Geosoft. Verificar dimensiones, georreferenciación, CRS recuperado, título, unidades y NoData antes de procesar.
 
 El flujo del plugin puede producir GeoTIFF de trabajo a partir de GRD u otros formatos compatibles. El archivo original permanece intacto. Una salida temporal debe exportarse a una carpeta elegida si se necesita conservarla. Registrar conversión, escala/offset y remuestreo, si lo hubo.
+
+Al arrastrar un GRD binario de Geosoft a la ventana de QGIS, se agrega como GeoTIFF de trabajo temporal mediante la misma conversión. Los GRD de Surfer y ASCII de Esri conservan el lector nativo de QGIS. Para conservar la capa temporal, guardarla con **Guardar como…** o en la carpeta de trabajo.
 
 Una tabla XYZ irregular necesita un paso de gridding. Un lector de grilla regular no debe rellenar posiciones faltantes ni inventar una resolución. Si faltan filas o columnas, diagnosticarlo explícitamente.
 
@@ -35,11 +67,13 @@ Esri FileGDB contiene capas o tablas accesibles mediante el stack geoespacial co
 
 La carga se considera revisada cuando coinciden conteos esperados, columnas críticas, unidades, coordenadas y valores muestreados. Separar errores de sintaxis de valores físicamente improbables: ambos requieren tratamiento, pero no la misma corrección.
 
-Lecturas: [workspaces](../../guides/survey_workspaces.md), [importadores y arquitectura](../../development/scientific_core.md), [modelo GDAL](https://gdal.org/en/stable/user/raster_data_model.html).
+Lecturas: [workspaces](../../guides/survey_workspaces.md), [importadores y arquitectura](../../guides/scientific_core.md), [modelo GDAL](https://gdal.org/en/stable/user/raster_data_model.html).
 
 ## Implementación relacionada
 
 [survey_text_import](../../../terraworkbench_core/survey_text_import.py), [text_import](../../../terraworkbench_core/text_import.py)
+
+La importación de texto reconoce el tiempo numérico y sugiere unidades para canales magnéticos y de altura habituales. Se revisan el reloj, el tipo y las unidades antes de aceptar. La importación GDB por lotes indica el progreso y admite cancelación. El lector GX opcional tiene un tiempo de espera acotado y avisa si hay que iniciar sesión en Seequent Connect.
 
 ---
 
@@ -51,6 +85,14 @@ La opción Convertir a archivo abierto (recomendado) crea una carpeta SurveyStor
 
 En Windows, la conversión de GDB requiere Seequent Connect y una cuenta Seequent ID gratuita. El administrador de dependencias solicita autorización antes de descargar GX 2024.2 completo (unos 345 MiB). Si falta .NET 6, instale [Microsoft .NET 6 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/6.0), que incluye los frameworks de escritorio y núcleo. Si una cuenta de organización muestra el checkout, seleccione While app is running. La reserva termina al cerrar GX. Para trabajar sin una cuenta Seequent, importe XYZ o CSV.
 
-Abrir copia abierta de levantamiento acepta archive.json, catalog.sqlite o Parquet y crea las capas mediante el flujo habitual. La API también acepta la carpeta. Las copias abiertas funcionan sin Geosoft ni Seequent ID. El CSV heredado sigue disponible, aunque no conserva todos los metadatos.
+Durante el arranque y la apertura, GX dispone de hasta 60 segundos por etapa cronometrada. Si falla el acceso o GX no responde, el diálogo indica cómo comprobar la sesión y la licencia de Seequent Connect.
 
-[Esquema, verificación, CLI y términos](../../development/gdb_open_archive.md).
+Abrir copia abierta de levantamiento acepta archive.json, catalog.sqlite o Parquet y carga las observaciones. Se aplican los mismos límites del mapa automático. La API también acepta la carpeta. Las copias abiertas funcionan sin Geosoft ni Seequent ID. El CSV heredado sigue disponible y omite parte de los metadatos.
+
+[Esquema, verificación, CLI y términos](../../guides/gdb_open_archive.md).
+
+## Gestión de bases y canales
+
+La cabecera muestra el CRS actual y los canales X/Y; Asignar coordenadas / CRS permite revisarlos sin cambiar los valores. Reproyectar coordenadas abre directamente la creación de dos canales nuevos versionados, conservando los originales. La ventana puede maximizarse y recuerda su tamaño al cerrarse. Seleccionar la cabecera o una columna de la tabla permite usar Crear grilla y las demás acciones del canal; una única base del proyecto se usa automáticamente.
+
+Usa **Archivar base** o **Archivar canal** para ocultar una entrada y conservar sus versiones. Usa **Restaurar** para recuperarla. **Eliminar definitivamente** lista las entradas archivadas y pide una segunda confirmación. Elimina los archivos de uso exclusivo de la entrada. Las columnas de un Parquet compartido permanecen en disco y los canales derivados conservan la procedencia registrada. Asigna un reemplazo antes de archivar un canal con rol. Si el nombre de importación ya está en uso, se propone un sufijo editable, incluso cuando el nombre está archivado. Los menús también permiten renombrar, duplicar y editar unidades de canales. Calcular crea un canal derivado mediante una expresión y conserva las versiones anteriores. Estadísticas muestra recuentos, mínimo, máximo, media y desviación estándar poblacional de todas las muestras válidas de la línea y los filtros activos. El menú contextual del selector de líneas permite elegir una línea o todas las filas y asignar vuelo, control u otra; cada cambio de tipo conserva su valor previo en el historial. La selección de línea de la hoja no reemplaza los filtros explícitos de exportación o procesamiento.

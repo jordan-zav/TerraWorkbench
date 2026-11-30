@@ -61,7 +61,7 @@ def main():
                 dialog.axis.setCurrentIndex(dialog.axis.findData("time"))
                 dialog.group.setCurrentIndex(dialog.group.findData("line"))
                 dialog.sensor.setCurrentIndex(1)
-                assert dialog.output.text() == "mag_corrected__mean_w5_time"
+                assert dialog.output.text() == "mag_corrected_mean_w5_time"
                 dialog.method.setCurrentIndex(dialog.method.findData("lowpass"))
                 assert "lowpass_n4_f0.1_time" in dialog.output.text()
                 dialog.output.setText("custom_name")
@@ -102,7 +102,7 @@ def main():
                 app.processEvents()
                 QTest.qWait(10)
             assert workspace.worker is None and not errors, errors
-            output = "mag_corrected__mean_w5_samples"
+            output = "mag_corrected_mean_w5_samples"
             graph = workspace.store.channel_pipeline(database, output)
             original_graph = copy.deepcopy(graph)
             assert len(graph["nodes"]) == 5  # mean, formula, line, mag, base

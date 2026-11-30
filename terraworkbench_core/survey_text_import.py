@@ -7,6 +7,7 @@ no header. The same parser serves preview and the full streaming import.
 import codecs
 import csv
 from dataclasses import asdict, dataclass, field, replace
+from functools import lru_cache
 import math
 from pathlib import Path
 import re
@@ -15,6 +16,28 @@ import unicodedata
 
 MAX_LINE = 4 * 1024 * 1024
 SAMPLE_BYTES = 256 * 1024
+CHANNEL_ROLES = frozenset(
+    (
+        "",
+        "x",
+        "y",
+        "latitude",
+        "longitude",
+        "time",
+        "line",
+        "sensor",
+        "flight",
+        "date",
+        "magnetic",
+        "igrf",
+        "diurnal",
+        "line_type",
+        "height_agl",
+        "height_ellipsoidal",
+        "height_orthometric",
+    )
+)
+TIME_SCALES = ("", "GPS", "UTC", "POSIX")
 
 
 @dataclass
@@ -40,13 +63,14 @@ class TextImportOptions:
     columns: list = field(default_factory=list)
     source_size: int = -1
     source_mtime_ns: int = -1
+    time_scale: str = ""
 
     def to_dict(self):
         return asdict(self)
 
     def validate(self):
         codecs.lookup(self.encoding)
-        if self.mode not in ("delimited", "whitespace", "fixed"):
+        if self.mode not in ("delimited", "whitespace", "fixed", "geosoft"):
             raise ValueError("Unknown text layout.")
         if self.mode == "delimited" and (
             len(self.delimiter) != 1 or self.delimiter in '\r\n"'
@@ -76,10 +100,14 @@ class TextImportOptions:
         roles = [c.role for c in self.columns if c.role]
         if len(set(roles)) != len(roles):
             raise ValueError("Assign each semantic role to at most one channel.")
+        if self.time_scale not in TIME_SCALES:
+            raise ValueError("Unknown time scale.")
+        if self.time_scale and "time" not in roles:
+            raise ValueError("Assign a time channel before declaring its scale.")
         for column in self.columns:
             if column.data_type not in ("text", "integer", "float"):
                 raise ValueError("Supported types: text, integer, float.")
-            if column.role not in ("", "x", "y", "time", "line", "sensor"):
+            if column.role not in CHANNEL_ROLES:
                 raise ValueError("Unknown channel role.")
 
 
@@ -91,7 +119,6 @@ def _cancel(canceled):
 class _PhysicalLines:
     def __init__(self, handle, start=0, canceled=None):
         self.handle, self.number = handle, start
-        self.first = ""
         self.canceled = canceled
 
     def __iter__(self):
@@ -105,15 +132,19 @@ class _PhysicalLines:
         self.number += 1
         if len(value) > MAX_LINE:
             raise ValueError(f"Line {self.number} exceeds the 4 MiB character limit.")
-        if not self.first:
-            self.first = value
         return value
 
 
 def _tokens(line, options):
     if options.mode == "delimited":
         return next(csv.reader([line], delimiter=options.delimiter, strict=True))
-    if options.mode == "whitespace":
+    if options.mode in ("whitespace", "geosoft"):
+        # GX exports usually have plain space/tab-separated ASCII records.
+        # Keep shlex for quotes and for whitespace with different split rules.
+        if line.isascii() and not any(
+            c in line for c in ("'", '"', "\v", "\f", "\x1c", "\x1d", "\x1e", "\x1f")
+        ):
+            return line.split()
         lexer = shlex.shlex(line, posix=True)
         lexer.whitespace_split, lexer.commenters, lexer.escape = True, "", ""
         return list(lexer)
@@ -132,6 +163,9 @@ def _tokens(line, options):
 def records(path, options, start=None, canceled=None):
     """Yield (physical first line, fields). Quoted CSV newlines are supported."""
     options.validate()
+    if options.mode == "geosoft":
+        yield from geosoft_records(path, options, canceled=canceled)
+        return
     start = options.data_row if start is None else start
     with Path(path).open(
         encoding=options.encoding, errors="strict", newline=""
@@ -145,7 +179,6 @@ def records(path, options, start=None, canceled=None):
         # Feed each first line plus continuation lines into the CSV parser.
         # Comments are skipped before parsing, not inside a quoted record.
         while True:
-            lines.first = ""
             try:
                 line = next(lines)
             except StopIteration:
@@ -184,6 +217,17 @@ def _xyz_header_fields(fields):
 
 
 def _header_names(path, options):
+    if options.mode == "geosoft":
+        with Path(path).open(encoding=options.encoding) as handle:
+            for number, text in enumerate(handle, 1):
+                if number == options.header_row:
+                    names = _xyz_header_fields(_tokens(text, options))
+                    if not names or len(set(names)) != len(names):
+                        raise ValueError("Geosoft XYZ needs a unique column header")
+                    if any(n in names for n in ("XYZ line", "XYZ line type")):
+                        raise ValueError("Reserved XYZ section channel name in header")
+                    return names + ["XYZ line", "XYZ line type"]
+        raise ValueError("Geosoft XYZ header absent")
     if options.header_row:
         iterator = records(path, options, start=options.header_row)
         try:
@@ -254,15 +298,19 @@ def parsed_rows(path, options, canceled=None):
             raise ValueError(
                 f"Line {number}: expected {len(options.columns)} fields, got {len(row)}."
             )
-        result = []
-        for value, column in zip(row, options.columns):
-            try:
-                result.append(convert(value, column, options))
-            except (ValueError, OverflowError) as error:
-                raise ValueError(
-                    f"Line {number}, channel '{column.name}': {error}"
-                ) from error
-        yield number, result
+        yield number, _convert_row(number, row, options)
+
+
+def _convert_row(number, row, options):
+    result = []
+    for value, column in zip(row, options.columns):
+        try:
+            result.append(convert(value, column, options))
+        except (ValueError, OverflowError) as error:
+            raise ValueError(
+                f"Line {number}, channel '{column.name}': {error}"
+            ) from error
+    return result
 
 
 def preview(path, options, limit=30):
@@ -275,8 +323,41 @@ def preview(path, options, limit=30):
         iterator.close()
 
 
+def _all_tokens_match(pc, values, pattern, raw_tokens=None, raw_nulls=()):
+    """Return True when every non-null token matches ``pattern``.
+
+    Some PyArrow builds (for example the one shipped with QGIS on Windows)
+    are compiled without RE2 and lack ``match_substring_regex``; those fall
+    back to Python's ``re`` with identical full-token semantics.
+    """
+    if hasattr(pc, "match_substring_regex"):
+        try:
+            return not pc.any(pc.invert(pc.match_substring_regex(values, pattern))).as_py()
+        except NotImplementedError:
+            pass
+    if raw_tokens is None:
+        tokens = tuple(token for token in values.to_pylist() if token is not None)
+    else:
+        tokens = tuple(token for token in raw_tokens if token not in raw_nulls)
+    if not tokens:
+        return True
+    # A numeric token cannot contain NUL. The separator count prevents NUL
+    # embedded in a value from being accepted as a token boundary.
+    joined = "\x00".join(tokens)
+    return joined.count("\x00") == len(tokens) - 1 and bool(
+        _numeric_batch_pattern(pattern).fullmatch(joined)
+    )
+
+
+@lru_cache(maxsize=2)
+def _numeric_batch_pattern(pattern):
+    token = pattern[1:-1]  # The caller's numeric patterns have ^ and $ anchors.
+    return re.compile(rf"(?:{token})(?:\x00(?:{token}))*")
+
+
 def arrow_batches(path, options, batch_size=65536, canceled=None):
     import pyarrow as pa
+    import pyarrow.compute as pc
 
     types = {"text": pa.string(), "integer": pa.int64(), "float": pa.float64()}
     options.validate()
@@ -284,37 +365,87 @@ def arrow_batches(path, options, batch_size=65536, canceled=None):
     if not 1 <= batch_size <= 65536 or not options.columns:
         raise ValueError("Configure channels and a batch size from 1 to 65536.")
 
+    nulls = pa.array(options.null_values, type=pa.string())
+    raw_nulls = frozenset(options.null_values)
+    integer = r"^[+-]?[0-9]+$"
+    decimal = r"^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$"
+
+    def batch(numbers, rows):
+        arrays = []
+        try:
+            for field, tokens in zip(schema, zip(*rows)):
+                _cancel(canceled)
+                values = pa.array(tokens, type=pa.string())
+                if len(nulls):
+                    values = pc.if_else(pc.is_in(values, value_set=nulls), None, values)
+                if not pa.types.is_string(field.type):
+                    floating = pa.types.is_floating(field.type)
+                    if floating:
+                        if not options.trim or options.mode == "geosoft":
+                            values = pc.utf8_trim_whitespace(values)
+                        if options.decimal == ",":
+                            if pc.any(pc.match_substring(values, ".")).as_py():
+                                raise ValueError
+                            values = pc.replace_substring(values, ",", ".")
+                    pattern = decimal if floating else integer
+                    unchanged = not floating or (
+                        options.trim and options.mode != "geosoft" and options.decimal == "."
+                    )
+                    if not _all_tokens_match(
+                        pc, values, pattern, tokens if unchanged else None, raw_nulls
+                    ):
+                        raise ValueError
+                    values = pc.cast(values, field.type)
+                    if floating and pc.any(pc.invert(pc.is_finite(values))).as_py():
+                        raise ValueError
+                arrays.append(values)
+        except (ValueError, pa.ArrowInvalid, pa.ArrowNotImplementedError):
+            # Replay exceptional tokens with the preview parser. This preserves
+            # Unicode digits, exact diagnostics and the first failing record.
+            converted = []
+            for number, row in zip(numbers, rows):
+                _cancel(canceled)
+                converted.append(_convert_row(number, row, options))
+            arrays = [
+                pa.array(values, type=field.type)
+                for field, values in zip(schema, zip(*converted))
+            ]
+        return pa.RecordBatch.from_arrays(arrays, schema=schema)
+
     def stream():
-        columns = [[] for _ in options.columns]
+        rows, numbers = [], []
         estimated_bytes = 0
-        for _, row in parsed_rows(path, options, canceled):
-            for values, value in zip(columns, row):
-                values.append(value)
-                estimated_bytes += 64 + (
-                    4 * len(value) if isinstance(value, str) else 8
+        for number, row in records(path, options, canceled=canceled):
+            if len(row) != len(schema):
+                # Preserve error order if an earlier record has invalid values.
+                if rows:
+                    batch(numbers, rows)
+                raise ValueError(
+                    f"Line {number}: expected {len(schema)} fields, got {len(row)}."
                 )
-            if len(columns[0]) == batch_size or estimated_bytes >= 8 * 1024 * 1024:
-                yield pa.RecordBatch.from_arrays(
-                    [pa.array(v, type=f.type) for v, f in zip(columns, schema)],
-                    schema=schema,
-                )
-                columns = [[] for _ in options.columns]
+            rows.append(row)
+            numbers.append(number)
+            estimated_bytes += sum(map(len, row)) * 4 + 64 * len(schema)
+            if len(rows) == batch_size or estimated_bytes >= 8 * 1024 * 1024:
+                yield batch(numbers, rows)
+                rows, numbers = [], []
                 estimated_bytes = 0
-        if columns[0]:
-            yield pa.RecordBatch.from_arrays(
-                [pa.array(v, type=f.type) for v, f in zip(columns, schema)],
-                schema=schema,
-            )
+        if rows:
+            yield batch(numbers, rows)
 
     return schema, stream()
 
 
-def _role(name):
+def _header_key(name):
     bare = re.sub(r"\[.*?\]|\(.*?\)", "", name)
     normalized = "".join(
         c for c in unicodedata.normalize("NFKD", bare) if not unicodedata.combining(c)
     )
-    key = re.sub(r"[^a-z0-9]", "", normalized.casefold())
+    return re.sub(r"[^a-z0-9]", "", normalized.casefold())
+
+
+def _role(name):
+    key = _header_key(name)
     aliases = {
         "x": {
             "x",
@@ -344,6 +475,9 @@ def _role(name):
         },
         "time": {
             "time",
+            "times",
+            "timeseconds",
+            "timegpsseconds",
             "timestamp",
             "timestampms",
             "datetime",
@@ -369,6 +503,9 @@ def _role(name):
             "transect",
         },
         "sensor": {"sensor", "sensorid", "sensornumber", "device", "deviceid"},
+        "flight": {"flight", "flightid", "flightnumber"},
+        "date": {"surveydate", "acquisitiondate", "flightdate"},
+        "line_type": {"linetype", "flightlinetype", "tracktype"},
     }
     for role, names in aliases.items():
         if key in names or (
@@ -376,6 +513,25 @@ def _role(name):
             and (key.startswith(role + "utm") or key.startswith("utm" + role))
         ):
             return role
+    return ""
+
+
+def _suggest_unit(name, kind):
+    declared = re.search(r"[\[(]([^\])]+)[\])]\s*$", name)
+    if declared:
+        return declared.group(1).strip()
+    if kind == "text":
+        return ""
+    name = name.strip().casefold()
+    if name.startswith("mag_") or name in {"igrf", "diurnal", "diurnal_cor"}:
+        return "nT"
+    if name in {"altitude", "altitud", "altitude_m", "height", "height_m",
+                "elevation", "elevacion", "gpsz", "dem", "altrad_heli", "altlas_heli",
+                "agl", "h_ell", "h_ort", "height_agl", "height_ellipsoidal",
+                "height_orthometric", "clearance", "radar_altitude"}:
+        return "m"
+    if name in {"time", "time_s", "time_seconds", "time_gps_seconds", "fiducial_s", "fiducial_seconds"}:
+        return "s"
     return ""
 
 
@@ -407,7 +563,14 @@ def suggest_columns(path, options):
     finally:
         iterator.close()
     roles = [_role(name) for name in names]
-    keys = [re.sub(r"[^a-z0-9]", "", name.casefold()) for name in names]
+    keys = [_header_key(name) for name in names]
+    # A standalone Date was historically accepted as a time channel. When a
+    # separate clock is present, suggest calendar date and clock independently.
+    date_keys = {"date", "fecha", "data"}
+    if any(role == "time" and key not in date_keys for role, key in zip(roles, keys)):
+        for i, key in enumerate(keys):
+            if key in date_keys:
+                roles[i] = "date"
     # An explicit Cartesian/UTM/ITM pair wins over supplementary geographic coordinates.
     # This assigns channel roles only: it does not infer the datum or CRS.
     if (
@@ -428,12 +591,13 @@ def suggest_columns(path, options):
             if key in {"long", "lon", "longitude", "lat", "latitude"}:
                 roles[i] = ""
     result = []
-    for name, values, role in zip(names, samples, roles):
+    for name, key, values, role in zip(names, keys, samples, roles):
         kind = "text"
         if (
             values
-            and role not in ("line", "sensor", "time")
-            and not any(re.fullmatch(r"[+-]?0\d+", v) for v in values)
+            and role not in ("line", "sensor", "flight", "date", "line_type")
+            and not (role == "time" and key in date_keys)
+            and (role == "time" or not any(re.fullmatch(r"[+-]?0\d+", v) for v in values))
         ):
             try:
                 numeric = [_number(v, options.decimal) for v in values]
@@ -454,15 +618,20 @@ def suggest_columns(path, options):
                 del numeric
             except ValueError:
                 pass
-        unit = re.search(r"[\[(]([^\])]+)[\])]\s*$", name)
         result.append(
             ColumnSpec(
                 name,
                 kind,
                 role if roles.count(role) == 1 else "",
-                unit.group(1).strip() if unit else "",
+                _suggest_unit(name, kind),
             )
         )
+    if options.mode == "geosoft":
+        for column in result:
+            if column.role in ("line", "line_type"):
+                column.role = ""
+        result[-2].role, result[-2].data_type = "line", "text"
+        result[-1].role, result[-1].data_type = "line_type", "text"
     return result
 
 
@@ -509,6 +678,25 @@ def inspect_text(path):
         re.fullmatch(r"\s*(?:Line|Tie(?:_?line)?)\s+\S+\s*", line, re.IGNORECASE)
         for line in lines
     )
+    # Sectioned Geosoft XYZ is explicit and distinct from generic XYZ columns.
+    marker = re.compile(r"\s*(?:Line|Tie(?:_?line)?)\s+\S+\s*", re.I)
+    headers = [(i + 1, line) for i, line in enumerate(lines)
+               if line.lstrip().startswith("/") and not line.lstrip().startswith("//")
+               and len(line.lstrip()[1:].split()) >= 2]
+    # Keep the established schema when the export already carries a LINE
+    # column. Users may explicitly choose geosoft mode to expose section IDs
+    # and types as additional channels; automatic detection must not add them.
+    if Path(path).suffix.lower() == ".xyz" and not xyz_sections and headers and any(marker.fullmatch(line) for line in lines):
+        # Last slash header before the first section, after any descriptive comments.
+        first_marker = next(i + 1 for i, line in enumerate(lines) if marker.fullmatch(line))
+        before = [(n, text) for n, text in headers if n < first_marker]
+        if before:
+            header = before[-1][0]
+            options = TextImportOptions(encoding=encoding, mode="geosoft", header_row=header,
+                data_row=header+1, comments=("/",), null_values=("", "*"))
+            options.columns = suggest_columns(path, options)
+            warnings.append("Geosoft XYZ: Line/Tie sections become XYZ line and XYZ line type channels; '*' is null. Review header and CRS.")
+            return options, warnings, lines
     candidates = []
     for mode, delimiter in [("delimited", d) for d in (",", ";", "\t", "|")] + [
         ("whitespace", " ")
@@ -611,3 +799,38 @@ def inspect_text(path):
     except (ValueError, UnicodeError, csv.Error) as error:
         warnings.append(str(error))
     return options, warnings, lines
+
+
+def geosoft_records(path, options, canceled=None):
+    """Read Line/Tie sections, slash comments and an explicit column header.
+
+    Section IDs stay text, including leading zeroes. A given ID cannot change
+    type: that would silently merge traverse and tie observations downstream.
+    Rows before the first section are rejected. Repeated slash comments skip;
+    malformed sections/column counts fail at their physical line number.
+    """
+    pattern = re.compile(r"(Line|Tie(?:_?line)?)\s+(\S+)\s*", re.I)
+    identity, kind, kinds = None, None, {}
+    with Path(path).open(encoding=options.encoding, errors="strict") as handle:
+        for number, text in enumerate(handle, 1):
+            _cancel(canceled)
+            if len(text) > MAX_LINE:
+                raise ValueError(f"Line {number} exceeds the 4 MiB character limit")
+            if number <= options.header_row or not text.strip() or text.lstrip().startswith("/"):
+                continue
+            text = text.strip()
+            match = pattern.fullmatch(text)
+            if match:
+                identity = match[2]
+                kind = "traverse" if match[1].lower() == "line" else "tie"
+                if identity in kinds and kinds[identity] != kind:
+                    raise ValueError(f"Line {number}: section ID has conflicting Line/Tie types")
+                kinds[identity] = kind
+                continue
+            if re.match(r"^(Line|Tie(?:_?line)?)(?:\s|$)", text, re.I):
+                raise ValueError(f"Line {number}: malformed XYZ section")
+            if number < options.data_row:
+                continue
+            if identity is None:
+                raise ValueError(f"Line {number}: observations precede the first Line/Tie section")
+            yield number, _tokens(text, options) + [identity, kind]

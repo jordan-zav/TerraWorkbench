@@ -4,104 +4,106 @@
 
 [Contents](../../manuals/en/README.md)
 
-QGIS 3.44.12-Solothurn · 95 · en
+QGIS 3.44.12-Solothurn · 97 · en
 
 IDs and parameters are technical identifiers. Opening a form does not execute or validate a calculation.
 
-| ID | Display name | Parameters |
-| --- | --- | --- |
-| terraworkbench:airy_isostatic_anomaly | 10 Airy isostatic residual anomaly | INPUT, BAND, OUTPUT, ELEVATION, ELEVATION_BAND, REGIONAL, WATER, DENSITY_WATER, BLOCK_SIZE, MAX_INTERACTIONS, REFERENCE_DEPTH, DENSITY_CRUST, DENSITY_MANTLE, MAX_CELLS |
-| terraworkbench:airy_isostatic_anomaly_fft | 11 Airy isostatic residual (periodic FFT) | INPUT, BAND, OUTPUT, REGIONAL, WATER, REFERENCE_DEPTH, DENSITY_CRUST, DENSITY_MANTLE, DENSITY_WATER, HEIGHT, TOLERANCE, MAX_CELLS |
-| terraworkbench:airy_isostatic_moho | 09 Airy isostatic Moho depth | INPUT, BAND, OUTPUT, REFERENCE_DEPTH, DENSITY_CRUST, DENSITY_MANTLE |
-| terraworkbench:automatic_channel_lag | Automatic channel-lag estimation | INPUT, TIME_FIELD, RESPONSE_FIELD, REFERENCE_FIELD, MAXIMUM_LAG, LAG_STEP, USE_DERIVATIVE, OUTPUT, CURVE |
-| terraworkbench:automatic_gain_control | Automatic gain control (local RMS) | INPUT, BAND, OUTPUT, WINDOW, FLOOR, MAX_GAIN |
-| terraworkbench:base_station_quality_control | Magnetic base-station QC | INPUT, TIME_FIELD, VALUE_FIELD, UNWRAP, MAX_GAP, SPIKE_WINDOW, SPIKE_SIGMA, MAX_RATE, MAX_DRIFT, OUTPUT, SUMMARY |
-| terraworkbench:bouguer_correction | Bouguer correction | INPUT, BAND, OUTPUT, DENSITY_CRUST, DENSITY_WATER |
-| terraworkbench:bullard_b_curvature | 05 Earth curvature correction — Bullard B | INPUT, BAND, OUTPUT, DENSITY_CRUST |
-| terraworkbench:butterworth_bandpass | Butterworth band-pass | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, LONG_WAVELENGTH, SHORT_WAVELENGTH, ORDER |
-| terraworkbench:butterworth_highpass | Butterworth high-pass | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, WAVELENGTH, ORDER |
-| terraworkbench:butterworth_lowpass | Butterworth low-pass | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, WAVELENGTH, ORDER |
-| terraworkbench:butterworth_notch | Butterworth notch (band reject) | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, LONG_WAVELENGTH, SHORT_WAVELENGTH, ORDER |
-| terraworkbench:circular_median | Circular median (2D disk) | INPUT, BAND, OUTPUT, RADIUS |
-| terraworkbench:complete_bouguer_anomaly | 08 Complete Bouguer anomaly — land | INPUT, BAND, OUTPUT, ELEVATION, ELEVATION_BAND, TERRAIN, TERRAIN_BAND, DENSITY_CRUST, DENSITY_WATER, VERTICAL_GRADIENT |
-| terraworkbench:correct_magnetic_survey_lines | Magnetic line correction — base, lag, heading and despike | INPUT, VALUE_FIELD, TIME_FIELD, LINE_FIELD, BASE, BASE_TIME_FIELD, BASE_VALUE_FIELD, SIGNED_LAG_SECONDS, HEADING_COSINE, HEADING_SINE, HAMPEL_RADIUS, HAMPEL_THRESHOLD, OUTPUT |
-| terraworkbench:correct_moving_gravity_survey | Moving gravity correction — drift, tide field and Eötvös | INPUT, VALUE_FIELD, TIME_FIELD, LINE_FIELD, TIDE_FIELD, DRIFT_RATE, EOTVOS_MODE, OUTPUT |
-| terraworkbench:cosine_rolloff_highpass | Cosine roll-off high-pass | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, LONG_WAVELENGTH, SHORT_WAVELENGTH, DEGREE |
-| terraworkbench:cosine_rolloff_lowpass | Cosine roll-off low-pass | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, LONG_WAVELENGTH, SHORT_WAVELENGTH, DEGREE |
-| terraworkbench:crossover_line_leveling | Crossover QC and tie-line leveling | INPUT, VALUE_FIELD, LINE_FIELD, LINE_TYPE_FIELD, ORDER_FIELD, TIE_VALUES, OUTLIER_SIGMA, CORRECTION_ORDER, HIGH_ORDER_DAMPING, CORRECTED, CROSSOVERS, CORRECTIONS |
-| terraworkbench:derivative_easting | Derivative — easting (spatial finite difference) | INPUT, BAND, OUTPUT, ORDER |
-| terraworkbench:derivative_northing | Derivative — northing (spatial finite difference) | INPUT, BAND, OUTPUT, ORDER |
-| terraworkbench:derivative_upward | Derivative — upward (FFT) | INPUT, BAND, OUTPUT, ORDER |
-| terraworkbench:directional_cosine_pass | Directional cosine — pass | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, AZIMUTH, DEGREE |
-| terraworkbench:directional_cosine_reject | Directional cosine — reject | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, AZIMUTH, DEGREE |
-| terraworkbench:downward_continuation | Downward continuation — stabilized | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, HEIGHT, LOWPASS_WAVELENGTH, MAX_GAIN, ORDER |
-| terraworkbench:drape_dem_quality_control | Drape and terrain-clearance QC against DEM | INPUT, ALTITUDE_FIELD, DEM, BAND, TARGET, TOLERANCE, MINIMUM, MAXIMUM, OUTPUT, SUMMARY |
-| terraworkbench:equivalent_source_continuation | Equivalent sources — fit and continue regular grid | INPUT, BAND, OUTPUT, SOURCE_DEPTH, DAMPING, TARGET_HEIGHT, BLOCK_SIZE, MAX_CELLS, MAX_MATRIX_ELEMENTS, HOLDOUT_PERCENT |
-| terraworkbench:fft_derivative_easting | Derivative — easting (FFT) | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, ORDER |
-| terraworkbench:fft_derivative_northing | Derivative — northing (FFT) | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, ORDER |
-| terraworkbench:fft_derivative_upward | Derivative — upward (FFT) | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, ORDER |
-| terraworkbench:field_direction_transform | Transform magnetic field direction | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, FIELD_MODE, INCLINATION, DECLINATION, USE_METADATA_DATE, YEAR, MONTH, DAY, ALTITUDE_KM, MAGNETIZATION_INCLINATION, MAGNETIZATION_DECLINATION, MAX_GAIN, TARGET_INCLINATION, TARGET_DECLINATION |
-| terraworkbench:flight_line_quality_control | Flight-line QC — navigation, clearance and channel rate | INPUT, TIME_FIELD, LINE_FIELD, VALUE_FIELD, CLEARANCE_FIELD, MAX_TIME_GAP, MAX_SPACING, MIN_SPEED, MAX_SPEED, MAX_TURN, MIN_CLEARANCE, MAX_CLEARANCE, MAX_VALUE_RATE, OUTPUT, SUMMARY |
-| terraworkbench:free_air_anomaly | 04 Free-air anomaly — observed gravity + elevation | INPUT, BAND, OUTPUT, ELEVATION, ELEVATION_BAND, VERTICAL_GRADIENT |
-| terraworkbench:free_air_correction | 03 Free-air correction | INPUT, BAND, OUTPUT, VERTICAL_GRADIENT |
-| terraworkbench:gaussian_highpass | Gaussian high-pass filter | INPUT, BAND, OUTPUT, WAVELENGTH |
-| terraworkbench:gaussian_lowpass | Gaussian low-pass filter | INPUT, BAND, OUTPUT, WAVELENGTH |
-| terraworkbench:grav_dx | 01 [SPATIAL] DX — First horizontal derivative X | INPUT, BAND, OUTPUT |
-| terraworkbench:grav_dy | 02 [SPATIAL] DY — First horizontal derivative Y | INPUT, BAND, OUTPUT |
-| terraworkbench:grav_dz | 03 [FFT] DZ — First vertical derivative | INPUT, BAND, OUTPUT |
-| terraworkbench:grav_dz2 | 04 [FFT] DZ2 — Second vertical derivative | INPUT, BAND, OUTPUT |
-| terraworkbench:grav_regional | 06 [FFT] Regional — Gaussian low-pass | INPUT, BAND, OUTPUT, WAVELENGTH |
-| terraworkbench:grav_residual | 07 [FFT] Residual — Field minus upward continuation | INPUT, BAND, OUTPUT, HEIGHT |
-| terraworkbench:grav_tga | 10 [MIXED] TGA — Total gradient amplitude | INPUT, BAND, OUTPUT |
-| terraworkbench:grav_thdr | 08 [SPATIAL] THDR — Total horizontal derivative | INPUT, BAND, OUTPUT |
-| terraworkbench:grav_tilt | 09 [MIXED] Tilt — Tilt angle | INPUT, BAND, OUTPUT |
-| terraworkbench:grav_upward_continuation | 05 [FFT] UC — Upward continuation (configurable) | INPUT, BAND, OUTPUT, HEIGHT |
-| terraworkbench:gravity_disturbance_grs80 | 02 Latitude correction — gravity disturbance (GRS80) | INPUT, BAND, OUTPUT |
-| terraworkbench:grid_survey_points | Grid survey points to GeoTIFF | INPUT, VALUE_FIELD, TARGET_CRS, METHOD, CELL_SIZE, POWER, NEIGHBORS, SEARCH_RADIUS, TPS_SMOOTHING, TPS_NEIGHBORS, ALLOW_LARGE_MINIMUM_CURVATURE_GRID, RANGRID_TOLERANCE, RANGRID_PASS_TOLERANCE, RANGRID_MAX_ITERATIONS, RANGRID_TENSION, RANGRID_COARSE_GRID, RANGRID_SEARCH_RADIUS, RANGRID_BLANKING, RANGRID_DESAMPLE, RANGRID_WEIGHT_POWER, RANGRID_WEIGHT_SLOPE, SINC_RADIUS, SINC_SPACING, SINC_SPACING_Y, SINC_BLANKING, OUTPUT |
-| terraworkbench:horizontal_integration_easting | Horizontal integration — easting | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND |
-| terraworkbench:horizontal_integration_northing | Horizontal integration — northing | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND |
-| terraworkbench:ideal_band_reject | Ideal band reject | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, LONG_WAVELENGTH, SHORT_WAVELENGTH |
-| terraworkbench:ideal_bandpass | Ideal band-pass | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, LONG_WAVELENGTH, SHORT_WAVELENGTH |
-| terraworkbench:interline_spacing_quality_control | Flight-line spacing and missing-line QC | INPUT, LINE_FIELD, EXPECTED, TOLERANCE, OUTPUT |
-| terraworkbench:invert_gravity_density_3d | 3D gravity density inversion (SimPEG) | INPUT, DATA_FIELD, UNCERTAINTY_FIELD, ELEVATION_FIELD, TOPOGRAPHY_FIELD, CELL_XY, MESH_TYPE, REFINEMENT_LEVELS, CELL_Z, DEPTH, PADDING, MAX_CELLS, ITERATIONS, REGULARIZATION_NORM, IRLS_ITERATIONS, REFERENCE_VALUE, LOWER, UPPER, DISK_SENSITIVITIES, OUTPUT |
-| terraworkbench:invert_joint_gravity_magnetics_3d | Joint 3D gravity–magnetics inversion (cross-gradient) | GRAVITY_INPUT, GRAVITY_DATA, GRAVITY_SIGMA, GRAVITY_ELEVATION, MAGNETIC_INPUT, MAGNETIC_DATA, MAGNETIC_SIGMA, MAGNETIC_ELEVATION, TOPOGRAPHY_FIELD, CELL_XY, CELL_Z, DEPTH, PADDING, MESH_TYPE, REFINEMENT_LEVELS, MAX_CELLS, ITERATIONS, COUPLING, DENSITY_MIN, DENSITY_MAX, SUSCEPTIBILITY_MIN, SUSCEPTIBILITY_MAX, FIELD_AMPLITUDE, FIELD_INCLINATION, FIELD_DECLINATION, DISK_SENSITIVITIES, OUTPUT |
-| terraworkbench:invert_magnetic_susceptibility_3d | 3D magnetic susceptibility inversion (SimPEG) | INPUT, DATA_FIELD, UNCERTAINTY_FIELD, ELEVATION_FIELD, TOPOGRAPHY_FIELD, CELL_XY, MESH_TYPE, REFINEMENT_LEVELS, CELL_Z, DEPTH, PADDING, MAX_CELLS, ITERATIONS, REGULARIZATION_NORM, IRLS_ITERATIONS, REFERENCE_VALUE, LOWER, UPPER, FIELD_AMPLITUDE, FIELD_INCLINATION, FIELD_DECLINATION, DISK_SENSITIVITIES, OUTPUT |
-| terraworkbench:invert_magnetic_vector_3d | 3D magnetic vector inversion — MVI (SimPEG) | INPUT, DATA_FIELD, UNCERTAINTY_FIELD, ELEVATION_FIELD, TOPOGRAPHY_FIELD, CELL_XY, MESH_TYPE, REFINEMENT_LEVELS, CELL_Z, DEPTH, PADDING, MAX_CELLS, ITERATIONS, LOWER, UPPER, FIELD_AMPLITUDE, FIELD_INCLINATION, FIELD_DECLINATION, DISK_SENSITIVITIES, OUTPUT |
-| terraworkbench:mag_as | 10 [MIXED] AS / ASA — Analytic signal amplitude | INPUT, BAND, OUTPUT |
-| terraworkbench:mag_directional_horizontal_gradient | 09 [SPATIAL] HG — Directional horizontal gradient | INPUT, BAND, OUTPUT, AZIMUTH |
-| terraworkbench:mag_dx | 01 [SPATIAL] DX — First horizontal derivative X | INPUT, BAND, OUTPUT |
-| terraworkbench:mag_dy | 02 [SPATIAL] DY — First horizontal derivative Y | INPUT, BAND, OUTPUT |
-| terraworkbench:mag_dz | 03 [FFT] DZ — First vertical derivative | INPUT, BAND, OUTPUT |
-| terraworkbench:mag_dz2 | 04 [FFT] DZ2 — Second vertical derivative | INPUT, BAND, OUTPUT |
-| terraworkbench:mag_rs | 06 [FFT] RS — Residual enhancement | INPUT, BAND, OUTPUT, HEIGHT |
-| terraworkbench:mag_tdx | 11 [MIXED] TDX — Horizontal tilt angle | INPUT, BAND, OUTPUT |
-| terraworkbench:mag_thdr | 07 [SPATIAL] THDR — Total horizontal derivative | INPUT, BAND, OUTPUT |
-| terraworkbench:mag_theta | 12 [MIXED] Theta — Theta angle map | INPUT, BAND, OUTPUT |
-| terraworkbench:mag_tilt | 08 [MIXED] Tilt — Tilt angle | INPUT, BAND, OUTPUT |
-| terraworkbench:mag_upward_continuation | 05 [FFT] UC — Upward continuation (configurable) | INPUT, BAND, OUTPUT, HEIGHT |
-| terraworkbench:magnetic_pseudogravity | Magnetic pseudogravity — vertical integration of RTP/RTE | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, SCALE |
-| terraworkbench:microlevel_grid | Directional microleveling | INPUT, BAND, OUTPUT, AZIMUTH, ACROSS_WAVELENGTH, ALONG_WAVELENGTH, CORRECTION |
-| terraworkbench:normal_gravity_grs80 | 01 Normal gravity — GRS80 latitude field | INPUT, BAND, OUTPUT |
-| terraworkbench:radiometry_background | 08 Raw counts — aircraft, cosmic and radon background | INPUT, BAND, OUTPUT, AIRCRAFT_BACKGROUND, COSMIC_BACKGROUND, RADON_BACKGROUND |
-| terraworkbench:radiometry_channel_qc | 05 Radiometric channel quality report | INPUT, BAND, EXPECTED_MINIMUM, REPORT |
-| terraworkbench:radiometry_correct_survey_channels | Radiometric survey correction — raw windows to K/eU/eTh | INPUT, K_WINDOW_FIELD, U_WINDOW_FIELD, TH_WINDOW_FIELD, CLEARANCE_FIELD, TOTAL_COUNT_FIELD, DEAD_TIME_SECONDS, K_BACKGROUND, U_BACKGROUND, TH_BACKGROUND, K_FROM_U, K_FROM_TH, U_FROM_K, U_FROM_TH, TH_FROM_K, TH_FROM_U, REFERENCE_HEIGHT, K_ATTENUATION, U_ATTENUATION, TH_ATTENUATION, K_SENSITIVITY, U_SENSITIVITY, TH_SENSITIVITY, OUTPUT |
-| terraworkbench:radiometry_dead_time | 07 Raw counts — dead-time correction | INPUT, BAND, OUTPUT, DEAD_TIME_SECONDS |
-| terraworkbench:radiometry_despike | 06 Radiometric despike — local median/MAD | INPUT, BAND, OUTPUT, RADIUS, MAD_THRESHOLD |
-| terraworkbench:radiometry_dose_rate | 03 Terrestrial absorbed dose rate | INPUT, BAND, OUTPUT, URANIUM, URANIUM_BAND, THORIUM, THORIUM_BAND, K_COEFFICIENT, U_COEFFICIENT, TH_COEFFICIENT |
-| terraworkbench:radiometry_f_parameter | 04 Interpretive F parameter — K × eU / eTh | INPUT, BAND, OUTPUT, URANIUM, URANIUM_BAND, THORIUM, THORIUM_BAND, MINIMUM_THORIUM |
-| terraworkbench:radiometry_height_attenuation | 09 Raw counts — height attenuation correction | INPUT, BAND, OUTPUT, HEIGHT, HEIGHT_BAND, REFERENCE_HEIGHT, ATTENUATION_COEFFICIENT |
-| terraworkbench:radiometry_ratio | 01 Radiometric ratio — configurable channels | INPUT, BAND, OUTPUT, DENOMINATOR, DENOMINATOR_BAND, MINIMUM_DENOMINATOR |
-| terraworkbench:radiometry_sensitivity_calibration | 10 Corrected counts — sensitivity calibration | INPUT, BAND, OUTPUT, SENSITIVITY, OFFSET |
-| terraworkbench:radiometry_spectral_unmix | 11 Raw windows — calibrated spectral stripping | INPUT, BAND, OUTPUT, URANIUM_WINDOW, URANIUM_BAND, THORIUM_WINDOW, THORIUM_BAND, K_FROM_U, K_FROM_TH, U_FROM_K, U_FROM_TH, TH_FROM_K, TH_FROM_U |
-| terraworkbench:radiometry_ternary | 02 Ternary image — K/eTh/eU | INPUT, BAND, OUTPUT, URANIUM, URANIUM_BAND, THORIUM, THORIUM_BAND, LOWER_PERCENTILE, UPPER_PERCENTILE, NORMALIZE |
-| terraworkbench:reduction_to_equator | RTE — automatic IGRF-14 / manual (stabilized) | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, FIELD_MODE, INCLINATION, DECLINATION, USE_METADATA_DATE, YEAR, MONTH, DAY, ALTITUDE_KM, MAGNETIZATION_INCLINATION, MAGNETIZATION_DECLINATION, MAX_GAIN |
-| terraworkbench:reduction_to_pole | RTP — manual Harmonica | INPUT, BAND, OUTPUT, INCLINATION, DECLINATION, MAGNETIZATION_INCLINATION, MAGNETIZATION_DECLINATION |
-| terraworkbench:reduction_to_pole_igrf | RTP — automatic IGRF-14 / manual (stabilized) | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, FIELD_MODE, INCLINATION, DECLINATION, USE_METADATA_DATE, YEAR, MONTH, DAY, ALTITUDE_KM, MAGNETIZATION_INCLINATION, MAGNETIZATION_DECLINATION, MAX_GAIN |
-| terraworkbench:remove_igrf_main_field | Magnetic anomaly — remove IGRF-14 main field | INPUT, VALUE_FIELD, ALTITUDE_FIELD, ALTITUDE_METRES, YEAR, MONTH, DAY, OUTPUT |
-| terraworkbench:repeat_line_quality_control | Repeat-line QC and median offset correction | INPUT, VALUE_FIELD, LINE_FIELD, REPEAT_GROUP_FIELD, MAX_DISTANCE, APPLY_CORRECTION, OUTPUT, SUMMARY |
-| terraworkbench:simple_bouguer_anomaly | 06 Simple Bouguer anomaly | INPUT, BAND, OUTPUT, ELEVATION, ELEVATION_BAND, DENSITY_CRUST, DENSITY_WATER, VERTICAL_GRADIENT |
-| terraworkbench:sinc_interpolation | Sin(x)/x grid interpolation | INPUT, BAND, OUTPUT, FACTOR_X, FACTOR_Y, LOBES |
-| terraworkbench:smooth_nine_point | Nine-point binomial smoothing | INPUT, BAND, OUTPUT, PASSES |
-| terraworkbench:terrain_correction_prisms | 07 Terrain correction — DEM prisms | INPUT, BAND, OUTPUT, DENSITY_CRUST, DENSITY_WATER, CLEARANCE, MAX_CELLS |
-| terraworkbench:upward_continuation | Upward continuation | INPUT, BAND, OUTPUT, HEIGHT |
-| terraworkbench:vertical_integration | Vertical integration | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND |
+| ID | Display name | Group | Filter Stack domain | Parameters |
+| --- | --- | --- | --- | --- |
+| terraworkbench:airy_isostatic_anomaly | 10 Airy isostatic residual anomaly | Gravity corrections and anomalies | — | INPUT, BAND, OUTPUT, ELEVATION, ELEVATION_BAND, REGIONAL, WATER, DENSITY_WATER, BLOCK_SIZE, MAX_INTERACTIONS, REFERENCE_DEPTH, DENSITY_CRUST, DENSITY_MANTLE, MAX_CELLS |
+| terraworkbench:airy_isostatic_anomaly_fft | 11 Airy isostatic residual (periodic FFT) | Gravity corrections and anomalies | — | INPUT, BAND, OUTPUT, REGIONAL, WATER, REFERENCE_DEPTH, DENSITY_CRUST, DENSITY_MANTLE, DENSITY_WATER, HEIGHT, TOLERANCE, MAX_CELLS |
+| terraworkbench:airy_isostatic_moho | 09 Airy isostatic Moho depth | Gravity corrections and anomalies | PHYSICAL MODEL / SPATIAL GRID | INPUT, BAND, OUTPUT, REFERENCE_DEPTH, DENSITY_CRUST, DENSITY_MANTLE |
+| terraworkbench:apparent_susceptibility | Apparent magnetic susceptibility (SI) | Magnetic field transformations | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, FIELD_NT, SOURCE_DEPTH, THICKNESS, INCLINATION, DECLINATION, MAX_GAIN |
+| terraworkbench:automatic_channel_lag | Automatic channel-lag estimation | Survey data preparation | — | INPUT, TIME_FIELD, RESPONSE_FIELD, REFERENCE_FIELD, MAXIMUM_LAG, LAG_STEP, USE_DERIVATIVE, OUTPUT, CURVE |
+| terraworkbench:automatic_gain_control | AGC — Automatic gain control (local RMS) | Local statistics and gain | SPATIAL / LOCAL WINDOW | INPUT, BAND, OUTPUT, WINDOW, FLOOR, MAX_GAIN |
+| terraworkbench:base_station_quality_control | Magnetic base-station QC | Survey data preparation | — | INPUT, TIME_FIELD, VALUE_FIELD, UNWRAP, MAX_GAP, SPIKE_WINDOW, SPIKE_SIGMA, MAX_RATE, MAX_DRIFT, OUTPUT, SUMMARY |
+| terraworkbench:bouguer_correction | Bouguer slab correction (Bullard A) | Gravity corrections and anomalies | PHYSICAL MODEL / SPATIAL GRID | INPUT, BAND, OUTPUT, DENSITY_CRUST, DENSITY_WATER |
+| terraworkbench:bullard_b_curvature | 05 Earth curvature correction — Bullard B | Gravity corrections and anomalies | PHYSICAL MODEL / SPATIAL GRID | INPUT, BAND, OUTPUT, DENSITY_CRUST |
+| terraworkbench:butterworth_bandpass | Butterworth band-pass | Wavelength filters | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, LONG_WAVELENGTH, SHORT_WAVELENGTH, ORDER |
+| terraworkbench:butterworth_highpass | Butterworth high-pass | Wavelength filters | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, WAVELENGTH, ORDER |
+| terraworkbench:butterworth_lowpass | Butterworth low-pass | Wavelength filters | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, WAVELENGTH, ORDER |
+| terraworkbench:butterworth_notch | Butterworth notch (band reject) | Wavelength filters | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, LONG_WAVELENGTH, SHORT_WAVELENGTH, ORDER |
+| terraworkbench:circular_median | Circular median (2D disk) | Spatial smoothing | SPATIAL / LOCAL WINDOW | INPUT, BAND, OUTPUT, RADIUS |
+| terraworkbench:complete_bouguer_anomaly | 08 Complete Bouguer anomaly — land | Gravity corrections and anomalies | — | INPUT, BAND, OUTPUT, ELEVATION, ELEVATION_BAND, TERRAIN, TERRAIN_BAND, DENSITY_CRUST, DENSITY_WATER, VERTICAL_GRADIENT |
+| terraworkbench:continuation_residual | Residual — Field minus upward continuation | Regional–residual separation | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, HEIGHT |
+| terraworkbench:correct_magnetic_survey_lines | Magnetic line correction — base, lag, heading and despike | Survey data preparation | — | INPUT, VALUE_FIELD, TIME_FIELD, LINE_FIELD, BASE, BASE_TIME_FIELD, BASE_VALUE_FIELD, SIGNED_LAG_SECONDS, HEADING_COSINE, HEADING_SINE, HAMPEL_RADIUS, HAMPEL_THRESHOLD, OUTPUT |
+| terraworkbench:correct_moving_gravity_survey | Moving gravity correction — drift, tide field and Eötvös | Survey data preparation | — | INPUT, VALUE_FIELD, TIME_FIELD, LINE_FIELD, TIDE_FIELD, DRIFT_RATE, EOTVOS_MODE, OUTPUT |
+| terraworkbench:cosine_rolloff_highpass | Cosine roll-off high-pass | Wavelength filters | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, LONG_WAVELENGTH, SHORT_WAVELENGTH, DEGREE |
+| terraworkbench:cosine_rolloff_lowpass | Cosine roll-off low-pass | Wavelength filters | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, LONG_WAVELENGTH, SHORT_WAVELENGTH, DEGREE |
+| terraworkbench:create_campaign_layout | Create campaign layout | Campaign layouts | — | TEMPLATE, LAYERS, TITLE, CREDITS, LICENCE, CHAIN, INVERSION |
+| terraworkbench:crossover_line_leveling | Crossover QC and tie-line leveling | Survey data preparation | — | INPUT, VALUE_FIELD, LINE_FIELD, LINE_TYPE_FIELD, ORDER_FIELD, TIE_VALUES, OUTLIER_SIGMA, CORRECTION_ORDER, HIGH_ORDER_DAMPING, CORRECTED, CROSSOVERS, CORRECTIONS |
+| terraworkbench:decorrugation | Decorrugation (flight-line stripes) | Directional filters | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, LINE_AZIMUTH, CUTOFF_WAVELENGTH, ORDER, ANGULAR_WIDTH |
+| terraworkbench:derivative_easting | DX — Easting derivative (finite differences) | Derivatives and edge enhancement | SPATIAL / FINITE DIFFERENCE | INPUT, BAND, OUTPUT, ORDER |
+| terraworkbench:derivative_northing | DY — Northing derivative (finite differences) | Derivatives and edge enhancement | SPATIAL / FINITE DIFFERENCE | INPUT, BAND, OUTPUT, ORDER |
+| terraworkbench:directional_cosine_pass | Directional cosine — pass | Directional filters | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, AZIMUTH, DEGREE |
+| terraworkbench:directional_cosine_reject | Directional cosine — reject | Directional filters | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, AZIMUTH, DEGREE |
+| terraworkbench:directional_dwt | Directional DWT filter | Gravity and magnetics | — | INPUT, BAND, OUTPUT, FAMILY, DIRECTION, LEVELS, FIRST, LAST, STRENGTH, REMOVED, MASK |
+| terraworkbench:directional_horizontal_gradient | Directional horizontal derivative | Derivatives and edge enhancement | SPATIAL / FINITE DIFFERENCE | INPUT, BAND, OUTPUT, AZIMUTH |
+| terraworkbench:downward_continuation | Downward continuation — stabilized | Field continuation | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, HEIGHT, LOWPASS_WAVELENGTH, MAX_GAIN, ORDER |
+| terraworkbench:drape_dem_quality_control | Drape and terrain-clearance QC against DEM | Survey data preparation | — | INPUT, ALTITUDE_FIELD, DEM, BAND, TARGET, TOLERANCE, MINIMUM, MAXIMUM, OUTPUT, SUMMARY |
+| terraworkbench:equivalent_source_continuation | Equivalent sources — fit and continue regular grid | Field continuation | PHYSICAL MODEL / EQUIVALENT SOURCES | INPUT, BAND, OUTPUT, SOURCE_DEPTH, DAMPING, TARGET_HEIGHT, BLOCK_SIZE, MAX_CELLS, MAX_MATRIX_ELEMENTS, HOLDOUT_PERCENT |
+| terraworkbench:export_campaign_layout | Export campaign layout package | Campaign layouts | — | LAYOUT, FORMAT, OUTPUT |
+| terraworkbench:fft_derivative_easting | Derivative — easting (FFT) | Derivatives and edge enhancement | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, ORDER |
+| terraworkbench:fft_derivative_northing | Derivative — northing (FFT) | Derivatives and edge enhancement | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, ORDER |
+| terraworkbench:fft_derivative_upward | Vertical derivative, upward positive (configurable FFT) | Derivatives and edge enhancement | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, ORDER |
+| terraworkbench:field_direction_transform | Transform magnetic field direction | Magnetic field transformations | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, FIELD_MODE, INCLINATION, DECLINATION, USE_METADATA_DATE, YEAR, MONTH, DAY, ALTITUDE_KM, MAGNETIZATION_INCLINATION, MAGNETIZATION_DECLINATION, MAX_GAIN, TARGET_INCLINATION, TARGET_DECLINATION |
+| terraworkbench:first_vertical_derivative | 1VD — First vertical derivative | Derivatives and edge enhancement | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT |
+| terraworkbench:flight_line_quality_control | Flight-line QC — navigation, clearance and channel rate | Survey data preparation | — | INPUT, TIME_FIELD, LINE_FIELD, VALUE_FIELD, CLEARANCE_FIELD, MAX_TIME_GAP, MAX_SPACING, MIN_SPEED, MAX_SPEED, MAX_TURN, MIN_CLEARANCE, MAX_CLEARANCE, MAX_VALUE_RATE, OUTPUT, SUMMARY |
+| terraworkbench:free_air_anomaly | 04 Free-air anomaly — observed gravity + elevation | Gravity corrections and anomalies | — | INPUT, BAND, OUTPUT, ELEVATION, ELEVATION_BAND, VERTICAL_GRADIENT |
+| terraworkbench:free_air_correction | 03 Free-air correction | Gravity corrections and anomalies | PHYSICAL MODEL / SPATIAL GRID | INPUT, BAND, OUTPUT, VERTICAL_GRADIENT |
+| terraworkbench:gaussian_highpass | Gaussian high-pass filter | Wavelength filters | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, WAVELENGTH |
+| terraworkbench:gaussian_lowpass | Regional — Gaussian low-pass | Regional–residual separation | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, WAVELENGTH |
+| terraworkbench:gravity_disturbance_grs80 | 02 Latitude reduction — Gravity minus ellipsoidal GRS80 | Gravity corrections and anomalies | PHYSICAL MODEL / SPATIAL GRID | INPUT, BAND, OUTPUT |
+| terraworkbench:grid_survey_points | Grid survey points to GeoTIFF | Survey data preparation | — | SURVEY_SOURCE, INPUT, VALUE_FIELD, TARGET_CRS, EXTENT, METHOD, CELL_SIZE, POWER, NEIGHBORS, SEARCH_RADIUS, DUMMY_VALUE, LINE_FIELD, EXCLUDE_LINES, LINE_SPACING_DIVISOR, CROSS_METHOD, GRADIENT_FIELD, LINE_TREND, LINE_GAP, SAMPLE_GAP, BOUNDARY, RANGRID_AVERAGE, TPS_SMOOTHING, TPS_NEIGHBORS, ALLOW_LARGE_MINIMUM_CURVATURE_GRID, RANGRID_TOLERANCE, RANGRID_PASS_TOLERANCE, RANGRID_MAX_ITERATIONS, RANGRID_TENSION, RANGRID_COARSE_GRID, RANGRID_SEARCH_RADIUS, RANGRID_DESAMPLE, RANGRID_WEIGHT_POWER, RANGRID_WEIGHT_SLOPE, SINC_RADIUS, SINC_SPACING, SINC_SPACING_Y, SINC_BLANKING, RANGRID_BLANKING, LINE_BLANKING, OUTPUT |
+| terraworkbench:horizontal_integration_easting | Horizontal integration — easting | Field integration | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND |
+| terraworkbench:horizontal_integration_northing | Horizontal integration — northing | Field integration | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND |
+| terraworkbench:horizontal_tilt | TDX — Horizontal tilt angle | Derivatives and edge enhancement | MIXED / SPATIAL + FREQUENCY | INPUT, BAND, OUTPUT |
+| terraworkbench:ideal_band_reject | Ideal band reject | Wavelength filters | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, LONG_WAVELENGTH, SHORT_WAVELENGTH |
+| terraworkbench:ideal_bandpass | Ideal band-pass | Wavelength filters | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, LONG_WAVELENGTH, SHORT_WAVELENGTH |
+| terraworkbench:interline_spacing_quality_control | Flight-line spacing and missing-line QC | Survey data preparation | — | INPUT, LINE_FIELD, EXPECTED, TOLERANCE, OUTPUT |
+| terraworkbench:invert_gravity_density_3d | 3D gravity density inversion (SimPEG) | 3D potential-field inversion | — | INPUT, DATA_FIELD, UNCERTAINTY_FIELD, ELEVATION_FIELD, TOPOGRAPHY_FIELD, CELL_XY, MESH_TYPE, REFINEMENT_LEVELS, CELL_Z, DEPTH, PADDING, MAX_CELLS, ITERATIONS, REGULARIZATION_NORM, IRLS_ITERATIONS, REFERENCE_VALUE, LOWER, UPPER, DISK_SENSITIVITIES, OUTPUT |
+| terraworkbench:invert_joint_gravity_magnetics_3d | Joint 3D gravity–magnetics inversion (cross-gradient) | 3D potential-field inversion | — | GRAVITY_INPUT, GRAVITY_DATA, GRAVITY_SIGMA, GRAVITY_ELEVATION, MAGNETIC_INPUT, MAGNETIC_DATA, MAGNETIC_SIGMA, MAGNETIC_ELEVATION, TOPOGRAPHY_FIELD, CELL_XY, CELL_Z, DEPTH, PADDING, MESH_TYPE, REFINEMENT_LEVELS, MAX_CELLS, ITERATIONS, COUPLING, DENSITY_MIN, DENSITY_MAX, SUSCEPTIBILITY_MIN, SUSCEPTIBILITY_MAX, FIELD_AMPLITUDE, FIELD_INCLINATION, FIELD_DECLINATION, DISK_SENSITIVITIES, OUTPUT |
+| terraworkbench:invert_magnetic_susceptibility_3d | 3D magnetic susceptibility inversion (SimPEG) | 3D potential-field inversion | — | INPUT, DATA_FIELD, UNCERTAINTY_FIELD, ELEVATION_FIELD, TOPOGRAPHY_FIELD, CELL_XY, MESH_TYPE, REFINEMENT_LEVELS, CELL_Z, DEPTH, PADDING, MAX_CELLS, ITERATIONS, REGULARIZATION_NORM, IRLS_ITERATIONS, REFERENCE_VALUE, LOWER, UPPER, FIELD_AMPLITUDE, FIELD_INCLINATION, FIELD_DECLINATION, DISK_SENSITIVITIES, OUTPUT |
+| terraworkbench:invert_magnetic_vector_3d | 3D magnetic vector inversion — MVI (SimPEG) | 3D potential-field inversion | — | INPUT, DATA_FIELD, UNCERTAINTY_FIELD, ELEVATION_FIELD, TOPOGRAPHY_FIELD, CELL_XY, MESH_TYPE, REFINEMENT_LEVELS, CELL_Z, DEPTH, PADDING, MAX_CELLS, ITERATIONS, LOWER, UPPER, FIELD_AMPLITUDE, FIELD_INCLINATION, FIELD_DECLINATION, DISK_SENSITIVITIES, OUTPUT |
+| terraworkbench:load_inversion_result | Load inversion result | 3D potential-field inversion | — | INPUT, MANIFEST, PROPERTY, DEPTH, RESOLUTION, OUTPUT |
+| terraworkbench:magnetic_pseudogravity | Magnetic pseudogravity — Vertical integration after phase correction | Magnetic field transformations | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, SCALE |
+| terraworkbench:matched_filter | Matched filter (shallow / deep layer) | Regional–residual separation | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, SHALLOW_DEPTH, DEEP_DEPTH, COMPONENT |
+| terraworkbench:microlevel_grid | Directional microleveling | Survey data preparation | — | INPUT, BAND, OUTPUT, AZIMUTH, ACROSS_WAVELENGTH, ALONG_WAVELENGTH, CORRECTION |
+| terraworkbench:mirage_anisotropy | Local anisotropy | MIRAGE lineaments | — | INPUT, ROUTE, METHOD, PREPARE, THRESHOLD, LENGTH, INCLINATION, DECLINATION, HEIGHTS, SCALES, MODEL, OUTPUT, RASTER |
+| terraworkbench:mirage_extract | MIRAGE lineaments | MIRAGE lineaments | — | INPUT, ROUTE, METHOD, PREPARE, THRESHOLD, LENGTH, INCLINATION, DECLINATION, HEIGHTS, SCALES, MODEL, OUTPUT, RASTER |
+| terraworkbench:mirage_wavelets | Multiscale wavelets (optional) | MIRAGE lineaments | — | INPUT, ROUTE, METHOD, PREPARE, THRESHOLD, LENGTH, INCLINATION, DECLINATION, HEIGHTS, SCALES, MODEL, OUTPUT, RASTER |
+| terraworkbench:mirage_worming | Worming at continuation heights | MIRAGE lineaments | — | INPUT, ROUTE, METHOD, PREPARE, THRESHOLD, LENGTH, INCLINATION, DECLINATION, HEIGHTS, SCALES, MODEL, OUTPUT, RASTER |
+| terraworkbench:normal_gravity_grs80 | 01 Normal gravity — GRS80 latitude field | Gravity corrections and anomalies | PHYSICAL MODEL / SPATIAL GRID | INPUT, BAND, OUTPUT |
+| terraworkbench:radiometry_background | 08 Raw counts — aircraft, cosmic and radon background | Gamma-ray spectrometry | SPATIAL / CELLWISE GRID | INPUT, BAND, OUTPUT, AIRCRAFT_BACKGROUND, COSMIC_BACKGROUND, RADON_BACKGROUND |
+| terraworkbench:radiometry_channel_qc | 05 Radiometric channel quality report | Gamma-ray spectrometry | — | INPUT, BAND, EXPECTED_MINIMUM, REPORT |
+| terraworkbench:radiometry_correct_survey_channels | Radiometric survey correction — raw windows to K/eU/eTh | Gamma-ray spectrometry | — | INPUT, K_WINDOW_FIELD, U_WINDOW_FIELD, TH_WINDOW_FIELD, CLEARANCE_FIELD, TOTAL_COUNT_FIELD, DEAD_TIME_SECONDS, K_BACKGROUND, U_BACKGROUND, TH_BACKGROUND, K_FROM_U, K_FROM_TH, U_FROM_K, U_FROM_TH, TH_FROM_K, TH_FROM_U, REFERENCE_HEIGHT, K_ATTENUATION, U_ATTENUATION, TH_ATTENUATION, K_SENSITIVITY, U_SENSITIVITY, TH_SENSITIVITY, OUTPUT |
+| terraworkbench:radiometry_dead_time | 07 Raw counts — dead-time correction | Gamma-ray spectrometry | SPATIAL / CELLWISE GRID | INPUT, BAND, OUTPUT, DEAD_TIME_SECONDS |
+| terraworkbench:radiometry_despike | Radiometric despike — local median/MAD | Gamma-ray spectrometry | SPATIAL / LOCAL WINDOW | INPUT, BAND, OUTPUT, RADIUS, MAD_THRESHOLD |
+| terraworkbench:radiometry_dose_rate | 03 Terrestrial absorbed dose rate | Gamma-ray spectrometry | — | INPUT, BAND, OUTPUT, URANIUM, URANIUM_BAND, THORIUM, THORIUM_BAND, K_COEFFICIENT, U_COEFFICIENT, TH_COEFFICIENT |
+| terraworkbench:radiometry_f_parameter | 04 Interpretive F parameter — K × eU / eTh | Gamma-ray spectrometry | — | INPUT, BAND, OUTPUT, URANIUM, URANIUM_BAND, THORIUM, THORIUM_BAND, MINIMUM_THORIUM |
+| terraworkbench:radiometry_height_attenuation | 09 Raw counts — height attenuation correction | Gamma-ray spectrometry | — | INPUT, BAND, OUTPUT, HEIGHT, HEIGHT_BAND, REFERENCE_HEIGHT, ATTENUATION_COEFFICIENT |
+| terraworkbench:radiometry_ratio | 01 Radiometric ratio — configurable channels | Gamma-ray spectrometry | — | INPUT, BAND, OUTPUT, DENOMINATOR, DENOMINATOR_BAND, MINIMUM_DENOMINATOR |
+| terraworkbench:radiometry_sensitivity_calibration | 10 Corrected counts — sensitivity calibration | Gamma-ray spectrometry | SPATIAL / CELLWISE GRID | INPUT, BAND, OUTPUT, SENSITIVITY, OFFSET |
+| terraworkbench:radiometry_spectral_unmix | 11 Raw windows — calibrated spectral stripping | Gamma-ray spectrometry | — | INPUT, BAND, OUTPUT, URANIUM_WINDOW, URANIUM_BAND, THORIUM_WINDOW, THORIUM_BAND, K_FROM_U, K_FROM_TH, U_FROM_K, U_FROM_TH, TH_FROM_K, TH_FROM_U |
+| terraworkbench:radiometry_ternary | 02 Ternary image — K/eTh/eU | Gamma-ray spectrometry | — | INPUT, BAND, OUTPUT, URANIUM, URANIUM_BAND, THORIUM, THORIUM_BAND, LOWER_PERCENTILE, UPPER_PERCENTILE, NORMALIZE |
+| terraworkbench:reduction_to_equator | RTE — Reduction to the equator (IGRF-14 / manual, stabilized) | Magnetic field transformations | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, FIELD_MODE, INCLINATION, DECLINATION, USE_METADATA_DATE, YEAR, MONTH, DAY, ALTITUDE_KM, MAGNETIZATION_INCLINATION, MAGNETIZATION_DECLINATION, MAX_GAIN |
+| terraworkbench:reduction_to_pole | RTP — Reduction to the pole (manual Harmonica) | Magnetic field transformations | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, INCLINATION, DECLINATION, MAGNETIZATION_INCLINATION, MAGNETIZATION_DECLINATION, PRESERVE_MEAN |
+| terraworkbench:reduction_to_pole_igrf | RTP — Reduction to the pole (IGRF-14 / manual, stabilized) | Magnetic field transformations | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, FIELD_MODE, INCLINATION, DECLINATION, USE_METADATA_DATE, YEAR, MONTH, DAY, ALTITUDE_KM, MAGNETIZATION_INCLINATION, MAGNETIZATION_DECLINATION, MAX_GAIN, PRESERVE_MEAN |
+| terraworkbench:remove_igrf_main_field | Magnetic anomaly — remove IGRF-14 main field | Survey data preparation | — | INPUT, VALUE_FIELD, ALTITUDE_FIELD, ALTITUDE_METRES, YEAR, MONTH, DAY, DATE_FIELD, OUTPUT |
+| terraworkbench:repeat_line_quality_control | Repeat-line QC and median offset correction | Survey data preparation | — | INPUT, VALUE_FIELD, LINE_FIELD, REPEAT_GROUP_FIELD, MAX_DISTANCE, APPLY_CORRECTION, OUTPUT, SUMMARY |
+| terraworkbench:rtp_tilt | RTP + Tilt | Magnetic field transformations | — | INPUT, BAND, OUTPUT, FINAL_EXTENT, TILT, TILT_LOWPASS, TILT_HORIZONTAL_METHOD, FIELD_MODE, INCLINATION, DECLINATION, USE_METADATA_DATE, YEAR, MONTH, DAY, ALTITUDE_KM, MAGNETIZATION_INCLINATION, MAGNETIZATION_DECLINATION, MAX_GAIN, PRESERVE_MEAN |
+| terraworkbench:second_vertical_derivative | 2VD — Second vertical derivative | Derivatives and edge enhancement | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT |
+| terraworkbench:simple_bouguer_anomaly | 06 Simple Bouguer anomaly | Gravity corrections and anomalies | — | INPUT, BAND, OUTPUT, ELEVATION, ELEVATION_BAND, DENSITY_CRUST, DENSITY_WATER, VERTICAL_GRADIENT |
+| terraworkbench:sinc_interpolation | Windowed sinc grid interpolation (Lanczos) | Survey data preparation | SPATIAL / INTERPOLATION | INPUT, BAND, OUTPUT, FACTOR_X, FACTOR_Y, LOBES |
+| terraworkbench:smooth_nine_point | Nine-point binomial smoothing | Spatial smoothing | SPATIAL / CONVOLUTION | INPUT, BAND, OUTPUT, PASSES |
+| terraworkbench:source_depth_euler | Euler source depth | Source depth interpretation | — | RASTER, BAND, POINTS, FIELD, CELL_SIZE, RADIUS, ELEVATION, MIN_DEPTH, MAX_DEPTH, WINDOW, STRIDE, RESIDUAL, CONDITION, INDEX, ERROR, OUTPUT |
+| terraworkbench:source_depth_spi | SPI profile source depth | Source depth interpretation | — | RASTER, BAND, POINTS, FIELD, CELL_SIZE, RADIUS, ELEVATION, MIN_DEPTH, MAX_DEPTH, DIRECTION, MODEL, MIN_AMPLITUDE, PROMINENCE, OUTPUT |
+| terraworkbench:source_depth_werner | Werner source depth | Source depth interpretation | — | RASTER, BAND, POINTS, FIELD, CELL_SIZE, RADIUS, ELEVATION, MIN_DEPTH, MAX_DEPTH, DIRECTION, WINDOW, STRIDE, RESIDUAL, CONDITION, OUTPUT |
+| terraworkbench:survey_job | Connected survey workspace job | Survey data preparation | — | WORKSPACE, RECIPE |
+| terraworkbench:terrain_correction_prisms | 07 Terrain correction — DEM prisms | Gravity corrections and anomalies | PHYSICAL MODEL / SPATIAL GRID | INPUT, BAND, OUTPUT, DENSITY_CRUST, DENSITY_WATER, CLEARANCE, MAX_CELLS |
+| terraworkbench:theta_angle | Theta map — Theta angle | Derivatives and edge enhancement | MIXED / SPATIAL + FREQUENCY | INPUT, BAND, OUTPUT |
+| terraworkbench:tilt | TDR — Tilt | Derivatives and edge enhancement | MIXED OR FREQUENCY / CONFIGURABLE | INPUT, BAND, OUTPUT, VERTICAL_POSITIVE, HORIZONTAL_METHOD, LOWPASS |
+| terraworkbench:total_gradient_amplitude | TGA / AS — Total gradient amplitude (analytic signal) | Derivatives and edge enhancement | MIXED / SPATIAL + FREQUENCY | INPUT, BAND, OUTPUT |
+| terraworkbench:total_horizontal_derivative | THDR — Total horizontal derivative | Derivatives and edge enhancement | SPATIAL / FINITE DIFFERENCE | INPUT, BAND, OUTPUT |
+| terraworkbench:upward_continuation | UC — Upward continuation | Field continuation | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, HEIGHT |
+| terraworkbench:vertical_integration | Vertical integration (downward-positive convention) | Field integration | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND |

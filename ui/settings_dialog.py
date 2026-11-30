@@ -1,6 +1,8 @@
 """Persistent TerraWorkbench preferences and developer information."""
 
+import os
 from pathlib import Path
+import sqlite3
 
 from qgis.PyQt.QtCore import QSettings, Qt, QUrl, pyqtSignal
 from qgis.PyQt.QtGui import QDesktopServices, QPixmap
@@ -25,6 +27,7 @@ from qgis.PyQt.QtWidgets import (
 from ._paths import PLUGIN_ROOT
 from ..embedded_qpip import dependency_directory
 from .i18n import AUTOMATIC_LANGUAGE, language_preference, set_language, text
+from .manual_images import CACHE_LIMIT_MIB, profile_image_cache
 from ..qgis_plugin.metadata_utils import plugin_metadata, plugin_version
 from ..qgis_plugin.qgis_compat import qt_enum
 
@@ -94,7 +97,30 @@ class SettingsDialog(QDialog):
         form.addRow(self.scientific_tooltips)
         self.language_note = QLabel()
         form.addRow(self.language_note)
+        self.clear_manual_cache = QPushButton()
+        self.clear_manual_cache.clicked.connect(self.clear_manual_image_cache)
+        self.manual_cache_note = QLabel()
+        self.manual_cache_note.setWordWrap(True)
+        form.addRow(self.clear_manual_cache)
+        form.addRow(self.manual_cache_note)
         self.tabs.addTab(self.general_tab, "General")
+
+    def clear_manual_image_cache(self):
+        try:
+            profile_image_cache().clear()
+        except (OSError, sqlite3.Error):
+            message = text(
+                "Could not clear the manual image cache.",
+                "No se pudo vaciar la caché de imágenes del manual.",
+                "Não foi possível limpar o cache de imagens do manual.",
+            )
+        else:
+            message = text(
+                "Manual image cache cleared.",
+                "Se vació la caché de imágenes del manual.",
+                "Cache de imagens do manual limpo.",
+            )
+        self.manual_cache_note.setText(message)
 
     def _build_processing_tab(self):
         self.processing_tab = QWidget()
@@ -222,10 +248,12 @@ class SettingsDialog(QDialog):
             self.output_directory.setText(selected)
 
     def choose_geosoft_directory(self):
+        program_files = os.environ.get("ProgramFiles")
+        default = str(Path(program_files) / "Geosoft") if program_files else ""
         selected = QFileDialog.getExistingDirectory(
             self,
             text("Locate optional Geosoft Desktop runtime", "Ubicar runtime opcional de Geosoft Desktop"),
-            self.geosoft_location.text() or r"C:\Program Files\Geosoft",
+            self.geosoft_location.text() or default,
         )
         if selected:
             self.geosoft_location.setText(selected)
@@ -306,6 +334,15 @@ class SettingsDialog(QDialog):
         self.open_inspector.setText(text("Open parameter inspector after adding a filter", "Abrir el inspector de parámetros al añadir un filtro"))
         self.confirm_clear.setText(text("Confirm before clearing the complete stack", "Confirmar antes de borrar toda la pila"))
         self.scientific_tooltips.setText(text("Show scientific tooltips and domain labels", "Mostrar ayudas científicas y etiquetas de dominio"))
+        self.clear_manual_cache.setText(text(
+            "Clear manual image cache", "Vaciar la caché de imágenes del manual",
+            "Limpar cache de imagens do manual",
+        ))
+        self.manual_cache_note.setText(text(
+            "Offline images in this QGIS profile · Up to {limit} MiB.",
+            "Imágenes sin conexión en este perfil de QGIS · Hasta {limit} MiB.",
+            "Imagens off-line neste perfil do QGIS · Até {limit} MiB.",
+        ).format(limit=CACHE_LIMIT_MIB))
         self.language_note.setText(
             text(
                 "Language changes apply to TerraWorkbench only.",

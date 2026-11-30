@@ -37,6 +37,8 @@ Leituras: [IAEA-TECDOC-1363](https://www-pub.iaea.org/MTCD/Publications/PDF/te_1
 
 [radiometry](../../../terraworkbench_core/radiometry.py), [radiometric_calibration](../../../terraworkbench_core/radiometric_calibration.py), [radiometric_spectra](../../../terraworkbench_core/radiometric_spectra.py), [radiometric_radon](../../../terraworkbench_core/radiometric_radon.py), [radon_corrections](../../../terraworkbench_core/radon_corrections.py)
 
+![Formulário de qualidade radiométrica com o potássio sintético de entrada, o mínimo esperado e a saída JSON.](../assets/pt/release120-radiometry.png)
+
 ---
 
 [Índice](README.md) · [Anterior](12_terreno_isostasia.md) · [Próximo](14_estructura_profundidad.md)

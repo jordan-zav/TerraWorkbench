@@ -196,3 +196,24 @@ def airy_root_effect_fft(basement, spacing, *, boundary,
                 dc_term="preserved", fitted_offset_mgal=0., spacing_m=spacing.tolist())
         transfer *= -k*scale/(n+1)
     raise ValueError(f"Airy FFT series did not converge within {max_terms} terms (last term {change:g} mGal).")
+
+
+def airy_residual(bouguer, root_effect):
+    """Subtract downward root gravity from Bouguer anomaly, both in mGal."""
+    return np.asarray(bouguer) - root_effect
+
+
+def interpolate_airy_residual(bouguer, mask, east, north, model_x, model_y, effect):
+    """Sample a regional root effect on stations and subtract it in mGal.
+
+    Axes and station coordinates are projected metres. Out-of-domain stations
+    raise ValueError and masked stations return NaN.
+    """
+    from scipy.interpolate import RegularGridInterpolator
+
+    correction = RegularGridInterpolator((model_y, model_x), effect, bounds_error=True)(
+        np.column_stack((north[~mask], east[~mask]))
+    )
+    values = np.full(bouguer.shape, np.nan)
+    values[~mask] = airy_residual(bouguer[~mask], correction)
+    return values

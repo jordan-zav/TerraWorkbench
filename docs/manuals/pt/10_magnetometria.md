@@ -22,22 +22,54 @@ magnetic_components oferece conversão de componentes e reconstrução de TMI a 
 | --- | --- | --- |
 | Derivadas horizontais e THDR | Variação lateral | Sensibilidade a ruído e orientação |
 | Derivada vertical | Ondas curtas | Amplifica erros de alta frequência |
-| Amplitude do sinal analítico | Combinação de gradientes | Não é suscetibilidade |
+| Amplitude do gradiente total (sinal analítico) | Combinação de gradientes | Não é suscetibilidade |
 | Tilt, theta e TDX | Contrastes e razões de gradientes | Instabilidade com denominadores pequenos |
 | Pseudogravidade | Transformação sob modelo de fonte | Requer hipóteses; não é gravidade medida |
 
 Unidades e restauração de tendência dependem do produto. Preservar uma grade corrigida sem realces como referência da modelagem quantitativa.
 
+## RTP + Tilt com contexto do levantamento
+
+Na pilha de filtros, seleciona-se uma grade magnética residual projetada e abre-se **RTP + inclinação magnética (Tilt)**. Define-se a extensão final dentro da grade. São usados até 10 km de dados disponíveis ao redor da extensão antes de recortar os dois GeoTIFFs. Uma extensão vazia processa toda a entrada. No modo IGRF automático, usa-se uma data válida do levantamento nos metadados ou informa-se a data explicitamente.
+
+O Tilt é dado em graus, positivo para baixo. Usa-se FFT por padrão. **Diferenças centrais** muda apenas as derivadas X/Y. A derivada vertical continua usando FFT. O filtro Butterworth opcional de segunda ordem afeta apenas o Tilt. Um corte igual a zero o desativa.
+
+![Formulário RTP + Tilt com extensão final dentro do RMI de Kemess, diferenças centrais e Butterworth desativado.](../assets/pt/release120-rtp-tilt.png)
+
+No filtro **TDR — Tilt** independente, seleciona-se a convenção de sinal vertical da grade de referência. A convenção histórica é positiva para cima. A opção positiva para baixo segue a convenção do Tilt da CGG.
+
+![Formulário de Tilt independente com o sinal positivo para baixo selecionado.](../assets/pt/release120-tilt.png)
+
 ## Dipolos e objetos compactos
 
 magnetic_dipole_field e fit_magnetic_dipoles fornecem cálculo direto e ajuste local de posições/momentos. Exigem geometria, intervalos iniciais, limites e observações suficientes. Um dipolo ajustado não classifica UXO nem determina risco, material ou idade. Verificar a aproximação frente ao tamanho do objeto e à distância do sensor.
 
-Ver [componentes magnéticas](../../reference/methods/magnetic_component_api.md), [fontes compactas](../../reference/methods/compact_magnetics.md), [contratos de aquisição](../../development/standalone_acquisition.md) e [fontes metodológicas](../../research/PAPER_BACKED_MAGNETIC_METHODS.md).
+Ver [componentes magnéticas](../../reference/methods/magnetic_component_api.md), [fontes compactas](../../reference/methods/compact_magnetics.md), [contratos de aquisição](../../guides/standalone_acquisition.md) e [fontes metodológicas](../../research/PAPER_BACKED_MAGNETIC_METHODS.md).
+
+RTP e RTE são transformações do campo magnético. A pseudogravidade magnética aplica integração vertical escalonada a uma anomalia reduzida à vertical, como o resultado da RTP. A RTE mantém direções horizontais. Informe a pseudogravidade em unidades interpretativas de escala, a menos que haja calibração independente em unidades de gravidade.
+
+DX, DY, 1VD, 2VD, THDR e TGA / AS se aplicam a qualquer campo potencial. TDR — Tilt usa por padrão as derivadas X/Y históricas do Harmonica, FFT para Z, sinal positivo para cima e Butterworth desligado. O método X/Y também aceita FFT ou diferenças centrais. Etapas salvas com grav_tilt são executadas com os parâmetros originais positivos para cima. Gere TGA / AS, THDR e Tilt em paralelo a partir do mesmo campo ou resultado da RTP. Aplicar um segundo TGA deriva a amplitude e amplifica o ruído.
 
 ## Implementação relacionada
 
 [geomagnetism](../../../terraworkbench_core/geomagnetism.py), [magnetic_components](../../../terraworkbench_core/magnetic_components.py), [magnetic_pipeline](../../../terraworkbench_core/magnetic_pipeline.py), [magnetic_products](../../../terraworkbench_core/magnetic_products.py), [compact_magnetics](../../../terraworkbench_core/compact_magnetics.py)
 
+![Tilt de Kemess positivo para baixo, com diferenças centrais em X/Y, no QGIS.](../assets/shared/release120-tilt-map.png)
+
 ---
 
 [Índice](README.md) · [Anterior](09_fft_espectros.md) · [Próximo](11_gravimetria.md)
+
+## Suscetibilidade magnética aparente (SI)
+
+Modelo de camada induzida finita: chi(k)=2 exp(k h) T_RTP(k)/[F (1-exp(-k t))], k em rad/m, F em nT, t=1 m por padrão. Para RTP use inclinação 90 e declinação 0; para TMI informe ángulos desde o norte da grade para RTP interna. Saída SI de contraste com média zero. Use para uma camada plana conhecida; remanência, espessura incerta e inclinações baixas enviesam o resultado. Os ganhos RTP e descendente são limitados separadamente. Blakely (1995), Potential Theory in Gravity and Magnetic Applications.
+
+## Decorrugação (faixas das linhas de voo)
+
+H=1-B_HP(k) C(delta), com C=cos(pi delta/(2 w))^2 dentro da semilargura angular w em torno da normal ao voo e zero fora. Azimute horário desde o norte da grade. Suprime faixas de aquisição de comprimento de onda curto paralelas ao voo. Revise a componente removida: feições geológicas paralelas também podem ser perdidas.
+
+## Filtro casado (camada rasa / profunda)
+
+P_j=A_j exp(-2 k h_j); H_j=P_j/(P_rasa+P_profunda). Ajusta potências positivas ao espectro radial. Profundidades zero solicitam ajustes lineares do logaritmo da potência nos terços alto e baixo; revise estas profundidades estatísticas antes de interpretar. Separa regional e residual de conjuntos independentes. Sobreposição espectral e geologia correlacionada impedem separação exata. Spector e Grant (1970), doi:10.1190/1.1440092; Syberg (1972), doi:10.1111/j.1365-2478.1972.tb00619.x.
+
+TGA / AS é o nome preferido da amplitude do gradiente total (sinal analítico), sqrt(DX² + DY² + DZ²). Em dados magnéticos é a amplitude convencional do sinal analítico 3D; a denominação segue Nabighian (1972), Roest et al. (1992) e Li (2006). Permanecem o ruído das derivadas e os efeitos de magnetização 3D. As novas etapas do catálogo usam total_gradient_amplitude. O ID mag_as do Processing, a chave de produto AS e os nomes históricos de saída explícitos continuam válidos.

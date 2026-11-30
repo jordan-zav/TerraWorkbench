@@ -38,13 +38,13 @@ def set_language(code):
     QSettings().setValue(LANGUAGE_KEY, normalized)
 
 
-def text(english, spanish):
+def text(english, spanish, portuguese=None):
     """Choose an already-authored localized string."""
     current = language()
     if current == "es":
         return spanish
     if current == "pt":
-        return _translate_portuguese(english)
+        return portuguese if portuguese is not None else _translate_portuguese(english)
     return english
 
 
@@ -52,6 +52,10 @@ def text(english, spanish):
 # this central map instead of a compile-time Qt locale. This makes a language
 # change effective after the provider refreshes, without restarting QGIS.
 _ES = {
+    "TGA — Total gradient amplitude (analytic signal)": "TGA — Amplitud del gradiente total (señal analítica)",
+    "Total gradient amplitude (analytic signal): sqrt(DX² + DY² + DZ²). For magnetic data this is the conventional 3D analytic-signal amplitude. Requires a complete regular projected grid; output units are field units per CRS length unit. Derivatives amplify noise; 3D source geometry and magnetization can shift maxima. The saved algorithm ID mag_as is unchanged.": "Amplitud del gradiente total (señal analítica): sqrt(DX² + DY² + DZ²). Para datos magnéticos es la amplitud convencional de la señal analítica 3D. Requiere una grilla regular proyectada completa; las unidades de salida son unidades de campo por unidad de longitud del SRC. Las derivadas amplifican ruido; la geometría 3D y la magnetización pueden desplazar los máximos. El identificador guardado mag_as no cambia.",
+
+    "Select roughly parallel flight lines and exclude tie lines.": "Selecciona líneas de vuelo aproximadamente paralelas y excluye las líneas de control.",
     "SPATIAL / FINITE DIFFERENCE": "ESPACIAL / DIFERENCIA FINITA",
     "SPATIAL / CELLWISE GRID": "ESPACIAL / CELDA A CELDA",
     "FREQUENCY / FOURIER": "FRECUENCIA / FOURIER",
@@ -111,7 +115,7 @@ _ES = {
     "08 [MIXED] Tilt — Tilt angle": "08 [MIXTO] Tilt — Ángulo tilt",
     "09 [MIXED] Tilt — Tilt angle": "09 [MIXTO] Tilt — Ángulo tilt",
     "09 [SPATIAL] HG — Directional horizontal gradient": "09 [ESPACIAL] GH — Gradiente horizontal direccional",
-    "10 [MIXED] AS / ASA — Analytic signal amplitude": "10 [MIXTO] AS / ASA — Amplitud de señal analítica",
+    "10 [MIXED] TGA / AS — Total gradient amplitude (analytic signal)": "10 [MIXTO] TGA / AS — Amplitud del gradiente total (señal analítica)",
     "10 [MIXED] TGA — Total gradient amplitude": "10 [MIXTO] TGA — Amplitud del gradiente total",
     "11 [MIXED] TDX — Horizontal tilt angle": "11 [MIXTO] TDX — Ángulo tilt horizontal",
     "12 [MIXED] Theta — Theta angle map": "12 [MIXTO] Theta — Mapa del ángulo theta",
@@ -284,7 +288,7 @@ _ES = {
     "03 Terrestrial absorbed dose rate": "03 Tasa de dosis absorbida terrestre",
     "04 Interpretive F parameter — K × eU / eTh": "04 Parámetro F interpretativo — K × eU / eTh",
     "05 Radiometric channel quality report": "05 Informe de calidad del canal radiométrico",
-    "06 Radiometric despike — local median/MAD": "06 Despike radiométrico — mediana/MAD local",
+    "Radiometric despike — local median/MAD": "Despike radiométrico — mediana/MAD local",
     "07 Raw counts — dead-time correction": "07 Conteos crudos — corrección por tiempo muerto",
     "08 Raw counts — aircraft, cosmic and radon background": "08 Conteos crudos — fondo de aeronave, cósmico y radón",
     "09 Raw counts — height attenuation correction": "09 Conteos crudos — corrección de atenuación por altura",
@@ -385,6 +389,7 @@ _ES = {
     "Ellipsoidal altitude field (m, optional)": "Campo de altitud elipsoidal (m, opcional)",
     "Constant ellipsoidal altitude (m; used when field is blank)": "Altitud elipsoidal constante (m; usada si el campo está vacío)",
     "Survey year": "Año del levantamiento",
+    "Survey calendar date field": "Campo de fecha del levantamiento",
     "Survey month": "Mes del levantamiento",
     "Survey day": "Día del levantamiento",
     "Magnetic anomaly points with IGRF elements": "Puntos de anomalía magnética con elementos IGRF",
@@ -457,6 +462,11 @@ _ES = {
 
 
 _PT_EXACT = {
+    "TGA — Total gradient amplitude (analytic signal)": "TGA — Amplitude do gradiente total (sinal analítico)",
+    "Total gradient amplitude (analytic signal): sqrt(DX² + DY² + DZ²). For magnetic data this is the conventional 3D analytic-signal amplitude. Requires a complete regular projected grid; output units are field units per CRS length unit. Derivatives amplify noise; 3D source geometry and magnetization can shift maxima. The saved algorithm ID mag_as is unchanged.": "Amplitude do gradiente total (sinal analítico): sqrt(DX² + DY² + DZ²). Para dados magnéticos é a amplitude convencional do sinal analítico 3D. Exige uma grade regular projetada completa; as unidades de saída são unidades de campo por unidade de comprimento do SRC. As derivadas amplificam ruído; a geometria 3D e a magnetização podem deslocar os máximos. O identificador salvo mag_as permanece igual.",
+
+    "Select roughly parallel flight lines and exclude tie lines.": "Selecione linhas de voo aproximadamente paralelas e exclua as linhas de controle.",
+    "Survey calendar date field": "Campo de data do levantamento",
     "Preserve input mean in RTP": "Preservar a média de entrada no RTP",
     "General": "Geral",
     "Processing": "Processamento",
@@ -783,7 +793,7 @@ _PT_EXACT = {
     "08 [MIXED] Tilt — Tilt angle": "08 [MISTO] Tilt — Ângulo tilt",
     "09 [MIXED] Tilt — Tilt angle": "09 [MISTO] Tilt — Ângulo tilt",
     "09 [SPATIAL] HG — Directional horizontal gradient": "09 [ESPACIAL] GH — Gradiente horizontal direcional",
-    "10 [MIXED] AS / ASA — Analytic signal amplitude": "10 [MISTO] AS / ASA — Amplitude do sinal analítico",
+    "10 [MIXED] TGA / AS — Total gradient amplitude (analytic signal)": "10 [MISTO] TGA / AS — Amplitude do gradiente total (sinal analítico)",
     "10 [MIXED] TGA — Total gradient amplitude": "10 [MISTO] TGA — Amplitude do gradiente total",
     "11 [MIXED] TDX — Horizontal tilt angle": "11 [MISTO] TDX — Ângulo tilt horizontal",
     "12 [MIXED] Theta — Theta angle map": "12 [MISTO] Theta — Mapa do ângulo theta",
@@ -796,7 +806,7 @@ _PT_EXACT = {
     "03 Terrestrial absorbed dose rate": "03 Taxa de dose absorvida terrestre",
     "04 Interpretive F parameter — K × eU / eTh": "04 Parâmetro F interpretativo — K × eU / eTh",
     "05 Radiometric channel quality report": "05 Relatório de qualidade do canal radiométrico",
-    "06 Radiometric despike — local median/MAD": "06 Despike radiométrico — mediana/MAD local",
+    "Radiometric despike — local median/MAD": "Despike radiométrico — mediana/MAD local",
     "07 Raw counts — dead-time correction": "07 Contagens brutas — correção de tempo morto",
     "08 Raw counts — aircraft, cosmic and radon background": "08 Contagens brutas — fundo da aeronave, cósmico e radônio",
     "09 Raw counts — height attenuation correction": "09 Contagens brutas — correção de atenuação por altura",
@@ -981,8 +991,8 @@ _PT_REPLACEMENTS = (
     ("First vertical derivative", "Primeira derivada vertical"),
     ("Directional horizontal gradient", "Gradiente horizontal direcional"),
     ("Total horizontal derivative", "Derivada horizontal total"),
+    ("Total gradient amplitude (analytic signal)", "Amplitude do gradiente total (sinal analítico)"),
     ("Total gradient amplitude", "Amplitude do gradiente total"),
-    ("Analytic signal amplitude", "Amplitude do sinal analítico"),
     ("Horizontal tilt angle", "Ângulo tilt horizontal"),
     ("Upward continuation", "Continuação ascendente"),
     ("upward continuation", "continuação ascendente"),
@@ -1109,6 +1119,7 @@ _PT_EXACT.update({
     "FFT with labelled xarray dimensions and coordinates.": "FFT com dimensões e coordenadas xarray identificadas.",
     "Open magnetic, gravity, raster and modelling suite.": "Suíte aberta de magnetismo, gravidade, rasters e modelagem.",
     "QGIS/ArcGIS plugin for potential-field calculations.": "Plugin QGIS/ArcGIS para cálculos de campos potenciais.",
+    "Mark Jessell's QGIS plugin for loading Oasis montaj GRD grids.": "Plugin QGIS de Mark Jessell para carregar grades GRD do Oasis montaj.",
     "Host application, Processing framework, tasks and raster providers.": "Aplicação hospedeira, estrutura Processing, tarefas e provedores raster.",
     "Gravity, magnetic, MVI, regularization and joint inversion.": "Gravidade, magnetismo, MVI, regularização e inversão conjunta.",
     "TensorMesh, TreeMesh and numerical operators.": "TensorMesh, TreeMesh e operadores numéricos.",
@@ -1262,6 +1273,7 @@ _BASIC_PROCESSING_TRANSLATIONS = {
     "Maximum gap along a flight line (0 = unlimited)": ("Hueco máximo a lo largo de una línea de vuelo (0 = ilimitado)", "Lacuna máxima ao longo de uma linha de voo (0 = ilimitada)"),
     "Bidirectional blanking distance (0 = disabled)": ("Distancia de máscara bidireccional (0 = desactivada)", "Distância da máscara bidirecional (0 = desativada)"),
     "Survey coverage polygon (survey_boundary)": ("Polígono de cobertura (survey_boundary)", "Polígono de cobertura (survey_boundary)"),
+    "Gridding extent (optional)": ("Extensión de la grilla (opcional)", "Extensão da grade (opcional)"),
     "Average observations within each cell before minimum curvature": ("Promediar observaciones por celda antes de la mínima curvatura", "Calcular médias por célula antes da curvatura mínima"),
     "Choose a flight-line ID field for bidirectional gridding.": ("Elija un campo de línea para la interpolación bidireccional.", "Selecione um campo de linha para a interpolação bidirecional."),
     "The flight-line ID field does not exist.": ("El campo de línea de vuelo no existe.", "O campo da linha de voo não existe."),
@@ -1449,6 +1461,60 @@ def _translate_portuguese(source):
     return translated
 
 
+_FILTER_TRANSLATIONS = {
+    "DX — First easting derivative (finite differences) (MAG)": ("DX — Primera derivada hacia el este (diferencias finitas) (MAG)", "DX — Primeira derivada para leste (diferenças finitas) (MAG)"),
+    "DX — First easting derivative (finite differences) (GRAV)": ("DX — Primera derivada hacia el este (diferencias finitas) (GRAV)", "DX — Primeira derivada para leste (diferenças finitas) (GRAV)"),
+    "DY — First northing derivative (finite differences) (MAG)": ("DY — Primera derivada hacia el norte (diferencias finitas) (MAG)", "DY — Primeira derivada para norte (diferenças finitas) (MAG)"),
+    "DY — First northing derivative (finite differences) (GRAV)": ("DY — Primera derivada hacia el norte (diferencias finitas) (GRAV)", "DY — Primeira derivada para norte (diferenças finitas) (GRAV)"),
+    "1VD — First vertical derivative (MAG)": ("1VD — Primera derivada vertical (MAG)", "1VD — Primeira derivada vertical (MAG)"),
+    "1VD — First vertical derivative (GRAV)": ("1VD — Primera derivada vertical (GRAV)", "1VD — Primeira derivada vertical (GRAV)"),
+    "2VD — Second vertical derivative (MAG)": ("2VD — Segunda derivada vertical (MAG)", "2VD — Segunda derivada vertical (MAG)"),
+    "2VD — Second vertical derivative (GRAV)": ("2VD — Segunda derivada vertical (GRAV)", "2VD — Segunda derivada vertical (GRAV)"),
+    "THDR — Total horizontal derivative (MAG)": ("THDR — Magnitud del gradiente horizontal (MAG)", "THDR — Módulo do gradiente horizontal (MAG)"),
+    "THDR — Total horizontal derivative (GRAV)": ("THDR — Magnitud del gradiente horizontal (GRAV)", "THDR — Módulo do gradiente horizontal (GRAV)"),
+    "TDR — Tilt angle (MAG)": ("TDR — Ángulo de inclinación (Tilt) (MAG)", "TDR — Ângulo de inclinação (Tilt) (MAG)"),
+    "TDR — Tilt angle (GRAV)": ("TDR — Ángulo de inclinación (Tilt) (GRAV)", "TDR — Ângulo de inclinação (Tilt) (GRAV)"),
+    "UC — Upward continuation (MAG)": ("UC — Continuación ascendente (MAG)", "UC — Continuação ascendente (MAG)"),
+    "UC — Upward continuation (GRAV)": ("UC — Continuación ascendente (GRAV)", "UC — Continuação ascendente (GRAV)"),
+    "Residual — Field minus upward continuation (MAG)": ("Residual — Campo menos continuación ascendente (MAG)", "Residual — Campo menos continuação ascendente (MAG)"),
+    "Residual — Field minus upward continuation (GRAV)": ("Residual — Campo menos continuación ascendente (GRAV)", "Residual — Campo menos continuação ascendente (GRAV)"),
+    "UC — Upward continuation": ("UC — Continuación ascendente", "UC — Continuação ascendente"),
+    "Regional — Gaussian low-pass (GRAV)": ("Regional — Pasa bajos gaussiano (GRAV)", "Regional — Passa-baixas gaussiano (GRAV)"),
+    "TGA / AS — Total gradient amplitude (analytic-signal amplitude, MAG)": ("TGA / AS — Amplitud del gradiente total (amplitud de la señal analítica, MAG)", "TGA / AS — Amplitude do gradiente total (amplitude do sinal analítico, MAG)"),
+    "TGA — Total gradient amplitude (GRAV)": ("TGA — Amplitud del gradiente total (GRAV)", "TGA — Amplitude do gradiente total (GRAV)"),
+    "TDX — Horizontal tilt angle (MAG)": ("TDX — Ángulo de inclinación horizontal (MAG)", "TDX — Ângulo de inclinação horizontal (MAG)"),
+    "Theta map — Theta angle (MAG)": ("Mapa theta — Ángulo theta (MAG)", "Mapa teta — Ângulo teta (MAG)"),
+    "Directional horizontal derivative (MAG)": ("Derivada horizontal direccional (MAG)", "Derivada horizontal direcional (MAG)"),
+    "Vertical derivative, upward positive (Harmonica FFT)": ("Derivada vertical, positiva hacia arriba (FFT Harmonica)", "Derivada vertical, positiva para cima (FFT Harmonica)"),
+    "Vertical derivative, upward positive (configurable FFT)": ("Derivada vertical, positiva hacia arriba (FFT configurable)", "Derivada vertical, positiva para cima (FFT configurável)"),
+    "RTP — Reduction to the pole (manual Harmonica)": ("RTP — Reducción al polo (Harmonica manual)", "RTP — Redução ao polo (Harmonica manual)"),
+    "RTP — Reduction to the pole (IGRF-14 / manual, stabilized)": ("RTP — Reducción al polo (IGRF-14 / manual, estabilizada)", "RTP — Redução ao polo (IGRF-14 / manual, estabilizada)"),
+    "RTE — Reduction to the equator (IGRF-14 / manual, stabilized)": ("RTE — Reducción al ecuador (IGRF-14 / manual, estabilizada)", "RTE — Redução ao equador (IGRF-14 / manual, estabilizada)"),
+    "Magnetic pseudogravity — Vertical integration after phase correction": ("Pseudogravedad magnética — Integración vertical tras corregir la fase", "Pseudogravidade magnética — Integração vertical após correção de fase"),
+    "Vertical integration (downward-positive convention)": ("Integración vertical (convención positiva hacia abajo)", "Integração vertical (convenção positiva para baixo)"),
+    "AGC — Automatic gain control (local RMS)": ("AGC — Control automático de ganancia (RMS local)", "AGC — Controle automático de ganho (RMS local)"),
+    "Bouguer slab correction (Bullard A)": ("Corrección de lámina de Bouguer (Bullard A)", "Correção da lâmina de Bouguer (Bullard A)"),
+    "02 Latitude reduction — Gravity minus ellipsoidal GRS80": ("02 Reducción por latitud — Gravedad menos GRS80 en el elipsoide", "02 Redução por latitude — Gravidade menos GRS80 no elipsoide"),
+    "Windowed sinc grid interpolation (Lanczos)": ("Interpolación de grilla sinc con ventana (Lanczos)", "Interpolação de grade sinc com janela (Lanczos)"),
+    "Magnetic field transformations": ("Transformaciones del campo magnético", "Transformações do campo magnético"),
+    "Gravity corrections and anomalies": ("Correcciones y anomalías gravimétricas", "Correções e anomalias gravimétricas"),
+    "Field continuation": ("Continuación de campos", "Continuação de campos"),
+    "Derivatives and edge enhancement": ("Derivadas y realce de bordes", "Derivadas e realce de bordas"),
+    "Field integration": ("Integración de campos", "Integração de campos"),
+    "Regional–residual separation": ("Separación regional–residual", "Separação regional–residual"),
+    "Wavelength filters": ("Filtros de longitud de onda", "Filtros por comprimento de onda"),
+    "Directional filters": ("Filtros direccionales", "Filtros direcionais"),
+    "Spatial smoothing": ("Suavizado espacial", "Suavização espacial"),
+    "Local statistics and gain": ("Estadística local y ganancia", "Estatística local e ganho"),
+    "SPATIAL / LOCAL WINDOW": ("ESPACIAL / VENTANA LOCAL", "ESPACIAL / JANELA LOCAL"),
+    "SPATIAL / CONVOLUTION": ("ESPACIAL / CONVOLUCIÓN", "ESPACIAL / CONVOLUÇÃO"),
+    "SPATIAL / INTERPOLATION": ("ESPACIAL / INTERPOLACIÓN", "ESPACIAL / INTERPOLAÇÃO"),
+    "MIXED OR FREQUENCY / CONFIGURABLE": ("MIXTO O FRECUENCIA / CONFIGURABLE", "MISTO OU FREQUÊNCIA / CONFIGURÁVEL"),
+}
+_ES.update({key: value[0] for key, value in _FILTER_TRANSLATIONS.items()})
+_PT_EXACT.update({key: value[1] for key, value in _FILTER_TRANSLATIONS.items()})
+
+
 def translate(source):
     """Translate a Processing/UI source string using the active language."""
     value = str(source)
@@ -1515,3 +1581,788 @@ _PT_EXACT.update({
 })
 
 _PT_EXACT.update({"Live preview": "Prévia ao vivo", "Before / after (F6)": "Antes / depois (F6)", "Adjust colours (GeoRamp)": "Ajustar cores (GeoRamp)", "Install GeoRamp": "Instalar GeoRamp", "Preview": "Prévia", "Apply": "Aplicar", "Preview failed: {error}": "Falha na prévia: {error}", "Use a projected raster for filtering.": "Use um ráster projetado para filtrar."})
+
+
+# Inversion result viewer: authored EN/ES/PT labels.
+_ES.update({'Load inversion result': 'Cargar resultado de inversión', 'Inversion viewer': 'Visor de inversiones', 'Inversion result (NPZ)': 'Resultado de inversión (NPZ)', 'Result manifest (JSON)': 'Manifiesto del resultado (JSON)', 'Property (empty: first available)': 'Propiedad (vacío: primera disponible)', 'Depth below mesh top (m)': 'Profundidad bajo el techo de la malla (m)', 'Section output folder': 'Carpeta de salida de cortes', 'Section loading cancelled': 'Carga de cortes cancelada', 'Load saved cell models without interpolation. Horizontal sections use the survey CRS; vertical sections use local distance/elevation axes and are hidden on the geographic map. Open Inversion viewer to inspect them. Old files without cell geometry must be exported again.': 'Carga modelos guardados por celda sin interpolación. Los cortes horizontales usan el CRS del levantamiento; los verticales usan ejes locales de distancia/cota y quedan ocultos en el mapa geográfico. Abra el visor de inversiones para inspeccionarlos. Los archivos antiguos sin geometría de celdas deben exportarse otra vez.', 'Choose inversion result': 'Elegir resultado de inversión', 'No result loaded': 'Ningún resultado cargado', 'Elevation (m)': 'Cota (m)', 'Pick map point': 'Pulsar punto del mapa', 'Draw section line': 'Dibujar línea de corte', 'Automatic color limits': 'Límites de color automáticos', 'Color minimum / maximum': 'Mínimo / máximo de color', 'Apply color limits': 'Aplicar límites de color', 'Show observations and residuals (CSV)': 'Mostrar observaciones y residuos (CSV)', 'Vertical section — local distance / elevation (m)': 'Corte vertical — distancia local / cota (m)', 'Density contrast': 'Contraste de densidad', 'Susceptibility': 'Susceptibilidad', 'MVI amplitude': 'Amplitud MVI', 'MVI X component': 'Componente X MVI', 'MVI Y component': 'Componente Y MVI', 'MVI Z component': 'Componente Z MVI', 'MVI inclination': 'Inclinación MVI', 'MVI declination': 'Declinación MVI', 'Cannot display result: {error}': 'No se puede mostrar el resultado: {error}', 'Containing cell values; inactive cells are NoData. Right-click finishes a line; Esc cancels.': 'Valores de la celda contenedora; las celdas inactivas son NoData. Clic derecho termina una línea; Esc cancela.', 'Map picking requires a valid survey CRS': 'La selección en el mapa requiere un CRS válido del levantamiento', 'Inversion result ready': 'Resultado de inversión listo', 'Open in inversion viewer': 'Abrir en el visor de inversiones'})
+_PT_EXACT.update({'Load inversion result': 'Carregar resultado de inversão', 'Inversion viewer': 'Visualizador de inversões', 'Inversion result (NPZ)': 'Resultado de inversão (NPZ)', 'Result manifest (JSON)': 'Manifesto do resultado (JSON)', 'Property (empty: first available)': 'Propriedade (vazio: primeira disponível)', 'Depth below mesh top (m)': 'Profundidade abaixo do topo da malha (m)', 'Section output folder': 'Pasta de saída dos cortes', 'Section loading cancelled': 'Carregamento de cortes cancelado', 'Load saved cell models without interpolation. Horizontal sections use the survey CRS; vertical sections use local distance/elevation axes and are hidden on the geographic map. Open Inversion viewer to inspect them. Old files without cell geometry must be exported again.': 'Carrega modelos salvos por célula sem interpolação. Os cortes horizontais usam o CRS do levantamento; os verticais usam eixos locais de distância/cota e ficam ocultos no mapa geográfico. Abra o visualizador de inversões para inspecioná-los. Arquivos antigos sem geometria de células devem ser exportados novamente.', 'Choose inversion result': 'Escolher resultado de inversão', 'No result loaded': 'Nenhum resultado carregado', 'Elevation (m)': 'Cota (m)', 'Pick map point': 'Selecionar ponto no mapa', 'Draw section line': 'Desenhar linha de corte', 'Automatic color limits': 'Limites de cor automáticos', 'Color minimum / maximum': 'Mínimo / máximo de cor', 'Apply color limits': 'Aplicar limites de cor', 'Show observations and residuals (CSV)': 'Mostrar observações e resíduos (CSV)', 'Vertical section — local distance / elevation (m)': 'Corte vertical — distância local / cota (m)', 'Density contrast': 'Contraste de densidade', 'Susceptibility': 'Suscetibilidade', 'MVI amplitude': 'Amplitude MVI', 'MVI X component': 'Componente X MVI', 'MVI Y component': 'Componente Y MVI', 'MVI Z component': 'Componente Z MVI', 'MVI inclination': 'Inclinação MVI', 'MVI declination': 'Declinação MVI', 'Cannot display result: {error}': 'Não é possível mostrar o resultado: {error}', 'Containing cell values; inactive cells are NoData. Right-click finishes a line; Esc cancels.': 'Valores da célula que contém o ponto; células inativas são NoData. Clique direito termina uma linha; Esc cancela.', 'Map picking requires a valid survey CRS': 'A seleção no mapa requer um CRS válido do levantamento', 'Inversion result ready': 'Resultado de inversão pronto', 'Open in inversion viewer': 'Abrir no visualizador de inversões'})
+
+_ES.update({'Pixel spacing (m; 0 = native)': 'Espaciado de píxel (m; 0 = nativo)'})
+_PT_EXACT.update({'Pixel spacing (m; 0 = native)': 'Espaçamento de pixel (m; 0 = nativo)'})
+
+
+def inversion_property_label(key):
+    """Present stable model property identifiers in the current interface language."""
+    labels = {
+        "density": translate("Density contrast"),
+        "susceptibility": translate("Susceptibility"),
+        "amplitude": translate("MVI amplitude"),
+        "x": translate("MVI X component"),
+        "y": translate("MVI Y component"),
+        "z": translate("MVI Z component"),
+        "inclination": translate("MVI inclination"),
+        "declination": translate("MVI declination"),
+    }
+    return labels.get(key, key)
+
+
+_VIEWER_MESSAGES = {
+    "Observed data": ("Datos observados", "Dados observados"),
+    "Residuals": ("Residuos", "Resíduos"),
+    "Color minimum exceeds maximum": ("El mínimo de color supera el máximo", "O mínimo de cor excede o máximo"),
+    "Color limits must be finite": ("Los límites de color deben ser finitos", "Os limites de cor devem ser finitos"),
+    "Section output already exists": ("La salida del corte ya existe", "A saída do corte já existe"),
+    "Invalid survey CRS": ("CRS del levantamiento no válido", "CRS do levantamento inválido"),
+    "Cannot create section GeoTIFF": ("No se puede crear el GeoTIFF del corte", "Não é possível criar o GeoTIFF do corte"),
+    "Cannot load section GeoTIFF": ("No se puede cargar el GeoTIFF del corte", "Não é possível carregar o GeoTIFF do corte"),
+    "Section outputs already exist; choose a fresh folder": ("Ya existen salidas de cortes; elija una carpeta nueva", "Já existem saídas de cortes; escolha uma pasta nova"),
+    "Result lacks cell geometry; export again or supply a converted NPZ": ("El resultado no incluye geometría de celdas; expórtelo otra vez o proporcione un NPZ convertido", "O resultado não inclui geometria de células; exporte novamente ou forneça um NPZ convertido"),
+    "Choose one inversion NPZ file": ("Elija un archivo NPZ de inversión", "Escolha um arquivo NPZ de inversão"),
+    "The model has no active cells": ("El modelo no tiene celdas activas", "O modelo não tem células ativas"),
+    "Section exceeds pixel limit; choose a coarser resolution": ("El corte supera el límite de píxeles; elija un espaciado más grueso", "O corte excede o limite de pixels; escolha um espaçamento mais grosso"),
+    "Polyline segments must have positive length": ("Los segmentos de la polilínea deben tener longitud positiva", "Os segmentos da polilinha devem ter comprimento positivo"),
+    "Invalid mesh geometry or active-cell mask": ("Geometría de malla o máscara de celdas activas no válida", "Geometria de malha ou máscara de células ativas inválida"),
+    "CRS must be a WKT or authority string": ("El CRS debe ser una cadena WKT o un código de autoridad", "O CRS deve ser uma string WKT ou um código de autoridade"),
+}
+_ES.update({key: value[0] for key, value in _VIEWER_MESSAGES.items()})
+_PT_EXACT.update({key: value[1] for key, value in _VIEWER_MESSAGES.items()})
+
+_ES.update({
+    'Not recorded': 'Sin registro',
+    'Yes': 'Sí',
+    'No': 'No',
+    'Gravity': 'Gravimetría',
+    'Magnetics': 'Magnetometría',
+    'Fit target met': 'Objetivo de ajuste alcanzado',
+    'Fit target unmet': 'Objetivo de ajuste pendiente',
+    'Iteration limit reached': 'Máximo de iteraciones alcanzado',
+    'Outcome': 'Resultado de la ejecución',
+    'Joint solver convergence': 'Convergencia del solver conjunto',
+    'Iterations completed / maximum': 'Iteraciones completadas / máximo',
+    'WRMS / χ / target χ': 'WRMS / χ / χ objetivo',
+    'Uncertainty σ (min / median / max)': 'Incertidumbre σ (mín / mediana / máx)',
+    'Survey terrain': 'Terreno del levantamiento',
+    'Flat surface below the lowest receiver': 'Superficie plana bajo el receptor más bajo',
+    'Input values used as supplied. No regional or median removed by this run.': 'Se usaron los datos de entrada tal como se entregaron. Esta ejecución no sustrajo regional ni mediana.',
+    'Supplied regional predictions subtracted before fitting': 'Predicciones regionales suministradas y sustraídas antes del ajuste',
+    'Terrain': 'Terreno',
+    'Regional / median': 'Regional / mediana',
+    'Mesh and active cells': 'Malla y celdas activas',
+    'Active cell sizes X × Y × Z (m), min / max': 'Tamaños de celdas activas X × Y × Z (m), mín / máx',
+    'Requested depth / mesh vertical span (m)': 'Profundidad solicitada / extensión vertical de la malla (m)',
+    'Model bounds': 'Límites del modelo',
+    'Data misfit (φd)': 'Desajuste de los datos (φd)',
+    'Regularization (φm)': 'Regularización (φm)',
+    'Iteration': 'Iteración',
+    'Review inversion': 'Revisar inversión',
+    'Compare variants': 'Comparar variantes',
+    'Pick residual on map': 'Seleccionar residuo en el mapa',
+    'Horizontal map colors': 'Escala del mapa horizontal',
+    'Distance (m)': 'Distancia (m)',
+    'A good fit to the observations does not establish model recovery or spatial resolution.': 'Un buen ajuste a las observaciones no demuestra la recuperación del modelo ni su resolución espacial.',
+    'Convergence history not recorded': 'Historial de convergencia sin registro',
+    'Choose comparison result': 'Elegir resultado para comparar',
+    'Comparison requires the same property, units and survey CRS': 'La comparación requiere la misma propiedad, unidades y SRC del levantamiento',
+    'Choose an elevation inside both meshes': 'Elija una cota dentro de ambas mallas',
+    'Current result': 'Resultado actual',
+    'Comparison result': 'Resultado de comparación',
+    'No residual observations available': 'No hay observaciones de residuos disponibles',
+    'Predicted data': 'Datos predichos',
+    'Residual': 'Residuo',
+    'Invalid color limits': 'Límites de color no válidos',
+    'Review inversion result': 'Revisar resultado de inversión',
+    'Fit status unavailable': 'Estado del ajuste sin registro',
+})
+
+_PT_EXACT.update({
+    'Not recorded': 'Sem registro',
+    'Yes': 'Sim',
+    'No': 'Não',
+    'Gravity': 'Gravimetria',
+    'Magnetics': 'Magnetometria',
+    'Fit target met': 'Meta de ajuste atingida',
+    'Fit target unmet': 'Meta de ajuste não atingida',
+    'Iteration limit reached': 'Limite de iterações atingido',
+    'Outcome': 'Resultado da execução',
+    'Joint solver convergence': 'Convergência do solver conjunto',
+    'Iterations completed / maximum': 'Iterações concluídas / máximo',
+    'WRMS / χ / target χ': 'WRMS / χ / χ alvo',
+    'Uncertainty σ (min / median / max)': 'Incerteza σ (mín / mediana / máx)',
+    'Survey terrain': 'Terreno do levantamento',
+    'Flat surface below the lowest receiver': 'Superfície plana abaixo do receptor mais baixo',
+    'Input values used as supplied. No regional or median removed by this run.': 'Os dados de entrada foram usados como fornecidos. Esta execução não subtraiu regional nem mediana.',
+    'Supplied regional predictions subtracted before fitting': 'Previsões regionais fornecidas e subtraídas antes do ajuste',
+    'Terrain': 'Terreno',
+    'Regional / median': 'Regional / mediana',
+    'Mesh and active cells': 'Malha e células ativas',
+    'Active cell sizes X × Y × Z (m), min / max': 'Tamanhos de células ativas X × Y × Z (m), mín / máx',
+    'Requested depth / mesh vertical span (m)': 'Profundidade solicitada / extensão vertical da malha (m)',
+    'Model bounds': 'Limites do modelo',
+    'Data misfit (φd)': 'Desajuste dos dados (φd)',
+    'Regularization (φm)': 'Regularização (φm)',
+    'Iteration': 'Iteração',
+    'Review inversion': 'Revisar inversão',
+    'Compare variants': 'Comparar variantes',
+    'Pick residual on map': 'Selecionar resíduo no mapa',
+    'Horizontal map colors': 'Escala do mapa horizontal',
+    'Distance (m)': 'Distância (m)',
+    'A good fit to the observations does not establish model recovery or spatial resolution.': 'Um bom ajuste às observações não comprova a recuperação do modelo nem sua resolução espacial.',
+    'Convergence history not recorded': 'Histórico de convergência sem registro',
+    'Choose comparison result': 'Escolher resultado para comparação',
+    'Comparison requires the same property, units and survey CRS': 'A comparação requer a mesma propriedade, unidades e SRC do levantamento',
+    'Choose an elevation inside both meshes': 'Escolha uma cota dentro das duas malhas',
+    'Current result': 'Resultado atual',
+    'Comparison result': 'Resultado de comparação',
+    'No residual observations available': 'Nenhuma observação de resíduo disponível',
+    'Predicted data': 'Dados previstos',
+    'Residual': 'Resíduo',
+    'Invalid color limits': 'Limites de cor inválidos',
+    'Review inversion result': 'Revisar resultado da inversão',
+    'Fit status unavailable': 'Estado do ajuste sem registro',
+})
+
+_ES["Supplied mesh and active-cell mask"] = "Malla y máscara de celdas activas suministradas"
+_PT_EXACT["Supplied mesh and active-cell mask"] = "Malha e máscara de células ativas fornecidas"
+_ES.update({
+    "Convergence": "Convergencia",
+    "Rectangular cell grid (from geometry)": "Malla rectangular (según la geometría)",
+    "Axis-aligned cells (from geometry)": "Celdas alineadas con los ejes (según la geometría)",
+    "Recorded terrain surface": "Superficie del terreno registrada",
+    "Unavailable in the saved result or its metadata; this value cannot be inferred reliably.": "No consta en el resultado guardado ni en sus metadatos; este valor no puede deducirse de forma fiable.",
+})
+_PT_EXACT.update({
+    "Convergence": "Convergência",
+    "Rectangular cell grid (from geometry)": "Malha retangular (segundo a geometria)",
+    "Axis-aligned cells (from geometry)": "Células alinhadas aos eixos (segundo a geometria)",
+    "Recorded terrain surface": "Superfície do terreno registrada",
+    "Unavailable in the saved result or its metadata; this value cannot be inferred reliably.": "Ausente no resultado salvo e nos metadados; este valor não pode ser deduzido de forma confiável.",
+})
+
+_CAMPAIGN_MESSAGES = {
+    "Source depth interpretation": (
+        "Interpretación de profundidades",
+        "Interpretação de profundidades",
+    ),
+    "Choose one input in a projected metric CRS. Use level observations and enter their elevation. For point layers, choose a numeric field. Set cell size and search radius for IDW, or use zero cell size for a complete regular lattice. Werner and SPI assume local two-dimensional sources across the selected profile direction. The log records rejection counts and thresholds.": (
+        "Elija una entrada en un CRS proyectado en metros. Use observaciones niveladas e indique su cota. Para puntos, elija un campo numérico. Indique celda y radio de búsqueda para IDW o use una celda de cero para la malla regular completa. Werner y SPI suponen fuentes localmente bidimensionales transversales al perfil. El registro conserva los conteos de rechazo y los umbrales.",
+        "Escolha uma entrada em um SRC projetado em metros. Use observações niveladas e informe a cota. Para pontos, escolha um campo numérico. Informe célula e raio de busca para IDW ou use célula zero para a malha regular completa. Werner e SPI supõem fontes localmente bidimensionais transversais ao perfil. O log registra as contagens de rejeição e os limiares.",
+    ),
+    "Observation field": (
+        "Campo de observación",
+        "Campo de observação",
+    ),
+    "Observation elevation (m)": (
+        "Cota de observación (m)",
+        "Cota de observação (m)",
+    ),
+    "Minimum depth (m)": (
+        "Profundidad mínima (m)",
+        "Profundidade mínima (m)",
+    ),
+    "Maximum depth (m)": (
+        "Profundidad máxima (m)",
+        "Profundidade máxima (m)",
+    ),
+    "Profile direction": (
+        "Dirección del perfil",
+        "Direção do perfil",
+    ),
+    "Window size (samples)": (
+        "Tamaño de ventana (muestras)",
+        "Tamanho da janela (amostras)",
+    ),
+    "Window stride (samples)": (
+        "Paso de ventana (muestras)",
+        "Passo da janela (amostras)",
+    ),
+    "Maximum relative residual": (
+        "Residual relativo máximo",
+        "Resíduo relativo máximo",
+    ),
+    "Maximum condition number": (
+        "Número de condición máximo",
+        "Número de condição máximo",
+    ),
+    "Structural index": (
+        "Índice estructural",
+        "Índice estrutural",
+    ),
+    "Maximum relative depth error": (
+        "Error relativo máximo de profundidad",
+        "Erro relativo máximo de profundidade",
+    ),
+    "Minimum gradient amplitude": (
+        "Amplitud mínima del gradiente",
+        "Amplitude mínima do gradiente",
+    ),
+    "Peak prominence (1/m)": (
+        "Prominencia de pico (1/m)",
+        "Proeminência de pico (1/m)",
+    ),
+    "Source depth catalogue": (
+        "Catálogo de profundidades",
+        "Catálogo de profundidades",
+    ),
+    "Source depth run summary": (
+        "Resumen de la estimación",
+        "Resumo da estimativa",
+    ),
+    "Select exactly one input raster or point layer.": (
+        "Seleccione un solo ráster o una sola capa de puntos.",
+        "Selecione um único ráster ou uma única camada de pontos.",
+    ),
+    "Use an unrotated raster with nonzero pixel spacing.": (
+        "Use un ráster sin rotación y con paso de píxel distinto de cero.",
+        "Use um ráster sem rotação e com espaçamento de pixel diferente de zero.",
+    ),
+    "Select a numeric observation field.": (
+        "Seleccione un campo numérico de observación.",
+        "Selecione um campo numérico de observação.",
+    ),
+    "Source depth estimation cancelled.": (
+        "Estimación de profundidad cancelada.",
+        "Estimativa de profundidade cancelada.",
+    ),
+    "Point input requires one nonempty point per feature.": (
+        "Se requiere un punto no vacío por entidad.",
+        "É necessário um ponto não vazio por feição.",
+    ),
+    "Use regularly spaced points with one observation per cell, or run survey gridding first.": (
+        "Use puntos equiespaciados con una observación por celda o ejecute primero el gridding.",
+        "Use pontos equidistantes com uma observação por célula ou execute primeiro a interpolação.",
+    ),
+    "Euler source depth": (
+        "Profundidad de fuentes por Euler",
+        "Profundidade de fontes por Euler",
+    ),
+    "Werner source depth": (
+        "Profundidad de fuentes por Werner",
+        "Profundidade de fontes por Werner",
+    ),
+    "SPI profile source depth": (
+        "Profundidad de fuentes por SPI de perfiles",
+        "Profundidade de fontes por SPI de perfis",
+    ),
+    "Grid map": (
+        "Mapa de grilla",
+        "Mapa de grade",
+    ),
+    "Quality control map": (
+        "Mapa de control de calidad",
+        "Mapa de controle de qualidade",
+    ),
+    "Interpretation map": (
+        "Mapa de interpretación",
+        "Mapa de interpretação",
+    ),
+    "Inversion report": (
+        "Informe de inversión",
+        "Relatório de inversão",
+    ),
+    "Select a valid inversion summary JSON.": (
+        "Seleccione un JSON de resumen de inversión válido.",
+        "Selecione um JSON de resumo de inversão válido.",
+    ),
+    "Choose layers already loaded in the current project.": (
+        "Elija capas ya cargadas en el proyecto actual.",
+        "Escolha camadas já carregadas no projeto atual.",
+    ),
+    "Enter a title, credits, data licence and processing history.": (
+        "Indique título, créditos, licencia e historial de procesado.",
+        "Informe título, créditos, licença de dados e histórico de processamento.",
+    ),
+    "A layout with that name already exists.": (
+        "Ya existe una composición con ese nombre.",
+        "Já existe um layout com esse nome.",
+    ),
+    "The last layer must have a finite map extent.": (
+        "La última capa debe tener una extensión finita.",
+        "A última camada deve ter uma extensão finita.",
+    ),
+    "Legend": (
+        "Leyenda",
+        "Legenda",
+    ),
+    "↑ Grid north": (
+        "↑ Norte de grilla",
+        "↑ Norte da grade",
+    ),
+    "Unavailable": (
+        "Sin datos",
+        "Indisponível",
+    ),
+    "Normalized RMS: {rms}": (
+        "RMS normalizado: {rms}",
+        "RMS normalizado: {rms}",
+    ),
+    "Iterations: {done} / {total}": (
+        "Iteraciones: {done} / {total}",
+        "Iterações: {done} / {total}",
+    ),
+    "Misfit φd: {start} → {end}": (
+        "Desajuste φd: {start} → {end}",
+        "Desajuste φd: {start} → {end}",
+    ),
+    "Stop reason: {reason}": (
+        "Motivo de parada: {reason}",
+        "Motivo da parada: {reason}",
+    ),
+    "Credits: {text}": (
+        "Créditos: {text}",
+        "Créditos: {text}",
+    ),
+    "Data licence: {text}": (
+        "Licencia: {text}",
+        "Licença: {text}",
+    ),
+    "Processing: {text}": (
+        "Procesado: {text}",
+        "Processamento: {text}",
+    ),
+    "Could not add the layout to the project.": (
+        "No se pudo añadir la composición al proyecto.",
+        "Não foi possível adicionar o layout ao projeto.",
+    ),
+    "Select a single-page TerraWorkbench campaign layout.": (
+        "Seleccione una composición TerraWorkbench de una página.",
+        "Selecione um layout TerraWorkbench de uma página.",
+    ),
+    "QGIS could not export the layout.": (
+        "QGIS no pudo exportar la composición.",
+        "O QGIS não conseguiu exportar o layout.",
+    ),
+    "Campaign layouts": (
+        "Composiciones de campaña",
+        "Layouts de campanha",
+    ),
+    "Create campaign layout": (
+        "Crear composición de campaña",
+        "Criar layout de campanha",
+    ),
+    "Create an editable layout in the project. List overlays first and the layer defining the map extent last. For inversion reports choose the inversion summary JSON. Open the result under Project > Layouts.": (
+        "Cree una composición editable en el proyecto. Ordene primero las capas superpuestas y al final la capa que define la extensión. Para un informe de inversión elija el JSON de resumen. Abra el resultado en Proyecto > Composiciones.",
+        "Crie um layout editável no projeto. Liste primeiro as camadas sobrepostas e por último a camada que define a extensão. Para relatórios de inversão, escolha o JSON de resumo. Abra o resultado em Projeto > Layouts.",
+    ),
+    "Layout template": (
+        "Plantilla de composición",
+        "Modelo de layout",
+    ),
+    "Map layers": (
+        "Capas del mapa",
+        "Camadas do mapa",
+    ),
+    "Layout title": (
+        "Título de la composición",
+        "Título do layout",
+    ),
+    "Data credits": (
+        "Créditos de los datos",
+        "Créditos dos dados",
+    ),
+    "Data licence": (
+        "Licencia de los datos",
+        "Licença dos dados",
+    ),
+    "Processing history": (
+        "Historial de procesado",
+        "Histórico de processamento",
+    ),
+    "Inversion summary JSON": (
+        "JSON de resumen de inversión",
+        "JSON de resumo da inversão",
+    ),
+    "Campaign layout name": (
+        "Nombre de la composición",
+        "Nome do layout",
+    ),
+    "Export campaign layout package": (
+        "Exportar paquete de composición",
+        "Exportar pacote de layout",
+    ),
+    "Choose a TerraWorkbench layout and a new folder. Export the current layout as PNG or PDF with a JSON manifest and document checksum.": (
+        "Elija una composición TerraWorkbench y una carpeta nueva. Exporte a PNG o PDF con un manifiesto JSON y la suma de comprobación del documento.",
+        "Escolha um layout TerraWorkbench e uma pasta nova. Exporte para PNG ou PDF com manifesto JSON e soma de verificação do documento.",
+    ),
+    "Campaign layout": (
+        "Composición de campaña",
+        "Layout de campanha",
+    ),
+    "Export format": (
+        "Formato de exportación",
+        "Formato de exportação",
+    ),
+    "New package folder": (
+        "Carpeta nueva del paquete",
+        "Pasta nova do pacote",
+    ),
+    "Layout document": (
+        "Documento de composición",
+        "Documento do layout",
+    ),
+    "Package manifest": (
+        "Manifiesto del paquete",
+        "Manifesto do pacote",
+    ),
+    "Choose a new package folder.": (
+        "Elija una carpeta nueva para el paquete.",
+        "Escolha uma pasta nova para o pacote.",
+    ),
+    "Thin sheet": (
+        "Lámina delgada",
+        "Lâmina fina",
+    ),
+    "Horizontal cylinder": (
+        "Cilindro horizontal",
+        "Cilindro horizontal",
+    ),
+    "SPI source model": (
+        "Modelo de fuente SPI",
+        "Modelo de fonte SPI",
+    ),
+    "Contact": (
+        "Contacto",
+        "Contato",
+    ),
+}
+_ES.update({key: value[0] for key, value in _CAMPAIGN_MESSAGES.items()})
+_PT_EXACT.update({key: value[1] for key, value in _CAMPAIGN_MESSAGES.items()})
+
+_ES.update({"Input points": "Puntos de entrada", "Easting": "Este", "Northing": "Norte"})
+_PT_EXACT.update({"Input points": "Pontos de entrada", "Easting": "Leste", "Northing": "Norte"})
+
+_EXTRA_CAMPAIGN_MESSAGES = {
+    "IDW cell size (m; 0 = point lattice)": ("Celda IDW (m; 0 = malla puntual)", "Célula IDW (m; 0 = malha pontual)"),
+    "IDW search radius (m)": ("Radio de búsqueda IDW (m)", "Raio de busca IDW (m)"),
+    "Euler and SPI require complete support. Adjust IDW spacing and radius or crop the raster.": (
+        "Euler y SPI requieren soporte completo. Ajuste celda y radio IDW o recorte el ráster.",
+        "Euler e SPI exigem suporte completo. Ajuste a célula e o raio IDW ou recorte o ráster.",
+    ),
+    "IDW requires positive cell size and search radius.": (
+        "IDW requiere celda y radio de búsqueda positivos.", "IDW exige célula e raio de busca positivos.",
+    ),
+    "IDW requires at least three finite observations.": (
+        "IDW requiere al menos tres observaciones finitas.", "IDW exige ao menos três observações finitas.",
+    ),
+    "IDW requires at least three distinct observation locations.": (
+        "IDW requiere al menos tres ubicaciones distintas.", "IDW exige ao menos três locais distintos.",
+    ),
+    "IDW grid must have at least two cells per axis and at most one million cells.": (
+        "La grilla IDW requiere al menos dos celdas por eje y como máximo un millón de celdas.",
+        "A grade IDW exige pelo menos duas células por eixo e no máximo um milhão de células.",
+    ),
+    "nRMS (gravity / magnetics): {gravity} / {magnetics}": (
+        "RMSn (gravedad / magnetismo): {gravity} / {magnetics}",
+        "RMSn (gravidade / magnetismo): {gravity} / {magnetics}",
+    ),
+    "Fit target reached": ("Objetivo de ajuste alcanzado", "Meta de ajuste alcançada"),
+    "Iteration limit reached": ("Límite de iteraciones alcanzado", "Limite de iterações atingido"),
+}
+_ES.update({key: value[0] for key, value in _EXTRA_CAMPAIGN_MESSAGES.items()})
+_PT_EXACT.update({key: value[1] for key, value in _EXTRA_CAMPAIGN_MESSAGES.items()})
+
+_SCOPE_MESSAGES = {
+    "Layouts and manifest only; project and source data are not bundled.": ("Solo composiciones y manifiesto; no se incluyen proyecto ni datos fuente.", "Somente layouts e manifesto; projeto e dados de origem não são incluídos."),
+    "Worms are XY lines per height, not connected LineStringZ.": ("Worms son líneas XY por altura, sin LineStringZ conectadas.", "Worms são linhas XY por altura, sem LineStringZ conectadas."),
+}
+_ES.update({key: value[0] for key, value in _SCOPE_MESSAGES.items()})
+_PT_EXACT.update({key: value[1] for key, value in _SCOPE_MESSAGES.items()})
+
+_ES["Cancel"] = "Cancelar"
+_PT_EXACT["Cancel"] = "Cancelar"
+_ES["Property"] = "Propiedad"
+_PT_EXACT["Property"] = "Propriedade"
+_ES["Cancelled"] = "Cancelado"
+
+_SCENE_MESSAGES = {'View in 3D': ('Ver en 3D', 'Ver em 3D'),
+ 'Representation': ('Representación', 'Representação'),
+ 'Isosurfaces': ('Isosuperficies', 'Isosuperfícies'),
+ 'Voxel centers': ('Centros de vóxeles', 'Centros de voxels'),
+ 'MVI arrows': ('Flechas MVI', 'Setas MVI'),
+ 'Thresholds (comma separated; up to 8)': ('Umbrales (separados por comas; hasta 8)',
+                                           'Limiares (separados por vírgulas; até 8)'),
+ 'Vertical exaggeration': ('Exageración vertical', 'Exagero vertical'),
+ 'Sampling spacing (m)': ('Espaciado de muestreo (m)', 'Espaçamento da amostragem (m)'),
+ 'Cell stride': ('Paso entre celdas', 'Passo entre células'),
+ 'Maximum cells': ('Máximo de celdas', 'Máximo de células'),
+ 'Voxel size (m)': ('Tamaño de vóxel (m)', 'Tamanho de voxel (m)'),
+ 'Vector scale (m/SI)': ('Escala vectorial (m/SI)', 'Escala vetorial (m/SI)'),
+ 'Surface opacity': ('Opacidad de superficies', 'Opacidade das superfícies'),
+ 'Include active horizontal section': ('Incluir corte horizontal activo', 'Incluir seção horizontal ativa'),
+ '3D limits: 2 million samples, 100000 triangles, 20000 cells. Sampling does not add model resolution.': ('Límites '
+                                                                                                          '3D: '
+                                                                                                          '2 '
+                                                                                                          'millones '
+                                                                                                          'de '
+                                                                                                          'muestras, '
+                                                                                                          '100000 '
+                                                                                                          'triángulos, '
+                                                                                                          '20000 '
+                                                                                                          'celdas. '
+                                                                                                          'El '
+                                                                                                          'muestreo '
+                                                                                                          'no '
+                                                                                                          'añade '
+                                                                                                          'resolución '
+                                                                                                          'al '
+                                                                                                          'modelo.',
+                                                                                                          'Limites '
+                                                                                                          '3D: '
+                                                                                                          '2 '
+                                                                                                          'milhões '
+                                                                                                          'de '
+                                                                                                          'amostras, '
+                                                                                                          '100000 '
+                                                                                                          'triângulos, '
+                                                                                                          '20000 '
+                                                                                                          'células. '
+                                                                                                          'A '
+                                                                                                          'amostragem '
+                                                                                                          'não '
+                                                                                                          'acrescenta '
+                                                                                                          'resolução '
+                                                                                                          'ao '
+                                                                                                          'modelo.'),
+ '3D requires an explicitly declared projected CRS in metres.': ('La vista 3D requiere un CRS proyectado en '
+                                                                 'metros declarado explícitamente.',
+                                                                 'A vista 3D exige um SRC projetado em '
+                                                                 'metros declarado explicitamente.'),
+ 'Enter one to eight finite thresholds.': ('Introduzca de uno a ocho umbrales finitos.',
+                                           'Insira de um a oito limiares finitos.'),
+ 'Building 3D scene…': ('Calculando escena 3D…', 'Calculando cena 3D…'),
+ 'Shown {shown} of {eligible} eligible cells; stride {stride}, cap {limit}.': ('Se muestran {shown} de '
+                                                                               '{eligible} celdas elegibles; '
+                                                                               'paso {stride}, límite '
+                                                                               '{limit}.',
+                                                                               'Exibindo {shown} de '
+                                                                               '{eligible} células '
+                                                                               'elegíveis; passo {stride}, '
+                                                                               'limite {limit}.'),
+ 'isosurfaces': ('Isosuperficies', 'Isosuperfícies'),
+ 'voxels': ('Vóxeles', 'Voxels'),
+ 'vectors': ('Vectores', 'Vetores'),
+ 'mesh_box': ('Caja de malla', 'Caixa da malha'),
+ 'terrain': ('Terreno', 'Terreno'),
+ 'section': ('Corte', 'Seção')}
+_ES.update({key: value[0] for key, value in _SCENE_MESSAGES.items()})
+_PT_EXACT.update({key: value[1] for key, value in _SCENE_MESSAGES.items()})
+
+_ES.update({"Profile trace A–A'": "Traza del perfil A–A'", "Vertical section colours": "Colores del corte vertical", "Adjust colours (GeoRamp)": "Ajustar colores (GeoRamp)"})
+_PT_EXACT.update({"Profile trace A–A'": "Traçado do perfil A–A'", "Vertical section colours": "Cores da seção vertical"})
+
+_VIEWER_PRO_MESSAGES = {
+    "Observation coordinate frame": ("Marco de coordenadas de observación", "Referencial de coordenadas de observação"),
+    "Recorded coordinates; CRS not declared": ("Coordenadas registradas; CRS no declarado", "Coordenadas registradas; CRS não declarado"),
+    "Fit coordinate frame does not match its source file": ("El marco de coordenadas del ajuste no corresponde a su archivo de origen", "O referencial do ajuste não corresponde ao arquivo de origem"),
+    "Invalid fit coordinate translation": ("Traslación de coordenadas del ajuste no válida", "Translação de coordenadas do ajuste inválida"),
+    "Fit coordinate frame requires an explicit CRS": ("El marco de coordenadas del ajuste requiere un CRS explícito", "O referencial do ajuste exige um CRS explícito"),
+    "Invalid threshold percentile": ("Percentil de umbral inválido", "Percentil do limiar inválido"),
+    "Invalid histogram settings": ("Configuración del histograma inválida", "Configuração do histograma inválida"),
+    "No finite values for this display scale": ("No hay valores finitos para esta escala visual", "Não há valores finitos para esta escala visual"),
+    "Section coordinates must be finite": ("Las coordenadas de la sección deben ser finitas", "As coordenadas da seção devem ser finitas"),
+    "Invalid section polyline": ("Polilínea de sección inválida", "Polilinha da seção inválida"),
+    "Distance outside section": ("Distancia fuera de la sección", "Distância fora da seção"),
+    "Invalid section plane or coordinate": ("Plano o coordenada de sección inválidos", "Plano ou coordenada da seção inválidos"),
+    "Invalid XY coordinates": ("Coordenadas XY inválidas", "Coordenadas XY inválidas"),
+    "Invalid vertical plane": ("Plano vertical inválido", "Plano vertical inválido"),
+    "Invalid fit array shapes": ("Dimensiones de matrices de ajuste inválidas", "Dimensões das matrizes de ajuste inválidas"),
+    "Fit arrays must be finite": ("Las matrices de ajuste deben ser finitas", "As matrizes de ajuste devem ser finitas"),
+    "Uncertainty must be finite and positive": ("La incertidumbre debe ser finita y positiva", "A incerteza deve ser finita e positiva"),
+    "Invalid section axis": ("Eje de sección inválido", "Eixo da seção inválido"),
+    "Log scale requires positive amplitudes": ("La escala logarítmica requiere amplitudes positivas", "A escala logarítmica exige amplitudes positivas"),
+    "Cannot update display geometry": ("No se puede actualizar la geometría visual", "Não foi possível atualizar a geometria visual"),
+    "Cannot save image": ("No se puede guardar la imagen", "Não foi possível salvar a imagem"),
+    "Choose PNG or SVG": ("Elija PNG o SVG", "Escolha PNG ou SVG"),
+    "No native render settings": ("La vista nativa no tiene configuración de renderizado", "A vista nativa não tem configurações de renderização"),
+    "Mesh box": ("Caja de malla", "Caixa da malha"),
+    "Cannot create local section preview": ("No se puede crear la vista local de la sección", "Não foi possível criar a vista local da seção"),
+    "Scale at camera target": ("Escala en el objetivo de la cámara", "Escala no alvo da câmera"),
+    "Model": ("Modelo", "Modelo"),
+    "Slice": ("Corte", "Corte"),
+    "Section": ("Sección", "Seção"),
+    "Color": ("Color", "Cor"),
+    "Data": ("Datos", "Dados"),
+    "Previous depth": ("Profundidad anterior", "Profundidade anterior"),
+    "Next depth": ("Profundidad siguiente", "Próxima profundidade"),
+    "Play depths": ("Recorrer profundidades", "Percorrer profundidades"),
+    "Animate": ("Animar", "Animar"),
+    "Export horizontal GeoTIFF": ("Exportar corte horizontal GeoTIFF", "Exportar corte horizontal GeoTIFF"),
+    "Export section PNG / SVG": ("Exportar sección PNG / SVG", "Exportar seção PNG / SVG"),
+    "Export section CSV": ("Exportar sección CSV", "Exportar seção CSV"),
+    "Geophysical": ("Geofísica", "Geofísica"),
+    "Sequential": ("Secuencial", "Sequencial"),
+    "Diverging": ("Divergente", "Divergente"),
+    "Log scale (positive amplitudes)": ("Escala logarítmica (amplitudes positivas)", "Escala logarítmica (amplitudes positivas)"),
+    "Opacity (%)": ("Opacidad (%)", "Opacidade (%)"),
+    "Terrain opacity (%)": ("Opacidad del terreno (%)", "Opacidade do terreno (%)"),
+    "Terrain was not recorded for this result": ("Este resultado no tiene terreno registrado", "Este resultado não tem terreno registrado"),
+    "Load an inversion result first": ("Cargue primero un resultado de inversión", "Carregue primeiro um resultado de inversão"),
+    "Terrain opacity is independent of model opacity": ("La opacidad del terreno es independiente de la del modelo", "A opacidade do terreno é independente da opacidade do modelo"),
+    "Choose this representation to generate its layer": ("Elija esta representación para generar su capa", "Escolha esta representação para gerar sua camada"),
+    "MVI arrows are colored by vector amplitude": ("Las flechas MVI se colorean por amplitud del vector", "As setas MVI são coloridas pela amplitude do vetor"),
+    "Vector scale is available for MVI arrows": ("La escala vectorial está disponible para flechas MVI", "A escala vetorial está disponível para setas MVI"),
+    "Automatic: percentiles 2–98 %; signed MVI: ±P98 of absolute values. Outliers saturate.": ("Automático: percentiles 2–98 %; MVI con signo: ±P98 del valor absoluto. Los extremos saturan.", "Automático: percentis 2–98 %; MVI com sinal: ±P98 do valor absoluto. Os extremos saturam."),
+    "Signed MVI components use a diverging palette centered on zero": ("Las componentes MVI con signo usan una paleta divergente centrada en cero", "As componentes MVI com sinal usam uma paleta divergente centrada em zero"),
+    "Log scale requires a nonnegative amplitude property with positive values": ("La escala logarítmica requiere una propiedad de amplitud no negativa con valores positivos", "A escala logarítmica requer uma propriedade de amplitude não negativa com valores positivos"),
+    "Use percentiles 2–98 %": ("Usar percentiles 2–98 %", "Usar percentis 2–98 %"),
+    "Histogram (cell count)": ("Histograma (número de celdas)", "Histograma (número de células)"),
+    "Move over map or section to inspect a cell": ("Mueva el cursor sobre el mapa o la sección para consultar una celda", "Mova o cursor sobre o mapa ou a seção para consultar uma célula"),
+    "NoData": ("Sin datos", "Sem dados"),
+    "Data fit alone does not establish model recovery or spatial resolution.": ("El ajuste de datos por sí solo no determina la recuperación del modelo ni su resolución espacial.", "O ajuste dos dados, por si só, não determina a recuperação do modelo nem sua resolução espacial."),
+    "Normalized residuals (observed − predicted) / σ": ("Residuales normalizados (observado − predicho) / σ", "Resíduos normalizados (observado − predito) / σ"),
+    "Observed vs predicted": ("Observado frente a predicho", "Observado versus predito"),
+    "Uncertainty not recorded": ("Incertidumbre no registrada", "Incerteza não registrada"),
+    "No recorded observation and prediction arrays": ("No se registraron observaciones y predicciones", "Observações e predições não registradas"),
+    "Data fit": ("Ajuste de datos", "Ajuste dos dados"),
+    "Diagnostics": ("Diagnósticos", "Diagnósticos"),
+    "Export HTML report": ("Exportar informe HTML", "Exportar relatório HTML"),
+    "Threshold percentile": ("Percentil del umbral", "Percentil do limiar"),
+    "Moving section plane": ("Plano de corte móvil", "Plano de corte móvel"),
+    "Isometric": ("Isométrica", "Isométrica"),
+    "Plan view": ("Planta", "Planta"),
+    "North view": ("Vista norte", "Vista norte"),
+    "East view": ("Vista este", "Vista leste"),
+    "Camera": ("Cámara", "Câmera"),
+    "Reset camera": ("Restablecer cámara", "Redefinir câmera"),
+    "Capture 3D image": ("Capturar imagen 3D", "Capturar imagem 3D"),
+    "Model span X / Y / Z (m)": ("Extensión del modelo X / Y / Z (m)", "Extensão do modelo X / Y / Z (m)"),
+}
+_ES.update({key: value[0] for key, value in _VIEWER_PRO_MESSAGES.items()})
+_PT_EXACT.update({key: value[1] for key, value in _VIEWER_PRO_MESSAGES.items()})
+
+
+def inversion_scene_part_label(key):
+    labels = {"isosurfaces":"Isosurfaces", "voxels":"Voxel centers", "vectors":"MVI arrows",
+              "section":"Section", "terrain":"Terrain", "mesh_box":"Mesh box"}
+    return translate(labels.get(key,key))
+
+
+_VIEWER_ROUND2 = {
+    "Fit section to panel": ("Ajustar sección al panel", "Ajustar seção ao painel"),
+    "Drag the histogram limits": ("Arrastre los límites del histograma", "Arraste os limites do histograma"),
+    "Normalized residual": ("Residual normalizado", "Resíduo normalizado"),
+    "Count": ("Frecuencia", "Frequência"),
+    "1:1 reference": ("Referencia 1:1", "Referência 1:1"),
+    "Apply": ("Aplicar", "Aplicar"),
+}
+_ES.update({key: value[0] for key, value in _VIEWER_ROUND2.items()})
+_PT_EXACT.update({key: value[1] for key, value in _VIEWER_ROUND2.items()})
+
+
+# Channel gridding: explicit whole-string entries are also inspected by the static auditor.
+_ES.update({'Exclude control-line IDs (comma separated)': 'Excluir IDs de líneas de control (separados por comas)',
+ 'Calculating automatic cell size…': 'Calculando tamaño de celda automático…',
+ 'Load result with the current palette': 'Cargar resultado con la paleta actual',
+ 'Select a point layer and a numeric channel.': 'Seleccionar una capa de puntos y un canal numérico.',
+ 'Choose a projected output CRS.': 'Seleccionar un CRS de salida proyectado.',
+ 'Minimum curvature reached the iteration limit without meeting convergence tolerance.': 'La curvatura mínima alcanzó el límite de iteraciones sin cumplir la tolerancia de convergencia.',
+ 'Automatic cell: {size:.3f}; line spacing {spacing:.3f} / {divisor} (CRS units)': 'Celda automática: '
+                                                                                   '{size:.3f}; espaciado de '
+                                                                                   'líneas {spacing:.3f} / '
+                                                                                   '{divisor} (unidades del '
+                                                                                   'CRS)',
+ 'Automatic cell: {size:.3f} CRS units (point density; no line field)': 'Celda automática: {size:.3f} '
+                                                                        'unidades del CRS (densidad de '
+                                                                        'puntos; sin campo de línea)',
+ 'Calculate automatic cell size': 'Calcular tamaño de celda automático',
+ 'Wait for the automatic cell size before running.': 'Esperar el tamaño de celda automático antes de '
+                                                     'ejecutar.',
+ 'Create grid from channel': 'Crear grilla del canal',
+ 'Advanced…': 'Avanzado…',
+ 'Projected output CRS': 'CRS de salida proyectado',
+ 'Cell size (0 = automatic)': 'Tamaño de celda (0 = automático)',
+ 'Fraction of line spacing': 'Fracción del espaciado de líneas',
+ 'Channel': 'Canal',
+ 'Survey points': 'Puntos del levantamiento',
+ 'Exclude control lines': 'Excluir líneas de control',
+ 'Output GeoTIFF': 'GeoTIFF de salida',
+ 'Search radius (0 = unlimited)': 'Radio de búsqueda (0 = ilimitado)',
+ 'Tolerance (channel units)': 'Tolerancia (unidades del canal)',
+ 'Maximum iterations': 'Máximo de iteraciones',
+ 'Tension (0–1)': 'Tensión (0–1)',
+ 'Blanking distance': 'Distancia de enmascarado',
+ 'Processing canceled.': 'Procesamiento cancelado.',
+ 'Select a line field before excluding control lines.': 'Seleccionar un campo de línea antes de excluir '
+                                                        'líneas de control.',
+ 'Change parameters': 'Cambiar parámetros',
+ 'Minimum-curvature weighting slope (reserved: use 0)': 'Pendiente de ponderación de mínima curvatura '
+                                                        '(reservada: usar 0)'})
+_PT_EXACT.update({'Exclude control-line IDs (comma separated)': 'Excluir IDs de linhas de controle (separados por vírgulas)',
+ 'Calculating automatic cell size…': 'Calculando tamanho de célula automático…',
+ 'Load result with the current palette': 'Carregar resultado com a paleta atual',
+ 'Select a point layer and a numeric channel.': 'Selecionar uma camada de pontos e um canal numérico.',
+ 'Choose a projected output CRS.': 'Selecionar um SRC de saída projetado.',
+ 'Minimum curvature reached the iteration limit without meeting convergence tolerance.': 'A curvatura mínima atingiu o limite de iterações sem cumprir a tolerância de convergência.',
+ 'Automatic cell: {size:.3f}; line spacing {spacing:.3f} / {divisor} (CRS units)': 'Célula automática: '
+                                                                                   '{size:.3f}; espaçamento '
+                                                                                   'de linhas {spacing:.3f} '
+                                                                                   '/ {divisor} (unidades do '
+                                                                                   'SRC)',
+ 'Automatic cell: {size:.3f} CRS units (point density; no line field)': 'Célula automática: {size:.3f} '
+                                                                        'unidades do SRC (densidade de '
+                                                                        'pontos; sem campo de linha)',
+ 'Calculate automatic cell size': 'Calcular tamanho de célula automático',
+ 'Wait for the automatic cell size before running.': 'Aguardar o tamanho de célula automático antes de '
+                                                     'executar.',
+ 'Create grid from channel': 'Criar grade do canal',
+ 'Advanced…': 'Avançado…',
+ 'Projected output CRS': 'SRC de saída projetado',
+ 'Cell size (0 = automatic)': 'Tamanho de célula (0 = automático)',
+ 'Fraction of line spacing': 'Fração do espaçamento de linhas',
+ 'Channel': 'Canal',
+ 'Survey points': 'Pontos do levantamento',
+ 'Exclude control lines': 'Excluir linhas de controle',
+ 'Output GeoTIFF': 'GeoTIFF de saída',
+ 'Search radius (0 = unlimited)': 'Raio de busca (0 = ilimitado)',
+ 'Tolerance (channel units)': 'Tolerância (unidades do canal)',
+ 'Maximum iterations': 'Máximo de iterações',
+ 'Tension (0–1)': 'Tensão (0–1)',
+ 'Blanking distance': 'Distância de mascaramento',
+ 'Processing canceled.': 'Processamento cancelado.',
+ 'Select a line field before excluding control lines.': 'Selecionar um campo de linha antes de excluir '
+                                                        'linhas de controle.',
+ 'Change parameters': 'Alterar parâmetros',
+ 'Minimum-curvature weighting slope (reserved: use 0)': 'Inclinação da ponderação de curvatura mínima '
+                                                        '(reservada: usar 0)'})
+
+
+# append-only filter catalog translations.
+_ES.update({
+    'Apparent magnetic susceptibility (SI)': 'Susceptibilidad magnética aparente (SI)',
+    'Decorrugation (flight-line stripes)': 'Decorrugación (bandas de líneas de vuelo)',
+    'Matched filter (shallow / deep layer)': 'Filtro adaptado (capa somera / profunda)',
+    'Total field intensity (nT)': 'Intensidad del campo total (nT)',
+    'Source layer depth below observation plane (m)': 'Profundidad de la capa bajo el plano de observación (m)',
+    'Source layer thickness (m)': 'Espesor de la capa fuente (m)',
+    'Input field inclination (degrees, RTP = 90)': 'Inclinación del campo de entrada (grados, RTP = 90)',
+    'Input field declination from grid north (degrees)': 'Declinación del campo de entrada desde norte de cuadrícula (grados)',
+    'Flight-line azimuth from grid north (degrees)': 'Azimut de vuelo desde norte de cuadrícula (grados)',
+    'High-pass cutoff wavelength (m)': 'Longitud de onda de corte pasa altos (m)',
+    'Butterworth order': 'Orden Butterworth',
+    'Directional cosine angular half-width (degrees)': 'Semiancho angular del coseno direccional (grados)',
+    'Shallow layer depth (m; 0 = estimate)': 'Profundidad de capa somera (m; 0 = estimar)',
+    'Deep layer depth (m; 0 = estimate)': 'Profundidad de capa profunda (m; 0 = estimar)',
+    'Output layer: 0 = shallow, 1 = deep': 'Capa de salida: 0 = somera, 1 = profunda',
+    'Induced finite-layer model: chi(k)=2 exp(k h) T_RTP(k)/[F (1-exp(-k t))], k in rad/m, F in nT, t=1 m by default. Input RTP: inclination 90, declination 0; TMI: supply grid-north field angles for internal RTP. Output is SI contrast with zero mean. Use for a known flat source layer; remanence, unknown thickness and low inclinations bias results. Downward and RTP gains are capped separately. Blakely (1995), Potential Theory in Gravity and Magnetic Applications.': 'Modelo de capa inducida finita: chi(k)=2 exp(k h) T_RTP(k)/[F (1-exp(-k t))], k en rad/m, F en nT, t=1 m por defecto. Para RTP usa inclinación 90 y declinación 0; para TMI indica ángulos desde norte de cuadrícula para RTP interna. Salida SI de contraste con media cero. Úsalo para una capa plana conocida; remanencia, espesor incierto e inclinaciones bajas sesgan el resultado. Las ganancias RTP y descendente se limitan por separado. Blakely (1995), Potential Theory in Gravity and Magnetic Applications.',
+    'H=1-B_HP(k) C(delta), where C=cos(pi delta/(2 w))^2 inside angular half-width w about the flight-line normal and zero outside. Azimuth is clockwise from grid north. Use to suppress short-wavelength acquisition stripes parallel to flight lines. Inspect the removed component: parallel geological features may also be lost.': 'H=1-B_HP(k) C(delta), con C=cos(pi delta/(2 w))^2 dentro del semiancho angular w alrededor de la normal al vuelo y cero fuera. Azimut horario desde norte de cuadrícula. Suprime bandas de adquisición de longitud de onda corta paralelas al vuelo. Revisa la componente retirada: también puede eliminar rasgos geológicos paralelos.',
+    'P_j=A_j exp(-2 k h_j); H_j=P_j/(P_shallow+P_deep). Positive layer powers are fitted to the radial spectrum. Zero depths request linear log-power fits to its high/low thirds; inspect those statistical depths before interpretation. Use for regional/residual separation of independent source ensembles. Overlapping spectra and correlated geology prevent exact separation. Spector and Grant (1970), doi:10.1190/1.1440092; Syberg (1972), doi:10.1111/j.1365-2478.1972.tb00619.x.': 'P_j=A_j exp(-2 k h_j); H_j=P_j/(P_somera+P_profunda). Ajusta potencias positivas al espectro radial. Profundidades cero solicitan ajustes lineales del logaritmo de potencia en los tercios alto y bajo; revisa estas profundidades estadísticas antes de interpretar. Separa regional y residual de conjuntos independientes. El solapamiento espectral y la geología correlacionada impiden separación exacta. Spector y Grant (1970), doi:10.1190/1.1440092; Syberg (1972), doi:10.1111/j.1365-2478.1972.tb00619.x.',
+})
+_PT_EXACT.update({
+    'Apparent magnetic susceptibility (SI)': 'Suscetibilidade magnética aparente (SI)',
+    'Decorrugation (flight-line stripes)': 'Decorrugação (faixas das linhas de voo)',
+    'Matched filter (shallow / deep layer)': 'Filtro casado (camada rasa / profunda)',
+    'Total field intensity (nT)': 'Intensidade do campo total (nT)',
+    'Source layer depth below observation plane (m)': 'Profundidade da camada abaixo do plano de observação (m)',
+    'Source layer thickness (m)': 'Espessura da camada fonte (m)',
+    'Input field inclination (degrees, RTP = 90)': 'Inclinação do campo de entrada (graus, RTP = 90)',
+    'Input field declination from grid north (degrees)': 'Declinação do campo de entrada desde o norte da grade (graus)',
+    'Flight-line azimuth from grid north (degrees)': 'Azimute de voo desde o norte da grade (graus)',
+    'High-pass cutoff wavelength (m)': 'Comprimento de onda de corte passa-altas (m)',
+    'Butterworth order': 'Ordem Butterworth',
+    'Directional cosine angular half-width (degrees)': 'Semilargura angular do cosseno direcional (graus)',
+    'Shallow layer depth (m; 0 = estimate)': 'Profundidade da camada rasa (m; 0 = estimar)',
+    'Deep layer depth (m; 0 = estimate)': 'Profundidade da camada profunda (m; 0 = estimar)',
+    'Output layer: 0 = shallow, 1 = deep': 'Camada de saída: 0 = rasa, 1 = profunda',
+    'Induced finite-layer model: chi(k)=2 exp(k h) T_RTP(k)/[F (1-exp(-k t))], k in rad/m, F in nT, t=1 m by default. Input RTP: inclination 90, declination 0; TMI: supply grid-north field angles for internal RTP. Output is SI contrast with zero mean. Use for a known flat source layer; remanence, unknown thickness and low inclinations bias results. Downward and RTP gains are capped separately. Blakely (1995), Potential Theory in Gravity and Magnetic Applications.': 'Modelo de camada induzida finita: chi(k)=2 exp(k h) T_RTP(k)/[F (1-exp(-k t))], k em rad/m, F em nT, t=1 m por padrão. Para RTP use inclinação 90 e declinação 0; para TMI informe ángulos desde o norte da grade para RTP interna. Saída SI de contraste com média zero. Use para uma camada plana conhecida; remanência, espessura incerta e inclinações baixas enviesam o resultado. Os ganhos RTP e descendente são limitados separadamente. Blakely (1995), Potential Theory in Gravity and Magnetic Applications.',
+    'H=1-B_HP(k) C(delta), where C=cos(pi delta/(2 w))^2 inside angular half-width w about the flight-line normal and zero outside. Azimuth is clockwise from grid north. Use to suppress short-wavelength acquisition stripes parallel to flight lines. Inspect the removed component: parallel geological features may also be lost.': 'H=1-B_HP(k) C(delta), com C=cos(pi delta/(2 w))^2 dentro da semilargura angular w em torno da normal ao voo e zero fora. Azimute horário desde o norte da grade. Suprime faixas de aquisição de comprimento de onda curto paralelas ao voo. Revise a componente removida: feições geológicas paralelas também podem ser perdidas.',
+    'P_j=A_j exp(-2 k h_j); H_j=P_j/(P_shallow+P_deep). Positive layer powers are fitted to the radial spectrum. Zero depths request linear log-power fits to its high/low thirds; inspect those statistical depths before interpretation. Use for regional/residual separation of independent source ensembles. Overlapping spectra and correlated geology prevent exact separation. Spector and Grant (1970), doi:10.1190/1.1440092; Syberg (1972), doi:10.1111/j.1365-2478.1972.tb00619.x.': 'P_j=A_j exp(-2 k h_j); H_j=P_j/(P_rasa+P_profunda). Ajusta potências positivas ao espectro radial. Profundidades zero solicitam ajustes lineares do logaritmo da potência nos terços alto e baixo; revise estas profundidades estatísticas antes de interpretar. Separa regional e residual de conjuntos independentes. Sobreposição espectral e geologia correlacionada impedem separação exata. Spector e Grant (1970), doi:10.1190/1.1440092; Syberg (1972), doi:10.1111/j.1365-2478.1972.tb00619.x.',
+})

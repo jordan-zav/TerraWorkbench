@@ -82,10 +82,12 @@ def export(output, *, root=ROOT):
     return files, projection
 
 
-def validate(output, files, report_dir):
+def validate(output, files, report_dir, *, verify_only=False):
     output, report_dir = Path(output), Path(report_dir)
     report_dir.mkdir(parents=True, exist_ok=False)
-    report = {"output": str(output), "steps": [], "privacy_findings": [], "import_errors": check_imports(output, files)}
+    report = {"output": str(output), "verification_only": verify_only,
+              "tests_executed": not verify_only,
+              "steps": [], "privacy_findings": [], "import_errors": check_imports(output, files)}
     before_hashes = {relative: hashlib.sha256((output / relative).read_bytes()).hexdigest()
                      for relative in files}
     for relative in files:
@@ -121,7 +123,8 @@ def validate(output, files, report_dir):
     run("ruff", ["-m", "ruff", "check", "."])
     run("package_check", ["scripts/package_plugin.py", "--check-only"])
     run("package_build", ["scripts/package_plugin.py"])
-    run("public_tests", ["-m", "pytest", "-q", "-o", "cache_dir=" + str(report_dir / "pytest-cache"), "--junitxml=" + str(report_dir / "public_tests.xml")])
+    if not verify_only:
+        run("public_tests", ["-m", "pytest", "-q", "-o", "cache_dir=" + str(report_dir / "pytest-cache"), "--junitxml=" + str(report_dir / "public_tests.xml")])
     archives = list((output / "dist").glob("TerraWorkbench-*.zip"))
     report["archives"] = []
     for archive in archives:
@@ -156,10 +159,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--report-dir", type=Path)
+    parser.add_argument("--verify-only", action="store_true",
+                        help="verify privacy, imports, docs, lint and ZIP without running the test suite")
     args = parser.parse_args()
     files, projection = export(args.output)
     report_dir = args.report_dir or args.output.with_name(args.output.name + "-validation")
-    result = validate(args.output.resolve(), files, report_dir.resolve())
+    result = validate(args.output.resolve(), files, report_dir.resolve(), verify_only=args.verify_only)
     result["catalogue_projection"] = projection
     result["manifest_sha256"] = hashlib.sha256((ROOT / "public_manifest.txt").read_bytes()).hexdigest()
     result["source_git_head"] = subprocess.run(

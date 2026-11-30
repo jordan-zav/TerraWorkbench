@@ -728,7 +728,7 @@ class BidirectionalGridder:
 
     def __init__(self, coordinates, values, line_ids, *, trend=False,
                  cross_method="linear", blanking_distance=0., max_line_gap=0.,
-                 max_sample_gap=0.):
+                 max_sample_gap=0., transverse_gradient=None):
         """Configure flight profiles, cross-line interpolation and support limits."""
         xy = np.asarray(coordinates, dtype=float)
         z = np.asarray(values, dtype=float)
@@ -736,6 +736,12 @@ class BidirectionalGridder:
         if xy.ndim != 2 or xy.shape[1] != 2 or z.shape != (len(xy),) or labels.shape != z.shape:
             raise ValueError("Expected N x 2 coordinates, N values and N line IDs.")
         valid = np.isfinite(xy).all(axis=1) & np.isfinite(z)
+        gradient = None
+        if transverse_gradient is not None:
+            gradient = np.asarray(transverse_gradient, dtype=float)
+            if gradient.shape != z.shape or cross_method != "pchip":
+                raise ValueError("Measured transverse gradient requires one value per point and PCHIP.")
+            gradient = gradient[valid]
         if not valid.all():
             xy, z, labels = xy[valid], z[valid], labels[valid]
         if cross_method not in ("linear", "pchip"):
@@ -753,10 +759,57 @@ class BidirectionalGridder:
         self.blanking_distance = blanking_distance
         self.max_line_gap = max_line_gap
         self.max_sample_gap = max_sample_gap
+        self.transverse_gradient = gradient
+        self.transverse_gradient_sign = None
+        self.transverse_gradient_scale = None
 
     def grid(self, x_axis, y_axis, canceled=None, *, boundary=None):
         """Return rows by ascending y and columns by ascending x, with NaN gaps."""
-        from scipy.interpolate import PchipInterpolator
+        self.transverse_gradient_sign = None
+        self.transverse_gradient_scale = None
+        base = self._grid(x_axis, y_axis, None, canceled, boundary)
+        if self.transverse_gradient is None:
+            return base
+        from scipy.interpolate import RegularGridInterpolator
+
+        step = float(x_axis[1] - x_axis[0])
+        dy, dx = np.gradient(base, step, step)
+        across = self.frame[:, 1]
+        sampled = RegularGridInterpolator(
+            (y_axis, x_axis), dx * across[0] + dy * across[1], bounds_error=False,
+        )
+        gradient = self.transverse_gradient
+        predicted = np.empty(len(self.points))
+        for i in range(0, len(self.points), 65536):
+            if canceled and canceled():
+                raise InterruptedError("Processing canceled.")
+            block = slice(i, i + 65536)
+            predicted[block] = sampled(self.points[block, ::-1])
+        usable = np.isfinite(gradient) & np.isfinite(predicted)
+        # The sign test cannot see a units error, so compare typical magnitudes first.
+        # Kemess (nT/m, 250 m lines, 50 m cells) gives 1.5; nT/km would give about 1500.
+        measured_size = np.median(abs(gradient[usable])) if usable.any() else np.nan
+        gridded_size = np.median(abs(predicted[usable])) if usable.any() else np.nan
+        scale = measured_size / gridded_size if gridded_size > 0 else np.nan
+        self.transverse_gradient_scale = float(scale)
+        if not np.isfinite(scale) or not .1 <= scale <= 10.:
+            raise ValueError(
+                f"The measured transverse gradient is {scale:.3g} times the gradient of the gridded "
+                "field. Check that it is expressed in nT per CRS unit (nT/m)."
+            )
+        # Estimate sign on moderate gradients, keeping strong bodies out of the calibration.
+        usable &= (abs(gradient) < 5.) & (abs(predicted) < 5.)
+        observed, expected = gradient[usable], predicted[usable]
+        if (len(observed) < 3 or not np.ptp(observed) or not np.ptp(expected)):
+            raise ValueError("Unable to determine the direction of the measured transverse gradient.")
+        correlation = np.corrcoef(observed, expected)[0, 1]
+        if not np.isfinite(correlation) or abs(correlation) < .1:
+            raise ValueError("Unable to determine the direction of the measured transverse gradient.")
+        self.transverse_gradient_sign = int(np.sign(correlation))
+        return self._grid(x_axis, y_axis, gradient * self.transverse_gradient_sign, canceled, boundary)
+
+    def _grid(self, x_axis, y_axis, gradient, canceled, boundary):
+        from scipy.interpolate import CubicHermiteSpline, PchipInterpolator
         from scipy.ndimage import map_coordinates
 
         x_axis, y_axis = np.asarray(x_axis, dtype=float), np.asarray(y_axis, dtype=float)
@@ -782,10 +835,13 @@ class BidirectionalGridder:
         scale = np.ptp(self.points, axis=0).max()
         if self.trend:
             plane, values = _remove_plane(self.points, values, self.origin, scale, canceled)
+            if gradient is not None:
+                gradient = gradient - (plane[1:] @ self.frame[:, 1]) / scale
 
         epsilon = step*1e-8
         offsets = np.full((len(self.groups), len(u)), np.nan)
         profiles = np.full_like(offsets, np.nan)
+        slopes = None if gradient is None else np.full_like(offsets, np.nan)
         for i, group in enumerate(self.groups):
             check_cancel()
             xy = (self.points[group]-self.origin) @ self.frame
@@ -806,6 +862,13 @@ class BidirectionalGridder:
                               (abs(u-axis[right]) <= epsilon) | (abs(u-axis[left]) <= epsilon))
             offsets[i, supported] = np.interp(u[supported], axis, offset)
             profiles[i, supported] = np.interp(u[supported], axis, z)
+            if slopes is not None:
+                measured = gradient[group[order]]
+                finite = np.isfinite(measured)
+                total = np.add.reduceat(np.where(finite, measured, 0.), starts)
+                number = np.add.reduceat(finite.astype(int), starts)
+                averaged = np.divide(total, number, out=np.full(len(axis), np.nan), where=number > 0)
+                slopes[i, supported] = np.interp(u[supported], axis, averaged)
 
         aligned = np.full((len(v), len(u)), np.nan)
         for i, column in enumerate(profiles.T):
@@ -814,6 +877,9 @@ class BidirectionalGridder:
             if not valid.any():
                 continue
             axis, z = _collapse_profile(offsets[valid, i], column[valid])
+            measured = None
+            if slopes is not None:
+                _, measured = _collapse_profile(offsets[valid, i], slopes[valid, i])
             splits = np.flatnonzero(np.diff(axis) > self.max_line_gap)+1 if self.max_line_gap else []
             for indices in np.split(np.arange(len(axis)), splits):
                 if len(indices) < 2:
@@ -821,8 +887,16 @@ class BidirectionalGridder:
                 x = axis[indices]
                 targets = (v >= x[0]-epsilon) & (v <= x[-1]+epsilon)
                 query = np.clip(v[targets], x[0], x[-1])
-                aligned[targets, i] = (np.interp(query, x, z[indices]) if self.cross_method == "linear"
-                                       else PchipInterpolator(x, z[indices])(query))
+                if self.cross_method == "linear":
+                    aligned[targets, i] = np.interp(query, x, z[indices])
+                    continue
+                pchip = PchipInterpolator(x, z[indices])
+                if measured is not None:
+                    default = pchip.derivative()(x)
+                    supplied = measured[indices]
+                    derivative = np.where(np.isfinite(supplied), .75 * default + .25 * supplied, default)
+                    pchip = CubicHermiteSpline(x, z[indices], derivative)
+                aligned[targets, i] = pchip(query)
 
         # Use a support raster to avoid interpolating across the footprint edge.
         supported = np.isfinite(aligned)
@@ -931,3 +1005,82 @@ class SincGridder:
         if progress is not None:
             progress(1.0)
         return result.reshape(xx.shape)
+
+
+class DistanceGridder:
+    """Evaluate nearest-neighbour and IDW in projected metres.
+
+    A single neighbour gives nearest-neighbour interpolation. The search radius
+    is in metres, power is dimensionless, and outputs retain the input field
+    unit. Missing support uses nodata. Evaluation returns float32 grid values.
+    """
+
+    def __init__(self, coordinates, values):
+        """Build the index from sample coordinates in metres and field values."""
+        from scipy.spatial import cKDTree
+
+        self.tree = cKDTree(coordinates)
+        self.values = np.asarray(values)
+
+    def nearest_distances(self, query):
+        """Return the nearest observation distance in metres for each query."""
+        distances, _ = self.tree.query(query, k=1)
+        return distances
+
+    def evaluate(self, query, k, query_radius, power, nodata):
+        """Evaluate a batch of projected east/north query coordinates."""
+        query = np.asarray(query)
+        values = self.values
+        tree = self.tree
+        distances, indices = tree.query(
+            query, k=k, distance_upper_bound=query_radius, workers=-1
+        )
+        if k == 1:
+            valid = np.isfinite(distances) & (indices < len(values))
+            result = np.full(query.shape[0], nodata, dtype=np.float32)
+            result[valid] = values[indices[valid]]
+        else:
+            distances = np.asarray(distances)
+            indices = np.asarray(indices)
+            valid = np.isfinite(distances) & (indices < len(values))
+            safe_indices = np.where(valid, indices, 0)
+            exact = valid & (distances <= np.finfo(float).eps)
+            weights = np.zeros_like(distances, dtype=np.float64)
+            weights[valid & ~exact] = 1.0 / distances[valid & ~exact] ** power
+            weighted = np.sum(weights * values[safe_indices], axis=1)
+            weight_sum = np.sum(weights, axis=1)
+            result = np.full(query.shape[0], nodata, dtype=np.float64)
+            usable = weight_sum > 0.0
+            result[usable] = weighted[usable] / weight_sum[usable]
+            exact_rows = np.any(exact, axis=1)
+            if np.any(exact_rows):
+                first_exact = np.argmax(exact[exact_rows], axis=1)
+                exact_indices = safe_indices[exact_rows, first_exact]
+                result[exact_rows] = values[exact_indices]
+            result = result.astype(np.float32)
+        return result
+def suggest_survey_cell_size(coordinates, line_ids=None, divisor=4, line_spacing=None):
+    """Automatic cell size in coordinate units, preserving Processing policy.
+
+    Prefer a precomputed bidirectional line_spacing/divisor; otherwise use
+    suggest_flight_cell_size for line identifiers. Without lines use sqrt of
+    bounding-box area / observation count (including repeated observations).
+    Supply finite projected coordinates; no CRS/unit conversion is performed.
+    """
+    import math
+
+    coordinates = np.asarray(coordinates)
+    if coordinates.ndim != 2 or coordinates.shape[1] != 2 or not len(coordinates):
+        raise ValueError("Nonempty two-dimensional survey coordinates are required")
+    if line_spacing is not None:
+        return line_spacing / divisor
+    if line_ids is not None:
+        return suggest_flight_cell_size(coordinates, line_ids, divisor)
+    minimum = coordinates.min(axis=0)
+    maximum = coordinates.max(axis=0)
+    width, height = maximum - minimum
+    if width <= 0.0 or height <= 0.0:
+        raise ValueError("The survey points do not span a two-dimensional area.")
+    return math.sqrt(width * height / len(coordinates))
+
+

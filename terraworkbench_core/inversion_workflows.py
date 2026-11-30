@@ -50,6 +50,18 @@ def input_provenance(inputs, options):
     )
 
 
+def uncertainty_range(sigma):
+    """Summarize the standard deviations actually supplied to a solve."""
+    return [float(np.min(sigma)), float(np.median(sigma)), float(np.max(sigma))]
+
+
+def terrain_source(options):
+    """Identify whether active cells came from a supplied mesh, surveyed terrain or a flat surface."""
+    if options.get("mesh") is not None:
+        return "mesh"
+    return "survey" if options.get("topography") is not None else "flat"
+
+
 def save_manifest(path, manifest):
     target = Path(path)
     staged = target.with_name(target.name + ".tmp")
@@ -71,6 +83,7 @@ def run_joint_inversion_workflow(
     regional_gravity=None,
     regional_magnetics=None,
     require_convergence=False,
+    crs="",
     **options,
 ):
     """Run joint gravity/TMI and retain models, residuals, VTK and provenance.
@@ -81,6 +94,7 @@ def run_joint_inversion_workflow(
     require_convergence rejects a finite but unconverged solve after retaining
     its diagnostics/artifacts with a failed manifest. Exact existing outputs
     are never reused. Native compression/VTK writes are not interruptible.
+    crs records a declared WKT or authority string without requiring a CRS engine.
     """
     from .inversion import (
         run_joint_cross_gradient_inversion,
@@ -90,10 +104,12 @@ def run_joint_inversion_workflow(
 
     if type(require_convergence) is not bool:
         raise ValueError("require_convergence must be boolean")
+    if not isinstance(crs, str):
+        raise ValueError("crs must be a WKT or authority string")
     output = Path(output_directory)
     output.mkdir(parents=True, exist_ok=False)
     manifest = dict(
-        state="running", kind="joint_gravity_susceptibility", schema_version=2
+        state="running", kind="joint_gravity_susceptibility", schema_version=2, crs=crs
     )
     path = output / "run.json"
     save_manifest(path, manifest)
@@ -177,6 +193,7 @@ def run_joint_inversion_workflow(
             cell_widths=result.mesh.h_gridded,
             predicted_gravity_residual=result.predicted_gravity,
             predicted_magnetics_residual=result.predicted_magnetics,
+            topography=np.asarray(options.get("topography") if options.get("topography") is not None else [], dtype=float).reshape(-1, 3),
             **arrays,
             **models,
         )
@@ -206,6 +223,14 @@ def run_joint_inversion_workflow(
                 comments="",
             )
         manifest.update(
+            mesh_type=type(result.mesh).__name__,
+            model_depth=options.get("depth") if options.get("mesh") is None else None,
+            terrain=terrain_source(options),
+            regional_treatment="supplied" if regional_gravity is not None or regional_magnetics is not None else "input",
+            regional_channels=[name for name, values in (("gravity", regional_gravity), ("magnetics", regional_magnetics))
+                               if values is not None],
+            uncertainties={"gravity": uncertainty_range(arrays["gravity_std"]),
+                           "magnetics": uncertainty_range(arrays["magnetic_std"])},
             diagnostics=result.diagnostics,
             history=result.history,
             numerical_status="converged"

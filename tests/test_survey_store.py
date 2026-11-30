@@ -1,5 +1,6 @@
 import json
 import sqlite3
+from pathlib import Path
 
 import numpy as np
 import pyarrow as pa
@@ -7,6 +8,7 @@ import pyarrow.parquet as pq
 import pytest
 
 from compat.survey_store import Formula, SurveyStore
+from terraworkbench_core.survey_store import available_name
 
 
 @pytest.fixture
@@ -30,6 +32,41 @@ def test_import_selection_filter_and_reopen(survey):
     reopened = SurveyStore(store.root)
     assert len(reopened.channels(database)) == 5
     assert source.read_text().startswith("line,x,y,mag,base")
+
+
+def test_processing_result_is_reopened_with_relative_paths(survey):
+    store, database, _ = survey
+    output = store.root / "results" / "run" / "grid.tif"
+    output.parent.mkdir()
+    output.write_bytes(b"existing algorithm output")
+    recipe = {"algorithm": "terraworkbench:grid_survey_points", "filters": {"line": ["001"]}}
+    store.record_processing_result(database, recipe, {"OUTPUT": "results/run/grid.tif"})
+    event = SurveyStore(store.root).history(database)[-1]
+    assert event["action"] == "processing_result"
+    assert json.loads(event["details"]) == {
+        "recipe": recipe,
+        "outputs": {"OUTPUT": "results/run/grid.tif"},
+    }
+    with pytest.raises(ValueError):
+        store.record_processing_result(database, recipe, {"OUTPUT": "../input.csv"})
+    assert SurveyStore(store.root).history(database)[-1] == event
+
+
+def test_filtered_batches_keep_original_row_identity(survey):
+    store, database, _ = survey
+    versions = {row["name"]: row["version_id"] for row in store.channels(database)}
+    scanned = []
+    batches = list(store.batches(
+        database, ["mag"], batch_size=1, filters={"line": ["001"]},
+        row_key="source_row", expected_versions=versions, scanned=scanned.append,
+    ))
+    assert scanned == [1, 2, 3]
+    assert pa.Table.from_batches(batches).to_pydict() == {
+        "mag": ["100", None], "source_row": [0, 2],
+    }
+    versions["mag"] = "stale"
+    with pytest.raises(ValueError, match="versions changed"):
+        list(store.batches(database, ["mag"], expected_versions=versions))
 
 
 def test_versioned_formula_and_nulls(survey):
@@ -78,12 +115,108 @@ def test_cancel_and_conflicts_leave_original_untouched(survey, tmp_path):
         store.derive(database, "canceled", 'c("mag") + 1', canceled=lambda: True)
     with pytest.raises(InterruptedError):
         store.import_file(source, "cancel", canceled=lambda: True)
-    with pytest.raises(sqlite3.IntegrityError):
+    with pytest.raises(ValueError, match="database name is already in use"):
         store.import_file(source)
     assert list((store.root / "databases").rglob("*.parquet")) == before
     assert not list(store.root.rglob("*.partial"))
     with pytest.raises(ValueError):
         SurveyStore(tmp_path, create=True)
+
+
+def test_archived_names_reserved_for_import_rename_and_duplicate(survey):
+    store, database, source = survey
+    second = store.import_file(source, "input_2")
+    store.archive(database)
+    used = {row["name"] for row in store.databases(include_archived=True)}
+    assert available_name("input", used) == "input_3"
+    for operation in (
+        lambda: store.import_file(source),
+        lambda: store.rename_database(second, "input"),
+        lambda: store.duplicate_database(second, "input"),
+    ):
+        with pytest.raises(ValueError, match="including archived entries"):
+            operation()
+    store.archive(second, "base")
+    for operation in (store.rename_channel, store.duplicate_channel):
+        with pytest.raises(ValueError, match="channel name is already in use"):
+            operation(second, "mag", "base")
+
+
+def test_delete_archived_channel_preserves_shared_data_and_lineage(survey):
+    store, database, _ = survey
+    store.derive(database, "adjusted", 'c("mag") - c("base")')
+    store.derive(database, "child", 'c("adjusted") * 2')
+    paths = {row["name"]: store.root / row["path"] for row in store.channels(database)}
+    with pytest.raises(ValueError, match="Archive the channel"):
+        store.delete_archived_channel(database, "mag")
+    store.archive(database, "mag")
+    store.delete_archived_channel(database, "mag")
+    assert paths["mag"].is_file()
+    assert "mag" not in {row["name"] for row in store.channels(database, include_archived=True)}
+    store.archive(database, "adjusted")
+    store.delete_archived_channel(database, "adjusted")
+    assert not paths["adjusted"].exists()
+    assert values(store, database, ["child"])["child"] == [190., 208., None]
+    pipeline = store.channel_pipeline(database, "child")
+    assert {row["name"] for row in pipeline["nodes"].values() if row.get("deleted")} == {"mag", "adjusted"}
+
+
+def test_delete_archived_database_preserves_shared_versions_and_source(survey):
+    store, database, source = survey
+    path = store.root / store.channels(database)[0]["path"]
+    duplicate = store.duplicate_database(database, "copy")
+    relative_map = f"results/survey_{database}_123456789a.gpkg"
+    linked_map = store.root / relative_map
+    linked_map.write_bytes(b"map shared through a processing record")
+    store.record_processing_result(database, {"algorithm": "map"}, {"OUTPUT": relative_map})
+    store.record_processing_result(duplicate, {"algorithm": "map"}, {"OUTPUT": relative_map})
+    own_map = store.root / f"results/survey_{database}_23456789ab.gpkg"
+    own_map.write_bytes(b"map exclusive to the original database")
+    with pytest.raises(ValueError, match="Archive the database"):
+        store.delete_archived_database(database)
+    with sqlite3.connect(store.catalogue) as db:
+        db.execute("CREATE TABLE gdb_lines(database_id TEXT)")
+        db.executemany("INSERT INTO gdb_lines VALUES(?)", [(database,), (duplicate,)])
+    store.archive(database)
+    store.delete_archived_database(database)
+    assert store.history(database) == store.channels(database, include_archived=True) == []
+    with sqlite3.connect(store.catalogue) as db:
+        assert db.execute("SELECT database_id FROM gdb_lines").fetchall() == [(duplicate,)]
+    assert path.exists() and source.exists()
+    assert linked_map.exists() and not own_map.exists()
+    assert values(store, duplicate, ["mag"])["mag"] == ["100", "110", None]
+    store.archive(duplicate)
+    store.delete_archived_database(duplicate)
+    assert not path.exists() and not linked_map.exists() and source.exists()
+
+
+def test_delete_rolls_back_catalogue_and_previously_removed_files(survey, monkeypatch):
+    store, database, _ = survey
+    store.derive(database, "new", 'c("mag") - c("base")')
+    output = store.root / "results" / "grid.tif"
+    output.write_bytes(b"registered result")
+    store.record_processing_result(database, {"algorithm": "grid"}, {"OUTPUT": "results/grid.tif"})
+    paths = list((store.root / "databases").rglob("*.parquet")) + [output]
+    before = {path: path.read_bytes() for path in paths}
+    store.archive(database)
+    history = store.history(database)
+    unlink = Path.unlink
+
+    def fail_last_file(path, *args, **kwargs):
+        if path == output:
+            raise PermissionError("locked on disk")
+        return unlink(path, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "unlink", fail_last_file)
+        with pytest.raises(PermissionError, match="locked on disk"):
+            store.delete_archived_database(database)
+    assert {path: path.read_bytes() for path in paths} == before
+    assert store.history(database) == history
+    assert store.databases() == []
+    assert store.databases(include_archived=True)[0]["id"] == database
+    store.delete_archived_database(database)
+    assert not any(path.exists() for path in paths)
 
 
 @pytest.mark.parametrize("expression", ["__import__('os')", "c('x').sum()", "[x for x in c('x')]", "c('x') ** 100", "1+2"])

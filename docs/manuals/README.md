@@ -1,6 +1,6 @@
 # Complete manual / Manual completo
 
-28 chapters in each language, from import and channel management to geophysical processing, inversion, uncertainty, APIs and publication.
+31 chapters in each language, from import and channel management to geophysical processing, inversion, uncertainty, APIs and publication.
 
 - [English](en/README.md)
 - [Español](es/README.md)

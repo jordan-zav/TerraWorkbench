@@ -138,7 +138,7 @@ def run_magnetic_grid_pipeline(
     try:
         for name, values in products.items():
             check()
-            filename = name + ".tif"
+            filename = ("TGA" if name == "AS" else name) + ".tif"
             filenames.append(filename)
             target = gdal.GetDriverByName("GTiff").Create(
                 str(staging / filename),
@@ -176,7 +176,7 @@ def run_magnetic_grid_pipeline(
                 target.FlushCache()
             finally:
                 target = None
-        recipe["products"] = {name: name + ".tif" for name in products}
+        recipe["products"] = {name: ("TGA" if name == "AS" else name) + ".tif" for name in products}
         filenames.append("recipe.json")
         (staging / "recipe.json").write_text(
             json.dumps(recipe, indent=2, allow_nan=False), encoding="utf-8"
@@ -200,7 +200,7 @@ def run_magnetic_grid_pipeline(
         return {
             "directory": str(destination),
             "recipe": str(destination / "recipe.json"),
-            "products": {name: str(destination / (name + ".tif")) for name in products},
+            "products": {name: str(destination / recipe["products"][name]) for name in products},
         }
     except BaseException:
         folder = destination if published else staging

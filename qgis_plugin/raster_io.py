@@ -1,6 +1,6 @@
 """Raster conversion helpers shared by TerraWorkbench algorithms."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import os
 from typing import Optional
 
@@ -9,6 +9,8 @@ from osgeo import gdal
 from qgis.core import QgsProcessingException
 
 from .dependencies import import_xarray
+from ..terraworkbench_core.spectral import nearest_fill_workspace
+from ..ui.i18n import text
 
 
 @dataclass
@@ -21,6 +23,7 @@ class RasterGrid:
     nodata: Optional[float]
     metadata: dict
     source_path: str
+    unit: str = ""
 
 
 @dataclass
@@ -68,6 +71,7 @@ def read_raster_source(source, band_number):
         nodata=band.GetNoDataValue(),
         metadata=dataset.GetMetadata() or {},
         source_path=source,
+        unit=band.GetUnitType() or dataset.GetMetadataItem("TW_UNIT") or "",
     )
     dataset = None
     return grid
@@ -84,7 +88,60 @@ def nodata_mask(grid):
     return mask
 
 
-def to_regular_data_array(grid, fill_missing=False):
+def raster_window(grid, rows, columns):
+    """Slice a regular raster in storage order and move its georeference."""
+    x, dx, rx, y, ry, dy = grid.geotransform
+    return replace(grid, values=grid.values[rows, columns],
+                   geotransform=(x + columns.start * dx, dx, rx, y + rows.start * dy, ry, dy))
+
+
+def spectral_context(grid, extent, feedback, margin=10_000):
+    """Return the data around an optional final extent and its relative crop."""
+    x, dx, rx, y, ry, dy = grid.geotransform
+    if not np.isclose(rx, 0.) or not np.isclose(ry, 0.) or not (dx and dy):
+        raise QgsProcessingException(text(
+            "Use a regular raster without rotation.", "Usa un ráster regular sin rotación.",
+            "Use um raster regular sem rotação."))
+
+    def axis(origin, step, size, limits):
+        if limits is None:
+            return slice(0, size), slice(0, size)
+        low, high = sorted((value - origin) / step for value in limits)
+        start, stop = max(0, int(np.floor(low))), min(size, int(np.ceil(high)))
+        if start >= stop:
+            raise QgsProcessingException(text(
+                "The final extent does not intersect the input raster.",
+                "La extensión final no coincide con el ráster de entrada.",
+                "A extensão final não intersecta o raster de entrada."))
+        cells = int(np.ceil(margin / abs(step)))
+        first, last = max(0, start - cells), min(size, stop + cells)
+        return slice(first, last), slice(start - first, stop - first)
+
+    columns, out_columns = axis(x, dx, grid.values.shape[1], None if extent is None else
+                                (extent.xMinimum(), extent.xMaximum()))
+    rows, out_rows = axis(y, dy, grid.values.shape[0], None if extent is None else
+                          (extent.yMinimum(), extent.yMaximum()))
+    working = raster_window(grid, rows, columns)
+    valid = ~nodata_mask(working)
+    crop = (out_rows, out_columns)
+    if not valid[crop].any():
+        raise QgsProcessingException(text(
+            "The final extent contains no valid samples.",
+            "La extensión final no contiene muestras válidas.",
+            "A extensão final não contém amostras válidas."))
+    margins = (valid[:out_rows.start].any(), valid[out_rows.stop:].any(),
+               valid[:, :out_columns.start].any(), valid[:, out_columns.stop:].any())
+    if extent is not None and not all(margins):
+        feedback.pushWarning(text(
+            "Available data do not surround the final extent on all four sides. Edge effects may remain.",
+            "Los datos disponibles no rodean la extensión final por los cuatro lados. Pueden quedar efectos de borde.",
+            "Os dados disponíveis não cercam a extensão final nos quatro lados. Podem restar efeitos de borda."))
+    working.metadata = dict(grid.metadata, TW_RTP_CONTEXT_METRES=str(margin),
+                            TW_RTP_DATA_AROUND=",".join(str(int(value)) for value in margins))
+    return working, crop
+
+
+def to_regular_data_array(grid, fill_missing=False, *, allow_missing=False):
     """Convert a north-up projected raster into Harmonica grid convention."""
     transform = grid.geotransform
     if not np.isclose(transform[2], 0.0) or not np.isclose(transform[4], 0.0):
@@ -94,7 +151,7 @@ def to_regular_data_array(grid, fill_missing=False):
     if np.isclose(transform[1], 0.0) or np.isclose(transform[5], 0.0):
         raise QgsProcessingException("The raster has an invalid pixel size.")
     missing = nodata_mask(grid)
-    if missing.any() and not fill_missing:
+    if missing.any() and not (fill_missing or allow_missing):
         raise QgsProcessingException(
             "FFT transformations require a complete regular grid without NoData or "
             "non-finite cells. Fill or crop gaps before running this algorithm."
@@ -104,13 +161,14 @@ def to_regular_data_array(grid, fill_missing=False):
     easting = transform[0] + (np.arange(columns) + 0.5) * transform[1]
     northing = transform[3] + (np.arange(rows) + 0.5) * transform[5]
     values = grid.values
-    if missing.any():
-        if missing.all():
-            raise QgsProcessingException("The raster has no finite observations to support FFT processing.")
-        from scipy.ndimage import distance_transform_edt
-        indices = distance_transform_edt(missing, return_distances=False, return_indices=True)
-        values = values[tuple(indices)]
+    if missing.any() and fill_missing:
+        try:
+            values = nearest_fill_workspace(values, missing)
+        except ValueError as error:
+            raise QgsProcessingException(str(error)) from error
         grid.metadata = dict(grid.metadata, TW_NODATA="Nearest-filled FFT workspace only; original mask restored")
+    elif missing.any():
+        values = np.where(missing, np.nan, values)
 
     flip_vertical = rows > 1 and northing[1] < northing[0]
     flip_horizontal = columns > 1 and easting[1] < easting[0]
@@ -143,7 +201,7 @@ def restore_raster_order(values, orientation):
     return restored
 
 
-def write_geotiff(output_path, values, grid, description, output_nodata=None, *, float32=False):
+def write_geotiff(output_path, values, grid, description, output_nodata=None, *, float32=False, unit=None):
     """Write a georeferenced floating-point GeoTIFF.
 
     TW_PREVIEW metadata selects uncompressed Float32 temporary storage to avoid
@@ -172,6 +230,8 @@ def write_geotiff(output_path, values, grid, description, output_nodata=None, *,
     band = dataset.GetRasterBand(1)
     band.WriteArray(np.asarray(values, dtype=np.float32 if float32 else np.float64))
     band.SetDescription(description)
+    if unit is not None:
+        band.SetUnitType(unit)
     if output_nodata is not None:
         band.SetNoDataValue(float(output_nodata))
     band.FlushCache()

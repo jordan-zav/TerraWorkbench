@@ -6,58 +6,76 @@
 
 Documento gerado do código. Assinaturas, IDs e docstrings originais preservam idioma técnico; notas editoriais e navegação são localizadas. Dataclasses podem gerar construtores: campos anotados não são necessariamente argumentos. Defaults não são parâmetros físicos recomendados. Definições não contam métodos científicos independentes nem garantem API estável.
 
-94 módulo · 406 definições · 120 operações registradas.
+[API / CLI](../../manuals/pt/25_api_workflows.md#package-api)
+
+117 módulo · 573 definições · 120 operações registradas.
 
 | Módulo | Capítulo | Definições | Operações registradas |
 | --- | --- | ---: | ---: |
 | __init__ | [01](../../manuals/pt/01_inicio.md) | 0 | 0 |
+| __main__ | [25](../../manuals/pt/25_api_workflows.md) | 0 | 0 |
 | _array_contract | [26](../../manuals/pt/26_recursos_desarrollo.md) | 1 | 0 |
 | _calibration | [17](../../manuals/pt/17_resolucion_incertidumbre.md) | 3 | 0 |
 | adaptive_terrain | [12](../../manuals/pt/12_terreno_isostasia.md) | 1 | 1 |
 | advanced_statistics | [17](../../manuals/pt/17_resolucion_incertidumbre.md) | 3 | 3 |
+| api | [25](../../manuals/pt/25_api_workflows.md) | 0 | 0 |
 | apparent_properties | [15](../../manuals/pt/15_inversion_potencial.md) | 2 | 2 |
 | archaeology | [23](../../manuals/pt/23_integracion_experimentos.md) | 7 | 0 |
 | basic_processing | [08](../../manuals/pt/08_filtros_espaciales.md) | 6 | 0 |
 | borehole | [22](../../manuals/pt/22_ondas_sondeos.md) | 2 | 2 |
 | channel_filters | [06](../../manuals/pt/06_perfiles_qc.md) | 6 | 0 |
+| channel_operations | [05](../../manuals/pt/05_bases_canales.md) | 5 | 0 |
 | classic_style | [09](../../manuals/pt/09_fft_espectros.md) | 5 | 0 |
+| cli | [25](../../manuals/pt/25_api_workflows.md) | 1 | 0 |
 | compact_magnetics | [10](../../manuals/pt/10_magnetometria.md) | 2 | 2 |
 | complex_calibration | [20](../../manuals/pt/20_em_mt.md) | 2 | 2 |
 | coordinates | [03](../../manuals/pt/03_coordenadas.md) | 1 | 1 |
 | crossovers | [23](../../manuals/pt/23_integracion_experimentos.md) | 1 | 0 |
+| database_operations | [05](../../manuals/pt/05_bases_canales.md) | 12 | 0 |
+| depth_samples | [30](../../manuals/pt/30_interpretacion_mapas.md) | 2 | 0 |
 | dispersive_ip | [19](../../manuals/pt/19_ip_sip.md) | 6 | 5 |
 | electrical | [18](../../manuals/pt/18_electrica_dc.md) | 6 | 6 |
 | electrical_pde | [18](../../manuals/pt/18_electrica_dc.md) | 3 | 3 |
-| equivalent_sources | [07](../../manuals/pt/07_nivelacion_gridding.md) | 1 | 1 |
+| equivalent_sources | [07](../../manuals/pt/07_nivelacion_gridding.md) | 2 | 1 |
 | fdem_3d | [20](../../manuals/pt/20_em_mt.md) | 2 | 2 |
+| field_units | [09](../../manuals/pt/09_fft_espectros.md) | 1 | 0 |
 | filter_recipes | [09](../../manuals/pt/09_fft_espectros.md) | 2 | 0 |
 | flexure | [12](../../manuals/pt/12_terreno_isostasia.md) | 2 | 2 |
 | gdb_archive | [04](../../manuals/pt/04_importacion.md) | 6 | 0 |
-| geomagnetism | [10](../../manuals/pt/10_magnetometria.md) | 2 | 1 |
+| geomagnetism | [10](../../manuals/pt/10_magnetometria.md) | 7 | 1 |
 | geostatistics | [07](../../manuals/pt/07_nivelacion_gridding.md) | 2 | 2 |
-| gravity_corrections | [11](../../manuals/pt/11_gravimetria.md) | 11 | 0 |
+| gravity_corrections | [11](../../manuals/pt/11_gravimetria.md) | 13 | 0 |
 | gravity_network | [11](../../manuals/pt/11_gravimetria.md) | 2 | 2 |
 | gravity_profiles | [11](../../manuals/pt/11_gravimetria.md) | 2 | 2 |
 | grid_tools | [08](../../manuals/pt/08_filtros_espaciales.md) | 6 | 0 |
-| gridding_methods | [07](../../manuals/pt/07_nivelacion_gridding.md) | 14 | 0 |
-| inversion | [15](../../manuals/pt/15_inversion_potencial.md) | 9 | 0 |
+| gridding_methods | [07](../../manuals/pt/07_nivelacion_gridding.md) | 19 | 0 |
+| gridding_parameters | [07](../../manuals/pt/07_nivelacion_gridding.md) | 1 | 0 |
+| harmonica_filters | [09](../../manuals/pt/09_fft_espectros.md) | 5 | 0 |
+| host_helpers | [25](../../manuals/pt/25_api_workflows.md) | 3 | 0 |
+| inversion | [15](../../manuals/pt/15_inversion_potencial.md) | 12 | 0 |
 | inversion_diagnostics | [17](../../manuals/pt/17_resolucion_incertidumbre.md) | 4 | 2 |
 | inversion_evidence | [17](../../manuals/pt/17_resolucion_incertidumbre.md) | 3 | 0 |
-| inversion_workflows | [15](../../manuals/pt/15_inversion_potencial.md) | 3 | 0 |
+| inversion_scene | [29](../../manuals/pt/29_visor_inversiones.md) | 10 | 0 |
+| inversion_viewer | [29](../../manuals/pt/29_visor_inversiones.md) | 30 | 0 |
+| inversion_workflows | [15](../../manuals/pt/15_inversion_potencial.md) | 5 | 0 |
 | ip_stacking | [19](../../manuals/pt/19_ip_sip.md) | 2 | 2 |
 | ip_waveform | [19](../../manuals/pt/19_ip_sip.md) | 4 | 4 |
-| isostasy | [12](../../manuals/pt/12_terreno_isostasia.md) | 3 | 0 |
+| isostasy | [12](../../manuals/pt/12_terreno_isostasia.md) | 5 | 0 |
 | layered_electrical | [18](../../manuals/pt/18_electrica_dc.md) | 2 | 2 |
 | layered_em | [20](../../manuals/pt/20_em_mt.md) | 6 | 6 |
-| line_processing | [07](../../manuals/pt/07_nivelacion_gridding.md) | 5 | 0 |
+| line_operations | [05](../../manuals/pt/05_bases_canales.md) | 4 | 0 |
+| line_processing | [07](../../manuals/pt/07_nivelacion_gridding.md) | 10 | 0 |
 | lineament_geometry | [14](../../manuals/pt/14_estructura_profundidad.md) | 1 | 1 |
+| lineaments | [31](../../manuals/pt/31_lineamientos.md) | 6 | 0 |
 | live_preview | [09](../../manuals/pt/09_fft_espectros.md) | 7 | 0 |
+| magmap_filters | [10](../../manuals/pt/10_magnetometria.md) | 4 | 0 |
 | magnetic_compensation | [06](../../manuals/pt/06_perfiles_qc.md) | 7 | 0 |
 | magnetic_components | [10](../../manuals/pt/10_magnetometria.md) | 2 | 2 |
 | magnetic_pipeline | [10](../../manuals/pt/10_magnetometria.md) | 4 | 0 |
 | magnetic_products | [10](../../manuals/pt/10_magnetometria.md) | 1 | 0 |
 | magnetotellurics | [20](../../manuals/pt/20_em_mt.md) | 5 | 5 |
 | matrix_free_resolution | [17](../../manuals/pt/17_resolucion_incertidumbre.md) | 2 | 2 |
+| microlevel | [07](../../manuals/pt/07_nivelacion_gridding.md) | 3 | 0 |
 | multisensor_fusion | [23](../../manuals/pt/23_integracion_experimentos.md) | 5 | 0 |
 | multisensor_project | [23](../../manuals/pt/23_integracion_experimentos.md) | 2 | 0 |
 | operation_jobs | [25](../../manuals/pt/25_api_workflows.md) | 4 | 0 |
@@ -65,7 +83,7 @@ Documento gerado do código. Assinaturas, IDs e docstrings originais preservam i
 | operations | [25](../../manuals/pt/25_api_workflows.md) | 3 | 0 |
 | paired_flights | [23](../../manuals/pt/23_integracion_experimentos.md) | 9 | 0 |
 | potential_tensors | [12](../../manuals/pt/12_terreno_isostasia.md) | 3 | 3 |
-| preprocessing | [06](../../manuals/pt/06_perfiles_qc.md) | 8 | 0 |
+| preprocessing | [06](../../manuals/pt/06_perfiles_qc.md) | 15 | 0 |
 | prism_inversion | [15](../../manuals/pt/15_inversion_potencial.md) | 2 | 2 |
 | process_effect | [23](../../manuals/pt/23_integracion_experimentos.md) | 1 | 0 |
 | profile_distance | [06](../../manuals/pt/06_perfiles_qc.md) | 1 | 0 |
@@ -74,7 +92,7 @@ Documento gerado do código. Assinaturas, IDs e docstrings originais preservam i
 | radiometric_calibration | [13](../../manuals/pt/13_radiometria.md) | 2 | 2 |
 | radiometric_radon | [13](../../manuals/pt/13_radiometria.md) | 1 | 1 |
 | radiometric_spectra | [13](../../manuals/pt/13_radiometria.md) | 7 | 7 |
-| radiometry | [13](../../manuals/pt/13_radiometria.md) | 14 | 1 |
+| radiometry | [13](../../manuals/pt/13_radiometria.md) | 15 | 1 |
 | radon_corrections | [13](../../manuals/pt/13_radiometria.md) | 3 | 3 |
 | recovery_metrics | [17](../../manuals/pt/17_resolucion_incertidumbre.md) | 1 | 1 |
 | regularization_profiles | [15](../../manuals/pt/15_inversion_potencial.md) | 1 | 0 |
@@ -82,22 +100,29 @@ Documento gerado do código. Assinaturas, IDs e docstrings originais preservam i
 | self_potential_pde | [21](../../manuals/pt/21_potencial_espontaneo.md) | 2 | 2 |
 | source_depth | [14](../../manuals/pt/14_estructura_profundidad.md) | 9 | 6 |
 | spatial_constraints | [15](../../manuals/pt/15_inversion_potencial.md) | 1 | 1 |
-| spectral | [09](../../manuals/pt/09_fft_espectros.md) | 19 | 0 |
+| spectral | [09](../../manuals/pt/09_fft_espectros.md) | 24 | 0 |
 | spectral_analysis | [09](../../manuals/pt/09_fft_espectros.md) | 4 | 4 |
 | spherical_mvi | [16](../../manuals/pt/16_mvi_conjunta.md) | 15 | 0 |
 | structural_attributes | [14](../../manuals/pt/14_estructura_profundidad.md) | 3 | 3 |
+| survey_acquisition | [06](../../manuals/pt/06_perfiles_qc.md) | 3 | 0 |
+| survey_calibration | [05](../../manuals/pt/05_bases_canales.md) | 6 | 0 |
+| survey_compensation | [05](../../manuals/pt/05_bases_canales.md) | 4 | 0 |
 | survey_correction_pipeline | [06](../../manuals/pt/06_perfiles_qc.md) | 3 | 0 |
-| survey_corrections | [06](../../manuals/pt/06_perfiles_qc.md) | 9 | 0 |
+| survey_corrections | [06](../../manuals/pt/06_perfiles_qc.md) | 13 | 0 |
 | survey_explorer | [05](../../manuals/pt/05_bases_canales.md) | 4 | 0 |
 | survey_grid_pipeline | [07](../../manuals/pt/07_nivelacion_gridding.md) | 1 | 0 |
-| survey_map | [05](../../manuals/pt/05_bases_canales.md) | 6 | 0 |
+| survey_job_gravity | [05](../../manuals/pt/05_bases_canales.md) | 3 | 0 |
+| survey_job_products | [05](../../manuals/pt/05_bases_canales.md) | 1 | 0 |
+| survey_jobs | [05](../../manuals/pt/05_bases_canales.md) | 7 | 0 |
+| survey_map | [05](../../manuals/pt/05_bases_canales.md) | 7 | 0 |
 | survey_processing | [07](../../manuals/pt/07_nivelacion_gridding.md) | 1 | 0 |
 | survey_profile_edits | [05](../../manuals/pt/05_bases_canales.md) | 13 | 0 |
+| survey_properties | [05](../../manuals/pt/05_bases_canales.md) | 3 | 0 |
 | survey_recipes | [05](../../manuals/pt/05_bases_canales.md) | 1 | 0 |
-| survey_store | [05](../../manuals/pt/05_bases_canales.md) | 22 | 0 |
-| survey_text_import | [04](../../manuals/pt/04_importacion.md) | 11 | 0 |
+| survey_store | [05](../../manuals/pt/05_bases_canales.md) | 30 | 0 |
+| survey_text_import | [04](../../manuals/pt/04_importacion.md) | 12 | 0 |
 | terrain_analysis | [23](../../manuals/pt/23_integracion_experimentos.md) | 4 | 0 |
-| terrain_gravity | [12](../../manuals/pt/12_terreno_isostasia.md) | 1 | 1 |
+| terrain_gravity | [12](../../manuals/pt/12_terreno_isostasia.md) | 2 | 1 |
 | terrain_tree_walk | [12](../../manuals/pt/12_terreno_isostasia.md) | 2 | 0 |
 | text_import | [04](../../manuals/pt/04_importacion.md) | 3 | 0 |
 | transient_processing | [20](../../manuals/pt/20_em_mt.md) | 2 | 2 |
@@ -112,6 +137,13 @@ Shared scientific kernels, with no QGIS/Qt dependency.
 Import individual modules to avoid loading optional scientific libraries.
 
 [Fonte](../../../terraworkbench_core/__init__.py) · [Capítulo](../../manuals/pt/01_inicio.md)
+
+
+## __main__
+
+python -m terraworkbench_core entry point.
+
+[Fonte](../../../terraworkbench_core/__main__.py) · [Capítulo](../../manuals/pt/25_api_workflows.md)
 
 
 ## _array_contract
@@ -237,6 +269,29 @@ Welch cross-spectra: admittance=Pxy/Pxx and magnitude-squared coherence.
 Spatial sampling m; angular k rad/m, PSD per cycles/m. CSD convention
 conj(reference_fft)*observed_fft. Multiple Hann segments, overlapping
 segments are correlated. No automatic flexure or causal interpretation.
+
+
+## api
+
+Supported public facade for TerraWorkbench 1.x.
+
+Exports are lazy aliases, preserving implementation signatures, types, docstrings
+and exceptions. Inspect __all__ for the supported surface. New optional
+parameters may be added in minor versions; removal or incompatible changes need
+a major version and a DeprecationWarning in at least one prior minor release.
+Implementation modules and private identifiers have no such guarantee.
+
+Arrays use NumPy array-like inputs; workspace paths accept pathlib.Path or str.
+Units belong to individual contracts: metres/seconds, nT, mGal, SI susceptibility,
+density contrast g/cm3, and angles in degrees unless explicitly named otherwise.
+No CRS, datum, calibration acceptance or geological recovery is inferred.
+
+ValueError/TypeError: invalid data or parameters. ImportError: optional engine.
+OSError: I/O. InterruptedError: cancellation. RuntimeError: execution/solver
+failure. Existing more specific subclasses are preserved, including
+MirageUnavailable. Callers should catch these categories, not message strings.
+
+[Fonte](../../../terraworkbench_core/api.py) · [Capítulo](../../manuals/pt/25_api_workflows.md)
 
 
 ## apparent_properties
@@ -550,6 +605,62 @@ Independent second-order IIR implementation, not the paper's adaptive
 sinusoidal subtraction. Forward/backward filtering squares its response.
 
 
+## channel_operations
+
+Row-aligned, line-local channel operations, independent of Qt and QGIS.
+
+Decimation retains the first source row in each occupied bin. Other rows are
+null, so source coordinates and observations never change. Distance bins have
+the requested width; retained coordinates are source positions, not a new grid.
+
+[Fonte](../../../terraworkbench_core/channel_operations.py) · [Capítulo](../../manuals/pt/05_bases_canales.md)
+
+### ChannelOperation
+
+    class ChannelOperation
+
+Explicit line, axis, interpolation and decimation parameters.
+
+Campos anotados na classe:
+
+    operation: str = 'fill_gaps'
+    line: str = ''
+    domain: str = 'samples'
+    axis: str = ''
+    method: str = 'linear'
+    max_gap: float = 5.0
+    interval: float = 2.0
+    average: bool = False
+
+### ChannelOperation.validate
+
+    ChannelOperation.validate(self)
+
+Reject unsupported domains, missing roles and invalid intervals.
+
+### operate_channel
+
+    operate_channel(values, lines, options, *, axis=None, cancel=None, progress=None)
+
+Return aligned values and counts; never interpolate across run boundaries.
+
+A sample gap limit counts missing rows; a physical gap limit measures the
+complete bracket span in m/s. Derivatives use contiguous finite segments,
+central differences inside and one-sided differences at segment ends.
+
+### publish_channel_operation
+
+    publish_channel_operation(store, database, source, output, options, *, cancel=None, progress=None, expected_versions=None, max_rows=3000000)
+
+Pin all inputs, bound memory, compute and atomically publish a new version.
+
+### channel_histogram
+
+    channel_histogram(store, database, channel, *, filters=None, bins=30, cancel=None, progress=None)
+
+Two bounded-memory passes over exact versions; all active-view samples.
+
+
 ## classic_style
 
 Independent edge-plane FFT preparations and supported-grid derivatives.
@@ -601,6 +712,24 @@ Central horizontal derivatives and independently prepared FFT verticals.
 
 No Geosoft imports or process calls. Preparation selects legacy biharmonic
 filling or independent Burg prediction; neither claims exact vendor parity.
+
+
+## cli
+
+Headless JSON CLI. Exit: 0 success, 2 input, 3 dependency, 4 I/O,
+5 execution failure, 130 cancellation. Diagnostics go to stderr.
+
+Run/validate accept a core workflow (steps), a versioned survey job (--workspace),
+or registered operation parameters (--operation). Grid evaluates explicit query
+axes in metres; no domain, cell size or CRS is inferred.
+
+[Fonte](../../../terraworkbench_core/cli.py) · [Capítulo](../../manuals/pt/25_api_workflows.md)
+
+### main
+
+    main(argv: list[str] | None=None)
+
+Return a process exit code; stdout contains one JSON document per request.
 
 
 ## compact_magnetics
@@ -720,6 +849,117 @@ geometry follows source order and breaks at invalid samples, non-increasing
 time, or a time gap exceeding twice its median positive sampling interval.
 No-crossing input raises by default; an explicit noop keeps only medians.
 Cancellation raises InterruptedError and never edits caller-owned frames.
+
+
+## database_operations
+
+Immutable, whole-database operations; no QGIS or Qt dependencies.
+
+Budgets are deliberately bounded. Repeated line IDs in separate runs are never
+joined across acquisition gaps. Every row-changing operation publishes a new
+database with all current channels (including archived ones) aligned together.
+
+[Fonte](../../../terraworkbench_core/database_operations.py) · [Capítulo](../../manuals/pt/05_bases_canales.md)
+
+### number_text
+
+    number_text(value)
+
+Render integral numerical IDs without a trailing decimal point.
+
+### format_value
+
+    format_value(value, settings=None)
+
+Shared display contract; never round stored values or export payloads.
+
+### set_channel_format
+
+    set_channel_format(store, database, channel, *, unit, mode='fixed', decimals=3)
+
+Persist display settings and unit labels without changing observations.
+
+### projected_factors
+
+    projected_factors(crs)
+
+Metres per projected axis. GDAL first inside QGIS; pyproj standalone.
+
+### runs
+
+    runs(lines, valid=None)
+
+Yield contiguous valid line runs without joining repeated separate IDs.
+
+### line_kinematics
+
+    line_kinematics(lines, x, y, time=None, *, factors=(1.0, 1.0), cancel=None)
+
+Distance resets at run/null boundaries; speed is incoming-edge m/s.
+
+First speed is null. Nonpositive/null time differences produce null speed,
+without fabricating a velocity or changing distance. Coordinates are already
+projected; the publisher validates the declared CRS and converts its units.
+
+### read_database
+
+    read_database(store, database, cancel=None)
+
+Read every current channel, including archived ones, within fixed budgets.
+
+### publish_database
+
+    publish_database(store, source, name, table, channels, metadata, parameters, *, cancel=None)
+
+Atomic catalogue publication; remap every metadata channel ID together.
+
+### renumber
+
+    renumber(lines, *, prefix='', start=1, increment=1)
+
+Assign stable new text IDs in first-appearance order, retaining nulls.
+
+### reverse_order
+
+    reverse_order(lines, *, selected=(), x=None, y=None, heading=None)
+
+Reverse complete runs by selected exact IDs or opposing grid heading.
+
+### resample_table
+
+    resample_table(table, line, x, y, *, domain='distance', time='', step=10.0, factors=(1.0, 1.0), method='linear', categorical=(), max_rows=MAX_ROWS, cancel=None)
+
+Regular stations anchored at each run start, without extrapolation.
+
+Null coordinates/axis rows split runs and are excluded from the new base.
+Repeated/decreasing stations are rejected. Integer/text/bool and declared
+categories use nearest neighbour (ties choose earlier). Float nulls are not
+interpolated across. Decimation retains original rows at/after each station.
+
+### execute_database_operation
+
+    execute_database_operation(store, database, *, operation, output, line, x='', y='', time='', prefix='', start=1, increment=1, selected=(), heading=None, polygon_wkb=None, domain='distance', step=10.0, method='linear', categorical=(), cancel=None)
+
+Publish a derived database or kinematic channels with exact provenance.
+
+
+## depth_samples
+
+Convert an existing rectangular point lattice to a regular field grid.
+
+[Fonte](../../../terraworkbench_core/depth_samples.py) · [Capítulo](../../manuals/pt/30_interpretacion_mapas.md)
+
+### sample_lattice
+
+    sample_lattice(x, y, field)
+
+Return increasing axes and a field, rejecting duplicates and irregular axes.
+
+### interpolate_depth_samples
+
+    interpolate_depth_samples(x, y, field, cell_size, radius, canceled=None)
+
+IDW with bounded work and a finite, user-supplied search radius.
 
 
 ## dispersive_ip
@@ -943,6 +1183,17 @@ observation/target points. Training is dense and budgeted, predictions are
 blocked. Caller must validate damping and geometry using independent held-
 out data; fitted residuals are not a continuation accuracy certificate.
 
+### continue_regular_grid
+
+    continue_regular_grid(values, easting_axis, northing_axis, *, depth, damping, block_size, target_height, holdout_percent, limit, matrix_limit, harmonica=None, notify=None, progress=None)
+
+Predict on a plane relative to a complete projected grid at z=0.
+
+Grid axes, depth, target height and block size are in metres. Damping
+is the Harmonica ridge parameter; zero disables damping or blocking.
+Holdout percentage uses deterministic seed zero and reports RMS in
+field units and RMS normalized by the held-out standard deviation.
+
 
 ## fdem_3d
 
@@ -984,6 +1235,19 @@ standard errors OR data_covariance_t2 for [real,imag] per record, not both.
 Records are independent: shared-calibration cross-record errors are NOT
 represented by marginal 2x2 covariances. Geometry/source/air are fixed, no mesh
 refinement. beta/reference are mandatory; beta=0 explicitly disables prior.
+
+
+## field_units
+
+Units of potential-field raster products.
+
+[Fonte](../../../terraworkbench_core/field_units.py) · [Capítulo](../../manuals/pt/09_fft_espectros.md)
+
+### potential_field_unit
+
+    potential_field_unit(unit, order=0, length_unit='m')
+
+Return degrees for angles or divide the input field unit by length.
 
 
 ## filter_recipes
@@ -1073,13 +1337,13 @@ aborts conversion or silently claims complete, lossless metadata.
 
 ### file_sha256
 
-    file_sha256(path)
+    file_sha256(path, progress=None)
 
 Hash a source or artifact using bounded reads.
 
 ### convert_database
 
-    convert_database(reader, output, provenance, *, verify=True, canceled=None)
+    convert_database(reader, output, provenance, *, verify=True, canceled=None, progress=None)
 
 Archive all channels/lines and verify a second independent source read.
 
@@ -1097,13 +1361,13 @@ incomplete conversions are refused by default, even when readable.
 
 ### source_provenance
 
-    source_provenance(path, gxpy_version, terraworkbench_version)
+    source_provenance(path, gxpy_version, terraworkbench_version, progress=None)
 
 Record the immutable source identity and conversion software versions.
 
 ### attach_archive
 
-    attach_archive(store, path, canceled=None)
+    attach_archive(store, path, canceled=None, progress=None, *, require_aligned_xy=False)
 
 Add a verified archive to an existing SurveyStore without changing its API.
 
@@ -1137,6 +1401,40 @@ Model coefficient hash and epochs describe the actual installed SHC file.
     evaluate_igrf(longitude, latitude, altitude_km, date, **options)
 
 Compatibility ENU component API for the existing QGIS adapters.
+
+### SurveyCalendarDateError
+
+    class SurveyCalendarDateError
+
+Unparseable survey date with its original value and channel name.
+
+### SurveyCalendarDateError.__init__
+
+    SurveyCalendarDateError.__init__(self, value, channel=None)
+
+Describe the invalid value and the supported calendar formats.
+
+### survey_calendar_day
+
+    survey_calendar_day(value, *, channel=None)
+
+Parse a real calendar day, including compact dates in survey tables.
+
+### evaluate_igrf_by_date
+
+    evaluate_igrf_by_date(longitude, latitude, altitude_km, dates, *, canceled=None, date_channel=None)
+
+Evaluate a calendar-day field without changing the observation order.
+
+### igrf_direction_elements
+
+    igrf_direction_elements(longitude, latitude, altitude_km, date, **options)
+
+IGRF at one geodetic location: total/horizontal nT, declination/inclination degrees.
+
+Longitude is east positive, height is geodetic km, inclination is down
+positive. Shares IGRF epoch/budget validation and magnetic_elements;
+retains the scalar math rounding historically used by Processing RTP/RTE.
 
 
 ## geostatistics
@@ -1189,6 +1487,16 @@ The functions in this module are independent from QGIS so their sign conventions
 and formulas can be tested without a QGIS runtime.
 
 [Fonte](../../../terraworkbench_core/gravity_corrections.py) · [Capítulo](../../manuals/pt/11_gravimetria.md)
+
+### bouguer_plate_correction
+
+    bouguer_plate_correction(elevation, density_crust=2670.0, density_water=1040.0)
+
+Harmonica infinite-plate effect in mGal, with elevation in metres.
+
+Densities are kg/m3. Positive land and negative bathymetric elevations
+retain Harmonica's crust/water contrast and signs. Requires the optional
+harmonica extra; import is deferred until evaluation. No CRS/datum is inferred.
 
 ### normal_gravity_grs80
 
@@ -1256,6 +1564,12 @@ Simple Bouguer anomaly: FAA minus the infinite-plate effect.
     complete_bouguer_anomaly(observed_mgal, normal_mgal, height_m, bouguer_effect_mgal, terrain_mgal, curvature_mgal, vertical_gradient=0.3086)
 
 Complete land Bouguer anomaly: SBA + terrain - Bullard B.
+
+### complete_bouguer_anomaly_from_free_air
+
+    complete_bouguer_anomaly_from_free_air(free_air_mgal, bouguer_effect_mgal, terrain_mgal, curvature_mgal)
+
+Complete Bouguer anomaly when the free-air anomaly is already available.
 
 ### airy_root_thickness
 
@@ -1497,7 +1811,7 @@ aligned grid is sampled bilinearly at the requested output centers.
 
 ### BidirectionalGridder.__init__
 
-    BidirectionalGridder.__init__(self, coordinates, values, line_ids, *, trend=False, cross_method='linear', blanking_distance=0.0, max_line_gap=0.0, max_sample_gap=0.0)
+    BidirectionalGridder.__init__(self, coordinates, values, line_ids, *, trend=False, cross_method='linear', blanking_distance=0.0, max_line_gap=0.0, max_sample_gap=0.0, transverse_gradient=None)
 
 Configure flight profiles, cross-line interpolation and support limits.
 
@@ -1542,12 +1856,177 @@ Avalia sinc nos eixos X/Y fornecidos, que definem lattice e tamanho. Aceita canc
 
 Nota editorial baseada na implementação; não é nova validação científica.
 
+### DistanceGridder
+
+    class DistanceGridder
+
+Evaluate nearest-neighbour and IDW in projected metres.
+
+A single neighbour gives nearest-neighbour interpolation. The search radius
+is in metres, power is dimensionless, and outputs retain the input field
+unit. Missing support uses nodata. Evaluation returns float32 grid values.
+
+### DistanceGridder.__init__
+
+    DistanceGridder.__init__(self, coordinates, values)
+
+Build the index from sample coordinates in metres and field values.
+
+### DistanceGridder.nearest_distances
+
+    DistanceGridder.nearest_distances(self, query)
+
+Return the nearest observation distance in metres for each query.
+
+### DistanceGridder.evaluate
+
+    DistanceGridder.evaluate(self, query, k, query_radius, power, nodata)
+
+Evaluate a batch of projected east/north query coordinates.
+
+### suggest_survey_cell_size
+
+    suggest_survey_cell_size(coordinates, line_ids=None, divisor=4, line_spacing=None)
+
+Automatic cell size in coordinate units, preserving Processing policy.
+
+Prefer a precomputed bidirectional line_spacing/divisor; otherwise use
+suggest_flight_cell_size for line identifiers. Without lines use sqrt of
+bounding-box area / observation count (including repeated observations).
+Supply finite projected coordinates; no CRS/unit conversion is performed.
+
+
+## gridding_parameters
+
+Stable Processing parameter IDs consumed by each survey interpolator.
+
+This presentation contract has no host dependencies. Method indices and defaults
+remain compatible with existing recipes; it does not implement interpolation.
+
+[Fonte](../../../terraworkbench_core/gridding_parameters.py) · [Capítulo](../../manuals/pt/07_nivelacion_gridding.md)
+
+### parameters_for_method
+
+    parameters_for_method(method)
+
+Return common and active controls; reject invalid method indices.
+
+
+## harmonica_filters
+
+Harmonica transformations on regular potential-field grids.
+
+[Fonte](../../../terraworkbench_core/harmonica_filters.py) · [Capítulo](../../manuals/pt/09_fft_espectros.md)
+
+### apply_harmonica_filter
+
+    apply_harmonica_filter(data, operation, *, backend=None, **settings)
+
+Apply a Harmonica transform to a complete easting/northing DataArray.
+
+Wavelength and height displacement use the same length unit as the grid
+axes (usually metres). Field and magnetization angles are in degrees.
+Derivative orders are positive integers. The grid orientation is preserved.
+
+### harmonica_grid_filter
+
+    harmonica_grid_filter(values, easting, northing, operation, **settings)
+
+Apply a Harmonica transform to a NumPy grid and return a NumPy grid.
+
+The values have shape (northing, easting). Axes are evenly spaced, ascending
+and expressed in projected length units. Angles use Harmonica conventions.
+
+### gradient_product
+
+    gradient_product(dx, dy, product, *, dz=None, azimuth=0.0)
+
+Combine east, north and upward derivatives in field units per axis length.
+
+Tilt, TDX and theta return degrees. Directional azimuth is clockwise from
+grid north in degrees. The directional and amplitude products return
+derivative units.
+
+### harmonica_product
+
+    harmonica_product(data, product, *, backend=None, azimuth=0.0, height=None)
+
+Compute a residual or gradient product of a complete projected grid.
+
+Residual height is in axis units and subtracted from the original field
+via upward continuation. Gradient conventions follow gradient_product.
+
+### harmonica_tilt
+
+    harmonica_tilt(data, *, backend=None, horizontal_method=0, cutoff=0.0, positive_down=False)
+
+Tilt in degrees, with historical Harmonica, FFT or central XY derivatives.
+
+
+## host_helpers
+
+Host-facing numerical contracts, independent of Qt and QGIS.
+
+No rounding or finite-value filtering: preserve historical IEEE subtraction,
+including NaN, signed zero and scalar/array behaviour at export boundaries.
+
+[Fonte](../../../terraworkbench_core/host_helpers.py) · [Capítulo](../../manuals/pt/25_api_workflows.md)
+
+### observed_minus_predicted
+
+    observed_minus_predicted(observed, predicted)
+
+Residual in the observation unit; positive means underprediction.
+
+### lag_corrected_time
+
+    lag_corrected_time(time, lag)
+
+Positive lag means delayed response: shift timestamps earlier (seconds).
+
+### compensation_comparison
+
+    compensation_comparison(before, after, removed)
+
+Preserve row identity and the core-produced removed channel (same unit).
+
+Never reconstruct removed by subtraction: missing correction outputs must
+remain missing, and a versioned core channel is the authoritative result.
+
 
 ## inversion
 
 Host-independent, optional SimPEG potential-field inversion engine.
 
 [Fonte](../../../terraworkbench_core/inversion.py) · [Capítulo](../../manuals/pt/15_inversion_potencial.md)
+
+### default_observation_sigma
+
+    default_observation_sigma(value)
+
+Legacy per-record screening uncertainty, in the observation's units.
+
+Processing subsequently replaces these defaults with the survey-wide
+estimate. Exposed separately to preserve the original screening order.
+
+### estimate_standard_deviations
+
+    estimate_standard_deviations(values)
+
+Uniform 5% population standard deviation, floored at 1e-6 data units.
+
+Pass the finite observations retained after host/geometry validation.
+Explicit uncertainties supplied by the caller are never replaced here.
+
+### normalized_rms
+
+    normalized_rms(observed, predicted, standard_deviation)
+
+Dimensionless RMS of (observed - predicted) / standard deviation.
+
+Arrays must have identical shapes; uncertainties are positive and finite.
+The original subtraction, division, square, mean and square-root order is
+retained, including propagation of nonfinite predicted values.
 
 ### InversionResult
 
@@ -1623,7 +2102,7 @@ Write cell geometry and scalar fields without requiring the VTK package.
 
 ### run_inversion_workflow
 
-    run_inversion_workflow(kind, xyz, observed, standard_deviation, *, output_directory, regional_prediction=None, require_data_target=False, **options)
+    run_inversion_workflow(kind, xyz, observed, standard_deviation, *, output_directory, regional_prediction=None, require_data_target=False, crs='', **options)
 
 Invert arrays and publish NPZ, VTK, residual CSV and provenance JSON.
 
@@ -1636,6 +2115,8 @@ prediction is subtracted in data space; a reference_model in options is a
 separate active-cell model prior, never an automatic substitute for it.
 A successful run may reach its iteration limit above the requested misfit;
 diagnostics explicitly report whether the target was reached.
+crs records a caller-declared WKT or authority string for saved models;
+an empty value leaves coordinates unspecified without guessing a location.
 
 ### main
 
@@ -1735,6 +2216,331 @@ Field declination is measured clockwise from the mesh's positive Y axis,
 not implicitly from true north. Susceptibility is SI; coordinates metres.
 
 
+## inversion_scene
+
+Bounded, host-independent geometry for inversion scenes (metres, Z up).
+
+Surfaces interpolate a containing-cell regular sampling, not a new inversion.
+Only cubes with eight finite active samples contribute. Boundaries remain open.
+
+[Fonte](../../../terraworkbench_core/inversion_scene.py) · [Capítulo](../../manuals/pt/29_visor_inversiones.md)
+
+### SceneCancelled
+
+    class SceneCancelled
+
+Cooperative cancellation between bounded native operations.
+
+### checkpoint
+
+    checkpoint(cancel)
+
+Raise SceneCancelled if the caller's cooperative flag is set.
+
+### Surface
+
+    class Surface
+
+Survey-space triangle vertices, indices and constant physical isovalue.
+
+Campos anotados na classe:
+
+    vertices: np.ndarray
+    faces: np.ndarray
+    level: float
+
+### selected_cells
+
+    selected_cells(model, property, threshold, *, stride=1, limit=20000, cancel=None)
+
+Deterministic cell-order stride, then explicit evenly spaced cap.
+
+### voxels
+
+    voxels(model, property, threshold, **kwargs)
+
+Return selected active centers, physical attributes and sampling counts.
+
+### vector_glyphs
+
+    vector_glyphs(model, threshold, *, scale=1.0, **kwargs)
+
+Segments preserve Cartesian direction; length = amplitude * scale metres/SI.
+
+### isosurfaces
+
+    isosurfaces(model, property, levels, *, resolution=None, max_samples=2000000, max_faces=100000, cancel=None)
+
+Marching cubes on real XYZ samples; reject oversized grids before allocation.
+
+Adaptive meshes use an explicit regular spacing. No inactive/undefined sample
+participates in a triangle, including around terrain and holes.
+
+### mesh_box
+
+    mesh_box(model)
+
+Return the twelve real-coordinate edges of the full cell mesh bounds.
+
+### terrain_surface
+
+    terrain_surface(points, *, limit=20000, cancel=None)
+
+Triangulate recorded terrain XYZ only, never infer ground from receivers.
+
+### build_scene
+
+    build_scene(model, property, representation, levels, *, resolution=None, stride=1, limit=20000, vector_scale=1.0, cancel=None)
+
+Build plain arrays only; callers create host layers after task completion.
+
+
+## inversion_viewer
+
+Read inversion cell models and sample exact containing-cell sections.
+
+Coordinates are projected metres with positive-up elevation. Cells use half-open
+bounds [lower, upper); the outer upper boundary is outside. No interpolation is
+performed. MVI inclination is positive down, declination clockwise from grid
+north, and Cartesian z is positive up. Zero vectors have undefined directions.
+
+[Fonte](../../../terraworkbench_core/inversion_viewer.py) · [Capítulo](../../manuals/pt/29_visor_inversiones.md)
+
+### Section
+
+    class Section
+
+North-up raster values and GDAL transform; vertical axes are local metres.
+
+Campos anotados na classe:
+
+    values: np.ndarray
+    transform: tuple
+    property: str
+    units: str
+    crs: str
+    plane: str
+    cell_indices: np.ndarray
+
+### InversionModel
+
+    class InversionModel
+
+Validated axis-aligned cell geometry and full-cell physical properties.
+
+### InversionModel.__init__
+
+    InversionModel.__init__(self, centers, widths, active, properties, units, crs='', metadata=None)
+
+Copy finite cell boxes and mask inactive values before building an index.
+
+### InversionModel.locate
+
+    InversionModel.locate(self, points)
+
+Return full-cell indices, or -1 outside/inactive; never nearest-fill gaps.
+
+### InversionModel.sample
+
+    InversionModel.sample(self, points, property)
+
+Return stored values at containing active cells; NaN elsewhere.
+
+### InversionModel.section
+
+    InversionModel.section(self, property, plane='xy', coordinate=None, *, depth=None, polyline=None, resolution=None, max_pixels=2000000)
+
+Sample XY, XZ, YZ or distance-Z at regular pixel centres.
+
+Depth is below the mesh top, not below variable terrain. Elevation is
+absolute positive-up z. Resolution defaults to the smallest cell width;
+coarser spacing samples cells without averaging. Size is bounded before
+allocation. Polyline distances follow each segment in survey coordinates.
+
+### load_inversion_result
+
+    load_inversion_result(path, manifest=None)
+
+Read NPZ plus JSON without pickle or importing QGIS/SimPEG.
+
+Accepts self-contained Processing exports and Core full-cell exports.
+Historical NPZ lacking cell geometry/CRS must be converted explicitly;
+geometry and coordinate systems are never guessed from observations.
+
+### read_processing_review
+
+    read_processing_review(folder, *, joint=False)
+
+Read the optional Processing diagnostics sidecar for one result.
+
+### inversion_review
+
+    inversion_review(model, folder)
+
+Read inspection metadata from the viewer, Processing or Core exports.
+
+A fit threshold and the solver's termination criteria are separate facts.
+Missing facts in historical exports remain unknown.
+
+### property_color_limits
+
+    property_color_limits(property_key, *values, limits=None)
+
+Resolve a shared range; signed MVI components always center on zero.
+
+### format_display
+
+    format_display(value, *, significant=3, trailing=True)
+
+Physical display labels only; stored/model values retain their precision.
+
+### default_color_limits
+
+    default_color_limits(key, values, *, logarithmic=False)
+
+Robust display range only; outliers keep their saturated endpoint color.
+
+Signed MVI uses P98(abs(value)), independently of the sign population.
+Empty and constant inputs retain a finite, nonzero transfer interval.
+
+### display_ticks
+
+    display_ticks(low, high, count=5)
+
+Round interior physical ticks (1, 2, 5 steps), excluding raw endpoints.
+
+### ColorState
+
+    class ColorState
+
+One immutable transfer function for every 2D/3D layer of a property.
+
+Positions are physical values, colors are hex strings. Explicit stops also
+support external ramp editors without introducing a Qt dependency.
+
+Campos anotados na classe:
+
+    property: str
+    limits: tuple
+    ramp: str = 'sequential'
+    logarithmic: bool = False
+    opacity: float = 1.0
+    stops: tuple = ()
+    discrete: bool = False
+
+### ColorState.from_values
+
+    ColorState.from_values(cls, key, values, *, limits=None, ramp=None, logarithmic=False, opacity=1.0)
+
+Resolve one property-wide range and its perceptual default transfer.
+
+### ColorState.with_limits
+
+    ColorState.with_limits(self, limits)
+
+Rebase the transfer range, retaining palette, classes, log and opacity.
+
+Custom class edges retain their relative positions in linear or log
+space. This changes presentation only, without touching model values.
+
+### ColorState.colors
+
+    ColorState.colors(self)
+
+Hex colors for the common palette or externally supplied stops.
+
+### ColorState.from_shader
+
+    ColorState.from_shader(cls, key, limits, stops, *, discrete=False, logarithmic=False, opacity=1.0)
+
+Normalize an external ramp, including a discrete infinity sentinel.
+
+Classification limits define the finite physical range. Discrete stops
+are upper class bounds; the common state stores lower class edges and
+a final finite endpoint. No host objects enter this contract.
+
+### ColorState.positions
+
+    ColorState.positions(self)
+
+Palette stops in physical units, including logarithmic spacing.
+
+### ColorState.rgba
+
+    ColorState.rgba(self, values)
+
+Identical interpolated color and opacity, including log/custom ramps.
+
+### section_exaggeration
+
+    section_exaggeration(width, height, panel_width, panel_height)
+
+Fit model bounds to a panel without white margins, preserving physical XYZ.
+
+### display_statistics
+
+    display_statistics(values, *, percentiles=(2.0, 98.0), bins=48, logarithmic=False)
+
+Finite-cell histogram and robust limits, without changing model values.
+
+Logarithmic display accepts positive finite values only. Histogram edges and
+limits remain in physical units. Counts refer to cells, not cell volumes.
+
+### default_thresholds
+
+    default_thresholds(values, key, *, surfaces=True)
+
+Readable two-significant-digit display defaults, independent of Qt.
+
+### display_thresholds
+
+    display_thresholds(values, percentile, *, surfaces=False)
+
+Physical display thresholds at a cell percentile; surfaces retain both signs.
+
+### section_coordinates
+
+    section_coordinates(plane, u, v, coordinate=None, *, polyline=None)
+
+Convert section axes (survey horizontal ordinate or line distance, Z) to XYZ.
+
+### section_distance
+
+    section_distance(xy, plane, *, polyline=None)
+
+Project map points onto section axes; polylines use the nearest segment.
+
+### section_table
+
+    section_table(section, coordinate=None, *, polyline=None)
+
+Return lossless section rows: u, v, X, Y, Z, cell_id, value (including NoData).
+
+### fit_diagnostics
+
+    fit_diagnostics(xyz, observed, predicted, sigma=None)
+
+Validate recorded fit arrays; residual is observed minus total prediction.
+
+Unknown uncertainty stays unknown: normalized residuals and WRMS are None.
+Predictions must have the same datum/regional treatment as observed values.
+
+### load_fit_diagnostics
+
+    load_fit_diagnostics(folder, *, model_crs='')
+
+Read saved fit.npz, self-contained model NPZ or CSV; never run a solver.
+
+Prefer predicted_total; predicted_residual requires the recorded regional.
+Missing fit data returns None, while malformed recorded arrays raise errors.
+
+### section_quads
+
+    section_quads(model, property, axis, coordinate)
+
+Bounded moving-plane tiles in canonical XYZ, preserving containing-cell values.
+
+
 ## inversion_workflows
 
 Standalone joint inversion artifacts and reusable input provenance.
@@ -1750,6 +2556,18 @@ Failed/strictly rejected runs retain their evidence and cannot overwrite a run.
 
 Hash typed data, numerical options and supplied physical mesh geometry.
 
+### uncertainty_range
+
+    uncertainty_range(sigma)
+
+Summarize the standard deviations actually supplied to a solve.
+
+### terrain_source
+
+    terrain_source(options)
+
+Identify whether active cells came from a supplied mesh, surveyed terrain or a flat surface.
+
 ### save_manifest
 
     save_manifest(path, manifest)
@@ -1760,7 +2578,7 @@ Nota editorial baseada na implementação; não é nova validação científica.
 
 ### run_joint_inversion_workflow
 
-    run_joint_inversion_workflow(gravity_xyz, gravity_data, gravity_std, magnetic_xyz, magnetic_data, magnetic_std, *, output_directory, regional_gravity=None, regional_magnetics=None, require_convergence=False, **options)
+    run_joint_inversion_workflow(gravity_xyz, gravity_data, gravity_std, magnetic_xyz, magnetic_data, magnetic_std, *, output_directory, regional_gravity=None, regional_magnetics=None, require_convergence=False, crs='', **options)
 
 Run joint gravity/TMI and retain models, residuals, VTK and provenance.
 
@@ -1770,6 +2588,7 @@ are DATA-space backgrounds, distinct from property reference models.
 require_convergence rejects a finite but unconverged solve after retaining
 its diagnostics/artifacts with a failed manifest. Exact existing outputs
 are never reused. Native compression/VTK writes are not interruptible.
+crs records a declared WKT or authority string without requiring a CRS engine.
 
 
 ## ip_stacking
@@ -1916,6 +2735,21 @@ Convergence requires max(abs(t)) < D+z. Three consecutive small terms
 are required; their magnitude is a numerical diagnostic, not a model error.
 Returns (effect, diagnostics). Missing regional load is always rejected.
 
+### airy_residual
+
+    airy_residual(bouguer, root_effect)
+
+Subtract downward root gravity from Bouguer anomaly, both in mGal.
+
+### interpolate_airy_residual
+
+    interpolate_airy_residual(bouguer, mask, east, north, model_x, model_y, effect)
+
+Sample a regional root effect on stations and subtract it in mGal.
+
+Axes and station coordinates are projected metres. Out-of-domain stations
+raise ValueError and masked stations return NaN.
+
 
 ## layered_electrical
 
@@ -2036,6 +2870,52 @@ local least-squares fit is not unique geological inversion, LCI or 3D EM.
 Success and termination are explicit; evaluation limit is not success.
 
 
+## line_operations
+
+Row-aligned line editing and exact per-line statistics, without Qt.
+
+[Fonte](../../../terraworkbench_core/line_operations.py) · [Capítulo](../../manuals/pt/05_bases_canales.md)
+
+### split_lines
+
+    split_lines(lines, x, y, *, distance=1000.0, turn=180.0, cancel=None)
+
+New sequential IDs at accumulated distance or heading changes.
+
+Coordinates must already be projected metres. A null coordinate/line breaks
+continuity and produces a null output. Existing line/run boundaries stay.
+Threshold distance includes the incoming edge; its endpoint starts the new
+segment, with accumulated distance reset to zero. Zero length edges do not
+establish a heading. Exactly-threshold turns do not trigger a split.
+
+### join_lines
+
+    join_lines(lines, selected, target, *, cancel=None)
+
+Join complete adjacent runs by relabelling; never reorder observations.
+
+Refuse disjoint/interleaved runs rather than falsely presenting a continuous
+joined line. Target cannot already label an unselected line.
+
+### publish_line_operation
+
+    publish_line_operation(store, database, output, *, operation, line, x='', y='', distance=1000.0, turn=180.0, selected=(), target='', cancel=None)
+
+Publish a new line identifier channel with pinned provenance.
+
+Geometry is deliberately not rebound: review the new IDs first, then choose
+Line > Line channel. Original coordinates, rows and line IDs stay immutable.
+
+### line_statistics
+
+    line_statistics(store, database, channel, line, *, cancel=None, max_lines=100000)
+
+Streaming population moments over all rows, grouped by exact line ID.
+
+Missing line IDs are excluded. Repeated runs of an ID contribute to the same
+report row. Welford/Chan merging avoids cancellation for large offsets.
+
+
 ## line_processing
 
 Numerical helpers for traverse/tie-line leveling.
@@ -2044,9 +2924,15 @@ Numerical helpers for traverse/tie-line leveling.
 
 ### robust_line_corrections
 
-    robust_line_corrections(crossovers, outlier_sigma=4.5)
+    robust_line_corrections(crossovers, outlier_sigma=4.5, *, neighbors=(), neighbor_weight=0.0)
 
-Solve constant line corrections from (traverse, tie, residual) rows.
+Solve constant line corrections with an optional penalty on neighboring offsets.
+
+### leveling_neighbors
+
+    leveling_neighbors(lines)
+
+Pair adjacent parallel traverses with longitudinal overlap and local spacing.
 
 ### residual_statistics
 
@@ -2079,6 +2965,34 @@ create unconstrained end-of-line swings.
 
 Return crossover RMS before/after polynomial line correction.
 
+### crossover_sample
+
+    crossover_sample(first_distance, second_distance, first_line, second_line)
+
+Interpolate two fields at a crossover and return normalized positions.
+
+Distances and line lengths use the same projected units, typically metres.
+The interpolated values keep their field units. Positions span [-1, 1].
+Each line supplies distance, values and length.
+
+### cumulative_line_distance
+
+    cumulative_line_distance(segment_lengths)
+
+Accumulate segment lengths in projected CRS units from a zero origin.
+
+### apply_line_correction
+
+    apply_line_correction(value, coefficients, distance, length)
+
+Evaluate and add a field-unit correction at a projected line position.
+
+### corrected_crossover_residual
+
+    corrected_crossover_residual(residual, corrections, order, first, second, u, v)
+
+Update a field-unit crossover residual at normalized positions u and v.
+
 
 ## lineament_geometry
 
@@ -2104,6 +3018,49 @@ shortcuts next to an occupied orthogonal neighbour are excluded to avoid
 artificial pixel-corner triangles. Connectivity 4 deliberately splits
 diagonals. Isolated pixels and short-path omissions are counted. No line
 smoothing, gap bridging, geological interpretation or CRS transformation.
+
+
+## lineaments
+
+Thin installed-MIRAGE adapter; no extraction implementations are vendored.
+
+[Fonte](../../../terraworkbench_core/lineaments.py) · [Capítulo](../../manuals/pt/31_lineamientos.md)
+
+### MirageUnavailable
+
+    class MirageUnavailable
+
+Optional engine is absent or incompatible; the host supplies translations.
+
+### engine
+
+    engine()
+
+Require the independently installed >=1.3,<2 public API without GUI imports.
+
+### provenance
+
+    provenance()
+
+Record installed version, build revision, dirty marker and source hashes.
+
+### profile_defaults
+
+    profile_defaults(profile='geophysics')
+
+Use the installed engine's versioned calibration, without host copies.
+
+### prepare
+
+    prepare(values, pixel_size, operation='none', *, inclination=55.0, declination=0.0)
+
+Prepare finite north-up grids with existing TerraWorkbench kernels.
+
+### extract
+
+    extract(values, *, pixel_size, preparation='none', preview=False, inclination=55.0, declination=0.0, **parameters)
+
+Delegate preparation to Core and extraction/preview to installed MIRAGE.
 
 
 ## live_preview
@@ -2171,6 +3128,66 @@ Return whether a result still belongs to the latest live request.
     product_palette(algorithm_id)
 
 Choose GeoRamp's magnetic palette or a zero-centred signed palette.
+
+
+## magmap_filters
+
+Magnetic equivalent-layer and directional Fourier filters, in SI and metres.
+
+[Fonte](../../../terraworkbench_core/magmap_filters.py) · [Capítulo](../../manuals/pt/10_magnetometria.md)
+
+### susceptibility_transfer
+
+    susceptibility_transfer(east, north, radial, field_nt=50000.0, depth=0.0, thickness=1.0, inclination=90.0, declination=0.0, max_gain=100.0)
+
+Invert a horizontal induced magnetic layer of finite thickness t (default 1 m).
+
+With k in rad/m, B_RTP(k) = (F/2) exp(-k h) (1-exp(-k t)) chi_SI(k).
+Thus chi = 2 exp(k h) B_RTP / [F (1-exp(-k t))]. The familiar 2*pi*F
+Gaussian-unit response becomes F/2 in SI (chi_SI=4*pi*chi_cgs).
+TMI is reduced internally using the supplied grid-north field direction;
+for RTP use I=90, D=0. DC susceptibility is unobservable and set to zero.
+Continuation and directional amplification are each capped by max_gain;
+this regularization biases recovery at unstable wavelengths. Assumes no
+remanence, flat layer top and known thickness/depth; this is an apparent
+contrast, not an absolute or unique geological inversion.
+
+References: Blakely (1995), Potential Theory in Gravity and Magnetic
+Applications, Fourier magnetic layer response; Seequent MAGMAP apparent
+susceptibility documentation (vertical-prism alternative, not this layer).
+
+### decorrugation_transfer
+
+    decorrugation_transfer(east, north, radial, azimuth=0.0, wavelength=1000.0, order=4, angular_width=15.0)
+
+Remove high-frequency energy normal to flight lines (azimuth from north).
+
+H=1-B_HP(k)*C(delta); C=cos(pi*delta/(2*w))**2 inside |delta|<w,
+zero outside. delta is the axial angle to the line normal, w a half-width
+in degrees. DC and low-frequency geology are retained. Geological energy
+aligned with the acquisition stripes can also be removed: inspect input
+minus output, never infer leveling accuracy from smoother appearance.
+
+### matched_layer_model
+
+    matched_layer_model(values, spacing, shallow=0.0, deep=0.0)
+
+Fit two independent equivalent strata P_j=A_j exp(-2 k h_j).
+
+Spector & Grant (1970), doi:10.1190/1.1440092; Syberg (1972),
+doi:10.1111/j.1365-2478.1972.tb00619.x. Zero depths request separate
+linear log-power fits to the low/high thirds of the existing radial PSD.
+Nonnegative layer powers are fitted to radial bins in relative-power
+least squares. Automatic depths are statistical distances below the
+observation plane, not unique source tops. Reject unresolvable spectra.
+
+### matched_transfer
+
+    matched_transfer(radial, model, output=0)
+
+Wiener component estimate H_j=P_j/(P_shallow+P_deep); outputs sum to input.
+
+Correlated sources and overlapping spectra prevent exact separation.
 
 
 ## magnetic_compensation
@@ -2464,6 +3481,40 @@ Selected C and R columns in supplied model coordinates, not spatial DOI.
 R[:,j] is the response to a unit true parameter j under the fixed linear
 inverse. This is a column, not an averaging-kernel row. C columns carry
 model covariance units; neither is clipped or normalized automatically.
+
+
+## microlevel
+
+Directional frequency-domain microleveling helpers.
+
+[Fonte](../../../terraworkbench_core/microlevel.py) · [Capítulo](../../manuals/pt/07_nivelacion_gridding.md)
+
+### microlevel_grid
+
+    microlevel_grid(values, dx, dy, line_azimuth, across_wavelength, along_wavelength)
+
+Return corrected grid and estimated line-corrugation component.
+
+Pixel sizes and wavelengths are in metres.
+Azimuth is in degrees clockwise from north. The correction isolates wavelengths shorter
+than across_wavelength across flight lines while retaining wavelengths
+longer than along_wavelength along them.
+
+### correction_rms
+
+    correction_rms(correction)
+
+Return RMS of the corrugation grid in the original field units.
+
+### stripe_rms
+
+    stripe_rms(values, dx, dy, azimuth, *, across_wavelengths=(150.0, 750.0), minimum_along_wavelength=2500.0, taper_distance=750.0)
+
+RMS in a directional frequency band, in the input grid's units.
+
+Rows increase northward. A cosine taper at the external boundary and
+around NoData limits leakage. Normalize by squared taper weights so
+a full-coverage sinusoid is measured in physical units.
 
 
 ## multisensor_fusion
@@ -2850,9 +3901,12 @@ Measure cross-line spacing from line centers and axial azimuths.
 
 ### magnetic_elements
 
-    magnetic_elements(east, north, up)
+    magnetic_elements(east, north, up, *, scalar=False)
 
-Return total field, horizontal field, declination and down-positive inclination.
+Return total, horizontal, declination and down-positive inclination.
+
+scalar=True preserves Python math rounding for historical raster-centre
+RTP/RTE evaluation. The default NumPy path preserves point-array results.
 
 ### angular_difference
 
@@ -2871,6 +3925,67 @@ Calculate ordered per-sample navigation and channel-change metrics.
     flight_quality_flags(metrics, *, maximum_time_gap=0.0, maximum_spacing=0.0, minimum_speed=0.0, maximum_speed=0.0, maximum_turn=0.0, minimum_clearance=0.0, maximum_clearance=0.0, maximum_value_rate=0.0)
 
 Encode configurable QC failures in a stable integer bit mask.
+
+### repeat_line_quality
+
+    repeat_line_quality(comparable, maximum_distance, apply_correction)
+
+Match repeat lines in projected metres and estimate field-unit offsets.
+
+Each group maps line names to rows (identifier, east_m, north_m, value).
+Preserve spatial bin traversal order when two candidates have equal distance.
+Return per-point results keyed by identifier and per-line summary tuples.
+
+### line_spacing_from_points
+
+    line_spacing_from_points(groups, expected, tolerance)
+
+Compute principal directions and spacing from projected line samples.
+
+Group rows contain east/north in metres followed by the original CRS
+coordinates. Expected spacing is in metres and tolerance is fractional.
+Azimuth is axial, in degrees clockwise from north.
+
+### drape_quality
+
+    drape_quality(samples, target, tolerance, minimum, maximum)
+
+Evaluate drape from altitude and sampled DEM in metres in one datum.
+
+Samples map identifiers to (altitude, elevation); missing pairs use None.
+Bits 1/2/4/8 mark invalid data, off-target, too low and too high.
+Thresholds of zero disable the corresponding target or bound.
+
+### igrf_residual_records
+
+    igrf_residual_records(observed, east, north, up)
+
+Point records: ENDown nT, total nT, declination/inclination degrees, residual, valid.
+
+Inputs are aligned 1-D observations and IGRF ENU components. Nonfinite
+components/total produce missing fields, preserving Processing behavior.
+
+### flight_record_quality
+
+    flight_record_quality(metrics, values=None, clearance=None, **thresholds)
+
+Compose flight QC flags, including absent channels and singleton records.
+
+### flight_quality_summary
+
+    flight_quality_summary(metrics, flags)
+
+Sample count, flagged count, good %, mean speed, max gap/spacing, clearance range.
+
+Finite-only reductions retain their historical order; empty ranges are None.
+
+### base_station_summary
+
+    base_station_summary(time, metrics)
+
+Sample/flagged counts, coverage seconds, max interval seconds, linear drift nT/s.
+
+Supply the ordered time and metrics returned by base_station_quality.
 
 
 ## prism_inversion
@@ -3285,6 +4400,17 @@ Return JSON-serializable quality indicators for one radiometric channel.
 
 Replace isolated local outliers using a median/MAD decision rule.
 
+### correct_survey_record
+
+    correct_survey_record(raw, total_count, dead_time, backgrounds, response, height, reference_height, attenuation, sensitivities)
+
+Reduce one K/U/Th record from cps to concentrations and dose rate.
+
+Dead time is in seconds, heights in metres and attenuation in inverse
+metres. Output is three corrected count rates, K in percent, eU/eTh in
+ppm and terrestrial dose rate in nGy/h. None for height disables height
+correction. Return the record and a flag for finite outputs.
+
 
 ## radon_corrections
 
@@ -3615,6 +4741,12 @@ Numerical helpers for two-dimensional Fourier-domain raster filters.
 
 [Fonte](../../../terraworkbench_core/spectral.py) · [Capítulo](../../manuals/pt/09_fft_espectros.md)
 
+### tilt_from_prepared_grid
+
+    tilt_from_prepared_grid(values, east, north, radial, dy, dx, *, central_xy=False, cutoff=0.0, positive_down=True)
+
+Compute Tilt in degrees on a regular, filled spectral workspace.
+
 ### prepare_fft_grid
 
     prepare_fft_grid(values, detrend_order=1, padding_percent=25.0, taper_percent=100.0, padding_cells=None, nodata_policy='nearest')
@@ -3741,6 +4873,42 @@ Transform induced/remanent total-field anomalies between field directions.
     radial_power_spectrum(values, spacing_northing, spacing_easting, bins=96)
 
 Return radial wavenumber centers and mean power for preview plots.
+
+### derivative_transfer
+
+    derivative_transfer(wavenumber, order, *, upward=False)
+
+Return the order-th derivative transfer for angular wavenumbers in rad/m.
+
+Horizontal axes use the imaginary FFT multiplier; Z is positive upward.
+
+### complement_transfer
+
+    complement_transfer(response)
+
+Return the reject response complementary to a dimensionless pass response.
+
+### pseudogravity_transfer
+
+    pseudogravity_transfer(radial, scale)
+
+Scale the vertical integral of a pole-reduced magnetic anomaly.
+
+For conventional magnetic pseudogravity, supply an anomaly reduced to
+vertical field and magnetization. Angular wavenumber uses radians per
+coordinate length unit. The supplied scale defines the output units;
+the zero mode follows vertical integration.
+
+### nearest_fill_workspace
+
+    nearest_fill_workspace(values, missing=None)
+
+Nearest-fill a 2-D FFT workspace using SciPy EDT index tie ordering.
+
+A supplied boolean mask defines missing cells (including finite NoData).
+Otherwise all nonfinite cells are missing. The original array and mask
+are unchanged; restore the mask after filtering to preserve source NoData.
+Pixel-index distance is used, as in the historical Processing adapter.
 
 
 ## spectral_analysis
@@ -3993,6 +5161,117 @@ has equal weight, not line length or geological confidence. minimum_count
 governs support; orientation entropy does not establish structural genesis.
 
 
+## survey_acquisition
+
+Acquisition preparation independent of QGIS.
+
+[Fonte](../../../terraworkbench_core/survey_acquisition.py) · [Capítulo](../../manuals/pt/06_perfiles_qc.md)
+
+### normalize_survey_clock
+
+    normalize_survey_clock(values, scale, *, unit='s', dates=None)
+
+Return continuous seconds since the GPS epoch, retaining leap labels and nulls.
+
+### segment_survey_track
+
+    segment_survey_track(x, y, seconds, groups, *, max_gap_s, max_turn_deg)
+
+Number segments in acquisition order, splitting before the outgoing leg.
+
+### convert_survey_heights
+
+    convert_survey_heights(height, source, target, *, surface=None, surface_datum=None, x=None, y=None, horizontal_crs=None, orthometric_epsg=None)
+
+Convert aligned metre heights, requiring a compatible surface or PROJ grid.
+
+
+## survey_calibration
+
+Reviewed acquisition calibrations, separate from exploratory scenarios.
+
+No host imports. Lag is seconds in input(t + lag); headings are degrees
+clockwise from true north and the fitted additive correction is c*cos + s*sin.
+
+[Fonte](../../../terraworkbench_core/survey_calibration.py) · [Capítulo](../../manuals/pt/05_bases_canales.md)
+
+### validate_base_clock
+
+    validate_base_clock(survey_time, base_time, *, survey_clock, base_clock, maximum_gap_seconds=None)
+
+Reject incompatible clocks, uncovered endpoints and interior base gaps.
+
+### fit_heading
+
+    fit_heading(observed, reference, azimuth_degrees)
+
+Fit additive first harmonics, retaining a separate nuisance DC offset.
+
+### fit_lag
+
+    fit_lag(time, observed, reference, *, maximum_lag, lag_step, maximum_gap_seconds)
+
+Calibrate a single contiguous reviewed pass; never interpolate a gap.
+
+### true_heading
+
+    true_heading(azimuth, x, y, crs)
+
+Convert grid clockwise azimuth using the shared velocity-rotation rule.
+
+### save_calibration
+
+    save_calibration(workspace, result, *, sensor, date, row_ids, inputs, reference, accepted=False, unit='nT')
+
+Write an immutable reviewed record, or a separate unaccepted scenario.
+
+### load_calibration
+
+    load_calibration(path, *, sensor, date, unit='nT')
+
+Load accepted sensor/date coefficients, validating source-row identity.
+
+
+## survey_compensation
+
+Sensor-scoped UAV models and diagnostics; delegates every fit to the solver.
+
+TL coefficients contain structural gauge freedoms. Report the identifiable
+subspace condition separately from the full design condition, never RMS alone.
+
+[Fonte](../../../terraworkbench_core/survey_compensation.py) · [Capítulo](../../manuals/pt/05_bases_canales.md)
+
+### normalize_sensor_layout
+
+    normalize_sensor_layout(frame, mappings)
+
+Expand an explicitly mapped wide table, retaining source row and channels.
+
+mappings: sensor ID -> {canonical output: input channel}; shared navigation
+channels are retained. Long tables already use the G04 sensor role.
+
+### fit_compensation
+
+    fit_compensation(frame, *, method, magnetic_column, vector_columns, time_column, reference_field_nt, low_gradient_confirmed, max_gap_seconds, ridge=1e-06, canceled=None)
+
+Fit one explicitly selected sensor/date with an independent reference.
+
+### apply_compensation
+
+    apply_compensation(arrays, parameters, store, canceled=None)
+
+Apply immutable accepted models independently to every sensor/date group.
+
+### sensor_gradient
+
+    sensor_gradient(arrays, *, sensor_a, sensor_b, crs, minimum_baseline=0.01, date=None)
+
+Signed finite difference B-A along A->B, placed on A rows; no pairing across dates.
+
+Time is exact normalized seconds. Coordinates must be sensor positions, not
+the same GNSS antenna copied to both sensors. This is not a vector gradient.
+
+
 ## survey_correction_pipeline
 
 Explicit magnetic corrections on contiguous track/sensor runs.
@@ -4098,6 +5377,41 @@ A caller must choose whether its meter/reduction convention adds or subtracts it
 
 Return linear instrument drift in field units from a stated rate.
 
+### magnetic_line_corrections
+
+    magnetic_line_corrections(time, east, north, observed, *, lag=0.0, cosine=0.0, sine=0.0, radius=3, threshold=4.5, convergence=0.0, base_time=None, base_values=None)
+
+Ordered projected line -> base, lagged, heading, heading term, corrected, spike, valid.
+
+Time/lag are seconds, coordinates metres, magnetic values nT, convergence
+degrees. Sequence: lag, optional Hampel, base subtraction, heading addition.
+No extrapolation; NaN edges are retained. Returns records and spike count.
+
+### gravity_record_correction
+
+    gravity_record_correction(observed, drift, tide, eotvos, eotvos_sign=-1.0)
+
+Compose mGal terms in historical subtraction/addition order.
+
+Returns drift, tide, Eotvos, corrected, valid. Tide must be a numeric
+supplied correction (zero when unused); None retains the legacy TypeError.
+eotvos_sign is -1 (subtract), +1 (add), or 0 (do not apply).
+
+### gravity_line_terms
+
+    gravity_line_terms(time, east, north, latitude, drift_rate, drift_reference, convergence=0.0)
+
+Ordered metre coordinates/seconds -> Eotvos and drift mGal.
+
+Latitude/convergence are degrees; drift_rate is mGal/hour. The reference
+time must be shared across all lines of a survey, not reset per line.
+
+### survey_drift_reference
+
+    survey_drift_reference(times)
+
+Earliest retained survey time in seconds, shared by every line.
+
 
 ## survey_explorer
 
@@ -4156,6 +5470,93 @@ Standalone database-to-grid runner. No GUI dependencies; GDAL is lazy.
 Coordena processamento de canais e publicação na grade modelo. Geometria, correção e opções são explícitas; preservar suporte, versões e cancelamento.
 
 Nota editorial baseada na implementação; não é nova validação científica.
+
+
+## survey_job_gravity
+
+Row-aligned gravity steps for the connected survey recipe.
+
+[Fonte](../../../terraworkbench_core/survey_job_gravity.py) · [Capítulo](../../manuals/pt/05_bases_canales.md)
+
+### check_gravity_units
+
+    check_gravity_units(units)
+
+Reject conflicting declared units. Blank legacy metadata remain reviewable.
+
+### dem_source
+
+    dem_source(parameters, *, pin=False)
+
+Pin a local DEM at review time and verify it on replay.
+
+### execute_gravity
+
+    execute_gravity(operation, a, p, canceled)
+
+Apply a reviewed gravity step and describe its row-aligned mGal outputs.
+
+
+## survey_job_products
+
+Connected survey products using the existing numerical engines.
+
+[Fonte](../../../terraworkbench_core/survey_job_products.py) · [Capítulo](../../manuals/pt/05_bases_canales.md)
+
+### execute_product
+
+    execute_product(operation, a, p, *, folder, completed, canceled, workspace, grid_filter_runner=None)
+
+Execute a supported workspace product and return aligned outputs/artifacts.
+
+
+## survey_jobs
+
+Replayable row-aligned survey jobs; numerical execution never imports Qt/QGIS.
+
+[Fonte](../../../terraworkbench_core/survey_jobs.py) · [Capítulo](../../manuals/pt/05_bases_canales.md)
+
+### survey_job_channel_defaults
+
+    survey_job_channel_defaults(rows, detected, metadata, previous, operation)
+
+Prefer declared geometry and primary results for the requested field.
+
+### published_survey_grids
+
+    published_survey_grids(store, database, crs)
+
+Find registered workspace grids with matching survey identity and CRS.
+
+### validate_survey_job
+
+    validate_survey_job(plan)
+
+Validate version pins, typed backward outputs and ordered artifact inputs.
+
+### create_survey_job
+
+    create_survey_job(store, database, steps)
+
+Snapshot input channel versions, units, calibration hashes and base sources.
+
+### read_channels
+
+    read_channels(store, database, names)
+
+Read named workspace channels in original row order without host imports.
+
+### prepare_job_base
+
+    prepare_job_base(store, specification)
+
+Read declared station clocks/components; explicit duplicate-time averaging.
+
+### run_survey_job
+
+    run_survey_job(store, plan, *, canceled=None, progress=None, grid_filter_runner=None)
+
+Run a reviewed chain into new channels; preserve partial/failed job records.
 
 
 ## survey_map
@@ -4235,14 +5636,24 @@ Campos anotados na classe:
 
 Resolve configured channels, import roles and unambiguous header aliases.
 
+### qc_seconds_channel
+
+    qc_seconds_channel(channels, channel_rows)
+
+Prefer a declared numeric clock in seconds, never a row or fid ID.
+
 ### build_survey_map
 
-    build_survey_map(store, database_id, *, channels=None, sample_columns=(), filters=None, max_gap_m=None, canceled=None, boundary_builder=None)
+    build_survey_map(store, database_id, *, channels=None, sample_columns=(), filters=None, max_gap_m=None, canceled=None, boundary_builder=None, row_key=None, expected_versions=None, overview_budget=None, overview_spacing=False, scanned=None)
 
 Read a store snapshot and construct lines and a buffered coverage estimate.
 
 Lengths and thresholds are metres. Geographic samples are projected to a local
 azimuthal equidistant CRS. Original channels in the sample table stay unchanged.
+An overview_budget keeps periodic vertices and the ends of line runs.
+Its lengths and coverage are approximate and its sample table has only the
+retained map vertices. Full-resolution observations stay in the store.
+Set overview_spacing to estimate the line spacing from retained vertices.
 An optional boundary_builder receives metric line arrays, valid metric sample
 coordinates, a BoundaryPlan and output unit factor, and returns an object with
 WKB bytes. The default standalone builder requires the survey-map extra.
@@ -4368,6 +5779,35 @@ Edit records contain physical row positions, changed values and recipes.
 Other rows retain their source values.
 
 
+## survey_properties
+
+Read-only survey inventory, cached by catalogue snapshot; no Qt imports.
+
+[Fonte](../../../terraworkbench_core/survey_properties.py) · [Capítulo](../../manuals/pt/05_bases_canales.md)
+
+### survey_properties
+
+    survey_properties(store, database, *, line_channel_id=None, canceled=None, progress=None, complete=True, stage=None)
+
+Summarize current visible channels and full survey, ignoring view filters.
+
+Metric geometry follows the map's gap, ordering and coverage conventions.
+Missing geometry leaves numerical metrics unavailable, never in degrees.
+Only safe scalar provenance is exposed; paths and input IDs are excluded.
+
+### estimate_survey_area
+
+    estimate_survey_area(store, database, *, line_channel_id=None, canceled=None)
+
+Sum approximate flight strips without the expensive polygon dissolve.
+
+### channels_csv
+
+    channels_csv(summary)
+
+Portable UTF-8 CSV payload with JSON display-format settings.
+
+
 ## survey_recipes
 
 Prepare a single saved channel step without silently substituting versions.
@@ -4393,11 +5833,17 @@ before publication can leave an unreferenced file, never a partial channel.
 
 [Fonte](../../../terraworkbench_core/survey_store.py) · [Capítulo](../../manuals/pt/05_bases_canales.md)
 
+### available_name
+
+    available_name(base, used)
+
+Suggest a unique catalogue name, including reserved archived names.
+
 ### Formula
 
     class Formula
 
-Small arithmetic language: c('channel'), + - * / **, abs/sqrt/log10.
+Small arithmetic language with channel references, conditions and nulls.
 
 Parses an allowlisted AST; never uses Python eval or executes user code.
 
@@ -4435,7 +5881,7 @@ Nota editorial baseada na implementação; não é nova validação científica.
 
 ### SurveyStore.databases
 
-    SurveyStore.databases(self)
+    SurveyStore.databases(self, include_archived=False)
 
 Lista bases e metadados do catálogo sem carregar todos os valores de canais.
 
@@ -4443,11 +5889,47 @@ Nota editorial baseada na implementação; não é nova validação científica.
 
 ### SurveyStore.channels
 
-    SurveyStore.channels(self, database_id)
+    SurveyStore.channels(self, database_id, include_archived=False)
 
 Consulta canais/versões atuais. Usar version_id para fixar entradas revisadas; nomes não identificam conteúdo imutável.
 
 Nota editorial baseada na implementação; não é nova validação científica.
+
+### SurveyStore.rename_database
+
+    SurveyStore.rename_database(self, database_id, name)
+
+Rename the catalogue entry, retaining immutable source paths.
+
+### SurveyStore.duplicate_database
+
+    SurveyStore.duplicate_database(self, database_id, name)
+
+Independent catalogue and version history sharing immutable Parquet files.
+
+### SurveyStore.delete_archived_database
+
+    SurveyStore.delete_archived_database(self, database_id)
+
+Permanently remove an archived database and its exclusively held versions.
+
+### SurveyStore.delete_archived_channel
+
+    SurveyStore.delete_archived_channel(self, database_id, channel)
+
+Remove an archived channel, retaining any shared Parquet file intact.
+
+### SurveyStore.archive
+
+    SurveyStore.archive(self, database_id, channel=None, *, archived=True)
+
+Reversible catalogue removal; source files and all versions are retained.
+
+### SurveyStore.set_line_type
+
+    SurveyStore.set_line_type(self, database_id, line, kind)
+
+Record an explicit line classification without changing observations.
 
 ### SurveyStore.history
 
@@ -4457,6 +5939,12 @@ Consulta histórico de eventos. Complementa linhagem; não é evidência cientí
 
 Nota editorial baseada na implementação; não é nova validação científica.
 
+### SurveyStore.record_processing_result
+
+    SurveyStore.record_processing_result(self, database_id, recipe, outputs)
+
+Record a completed Processing run and its workspace-relative outputs.
+
 ### SurveyStore.channel_pipeline
 
     SurveyStore.channel_pipeline(self, database_id, channel, limit=200)
@@ -4464,7 +5952,7 @@ Nota editorial baseada na implementação; não é nova validação científica.
 Resolve immutable version ancestry, including formulas and aliases.
 
 Labels use current channel names; edges use exact historical version IDs.
-Missing or malformed references are errors, never invented ancestors.
+Permanently deleted inputs retain their textual lineage.
 
 ### SurveyStore.import_file
 
@@ -4476,10 +5964,11 @@ Nota editorial baseada na implementação; não é nova validação científica.
 
 ### SurveyStore.batches
 
-    SurveyStore.batches(self, database_id, names, batch_size=BATCH_SIZE, filters=None, canceled=None)
+    SurveyStore.batches(self, database_id, names, batch_size=BATCH_SIZE, filters=None, canceled=None, *, row_key=None, expected_versions=None, scanned=None)
 
 Only selected columns plus filter columns are read. Row order is stable.
 
+The optional scanned callback receives the cumulative unfiltered row count.
 Filters are membership tests, e.g. {'line': ['L1', 'L2']}. They scan
 their selected columns; this is not yet a spatial or line index.
 
@@ -4622,6 +6111,7 @@ Campos anotados na classe:
     columns: list = field(default_factory=list)
     source_size: int = -1
     source_mtime_ns: int = -1
+    time_scale: str = ''
 
 ### TextImportOptions.to_dict
 
@@ -4689,6 +6179,17 @@ Infer from up to 100 records. IDs and leading-zero values stay text.
 
 Return suggestions, warnings and numbered sample lines, never import.
 
+### geosoft_records
+
+    geosoft_records(path, options, canceled=None)
+
+Read Line/Tie sections, slash comments and an explicit column header.
+
+Section IDs stay text, including leading zeroes. A given ID cannot change
+type: that would silently merge traverse and tie observations downstream.
+Rows before the first section are rejected. Repeated slash comments skip;
+malformed sections/column counts fail at their physical line number.
+
 
 ## terrain_analysis
 
@@ -4750,14 +6251,13 @@ Finite DEM rectangular-prism terrain term; optional Harmonica engine.
 
     terrain_correction_prisms(easting, northing, elevation_m, *, density_crust, density_water, clearance_m, max_cells=10000, max_interactions=100000000, block_size=256, canceled=None)
 
-Return plate minus finite DEM attraction in mGal, on the DEM grid.
+Return the finite DEM terrain correction in mGal at its cell centres.
 
-ENU projected metre coordinates, uniformly spaced increasing 1-D axes and
-a complete (northing,easting) elevation array relative to the reference
-plane z=0. Densities kg/m3; g_z is downward. Stations lie at DEM+clearance.
-Bathymetry uses water-minus-crust density. No outer terrain is invented.
-Observation blocks reduce temporary work and allow cancellation; total
-computation remains O(cells squared), not an adaptive far-field solver.
+### terrain_correction_at_stations
+
+    terrain_correction_at_stations(easting, northing, elevation_m, stations, **options)
+
+Return the finite DEM terrain term (mGal) at explicit gravity stations.
 
 
 ## terrain_tree_walk

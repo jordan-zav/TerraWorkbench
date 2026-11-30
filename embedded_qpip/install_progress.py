@@ -1,5 +1,6 @@
 from packaging.utils import canonicalize_name
-from qgis.PyQt.QtCore import QProcess, Qt
+import os
+from qgis.PyQt.QtCore import QProcess, QProcessEnvironment, Qt
 from qgis.PyQt.QtWidgets import (
     QDialog,
     QHBoxLayout,
@@ -41,7 +42,7 @@ class PipInstallProgressDialog(QDialog):
 
     COMPLETE_STATUSES = {"Already installed", "Completed"}
 
-    def __init__(self, args, requirements, description, log_callback, parent=None):
+    def __init__(self, args, requirements, description, log_callback, parent=None, python_paths=None):
         super().__init__(parent)
         self.args = [str(arg) for arg in args]
         self.description = description
@@ -98,6 +99,11 @@ class PipInstallProgressDialog(QDialog):
             self._ensure_row(requirement_name(requirement), "Pending")
 
         self.process = QProcess(self)
+        self.python_paths = python_paths
+        if python_paths is not None:
+            environment = QProcessEnvironment.systemEnvironment()
+            environment.insert("PYTHONPATH", os.pathsep.join(str(path) for path in python_paths if path))
+            self.process.setProcessEnvironment(environment)
         channel_mode = getattr(QProcess, "MergedChannels", None)
         if channel_mode is None:
             channel_mode = QProcess.ProcessChannelMode.MergedChannels

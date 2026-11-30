@@ -139,9 +139,9 @@ def test_missing_net6_blocks_context_but_not_configuration_repair(tmp_path, monk
 
 
 def test_sanitized_environment_excludes_desktop_discovery(tmp_path):
-    env = check.clean_environment(tmp_path, {"PATH": "C:/Program Files/Geosoft/Desktop Applications/bin",
+    env = check.clean_environment(tmp_path, {"PATH": str(tmp_path / "Desktop Applications" / "bin"),
                                            "GEOSOFT_PATH": "desktop", "GX_USER": "desktop",
-                                           "SystemRoot": "C:/Windows"})
+                                           "SystemRoot": str(tmp_path / "Windows")})
     assert "GEOSOFT_PATH" not in env and "GX_USER" not in env
     assert "Desktop Applications" not in env["PATH"]
     assert env["TERRAWORKBENCH_GX_REDIST"] == str(tmp_path.resolve())

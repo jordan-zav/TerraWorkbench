@@ -1,141 +1,60 @@
-"""Exploration-oriented magnetic raster filters."""
+"""Derivatives and products of regular potential-field grids."""
 
-import numpy as np
-from qgis.core import QgsProcessingParameterNumber
+from qgis.core import QgsProcessingParameterEnum, QgsProcessingParameterNumber
 
-from .transforms import HarmonicaTransformBase
+from ..terraworkbench_core.harmonica_filters import harmonica_product, harmonica_tilt
+from ..terraworkbench_core.spectral import tilt_from_prepared_grid
+from .transforms import DerivativeUpwardAlgorithm, PotentialFieldTransformBase
 from ..qgis_plugin.qgis_compat import PROCESSING_NUMBER_DOUBLE
+from ..ui.i18n import text
 
 
-def _components(harmonica, data):
-    """Return first derivatives in easting, northing and upward directions."""
-    return (
-        harmonica.derivative_easting(data, order=1),
-        harmonica.derivative_northing(data, order=1),
-        harmonica.derivative_upward(data, order=1),
-    )
-
-
-def _like(data, values):
-    """Return computed values with the source xarray coordinates."""
-    return data.copy(data=np.asarray(values, dtype=np.float64))
-
-
-class MagneticFilterBase(HarmonicaTransformBase):
-    """Common metadata for the twelve MAG exploration filters."""
+class PotentialFieldFilterBase(PotentialFieldTransformBase):
+    """Common metadata for potential-field derivative products."""
     processing_domain = "MIXED / SPATIAL + FREQUENCY"
 
-    def group(self):
-        return self.tr("MAG exploration filters")
-
-    def groupId(self):
-        return "mag_exploration_filters"
+    raster_group = ("field_derivatives", "Derivatives and edge enhancement")
 
     def initAlgorithm(self, config=None):
         self.add_raster_parameters()
 
-    def shortHelpString(self):
-        return self.tr(
-            "Magnetic exploration filter for complete, evenly spaced rasters in a "
-            "projected CRS. Supports QGIS batch processing and Model Designer. "
-            "Derivatives follow Harmonica's positive-upward vertical convention."
-        )
 
-
-class DxAlgorithm(MagneticFilterBase):
-    output_description = "DX first horizontal derivative in easting"
-    processing_domain = "SPATIAL / FINITE DIFFERENCE"
+class DzAlgorithm(DerivativeUpwardAlgorithm):
+    fixed_order = 1
 
     def name(self):
-        return "mag_dx"
+        return "first_vertical_derivative"
 
     def displayName(self):
-        return self.tr("01 [SPATIAL] DX — First horizontal derivative X")
-
-    def calculate(self, harmonica, data, parameters, context):
-        return harmonica.derivative_easting(data, order=1)
+        return text("1VD — First vertical derivative", "1VD — Primera derivada vertical",
+                    "1VD — Primeira derivada vertical")
 
 
-class DyAlgorithm(MagneticFilterBase):
-    output_description = "DY first horizontal derivative in northing"
-    processing_domain = "SPATIAL / FINITE DIFFERENCE"
+class Dz2Algorithm(DerivativeUpwardAlgorithm):
+    fixed_order = 2
 
     def name(self):
-        return "mag_dy"
+        return "second_vertical_derivative"
 
     def displayName(self):
-        return self.tr("02 [SPATIAL] DY — First horizontal derivative Y")
-
-    def calculate(self, harmonica, data, parameters, context):
-        return harmonica.derivative_northing(data, order=1)
+        return text("2VD — Second vertical derivative", "2VD — Segunda derivada vertical",
+                    "2VD — Segunda derivada vertical")
 
 
-class DzAlgorithm(MagneticFilterBase):
-    output_description = "DZ first upward derivative"
-    processing_domain = "FREQUENCY / FOURIER"
-
-    def name(self):
-        return "mag_dz"
-
-    def displayName(self):
-        return self.tr("03 [FFT] DZ — First vertical derivative")
-
-    def calculate(self, harmonica, data, parameters, context):
-        return harmonica.derivative_upward(data, order=1)
-
-
-class Dz2Algorithm(MagneticFilterBase):
-    output_description = "DZ2 second upward derivative"
-    processing_domain = "FREQUENCY / FOURIER"
-
-    def name(self):
-        return "mag_dz2"
-
-    def displayName(self):
-        return self.tr("04 [FFT] DZ2 — Second vertical derivative")
-
-    def calculate(self, harmonica, data, parameters, context):
-        return harmonica.derivative_upward(data, order=2)
-
-
-class MagneticUpwardContinuationAlgorithm(MagneticFilterBase):
-    HEIGHT = "HEIGHT"
-    output_description = "Magnetic upward continuation"
-    processing_domain = "FREQUENCY / FOURIER"
-
-    def name(self):
-        return "mag_upward_continuation"
-
-    def displayName(self):
-        return self.tr("05 [FFT] UC — Upward continuation (configurable)")
-
-    def initAlgorithm(self, config=None):
-        super().initAlgorithm(config)
-        self.addParameter(
-            QgsProcessingParameterNumber(
-                self.HEIGHT,
-                self.tr("Upward-continuation distance (CRS units)"),
-                type=PROCESSING_NUMBER_DOUBLE,
-                defaultValue=500.0,
-                minValue=0.000001,
-            )
-        )
-
-    def calculate(self, harmonica, data, parameters, context):
-        height = self.parameterAsDouble(parameters, self.HEIGHT, context)
-        return harmonica.upward_continuation(data, height_displacement=height)
-
-
-class ResidualEnhancementAlgorithm(MagneticFilterBase):
+class ResidualEnhancementAlgorithm(PotentialFieldFilterBase):
     HEIGHT = "HEIGHT"
     output_description = "RS residual enhancement"
     processing_domain = "FREQUENCY / FOURIER"
 
+    raster_group = ("field_separation", "Regional–residual separation")
+
     def name(self):
-        return "mag_rs"
+        return "continuation_residual"
 
     def displayName(self):
-        return self.tr("06 [FFT] RS — Residual enhancement")
+        return text("Residual — Field minus upward continuation",
+                    "Residual — Campo menos continuación ascendente",
+                    "Residual — Campo menos continuação ascendente")
 
     def initAlgorithm(self, config=None):
         super().initAlgorithm(config)
@@ -151,51 +70,114 @@ class ResidualEnhancementAlgorithm(MagneticFilterBase):
 
     def calculate(self, harmonica, data, parameters, context):
         height = self.parameterAsDouble(parameters, self.HEIGHT, context)
-        regional = harmonica.upward_continuation(data, height_displacement=height)
-        return data - regional
+        return harmonica_product(data, "residual", backend=harmonica, height=height)
 
 
-class ThdrAlgorithm(MagneticFilterBase):
+class ThdrAlgorithm(PotentialFieldFilterBase):
+    unit_order = 1
     output_description = "THDR total horizontal derivative"
     processing_domain = "SPATIAL / FINITE DIFFERENCE"
 
     def name(self):
-        return "mag_thdr"
+        return "total_horizontal_derivative"
 
     def displayName(self):
-        return self.tr("07 [SPATIAL] THDR — Total horizontal derivative")
+        return text("THDR — Total horizontal derivative",
+                    "THDR — Derivada horizontal total",
+                    "THDR — Derivada horizontal total")
 
     def calculate(self, harmonica, data, parameters, context):
-        dx = harmonica.derivative_easting(data, order=1)
-        dy = harmonica.derivative_northing(data, order=1)
-        return _like(data, np.hypot(dx.values, dy.values))
+        return harmonica_product(data, "thdr", backend=harmonica)
 
 
-class TiltAlgorithm(MagneticFilterBase):
+class TiltAlgorithm(PotentialFieldFilterBase):
+    unit_order = None
     output_description = "Tilt angle in degrees"
+    VERTICAL_POSITIVE = "VERTICAL_POSITIVE"
+    HORIZONTAL_METHOD = "HORIZONTAL_METHOD"
+    LOWPASS = "LOWPASS"
+
+    def initAlgorithm(self, config=None):
+        super().initAlgorithm(config)
+        self.addParameter(QgsProcessingParameterEnum(
+            self.VERTICAL_POSITIVE,
+            text("Vertical sign convention", "Convención de signo vertical",
+                 "Convenção de sinal vertical"),
+            options=[
+                text("Positive upward (historical)", "Positivo hacia arriba (histórico)",
+                     "Positivo para cima (histórico)"),
+                text("Positive downward (matches CGG Tilt)", "Positivo hacia abajo (como el Tilt de CGG)",
+                     "Positivo para baixo (como o Tilt da CGG)"),
+            ],
+            defaultValue=0,
+        ))
+        self.addParameter(QgsProcessingParameterEnum(
+            self.HORIZONTAL_METHOD,
+            text("Tilt X/Y derivatives", "Derivadas X/Y del Tilt", "Derivadas X/Y do Tilt"),
+            options=[text("Harmonica (historical)", "Harmonica (histórico)", "Harmonica (histórico)"),
+                     "FFT",
+                     text("Central differences", "Diferencias centrales", "Diferenças centrais")],
+            defaultValue=0,
+        ))
+        self.addParameter(QgsProcessingParameterNumber(
+            self.LOWPASS,
+            text("Tilt Butterworth cutoff (m, 0 = off)",
+                 "Corte Butterworth para Tilt (m, 0 = desactivado)",
+                 "Corte Butterworth para Tilt (m, 0 = desativado)"),
+            type=PROCESSING_NUMBER_DOUBLE, defaultValue=0., minValue=0.,
+        ))
+
+    processing_domain = "MIXED OR FREQUENCY / CONFIGURABLE"
 
     def name(self):
-        return "mag_tilt"
+        return "tilt"
 
     def displayName(self):
-        return self.tr("08 [MIXED] Tilt — Tilt angle")
+        return text("TDR — Tilt",
+                    "TDR — Tilt",
+                    "TDR — Tilt")
+
+    def technicalHelpString(self):
+        return text(
+            "Computes signed tilt in degrees from a regular projected potential-field grid. Choose the vertical sign convention used by the reference you are comparing.",
+            "Calcula el Tilt con signo en grados a partir de una grilla regular proyectada de campo potencial. Elige la convención de signo vertical de la referencia que vas a comparar.",
+            "Calcula o Tilt com sinal em graus a partir de uma grade regular projetada de campo potencial. Escolha a convenção de sinal vertical da referência que você vai comparar.",
+        )
 
     def calculate(self, harmonica, data, parameters, context):
-        dx, dy, dz = _components(harmonica, data)
-        thdr = np.hypot(dx.values, dy.values)
-        return _like(data, np.degrees(np.arctan2(dz.values, thdr)))
+        method, cutoff, positive_down = self.tilt_settings(parameters, context)
+        return harmonica_tilt(data, backend=harmonica, horizontal_method=method,
+                              cutoff=cutoff, positive_down=positive_down)
+
+    def tilt_settings(self, parameters, context):
+        return (self.parameterAsEnum(parameters, self.HORIZONTAL_METHOD, context),
+                self.parameterAsDouble(parameters, self.LOWPASS, context),
+                self.parameterAsEnum(parameters, self.VERTICAL_POSITIVE, context) == 1)
+
+    def uses_prepared_grid(self, parameters, context):
+        method, cutoff, _ = self.tilt_settings(parameters, context)
+        return method != 0 or cutoff > 0.0
+
+    def calculate_prepared(self, values, frequencies, dy, dx, parameters, context):
+        method, cutoff, positive_down = self.tilt_settings(parameters, context)
+        return tilt_from_prepared_grid(values, *frequencies, dy, dx,
+                                       central_xy=method != 1, cutoff=cutoff,
+                                       positive_down=positive_down)
 
 
-class DirectionalHorizontalGradientAlgorithm(MagneticFilterBase):
+class DirectionalHorizontalGradientAlgorithm(PotentialFieldFilterBase):
+    unit_order = 1
     AZIMUTH = "AZIMUTH"
     output_description = "Directional horizontal gradient"
     processing_domain = "SPATIAL / FINITE DIFFERENCE"
 
     def name(self):
-        return "mag_directional_horizontal_gradient"
+        return "directional_horizontal_gradient"
 
     def displayName(self):
-        return self.tr("09 [SPATIAL] HG — Directional horizontal gradient")
+        return text("Directional horizontal derivative",
+                    "Derivada horizontal direccional",
+                    "Derivada horizontal direcional")
 
     def initAlgorithm(self, config=None):
         super().initAlgorithm(config)
@@ -211,58 +193,59 @@ class DirectionalHorizontalGradientAlgorithm(MagneticFilterBase):
         )
 
     def calculate(self, harmonica, data, parameters, context):
-        dx = harmonica.derivative_easting(data, order=1)
-        dy = harmonica.derivative_northing(data, order=1)
-        azimuth = np.deg2rad(self.parameterAsDouble(parameters, self.AZIMUTH, context))
-        gradient = np.sin(azimuth) * dx.values + np.cos(azimuth) * dy.values
-        return _like(data, gradient)
+        azimuth = self.parameterAsDouble(parameters, self.AZIMUTH, context)
+        return harmonica_product(data, "directional", backend=harmonica, azimuth=azimuth)
 
 
-class AnalyticSignalAlgorithm(MagneticFilterBase):
-    output_description = "AS analytic signal amplitude"
+class AnalyticSignalAlgorithm(PotentialFieldFilterBase):
+    unit_order = 1
+    output_description = "TGA total gradient amplitude (analytic signal)"
+
+    def initAlgorithm(self, config=None):
+        super().initAlgorithm(config)
+        label = self.tr("TGA — Total gradient amplitude (analytic signal)")
+        self.parameterDefinition(self.OUTPUT).setDescription(label)
+        self.outputDefinition(self.OUTPUT).setDescription(label)
 
     def name(self):
-        return "mag_as"
+        return "total_gradient_amplitude"
 
     def displayName(self):
-        return self.tr("10 [MIXED] AS / ASA — Analytic signal amplitude")
+        return text("TGA / AS — Total gradient amplitude (analytic signal)",
+                    "TGA / AS — Amplitud del gradiente total (señal analítica)",
+                    "TGA / AS — Amplitude do gradiente total (sinal analítico)")
 
     def calculate(self, harmonica, data, parameters, context):
-        dx, dy, dz = _components(harmonica, data)
-        amplitude = np.sqrt(dx.values**2 + dy.values**2 + dz.values**2)
-        return _like(data, amplitude)
+        return harmonica_product(data, "amplitude", backend=harmonica)
 
 
-class TdxAlgorithm(MagneticFilterBase):
+class TdxAlgorithm(PotentialFieldFilterBase):
+    unit_order = None
     output_description = "TDX horizontal tilt angle in degrees"
 
     def name(self):
-        return "mag_tdx"
+        return "horizontal_tilt"
 
     def displayName(self):
-        return self.tr("11 [MIXED] TDX — Horizontal tilt angle")
+        return text("TDX — Horizontal tilt angle",
+                    "TDX — Ángulo de inclinación horizontal",
+                    "TDX — Ângulo de inclinação horizontal")
 
     def calculate(self, harmonica, data, parameters, context):
-        dx, dy, dz = _components(harmonica, data)
-        thdr = np.hypot(dx.values, dy.values)
-        return _like(data, np.degrees(np.arctan2(thdr, np.abs(dz.values))))
+        return harmonica_product(data, "tdx", backend=harmonica)
 
 
-class ThetaMapAlgorithm(MagneticFilterBase):
+class ThetaMapAlgorithm(PotentialFieldFilterBase):
+    unit_order = None
     output_description = "Theta map angle in degrees"
 
     def name(self):
-        return "mag_theta"
+        return "theta_angle"
 
     def displayName(self):
-        return self.tr("12 [MIXED] Theta — Theta angle map")
+        return text("Theta map — Theta angle",
+                    "Mapa theta — Ángulo theta",
+                    "Mapa theta — Ângulo theta")
 
     def calculate(self, harmonica, data, parameters, context):
-        dx, dy, dz = _components(harmonica, data)
-        thdr = np.hypot(dx.values, dy.values)
-        amplitude = np.hypot(thdr, dz.values)
-        ratio = np.zeros_like(amplitude)
-        np.divide(thdr, amplitude, out=ratio, where=amplitude > 0.0)
-        theta = np.degrees(np.arccos(np.clip(ratio, 0.0, 1.0)))
-        theta[amplitude == 0.0] = 0.0
-        return _like(data, theta)
+        return harmonica_product(data, "theta", backend=harmonica)

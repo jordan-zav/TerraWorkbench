@@ -74,3 +74,16 @@ def show_georamp_manager(iface):
         iface.pluginManagerInterface().showPluginManager(0)
     else:
         instance().showPluginManagerWhenReady(0)
+
+
+def apply_default_ramp(layer, algorithm_id=""):
+    """Style single-band products locally; GeoRamp remains an optional editor."""
+    if layer.bandCount() != 1:
+        return
+    from .inversion_layers import style_section
+    signed = product_palette(algorithm_id) == "blue_white_red"
+    property_key = layer.customProperty("TerraWorkbench/property", "")
+    if not property_key:
+        layer.setCustomProperty("TerraWorkbench/property", "x" if signed else "")
+    limits = layer.dataProvider().cumulativeCut(1, .02, .98, layer.extent(), 65536)
+    style_section(layer, limits=limits, ramp=None if property_key or signed else "classic")

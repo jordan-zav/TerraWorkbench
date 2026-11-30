@@ -14,6 +14,7 @@
     {"id":"pygmt","url":"https://github.com/GenericMappingTools/pygmt","license":"BSD-3-Clause","roles":["gmt-python","grids","visualization"]},
     {"id":"pygmi","url":"https://github.com/Patrick-Cole/pygmi","license":"GPL-3.0","roles":["gravity","magnetics","gui","forward","raster"]},
     {"id":"sgtool","url":"https://github.com/swaxi/SGTool","license":"MIT","roles":["qgis-plugin","potential-fields","filters","pseudogravity"]},
+    {"id":"grd_loader","url":"https://github.com/Loop3D/grd_loader","license":"MIT","roles":["qgis-plugin","geosoft-grd","formats"]},
     {"id":"simpeg","url":"https://github.com/simpeg/simpeg","license":"MIT","roles":["gravity-inversion","magnetic-inversion","mvi","joint-inversion"]},
     {"id":"discretize","url":"https://github.com/simpeg/discretize","license":"MIT","roles":["meshes","operators","vtk"]},
     {"id":"geoana","url":"https://github.com/simpeg/geoana","license":"MIT","roles":["analytic-solutions","synthetic-tests"]},

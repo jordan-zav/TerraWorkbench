@@ -137,7 +137,7 @@ Fontes de contexto:
 
 ### Continuação e integração de derivadas
 
-A continuação para cima é uma operação de banda baixa do campo potencial. A continuação para baixo estabilizada combina ganho exponencial, limite e suavização; limitar o ganho altera o operador ideal. Integrar uma derivada horizontal exige uma política no seu eixo de número de onda zero; uma constante não é recuperada apenas de derivadas. Documente piso ou estabilização e confira amplificação espectral. A pseudogravidade depende de magnetização e escala; não é uma observação gravimétrica absoluta.
+A continuação para cima é uma operação de banda baixa do campo potencial. A continuação ascendente usa altura padrão de 100 unidades do SRC. A regional gaussiana começa com comprimento de onda de 1000. IDs antigos do Processing mantêm os padrões históricos. A continuação para baixo estabilizada combina ganho exponencial, limite e suavização; limitar o ganho altera o operador ideal. Integrar uma derivada horizontal exige uma política no seu eixo de número de onda zero; uma constante não é recuperada apenas de derivadas. Documente piso ou estabilização e confira amplificação espectral. A pseudogravidade depende de magnetização e escala; não é uma observação gravimétrica absoluta.
 
 H_up = exp(-|k|h); H_down = min(exp(|k|h),Gmax) B_LP; Ix = 1/(i kx)
 
@@ -165,7 +165,7 @@ Contexto do capítulo:
 
 ## Derivadas magnéticas e direção do campo
 
-DX e DY dependem da orientação das coordenadas; DZ depende do sinal vertical. Derivadas amplificam ruído de onda curta. Compare gradiente horizontal, amplitude do gradiente total e tilt com a anomalia original. RTP e RTE exigem direção do campo e uma direção de magnetização assumida. IGRF precisa de data e altitude; não substitua silenciosamente altitude do sensor por elevação do terreno. RTP em baixa inclinação pode ser instável mesmo com um mapa suave. Remanência pode invalidar uma interpretação apenas induzida. Um máximo não prova falha, profundidade ou litologia; confronte observações independentes.
+DX e DY dependem da orientação das coordenadas; DZ depende do sinal vertical. Derivadas amplificam ruído de onda curta. Compare gradiente horizontal, amplitude do gradiente total (sinal analítico) e tilt com a anomalia original. RTP e RTE exigem direção do campo e uma direção de magnetização assumida. IGRF precisa de data e altitude; não substitua silenciosamente altitude do sensor por elevação do terreno. RTP em baixa inclinação pode ser instável mesmo com um mapa suave. Remanência pode invalidar uma interpretação apenas induzida. Um máximo não prova falha, profundidade ou litologia; confronte observações independentes.
 
 Fontes e alcance: contexto metodológico ou documentação de bibliotecas; estes links não validam de forma independente a implementação local, suas equações ou equivalência numérica. A ficha acima define suas hipóteses e limites reais.
 
@@ -210,7 +210,7 @@ Fontes de contexto:
 
 ### Atributos de gradiente e angulares
 
-O gradiente horizontal e a amplitude do gradiente total têm unidades físicas de derivada; tilt e atributos normalizados são ângulos ou razões adimensionais. Uma derivada horizontal direcional deve declarar referência do azimute e convergência das coordenadas. Normalizar pode realçar visualmente áreas fracas e ruidosas; examine uma máscara de amplitude junto aos atributos angulares. Picos se deslocam com geometria e interferência das fontes. Um limiar angular não classifica falhas sem evidência independente.
+O gradiente horizontal e a amplitude do gradiente total (sinal analítico) têm unidades físicas de derivada; tilt e atributos normalizados são ângulos ou razões adimensionais. Uma derivada horizontal direcional deve declarar referência do azimute e convergência das coordenadas. Normalizar pode realçar visualmente áreas fracas e ruidosas; examine uma máscara de amplitude junto aos atributos angulares. Picos se deslocam com geometria e interferência das fontes. Para comparar THDR, TGA e Tilt após RTP, calcule cada derivado a partir do mesmo raster RTP salvo. Um limiar angular não classifica falhas sem evidência independente.
 
 HGM = sqrt(Tx²+Ty²); TGA = sqrt(Tx²+Ty²+Tz²); tilt = atan2(Tz,HGM)
 
@@ -222,15 +222,51 @@ Fontes de contexto:
 
 ### RTP, RTE e direção IGRF
 
-Distinga direção do campo indutor e magnetização da fonte. Data, altitude e posição geográfica determinam uma direção IGRF, não a componente remanente. Examine estabilização do ganho em baixa inclinação e compare direções próximas. A transformação não corrige nivelamento nem uma subtração incorreta do campo principal. Preserve a anomalia original e registre direções manuais ou calculadas. Transformações gerais e pseudogravidade dependem do modelo de magnetização assumido.
+Distinga direção do campo indutor e magnetização da fonte. Data, altitude e posição geográfica determinam uma direção IGRF, não a componente remanente. Examine estabilização do ganho em baixa inclinação e compare direções próximas. A transformação não corrige nivelamento nem uma subtração incorreta do campo principal. No RTP automático, use a origem de data 1 para ler SURVEY_START do raster. Se faltar uma data completa válida, selecione a origem 0 e informe ano, mês e dia de aquisição. O RTP manual do Harmonica requer inclinação explícita. Preserve a anomalia original e registre direções manuais ou calculadas. Transformações gerais e pseudogravidade dependem do modelo de magnetização assumido.
 
 I > 0: downward; D: clockwise from geographic North
 
-Parâmetros / grandezas: INCLINATION, DECLINATION, MAX_GAIN, SURVEY_YEAR, SURVEY_MONTH, SURVEY_DAY
+Parâmetros / grandezas: INCLINATION, DECLINATION, MAX_GAIN, USE_METADATA_DATE, YEAR, MONTH, DAY, ALTITUDE_KM
 
 Fontes de contexto:
 
 - [Harmonica transformations](https://www.fatiando.org/harmonica/latest/user_guide/transformations.html)
+
+### Suscetibilidade magnética aparente (SI)
+
+Modelo de camada induzida finita: chi(k)=2 exp(k h) T_RTP(k)/[F (1-exp(-k t))], k em rad/m, F em nT, t=1 m por padrão. Para RTP use inclinação 90 e declinação 0; para TMI informe ángulos desde o norte da grade para RTP interna. Saída SI de contraste com média zero. Use para uma camada plana conhecida; remanência, espessura incerta e inclinações baixas enviesam o resultado. Os ganhos RTP e descendente são limitados separadamente. Blakely (1995), Potential Theory in Gravity and Magnetic Applications.
+
+chi=2 exp(k h) T_RTP/[F (1-exp(-k t))]
+
+Parâmetros / grandezas: FIELD_NT, SOURCE_DEPTH, THICKNESS, INCLINATION, DECLINATION, MAX_GAIN
+
+Fontes de contexto:
+
+- [Harmonica transformations](https://www.fatiando.org/harmonica/latest/user_guide/transformations.html)
+
+### Decorrugação (faixas das linhas de voo)
+
+H=1-B_HP(k) C(delta), com C=cos(pi delta/(2 w))^2 dentro da semilargura angular w em torno da normal ao voo e zero fora. Azimute horário desde o norte da grade. Suprime faixas de aquisição de comprimento de onda curto paralelas ao voo. Revise a componente removida: feições geológicas paralelas também podem ser perdidas.
+
+H=1-B_HP C
+
+Parâmetros / grandezas: LINE_AZIMUTH, CUTOFF_WAVELENGTH, ORDER, ANGULAR_WIDTH
+
+Fontes de contexto:
+
+- [Minty (1991): Simple Micro-Levelling for Aeromagnetic Data](https://doi.org/10.1071/EG991591)
+
+### Filtro casado (camada rasa / profunda)
+
+P_j=A_j exp(-2 k h_j); H_j=P_j/(P_rasa+P_profunda). Ajusta potências positivas ao espectro radial. Profundidades zero solicitam ajustes lineares do logaritmo da potência nos terços alto e baixo; revise estas profundidades estatísticas antes de interpretar. Separa regional e residual de conjuntos independentes. Sobreposição espectral e geologia correlacionada impedem separação exata. Spector e Grant (1970), doi:10.1190/1.1440092; Syberg (1972), doi:10.1111/j.1365-2478.1972.tb00619.x.
+
+P_j=A_j exp(-2 k h_j); H_j=P_j/sum(P)
+
+Parâmetros / grandezas: SHALLOW_DEPTH, DEEP_DEPTH, COMPONENT
+
+Fontes de contexto:
+
+- [Spector and Grant (1970): statistical aeromagnetic models](https://doi.org/10.1190/1.1440092)
 
 Contexto do capítulo:
 

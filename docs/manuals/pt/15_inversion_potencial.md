@@ -34,11 +34,15 @@ A saída gravimétrica escalar é contraste de densidade. Suscetibilidade negati
 
 fit_prism_density e fit_prism_magnetization estimam propriedades de prismas com geometria fixa. Essa condição reduz ambiguidade e difere de recuperar um corpo livre voxel a voxel. apparent_layer_property também condiciona a geometria de camada; estabilização e background devem ser declarados.
 
-Ver [controles standalone](../../development/standalone_inversion.md), [regularização](../../reference/methods/regularization_conventions.md), [propriedades aparentes](../../reference/methods/apparent_properties.md), [recuperação](../../validation/reports/voxel_recovery_validation.md) e [SimPEG](https://simpeg.xyz/).
+Ver [controles standalone](../../guides/standalone_inversion.md), [regularização](../../reference/methods/regularization_conventions.md), [propriedades aparentes](../../reference/methods/apparent_properties.md), [recuperação](../../validation/reports/voxel_recovery_validation.md) e [SimPEG](https://simpeg.xyz/).
 
 ## Implementação relacionada
 
 [inversion](../../../terraworkbench_core/inversion.py), [inversion_workflows](../../../terraworkbench_core/inversion_workflows.py), [spatial_constraints](../../../terraworkbench_core/spatial_constraints.py), [regularization_profiles](../../../terraworkbench_core/regularization_profiles.py), [prism_inversion](../../../terraworkbench_core/prism_inversion.py), [apparent_properties](../../../terraworkbench_core/apparent_properties.py)
+
+![Formulário de inversão de suscetibilidade magnética com o campo observado e a elevação do receptor selecionados.](../assets/pt/release120-inversion.png)
+
+![Corte horizontal do modelo sintético de suscetibilidade a 625 m abaixo do topo da malha, no QGIS.](../assets/shared/release120-inversion-map.png)
 
 ---
 

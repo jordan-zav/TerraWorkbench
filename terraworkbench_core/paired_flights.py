@@ -211,6 +211,10 @@ def fuse_directions(ns, ew):
     }
 
 
+# B25: retained private compatibility utilities. No in-tree caller as of 1.2.
+# They support explicit raster alignment workflows and may be imported by older
+# scripts; do not silently connect them to calculate_pair (which has its own
+# sampling contract), or remove them without a separate deprecation cycle.
 def _metric_crs(crs):
     from pyproj import CRS
 

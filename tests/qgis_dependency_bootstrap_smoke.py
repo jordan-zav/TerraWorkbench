@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import sys
 import tempfile
+from unittest.mock import Mock
 from unittest.mock import patch
 
 from qgis.core import QgsApplication, QgsProcessingException
@@ -112,6 +113,7 @@ def main():
     app = QgsApplication([], False)
     app.initQgis()
     check_language_and_layout(app)
+    check_core_install_excludes_geosoft()
     blocker = MissingXMLDependency()
     saved = {key: sys.modules.pop(key) for key in list(sys.modules)
              if key == "defusedxml" or key.startswith("defusedxml.")}
@@ -164,6 +166,31 @@ def main():
         sys.meta_path.remove(blocker)
         sys.modules.update(saved)
         app.exitQgis()
+
+
+def check_core_install_excludes_geosoft():
+    from packaging.requirements import Requirement
+    from TerraWorkbench.embedded_qpip import manager
+
+    statuses = tuple(
+        manager.RequirementStatus(Requirement(requirement), None, False)
+        for requirement in ("harmonica>=0.7,<0.8", "geosoft>=2024.2,<2025")
+    )
+    for force_all in (False, True):
+        progress = Mock()
+        progress.return_value.execute.return_value = (1, True, "")
+        with (
+            patch.object(manager, "dependency_status", return_value=statuses),
+            patch.object(manager, "QMessageBox") as prompt,
+            patch.object(manager, "PipInstallProgressDialog", progress),
+            tempfile.TemporaryDirectory() as target,
+            patch.object(manager, "dependency_directory", return_value=Path(target)),
+        ):
+            prompt.question.return_value = prompt.StandardButton.Yes
+            assert not manager.install_requirements(force_all=force_all)
+        progress.assert_called_once()
+        assert progress.call_args.args[1] == ["harmonica<0.8,>=0.7"]
+    print("PASS: core installation and reinstall leave Geosoft to the GDB flow")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,7 @@
 """Shared Processing algorithm foundations."""
 
+from functools import wraps
+
 from qgis.core import (
     QgsProcessingAlgorithm,
     QgsProcessingParameterDefinition,
@@ -10,15 +12,34 @@ from qgis.core import (
 )
 
 from ..qgis_plugin.raster_io import read_raster
-from ..ui.i18n import translate
+from ..ui.i18n import language, translate
+from ..ui.filter_search import processing_reference, processing_tags
+from ..ui.host_errors import host_error
 from ..qgis_plugin.crs_utils import require_metre_projected_crs
 
 
 class ProcessingAlgorithmBase(QgsProcessingAlgorithm):
     """Apply host-owned optional markers on every initialized algorithm copy."""
 
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+        operation = cls.__dict__.get("processAlgorithm")
+        if operation is not None:
+            @wraps(operation)
+            def localized(self, *args, **kwargs):
+                try:
+                    return operation(self, *args, **kwargs)
+                except InterruptedError:
+                    raise
+                except Exception as error:
+                    raise QgsProcessingException(host_error(error)) from error
+            localized._tw_localized = True
+            cls.processAlgorithm = localized
+
+    def tags(self):
+        return processing_tags("terraworkbench:" + self.name())
+
     def addParameter(self, parameter, createOutput=True):
-        from ..ui.i18n import language
         from ..ui.processing_labels import optional_description
 
         if parameter.flags() & QgsProcessingParameterDefinition.FlagOptional:
@@ -28,6 +49,8 @@ class ProcessingAlgorithmBase(QgsProcessingAlgorithm):
 
 class RasterAlgorithmBase(ProcessingAlgorithmBase):
     """Base class for one-band raster algorithms."""
+
+    raster_group = ("gravity_magnetics", "Gravity and magnetics")
 
     INPUT = "INPUT"
     BAND = "BAND"
@@ -80,10 +103,32 @@ class RasterAlgorithmBase(ProcessingAlgorithmBase):
         return self.parameterAsOutputLayer(parameters, self.OUTPUT, context)
 
     def group(self):
-        return self.tr("Gravity and magnetics")
+        return self.tr(self.raster_group[1])
 
     def groupId(self):
-        return "gravity_magnetics"
+        return self.raster_group[0]
+
+    def shortHelpString(self):
+        details = self.technicalHelpString()
+        reference = processing_reference().get("terraworkbench:" + self.name(), {})
+        if not reference.get("filter_stack"):
+            return details
+        locale = language()
+        row = reference[locale]
+        labels = {
+            "en": ("Input", "Output", "Caution"),
+            "es": ("Entrada", "Salida", "Precaución"),
+            "pt": ("Entrada", "Saída", "Atenção"),
+        }[locale]
+        fields = ("inputs", "outputs", "risk")
+        sections = [row["description"]]
+        sections.extend(f"{label}: {row[field]}" for label, field in zip(labels, fields))
+        if details:
+            sections.append(details)
+        return "\n\n".join(sections)
+
+    def technicalHelpString(self):
+        return super().shortHelpString()
 
     def createInstance(self):
         return type(self)()

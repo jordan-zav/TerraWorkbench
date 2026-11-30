@@ -78,7 +78,7 @@ class PreviewWorker(QThread):
             context = QgsProcessingContext()
             settings = [
                 a.preprocessing_values(s.parameters, context)
-                if isinstance(a, SpectralFilterBase)
+                if isinstance(a, SpectralFilterBase) and getattr(a, "supports_combined_fft", True)
                 else None
                 for a, s in zip(algorithms, steps)
             ]
@@ -554,6 +554,9 @@ class LivePreview(QObject):
         write_geotiff(self.path, grid.values, grid, "Live preview", grid.nodata)
         if self.layer is None:
             self.layer = QgsRasterLayer(self.path, text("Preview", "Vista previa"))
+            from ..qgis_plugin.georamp import apply_default_ramp
+            steps = self.dock.steps()[: self.dock.step_list.currentRow() + 1]
+            apply_default_ramp(self.layer, steps[-1].algorithm_id if steps else "")
             self.layer.setCustomProperty("TerraWorkbench/livePreview", True)
             self.layer.setFlags(self.layer.flags() & ~QgsRasterLayer.Removable)
             QgsProject.instance().addMapLayer(self.layer)

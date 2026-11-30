@@ -2,7 +2,7 @@
 
 [English](../en/README.md) · [Español](../es/README.md) · [Português](../pt/README.md)
 
-English edition · reviewed 6 November 2026.
+Reviewed 16 November 2026 · TerraWorkbench 1.2.0.
 
 This manual develops the available modules from first principles through procedures, contracts and limits. It complements the interface EN/ES/PT practical handbook and existing scientific campaigns. Documentation is not a new field campaign or a declaration that all geophysics is solved.
 
@@ -44,6 +44,9 @@ Exhaustive signatures are derived from code. Original docstrings retain their te
 | 26 | [Resources, tests, packaging and maintenance](26_recursos_desarrollo.md) |
 | 27 | [Reproducible tutorials from scratch](27_tutoriales.md) |
 | 28 | [Scientific evidence, results chapters and publication](28_evidencia_publicacion.md) |
+| 29 | [Viewing inversion models](29_visor_inversiones.md) |
+| 30 | [Source depth and campaign layouts](30_interpretacion_mapas.md) |
+| 31 | [Lineaments with the installed MIRAGE engine](31_lineamientos.md) |
 
 ## References and supporting material
 
@@ -53,18 +56,33 @@ Exhaustive signatures are derived from code. Original docstrings retain their te
 - [QGIS catalogue](../../reference/catalogues/qgis_en.md)
 - [Sources and citation policy](fuentes.md)
 - [Executed examples](../_meta/examples.json)
-- [Synthetic CC0 captures](../_meta/captures.json)
+- [Capture provenance](../_meta/captures.json)
 - [General documentation index](../../README.md)
 - [Practical handbook](../../handbook/handbook_en.md)
 
+## Project resources
+
+- [Project overview](../../../README.md)
+- [Release history](../../../CHANGELOG.md)
+- [Previous manual address](../../manual_es/README.md)
+- [Historical lineaments chapter address](29_lineamientos.md)
+- [Bundled sample data](../../../sample_data/README.md)
+
 ## Images and reproducibility
 
-Figures use relative links to language-specific resources: two conceptual diagrams, two controlled numerical demonstrations and two actual UI captures, of the bundled synthetic workspace and the chapter reader. No real survey is redistributed in these images. Scripts and examples remain in the repository; Matplotlib is declared in the documentation extra.
+The visual inventory includes conceptual diagrams, controlled numerical figures, workspace and chapter-reader captures, acquisition preview, multisensor compensation, QC flags and summaries, DWT, inversion/review, source-depth forms, four campaign layouts and MIRAGE. The capture record distinguishes the supplied 16 November interface evidence from historical images. Hashes establish file identity; structural locale checks and offscreen renders do not certify usability, narrow-window/DPI acceptance or geological validity.
 
 Reading needs only the documentation tree; source links require the full checkout. No PDFs are generated. Historical reports remain in their original language with metrics and dates intact.
 
 ## What complete means
 
-Every terraworkbench_core Python module has an assigned chapter in shared coverage. All three editions have the same 28 IDs, sections, tables and technical links checked by a parity manifest. This verifies documentation coverage and structural correspondence, not universal scientific validation or stability of every function.
+Every terraworkbench_core Python module has an assigned chapter in shared coverage. All three editions have the same 31 IDs, sections, tables and technical links checked by a parity manifest. This verifies documentation coverage and structural correspondence, not universal scientific validation or stability of every function.
 
 Evaluate each area using contracts, references, tests and results. Historical dates and counts do not certify later revisions.
+
+[31. Lineaments with the installed MIRAGE engine](31_lineamientos.md)
+
+
+[API](25_api_workflows.md#package-api) · [CLI](25_api_workflows.md#package-cli) · [BAS](27_tutoriales.md#bas-workflow) · [UAV](27_tutoriales.md#uav-workflow)
+
+[Tool reference by workflow stage](../../guides/en/tool_reference.md)

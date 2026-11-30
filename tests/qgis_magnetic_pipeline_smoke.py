@@ -44,6 +44,9 @@ def main():
         assert len(result["products"]) == 15
         recipe = json.loads(Path(result["recipe"]).read_text())
         assert len(recipe["inputs"]) == 4 and recipe["source_unit"] == "nT"
+        assert Path(result["products"]["AS"]).name == "TGA.tif"
+        assert recipe["products"]["AS"] == "TGA.tif"
+        assert not (Path(result["directory"]) / "AS.tif").exists()
         for name, path in result["products"].items():
             ds = gdal.Open(path)
             assert np.array_equal(np.isnan(ds.ReadAsArray()), np.isnan(values))

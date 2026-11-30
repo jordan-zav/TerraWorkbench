@@ -439,13 +439,16 @@ class SurveyProfileDock(QDockWidget):
             self.stats.clear()
             return
         valid, dummy, low, high, mean, sd = model.statistics(*self.plot.selection)
-        self.stats.setText(
-            tr(
-                "{n} valid · {d} dummy · Min {low:.5g} · Max {high:.5g} · Mean {mean:.5g} · SD {sd:.5g}",
-                "{n} válidas · {d} dummy · Mín {low:.5g} · Máx {high:.5g} · Media {mean:.5g} · DE {sd:.5g}",
-                "{n} válidas · {d} dummy · Mín {low:.5g} · Máx {high:.5g} · Média {mean:.5g} · DP {sd:.5g}",
-            ).format(n=valid, d=dummy, low=low, high=high, mean=mean, sd=sd)
-        )
+        from ..terraworkbench_core.database_operations import format_value
+        channel = self._snapshots.get(self._active(), {})
+        settings = channel.get("display_format", {})
+        rendered = {key: format_value(value, settings) for key, value in
+                    (("low", low), ("high", high), ("mean", mean), ("sd", sd))}
+        self.stats.setText(tr(
+            "{n} valid · {d} dummy · Min {low} · Max {high} · Mean {mean} · SD {sd}",
+            "{n} válidas · {d} dummy · Mín {low} · Máx {high} · Media {mean} · DE {sd}",
+            "{n} válidas · {d} dummy · Mín {low} · Máx {high} · Média {mean} · DP {sd}"
+        ).format(n=valid, d=dummy, **rendered) + " " + channel.get("unit", ""))
 
     def edit(self, method):
         """Edit the active channel or navigate its undo history."""

@@ -1,0 +1,4 @@
+# Optional MIRAGE engine, published on PyPI as mirage-geo (import name: mirage).
+# Fixed release only; do not install a floating branch.
+mirage-geo==1.4.1
+# Optional wavelets and nn extras are selected separately; no weights are bundled.

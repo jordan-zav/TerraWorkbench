@@ -373,7 +373,13 @@ def _status_html(status):
                 if item.installed_version is None
                 else conflict.format(version=item.installed_version)
             )
+            diagnostic = getattr(item, "diagnostic", None)
+            if diagnostic and diagnostic.state == "import_error":
+                label = text("Import failed", "Falló la importación", "Falha na importação")
             state = f'<span style="color:#b42318;font-weight:700">{escape(label)}</span>'
+            if diagnostic and diagnostic.cause:
+                state += "<br>" + escape(diagnostic.cause)
+                state += "<br>" + escape(text("Repair the named dependency in an isolated profile, then restart QGIS.", "Repare la dependencia indicada en un perfil aislado y reinicie QGIS.", "Repare a dependência indicada em um perfil isolado e reinicie o QGIS."))
         linked_name = f'<a href="{repository}">{escape(name)}</a>' if repository else escape(name)
         rows.append(
             "<tr>"
@@ -461,6 +467,13 @@ class DependencyDialog(QDialog):
         self.gdb_note = QLabel(self)
         self.gdb_note.setWordWrap(True)
         layout.addWidget(self.gdb_note)
+        from .lineament_text import label
+        self.mirage_button = QPushButton(label('install'), self)
+        self.mirage_button.clicked.connect(self.install_mirage)
+        layout.addWidget(self.mirage_button)
+        self.mirage_nn_button = QPushButton(label('nn_install'), self)
+        self.mirage_nn_button.clicked.connect(self.install_mirage_nn)
+        layout.addWidget(self.mirage_nn_button)
         self.cleanup_button = QPushButton(self)
         self.cleanup_button.setAutoDefault(False)
         self.cleanup_button.clicked.connect(self.cleanup)
@@ -469,6 +482,9 @@ class DependencyDialog(QDialog):
         self.refresh()
 
     def retranslate(self):
+        from .lineament_text import label
+        self.mirage_button.setText(label('install'))
+        self.mirage_nn_button.setText(label('nn_install'))
         self.setWindowTitle(
             text(
                 "TerraWorkbench — Dependency manager",
@@ -547,6 +563,15 @@ class DependencyDialog(QDialog):
             f"{_status_html([item for item in self.status if item.requirement.name.casefold() != 'geosoft'])}"
             f"{_gdb_status_html(package, runtime)}</table>"
         )
+        from ..embedded_qpip.diagnostics import diagnose, MIRAGE_REQUIREMENTS
+        from ..embedded_qpip.manager import RequirementStatus
+        from packaging.requirements import Requirement
+        mirage_status = []
+        for requirement in MIRAGE_REQUIREMENTS:
+            diagnostic = diagnose(requirement)
+            mirage_status.append(RequirementStatus(Requirement(requirement), diagnostic.version,
+                                diagnostic.state == "ready", diagnostic))
+        self.browser.append("<h3>MIRAGE · Python ≥ 3.11</h3><table>" + _status_html(mirage_status) + "</table>")
         location = str(dependency_directory())
         self.location.setPlainText(location)
         self.location.setToolTip(location)
@@ -602,6 +627,67 @@ class DependencyDialog(QDialog):
     def reinstall_all(self):
         if install_requirements(self, force_all=True):
             self.refresh()
+
+    def _install_missing_mirage_packages(self, selected, description):
+        """Resolve with host and profile packages visible before installing."""
+        import tempfile
+        from pathlib import Path
+        from ..embedded_qpip.diagnostics import safe_resolved_pins
+
+        target = dependency_directory()
+        target.mkdir(parents=True, exist_ok=True)
+        python_paths = tuple(sys.path)
+        with tempfile.TemporaryDirectory(prefix='tw-mirage-plan-') as temporary:
+            report = Path(temporary) / 'report.json'
+            command = [python_command(), '-um', 'pip', 'install', *selected,
+                       '--dry-run', '--report', str(report), '--disable-pip-version-check']
+            dialog = PipInstallProgressDialog(command, selected, description, log_callback=_log,
+                                              parent=self, python_paths=python_paths)
+            code, cancelled, output = dialog.execute()
+            if cancelled:
+                return False
+            if code:
+                raise RuntimeError(output)
+            pins = safe_resolved_pins(json.loads(report.read_text(encoding='utf-8')))
+        if pins:
+            command = [python_command(), '-um', 'pip', 'install', *pins, '--no-deps',
+                       '--target', str(target), '--disable-pip-version-check']
+            dialog = PipInstallProgressDialog(command, pins, description, log_callback=_log,
+                                              parent=self, python_paths=python_paths)
+            code, cancelled, output = dialog.execute()
+            if cancelled:
+                return False
+            if code:
+                raise RuntimeError(output)
+        activate_dependency_path()
+        self.refresh()
+        return True
+
+    def install_mirage_nn(self):
+        from .lineament_text import label
+        from .host_errors import host_error
+
+        pin = (PLUGIN_ROOT/'requirements/lineaments-nn.txt').read_text(encoding='utf-8')
+        selected = [line.strip() for line in pin.splitlines() if line.strip() and not line.lstrip().startswith('#')]
+        try:
+            self._install_missing_mirage_packages(selected, label('nn_install'))
+        except Exception as error:
+            QMessageBox.warning(self, label('title'), host_error(error))
+
+    def install_mirage(self):
+        """Resolve against host packages first; install only missing distributions."""
+        from ..embedded_qpip.diagnostics import mirage_install_plan
+        from ..qgis_plugin.lineaments import engine
+        from .lineament_text import label
+        from .host_errors import host_error
+
+        try:
+            selected = mirage_install_plan()
+            if selected and not self._install_missing_mirage_packages(selected, label('install')):
+                return
+            QMessageBox.information(self, label('title'), label('installed').format(version=engine().__version__))
+        except Exception as error:
+            QMessageBox.warning(self, label('title'), host_error(error))
 
     def install_inversion(self):
         if install_requirements(

@@ -32,6 +32,25 @@ See [spherical MVI](../../reference/methods/spherical_mvi.md), [stability](../..
 
 [spherical_mvi](../../../terraworkbench_core/spherical_mvi.py)
 
+## Shared units and frames
+
+| Quantity | Unit and frame |
+| --- | --- |
+| X/Y, cell size, baseline | m; explicitly declared projected CRS |
+| Z and height | m; absolute positive-up elevation, with declared vertical datum; AGL needs matching terrain |
+| Time | s; declared GPS/UTC/POSIX reference and explicit normalization; no guessed offset |
+| Magnetic field / gradient | nT / nT/m |
+| Gravity / inversion density contrast | mGal / g/cm3; explicitly named kg/m3 fields retain kg/m3 |
+| Susceptibility / MVI | SI effective susceptibility; explicit _a_m fields are A/m and are not interchangeable |
+| Direction | degrees unless explicitly radians; grid azimuth clockwise from grid north; geographic field/heading uses true north and explicit convergence conversion |
+| Residual / lag | observed minus predicted; positive lag samples input(t + lag); missing support remains null |
+
+Historical column names are preserved; display aliases and column sidecars carry units. No CRS, time offset or vertical datum is inferred from plausible magnitudes. Model depth is relative to the model top, not variable terrain.
+
+![Magnetic vector inversion form with the observed field, receiver elevation and model bounds.](../assets/en/release120-mvi.png)
+
+![Horizontal slice of the synthetic MVI amplitude, 625 m below the mesh top, in QGIS.](../assets/shared/release120-mvi-map.png)
+
 ---
 
 [Contents](README.md) · [Previous](15_inversion_potencial.md) · [Next](17_resolucion_incertidumbre.md)

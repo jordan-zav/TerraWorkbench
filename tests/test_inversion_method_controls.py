@@ -60,6 +60,19 @@ def test_mvi_execution_completion_is_not_data_target_completion(tmp_path):
     manifest = json.loads((output / "run.json").read_text())
     assert manifest["state"] == "complete"
     assert manifest["diagnostics"]["target_reached"] is False
+    from terraworkbench_core.inversion_viewer import inversion_review, load_inversion_result
+
+    review = inversion_review(load_inversion_result(output), output)
+    assert review["iteration_limit"] is True
+    assert review["target_met"] is False
+    assert review["iterations"] == review["iterations_requested"] == 1
+    assert review["terrain"] == "survey"
+    assert review["regional_treatment"] == "input"
+    assert review["uncertainties"][""] == [0.3, 0.3, 0.3]
+    assert len(review["history"]) == 1
+    _, wrms, chi, target = review["fits"][0]
+    assert wrms == result.diagnostics["weighted_rms"]
+    assert chi == wrms**2 and chi > target
     with np.load(output / "model.npz") as saved:
         np.testing.assert_array_equal(saved["model"], result.model)
 

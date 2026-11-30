@@ -1,22 +1,68 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "terraworkbench-core"
-version = "0.1.0"
+name = "terraworkbench"
+version = "1.2.0"
 description = "QGIS-independent scientific kernels for TerraWorkbench"
 requires-python = ">=3.10"
-license = {text = "GPL-3.0-or-later"}
-dependencies = ["numpy>=1.23,<3", "scipy>=1.8,<2"]
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [{name = "Jordan Zavaleta"}]
+readme = {content-type = "text/markdown", text = """
+# TerraWorkbench scientific core
+
+QGIS-independent geophysical processing, survey workspaces, reproducible jobs,
+potential-field inversion and review. Distribution: terraworkbench; Python import:
+terraworkbench_core. Version 1.2.0 aligns with the plugin release.
+
+Install with pip install terraworkbench, or terraworkbench[all] for portable optional
+engines. Python 3.10 supports the base core; inversion and lineaments require 3.11+.
+Native GDAL export is a separate extra and requires a matching system GDAL library.
+Use terraworkbench info and python -m terraworkbench_core --help to discover the CLI.
+The stable facade is terraworkbench_core.api; individual implementation modules
+remain available but do not carry the facade's compatibility guarantee.
+
+API additions are compatible within 1.x. Removals and incompatible signature changes
+require a major version and at least one minor release with DeprecationWarning.
+ValueError/TypeError indicate invalid inputs, ImportError missing optional engines,
+OSError storage failures, InterruptedError cancellation and RuntimeError solver failure.
+Units are explicit in parameter names and recipes: metres, seconds, nT, mGal,
+susceptibility SI and density contrast g/cm3 unless explicitly labelled otherwise.
+An inversion data fit does not establish geological recovery.
+
+Source, issues and user guides: https://github.com/jordan-zav/TerraWorkbench
+Licensed GPL-3.0-or-later; see the included LICENSE.
+"""}
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "Topic :: Scientific/Engineering",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+]
+dependencies = ["numpy>=1.23,<3", "scipy>=1.12,<2"]
+
+[project.urls]
+Homepage = "https://github.com/jordan-zav/TerraWorkbench"
+Documentation = "https://github.com/jordan-zav/TerraWorkbench/tree/main/docs"
+Repository = "https://github.com/jordan-zav/TerraWorkbench"
+Issues = "https://github.com/jordan-zav/TerraWorkbench/issues"
+
+[project.scripts]
+terraworkbench = "terraworkbench_core.cli:main"
 
 [project.optional-dependencies]
 documentation = ["matplotlib>=3.6,<4"]
 validation = ["psutil>=5.9,<8"]
-inversion = ["simpeg>=0.25,<0.26; python_version >= '3.11'", "discretize>=0.12,<0.13; python_version >= '3.11'", "choclo>=0.3,<0.4; python_version >= '3.11'"]
-em = ["simpeg>=0.25,<0.26; python_version >= '3.11'", "discretize>=0.12,<0.13; python_version >= '3.11'", "choclo>=0.3,<0.4; python_version >= '3.11'"]
-electrical = ["simpeg>=0.25,<0.26; python_version >= '3.11'", "discretize>=0.12,<0.13; python_version >= '3.11'", "choclo>=0.3,<0.4; python_version >= '3.11'"]
-prisms = ["harmonica>=0.7,<0.8", "numba>=0.58,<1"]
+inversion = ["simpeg>=0.25,<0.26; python_version >= '3.11'", "discretize>=0.12,<0.13; python_version >= '3.11'", "choclo>=0.3,<0.4; python_version >= '3.11'", "pymatsolver>=0.3,<0.5; python_version >= '3.11'"]
+em = ["terraworkbench[inversion]"]
+electrical = ["terraworkbench[inversion]"]
+harmonica = ["harmonica>=0.7,<0.8", "numba>=0.58,<1", "xarray>=2023.1"]
+prisms = ["terraworkbench[harmonica]"]
 borehole = ["lasio>=0.31,<0.33"]
 storage = ["pyarrow>=16,<26"]
 coordinates = ["pyproj>=3.5,<4"]
@@ -24,12 +70,22 @@ survey-map = ["pyarrow>=16,<26", "pyproj>=3.5,<4", "shapely>=2,<3"]
 geomagnetism = ["ppigrf>=2.1,<3"]
 structure = ["scikit-image>=0.21,<1"]
 tables = ["pandas>=1.5,<3"]
-multisensor = ["rasterio>=1.3,<2", "geopandas>=0.14,<2", "pyogrio>=0.7,<1", "pyproj>=3.5,<4", "shapely>=2,<3"]
-archaeology = ["scikit-image>=0.21,<1", "PyWavelets>=1.6,<2"]
+multisensor = ["rasterio>=1.3,<2", "geopandas>=0.14,<2", "pyogrio>=0.7,<1", "pyproj>=3.5,<4", "shapely>=2,<3", "fiona>=1.9,<2", "defusedxml>=0.7,<1", "affine>=2.4,<3"]
+archaeology = ["scikit-image>=0.21,<1", "PyWavelets>=1.6,<2", "rasterio>=1.3,<2", "pyproj>=3.5,<4"]
+kml = ["defusedxml>=0.7,<1", "shapely>=2,<3", "pyproj>=3.5,<4", "pandas>=1.5,<3"]
+vectors = ["fiona>=1.9,<2", "terraworkbench[kml]"]
+wavelets = ["PyWavelets>=1.6,<2"]
+export = ["rasterio>=1.3,<2", "fiona>=1.9,<2", "affine>=2.4,<3"]
+native-export = ["GDAL>=3.6,<4"]
+lineaments = ["mirage-geo>=1.3,<2; python_version >= '3.11'"]
+all = ["terraworkbench[documentation,validation,inversion,em,electrical,harmonica,prisms,borehole,storage,coordinates,survey-map,geomagnetism,structure,tables,multisensor,archaeology,kml,vectors,wavelets,export,lineaments]"]
 
 [tool.setuptools]
 packages = ["terraworkbench_core"]
 include-package-data = false
+
+[tool.setuptools.package-data]
+terraworkbench_core = ["py.typed", "*.pyi"]
 
 [tool.ruff]
 target-version = "py39"

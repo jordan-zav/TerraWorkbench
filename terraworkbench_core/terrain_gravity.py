@@ -20,12 +20,41 @@ def terrain_correction_prisms(
     block_size=256,
     canceled=None,
 ):
+    """Return the finite DEM terrain correction in mGal at its cell centres."""
+    return _terrain_correction(
+        easting, northing, elevation_m, density_crust=density_crust,
+        density_water=density_water, clearance_m=clearance_m, max_cells=max_cells,
+        max_interactions=max_interactions, block_size=block_size, canceled=canceled,
+    )
+
+
+def terrain_correction_at_stations(easting, northing, elevation_m, stations, **options):
+    """Return the finite DEM terrain term (mGal) at explicit gravity stations."""
+    return _terrain_correction(easting, northing, elevation_m, stations=stations, **options)
+
+
+def _terrain_correction(
+    easting,
+    northing,
+    elevation_m,
+    *,
+    density_crust,
+    density_water,
+    clearance_m,
+    max_cells=10_000,
+    max_interactions=100_000_000,
+    block_size=256,
+    canceled=None,
+    stations=None,
+):
     """Return plate minus finite DEM attraction in mGal, on the DEM grid.
 
     ENU projected metre coordinates, uniformly spaced increasing 1-D axes and
     a complete (northing,easting) elevation array relative to the reference
     plane z=0. Densities kg/m3; g_z is downward. Stations lie at DEM+clearance.
     Bathymetry uses water-minus-crust density. No outer terrain is invented.
+    Optional stations are (east, north, observation height, slab height) in
+    metres. With stations, return a one-dimensional correction at those points.
     Observation blocks reduce temporary work and allow cancellation; total
     computation remains O(cells squared), not an adaptive far-field solver.
     """
@@ -45,7 +74,7 @@ def terrain_correction_prisms(
         raise ValueError(
             "Terrain requires 1-D easting/northing axes and a matching 2-D DEM"
         )
-    if z.size > max_cells or z.size**2 > max_interactions:
+    if z.size > max_cells:
         raise ValueError("Terrain cell or interaction budget exceeded")
     if not all(np.isfinite(a).all() for a in (x, y, z)):
         raise ValueError("Terrain coordinates and DEM must be complete and finite")
@@ -68,21 +97,33 @@ def terrain_correction_prisms(
         raise ValueError(
             "Require crust > water >= 0 kg/m3 and positive clearance in metres"
         )
+    if stations is None:
+        east, north = np.meshgrid(x, y)
+        upward, slab_height = z + clearance, z
+    else:
+        east, north, upward, slab_height = (as_array(item, float) for item in stations)
+        if east.ndim != 1 or not east.size or any(
+            item.shape != east.shape or not np.isfinite(item).all()
+            for item in (east, north, upward, slab_height)
+        ):
+            raise ValueError("Terrain stations must be matching finite one-dimensional arrays.")
+    interactions = int(z.size * east.size)
+    if interactions > max_interactions:
+        raise ValueError("Terrain cell or interaction budget exceeded")
+    cancellation_error = RuntimeError if stations is None else InterruptedError
     if canceled is not None and canceled():
-        raise RuntimeError("Terrain correction canceled")
+        raise cancellation_error("Terrain correction canceled")
     import harmonica
 
     density = np.where(z >= 0, crust, water - crust)
     layer = harmonica.prism_layer(
         (x, y), z, reference=0.0, properties={"density": density}
     )
-    east, north = np.meshgrid(x, y)
-    upward = z + clearance
-    effect = np.empty(z.size)
-    for first in range(0, z.size, block_size):
+    effect = np.empty(east.size)
+    for first in range(0, east.size, block_size):
         if canceled is not None and canceled():
-            raise RuntimeError("Terrain correction canceled")
-        last = min(first + block_size, z.size)
+            raise cancellation_error("Terrain correction canceled")
+        last = min(first + block_size, east.size)
         effect[first:last] = layer.prism_layer.gravity(
             (
                 east.ravel()[first:last],
@@ -93,10 +134,10 @@ def terrain_correction_prisms(
             thickness_threshold=0.001,
         )
     if canceled is not None and canceled():
-        raise RuntimeError("Terrain correction canceled")
-    effect = effect.reshape(z.shape)
+        raise cancellation_error("Terrain correction canceled")
+    effect = effect.reshape(east.shape)
     plate = np.asarray(
-        harmonica.bouguer_correction(z, density_crust=crust, density_water=water)
+        harmonica.bouguer_correction(slab_height, density_crust=crust, density_water=water)
     )
     if not np.isfinite(effect).all() or not np.isfinite(plate).all():
         raise ValueError("Terrain engine returned nonfinite attraction")
@@ -116,7 +157,7 @@ def terrain_correction_prisms(
             density_water=water,
             clearance_m=clearance,
             block_size=block_size,
-            interactions=int(z.size**2),
+            interactions=interactions,
             extent_scope="Supplied DEM only; inspect outer truncation and edge effects",
         ),
     )

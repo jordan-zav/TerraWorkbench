@@ -54,7 +54,29 @@
         "REFERENCE_DEPTH",
         "DENSITY_CRUST",
         "DENSITY_MANTLE"
-      ]
+      ],
+      "domain": "PHYSICAL MODEL / SPATIAL GRID"
+    },
+    {
+      "id": "terraworkbench:apparent_susceptibility",
+      "name": "Apparent magnetic susceptibility (SI)",
+      "group": "Magnetic field transformations",
+      "parameters": [
+        "INPUT",
+        "BAND",
+        "OUTPUT",
+        "FFT_DETREND_ORDER",
+        "FFT_PADDING_PERCENT",
+        "FFT_TAPER_PERCENT",
+        "FFT_RESTORE_TREND",
+        "FIELD_NT",
+        "SOURCE_DEPTH",
+        "THICKNESS",
+        "INCLINATION",
+        "DECLINATION",
+        "MAX_GAIN"
+      ],
+      "domain": "FREQUENCY / FOURIER"
     },
     {
       "id": "terraworkbench:automatic_channel_lag",
@@ -74,8 +96,8 @@
     },
     {
       "id": "terraworkbench:automatic_gain_control",
-      "name": "Automatic gain control (local RMS)",
-      "group": "Gravity and magnetics",
+      "name": "AGC — Automatic gain control (local RMS)",
+      "group": "Local statistics and gain",
       "parameters": [
         "INPUT",
         "BAND",
@@ -83,7 +105,8 @@
         "WINDOW",
         "FLOOR",
         "MAX_GAIN"
-      ]
+      ],
+      "domain": "SPATIAL / LOCAL WINDOW"
     },
     {
       "id": "terraworkbench:base_station_quality_control",
@@ -105,15 +128,16 @@
     },
     {
       "id": "terraworkbench:bouguer_correction",
-      "name": "Bouguer correction",
-      "group": "Gravity and magnetics",
+      "name": "Bouguer slab correction (Bullard A)",
+      "group": "Gravity corrections and anomalies",
       "parameters": [
         "INPUT",
         "BAND",
         "OUTPUT",
         "DENSITY_CRUST",
         "DENSITY_WATER"
-      ]
+      ],
+      "domain": "PHYSICAL MODEL / SPATIAL GRID"
     },
     {
       "id": "terraworkbench:bullard_b_curvature",
@@ -124,12 +148,13 @@
         "BAND",
         "OUTPUT",
         "DENSITY_CRUST"
-      ]
+      ],
+      "domain": "PHYSICAL MODEL / SPATIAL GRID"
     },
     {
       "id": "terraworkbench:butterworth_bandpass",
       "name": "Butterworth band-pass",
-      "group": "Frequency-domain spectral filters",
+      "group": "Wavelength filters",
       "parameters": [
         "INPUT",
         "BAND",
@@ -141,12 +166,13 @@
         "LONG_WAVELENGTH",
         "SHORT_WAVELENGTH",
         "ORDER"
-      ]
+      ],
+      "domain": "FREQUENCY / FOURIER"
     },
     {
       "id": "terraworkbench:butterworth_highpass",
       "name": "Butterworth high-pass",
-      "group": "Frequency-domain spectral filters",
+      "group": "Wavelength filters",
       "parameters": [
         "INPUT",
         "BAND",
@@ -157,12 +183,13 @@
         "FFT_RESTORE_TREND",
         "WAVELENGTH",
         "ORDER"
-      ]
+      ],
+      "domain": "FREQUENCY / FOURIER"
     },
     {
       "id": "terraworkbench:butterworth_lowpass",
       "name": "Butterworth low-pass",
-      "group": "Frequency-domain spectral filters",
+      "group": "Wavelength filters",
       "parameters": [
         "INPUT",
         "BAND",
@@ -173,12 +200,13 @@
         "FFT_RESTORE_TREND",
         "WAVELENGTH",
         "ORDER"
-      ]
+      ],
+      "domain": "FREQUENCY / FOURIER"
     },
     {
       "id": "terraworkbench:butterworth_notch",
       "name": "Butterworth notch (band reject)",
-      "group": "Frequency-domain spectral filters",
+      "group": "Wavelength filters",
       "parameters": [
         "INPUT",
         "BAND",
@@ -190,18 +218,20 @@
         "LONG_WAVELENGTH",
         "SHORT_WAVELENGTH",
         "ORDER"
-      ]
+      ],
+      "domain": "FREQUENCY / FOURIER"
     },
     {
       "id": "terraworkbench:circular_median",
       "name": "Circular median (2D disk)",
-      "group": "Gravity and magnetics",
+      "group": "Spatial smoothing",
       "parameters": [
         "INPUT",
         "BAND",
         "OUTPUT",
         "RADIUS"
-      ]
+      ],
+      "domain": "SPATIAL / LOCAL WINDOW"
     },
     {
       "id": "terraworkbench:complete_bouguer_anomaly",
@@ -219,6 +249,18 @@
         "DENSITY_WATER",
         "VERTICAL_GRADIENT"
       ]
+    },
+    {
+      "id": "terraworkbench:continuation_residual",
+      "name": "Residual — Field minus upward continuation",
+      "group": "Regional–residual separation",
+      "parameters": [
+        "INPUT",
+        "BAND",
+        "OUTPUT",
+        "HEIGHT"
+      ],
+      "domain": "FREQUENCY / FOURIER"
     },
     {
       "id": "terraworkbench:correct_magnetic_survey_lines",
@@ -258,7 +300,7 @@
     {
       "id": "terraworkbench:cosine_rolloff_highpass",
       "name": "Cosine roll-off high-pass",
-      "group": "Frequency-domain spectral filters",
+      "group": "Wavelength filters",
       "parameters": [
         "INPUT",
         "BAND",
@@ -270,12 +312,13 @@
         "LONG_WAVELENGTH",
         "SHORT_WAVELENGTH",
         "DEGREE"
-      ]
+      ],
+      "domain": "FREQUENCY / FOURIER"
     },
     {
       "id": "terraworkbench:cosine_rolloff_lowpass",
       "name": "Cosine roll-off low-pass",
-      "group": "Frequency-domain spectral filters",
+      "group": "Wavelength filters",
       "parameters": [
         "INPUT",
         "BAND",
@@ -287,6 +330,21 @@
         "LONG_WAVELENGTH",
         "SHORT_WAVELENGTH",
         "DEGREE"
+      ],
+      "domain": "FREQUENCY / FOURIER"
+    },
+    {
+      "id": "terraworkbench:create_campaign_layout",
+      "name": "Create campaign layout",
+      "group": "Campaign layouts",
+      "parameters": [
+        "TEMPLATE",
+        "LAYERS",
+        "TITLE",
+        "CREDITS",
+        "LICENCE",
+        "CHAIN",
+        "INVERSION"
       ]
     },
     {
@@ -309,42 +367,52 @@
       ]
     },
     {
+      "id": "terraworkbench:decorrugation",
+      "name": "Decorrugation (flight-line stripes)",
+      "group": "Directional filters",
+      "parameters": [
+        "INPUT",
+        "BAND",
+        "OUTPUT",
+        "FFT_DETREND_ORDER",
+        "FFT_PADDING_PERCENT",
+        "FFT_TAPER_PERCENT",
+        "FFT_RESTORE_TREND",
+        "LINE_AZIMUTH",
+        "CUTOFF_WAVELENGTH",
+        "ORDER",
+        "ANGULAR_WIDTH"
+      ],
+      "domain": "FREQUENCY / FOURIER"
+    },
+    {
       "id": "terraworkbench:derivative_easting",
-      "name": "Derivative — easting (spatial finite difference)",
-      "group": "Gravity and magnetics",
+      "name": "DX — Easting derivative (finite differences)",
+      "group": "Derivatives and edge enhancement",
       "parameters": [
         "INPUT",
         "BAND",
         "OUTPUT",
         "ORDER"
-      ]
+      ],
+      "domain": "SPATIAL / FINITE DIFFERENCE"
     },
     {
       "id": "terraworkbench:derivative_northing",
-      "name": "Derivative — northing (spatial finite difference)",
-      "group": "Gravity and magnetics",
+      "name": "DY — Northing derivative (finite differences)",
+      "group": "Derivatives and edge enhancement",
       "parameters": [
         "INPUT",
         "BAND",
         "OUTPUT",
         "ORDER"
-      ]
-    },
-    {
-      "id": "terraworkbench:derivative_upward",
-      "name": "Derivative — upward (FFT)",
-      "group": "Gravity and magnetics",
-      "parameters": [
-        "INPUT",
-        "BAND",
-        "OUTPUT",
-        "ORDER"
-      ]
+      ],
+      "domain": "SPATIAL / FINITE DIFFERENCE"
     },
     {
       "id": "terraworkbench:directional_cosine_pass",
       "name": "Directional cosine — pass",
-      "group": "Frequency-domain spectral filters",
+      "group": "Directional filters",
       "parameters": [
         "INPUT",
         "BAND",
@@ -355,12 +423,13 @@
         "FFT_RESTORE_TREND",
         "AZIMUTH",
         "DEGREE"
-      ]
+      ],
+      "domain": "FREQUENCY / FOURIER"
     },
     {
       "id": "terraworkbench:directional_cosine_reject",
       "name": "Directional cosine — reject",
-      "group": "Frequency-domain spectral filters",
+      "group": "Directional filters",
       "parameters": [
         "INPUT",
         "BAND",
@@ -371,12 +440,43 @@
         "FFT_RESTORE_TREND",
         "AZIMUTH",
         "DEGREE"
+      ],
+      "domain": "FREQUENCY / FOURIER"
+    },
+    {
+      "id": "terraworkbench:directional_dwt",
+      "name": "Directional DWT filter",
+      "group": "Gravity and magnetics",
+      "parameters": [
+        "INPUT",
+        "BAND",
+        "OUTPUT",
+        "FAMILY",
+        "DIRECTION",
+        "LEVELS",
+        "FIRST",
+        "LAST",
+        "STRENGTH",
+        "REMOVED",
+        "MASK"
       ]
+    },
+    {
+      "id": "terraworkbench:directional_horizontal_gradient",
+      "name": "Directional horizontal derivative",
+      "group": "Derivatives and edge enhancement",
+      "parameters": [
+        "INPUT",
+        "BAND",
+        "OUTPUT",
+        "AZIMUTH"
+      ],
+      "domain": "SPATIAL / FINITE DIFFERENCE"
     },
     {
       "id": "terraworkbench:downward_continuation",
       "name": "Downward continuation — stabilized",
-      "group": "Frequency-domain spectral filters",
+      "group": "Field continuation",
       "parameters": [
         "INPUT",
         "BAND",
@@ -389,7 +489,8 @@
         "LOWPASS_WAVELENGTH",
         "MAX_GAIN",
         "ORDER"
-      ]
+      ],
+      "domain": "FREQUENCY / FOURIER"
     },
     {
       "id": "terraworkbench:drape_dem_quality_control",
@@ -411,7 +512,7 @@
     {
       "id": "terraworkbench:equivalent_source_continuation",
       "name": "Equivalent sources — fit and continue regular grid",
-      "group": "Potential-field modelling and depth",
+      "group": "Field continuation",
       "parameters": [
         "INPUT",
         "BAND",
@@ -423,12 +524,23 @@
         "MAX_CELLS",
         "MAX_MATRIX_ELEMENTS",
         "HOLDOUT_PERCENT"
+      ],
+      "domain": "PHYSICAL MODEL / EQUIVALENT SOURCES"
+    },
+    {
+      "id": "terraworkbench:export_campaign_layout",
+      "name": "Export campaign layout package",
+      "group": "Campaign layouts",
+      "parameters": [
+        "LAYOUT",
+        "FORMAT",
+        "OUTPUT"
       ]
     },
     {
       "id": "terraworkbench:fft_derivative_easting",
       "name": "Derivative — easting (FFT)",
-      "group": "Frequency-domain spectral filters",
+      "group": "Derivatives and edge enhancement",
       "parameters": [
         "INPUT",
         "BAND",
@@ -438,12 +550,13 @@
         "FFT_TAPER_PERCENT",
         "FFT_RESTORE_TREND",
         "ORDER"
-      ]
+      ],
+      "domain": "FREQUENCY / FOURIER"
     },
     {
       "id": "terraworkbench:fft_derivative_northing",
       "name": "Derivative — northing (FFT)",
-      "group": "Frequency-domain spectral filters",
+      "group": "Derivatives and edge enhancement",
       "parameters": [
         "INPUT",
         "BAND",
@@ -453,12 +566,13 @@
         "FFT_TAPER_PERCENT",
         "FFT_RESTORE_TREND",
         "ORDER"
-      ]
+      ],
+      "domain": "FREQUENCY / FOURIER"
     },
     {
       "id": "terraworkbench:fft_derivative_upward",
-      "name": "Derivative — upward (FFT)",
-      "group": "Frequency-domain spectral filters",
+      "name": "Vertical derivative, upward positive (configurable FFT)",
+      "group": "Derivatives and edge enhancement",
       "parameters": [
         "INPUT",
         "BAND",
@@ -468,12 +582,13 @@
         "FFT_TAPER_PERCENT",
         "FFT_RESTORE_TREND",
         "ORDER"
-      ]
+      ],
+      "domain": "FREQUENCY / FOURIER"
     },
     {
       "id": "terraworkbench:field_direction_transform",
       "name": "Transform magnetic field direction",
-      "group": "MAG field-direction transforms",
+      "group": "Magnetic field transformations",
       "parameters": [
         "INPUT",
         "BAND",
@@ -495,7 +610,19 @@
         "MAX_GAIN",
         "TARGET_INCLINATION",
         "TARGET_DECLINATION"
-      ]
+      ],
+      "domain": "FREQUENCY / FOURIER"
+    },
+    {
+      "id": "terraworkbench:first_vertical_derivative",
+      "name": "1VD — First vertical derivative",
+      "group": "Derivatives and edge enhancement",
+      "parameters": [
+        "INPUT",
+        "BAND",
+        "OUTPUT"
+      ],
+      "domain": "FREQUENCY / FOURIER"
     },
     {
       "id": "terraworkbench:flight_line_quality_control",
@@ -541,156 +668,70 @@
         "BAND",
         "OUTPUT",
         "VERTICAL_GRADIENT"
-      ]
+      ],
+      "domain": "PHYSICAL MODEL / SPATIAL GRID"
     },
     {
       "id": "terraworkbench:gaussian_highpass",
       "name": "Gaussian high-pass filter",
-      "group": "Gravity and magnetics",
+      "group": "Wavelength filters",
       "parameters": [
         "INPUT",
         "BAND",
         "OUTPUT",
         "WAVELENGTH"
-      ]
+      ],
+      "domain": "FREQUENCY / FOURIER"
     },
     {
       "id": "terraworkbench:gaussian_lowpass",
-      "name": "Gaussian low-pass filter",
-      "group": "Gravity and magnetics",
+      "name": "Regional — Gaussian low-pass",
+      "group": "Regional–residual separation",
       "parameters": [
         "INPUT",
         "BAND",
         "OUTPUT",
         "WAVELENGTH"
-      ]
-    },
-    {
-      "id": "terraworkbench:grav_dx",
-      "name": "01 [SPATIAL] DX — First horizontal derivative X",
-      "group": "GRAV exploration filters",
-      "parameters": [
-        "INPUT",
-        "BAND",
-        "OUTPUT"
-      ]
-    },
-    {
-      "id": "terraworkbench:grav_dy",
-      "name": "02 [SPATIAL] DY — First horizontal derivative Y",
-      "group": "GRAV exploration filters",
-      "parameters": [
-        "INPUT",
-        "BAND",
-        "OUTPUT"
-      ]
-    },
-    {
-      "id": "terraworkbench:grav_dz",
-      "name": "03 [FFT] DZ — First vertical derivative",
-      "group": "GRAV exploration filters",
-      "parameters": [
-        "INPUT",
-        "BAND",
-        "OUTPUT"
-      ]
-    },
-    {
-      "id": "terraworkbench:grav_dz2",
-      "name": "04 [FFT] DZ2 — Second vertical derivative",
-      "group": "GRAV exploration filters",
-      "parameters": [
-        "INPUT",
-        "BAND",
-        "OUTPUT"
-      ]
-    },
-    {
-      "id": "terraworkbench:grav_regional",
-      "name": "06 [FFT] Regional — Gaussian low-pass",
-      "group": "GRAV exploration filters",
-      "parameters": [
-        "INPUT",
-        "BAND",
-        "OUTPUT",
-        "WAVELENGTH"
-      ]
-    },
-    {
-      "id": "terraworkbench:grav_residual",
-      "name": "07 [FFT] Residual — Field minus upward continuation",
-      "group": "GRAV exploration filters",
-      "parameters": [
-        "INPUT",
-        "BAND",
-        "OUTPUT",
-        "HEIGHT"
-      ]
-    },
-    {
-      "id": "terraworkbench:grav_tga",
-      "name": "10 [MIXED] TGA — Total gradient amplitude",
-      "group": "GRAV exploration filters",
-      "parameters": [
-        "INPUT",
-        "BAND",
-        "OUTPUT"
-      ]
-    },
-    {
-      "id": "terraworkbench:grav_thdr",
-      "name": "08 [SPATIAL] THDR — Total horizontal derivative",
-      "group": "GRAV exploration filters",
-      "parameters": [
-        "INPUT",
-        "BAND",
-        "OUTPUT"
-      ]
-    },
-    {
-      "id": "terraworkbench:grav_tilt",
-      "name": "09 [MIXED] Tilt — Tilt angle",
-      "group": "GRAV exploration filters",
-      "parameters": [
-        "INPUT",
-        "BAND",
-        "OUTPUT"
-      ]
-    },
-    {
-      "id": "terraworkbench:grav_upward_continuation",
-      "name": "05 [FFT] UC — Upward continuation (configurable)",
-      "group": "GRAV exploration filters",
-      "parameters": [
-        "INPUT",
-        "BAND",
-        "OUTPUT",
-        "HEIGHT"
-      ]
+      ],
+      "domain": "FREQUENCY / FOURIER"
     },
     {
       "id": "terraworkbench:gravity_disturbance_grs80",
-      "name": "02 Latitude correction — gravity disturbance (GRS80)",
+      "name": "02 Latitude reduction — Gravity minus ellipsoidal GRS80",
       "group": "Gravity corrections and anomalies",
       "parameters": [
         "INPUT",
         "BAND",
         "OUTPUT"
-      ]
+      ],
+      "domain": "PHYSICAL MODEL / SPATIAL GRID"
     },
     {
       "id": "terraworkbench:grid_survey_points",
       "name": "Grid survey points to GeoTIFF",
       "group": "Survey data preparation",
       "parameters": [
+        "SURVEY_SOURCE",
         "INPUT",
         "VALUE_FIELD",
         "TARGET_CRS",
+        "EXTENT",
         "METHOD",
         "CELL_SIZE",
         "POWER",
         "NEIGHBORS",
         "SEARCH_RADIUS",
+        "DUMMY_VALUE",
+        "LINE_FIELD",
+        "EXCLUDE_LINES",
+        "LINE_SPACING_DIVISOR",
+        "CROSS_METHOD",
+        "GRADIENT_FIELD",
+        "LINE_TREND",
+        "LINE_GAP",
+        "SAMPLE_GAP",
+        "BOUNDARY",
+        "RANGRID_AVERAGE",
         "TPS_SMOOTHING",
         "TPS_NEIGHBORS",
         "ALLOW_LARGE_MINIMUM_CURVATURE_GRID",
@@ -700,7 +741,6 @@
         "RANGRID_TENSION",
         "RANGRID_COARSE_GRID",
         "RANGRID_SEARCH_RADIUS",
-        "RANGRID_BLANKING",
         "RANGRID_DESAMPLE",
         "RANGRID_WEIGHT_POWER",
         "RANGRID_WEIGHT_SLOPE",
@@ -708,13 +748,15 @@
         "SINC_SPACING",
         "SINC_SPACING_Y",
         "SINC_BLANKING",
+        "RANGRID_BLANKING",
+        "LINE_BLANKING",
         "OUTPUT"
       ]
     },
     {
       "id": "terraworkbench:horizontal_integration_easting",
       "name": "Horizontal integration — easting",
-      "group": "Frequency-domain spectral filters",
+      "group": "Field integration",
       "parameters": [
         "INPUT",
         "BAND",
@@ -723,12 +765,13 @@
         "FFT_PADDING_PERCENT",
         "FFT_TAPER_PERCENT",
         "FFT_RESTORE_TREND"
-      ]
+      ],
+      "domain": "FREQUENCY / FOURIER"
     },
     {
       "id": "terraworkbench:horizontal_integration_northing",
       "name": "Horizontal integration — northing",
-      "group": "Frequency-domain spectral filters",
+      "group": "Field integration",
       "parameters": [
         "INPUT",
         "BAND",
@@ -737,12 +780,24 @@
         "FFT_PADDING_PERCENT",
         "FFT_TAPER_PERCENT",
         "FFT_RESTORE_TREND"
-      ]
+      ],
+      "domain": "FREQUENCY / FOURIER"
+    },
+    {
+      "id": "terraworkbench:horizontal_tilt",
+      "name": "TDX — Horizontal tilt angle",
+      "group": "Derivatives and edge enhancement",
+      "parameters": [
+        "INPUT",
+        "BAND",
+        "OUTPUT"
+      ],
+      "domain": "MIXED / SPATIAL + FREQUENCY"
     },
     {
       "id": "terraworkbench:ideal_band_reject",
       "name": "Ideal band reject",
-      "group": "Frequency-domain spectral filters",
+      "group": "Wavelength filters",
       "parameters": [
         "INPUT",
         "BAND",
@@ -753,12 +808,13 @@
         "FFT_RESTORE_TREND",
         "LONG_WAVELENGTH",
         "SHORT_WAVELENGTH"
-      ]
+      ],
+      "domain": "FREQUENCY / FOURIER"
     },
     {
       "id": "terraworkbench:ideal_bandpass",
       "name": "Ideal band-pass",
-      "group": "Frequency-domain spectral filters",
+      "group": "Wavelength filters",
       "parameters": [
         "INPUT",
         "BAND",
@@ -769,7 +825,8 @@
         "FFT_RESTORE_TREND",
         "LONG_WAVELENGTH",
         "SHORT_WAVELENGTH"
-      ]
+      ],
+      "domain": "FREQUENCY / FOURIER"
     },
     {
       "id": "terraworkbench:interline_spacing_quality_control",
@@ -902,132 +959,22 @@
       ]
     },
     {
-      "id": "terraworkbench:mag_as",
-      "name": "10 [MIXED] AS / ASA — Analytic signal amplitude",
-      "group": "MAG exploration filters",
+      "id": "terraworkbench:load_inversion_result",
+      "name": "Load inversion result",
+      "group": "3D potential-field inversion",
       "parameters": [
         "INPUT",
-        "BAND",
+        "MANIFEST",
+        "PROPERTY",
+        "DEPTH",
+        "RESOLUTION",
         "OUTPUT"
-      ]
-    },
-    {
-      "id": "terraworkbench:mag_directional_horizontal_gradient",
-      "name": "09 [SPATIAL] HG — Directional horizontal gradient",
-      "group": "MAG exploration filters",
-      "parameters": [
-        "INPUT",
-        "BAND",
-        "OUTPUT",
-        "AZIMUTH"
-      ]
-    },
-    {
-      "id": "terraworkbench:mag_dx",
-      "name": "01 [SPATIAL] DX — First horizontal derivative X",
-      "group": "MAG exploration filters",
-      "parameters": [
-        "INPUT",
-        "BAND",
-        "OUTPUT"
-      ]
-    },
-    {
-      "id": "terraworkbench:mag_dy",
-      "name": "02 [SPATIAL] DY — First horizontal derivative Y",
-      "group": "MAG exploration filters",
-      "parameters": [
-        "INPUT",
-        "BAND",
-        "OUTPUT"
-      ]
-    },
-    {
-      "id": "terraworkbench:mag_dz",
-      "name": "03 [FFT] DZ — First vertical derivative",
-      "group": "MAG exploration filters",
-      "parameters": [
-        "INPUT",
-        "BAND",
-        "OUTPUT"
-      ]
-    },
-    {
-      "id": "terraworkbench:mag_dz2",
-      "name": "04 [FFT] DZ2 — Second vertical derivative",
-      "group": "MAG exploration filters",
-      "parameters": [
-        "INPUT",
-        "BAND",
-        "OUTPUT"
-      ]
-    },
-    {
-      "id": "terraworkbench:mag_rs",
-      "name": "06 [FFT] RS — Residual enhancement",
-      "group": "MAG exploration filters",
-      "parameters": [
-        "INPUT",
-        "BAND",
-        "OUTPUT",
-        "HEIGHT"
-      ]
-    },
-    {
-      "id": "terraworkbench:mag_tdx",
-      "name": "11 [MIXED] TDX — Horizontal tilt angle",
-      "group": "MAG exploration filters",
-      "parameters": [
-        "INPUT",
-        "BAND",
-        "OUTPUT"
-      ]
-    },
-    {
-      "id": "terraworkbench:mag_thdr",
-      "name": "07 [SPATIAL] THDR — Total horizontal derivative",
-      "group": "MAG exploration filters",
-      "parameters": [
-        "INPUT",
-        "BAND",
-        "OUTPUT"
-      ]
-    },
-    {
-      "id": "terraworkbench:mag_theta",
-      "name": "12 [MIXED] Theta — Theta angle map",
-      "group": "MAG exploration filters",
-      "parameters": [
-        "INPUT",
-        "BAND",
-        "OUTPUT"
-      ]
-    },
-    {
-      "id": "terraworkbench:mag_tilt",
-      "name": "08 [MIXED] Tilt — Tilt angle",
-      "group": "MAG exploration filters",
-      "parameters": [
-        "INPUT",
-        "BAND",
-        "OUTPUT"
-      ]
-    },
-    {
-      "id": "terraworkbench:mag_upward_continuation",
-      "name": "05 [FFT] UC — Upward continuation (configurable)",
-      "group": "MAG exploration filters",
-      "parameters": [
-        "INPUT",
-        "BAND",
-        "OUTPUT",
-        "HEIGHT"
       ]
     },
     {
       "id": "terraworkbench:magnetic_pseudogravity",
-      "name": "Magnetic pseudogravity — vertical integration of RTP/RTE",
-      "group": "MAG field-direction transforms",
+      "name": "Magnetic pseudogravity — Vertical integration after phase correction",
+      "group": "Magnetic field transformations",
       "parameters": [
         "INPUT",
         "BAND",
@@ -1037,7 +984,26 @@
         "FFT_TAPER_PERCENT",
         "FFT_RESTORE_TREND",
         "SCALE"
-      ]
+      ],
+      "domain": "FREQUENCY / FOURIER"
+    },
+    {
+      "id": "terraworkbench:matched_filter",
+      "name": "Matched filter (shallow / deep layer)",
+      "group": "Regional–residual separation",
+      "parameters": [
+        "INPUT",
+        "BAND",
+        "OUTPUT",
+        "FFT_DETREND_ORDER",
+        "FFT_PADDING_PERCENT",
+        "FFT_TAPER_PERCENT",
+        "FFT_RESTORE_TREND",
+        "SHALLOW_DEPTH",
+        "DEEP_DEPTH",
+        "COMPONENT"
+      ],
+      "domain": "FREQUENCY / FOURIER"
     },
     {
       "id": "terraworkbench:microlevel_grid",
@@ -1054,6 +1020,86 @@
       ]
     },
     {
+      "id": "terraworkbench:mirage_anisotropy",
+      "name": "Local anisotropy",
+      "group": "MIRAGE lineaments",
+      "parameters": [
+        "INPUT",
+        "ROUTE",
+        "METHOD",
+        "PREPARE",
+        "THRESHOLD",
+        "LENGTH",
+        "INCLINATION",
+        "DECLINATION",
+        "HEIGHTS",
+        "SCALES",
+        "MODEL",
+        "OUTPUT",
+        "RASTER"
+      ]
+    },
+    {
+      "id": "terraworkbench:mirage_extract",
+      "name": "MIRAGE lineaments",
+      "group": "MIRAGE lineaments",
+      "parameters": [
+        "INPUT",
+        "ROUTE",
+        "METHOD",
+        "PREPARE",
+        "THRESHOLD",
+        "LENGTH",
+        "INCLINATION",
+        "DECLINATION",
+        "HEIGHTS",
+        "SCALES",
+        "MODEL",
+        "OUTPUT",
+        "RASTER"
+      ]
+    },
+    {
+      "id": "terraworkbench:mirage_wavelets",
+      "name": "Multiscale wavelets (optional)",
+      "group": "MIRAGE lineaments",
+      "parameters": [
+        "INPUT",
+        "ROUTE",
+        "METHOD",
+        "PREPARE",
+        "THRESHOLD",
+        "LENGTH",
+        "INCLINATION",
+        "DECLINATION",
+        "HEIGHTS",
+        "SCALES",
+        "MODEL",
+        "OUTPUT",
+        "RASTER"
+      ]
+    },
+    {
+      "id": "terraworkbench:mirage_worming",
+      "name": "Worming at continuation heights",
+      "group": "MIRAGE lineaments",
+      "parameters": [
+        "INPUT",
+        "ROUTE",
+        "METHOD",
+        "PREPARE",
+        "THRESHOLD",
+        "LENGTH",
+        "INCLINATION",
+        "DECLINATION",
+        "HEIGHTS",
+        "SCALES",
+        "MODEL",
+        "OUTPUT",
+        "RASTER"
+      ]
+    },
+    {
       "id": "terraworkbench:normal_gravity_grs80",
       "name": "01 Normal gravity — GRS80 latitude field",
       "group": "Gravity corrections and anomalies",
@@ -1061,7 +1107,8 @@
         "INPUT",
         "BAND",
         "OUTPUT"
-      ]
+      ],
+      "domain": "PHYSICAL MODEL / SPATIAL GRID"
     },
     {
       "id": "terraworkbench:radiometry_background",
@@ -1074,7 +1121,8 @@
         "AIRCRAFT_BACKGROUND",
         "COSMIC_BACKGROUND",
         "RADON_BACKGROUND"
-      ]
+      ],
+      "domain": "SPATIAL / CELLWISE GRID"
     },
     {
       "id": "terraworkbench:radiometry_channel_qc",
@@ -1127,11 +1175,12 @@
         "BAND",
         "OUTPUT",
         "DEAD_TIME_SECONDS"
-      ]
+      ],
+      "domain": "SPATIAL / CELLWISE GRID"
     },
     {
       "id": "terraworkbench:radiometry_despike",
-      "name": "06 Radiometric despike — local median/MAD",
+      "name": "Radiometric despike — local median/MAD",
       "group": "Gamma-ray spectrometry",
       "parameters": [
         "INPUT",
@@ -1139,7 +1188,8 @@
         "OUTPUT",
         "RADIUS",
         "MAD_THRESHOLD"
-      ]
+      ],
+      "domain": "SPATIAL / LOCAL WINDOW"
     },
     {
       "id": "terraworkbench:radiometry_dose_rate",
@@ -1210,7 +1260,8 @@
         "OUTPUT",
         "SENSITIVITY",
         "OFFSET"
-      ]
+      ],
+      "domain": "SPATIAL / CELLWISE GRID"
     },
     {
       "id": "terraworkbench:radiometry_spectral_unmix",
@@ -1251,8 +1302,8 @@
     },
     {
       "id": "terraworkbench:reduction_to_equator",
-      "name": "RTE — automatic IGRF-14 / manual (stabilized)",
-      "group": "MAG field-direction transforms",
+      "name": "RTE — Reduction to the equator (IGRF-14 / manual, stabilized)",
+      "group": "Magnetic field transformations",
       "parameters": [
         "INPUT",
         "BAND",
@@ -1272,12 +1323,13 @@
         "MAGNETIZATION_INCLINATION",
         "MAGNETIZATION_DECLINATION",
         "MAX_GAIN"
-      ]
+      ],
+      "domain": "FREQUENCY / FOURIER"
     },
     {
       "id": "terraworkbench:reduction_to_pole",
-      "name": "RTP — manual Harmonica",
-      "group": "Gravity and magnetics",
+      "name": "RTP — Reduction to the pole (manual Harmonica)",
+      "group": "Magnetic field transformations",
       "parameters": [
         "INPUT",
         "BAND",
@@ -1285,13 +1337,15 @@
         "INCLINATION",
         "DECLINATION",
         "MAGNETIZATION_INCLINATION",
-        "MAGNETIZATION_DECLINATION"
-      ]
+        "MAGNETIZATION_DECLINATION",
+        "PRESERVE_MEAN"
+      ],
+      "domain": "FREQUENCY / FOURIER"
     },
     {
       "id": "terraworkbench:reduction_to_pole_igrf",
-      "name": "RTP — automatic IGRF-14 / manual (stabilized)",
-      "group": "MAG field-direction transforms",
+      "name": "RTP — Reduction to the pole (IGRF-14 / manual, stabilized)",
+      "group": "Magnetic field transformations",
       "parameters": [
         "INPUT",
         "BAND",
@@ -1310,8 +1364,10 @@
         "ALTITUDE_KM",
         "MAGNETIZATION_INCLINATION",
         "MAGNETIZATION_DECLINATION",
-        "MAX_GAIN"
-      ]
+        "MAX_GAIN",
+        "PRESERVE_MEAN"
+      ],
+      "domain": "FREQUENCY / FOURIER"
     },
     {
       "id": "terraworkbench:remove_igrf_main_field",
@@ -1325,6 +1381,7 @@
         "YEAR",
         "MONTH",
         "DAY",
+        "DATE_FIELD",
         "OUTPUT"
       ]
     },
@@ -1344,6 +1401,43 @@
       ]
     },
     {
+      "id": "terraworkbench:rtp_tilt",
+      "name": "RTP + Tilt",
+      "group": "Magnetic field transformations",
+      "parameters": [
+        "INPUT",
+        "BAND",
+        "OUTPUT",
+        "FINAL_EXTENT",
+        "TILT",
+        "TILT_LOWPASS",
+        "TILT_HORIZONTAL_METHOD",
+        "FIELD_MODE",
+        "INCLINATION",
+        "DECLINATION",
+        "USE_METADATA_DATE",
+        "YEAR",
+        "MONTH",
+        "DAY",
+        "ALTITUDE_KM",
+        "MAGNETIZATION_INCLINATION",
+        "MAGNETIZATION_DECLINATION",
+        "MAX_GAIN",
+        "PRESERVE_MEAN"
+      ]
+    },
+    {
+      "id": "terraworkbench:second_vertical_derivative",
+      "name": "2VD — Second vertical derivative",
+      "group": "Derivatives and edge enhancement",
+      "parameters": [
+        "INPUT",
+        "BAND",
+        "OUTPUT"
+      ],
+      "domain": "FREQUENCY / FOURIER"
+    },
+    {
       "id": "terraworkbench:simple_bouguer_anomaly",
       "name": "06 Simple Bouguer anomaly",
       "group": "Gravity corrections and anomalies",
@@ -1360,7 +1454,7 @@
     },
     {
       "id": "terraworkbench:sinc_interpolation",
-      "name": "Sin(x)/x grid interpolation",
+      "name": "Windowed sinc grid interpolation (Lanczos)",
       "group": "Survey data preparation",
       "parameters": [
         "INPUT",
@@ -1369,17 +1463,94 @@
         "FACTOR_X",
         "FACTOR_Y",
         "LOBES"
-      ]
+      ],
+      "domain": "SPATIAL / INTERPOLATION"
     },
     {
       "id": "terraworkbench:smooth_nine_point",
       "name": "Nine-point binomial smoothing",
-      "group": "Gravity and magnetics",
+      "group": "Spatial smoothing",
       "parameters": [
         "INPUT",
         "BAND",
         "OUTPUT",
         "PASSES"
+      ],
+      "domain": "SPATIAL / CONVOLUTION"
+    },
+    {
+      "id": "terraworkbench:source_depth_euler",
+      "name": "Euler source depth",
+      "group": "Source depth interpretation",
+      "parameters": [
+        "RASTER",
+        "BAND",
+        "POINTS",
+        "FIELD",
+        "CELL_SIZE",
+        "RADIUS",
+        "ELEVATION",
+        "MIN_DEPTH",
+        "MAX_DEPTH",
+        "WINDOW",
+        "STRIDE",
+        "RESIDUAL",
+        "CONDITION",
+        "INDEX",
+        "ERROR",
+        "OUTPUT"
+      ]
+    },
+    {
+      "id": "terraworkbench:source_depth_spi",
+      "name": "SPI profile source depth",
+      "group": "Source depth interpretation",
+      "parameters": [
+        "RASTER",
+        "BAND",
+        "POINTS",
+        "FIELD",
+        "CELL_SIZE",
+        "RADIUS",
+        "ELEVATION",
+        "MIN_DEPTH",
+        "MAX_DEPTH",
+        "DIRECTION",
+        "MODEL",
+        "MIN_AMPLITUDE",
+        "PROMINENCE",
+        "OUTPUT"
+      ]
+    },
+    {
+      "id": "terraworkbench:source_depth_werner",
+      "name": "Werner source depth",
+      "group": "Source depth interpretation",
+      "parameters": [
+        "RASTER",
+        "BAND",
+        "POINTS",
+        "FIELD",
+        "CELL_SIZE",
+        "RADIUS",
+        "ELEVATION",
+        "MIN_DEPTH",
+        "MAX_DEPTH",
+        "DIRECTION",
+        "WINDOW",
+        "STRIDE",
+        "RESIDUAL",
+        "CONDITION",
+        "OUTPUT"
+      ]
+    },
+    {
+      "id": "terraworkbench:survey_job",
+      "name": "Connected survey workspace job",
+      "group": "Survey data preparation",
+      "parameters": [
+        "WORKSPACE",
+        "RECIPE"
       ]
     },
     {
@@ -1394,23 +1565,72 @@
         "DENSITY_WATER",
         "CLEARANCE",
         "MAX_CELLS"
-      ]
+      ],
+      "domain": "PHYSICAL MODEL / SPATIAL GRID"
+    },
+    {
+      "id": "terraworkbench:theta_angle",
+      "name": "Theta map — Theta angle",
+      "group": "Derivatives and edge enhancement",
+      "parameters": [
+        "INPUT",
+        "BAND",
+        "OUTPUT"
+      ],
+      "domain": "MIXED / SPATIAL + FREQUENCY"
+    },
+    {
+      "id": "terraworkbench:tilt",
+      "name": "TDR — Tilt",
+      "group": "Derivatives and edge enhancement",
+      "parameters": [
+        "INPUT",
+        "BAND",
+        "OUTPUT",
+        "VERTICAL_POSITIVE",
+        "HORIZONTAL_METHOD",
+        "LOWPASS"
+      ],
+      "domain": "MIXED OR FREQUENCY / CONFIGURABLE"
+    },
+    {
+      "id": "terraworkbench:total_gradient_amplitude",
+      "name": "TGA / AS — Total gradient amplitude (analytic signal)",
+      "group": "Derivatives and edge enhancement",
+      "parameters": [
+        "INPUT",
+        "BAND",
+        "OUTPUT"
+      ],
+      "domain": "MIXED / SPATIAL + FREQUENCY"
+    },
+    {
+      "id": "terraworkbench:total_horizontal_derivative",
+      "name": "THDR — Total horizontal derivative",
+      "group": "Derivatives and edge enhancement",
+      "parameters": [
+        "INPUT",
+        "BAND",
+        "OUTPUT"
+      ],
+      "domain": "SPATIAL / FINITE DIFFERENCE"
     },
     {
       "id": "terraworkbench:upward_continuation",
-      "name": "Upward continuation",
-      "group": "Gravity and magnetics",
+      "name": "UC — Upward continuation",
+      "group": "Field continuation",
       "parameters": [
         "INPUT",
         "BAND",
         "OUTPUT",
         "HEIGHT"
-      ]
+      ],
+      "domain": "FREQUENCY / FOURIER"
     },
     {
       "id": "terraworkbench:vertical_integration",
-      "name": "Vertical integration",
-      "group": "Frequency-domain spectral filters",
+      "name": "Vertical integration (downward-positive convention)",
+      "group": "Field integration",
       "parameters": [
         "INPUT",
         "BAND",
@@ -1419,7 +1639,8 @@
         "FFT_PADDING_PERCENT",
         "FFT_TAPER_PERCENT",
         "FFT_RESTORE_TREND"
-      ]
+      ],
+      "domain": "FREQUENCY / FOURIER"
     }
   ]
 }

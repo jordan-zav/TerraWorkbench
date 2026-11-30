@@ -20,6 +20,12 @@ The vertical derivative requires the API's vertical convention. Do not transfer 
 
 Figure 3. An artificial periodic signal with two wavelengths. Markers show the transfer measured after processing with Core functions; the curves are not a survey or an independent engine comparison.
 
+The Filter Stack group describes the purpose. The domain in each filter's help describes its implementation. Wavelength filters include Gaussian high-pass, Butterworth, cosine roll-off and ideal band filters. Directional cosine and decorrugation are also Fourier operations. FFT continuation uses a plane-to-plane transfer, while equivalent-source continuation fits a physical model. Regional–residual separation includes Gaussian regional, field minus upward continuation, and matched filtering.
+
+The unified UC — Upward continuation starts at height 100. Regional — Gaussian low-pass starts at wavelength 1000. Residual — Field minus upward continuation starts at height 500. All three parameters use CRS units and are editable. Saved MAG/GRAV Processing IDs keep their omitted defaults: 500 for continuation and 5000 for the GRAV regional. Explicitly saved settings still take precedence.
+
+DX/DY use finite differences in the MAG/GRAV entries. The explicit FFT options use i kx or i ky for first derivatives. Upward-positive 1VD uses −k, whereas the vertical integration tool uses +1/k for a downward-positive derivative. Preserve the sign convention and report derivative units as U/Lⁿ, with U the field unit, L the horizontal CRS length unit, and n the derivative order.
+
 ## Transfer selection
 
 Butterworth gives gradual transitions; ideal filters have abrupt transitions and may produce ringing. Directional filters need azimuth and angular width. A notch can remove both interference and signal. A tabulated radial transfer needs wavenumbers increasing from zero and an explicit gain budget; the final gain is retained above the last tabulated knot.
@@ -36,7 +42,7 @@ Enable Live preview in the Filter Stack. Edits and map navigation debounce for 3
 
 The preview reads the visible extent with a 50% observation margin on each side, clipped to the source, at screen resolution (visible side capped at 512 samples). FFT filters retain their reflection/taper settings; other stacks receive an additional reflected and tapered margin. Regional wavelengths, sharp cutoffs and unstable RTP can require observations beyond the window. Compare the native result before interpretation.
 
-Adjust colours (GeoRamp) opens interactive scientific palettes and histograms for the preview or input. Magnetic products use classic_geophysics; signed derivatives and tilt use blue_white_red with symmetric limits around zero. Install GeoRamp opens its plugin-manager entry when unavailable. QGIS resolves the declared GeoRamp dependency; ZIP installs may require a separate installation.
+Adjust colours (GeoRamp) opens interactive scientific palettes and histograms for the preview or input. Magnetic products use classic_geophysics; signed derivatives and tilt use blue_white_red with symmetric limits around zero. Install GeoRamp opens its plugin-manager entry when unavailable. GeoRamp is optional and can be installed separately; built-in geophysical ramps work without it.
 
 radial_power_spectrum and spectral_analysis offer PSDs, binning and depth fits. Check detrending, normalisation, rings/sectors, k range and samples per bin. Spectral slope depends on the source model and fitted interval: regression error is not geological depth uncertainty.
 
@@ -47,6 +53,12 @@ See [spectral analysis and scope](../../research/core_expansion_implementation.m
 ## Related implementation
 
 [spectral](../../../terraworkbench_core/spectral.py), [spectral_analysis](../../../terraworkbench_core/spectral_analysis.py), [radial_filters](../../../terraworkbench_core/radial_filters.py), [filter_recipes](../../../terraworkbench_core/filter_recipes.py), [classic_style](../../../terraworkbench_core/classic_style.py)
+
+## 1.2.0 operating contract
+
+The directional_dwt operation uses the wavelets extra (PyWavelets). The recipe records family, decomposition levels, direction in grid axes, strength and mask. Review covers corrected values and the removed signal under the same physical color range. This discrete-wavelet filter differs from MIRAGE Gaussian derivative wavelets. Directional attenuation may remove real geological anomalies; parameter choices and original data require comparison.
+
+![Directional DWT form](../assets/en/dwt.png)
 
 ---
 

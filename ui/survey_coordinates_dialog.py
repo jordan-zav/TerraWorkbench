@@ -95,8 +95,19 @@ class SurveyCoordinatesDialog(QDialog):
         self.target_box = QGroupBox(tr("Output coordinates", "Coordenadas de salida", "Coordenadas de saída"))
         output_form = QFormLayout(self.target_box)
         self.target = QgsProjectionSelectionWidget()
-        self.target.setCrs(QgsCoordinateReferenceSystem())
-        self.output_x, self.output_y = QLineEdit("X_projected"), QLineEdit("Y_projected")
+        self._existing_names = {row["name"] for row in rows}
+        self.output_x, self.output_y = QLineEdit(), QLineEdit()
+        self._names_edited = False
+        for edit in (self.output_x, self.output_y):
+            edit.textEdited.connect(lambda _text: setattr(self, "_names_edited", True))
+        self.target.crsChanged.connect(self._suggest_output_names)
+        project_crs = QgsProject.instance().crs()
+        self.target.setCrs(
+            project_crs
+            if project_crs.isValid() and project_crs != self.source.crs()
+            else QgsCoordinateReferenceSystem()
+        )
+        self._suggest_output_names()
         output_form.addRow(tr("Target CRS", "CRS de destino", "SRC de destino"), self.target)
         output_form.addRow("X", self.output_x)
         output_form.addRow("Y", self.output_y)
@@ -115,9 +126,23 @@ class SurveyCoordinatesDialog(QDialog):
         layout.addWidget(info)
         buttons = QDialogButtonBox(qt_enum(QDialogButtonBox, "StandardButton", "Ok") |
                                   qt_enum(QDialogButtonBox, "StandardButton", "Cancel"))
+        buttons.button(qt_enum(QDialogButtonBox, "StandardButton", "Ok")).setText(tr("OK", "Aceptar", "OK"))
+        buttons.button(qt_enum(QDialogButtonBox, "StandardButton", "Cancel")).setText(tr("Cancel", "Cancelar", "Cancelar"))
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
+
+    def _suggest_output_names(self, *_args):
+        """Propose unused X/Y names tagged with the target CRS until the user edits them."""
+        if self._names_edited:
+            return
+        crs = self.target.crs()
+        tag = crs.authid().replace(":", "") if crs.isValid() and crs.authid() else "reprojected"
+        for axis, edit in (("X", self.output_x), ("Y", self.output_y)):
+            name, index = f"{axis}_{tag}", 2
+            while name in self._existing_names:
+                name, index = f"{axis}_{tag}_{index}", index + 1
+            edit.setText(name)
 
     def show_info(self):
         QMessageBox.information(self, "TerraWorkbench", tr(

@@ -221,6 +221,15 @@
     "borehole_depth": [
       "las",
       "well_survey"
+    ],
+    "apparent_susceptibility": [
+      "harmonica"
+    ],
+    "decorrugation": [
+      "microleveling"
+    ],
+    "matched_filter": [
+      "spectral_depth"
     ]
   }
 }

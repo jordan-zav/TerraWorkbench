@@ -5,6 +5,26 @@ from __future__ import annotations
 
 import numpy as np
 
+from .harmonica_filters import gradient_product
+
+
+def tilt_from_prepared_grid(values, east, north, radial, dy, dx, *,
+                            central_xy=False, cutoff=0., positive_down=True):
+    """Compute Tilt in degrees on a regular, filled spectral workspace."""
+    spectrum = np.fft.fft2(values)
+    if cutoff > 0:
+        spectrum *= butterworth_lowpass(radial, cutoff, 2)
+    if central_xy:
+        horizontal = apply_spectrum(spectrum, 1.) if cutoff > 0 else values
+        north_derivative, east_derivative = np.gradient(horizontal, dy, dx)
+    else:
+        east_derivative = apply_spectrum(spectrum, 1j * east)
+        north_derivative = apply_spectrum(spectrum, 1j * north)
+    vertical = apply_spectrum(spectrum, radial)
+    if not positive_down:
+        vertical = -vertical
+    return gradient_product(east_derivative, north_derivative, "tilt", dz=vertical)
+
 
 def _trend_surface(values, order):
     """Fit no trend (-1), a mean (0), or a least-squares plane (1)."""
@@ -320,3 +340,51 @@ def _validate_wavelength_band(long_wavelength, short_wavelength):
         raise ValueError(
             "Long wavelength must be greater than the positive short wavelength"
         )
+
+
+def derivative_transfer(wavenumber, order, *, upward=False):
+    """Return the order-th derivative transfer for angular wavenumbers in rad/m.
+
+    Horizontal axes use the imaginary FFT multiplier; Z is positive upward.
+    """
+    multiplier = -wavenumber if upward else 1j * wavenumber
+    return multiplier ** order
+
+
+def complement_transfer(response):
+    """Return the reject response complementary to a dimensionless pass response."""
+    return 1.0 - response
+
+
+def pseudogravity_transfer(radial, scale):
+    """Scale the vertical integral of a pole-reduced magnetic anomaly.
+
+    For conventional magnetic pseudogravity, supply an anomaly reduced to
+    vertical field and magnetization. Angular wavenumber uses radians per
+    coordinate length unit. The supplied scale defines the output units;
+    the zero mode follows vertical integration.
+    """
+    return scale * vertical_integration_transfer(radial)
+def nearest_fill_workspace(values, missing=None):
+    """Nearest-fill a 2-D FFT workspace using SciPy EDT index tie ordering.
+
+    A supplied boolean mask defines missing cells (including finite NoData).
+    Otherwise all nonfinite cells are missing. The original array and mask
+    are unchanged; restore the mask after filtering to preserve source NoData.
+    Pixel-index distance is used, as in the historical Processing adapter.
+    """
+    import numpy as np
+    from scipy.ndimage import distance_transform_edt
+
+    values = np.asarray(values)
+    missing = ~np.isfinite(values) if missing is None else np.asarray(missing, dtype=bool)
+    if values.ndim != 2 or missing.shape != values.shape:
+        raise ValueError("Workspace and mask must be aligned two-dimensional arrays")
+    if missing.all():
+        raise ValueError("The raster has no finite observations to support FFT processing.")
+    if not missing.any():
+        return values
+    indices = distance_transform_edt(missing, return_distances=False, return_indices=True)
+    return values[tuple(indices)]
+
+

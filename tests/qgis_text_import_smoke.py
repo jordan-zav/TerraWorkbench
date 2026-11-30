@@ -26,7 +26,7 @@ def main():
     app = QgsApplication([], False)
     app.initQgis()
     if os.name == "nt":
-        font = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts" / "arial.ttf"
+        font = Path(os.environ.get("WINDIR", "")) / "Fonts" / "arial.ttf"
         if font.exists():
             QFontDatabase.addApplicationFont(str(font))
     app.setFont(QFont("Arial", 10))

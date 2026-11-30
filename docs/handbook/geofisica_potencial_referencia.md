@@ -43,7 +43,7 @@ Cada herramienta declara explícitamente en la interfaz su dominio numérico —
 
 **Limitación:** Amplifica ruido — requiere control de calidad, nivelación y desruido previos.
 
-**Dominio:** <code>[FREQUENCY / FOURIER]</code> — la derivada vertical no tiene una definición de diferencias finitas consistente sobre una sola grilla 2D, por lo que siempre se calculó espectralmente. Desde v0.12.0 esto además se expone como algoritmo explícito ("derivada vertical por FFT") en vez de estar solo implícito dentro de otras herramientas (THDR, Tilt, ASA, etc.).
+**Dominio:** <code>[FREQUENCY / FOURIER]</code> — la derivada vertical no tiene una definición de diferencias finitas consistente sobre una sola grilla 2D, por lo que siempre se calculó espectralmente. Desde v0.12.0 esto además se expone como algoritmo explícito ("derivada vertical por FFT") en vez de estar solo implícito dentro de otras herramientas (THDR, Tilt, TGA, etc.).
 
 ---
 
@@ -115,8 +115,10 @@ Cada herramienta declara explícitamente en la interfaz su dominio numérico —
 
 ---
 
-### 1.10 AS / ASA — Amplitud de señal analítica
-**Fórmula:** ASA = √(Dx² + Dy² + Dz²) = ‖∇T‖
+### 1.10 TGA / AS — Amplitud del gradiente total (señal analítica)
+
+TGA / AS es el nombre preferido de la amplitud del gradiente total (señal analítica), sqrt(DX² + DY² + DZ²). En datos magnéticos es la amplitud convencional de la señal analítica 3D; la denominación sigue a Nabighian (1972), Roest et al. (1992) y Li (2006). Persisten el ruido de derivadas y los efectos de magnetización 3D. Las recetas guardadas conservan las claves mag_as y AS y los nombres históricos de salida explícitos; los nombres nuevos de canal por defecto usan tga.
+**Fórmula:** TGA = √(Dx² + Dy² + Dz²) = ‖∇T‖
 
 **Qué hace:** Magnitud total del gradiente (componentes horizontales + vertical). Reduce el efecto de inclinación, declinación y polarización de la anomalía.
 
@@ -138,7 +140,7 @@ Cada herramienta declara explícitamente en la interfaz su dominio numérico —
 ---
 
 ### 1.12 Theta Map
-**Fórmula:** Θ = cos⁻¹(THDR / ASA)
+**Fórmula:** Θ = cos⁻¹(THDR / TGA)
 
 **Qué hace:** Relación angular entre el gradiente horizontal total y el gradiente total; mide cómo se distribuye la energía del gradiente entre componente horizontal y vertical.
 
@@ -150,10 +152,10 @@ Cada herramienta declara explícitamente en la interfaz su dominio numérico —
 
 ## 2. Magnetometría — Dirección del campo magnético
 
-**Estado (v0.11.1):** RTP, RTE e IGRF ya están agrupados y nombrados con claridad en la UI (grupo separado dentro de magnetometría) — antes daban la impresión de estar ausentes por mezclarse visualmente con otros filtros. Los cuatro operadores de esta sección son, en dominio de cálculo, **FFT propio** (ver tabla de dominios en el Apéndice, §9).
+El RTP manual usa Harmonica y aparece en Gravedad y magnetometría. El RTP IGRF-14, la RTE y la transformación de dirección usan el motor espectral propio y aparecen en Transformaciones de dirección del campo MAG.
 
 ### 2.1 RTP manual — Reducción al polo
-**Qué hace:** Transforma la anomalía magnética a la que se observaría si el cuerpo estuviera en el polo magnético (I=90°), centrando la anomalía sobre la fuente y eliminando la asimetría dipolar. Inclinación y declinación se ingresan manualmente.
+**Qué hace:** Transforma la anomalía magnética a la que se observaría si el cuerpo estuviera en el polo magnético (I=90°), centrando la anomalía sobre la fuente y eliminando la asimetría dipolar. Introduce la inclinación y la declinación del campo. El centrado depende de la geometría y de la dirección de magnetización supuesta.
 
 **Aplicación:** Estandariza la interpretación de bordes y centros de cuerpos magnéticos, especialmente relevante fuera de latitudes altas donde la anomalía original está desplazada respecto a la fuente.
 
@@ -162,7 +164,7 @@ Cada herramienta declara explícitamente en la interfaz su dominio numérico —
 ### 2.2 RTP automática (IGRF-14)
 **Qué hace:** Calcula inclinación y declinación en el centro del raster a partir de fecha del levantamiento, ubicación y altitud (modelo IGRF-14). Permite incorporar remanencia. Limita la ganancia espectral para estabilizar el cálculo en latitudes bajas (donde el RTP clásico es inestable).
 
-**Aplicación:** Igual que RTP manual, pero automatizado y geográficamente consistente; preferible cuando se cuenta con metadatos de fecha/ubicación del vuelo.
+**Fecha de adquisición:** El origen 1 lee SURVEY_START del ráster. Si falta una fecha válida, selecciona el origen 0 e introduce año, mes y día. La altitud de observación se introduce en km sobre el elipsoide.
 
 ---
 
@@ -523,7 +525,7 @@ Desde v0.12.0, TerraWorkbench **declara el dominio explícitamente en la propia 
 |---|---|---|
 | <code>[SPATIAL / FINITE DIFFERENCE]</code> | Operación entre celdas vecinas, sin pasar por frecuencia | DX, DY, THDR, gradiente horizontal direccional configurable |
 | <code>[FREQUENCY / FOURIER]</code> | Transformación por FFT 2D en el dominio del número de onda | DZ, continuaciones, Butterworth, ideal, coseno, RTP/RTE, integraciones X/Y/Z |
-| <code>[MIXED / SPATIAL + FREQUENCY]</code> | Combina componentes espaciales y espectrales | Tilt, ASA, TDX, Theta, TGA |
+| <code>[MIXED / SPATIAL + FREQUENCY]</code> | Combina componentes espaciales y espectrales | Tilt, TGA, TDX, Theta |
 | <code>[PHYSICAL MODEL / SPATIAL GRID]</code> | Modelo o corrección física evaluada sobre la grilla | Bouguer (§4.1), aire libre, terreno, isostasia (§4) |
 | <code>[SPATIAL / CELLWISE GRID]</code> | Transformación independiente de celdas alineadas | razones radiométricas y transformaciones algebraicas de grilla |
 
@@ -575,8 +577,9 @@ Verificadas por búsqueda directa antes de citarlas (no recuperadas de memoria).
 
 ### 10.1 Magnetometría — realces y derivadas (§1)
 
-**Amplitud de señal analítica (AS/ASA, §1.10):**
+**Amplitud del gradiente total (señal analítica) (TGA/AS, §1.10):**
 - Origen: Nabighian, M.N. (1972). *The analytic signal of two-dimensional magnetic bodies with polygonal cross-section: its properties and use for automated anomaly interpretation.* Geophysics, 37(3), 507–517.
+- Terminología: Li, X. (2006). *Understanding 3D analytic signal amplitude.* Geophysics, 71(2), L13–L16. https://doi.org/10.1190/1.2184367
 - Extensión al caso 3D (la forma √(Dx²+Dy²+Dz²) que usa TerraWorkbench): Roest, W.R., Verhoef, J. & Pilkington, M. (1992). *Magnetic interpretation using the 3-D analytic signal.* Geophysics, 57(1), 116–125.
 
 **Tilt (§1.8) y TDX (§1.11):**

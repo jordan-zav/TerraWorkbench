@@ -36,7 +36,7 @@ Kernels numéricos ficam em terraworkbench_core, widgets em ui e adaptadores em 
 
 O pacote do plugin usa listas permitidas. Documentos/imagens novos precisam de inclusão e limite de tamanho, sem incorporar dados, credenciais ou relatórios internos. A distribuição independente contém o pacote científico, não toda a interface.
 
-Ver [organização](../../development/repository_structure.md), [responsabilidade do Core](../../validation/README.md), [qualidade](../../validation/README.md) e [empacotamento](../../../scripts/package_plugin.py).
+Ver [organização](../../guides/repository_structure.md), [responsabilidade do Core](../../validation/README.md), [qualidade](../../validation/README.md) e [empacotamento](../../../scripts/package_plugin.py).
 
 ## Implementação relacionada
 

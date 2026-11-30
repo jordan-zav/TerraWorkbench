@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 import math
 
 import numpy as np
+from ..terraworkbench_core.host_helpers import lag_corrected_time
 from qgis.core import (
     QgsCoordinateReferenceSystem,
     QgsCoordinateTransform,
@@ -23,24 +24,27 @@ from qgis.core import (
     QgsProcessingParameterNumber,
     QgsProcessingParameterRasterLayer,
     QgsUnitTypes,
+    QgsVariantUtils,
     QgsWkbTypes,
 )
 
 from .base import ProcessingAlgorithmBase
 
 from ..qgis_plugin.crs_utils import grid_convergence_degrees
-from ..terraworkbench_core.geomagnetism import evaluate_igrf
+from ..terraworkbench_core.geomagnetism import evaluate_igrf, evaluate_igrf_by_date
+from ..terraworkbench_core.preprocessing import drape_quality, line_spacing_from_points, repeat_line_quality
 from ..qgis_plugin.dependencies import import_ppigrf
 from ..ui.i18n import translate
 from ..compat.preprocessing import (
     BASE_INVALID,
     base_station_quality,
     estimate_time_lag,
-    line_spacing_quality,
     QC_INVALID,
     flight_line_metrics,
-    flight_quality_flags,
-    magnetic_elements,
+    flight_record_quality,
+    flight_quality_summary,
+    base_station_summary,
+    igrf_residual_records,
     unwrap_time_seconds,
 )
 from ..qgis_plugin.qgis_compat import (
@@ -98,6 +102,7 @@ class MagneticIgrfRemovalAlgorithm(PreprocessingBase):
     YEAR = "YEAR"
     MONTH = "MONTH"
     DAY = "DAY"
+    DATE_FIELD = "DATE_FIELD"
     OUTPUT = "OUTPUT"
 
     def name(self):
@@ -158,6 +163,12 @@ class MagneticIgrfRemovalAlgorithm(PreprocessingBase):
                 )
             )
         self.addParameter(
+            QgsProcessingParameterField(
+                self.DATE_FIELD, self.tr("Survey calendar date field"),
+                parentLayerParameterName=self.INPUT, optional=True,
+            )
+        )
+        self.addParameter(
             QgsProcessingParameterFeatureSink(
                 self.OUTPUT, self.tr("Magnetic anomaly points with IGRF elements")
             )
@@ -177,12 +188,15 @@ class MagneticIgrfRemovalAlgorithm(PreprocessingBase):
             parameters, self.ALTITUDE_FIELD, context
         )
         default_altitude = self.parameterAsDouble(parameters, self.ALTITUDE, context)
+        date_field = self.parameterAsString(parameters, self.DATE_FIELD, context)
+        date = None
         try:
-            date = datetime(
-                self.parameterAsInt(parameters, self.YEAR, context),
-                self.parameterAsInt(parameters, self.MONTH, context),
-                self.parameterAsInt(parameters, self.DAY, context),
-            )
+            if not date_field:
+                date = datetime(
+                    self.parameterAsInt(parameters, self.YEAR, context),
+                    self.parameterAsInt(parameters, self.MONTH, context),
+                    self.parameterAsInt(parameters, self.DAY, context),
+                )
         except ValueError as error:
             raise QgsProcessingException(f"Invalid survey date: {error}") from error
 
@@ -193,7 +207,10 @@ class MagneticIgrfRemovalAlgorithm(PreprocessingBase):
         )
         features = [QgsFeature(feature) for feature in source.getFeatures()]
         valid_rows = []
+        dates = []
         for feature in features:
+            if feedback.isCanceled():
+                return {}
             observed = _finite_number(feature, value_field)
             if observed is None or not feature.hasGeometry():
                 continue
@@ -201,7 +218,18 @@ class MagneticIgrfRemovalAlgorithm(PreprocessingBase):
             geographic = transform.transform(point.x(), point.y())
             altitude = _finite_number(feature, altitude_field)
             if altitude is None:
+                if date_field and altitude_field:
+                    continue
                 altitude = default_altitude
+            if date_field:
+                value = feature[date_field]
+                if QgsVariantUtils.isNull(value) or isinstance(value, str) and not value.strip():
+                    continue
+                if hasattr(value, "toPyDateTime"):
+                    value = value.toPyDateTime()
+                elif hasattr(value, "toPyDate"):
+                    value = value.toPyDate()
+                dates.append(value)
             valid_rows.append(
                 (feature.id(), observed, geographic.x(), geographic.y(), altitude)
             )
@@ -211,34 +239,23 @@ class MagneticIgrfRemovalAlgorithm(PreprocessingBase):
         ids, observed, longitude, latitude, altitude = map(
             np.asarray, zip(*valid_rows)
         )
-        east, north, up = self._evaluate_igrf(
-            longitude.astype(float),
-            latitude.astype(float),
-            altitude.astype(float) / 1000.0,
-            date,
-        )
-        total, _horizontal, declination, inclination = magnetic_elements(
-            east, north, up
-        )
-        results = {}
-        for index, feature_id in enumerate(ids.astype(int)):
-            finite = bool(
-                np.all(
-                    np.isfinite(
-                        [east[index], north[index], up[index], total[index]]
-                    )
+        coordinates = longitude.astype(float), latitude.astype(float), altitude.astype(float) / 1000.0
+        try:
+            if date_field:
+                import_ppigrf()
+                east, north, up = evaluate_igrf_by_date(
+                    *coordinates, dates, canceled=feedback.isCanceled
                 )
-            )
-            results[feature_id] = (
-                float(east[index]) if finite else None,
-                float(north[index]) if finite else None,
-                float(-up[index]) if finite else None,
-                float(total[index]) if finite else None,
-                float(declination[index]) if finite else None,
-                float(inclination[index]) if finite else None,
-                float(observed[index] - total[index]) if finite else None,
-                finite,
-            )
+            else:
+                east, north, up = self._evaluate_igrf(*coordinates, date)
+        except RuntimeError:
+            if feedback.isCanceled():
+                return {}
+            raise
+        except ValueError as error:
+            raise QgsProcessingException(str(error)) from error
+        records = igrf_residual_records(observed, east, north, up)
+        results = dict(zip(ids.astype(int), records))
 
         definitions = (
             ("tw_igrf_e", FIELD_TYPE_DOUBLE),
@@ -273,7 +290,7 @@ class MagneticIgrfRemovalAlgorithm(PreprocessingBase):
                     + (sink.lastError() if hasattr(sink, "lastError") else "")
                 )
         feedback.pushInfo(
-            f"IGRF-14 removed at {len(results)} points for {date.date()}; "
+            f"IGRF-14 removed at {len(results)} points; "
             "tw_mag_anom = observed total field - local IGRF total intensity."
         )
         return {self.OUTPUT: sink_id}
@@ -414,9 +431,15 @@ class FlightLineQcAlgorithm(PreprocessingBase):
         except ValueError as error:
             raise QgsProcessingException(str(error)) from error
 
-        features = [QgsFeature(feature) for feature in source.getFeatures()]
+        features = []
         groups = {}
-        for feature in features:
+        total = max(1, source.featureCount())
+        for index, feature in enumerate(source.getFeatures()):
+            if index % 4096 == 0:
+                if feedback.isCanceled():
+                    return {}
+                feedback.setProgress(min(25, 25 * index / total))
+            features.append(QgsFeature(feature))
             time = _finite_number(feature, time_field)
             if time is None or not feature.hasGeometry():
                 continue
@@ -437,7 +460,11 @@ class FlightLineQcAlgorithm(PreprocessingBase):
 
         results = {}
         summaries = []
+        processed = 0
+        bits = (QC_INVALID, 2, 4, 8, 16, 32, 64)
         for line, rows in groups.items():
+            if feedback.isCanceled():
+                return {}
             rows.sort(key=lambda row: row[0])
             time, ids, east, north, values, clearance = zip(*rows)
             true_east, true_north = rotate_grid_velocity_to_true(
@@ -460,16 +487,7 @@ class FlightLineQcAlgorithm(PreprocessingBase):
                 value_array,
                 clearance_array,
             )
-            flags = flight_quality_flags(metrics, **thresholds)
-            if value_array is not None:
-                flags[~np.isfinite(value_array)] |= QC_INVALID
-            if clearance_array is not None and (
-                thresholds["minimum_clearance"] != 0.0
-                or thresholds["maximum_clearance"] > 0.0
-            ):
-                flags[~np.isfinite(clearance_array)] |= QC_INVALID
-            if len(rows) < 2:
-                flags[:] |= QC_INVALID
+            flags = flight_record_quality(metrics, value_array, clearance_array, **thresholds)
             for index, feature_id in enumerate(np.asarray(ids, dtype=int)):
                 results[int(feature_id)] = (
                     float(metrics["interval"][index]) if np.isfinite(metrics["interval"][index]) else None,
@@ -481,23 +499,12 @@ class FlightLineQcAlgorithm(PreprocessingBase):
                     int(flags[index]),
                     bool(flags[index] == 0),
                 )
-            finite_speed = metrics["speed"][np.isfinite(metrics["speed"])]
-            finite_interval = metrics["interval"][np.isfinite(metrics["interval"])]
-            finite_spacing = metrics["spacing"][np.isfinite(metrics["spacing"])]
-            finite_clearance = metrics["clearance"][np.isfinite(metrics["clearance"])]
-            summaries.append(
-                (
-                    line,
-                    len(rows),
-                    int(np.count_nonzero(flags)),
-                    100.0 * float(np.count_nonzero(flags == 0)) / len(rows),
-                    float(np.mean(finite_speed)) if finite_speed.size else None,
-                    float(np.max(finite_interval)) if finite_interval.size else None,
-                    float(np.max(finite_spacing)) if finite_spacing.size else None,
-                    float(np.min(finite_clearance)) if finite_clearance.size else None,
-                    float(np.max(finite_clearance)) if finite_clearance.size else None,
-                )
-            )
+            summaries.append((
+                line, *flight_quality_summary(metrics, flags),
+                *(int(np.count_nonzero(flags & bit)) for bit in bits),
+            ))
+            processed += len(rows)
+            feedback.setProgress(25 + 40 * processed / len(features))
 
         definitions = (
             ("tw_dt", FIELD_TYPE_DOUBLE),
@@ -508,6 +515,7 @@ class FlightLineQcAlgorithm(PreprocessingBase):
             ("tw_dvdt", FIELD_TYPE_DOUBLE),
             ("tw_qcflag", FIELD_TYPE_INTEGER),
             ("tw_qc_ok", FIELD_TYPE_BOOL),
+            ("tw_time_s", FIELD_TYPE_DOUBLE),
         )
         output_fields = _append_fields(source, definitions)
         sink, sink_id = self.parameterAsSink(
@@ -529,6 +537,13 @@ class FlightLineQcAlgorithm(PreprocessingBase):
             ("max_space", FIELD_TYPE_DOUBLE),
             ("min_clear", FIELD_TYPE_DOUBLE),
             ("max_clear", FIELD_TYPE_DOUBLE),
+            ("qc_invalid", FIELD_TYPE_INTEGER),
+            ("qc_time", FIELD_TYPE_INTEGER),
+            ("qc_spacing", FIELD_TYPE_INTEGER),
+            ("qc_speed", FIELD_TYPE_INTEGER),
+            ("qc_heading", FIELD_TYPE_INTEGER),
+            ("qc_clearance", FIELD_TYPE_INTEGER),
+            ("qc_channel", FIELD_TYPE_INTEGER),
         ):
             summary_fields.append(QgsField(name, kind))
         summary_sink, summary_id = self.parameterAsSink(
@@ -542,13 +557,25 @@ class FlightLineQcAlgorithm(PreprocessingBase):
         if sink is None or summary_sink is None:
             raise QgsProcessingException("Could not create flight-QC outputs.")
         invalid = (None, None, None, None, None, None, QC_INVALID, False)
-        for feature in features:
+        pending = []
+        for index, feature in enumerate(features):
+            if index % 4096 == 0:
+                if feedback.isCanceled():
+                    return {}
+                feedback.setProgress(65 + 34 * index / len(features))
             output = QgsFeature(output_fields)
             if feature.hasGeometry():
                 output.setGeometry(feature.geometry())
-            output.setAttributes(feature.attributes() + list(results.get(feature.id(), invalid)))
-            if not sink.addFeature(output, QgsFeatureSink.FastInsert):
+            output.setAttributes(
+                feature.attributes() + list(results.get(feature.id(), invalid))
+                + [_finite_number(feature, time_field)]
+            )
+            pending.append(output)
+            if len(pending) < 4096 and index + 1 < len(features):
+                continue
+            if not sink.addFeatures(pending, QgsFeatureSink.FastInsert):
                 raise QgsProcessingException("Could not write a flight-QC point.")
+            pending.clear()
         for values in summaries:
             output = QgsFeature(summary_fields)
             output.setAttributes(list(values))
@@ -559,6 +586,7 @@ class FlightLineQcAlgorithm(PreprocessingBase):
             "16 heading change, 32 clearance, 64 channel rate. "
             f"Grid-to-true convergence: {convergence:.6f} degrees."
         )
+        feedback.setProgress(100)
         return {self.OUTPUT: sink_id, self.SUMMARY: summary_id}
 
     def shortHelpString(self):
@@ -691,105 +719,9 @@ class RepeatLineQcAlgorithm(PreprocessingBase):
                 "No repeat group contains at least two valid survey lines."
             )
 
-        results = {}
-        summaries = []
-        for group, lines in comparable.items():
-            reference_name = sorted(
-                lines, key=lambda name: (-len(lines[name]), name)
-            )[0]
-            reference = np.asarray(lines[reference_name], dtype=float)
-            reference_xy = reference[:, 1:3]
-            cell_size = maximum_distance
-            reference_bins = {}
-            for reference_index, (east, north) in enumerate(reference_xy):
-                key = (math.floor(east / cell_size), math.floor(north / cell_size))
-                reference_bins.setdefault(key, []).append(reference_index)
-            for feature_id, _east, _north, value in lines[reference_name]:
-                results[int(feature_id)] = (
-                    reference_name,
-                    0.0,
-                    0.0,
-                    0.0,
-                    float(value),
-                    True,
-                )
-            summaries.append(
-                (group, reference_name, reference_name, len(reference), 0.0, 0.0, 0.0)
-            )
-            for line_name, line_rows in sorted(lines.items()):
-                if line_name == reference_name:
-                    continue
-                residual_rows = []
-                for feature_id, east, north, value in line_rows:
-                    east_bin = math.floor(east / cell_size)
-                    north_bin = math.floor(north / cell_size)
-                    candidates = [
-                        index
-                        for delta_east in (-1, 0, 1)
-                        for delta_north in (-1, 0, 1)
-                        for index in reference_bins.get(
-                            (east_bin + delta_east, north_bin + delta_north), ()
-                        )
-                    ]
-                    if not candidates:
-                        distance = None
-                        nearest = None
-                    else:
-                        candidate_array = np.asarray(candidates, dtype=int)
-                        distances = np.hypot(
-                            reference_xy[candidate_array, 0] - east,
-                            reference_xy[candidate_array, 1] - north,
-                        )
-                        nearest_offset = int(np.argmin(distances))
-                        nearest = int(candidate_array[nearest_offset])
-                        distance = float(distances[nearest_offset])
-                    if distance is None or distance > maximum_distance:
-                        results[int(feature_id)] = (
-                            reference_name,
-                            distance,
-                            None,
-                            0.0,
-                            float(value),
-                            False,
-                        )
-                        continue
-                    residual = float(value - reference[nearest, 3])
-                    residual_rows.append((int(feature_id), distance, residual, float(value)))
-                residuals = np.asarray(
-                    [row[2] for row in residual_rows], dtype=float
-                )
-                median = float(np.median(residuals)) if residuals.size else 0.0
-                mad = (
-                    1.4826 * float(np.median(np.abs(residuals - median)))
-                    if residuals.size
-                    else 0.0
-                )
-                correction = -median if apply_correction else 0.0
-                for feature_id, distance, residual, value in residual_rows:
-                    results[feature_id] = (
-                        reference_name,
-                        distance,
-                        residual,
-                        correction,
-                        value + correction,
-                        True,
-                    )
-                rms = (
-                    float(np.sqrt(np.mean((residuals + correction) ** 2)))
-                    if residuals.size
-                    else None
-                )
-                summaries.append(
-                    (
-                        group,
-                        line_name,
-                        reference_name,
-                        int(residuals.size),
-                        median if residuals.size else None,
-                        mad if residuals.size else None,
-                        rms,
-                    )
-                )
+        results, summaries = repeat_line_quality(
+            comparable, maximum_distance, apply_correction
+        )
 
         definitions = (
             ("tw_rep_ref", FIELD_TYPE_STRING),
@@ -914,7 +846,7 @@ class AutomaticLagAlgorithm(PreprocessingBase):
             )
         except ValueError as error:
             raise QgsProcessingException(str(error)) from error
-        corrected_time = {int(fid): float(value - estimate["lag"]) for fid, value in zip(ids, time)}
+        corrected_time = {int(fid): float(lag_corrected_time(value, estimate["lag"])) for fid, value in zip(ids, time)}
         output_fields = _append_fields(source, (("tw_lag_s", FIELD_TYPE_DOUBLE), ("tw_timecor", FIELD_TYPE_DOUBLE), ("tw_lag_r", FIELD_TYPE_DOUBLE)))
         sink, sink_id = self.parameterAsSink(parameters, self.OUTPUT, context, output_fields, source.wkbType(), source.sourceCrs())
         curve_fields = QgsFields()
@@ -1020,8 +952,7 @@ class BaseStationQcAlgorithm(PreprocessingBase):
             output.setAttributes(feature.attributes() + list(result.get(feature.id(), empty)))
             sink.addFeature(output, QgsFeatureSink.FastInsert)
         summary = QgsFeature(summary_fields)
-        finite_interval = metrics["interval"][np.isfinite(metrics["interval"])]
-        summary.setAttributes([len(ids), int(np.count_nonzero(metrics["flags"])), float(time[-1] - time[0]), float(np.max(finite_interval)) if finite_interval.size else None, _optional(metrics["drift_rate"])])
+        summary.setAttributes(base_station_summary(time, metrics))
         summary_sink.addFeature(summary, QgsFeatureSink.FastInsert)
         feedback.pushInfo("QC bits: 1 invalid, 2 time gap, 4 robust local spike, 8 field rate, 16 whole-record linear drift. Geomagnetic-storm status requires an external observatory/index and is intentionally not inferred here.")
         return {self.OUTPUT: sink_id, self.SUMMARY: summary_id}
@@ -1068,22 +999,13 @@ class InterlineSpacingQcAlgorithm(PreprocessingBase):
                 groups.setdefault(str(feature[line_field]), []).append((point.x() * unit_factor, point.y() * unit_factor, point.x(), point.y()))
         if len(groups) < 2:
             raise QgsProcessingException("At least two flight lines with geometry are required.")
-        names, centers, display_centers, azimuths, counts = [], [], [], [], []
-        for name, rows in sorted(groups.items()):
-            array = np.asarray(rows, dtype=float)
-            if len(array) < 2:
-                continue
-            centered = array[:, :2] - np.mean(array[:, :2], axis=0)
-            _values, vectors = np.linalg.eigh(centered.T @ centered)
-            vector = vectors[:, -1]
-            names.append(name)
-            centers.append(np.mean(array[:, :2], axis=0))
-            display_centers.append(np.mean(array[:, 2:4], axis=0))
-            azimuths.append(np.rad2deg(np.arctan2(vector[0], vector[1])) % 180.0)
-            counts.append(len(array))
-        if len(names) < 2:
-            raise QgsProcessingException("At least two lines need two or more points each.")
-        quality = line_spacing_quality(centers, azimuths, self.parameterAsDouble(parameters, self.EXPECTED, context), self.parameterAsDouble(parameters, self.TOLERANCE, context) / 100.0)
+        try:
+            names, display_centers, azimuths, counts, quality, ratios = line_spacing_from_points(
+                groups, self.parameterAsDouble(parameters, self.EXPECTED, context),
+                self.parameterAsDouble(parameters, self.TOLERANCE, context) / 100.0,
+            )
+        except ValueError as error:
+            raise QgsProcessingException(str(error)) from error
         fields = QgsFields()
         for name, kind in (("line", FIELD_TYPE_STRING), ("samples", FIELD_TYPE_INTEGER), ("azimuth", FIELD_TYPE_DOUBLE), ("offset_m", FIELD_TYPE_DOUBLE), ("spacing_m", FIELD_TYPE_DOUBLE), ("nominal_m", FIELD_TYPE_DOUBLE), ("gap_ratio", FIELD_TYPE_DOUBLE), ("qc_flag", FIELD_TYPE_BOOL)):
             fields.append(QgsField(name, kind))
@@ -1095,8 +1017,7 @@ class InterlineSpacingQcAlgorithm(PreprocessingBase):
             from qgis.core import QgsGeometry, QgsPointXY
             output.setGeometry(QgsGeometry.fromPointXY(QgsPointXY(*display_centers[index])))
             spacing = quality["spacing"][index]
-            ratio = spacing / quality["nominal"] if np.isfinite(spacing) and np.isfinite(quality["nominal"]) and quality["nominal"] > 0 else np.nan
-            output.setAttributes([name, counts[index], float(azimuths[index]), float(quality["offset"][index]), _optional(spacing), _optional(quality["nominal"]), _optional(ratio), bool(quality["flag"][index])])
+            output.setAttributes([name, counts[index], float(azimuths[index]), float(quality["offset"][index]), _optional(spacing), _optional(quality["nominal"]), _optional(ratios[index]), bool(quality["flag"][index])])
             sink.addFeature(output, QgsFeatureSink.FastInsert)
         feedback.pushInfo(f"Survey line azimuth {quality['survey_azimuth']:.3f} degrees; nominal spacing {quality['nominal']:.3f} m. A ratio near 2 commonly indicates one missing line, but the flag only reports spacing deviation.")
         return {self.OUTPUT: sink_id}
@@ -1147,29 +1068,20 @@ class DrapeDemQcAlgorithm(PreprocessingBase):
         maximum = self.parameterAsDouble(parameters, self.MAXIMUM, context)
         transform = QgsCoordinateTransform(source.sourceCrs(), dem.crs(), context.transformContext())
         features = [QgsFeature(feature) for feature in source.getFeatures()]
-        results, clearances = {}, []
+        samples = {}
         for feature in features:
             altitude = _finite_number(feature, altitude_field)
             if altitude is None or not feature.hasGeometry():
-                results[feature.id()] = (None, None, None, 1, False)
+                samples[feature.id()] = (None, None)
                 continue
             point = feature.geometry().asPoint()
             dem_point = transform.transform(point.x(), point.y())
             elevation, ok = dem.dataProvider().sample(dem_point, band)
             if not ok or elevation is None or not math.isfinite(float(elevation)):
-                results[feature.id()] = (None, None, None, 1, False)
+                samples[feature.id()] = (None, None)
                 continue
-            clearance = altitude - float(elevation)
-            residual = clearance - target if target > 0.0 else None
-            flag = 0
-            if target > 0.0 and abs(residual) > tolerance:
-                flag |= 2
-            if minimum > 0.0 and clearance < minimum:
-                flag |= 4
-            if maximum > 0.0 and clearance > maximum:
-                flag |= 8
-            clearances.append(clearance)
-            results[feature.id()] = (float(elevation), float(clearance), residual, flag, flag == 0)
+            samples[feature.id()] = (altitude, float(elevation))
+        results, summary_values = drape_quality(samples, target, tolerance, minimum, maximum)
         output_fields = _append_fields(source, (("tw_dem_z", FIELD_TYPE_DOUBLE), ("tw_clear", FIELD_TYPE_DOUBLE), ("tw_drape_res", FIELD_TYPE_DOUBLE), ("tw_drape_qc", FIELD_TYPE_INTEGER), ("tw_drape_ok", FIELD_TYPE_BOOL)))
         sink, sink_id = self.parameterAsSink(parameters, self.OUTPUT, context, output_fields, source.wkbType(), source.sourceCrs())
         summary_fields = QgsFields()
@@ -1184,11 +1096,8 @@ class DrapeDemQcAlgorithm(PreprocessingBase):
                 output.setGeometry(feature.geometry())
             output.setAttributes(feature.attributes() + list(results[feature.id()]))
             sink.addFeature(output, QgsFeatureSink.FastInsert)
-        values = np.asarray(clearances, dtype=float)
-        flagged = sum(1 for row in results.values() if row[3] != 0)
-        rmse = float(np.sqrt(np.mean((values - target) ** 2))) if values.size and target > 0.0 else None
         summary = QgsFeature(summary_fields)
-        summary.setAttributes([len(features), len(values), flagged, float(np.mean(values)) if values.size else None, float(np.min(values)) if values.size else None, float(np.max(values)) if values.size else None, rmse])
+        summary.setAttributes(summary_values)
         summary_sink.addFeature(summary, QgsFeatureSink.FastInsert)
         feedback.pushInfo("Drape QC bits: 1 invalid/DEM nodata, 2 outside target tolerance, 4 below minimum, 8 above maximum. Altitude and DEM must share the same vertical datum and units.")
         return {self.OUTPUT: sink_id, self.SUMMARY: summary_id}

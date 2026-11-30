@@ -3,12 +3,20 @@
 from __future__ import annotations
 
 import numpy as np
+
+from ..ui.i18n import text
 from qgis.core import QgsProcessingException, QgsProcessingParameterNumber
 
 from .base import RasterAlgorithmBase
+from ..terraworkbench_core.magmap_filters import (
+    susceptibility_transfer, decorrugation_transfer, matched_layer_model, matched_transfer,
+)
 from ..qgis_plugin.qgis_compat import PROCESSING_NUMBER_DOUBLE, PROCESSING_NUMBER_INTEGER
 from ..qgis_plugin.raster_io import restore_raster_order, to_regular_data_array, write_geotiff
 from ..compat.spectral import (
+    complement_transfer,
+    derivative_transfer,
+    pseudogravity_transfer,
     apply_transfer,
     butterworth_bandpass,
     butterworth_highpass,
@@ -40,11 +48,7 @@ class SpectralFilterBase(RasterAlgorithmBase):
     TAPER_PERCENT = "FFT_TAPER_PERCENT"
     RESTORE_TREND = "FFT_RESTORE_TREND"
 
-    def group(self):
-        return self.tr("Frequency-domain spectral filters")
-
-    def groupId(self):
-        return "fft_spectral_filters"
+    raster_group = ("fft_spectral_filters", "Frequency-domain spectral filters")
 
     def initAlgorithm(self, config=None):
         self.add_raster_parameters()
@@ -155,17 +159,123 @@ class SpectralFilterBase(RasterAlgorithmBase):
         feedback.setProgress(100)
         return {self.OUTPUT: output}
 
-    def shortHelpString(self):
-        return self.tr(
-            "Applies an explicit two-dimensional Fourier transfer function. Input "
-            "must be a complete, evenly spaced raster in a projected CRS. Wavelengths "
-            "and distances use the raster CRS units. The frequency-domain preprocessing "
-            "removes a mean/plane, reflect-pads the grid, tapers the padded margin, "
-            "and optionally restores the trend after inverse FFT."
+    def technicalHelpString(self):
+        return text(
+            "Applies a 2D Fourier transfer function to an evenly spaced, unrotated projected raster. Missing cells are nearest-filled for calculation and masked again in the output. FFT controls set detrending, reflected padding, taper and optional trend restoration.",
+            "Aplica una función de transferencia de Fourier 2D a un ráster regular proyectado sin rotación. Los huecos se rellenan por vecino más cercano durante el cálculo y se vuelven a enmascarar en la salida. Los controles FFT ajustan la eliminación de tendencia, el relleno por reflexión, la transición gradual y la restitución opcional de la tendencia.",
+            "Aplica uma função de transferência de Fourier 2D a um raster regular projetado sem rotação. As lacunas são preenchidas pelo vizinho mais próximo durante o cálculo e voltam a ser mascaradas na saída. Os controles FFT definem a remoção de tendência, o preenchimento por reflexão, a transição gradual e a restauração opcional da tendência.",
         )
 
 
+class NumericMagmapBase(SpectralFilterBase):
+    """Small numeric-only definitions shared by panel, preview and Processing."""
+
+    parameters_spec = ()
+    filter_id = ""
+    title = ""
+    help_text = ""
+
+    def name(self):
+        return self.filter_id
+
+    def displayName(self):
+        return self.tr(self.title)
+
+    def technicalHelpString(self):
+        return self.tr(self.help_text) + "\n\n" + super().technicalHelpString()
+
+    def add_filter_parameters(self):
+        for key, label, default, minimum, maximum, integer in self.parameters_spec:
+            self.addParameter(QgsProcessingParameterNumber(
+                key, self.tr(label), type=PROCESSING_NUMBER_INTEGER if integer else PROCESSING_NUMBER_DOUBLE,
+                defaultValue=default, minValue=minimum, maxValue=maximum))
+
+    def numbers(self, parameters, context):
+        return [self.parameterAsInt(parameters, key, context) if integer
+                else self.parameterAsDouble(parameters, key, context)
+                for key, _, _, _, _, integer in self.parameters_spec]
+
+
+class ApparentSusceptibilityAlgorithm(NumericMagmapBase):
+    raster_group = ("magnetic_field_direction", "Magnetic field transformations")
+    filter_id = "apparent_susceptibility"
+    title = "Apparent magnetic susceptibility (SI)"
+    output_description = "Apparent susceptibility contrast (SI)"
+    help_text = (
+        "Induced finite-layer model: chi(k)=2 exp(k h) T_RTP(k)/[F (1-exp(-k t))], "
+        "k in rad/m, F in nT, t=1 m by default. Input RTP: inclination 90, declination 0; "
+        "TMI: supply grid-north field angles for internal RTP. Output is SI contrast with zero mean. "
+        "Use for a known flat source layer; remanence, unknown thickness and low inclinations bias results. "
+        "Downward and RTP gains are capped separately. Blakely (1995), Potential Theory in Gravity and Magnetic Applications."
+    )
+    parameters_spec = (
+        ("FIELD_NT", "Total field intensity (nT)", 50000., 0.001, 1e7, False),
+        ("SOURCE_DEPTH", "Source layer depth below observation plane (m)", 0., 0., 1e6, False),
+        ("THICKNESS", "Source layer thickness (m)", 1., 0.001, 1e6, False),
+        ("INCLINATION", "Input field inclination (degrees, RTP = 90)", 90., -90., 90., False),
+        ("DECLINATION", "Input field declination from grid north (degrees)", 0., -360., 360., False),
+        ("MAX_GAIN", "Maximum spectral gain (stabilization)", 100., 1.000001, 1e6, False),
+    )
+
+    def transfer(self, k_east, k_north, radial, parameters, context):
+        return susceptibility_transfer(k_east, k_north, radial, *self.numbers(parameters, context))
+
+
+class DecorrugationAlgorithm(NumericMagmapBase):
+    raster_group = ("directional_filters", "Directional filters")
+    filter_id = "decorrugation"
+    title = "Decorrugation (flight-line stripes)"
+    restore_trend_default = True
+    help_text = (
+        "H=1-B_HP(k) C(delta), where C=cos(pi delta/(2 w))^2 inside angular half-width w "
+        "about the flight-line normal and zero outside. Azimuth is clockwise from grid north. "
+        "Use to suppress short-wavelength acquisition stripes parallel to flight lines. "
+        "Inspect the removed component: parallel geological features may also be lost."
+    )
+    parameters_spec = (
+        ("LINE_AZIMUTH", "Flight-line azimuth from grid north (degrees)", 0., -360., 360., False),
+        ("CUTOFF_WAVELENGTH", "High-pass cutoff wavelength (m)", 1000., 0.001, 1e9, False),
+        ("ORDER", "Butterworth order", 4, 1, 20, True),
+        ("ANGULAR_WIDTH", "Directional cosine angular half-width (degrees)", 15., 0.001, 90., False),
+    )
+
+    def transfer(self, k_east, k_north, radial, parameters, context):
+        return decorrugation_transfer(k_east, k_north, radial, *self.numbers(parameters, context))
+
+
+class MatchedFilterAlgorithm(NumericMagmapBase):
+    supports_combined_fft = False
+    raster_group = ("field_separation", "Regional–residual separation")
+    filter_id = "matched_filter"
+    title = "Matched filter (shallow / deep layer)"
+    help_text = (
+        "P_j=A_j exp(-2 k h_j); H_j=P_j/(P_shallow+P_deep). "
+        "Positive layer powers are fitted to the radial spectrum. Zero depths request linear "
+        "log-power fits to its high/low thirds; inspect those statistical depths before interpretation. "
+        "Use for regional/residual separation of independent source ensembles. "
+        "Overlapping spectra and correlated geology prevent exact separation. "
+        "Spector and Grant (1970), doi:10.1190/1.1440092; Syberg (1972), doi:10.1111/j.1365-2478.1972.tb00619.x."
+    )
+    parameters_spec = (
+        ("SHALLOW_DEPTH", "Shallow layer depth (m; 0 = estimate)", 0., 0., 1e6, False),
+        ("DEEP_DEPTH", "Deep layer depth (m; 0 = estimate)", 0., 0., 1e6, False),
+        ("COMPONENT", "Output layer: 0 = shallow, 1 = deep", 0, 0, 1, True),
+    )
+
+    def prepare(self, grid, parameters, context, feedback):
+        data = to_regular_data_array(grid, fill_missing=True).data
+        spacing = (abs(float(data.northing[1]-data.northing[0])),
+                   abs(float(data.easting[1]-data.easting[0])))
+        shallow, deep, _ = self.numbers(parameters, context)
+        self._layer_model = matched_layer_model(data.values, spacing, shallow, deep)
+        feedback.pushInfo(f"Matched layer model: {self._layer_model}")
+
+    def transfer(self, k_east, k_north, radial, parameters, context):
+        return matched_transfer(radial, self._layer_model, self.parameterAsInt(parameters, "COMPONENT", context))
+
+
 class FftDerivativeBase(SpectralFilterBase):
+    raster_group = ("field_derivatives", "Derivatives and edge enhancement")
     ORDER = "ORDER"
     component = None
 
@@ -183,8 +293,8 @@ class FftDerivativeBase(SpectralFilterBase):
 
     def transfer(self, k_east, k_north, radial, parameters, context):
         component = k_east if self.component == "easting" else k_north
-        return (1j * component) ** self.parameterAsInt(
-            parameters, self.ORDER, context
+        return derivative_transfer(
+            component, self.parameterAsInt(parameters, self.ORDER, context)
         )
 
 
@@ -218,13 +328,14 @@ class FftDerivativeUpwardAlgorithm(FftDerivativeBase):
         return "fft_derivative_upward"
 
     def displayName(self):
-        return self.tr("Derivative — upward (FFT)")
+        return self.tr("Vertical derivative, upward positive (configurable FFT)")
 
     def transfer(self, k_east, k_north, radial, parameters, context):
-        return (-radial) ** self.parameterAsInt(parameters, self.ORDER, context)
+        return derivative_transfer(radial, self.parameterAsInt(parameters, self.ORDER, context), upward=True)
 
 
 class WavelengthOrderBase(SpectralFilterBase):
+    raster_group = ("wavelength_filters", "Wavelength filters")
     WAVELENGTH = "WAVELENGTH"
     ORDER = "ORDER"
 
@@ -284,6 +395,7 @@ class ButterworthHighPassAlgorithm(WavelengthOrderBase):
 
 
 class WavelengthBandBase(SpectralFilterBase):
+    raster_group = ("wavelength_filters", "Wavelength filters")
     LONG_WAVELENGTH = "LONG_WAVELENGTH"
     SHORT_WAVELENGTH = "SHORT_WAVELENGTH"
 
@@ -362,7 +474,7 @@ class ButterworthNotchAlgorithm(ButterworthBandBase):
         return self.tr("Butterworth notch (band reject)")
 
     def transfer(self, k_east, k_north, radial, parameters, context):
-        return 1.0 - self.response(radial, parameters, context)
+        return complement_transfer(self.response(radial, parameters, context))
 
 
 class IdealBandBase(WavelengthBandBase):
@@ -372,8 +484,8 @@ class IdealBandBase(WavelengthBandBase):
     def response(self, radial, parameters, context):
         return ideal_bandpass(radial, *self.band_values(parameters, context))
 
-    def shortHelpString(self):
-        return super().shortHelpString() + self.tr(
+    def technicalHelpString(self):
+        return super().technicalHelpString() + self.tr(
             " The abrupt cutoff may produce Gibbs ringing; prefer Butterworth when possible."
         )
 
@@ -402,7 +514,7 @@ class IdealBandRejectAlgorithm(IdealBandBase):
         return self.tr("Ideal band reject")
 
     def transfer(self, k_east, k_north, radial, parameters, context):
-        return 1.0 - self.response(radial, parameters, context)
+        return complement_transfer(self.response(radial, parameters, context))
 
 
 class CosineRolloffBase(WavelengthBandBase):
@@ -453,10 +565,11 @@ class CosineRolloffHighPassAlgorithm(CosineRolloffBase):
         return self.tr("Cosine roll-off high-pass")
 
     def transfer(self, k_east, k_north, radial, parameters, context):
-        return 1.0 - self.response(radial, parameters, context)
+        return complement_transfer(self.response(radial, parameters, context))
 
 
 class DirectionalCosineBase(SpectralFilterBase):
+    raster_group = ("directional_filters", "Directional filters")
     AZIMUTH = "AZIMUTH"
     DEGREE = "DEGREE"
 
@@ -494,6 +607,7 @@ class DirectionalCosineBase(SpectralFilterBase):
 class DirectionalCosinePassAlgorithm(DirectionalCosineBase):
     output_description = "Directional cosine pass field"
 
+
     def name(self):
         return "directional_cosine_pass"
 
@@ -508,6 +622,7 @@ class DirectionalCosineRejectAlgorithm(DirectionalCosineBase):
     output_description = "Directional cosine reject field"
     restore_trend_default = True
 
+
     def name(self):
         return "directional_cosine_reject"
 
@@ -515,7 +630,7 @@ class DirectionalCosineRejectAlgorithm(DirectionalCosineBase):
         return self.tr("Directional cosine — reject")
 
     def transfer(self, k_east, k_north, radial, parameters, context):
-        return 1.0 - self.response(k_east, k_north, parameters, context)
+        return complement_transfer(self.response(k_east, k_north, parameters, context))
 
 
 class DownwardContinuationAlgorithm(SpectralFilterBase):
@@ -525,6 +640,8 @@ class DownwardContinuationAlgorithm(SpectralFilterBase):
     MAX_GAIN = "MAX_GAIN"
     output_description = "Stabilized downward-continued field"
     restore_trend_default = True
+
+    raster_group = ("field_continuation", "Field continuation")
 
     def name(self):
         return "downward_continuation"
@@ -577,8 +694,8 @@ class DownwardContinuationAlgorithm(SpectralFilterBase):
             self.parameterAsDouble(parameters, self.MAX_GAIN, context),
         )
 
-    def shortHelpString(self):
-        return super().shortHelpString() + self.tr(
+    def technicalHelpString(self):
+        return super().technicalHelpString() + self.tr(
             " Downward continuation is inherently unstable and must not cross a "
             "potential-field source. This implementation applies a Butterworth "
             "low-pass taper and an explicit maximum-gain cap."
@@ -587,6 +704,8 @@ class DownwardContinuationAlgorithm(SpectralFilterBase):
 
 class HorizontalIntegrationEastingAlgorithm(SpectralFilterBase):
     output_description = "Horizontal integration in easting"
+
+    raster_group = ("field_integration", "Field integration")
 
     def name(self):
         return "horizontal_integration_easting"
@@ -601,6 +720,8 @@ class HorizontalIntegrationEastingAlgorithm(SpectralFilterBase):
 class HorizontalIntegrationNorthingAlgorithm(SpectralFilterBase):
     output_description = "Horizontal integration in northing"
 
+    raster_group = ("field_integration", "Field integration")
+
     def name(self):
         return "horizontal_integration_northing"
 
@@ -614,11 +735,13 @@ class HorizontalIntegrationNorthingAlgorithm(SpectralFilterBase):
 class VerticalIntegrationAlgorithm(SpectralFilterBase):
     output_description = "Vertical integration"
 
+    raster_group = ("field_integration", "Field integration")
+
     def name(self):
         return "vertical_integration"
 
     def displayName(self):
-        return self.tr("Vertical integration")
+        return self.tr("Vertical integration (downward-positive convention)")
 
     def transfer(self, k_east, k_north, radial, parameters, context):
         return vertical_integration_transfer(radial)
@@ -635,13 +758,9 @@ class MagneticPseudogravityAlgorithm(SpectralFilterBase):
         return "magnetic_pseudogravity"
 
     def displayName(self):
-        return self.tr("Magnetic pseudogravity — vertical integration of RTP/RTE")
+        return self.tr("Magnetic pseudogravity — Vertical integration after phase correction")
 
-    def group(self):
-        return self.tr("MAG field-direction transforms")
-
-    def groupId(self):
-        return "magnetic_field_direction"
+    raster_group = ("magnetic_field_direction", "Magnetic field transformations")
 
     def add_filter_parameters(self):
         self.addParameter(QgsProcessingParameterNumber(
@@ -650,7 +769,4 @@ class MagneticPseudogravityAlgorithm(SpectralFilterBase):
         ))
 
     def transfer(self, k_east, k_north, radial, parameters, context):
-        return self.parameterAsDouble(parameters, self.SCALE, context) * vertical_integration_transfer(radial)
-
-    def shortHelpString(self):
-        return self.tr("Vertically integrates a magnetic grid in wavenumber space using 1/k. Apply it only after RTP or RTE so the anomaly is phase-corrected. The optional scale is interpretive unless a defensible magnetization-density relationship and unit conversion are supplied; the result is not measured gravity.")
+        return pseudogravity_transfer(radial, self.parameterAsDouble(parameters, self.SCALE, context))

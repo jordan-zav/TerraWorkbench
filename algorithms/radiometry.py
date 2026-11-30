@@ -41,19 +41,14 @@ from ..qgis_plugin.raster_io import (
 class RadiometryBase(RasterAlgorithmBase):
     """Shared grid validation and output handling."""
 
+    raster_group = ("gamma_ray_spectrometry", "Gamma-ray spectrometry")
     processing_domain = "SPATIAL / CELLWISE GRID"
     implementation_details = (
         ("Numerical backend", "TerraWorkbench radiometry equations using NumPy"),
         ("Host and raster I/O", "QGIS Processing and GDAL"),
     )
 
-    def group(self):
-        return self.tr("Gamma-ray spectrometry")
-
-    def groupId(self):
-        return "gamma_ray_spectrometry"
-
-    def shortHelpString(self):
+    def technicalHelpString(self):
         return self.tr(
             "Processes gamma-ray spectrometry grids with explicit units and coefficients. "
             "All channel rasters must be co-registered. Products expect calibrated K (%), "
@@ -275,11 +270,13 @@ class RadiometryDespikeAlgorithm(RadiometryBase):
     RADIUS = "RADIUS"
     THRESHOLD = "MAD_THRESHOLD"
 
+    processing_domain = "SPATIAL / LOCAL WINDOW"
+
     def name(self):
         return "radiometry_despike"
 
     def displayName(self):
-        return self.tr("06 Radiometric despike — local median/MAD")
+        return self.tr("Radiometric despike — local median/MAD")
 
     def initAlgorithm(self, config=None):
         self.add_raster_parameters()

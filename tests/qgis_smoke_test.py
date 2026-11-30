@@ -24,22 +24,34 @@ if TEST_DEPENDENCY_PATH:
         sys.path.insert(0, TEST_DEPENDENCY_PATH)
 
 
-def create_test_raster(path):
+def create_test_raster(path, *, matched=False):
     import numpy as np
     from osgeo import gdal, osr
 
     driver = gdal.GetDriverByName("GTiff")
-    dataset = driver.Create(str(path), 8, 8, 1, gdal.GDT_Float64)
+    size = 128 if matched else 8
+    dataset = driver.Create(str(path), size, size, 1, gdal.GDT_Float64)
     dataset.SetGeoTransform((500000.0, 100.0, 0.0, 9000000.0, 0.0, -100.0))
     spatial_reference = osr.SpatialReference()
     spatial_reference.ImportFromEPSG(32718)
     dataset.SetProjection(spatial_reference.ExportToWkt())
+    dataset.SetMetadataItem("SURVEY_START", "2025-01-01")
     values = np.linspace(-100.0, 500.0, 64, dtype=np.float64).reshape(8, 8)
+    if matched:
+        rng = np.random.default_rng(1970)
+        k = 2*np.pi*np.fft.fftfreq(size, 100.)
+        radial = np.hypot(k[:, None], k[None, :])
+        values = sum(amplitude*np.fft.ifft2(np.fft.fft2(rng.normal(size=(size, size)))
+                     *np.exp(-depth*radial)).real for amplitude, depth in ((1, 80), (12, 700)))
     dataset.GetRasterBand(1).WriteArray(values)
     dataset = None
 
 
+_SMOKE_APPLICATION = None
+
+
 def main():
+    global _SMOKE_APPLICATION
     prefix = os.environ.get("QGIS_PREFIX_PATH")
     if not prefix:
         raise RuntimeError("Run this test through python-qgis-ltr.bat")
@@ -64,6 +76,7 @@ def main():
 
     QgsApplication.setPrefixPath(prefix, True)
     application = QgsApplication([], False)
+    _SMOKE_APPLICATION = application
     application.initQgis()
 
     from processing.core.Processing import Processing
@@ -173,6 +186,9 @@ def main():
 
         algorithm_ids = {algorithm.id() for algorithm in provider.algorithms()}
         expected = {
+            "terraworkbench:apparent_susceptibility",
+            "terraworkbench:decorrugation",
+            "terraworkbench:matched_filter",
             "terraworkbench:grav_dx",
             "terraworkbench:grav_dy",
             "terraworkbench:grav_dz",
@@ -244,11 +260,11 @@ def main():
             raise AssertionError(
                 f"Missing algorithms: {sorted(expected - algorithm_ids)}"
             )
-        if len(algorithm_ids) != 95:
-            raise AssertionError(f"Expected 95 algorithms, found {len(algorithm_ids)}")
+        if len(algorithm_ids) != 111:
+            raise AssertionError(f"Expected 111 algorithms, found {len(algorithm_ids)}")
 
         with tempfile.TemporaryDirectory(
-            prefix="terraworkbench_"
+            prefix="terraworkbench_", ignore_cleanup_errors=True
         ) as temporary_directory:
             temporary_path = Path(temporary_directory)
             input_path = temporary_path / "input.tif"
@@ -270,6 +286,82 @@ def main():
             radiometric_ternary_path = temporary_path / "radiometric_ternary.tif"
             equivalent_source_path = temporary_path / "equivalent_source.tif"
             create_test_raster(input_path)
+            tilt_id = "terraworkbench:tilt"
+            if tilt_id not in {algorithm.id() for algorithm in available_algorithms()}:
+                raise AssertionError("Tilt must remain available in the filter stack")
+            legacy_tilt = PipelineStep.from_dict({"algorithm": "terraworkbench:mag_tilt", "parameters": {}})
+            tilt_outputs = {}
+            for name, parameters in (
+                ("default", {}), ("up", legacy_tilt.parameters), ("down", {"VERTICAL_POSITIVE": 1}),
+            ):
+                target = temporary_path / f"tilt_{name}.tif"
+                identifier = legacy_tilt.algorithm_id if name == "up" else tilt_id
+                processing.run(identifier, {"INPUT": str(input_path), "OUTPUT": str(target), **parameters})
+                tilt_outputs[name] = gdal.Open(str(target)).ReadAsArray()
+            np.testing.assert_array_equal(tilt_outputs["default"], tilt_outputs["up"])
+            np.testing.assert_array_equal(tilt_outputs["up"], -tilt_outputs["down"])
+            if not np.any(tilt_outputs["up"]):
+                raise AssertionError("Tilt sign check must exercise nonzero angles")
+            joint_id = "terraworkbench:rtp_tilt"
+            import json
+            from unittest.mock import patch
+            from qgis.core import QgsProcessingAlgorithm, QgsRectangle
+            from qgis.PyQt.QtWidgets import QFileDialog
+
+            legacy = QgsApplication.processingRegistry().algorithmById(joint_id)
+            assert legacy.flags() & QgsProcessingAlgorithm.FlagHideFromToolbox
+            assert joint_id not in {algorithm.id() for algorithm in available_algorithms()}
+            old_recipe = temporary_path / "old-stack.json"
+            old_recipe.write_text(json.dumps({
+                "format": 1,
+                "steps": [{"algorithm": joint_id, "parameters": {
+                    "FIELD_MODE": 0, "INCLINATION": -45,
+                    "FINAL_EXTENT": "500100,500600,8999400,8999900 [EPSG:32718]",
+                }}],
+            }), encoding="utf-8")
+            legacy_dock = FilterStackDock()
+            with patch.object(QFileDialog, "getOpenFileName", return_value=(str(old_recipe), "")):
+                legacy_dock.load_stack()
+            assert legacy_dock.steps()[0].algorithm_id == joint_id
+            assert legacy_dock.update_current_parameters()
+            legacy_dock.close()
+            joint_settings = {"INPUT": str(input_path), "FIELD_MODE": 0,
+                              "INCLINATION": -45.0, "DECLINATION": 0.0}
+            joint_results = {}
+            for name, settings in (
+                ("full", {}),
+                ("crop", {"FINAL_EXTENT": "500100,500600,8999400,8999900 [EPSG:32718]"}),
+                ("central_xy", {"TILT_HORIZONTAL_METHOD": 1}),
+            ):
+                joint_results[name] = processing.run(joint_id, {
+                    **joint_settings, **settings,
+                    "OUTPUT": str(temporary_path / f"joint_rtp_{name}.tif"),
+                    "TILT": str(temporary_path / f"joint_tilt_{name}.tif"),
+                })
+            for key in ("OUTPUT", "TILT"):
+                whole = gdal.Open(joint_results["full"][key]).ReadAsArray()
+                part = gdal.Open(joint_results["crop"][key]).ReadAsArray()
+                np.testing.assert_array_equal(part, whole[1:6, 1:6])
+            fft_rtp = gdal.Open(joint_results["full"]["OUTPUT"]).ReadAsArray()
+            central_rtp = gdal.Open(joint_results["central_xy"]["OUTPUT"]).ReadAsArray()
+            np.testing.assert_array_equal(fft_rtp, central_rtp)
+            fft_tilt = gdal.Open(joint_results["full"]["TILT"]).ReadAsArray()
+            central_tilt = gdal.Open(joint_results["central_xy"]["TILT"])
+            assert central_tilt.GetMetadataItem("TW_TILT_HORIZONTAL_METHOD") == "central_difference"
+            assert not np.allclose(central_tilt.ReadAsArray(), fft_tilt)
+            central_tilt = None
+            for extent, selection in ((None, np.s_[:, :]),
+                                      (QgsRectangle(500100, 8999400, 500600, 8999900), np.s_[1:6, 1:6])):
+                _, split = run_filter_stack(str(input_path), 1, [
+                    PipelineStep("terraworkbench:reduction_to_pole_igrf", {
+                        "FIELD_MODE": 0, "INCLINATION": -45, "DECLINATION": 0,
+                        "FFT_DETREND_ORDER": 0, "FFT_RESTORE_TREND": 0,
+                    }),
+                    PipelineStep(tilt_id, {"VERTICAL_POSITIVE": 1, "HORIZONTAL_METHOD": 2}),
+                ], final_extent=extent)
+                np.testing.assert_allclose(gdal.Open(split[0]).ReadAsArray(), central_rtp[selection])
+                np.testing.assert_allclose(gdal.Open(split[1]).ReadAsArray(),
+                                           gdal.Open(joint_results["central_xy"]["TILT"]).ReadAsArray()[selection])
             point_layer = QgsVectorLayer(
                 "Point?crs=EPSG:4326&field=mag:double", "survey points", "memory"
             )
@@ -1014,13 +1106,19 @@ def main():
                     )
                 print("OK: two-step Processing chain completed", flush=True)
 
+                matched_path = temporary_path / "matched-input.tif"
+                create_test_raster(matched_path, matched=True)
+                matched_layer = QgsRasterLayer(str(matched_path), "Two equivalent layers")
                 exercised_stack_algorithms = 0
                 for stack_algorithm in available_algorithms():
+                    defaults = algorithm_defaults(stack_algorithm)
+                    if stack_algorithm.name() == "reduction_to_pole":
+                        defaults["INCLINATION"] = -20.0
                     result = processing.run(
                         stack_algorithm.id(),
                         {
-                            **algorithm_defaults(stack_algorithm),
-                            "INPUT": layer,
+                            **defaults,
+                            "INPUT": matched_layer if stack_algorithm.name() == "matched_filter" else layer,
                             "BAND": 1,
                             "OUTPUT": QgsProcessing.TEMPORARY_OUTPUT,
                         },
@@ -1028,7 +1126,7 @@ def main():
                     if not result.get("OUTPUT"):
                         raise AssertionError(f"No output from {stack_algorithm.id()}")
                     exercised_stack_algorithms += 1
-                if exercised_stack_algorithms != 66:
+                if exercised_stack_algorithms != 69:
                     raise AssertionError(
                         "Not every Filter Stack-compatible algorithm was executed"
                     )
@@ -1149,7 +1247,7 @@ def main():
                     if spectrum_plot.grab().isNull():
                         raise AssertionError("Spectrum preview did not render")
                     spectrum_plot.deleteLater()
-                    if len(available_algorithms()) != 66:
+                    if len(available_algorithms()) != 69:
                         raise AssertionError(
                             "Filter Stack is missing registered algorithms"
                         )
@@ -1468,6 +1566,12 @@ def main():
             def removeToolBarIcon(self, _action):
                 pass
 
+            def registerCustomDropHandler(self, _handler):
+                pass
+
+            def unregisterCustomDropHandler(self, _handler):
+                pass
+
         original_dependency_dialog = plugin_module.show_dependency_dialog
         plugin_module.show_dependency_dialog = lambda _parent: lifecycle_events.append(
             "dependencies"
@@ -1564,8 +1668,13 @@ def main():
         QgsProject.instance().clear()
         application.processEvents()
         gc.collect()
-        application.exitQgis()
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    finally:
+        # Release function-local providers/layers before unloading native QGIS.
+        gc.collect()
+        if _SMOKE_APPLICATION is not None:
+            _SMOKE_APPLICATION.exitQgis()

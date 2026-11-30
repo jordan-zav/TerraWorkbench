@@ -37,6 +37,8 @@ Further reading: [IAEA-TECDOC-1363](https://www-pub.iaea.org/MTCD/Publications/P
 
 [radiometry](../../../terraworkbench_core/radiometry.py), [radiometric_calibration](../../../terraworkbench_core/radiometric_calibration.py), [radiometric_spectra](../../../terraworkbench_core/radiometric_spectra.py), [radiometric_radon](../../../terraworkbench_core/radiometric_radon.py), [radon_corrections](../../../terraworkbench_core/radon_corrections.py)
 
+![Radiometric quality form with the synthetic potassium input, expected minimum and JSON report output.](../assets/en/release120-radiometry.png)
+
 ---
 
 [Contents](README.md) · [Previous](12_terreno_isostasia.md) · [Next](14_estructura_profundidad.md)

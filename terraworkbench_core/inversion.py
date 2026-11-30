@@ -8,6 +8,44 @@ import numpy as np
 from ._array_contract import as_array
 
 
+def default_observation_sigma(value):
+    """Legacy per-record screening uncertainty, in the observation's units.
+
+    Processing subsequently replaces these defaults with the survey-wide
+    estimate. Exposed separately to preserve the original screening order.
+    """
+    return max(float(np.nanstd([value])) * 0.05, abs(value) * 0.05, 1.0)
+
+
+def estimate_standard_deviations(values):
+    """Uniform 5% population standard deviation, floored at 1e-6 data units.
+
+    Pass the finite observations retained after host/geometry validation.
+    Explicit uncertainties supplied by the caller are never replaced here.
+    """
+    values = np.asarray(values, dtype=float)
+    if values.ndim != 1 or not values.size or not np.isfinite(values).all():
+        raise ValueError("Finite nonempty one-dimensional observations are required")
+    return np.full(values.size, max(float(np.std(values)) * 0.05, 1e-6))
+
+
+def normalized_rms(observed, predicted, standard_deviation):
+    """Dimensionless RMS of (observed - predicted) / standard deviation.
+
+    Arrays must have identical shapes; uncertainties are positive and finite.
+    The original subtraction, division, square, mean and square-root order is
+    retained, including propagation of nonfinite predicted values.
+    """
+    observed, predicted, sigma = (
+        np.asarray(value) for value in (observed, predicted, standard_deviation)
+    )
+    if observed.shape != predicted.shape or sigma.shape != observed.shape:
+        raise ValueError("Observed, predicted and uncertainty shapes must match")
+    if not np.isfinite(sigma).all() or np.any(sigma <= 0):
+        raise ValueError("Uncertainties must be positive and finite")
+    return float(np.sqrt(np.mean(((observed - predicted) / sigma) ** 2)))
+
+
 @dataclass
 class InversionResult:
     mesh: object
@@ -760,12 +798,14 @@ def run_potential_field_inversion(
         raise RuntimeError("Inversion canceled by user.")
     if not np.isfinite(recovered).all() or not np.isfinite(predicted).all():
         raise RuntimeError("Inversion returned a non-finite model or prediction.")
-    wrms = float(np.sqrt(np.mean(((observed - predicted) / standard_deviation) ** 2)))
+    wrms = normalized_rms(observed, predicted, standard_deviation)
     irls = next((d for d in directive_list if isinstance(d, directives.UpdateIRLS)), None)
     return InversionResult(mesh, active, np.asarray(recovered), predicted, kind, history,
                            {"weighted_rms": wrms, "target_chi": target_chi,
                             "gravity_component": gravity_component if kind == "gravity" else None,
                             "bound_start_restarts": int(getattr(optimizer, "bound_start_restarts", 0)),
+                            "iterations_requested": int(iterations),
+                            "model_bounds": [float(resolved_lower.min()), float(resolved_upper.max())],
                             "iteration_limit_reached": int(optimizer.iter) >= int(iterations),
                             "cg_maxiter": int(cg_maxiter), "cg_rtol": float(cg_rtol),
                             **_cg_metrics(optimizer),
@@ -1064,8 +1104,8 @@ def run_joint_cross_gradient_inversion(
     predicted_magnetics = np.asarray(simulation_magnetic.dpred(recovered))
     if any(not np.isfinite(v).all() for v in (density, susceptibility, predicted_gravity, predicted_magnetics)):
         raise RuntimeError("Joint inversion returned a non-finite model or prediction.")
-    gravity_wrms = float(np.sqrt(np.mean(((gravity_data-predicted_gravity)/gravity_std)**2)))
-    magnetic_wrms = float(np.sqrt(np.mean(((magnetic_data-predicted_magnetics)/magnetic_std)**2)))
+    gravity_wrms = normalized_rms(gravity_data, predicted_gravity, gravity_std)
+    magnetic_wrms = normalized_rms(magnetic_data, predicted_magnetics, magnetic_std)
     return JointInversionResult(
         mesh=mesh,
         active=active,
@@ -1076,6 +1116,9 @@ def run_joint_cross_gradient_inversion(
         history=history,
         diagnostics={"gravity_component": gravity_component, "weighted_rms_gravity": gravity_wrms,
                      "weighted_rms_magnetics": magnetic_wrms, "unit_weighted_rms_met": max(gravity_wrms, magnetic_wrms) <= 1.,
+                     "iterations_requested": int(iterations),
+                     "model_bounds": {"density": list(map(float, density_bounds)),
+                                      "susceptibility": list(map(float, susceptibility_bounds))},
                      "iterations": int(optimizer.iter), "iteration_limit_reached": int(optimizer.iter) >= int(iterations),
                      "coupling_weight": float(coupling_weight), "beta_seed": 0,
                      "cross_gradient_hessian": cross_gradient_hessian,
@@ -1194,7 +1237,7 @@ def write_mesh_vtk(output_base, mesh, models):
 
 
 def run_inversion_workflow(kind, xyz, observed, standard_deviation, *,
-                           output_directory, regional_prediction=None, require_data_target=False, **options):
+                           output_directory, regional_prediction=None, require_data_target=False, crs="", **options):
     """Invert arrays and publish NPZ, VTK, residual CSV and provenance JSON.
 
     Coordinates are projected metres with positive-up elevations. Gravity is gz
@@ -1206,18 +1249,24 @@ def run_inversion_workflow(kind, xyz, observed, standard_deviation, *,
     separate active-cell model prior, never an automatic substitute for it.
     A successful run may reach its iteration limit above the requested misfit;
     diagnostics explicitly report whether the target was reached.
+    crs records a caller-declared WKT or authority string for saved models;
+    an empty value leaves coordinates unspecified without guessing a location.
     """
     import hashlib
     from importlib.metadata import version
-    from .inversion_workflows import input_provenance, save_manifest as write_manifest
+    from .inversion_workflows import (
+        input_provenance, save_manifest as write_manifest, terrain_source, uncertainty_range,
+    )
 
     if type(require_data_target) is not bool:
         raise ValueError("require_data_target must be boolean")
+    if not isinstance(crs, str):
+        raise ValueError("crs must be a WKT or authority string")
 
     output = Path(output_directory)
     # Refuse existing directories so failed runs and previous results survive.
     output.mkdir(parents=True, exist_ok=False)
-    manifest = {"state": "running", "kind": kind}
+    manifest = {"state": "running", "kind": kind, "crs": crs}
 
     def save_manifest():
         write_manifest(output / "run.json", manifest)
@@ -1259,13 +1308,20 @@ def run_inversion_workflow(kind, xyz, observed, standard_deviation, *,
             cell_widths=result.mesh.h_gridded, xyz=xyz, observed=observed,
             standard_deviation=standard_deviation, regional=regional,
             predicted_residual=result.predicted, predicted_total=regional+result.predicted,
+            topography=np.asarray(options.get("topography") if options.get("topography") is not None else [], dtype=float).reshape(-1, 3),
             **models, **input_arrays)
         write_mesh_vtk(output / "model.vtk", result.mesh, models)
         np.savetxt(output / "data.csv", np.column_stack([
             xyz, observed, standard_deviation, regional, result.predicted,
             regional+result.predicted, residual_data-result.predicted]),
             delimiter=",", header="x,y,z,observed,sigma,regional,predicted_residual,predicted_total,residual", comments="")
-        manifest.update(state="complete", diagnostics=result.diagnostics, history=result.history,
+        manifest.update(
+                        state="complete", diagnostics=result.diagnostics, history=result.history,
+                        mesh_type=type(result.mesh).__name__,
+                        model_depth=options.get("depth") if options.get("mesh") is None else None,
+                        terrain=terrain_source(options),
+                        regional_treatment="supplied" if regional_prediction is not None else "input",
+                        uncertainties={"": uncertainty_range(standard_deviation)},
                         artifacts=["model.npz", "model.vtk", "data.csv", "run.json"])
         manifest["numerical_status"] = "data_target_reached" if result.diagnostics["target_reached"] else "data_target_not_reached"
         manifest["require_data_target"] = require_data_target

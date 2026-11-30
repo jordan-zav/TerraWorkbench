@@ -230,6 +230,8 @@ def products():
             "",
             introductions[locale],
             "",
+            f"[API / CLI]({relative(MANUAL / locale / '25_api_workflows.md', REFERENCE)}#package-api)",
+            "",
             f"{inventory['module_count']} {L[2].lower()} · {inventory['definition_count']} {L[4].lower()} · {inventory['registered_operation_count']} {L[5].lower()}.",
             "",
             f"| {L[2]} | {L[3]} | {L[4]} | {L[5]} |",

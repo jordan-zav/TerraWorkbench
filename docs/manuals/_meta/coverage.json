@@ -52,10 +52,19 @@
     "title": "Workspaces, canales, versiones y linaje",
     "modules": [
       "survey_store",
+      "survey_properties",
       "survey_explorer",
       "survey_recipes",
       "survey_map",
-      "survey_profile_edits"
+      "survey_profile_edits",
+      "survey_jobs",
+      "survey_job_gravity",
+      "survey_job_products",
+      "survey_calibration",
+      "survey_compensation",
+      "channel_operations",
+      "database_operations",
+      "line_operations"
     ],
     "titles": {
       "es": "Workspaces, canales, versiones y linaje",
@@ -70,6 +79,7 @@
       "channel_filters",
       "profile_distance",
       "profile_preparation",
+      "survey_acquisition",
       "preprocessing",
       "survey_corrections",
       "survey_correction_pipeline",
@@ -85,8 +95,10 @@
     "file": "07_nivelacion_gridding.md",
     "title": "Cruces, nivelación e interpolación",
     "modules": [
+      "microlevel",
       "line_processing",
       "gridding_methods",
+      "gridding_parameters",
       "survey_processing",
       "survey_grid_pipeline",
       "equivalent_sources",
@@ -118,6 +130,8 @@
     "file": "09_fft_espectros.md",
     "title": "FFT, continuación, derivadas y análisis espectral",
     "modules": [
+      "harmonica_filters",
+      "field_units",
       "spectral",
       "spectral_analysis",
       "radial_filters",
@@ -139,7 +153,8 @@
       "magnetic_components",
       "magnetic_pipeline",
       "magnetic_products",
-      "compact_magnetics"
+      "compact_magnetics",
+      "magmap_filters"
     ],
     "titles": {
       "es": "Magnetometría, campo principal y fuentes compactas",
@@ -360,7 +375,11 @@
     "modules": [
       "operations",
       "operation_jobs",
-      "operation_workflows"
+      "operation_workflows",
+      "host_helpers",
+      "api",
+      "cli",
+      "__main__"
     ],
     "titles": {
       "es": "API Python, trabajos y workflows reproducibles",
@@ -398,6 +417,43 @@
       "es": "Evidencia científica, capítulos de resultados y publicación",
       "en": "Scientific evidence, results chapters and publication",
       "pt": "Evidência científica, capítulos de resultados e publicação"
+    }
+  },
+  {
+    "file": "29_visor_inversiones.md",
+    "title": "Cómo ver modelos de inversión",
+    "modules": [
+      "inversion_viewer",
+      "inversion_scene"
+    ],
+    "titles": {
+      "en": "Viewing inversion models",
+      "es": "Cómo ver modelos de inversión",
+      "pt": "Como visualizar modelos de inversão"
+    }
+  },
+  {
+    "file": "30_interpretacion_mapas.md",
+    "title": "Profundidad de fuentes y composiciones de campaña",
+    "modules": [
+      "depth_samples"
+    ],
+    "titles": {
+      "en": "Source depth and campaign layouts",
+      "es": "Profundidad de fuentes y composiciones de campaña",
+      "pt": "Profundidade de fontes e layouts de campanha"
+    }
+  },
+  {
+    "file": "31_lineamientos.md",
+    "title": "Lineamientos con el motor MIRAGE instalado",
+    "modules": [
+      "lineaments"
+    ],
+    "titles": {
+      "en": "Lineaments with the installed MIRAGE engine",
+      "es": "Lineamientos con el motor MIRAGE instalado",
+      "pt": "Lineamentos com o motor MIRAGE instalado"
     }
   }
 ]

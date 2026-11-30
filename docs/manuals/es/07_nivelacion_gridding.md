@@ -59,6 +59,22 @@ Detalles en [interpolación](../../reference/methods/interpolation_methods.md), 
 
 [line_processing](../../../terraworkbench_core/line_processing.py), [gridding_methods](../../../terraworkbench_core/gridding_methods.py), [survey_processing](../../../terraworkbench_core/survey_processing.py), [survey_grid_pipeline](../../../terraworkbench_core/survey_grid_pipeline.py), [equivalent_sources](../../../terraworkbench_core/equivalent_sources.py), [geostatistics](../../../terraworkbench_core/geostatistics.py)
 
+## Peso entre líneas de vuelo contiguas
+
+En un trabajo magnético conectado, se abre la etapa de nivelación de cruces después de aceptar la máscara de líneas de control en **Controles, lag y rumbo**. Se fija el peso de las diferencias de ajuste entre líneas contiguas con solape. Cero conserva el ajuste histórico. Un peso positivo penaliza los saltos entre las correcciones estimadas. Se comparan los residuos de los cruces aceptados y las correcciones por línea antes de publicar.
+
+![Formulario de nivelación conectada con peso cero y máscara de controles revisados pendiente.](../assets/es/release120-level.png)
+
+## Grideo con gradiente transversal medido
+
+Se selecciona la interpolación bidireccional de líneas de vuelo y **Gradiente transversal medido (mezcla del 25 %)**. Se elige un canal numérico en nT/m, como **transgrad** en Search Phase III. El algoritmo alinea el signo del gradiente con el campo grideado. Donde hay mediciones, el 25 % de la pendiente transversal procede del gradiente medido y el 75 % de PCHIP. Si falta la medida, se usa la pendiente de PCHIP. Sin un canal de gradiente se puede elegir PCHIP directamente. Se excluyen las líneas de control y se ajustan las distancias de máscara y hueco al levantamiento.
+
+![Formulario de grideo bidireccional para puntos de Kemess, con mag_rmi, transgrad medido, celda de 50 m y exclusión de líneas de control.](../../guides/images/kemess-es-transgrad.png)
+
+![Grilla de Kemess en el lienzo de QGIS, con celda de 50 m y gradiente transversal medido.](../assets/shared/release120-gridding-map.png)
+
 ---
 
 [Índice](README.md) · [Anterior](06_perfiles_qc.md) · [Siguiente](08_filtros_espaciales.md)
+
+Crear grilla del canal seleccionado abre un formulario con parámetros que cambian según el método, CRS proyectado, celda automática visible y exclusión de líneas de control; Avanzado abre Processing completo.

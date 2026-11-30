@@ -31,7 +31,7 @@ def suggested_name(channel, options, existing=()):
         if options.method == "bandpass":
             suffix += f"-{options.upper_cutoff:g}"
     suffix += "_" + options.domain
-    base = channel[: max(1, 197 - len(suffix))] + "__" + suffix
+    base = channel[: max(1, 198 - len(suffix))] + "_" + suffix
     name, index = base, 2
     while name in existing:
         ending = f"_{index}"

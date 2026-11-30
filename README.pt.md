@@ -5,17 +5,25 @@
 
 A Pilha de filtros inclui Prévia ao vivo: editar parâmetros ou mover o mapa atualiza uma única camada temporária até o filtro selecionado. F6 alterna antes/depois. Aplicar executa toda a pilha na resolução nativa e registra a proveniência. A prévia usa uma janela ampliada na resolução da tela; filtros de comprimento de onda regional podem diferir do resultado completo.
 
-TerraWorkbench declara GeoRamp como dependência QGIS para ajustar interativamente paletas científicas, cores e histogramas. Ajustar cores (GeoRamp) abre a camada de prévia ou entrada. Se estiver ausente, Instalar GeoRamp abre o gerenciador de complementos e o processamento continua disponível. Instalações por ZIP podem exigir instalar GeoRamp separadamente.
+TerraWorkbench admite GeoRamp opcional para ajustar interativamente paletas científicas, cores e histogramas. As rampas integradas funcionam sem ele. Ajustar cores (GeoRamp) abre a camada de prévia ou entrada. Se estiver ausente, Instalar GeoRamp abre o gerenciador de complementos e o processamento continua disponível. Instalações por ZIP podem exigir instalar GeoRamp separadamente.
 
 [![Status: internal testing](https://img.shields.io/badge/status-internal%20testing-f59e0b)](#project-status)
-[![Version 1.1.0](https://img.shields.io/badge/version-1.1.0-2563eb)](metadata.txt)
-[![QGIS 3.28–3.x](https://img.shields.io/badge/QGIS-3.28%E2%80%933.x-589632?logo=qgis&logoColor=white)](metadata.txt)
+[![Version 1.2.0](https://img.shields.io/badge/version-1.2.0-2563eb)](metadata.txt)
+[![QGIS 3.44–3.x](https://img.shields.io/badge/QGIS-3.44%E2%80%933.x-589632?logo=qgis&logoColor=white)](metadata.txt)
 [![Python Core ≥3.10; inversion ≥3.11](https://img.shields.io/badge/Python-Core%203.10%2B%20%7C%20inversion%203.11%2B-3776ab)](pyproject.toml)
 [![2D dependencies](https://img.shields.io/badge/2D-requirements%2Fbase.txt-3776ab)](requirements/base.txt)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-0f766e)](LICENSE)
 </div>
 
-Adiciona marcas de graduação aos eixos do visualizador de perfis. Melhora a robustez da interpolação e avisa quando a escala da grade solicitada é inadequada para curvatura mínima. Corrige o cálculo de IGRF e tilt. Preserva por padrão o nível médio na redução ao polo (RTP), inclusive na prévia. Adiciona prévia em tempo real à pilha de filtros e recomenda GeoRamp para rampas de cores.
+A versão 1.2.0 conecta papéis de aquisição, relógios e alturas, QC cartográfico com indicadores, correções magnéticas encadeadas, calibrações aceitas de lag/heading, nivelamento e canais de resultados versionados. Adiciona compensação UAV multissensor, seções de inversão com revisão guiada do ajuste, Euler/Werner/SPI a partir de camadas, modelos de mapas, lineamentos com MIRAGE 1.4.1 externo opcional, DWT direcional e diagnóstico funcional de dependências. A distribuição independente é terraworkbench 1.2.0, com import terraworkbench_core, fachada estável terraworkbench_core.api e comando terraworkbench.
+
+- Visualizador de inversões e perfis vinculados ao mapa: abas Modelo/Corte/Seção/Cor/Dados, consultas XYZ e propriedade, percurso de profundidade, comparação de variantes e exportações GeoTIFF/PNG/SVG/CSV. Revisão do ajuste registrado com mapas observado/predito/resíduo, resíduos normalizados, paridade e relatório HTML portátil.
+- Vista 3D nativa do QGIS para inversões: isosuperfícies limitadas, centros de voxels amostrados, setas MVI, limites da malha, terreno e cortes móveis. Cenas GeoPackage persistentes, tarefas canceláveis e exagero visual explícito preservam valores e coordenadas canônicos.
+- 69 filtros, incluindo susceptibilidade aparente, decorrugação de faixas de voo e filtro casado para separar fontes rasas/profundas, com hipóteses e limites documentados. DWT direcional e prévias complementam a pilha de filtros.
+- Bancos de levantamentos do tipo Oasis com 45 ferramentas revisadas: importação de seções XYZ Geosoft, versões imutáveis de canais, formatos/unidades persistentes, operações de canal, renumeração/inversão/recorte/reamostragem de linhas, distância/velocidade projetada e relatórios CSV com canal e unidades. O acesso GDB proprietário continua opcional e requer licença separada.
+- Referência de 142 ferramentas em inglês, espanhol e português, guias atualizados e notebooks executáveis. A distribuição independente terraworkbench 1.2.0 mantém o import terraworkbench_core, a fachada API estável e a CLI.
+- Rampas perceptuais, estado físico de cor comum 2D/3D e GeoRamp, padrões P2–P98 e limites MVI com sinal, histograma editável, unidades compactas e opacidade independente do terreno. Alterações visuais preservam as matrizes originais; cancelamento e ciclo de vida 3D foram reforçados.
+
 
 GeoRamp é um plugin do QGIS do mesmo autor e é recomendado para rampas de cores. [GeoRamp](https://plugins.qgis.org/plugins/georamp/) · [CHANGELOG.pt.md](CHANGELOG.pt.md)
 
@@ -32,7 +40,7 @@ Grã-Bretanha, grade local por spline de placa fina (TPS) de 1 km → derivada h
 
 ### Bancos de levantamentos
 
-Organize levantamentos em **Raster → TerraWorkbench → Survey databases…**: catálogo SQLite, canais Parquet imutáveis, versões de canais e linhagem exata das versões de entrada. Importe texto revisado ou Parquet plano, leia canais selecionados, calcule derivados, exporte CSV e crie camadas de pontos QGIS. Os originais permanecem intactos. É uma implementação para projetos locais: não há exclusão destrutiva de canais, editor de células ou interface para restaurar versões, nem certificação de desempenho em escala de campo. Consulte [workspaces de levantamentos](docs/guides/survey_workspaces.md).
+Os levantamentos são organizados em **Raster → TerraWorkbench → Survey databases…**: catálogo SQLite, canais Parquet imutáveis, versões de canais e linhagem exata das versões de entrada. O workspace importa texto revisado ou Parquet plano, lê canais selecionados, calcula derivados, exporta CSV e cria camadas de pontos QGIS. Os originais permanecem intactos. A edição de perfis publica versões derivadas; a tabela paginada é uma prévia e não sobrescreve células originais. Os canais originais são imutáveis. Os trabalhos conectados cobrem magnetometria e gravimetria, com redução, nivelamento, interpolação e filtros gravimétricos. Radiometria usa ferramentas individuais. A 1.3.0 é o objetivo anunciado para worms conectados em 3D em várias alturas, fluxos conectados de radiometria, processamento fora da memória, QGIS 4 e Android; estão fora da 1.2.0.
 
 ### Processamento
 
@@ -63,7 +71,7 @@ O processamento básico inclui TPS global até 2.000 pontos únicos, aproximaç�
 
 Um banco de canais Geosoft não é um Esri FileGDB. A ponte opcional não modifica levantamentos originais nem inclui código Geosoft no pacote.
 
-No Windows, a conversão de GDB requer Seequent Connect e uma conta Seequent ID gratuita. O gerenciador de dependências pede autorização antes de baixar o runtime completo GX 2024.2 (cerca de 345 MiB). Se faltar .NET 6, instale o [Microsoft .NET 6 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/6.0), que inclui os frameworks de desktop e núcleo. Se uma conta de organização solicitar checkout, escolha While app is running. A reserva termina ao fechar o GX. Para trabalhar sem uma conta Seequent, importe XYZ ou CSV. [GDB](docs/development/gdb_open_archive.md).
+No Windows, a conversão de GDB requer Seequent Connect e uma conta Seequent ID gratuita. O gerenciador de dependências pede autorização antes de baixar o runtime completo GX 2024.2 (cerca de 345 MiB). Se faltar .NET 6, instale o [Microsoft .NET 6 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/6.0), que inclui os frameworks de desktop e núcleo. Se uma conta de organização solicitar checkout, escolha While app is running. A reserva termina ao fechar o GX. Para trabalhar sem uma conta Seequent, importe XYZ ou CSV. [GDB](docs/guides/gdb_open_archive.md).
 
 <details>
 <summary><strong>Magnetic and gravity exploration filters</strong></summary>
@@ -258,7 +266,7 @@ As coordenadas devem ser projetadas em metros; a declinação magnética geográ
 
 ### Core independente
 
-Instalável como <code>terraworkbench-core</code>, contém kernels numéricos e APIs de armazenamento/fluxos sem importar QGIS ou Qt. O plugin inclui a mesma implementação. Ainda não substitui de forma independente todos os fluxos Processing; a exportação GDAL nativa e parte da orquestração do host permanecem separadas. Consulte [escopo do Core](docs/development/scientific_core.md).
+A distribuição independente terraworkbench 1.2.0 usa o import terraworkbench_core sem QGIS nem Qt. A fachada suportada é terraworkbench_core.api, com CLI terraworkbench. O plugin inclui a mesma implementação numérica. Exportação nativa e orquestração do anfitrião têm dependências separadas. Ver [escopo do Core](docs/guides/scientific_core.md) e instalação pip abaixo.
 
 ### Idiomas da documentação e interface
 
@@ -276,7 +284,7 @@ A partir de uma cópia do repositório, gere o ZIP com o empacotador de lista ex
 python scripts/package_plugin.py
 ~~~
 
-Valida fontes/metadados e cria <code>dist/TerraWorkbench-1.1.0.zip</code>. No QGIS, abra **Plugins → Manage and Install Plugins → Install from ZIP** e selecione esse arquivo. A alternativa interativa Windows é <code>scripts/build_dist.bat</code>; solicita uma versão, portanto mantenha a atual se apenas empacotar.
+Valida fontes/metadados e cria <code>dist/TerraWorkbench-1.2.0.zip</code>. No QGIS, abra **Plugins → Manage and Install Plugins → Install from ZIP** e selecione esse arquivo. A alternativa interativa Windows é <code>scripts/build_dist.bat</code>; solicita uma versão, portanto mantenha a atual se apenas empacotar.
 
 O instalador Windows atual verifica a descoberta e depois instala/atualiza o perfil ativo:
 
@@ -287,19 +295,20 @@ scripts/install_update_open_qgis.bat
 
 Use <code>--no-launch</code> para não abrir QGIS. Defina <code>QGIS_ROOT</code> somente se a descoberta não selecionar a instalação desejada.
 
-Os metadados declaram QGIS 3.28–3.x. O contrato de dependências 2D é [requirements/base.txt](requirements/base.txt); não fixa um mínimo global de Python para todas as combinações de pacotes. O Core independente declara Python ≥3.10. A inversão exige Python QGIS/independente ≥3.11 e a pilha opcional de [requirements/inversion.txt](requirements/inversion.txt): SimPEG 0.25, discretize 0.12 e Choclo 0.3.
+Os metadados declaram QGIS 3.44–3.x. O contrato de dependências 2D é [requirements/base.txt](requirements/base.txt); não fixa um mínimo global de Python para todas as combinações de pacotes. O Core independente declara Python ≥3.10. A inversão exige Python QGIS/independente ≥3.11 e a pilha opcional de [requirements/inversion.txt](requirements/inversion.txt): SimPEG 0.25, discretize 0.12 e Choclo 0.3.
 
 O gerenciador integrado lê esses arquivos, instala somente com aprovação explícita em diretório próprio do perfil QGIS e preserva a precedência dos pacotes do host. Os pacotes 3D opcionais são separados do fluxo 2D. Reinicie QGIS após instalar ou reparar dependências; a compatibilidade das bibliotecas nativas depende do ambiente do host.
 
 ### Core com pip
 
-Na raiz do repositório, use Python ≥3.10 com NumPy/SciPy declarados em <code>pyproject.toml</code>. O wheel independente não inclui exemplos ou componentes QGIS; execute o início rápido na cópia do repositório.
+A distribuição independente chama-se terraworkbench e mantém o import terraworkbench_core. Instale a partir do PyPI em ambiente isolado. A partir de uma cópia do repositório ou do arquivo de código-fonte do release, use python -m pip install .
 
-~~~sh
-python -m pip install .
-~~~
+    python -m pip install terraworkbench
+    python -m pip install "terraworkbench[all]"
+    terraworkbench info
+    python -m terraworkbench_core --help
 
-Para inversão, use primeiro Python ≥3.11 e instale <code>python -m pip install ".[inversion]"</code>. Outros extras, como <code>storage</code>, <code>prisms</code> e <code>coordinates</code>, estão em <code>pyproject.toml</code>. Instalar o Core não instala QGIS nem um ambiente GDAL nativo completo.
+Requisitos base: Python >=3.10, NumPy >=1.23,<3 e SciPy >=1.12,<2. Inversão e lineamentos exigem Python >=3.11; os marcadores excluem esses motores em 3.10. MIRAGE eleva NumPy para >=1.26. all inclui motores portáveis e exclui native-export: GDAL exige biblioteca nativa compatível instalada separadamente. O [guia do pacote, extras, API e CLI](docs/manuals/pt/25_api_workflows.md#package-api) explica capacidades, erros e exemplos.
 
 ### Linux e macOS
 
@@ -340,7 +349,7 @@ Use o [guia de processamento](docs/validation/reports/public_processing_benchmar
 
 - [Manual inglês](docs/manuals/en/README.md), [manual espanhol](docs/manuals/es/README.md), [manual português](docs/manuals/pt/README.md) e [visão geral](docs/manuals/README.md).
 - [Handbook e base de conhecimento](docs/handbook/README.md).
-- [Índice da documentação](docs/README.md) e [estrutura do repositório](docs/development/repository_structure.md).
+- [Índice da documentação](docs/README.md) e [estrutura do repositório](docs/guides/repository_structure.md).
 
 ## Validação e limites
 
@@ -364,7 +373,7 @@ TerraWorkbench usa [GPL-3.0-or-later](LICENSE). Bibliotecas de terceiros mantêm
 
 ## Estado do projeto
 
-O plugin **1.1.0** é o candidato preparado localmente, aguardando autorização para publicação; o pacote Core independente é **0.1.0**. Os métodos documentados como experimentais mantêm essa condição.
+A versão **1.2.0** é o release vigente; plugin e distribuição independente usam 1.2.0. A distribuição independente é publicada no PyPI como terraworkbench. Métodos experimentais mantêm seus limites. O DOI de versão 1.2.0 não está atribuído; [CITATION.cff](CITATION.cff) mantém o DOI de conceito. Testes e capturas não certificam recuperação geológica. A revisão científica independente das novidades continua necessária.
 
 A [campanha pública de processamento](docs/validation/reports/public_processing_benchmark.md) registra entradas fixadas e referências numéricas independentes; os [relatórios de inversão](docs/validation/README.md) distinguem execução, convergência e recuperação. Verificações históricas QGIS 3.44, Processing/Filter Stack e estrutura ZIP são evidência de suas revisões registradas.
 
@@ -377,3 +386,14 @@ Primeiro abra o gestor de dependências do TerraWorkbench e pressione **Remover 
 Alternativa manual: feche o QGIS e remova somente <code>PERFIL_ATIVO/python/dependencies/TerraWorkbench/PYTHON_MAJOR.MINOR</code>, usando o perfil informado pelo QGIS, inclusive com raiz de perfis personalizada. Remova somente as chaves sob <code>TerraWorkbench/</code> da configuração QSettings desse perfil: defaultOutputDirectory, keepIntermediate, defaultBand, openInspectorAfterAdd, confirmClearStack, addFinalResultToProject, showScientificTooltips, geosoftLocation, localTestDataDirectory, language, dependencyDialogVersion e surveyWorkspace. Confira outras chaves do mesmo espaço. Preserve outros perfis, versões do Python e plugins. A ação automática recusa links e junções; nunca apaga ao executar unload ou desativar o plugin. DLLs carregadas podem impedir a remoção no Windows; pare de usar o plugin, reinicie o QGIS e use a alternativa manual se necessário.
 
 Oasis montaj, Geosoft e Seequent são marcas de seus respectivos titulares. O TerraWorkbench não é afiliado a eles nem conta com seu endosso.
+
+## Contrato operacional 1.2.0
+
+O plugin declara QGIS 3.44–3.99; somente QGIS 3.44.12 no Windows foi testado. GeoRamp é um editor de cores QGIS opcional; as rampas integradas funcionam sem ele. As dependências científicas são diagnosticadas no perfil ativo preservando Python/Qt/GDAL do anfitrião. Instalar o pacote independente não instala o plugin nem QGIS.
+
+A edição de perfis publica versões derivadas; a tabela paginada é uma prévia e não sobrescreve células originais. Os canais originais são imutáveis. Os trabalhos conectados cobrem magnetometria e gravimetria, com redução, nivelamento, interpolação e filtros gravimétricos. Radiometria usa ferramentas individuais. A 1.3.0 é o objetivo anunciado para worms conectados em 3D em várias alturas, fluxos conectados de radiometria, processamento fora da memória, QGIS 4 e Android; estão fora da 1.2.0.
+
+
+## Guias ilustrados de fluxo
+
+[EN / ES / PT](docs/guides/pt/README.md) · [Python notebooks](notebooks/README.md).

@@ -114,8 +114,9 @@ def complete_dotnet(root):
 
 def dotnet_root(target, environment=None):
     env = os.environ if environment is None else environment
+    program_files = env.get("ProgramFiles")
     for location in (env.get("DOTNET_ROOT_X64"), env.get("DOTNET_ROOT"),
-                     str(Path(env.get("ProgramFiles", "C:/Program Files")) / "dotnet")):
+                     Path(program_files) / "dotnet" if program_files else None):
         if location and complete_dotnet(Path(location)):
             return Path(location)
     target = Path(target).resolve()

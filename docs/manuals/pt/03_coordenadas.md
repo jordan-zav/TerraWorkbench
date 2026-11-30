@@ -41,11 +41,28 @@ Verificar dimensões, transformação afim, orientação das linhas, centros de 
 
 Manter zero como dado válido quando pertinente. NaN e máscara não significam amplitude nula. Conferir também escala e offset das bandas para não filtrar inteiros armazenados em vez de grandezas físicas.
 
-Fontes: [modelo raster GDAL](https://gdal.org/en/stable/user/raster_data_model.html), [transformações PROJ](https://proj.org/en/stable/usage/transformation.html) e [contrato independente de coordenadas](../../development/standalone_acquisition.md).
+Fontes: [modelo raster GDAL](https://gdal.org/en/stable/user/raster_data_model.html), [transformações PROJ](https://proj.org/en/stable/usage/transformation.html) e [contrato independente de coordenadas](../../guides/standalone_acquisition.md).
 
 ## Implementação relacionada
 
 [coordinates](../../../terraworkbench_core/coordinates.py)
+
+## Unidades e referências comuns
+
+| Grandeza | Unidade e referência |
+| --- | --- |
+| X/Y, célula, separação | m; CRS projetado declarado explicitamente |
+| Z e altura | m; elevação absoluta positiva para cima, datum vertical declarado; AGL exige terreno compatível |
+| Tempo | s; referência GPS/UTC/POSIX declarada e normalização explícita; sem offset presumido |
+| Campo / gradiente magnético | nT / nT/m |
+| Gravidade / contraste de densidade de inversão | mGal / g/cm3; campos nomeados kg/m3 mantêm kg/m3 |
+| Suscetibilidade / MVI | suscetibilidade efetiva SI; campos explícitos _a_m em A/m não são intercambiáveis |
+| Direção | graus salvo radianos explícitos; azimute de grade horário do norte de grade; campo/heading geográficos usam norte verdadeiro e conversão explícita por convergência |
+| Residual / lag | observado menos previsto; lag positivo toma input(t + lag); falta de suporte permanece null |
+
+Cabeçalhos históricos são preservados; aliases e sidecars de colunas indicam unidades. CRS, offset temporal e datum vertical não são inferidos de magnitudes plausíveis. A profundidade do modelo refere-se ao topo da malha, não ao terreno variável.
+
+![Formulário Reprojetar camada do QGIS com pontos UTM sintéticos e WGS 84 como SRC de destino.](../assets/pt/release120-coordinates.png)
 
 ---
 

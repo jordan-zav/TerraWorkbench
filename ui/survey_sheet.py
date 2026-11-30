@@ -26,11 +26,22 @@ def tr(en, es, pt):
     return {"en": en, "es": es, "pt": pt}.get(language(), en)
 
 
+def channel_label(channel):
+    return channel.get("display_name", channel["name"])
+
+
+def line_label(value):
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        if value == value and float(value).is_integer():
+            return str(int(value))
+    return "" if value is None else str(value)
+
+
 def channel_description(channel):
     fields = [channel["unit"], channel["data_type"]]
     if channel["number"] > 1:
         fields.append(f"v{channel['number']}")
-    return f"{channel['name']} ({', '.join(filter(None, fields))})"
+    return f"{channel_label(channel)} ({', '.join(filter(None, fields))})"
 
 
 def channel_tooltip(channel):
@@ -49,6 +60,15 @@ def line_spans(store, database, channel, kind_channel, metadata, canceled):
     names = list(dict.fromkeys(name for name in (channel, kind_channel) if name))
     offset = 0
     declarations = metadata.get("line_metadata") or {}
+    ranges = store._archive_line_ranges(database, channel) if not kind_channel else None
+    if ranges is not None:
+        for name, start, end in ranges:
+            if canceled():
+                raise InterruptedError("Survey line index canceled.")
+            declaration = declarations.get(name) or {}
+            kind = _line_kind(declaration.get("kind") or declaration.get("type"))
+            index[name] = [(start, end)], [end - start], kind
+        return index
     with_batches = store.batches(database, names, canceled=canceled)
     try:
         for batch in with_batches:
@@ -157,7 +177,7 @@ class SurveySheetModel(QAbstractTableModel):
             return None
         channel = self.channels[section]
         if role == DISPLAY:
-            return f"{channel['name']}\n{channel['unit']}" if channel["unit"] else channel["name"]
+            return f"{channel_label(channel)}\n{channel['unit']}" if channel["unit"] else channel_label(channel)
         if role == TOOLTIP:
             return channel_tooltip(channel)
         return None
@@ -179,7 +199,10 @@ class SurveySheetModel(QAbstractTableModel):
                 return None
             self.cache.move_to_end(block)
             value = self.cache[block][self.channels[index.column()]["name"]][within]
-        return "" if value is None else str(value)
+        if self.channels[index.column()]["name"] == getattr(self, "line_channel", None):
+            return line_label(value)
+        from ..terraworkbench_core.database_operations import format_value
+        return format_value(value, self.channels[index.column()].get("display_format"))
 
     def _request(self, block):
         if block in self.pending or self.store is None:

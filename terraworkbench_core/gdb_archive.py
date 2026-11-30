@@ -9,7 +9,7 @@ import base64
 import hashlib
 import json
 from pathlib import Path
-import shutil
+from time import perf_counter
 import uuid
 
 import numpy as np
@@ -115,12 +115,17 @@ def encode_metadata(value, *, conversions=None):
     return encode(value, "", frozenset())
 
 
-def file_sha256(path):
+def file_sha256(path, progress=None):
     """Hash a source or artifact using bounded reads."""
     digest = hashlib.sha256()
+    done = 0
     with Path(path).open("rb") as stream:
+        total = Path(path).stat().st_size if progress else 0
         for chunk in iter(lambda: stream.read(8 * 1024 * 1024), b""):
             digest.update(chunk)
+            if progress:
+                done += len(chunk)
+                progress(done, total)
     return digest.hexdigest()
 
 
@@ -167,9 +172,12 @@ def _column(values, mask, channel, rows):
     dtype = np.dtype(channel["dtype"])
     width = channel["array_width"]
     shape = (rows, width) if width > 1 else (rows,)
-    padded = np.zeros(shape, dtype=dtype)
-    nulls = np.ones(shape, dtype=bool)
-    padded[: len(values)], nulls[: len(values)] = values, mask
+    if len(values) == rows and dtype.isnative:
+        padded, nulls = values, mask
+    else:
+        padded = np.zeros(shape, dtype=dtype.newbyteorder("="))
+        nulls = np.ones(shape, dtype=bool)
+        padded[: len(values)], nulls[: len(values)] = values, mask
     field_type = _type(channel)
     flat_type = field_type.value_type if width > 1 else field_type
     flat_values = (
@@ -207,7 +215,7 @@ def _compare(column, raw, mask, channel):
     return None if equal else "native values/bits differ"
 
 
-def convert_database(reader, output, provenance, *, verify=True, canceled=None):
+def convert_database(reader, output, provenance, *, verify=True, canceled=None, progress=None):
     """Archive all channels/lines and verify a second independent source read.
 
     A failed conversion leaves a diagnostic archive marked incomplete. Existing
@@ -238,8 +246,13 @@ def convert_database(reader, output, provenance, *, verify=True, canceled=None):
         "survey_store_version": 1,
         "provenance": encode_metadata(provenance),
     }
+    seconds = report["seconds"] = dict.fromkeys(
+        ("catalogue", "gx_read", "parquet_write", "gx_reread", "parquet_verify", "seal"), 0.0
+    )
     try:
+        started = perf_counter()
         catalogue = reader.catalogue()
+        seconds["catalogue"] = perf_counter() - started
         channels, lines = catalogue["channels"], catalogue["lines"]
         report["unreadable"].extend(catalogue.get("channel_metadata_errors", []))
         report.update(
@@ -278,9 +291,10 @@ def convert_database(reader, output, provenance, *, verify=True, canceled=None):
         with pq.ParquetWriter(
             path, schema, compression="zstd", use_dictionary=False
         ) as writer:
-            for line in lines:
+            for line_number, line in enumerate(lines, 1):
                 if canceled and canceled():
                     raise InterruptedError("Archive conversion canceled")
+                started = perf_counter()
                 data = {}
                 for channel in channels:
                     try:
@@ -293,13 +307,15 @@ def convert_database(reader, output, provenance, *, verify=True, canceled=None):
                                 "reason": str(error),
                             }
                         )
+                seconds["gx_read"] += perf_counter() - started
+                started = perf_counter()
                 rows = max((len(v[0]) for v in data.values()), default=0)
                 ref = catalogue.get("x_field")
                 ref = ref if ref in data else next(iter(data), None)
                 ref_values, _, fid = data[ref] if ref else ([], [], (0.0, 1.0))
                 fids = fid[0] + np.arange(rows, dtype=np.float64) * fid[1]
                 arrays = [
-                    pa.array([line["name"]] * rows),
+                    pa.repeat(line["name"], rows),
                     pa.array(fids, mask=np.arange(rows) >= len(ref_values)),
                 ]
                 for channel in channels:
@@ -343,7 +359,10 @@ def convert_database(reader, output, provenance, *, verify=True, canceled=None):
                         "row_groups": groups,
                     }
                 )
+                seconds["parquet_write"] += perf_counter() - started
                 report["samples"] += rows
+                if progress:
+                    progress("archive", line_number, len(lines))
         manifest["alignment"] = alignment
         manifest["line_layout"] = encode_metadata(line_records)
         by_pair = {
@@ -373,31 +392,27 @@ def convert_database(reader, output, provenance, *, verify=True, canceled=None):
         manifest.update(map_columns=map_columns, map_omissions=map_omissions)
         if verify:
             with pq.ParquetFile(path) as archive:
-                for line in line_records:
+                for line_number, line in enumerate(line_records, 1):
+                    if canceled and canceled():
+                        raise InterruptedError("Archive verification canceled")
+                    started = perf_counter()
+                    stored = archive.read_row_groups(line["row_groups"])
+                    seconds["parquet_verify"] += perf_counter() - started
                     for channel in channels:
                         if canceled and canceled():
                             raise InterruptedError("Archive verification canceled")
                         try:
+                            started = perf_counter()
                             raw, mask, fid = _samples(reader, line["name"], channel)
-                            item = next(
-                                a
-                                for a in alignment
-                                if a["line"] == line["name"]
-                                and a["channel"] == channel["name"]
-                            )
-                            if (len(raw), *fid) != (
-                                item["length"],
-                                item["start"],
-                                item["increment"],
-                            ):
+                            seconds["gx_reread"] += perf_counter() - started
+                            started = perf_counter()
+                            if (*fid, len(raw)) != by_pair[(line["name"], channel["name"])]:
                                 raise ValueError(
                                     "Source sample count/fiducials changed"
                                 )
                             field = channel["archive_field"]
-                            column = archive.read_row_groups(
-                                line["row_groups"], columns=[field]
-                            )[field]
-                            difference = _compare(column, raw, mask, channel)
+                            difference = _compare(stored[field], raw, mask, channel)
+                            seconds["parquet_verify"] += perf_counter() - started
                             if difference:
                                 raise ValueError(difference)
                         except Exception as error:
@@ -408,6 +423,8 @@ def convert_database(reader, output, provenance, *, verify=True, canceled=None):
                                     "reason": str(error),
                                 }
                             )
+                    if progress:
+                        progress("verify", line_number, len(line_records))
         report["verified"] = bool(
             verify and not report["differences"] and not report["unreadable"]
         )
@@ -419,9 +436,11 @@ def convert_database(reader, output, provenance, *, verify=True, canceled=None):
             if verify
             else "unverified"
         )
+        started = perf_counter()
         manifest["parquet_sha256"] = file_sha256(path)
         database_id = _register(store, manifest, path, schema, report)
         manifest["database_id"] = database_id
+        seconds["seal"] = perf_counter() - started
     except Exception as error:
         report.update(verified=False, status="incomplete")
         report["error"] = f"{type(error).__name__}: {error}"
@@ -430,15 +449,33 @@ def convert_database(reader, output, provenance, *, verify=True, canceled=None):
     return report
 
 
+def _archive_geometry(manifest):
+    coordinate = manifest.get("coordinate_system", {})
+    crs = coordinate.get("proj_wkt") or coordinate.get("esri_wkt")
+    x, y = manifest.get("x_field"), manifest.get("y_field")
+    if crs or x or y:
+        return x, y, crs
+    # A GDB may have no assigned XY/CRS but explicitly name its geographic
+    # datum in the channels. Require both units and alignment to the row grid.
+    degree_fields = {
+        c["name"].casefold(): c["name"]
+        for c in manifest["channels"]
+        if c["archive_field"] in manifest.get("map_columns", ())
+        and str(c.get("unit", "")).strip().casefold() in {"degree", "degrees"}
+    }
+    x, y = degree_fields.get("long_wgs84"), degree_fields.get("lat_wgs84")
+    return (x, y, "EPSG:4326") if x and y else (None, None, None)
+
+
 def _register(store, manifest, path, schema, report):
     database_id = uuid.uuid4().hex
     fields = {c["name"]: c["archive_field"] for c in manifest["channels"]}
+    x, y, crs = _archive_geometry(manifest)
     metadata = {
         "source_format": manifest["format"],
-        "crs": manifest.get("coordinate_system", {}).get("proj_wkt")
-        or manifest.get("coordinate_system", {}).get("esri_wkt"),
-        "x_field": fields.get(manifest.get("x_field")),
-        "y_field": fields.get(manifest.get("y_field")),
+        "crs": crs,
+        "x_field": fields.get(x),
+        "y_field": fields.get(y),
         "line_field": "LINE",
         "line_metadata": {line["name"]: line for line in manifest["lines"]},
         "gdb_archive_schema": ARCHIVE_VERSION,
@@ -592,7 +629,7 @@ def open_archive(path, *, require_verified=True, check_integrity=True):
     return SurveyStore(root), manifest["database_id"], manifest
 
 
-def source_provenance(path, gxpy_version, terraworkbench_version):
+def source_provenance(path, gxpy_version, terraworkbench_version, progress=None):
     """Record the immutable source identity and conversion software versions."""
     path = Path(path).resolve()
     info = path.stat()
@@ -600,7 +637,7 @@ def source_provenance(path, gxpy_version, terraworkbench_version):
         "source_path": str(path),
         "source_bytes": info.st_size,
         "source_mtime_ns": info.st_mtime_ns,
-        "source_sha256": file_sha256(path),
+        "source_sha256": file_sha256(path, progress),
         "source_date_utc": datetime.fromtimestamp(
             info.st_mtime, timezone.utc
         ).isoformat(),
@@ -611,17 +648,46 @@ def source_provenance(path, gxpy_version, terraworkbench_version):
     }
 
 
-def attach_archive(store, path, canceled=None):
+def attach_archive(store, path, canceled=None, progress=None, *, require_aligned_xy=False):
     """Add a verified archive to an existing SurveyStore without changing its API."""
-    source, _, manifest = open_archive(path)
     if canceled and canceled():
         raise InterruptedError("Archive import canceled")
+    source, _, manifest = open_archive(path, check_integrity=False)
+    if require_aligned_xy:
+        x, y, _ = _archive_geometry(manifest)
+        pairs = {
+            (row["line"], row["channel"]): (row["start"], row["increment"], row["length"])
+            for row in manifest["alignment"] if row["channel"] in (x, y)
+        }
+        if x and y and any(pairs[(line["name"], x)] != pairs[(line["name"], y)] for line in manifest["lines"]):
+            raise ValueError("X/Y fiducials differ. The archive is preserved; automatic map creation would require explicit alignment.")
+    parquet_path = source.root / "databases/samples.parquet"
     target = store.root / "results" / f"gdb_archive_{uuid.uuid4().hex}.parquet"
-    shutil.copyfile(source.root / "databases/samples.parquet", target)
-    if file_sha256(target) != manifest["parquet_sha256"]:
-        raise ValueError("Copied archive checksum differs")
-    _, pq = _arrow()
-    with pq.ParquetFile(target) as parquet:
-        schema = parquet.schema_arrow
-    report = json.loads((source.root / "verification.json").read_text(encoding="utf-8"))
-    return _register(store, manifest, target, schema, report)
+    digest = hashlib.sha256()
+    copied = 0
+    total = parquet_path.stat().st_size
+    staging = target.with_suffix(".partial")
+    try:
+        with parquet_path.open("rb") as original, staging.open("xb") as output:
+            while block := original.read(8 * 1024 * 1024):
+                if canceled and canceled():
+                    raise InterruptedError("Archive import canceled")
+                output.write(block)
+                digest.update(block)
+                copied += len(block)
+                if progress:
+                    progress(copied, total)
+        if digest.hexdigest() != manifest["parquet_sha256"]:
+            raise ValueError("Copied archive checksum differs")
+        _, pq = _arrow()
+        with pq.ParquetFile(staging) as parquet:
+            schema = parquet.schema_arrow
+        report = json.loads((source.root / "verification.json").read_text(encoding="utf-8"))
+        if canceled and canceled():
+            raise InterruptedError("Archive import canceled")
+        staging.replace(target)
+        return _register(store, manifest, target, schema, report)
+    except BaseException:
+        staging.unlink(missing_ok=True)
+        target.unlink(missing_ok=True)
+        raise

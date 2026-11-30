@@ -2,10 +2,10 @@
 
 from pathlib import Path
 
-from qgis.PyQt.QtCore import Qt
+from qgis.PyQt.QtCore import QSettings, Qt
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QAction
-from qgis.core import QgsApplication
+from qgis.core import QgsApplication, QgsProject
 
 from ..ui.dependency_dialog import open_dependency_dialog, show_dependency_dialog
 from ..ui.i18n import text
@@ -25,6 +25,7 @@ class TerraWorkbenchPlugin:
     def __init__(self, iface):
         self.iface = iface
         self.provider = None
+        self.inversion_viewer = self.inversion_viewer_action = None
         self.filter_stack_dock = None
         self.filter_stack_action = None
         self.knowledge_action = None
@@ -34,6 +35,11 @@ class TerraWorkbenchPlugin:
         self.profile_dock = self.profile_tool = self.profile_action = None
         self.process_action = None
         self.process_dialog = None
+        self.lineaments_action = None
+        self.lineaments_dialog = None
+        self.grid_drop_handler = None
+        self._scene_save_policy = False
+        self._saved_inversion_path = None
 
     def initProcessing(self):
         if self.provider is None:
@@ -46,6 +52,25 @@ class TerraWorkbenchPlugin:
         # approve installation before opening the workbench itself.
         show_dependency_dialog(self.iface.mainWindow())
         self.initProcessing()
+        if not self._scene_save_policy:
+            project = QgsProject.instance()
+            project.writeProject.connect(self._prepare_project_save)
+            project.readProject.connect(self._remember_inversion_path)
+            project.aboutToBeCleared.connect(self._forget_inversion_path)
+            self._remember_inversion_path()
+            self._scene_save_policy = True
+        from .inversion_viewer_service import register_viewer
+        register_viewer(self.show_inversion_viewer)
+        if self.inversion_viewer_action is None:
+            from ..ui.i18n import translate
+            self.inversion_viewer_action = QAction(translate("Inversion viewer"), self.iface.mainWindow())
+            self.inversion_viewer_action.triggered.connect(lambda: self.show_inversion_viewer())
+            self.iface.addPluginToRasterMenu("TerraWorkbench", self.inversion_viewer_action)
+        if self.lineaments_action is None:
+            from ..ui.lineament_text import label
+            self.lineaments_action = QAction(label('title'), self.iface.mainWindow())
+            self.lineaments_action.triggered.connect(self.show_lineaments)
+            self.iface.addPluginToRasterMenu('TerraWorkbench', self.lineaments_action)
         if self.filter_stack_dock is None:
             self.filter_stack_dock = FilterStackDock(self.iface.mainWindow(), iface=self.iface)
             self.filter_stack_dock.languageChanged.connect(self.retranslate)
@@ -54,6 +79,13 @@ class TerraWorkbenchPlugin:
                 qt_enum(Qt, "DockWidgetArea", "RightDockWidgetArea"),
                 self.filter_stack_dock,
             )
+            if self.grid_drop_handler is None:
+                from .grid_drop import create_drop_handler
+                dock = self.filter_stack_dock
+                self.grid_drop_handler = create_drop_handler(
+                    lambda path: dock._finish_import(path, temporary=True)
+                )
+                self.iface.registerCustomDropHandler(self.grid_drop_handler)
             self.filter_stack_action = self.filter_stack_dock.toggleViewAction()
             self.filter_stack_action.setText("TerraWorkbench Filter Stack")
             self.filter_stack_action.setIcon(QIcon(str(BRAND_ICON_PATH)))
@@ -87,19 +119,52 @@ class TerraWorkbenchPlugin:
             self.process_action.triggered.connect(self.show_processes)
             self.iface.addPluginToRasterMenu("TerraWorkbench", self.process_action)
             self.filter_stack_dock.show()
-            self.profile_action = QAction(QIcon(str(BRAND_ICON_PATH)), "", self.iface.mainWindow())
-            self.profile_action.triggered.connect(self.pick_profile_on_map)
+            profile_icon = QgsApplication.getThemeIcon("/mActionElevationProfile.svg")
+            self.profile_action = QAction(profile_icon, "", self.iface.mainWindow())
+            self.profile_action.triggered.connect(self.show_profiles)
             self.iface.addPluginToRasterMenu("TerraWorkbench", self.profile_action)
             self.iface.addToolBarIcon(self.profile_action)
             self.iface.mapCanvas().selectionChanged.connect(self._profile_map_selection)
             self.retranslate()
 
+    def show_inversion_viewer(self, path=None):
+        from ..ui.inversion_viewer import InversionViewerDock
+        from qgis.core import QgsProject
+
+        project = QgsProject.instance()
+        if self.inversion_viewer is None:
+            self.inversion_viewer = InversionViewerDock(self.iface, self.iface.mainWindow())
+            self.iface.addDockWidget(qt_enum(Qt, "DockWidgetArea", "RightDockWidgetArea"), self.inversion_viewer)
+            if self.filter_stack_dock is not None and not self.filter_stack_dock.isFloating():
+                self.iface.mainWindow().tabifyDockWidget(self.filter_stack_dock, self.inversion_viewer)
+        self.inversion_viewer.show()
+        self.inversion_viewer.raise_()
+        saved, exists = project.readEntry("TerraWorkbench", "inversionResult")
+        if not path and exists and saved:
+            restored = project.pathResolver().readPath(saved)
+            if self.inversion_viewer.model is None or self.inversion_viewer.path != Path(restored):
+                path = restored
+        if path and self.inversion_viewer.open_result_async(path):
+            project.writeEntry(
+                "TerraWorkbench", "inversionResult",
+                project.pathResolver().writePath(str(Path(path).resolve())),
+            )
+
     def retranslate(self):
+        if self.inversion_viewer_action is not None:
+            from ..ui.i18n import translate
+            self.inversion_viewer_action.setText(translate("Inversion viewer"))
+        if self.lineaments_action is not None:
+            from ..ui.lineament_text import label
+            self.lineaments_action.setText(label('title'))
         from ..ui.survey_sheet import tr
 
         if self.profile_action is not None:
             self.profile_action.setText(tr(
-                "Pick a profile on the map", "Elegir perfil en el mapa", "Escolher perfil no mapa",
+                "Open survey profiles", "Abrir perfiles del levantamiento", "Abrir perfis do levantamento",
+            ))
+            self.profile_action.setToolTip(tr(
+                "Open the Profiles panel", "Abrir el panel de Perfiles", "Abrir o painel de Perfis",
             ))
         for dialog in (self.process_dialog, self.workspace_dialog, self.profile_dock):
             if dialog is not None:
@@ -147,6 +212,11 @@ class TerraWorkbenchPlugin:
         if self.workspace_dialog is None:
             self.workspace_dialog = SurveyWorkspaceDialog(self.iface.mainWindow(), iface=self.iface)
             self.workspace_dialog.profilesRequested.connect(self._open_profiles)
+            self.workspace_dialog.inversionRequested.connect(self.show_inversion_viewer)
+            if self.filter_stack_dock is not None:
+                self.workspace_dialog.gdbImportRequested.connect(
+                    lambda: self.filter_stack_dock.import_geosoft_gdb()
+                )
         self.workspace_dialog._close_requested = False
         context = (path, database_id) if path and database_id else survey_layer_database(
             QgsProject.instance(), getattr(self.iface, "activeLayer", lambda: None)(),
@@ -160,7 +230,7 @@ class TerraWorkbenchPlugin:
         self.workspace_dialog.raise_()
         self.workspace_dialog.activateWindow()
 
-    def _open_profiles(self, store, options):
+    def _ensure_profile_dock(self):
         from ..ui.survey_profile_dock import SurveyProfileDock
 
         if self.profile_dock is None:
@@ -170,9 +240,69 @@ class TerraWorkbenchPlugin:
             self.iface.addDockWidget(
                 qt_enum(Qt, "DockWidgetArea", "BottomDockWidgetArea"), self.profile_dock,
             )
-        self.profile_dock.open_survey(store, **options)
+        return self.profile_dock
+
+    def _open_profiles(self, store, options):
+        self._ensure_profile_dock().open_survey(store, **options)
+        self._focus_profiles()
+
+    def _focus_profiles(self):
+        self.profile_dock.show()
         self.profile_dock.raise_()
         self.profile_dock.plot.setFocus()
+
+    def show_profiles(self):
+        from .survey_map_layers import survey_layer_database
+        from ..terraworkbench_core.survey_map import survey_map_channels
+        from ..terraworkbench_core.survey_store import SurveyStore
+        from ..ui.survey_sheet import tr
+        from ..ui.survey_workspace_dialog import KEY_WORKSPACE
+
+        dock = self._ensure_profile_dock()
+        project = QgsProject.instance()
+        active = survey_layer_database(project, getattr(self.iface, "activeLayer", lambda: None)())
+        if active and (dock.context is None or (str(dock.context[0]), dock.database) != tuple(active)):
+            try:
+                store = SurveyStore(active[0])
+                if any(row["id"] == active[1] for row in store.databases()):
+                    self._open_profiles(store, dict(database=active[1]))
+                    return
+            except (OSError, ValueError):
+                pass
+        if dock.context is not None and any(row["id"] == dock.database for row in dock.store.databases()):
+            self._focus_profiles()
+            return
+        if self.workspace_dialog is not None and self.workspace_dialog.store is not None:
+            workspace = self.workspace_dialog
+            if len(workspace.selected_databases()) == 1:
+                workspace._open_line_profiles()
+                return
+            store = workspace.store
+        else:
+            saved = QSettings().value(KEY_WORKSPACE, "", type=str)
+            try:
+                store = SurveyStore(saved) if saved else None
+            except (OSError, ValueError):
+                store = None
+        if store is not None:
+            databases = store.databases()
+            if databases:
+                first = next((row for row in databases if survey_map_channels(store, row["id"])[0].line), databases[0])
+                self._open_profiles(store, dict(database=first["id"]))
+                return
+        for layer in project.mapLayers().values():
+            if context := survey_layer_database(project, layer):
+                try:
+                    store = SurveyStore(context[0])
+                    if any(row["id"] == context[1] for row in store.databases()):
+                        self._open_profiles(store, dict(database=context[1]))
+                        return
+                except (OSError, ValueError):
+                    continue
+        dock.status.setText(tr("Open a survey database to view its profiles.",
+                               "Abre una base de levantamientos para ver sus perfiles.",
+                               "Abra um banco de levantamentos para ver seus perfis."))
+        self._focus_profiles()
 
     def _profile_published(self):
         if self.workspace_dialog is not None:
@@ -241,7 +371,63 @@ class TerraWorkbenchPlugin:
         self.process_dialog.show()
         self.process_dialog.raise_()
 
+    def show_lineaments(self):
+        from ..ui.lineaments_dialog import LineamentsDialog
+        if self.lineaments_dialog is None:
+            self.lineaments_dialog = LineamentsDialog(self.iface.mainWindow())
+        self.lineaments_dialog.show()
+        self.lineaments_dialog.raise_()
+
+    def _remember_inversion_path(self, _document=None):
+        project = QgsProject.instance()
+        saved, exists = project.readEntry("TerraWorkbench", "inversionResult")
+        self._saved_inversion_path = (
+            Path(project.pathResolver().readPath(saved)).resolve() if exists and saved else None
+        )
+
+    def _forget_inversion_path(self):
+        self._saved_inversion_path = None
+
+    def _prepare_project_save(self, document):
+        """Rebase the result when Save As changes the project's directory."""
+        from .inversion_scene import omit_saved_inversion_views
+        omit_saved_inversion_views(document)
+        viewer = self.inversion_viewer
+        source = viewer.path if viewer is not None and viewer.model is not None else self._saved_inversion_path
+        if source is not None:
+            project = QgsProject.instance()
+            project.writeEntry("TerraWorkbench", "inversionResult",
+                               project.pathResolver().writePath(str(source)))
+            self._saved_inversion_path = Path(source)
+
     def unload(self):
+        if self._scene_save_policy:
+            project = QgsProject.instance()
+            project.writeProject.disconnect(self._prepare_project_save)
+            project.readProject.disconnect(self._remember_inversion_path)
+            project.aboutToBeCleared.disconnect(self._forget_inversion_path)
+            self._scene_save_policy = False
+        from .inversion_viewer_service import register_viewer
+        register_viewer(None)
+        if self.grid_drop_handler is not None:
+            self.iface.unregisterCustomDropHandler(self.grid_drop_handler)
+            self.grid_drop_handler = None
+        if self.inversion_viewer is not None:
+            self.inversion_viewer.dispose()
+            self.iface.removeDockWidget(self.inversion_viewer)
+            self.inversion_viewer.deleteLater()
+            self.inversion_viewer = None
+        if self.inversion_viewer_action is not None:
+            self.iface.removePluginRasterMenu("TerraWorkbench", self.inversion_viewer_action)
+            self.inversion_viewer_action.deleteLater()
+            self.inversion_viewer_action = None
+        if self.lineaments_dialog is not None:
+            self.lineaments_dialog.dispose()
+            self.lineaments_dialog = None
+        if self.lineaments_action is not None:
+            self.iface.removePluginRasterMenu('TerraWorkbench', self.lineaments_action)
+            self.lineaments_action.deleteLater()
+            self.lineaments_action = None
         if self.profile_action is not None:
             self.iface.mapCanvas().selectionChanged.disconnect(self._profile_map_selection)
             self.iface.removePluginRasterMenu("TerraWorkbench", self.profile_action)

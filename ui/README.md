@@ -16,5 +16,5 @@ Presentation contracts, language content and parameter readers also live here.
 
 Use PLUGIN_ROOT from _paths.py for bundled resources. Keep Processing IDs,
 saved recipe keys and user-data locations stable when changing UI structure.
-The [repository guide](../docs/development/repository_structure.md) describes packaging
+The [repository guide](../docs/guides/repository_structure.md) describes packaging
 and the full development boundary.

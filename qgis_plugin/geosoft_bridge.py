@@ -72,6 +72,11 @@ def activate_managed_packages():
         sys.path.append(folder)
 
 
+def status(phase, current=None, total=None):
+    counts = f" {current} {total}" if current is not None else ""
+    print(f"TW_GX_PHASE {phase}{counts}", flush=True)
+
+
 def main():
     activate_managed_packages()
     options = arguments()
@@ -79,10 +84,16 @@ def main():
     options.output = options.output.resolve()
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     if options.open_archive:
-        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-        from qgis_plugin.gdb_archive_gx import convert_gdb_archive
+        from functools import partial
+        from qgis_plugin.gdb_archive_gx import convert_gdb_archive, gx_archive_reader
 
-        report = convert_gdb_archive(options.input, options.output / (options.input.stem + ".twarchive"))
+        status("source")
+        report = convert_gdb_archive(
+            options.input,
+            options.output / (options.input.stem + ".twarchive"),
+            reader_factory=partial(gx_archive_reader, status=status),
+            progress=status,
+        )
         print(json.dumps(report), flush=True)
         if not report["verified"]:
             print(json.dumps(report), file=sys.stderr, flush=True)
@@ -108,11 +119,16 @@ def main():
         "channels_csv": str(channels_path),
         "lines_csv": str(lines_path),
     }
+    from geosoft import gxapi
+
+    status("wait")
     with gx_working_directory(context_options), gx.GXpy(**context_options):
-        database = gdb.Geosoft_gdb.open(str(options.input))
+        native = gxapi.GXDB.open_read_only(str(options.input), "SUPER", "")
+        database = gdb.Geosoft_gdb(db=native)
         try:
             channels = list(database.list_channels().keys())
             lines = list(database.list_lines(False).keys())
+            status("ready")
             if options.max_lines:
                 lines = lines[: options.max_lines]
             coordinate_system = database.coordinate_system
@@ -195,7 +211,7 @@ def main():
                                 ]
                             )
                         written += values.shape[0]
-                        print(f"Line {index}/{len(lines)}: {line}", flush=True)
+                        status("archive", index, len(lines))
                 manifest["csv"] = str(csv_path)
                 manifest["records"] = written
                 available = {name.casefold(): name for name in (header or [])}

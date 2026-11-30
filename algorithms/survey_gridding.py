@@ -4,6 +4,10 @@ from __future__ import annotations
 
 import math
 import json
+import os
+from pathlib import Path
+import struct
+from tempfile import TemporaryDirectory
 
 import numpy as np
 from osgeo import gdal
@@ -11,14 +15,18 @@ from qgis.core import (
     QgsCoordinateReferenceSystem,
     QgsCoordinateTransform,
     QgsFeatureRequest,
+    QgsGeometry,
+    QgsPointXY,
     QgsProcessing,
     QgsProcessingParameterBoolean,
+    QgsProcessingParameterString,
     QgsProcessingParameterDefinition,
     QgsVariantUtils,
     QgsWkbTypes,
     QgsProcessingException,
     QgsProcessingParameterCrs,
     QgsProcessingParameterEnum,
+    QgsProcessingParameterExtent,
     QgsProcessingParameterFeatureSource,
     QgsProcessingParameterField,
     QgsProcessingParameterNumber,
@@ -28,12 +36,160 @@ from qgis.core import (
 from .base import ProcessingAlgorithmBase
 
 from ..qgis_plugin.qgis_compat import PROCESSING_NUMBER_DOUBLE, PROCESSING_NUMBER_INTEGER
-from ..ui.i18n import translate
+from ..ui.i18n import text, translate
+from ..qgis_plugin.metadata_utils import parse_survey_date, survey_date_channel
+from ..qgis_plugin.crs_utils import require_metre_projected_crs
+from ..terraworkbench_core.gridding_parameters import AUTOMATIC_BLANKING, BLANKING_PARAMETERS, METHOD_PARAMETERS
+from ..terraworkbench_core.survey_store import SurveyStore
 from ..compat.basic_processing import ThinPlateGridder
 from ..terraworkbench_core.gridding_methods import (
+    DistanceGridder,
     BidirectionalGridder, MinimumCurvatureGridder, MinimumCurvatureNodeLimitError, SincGridder,
-    _MULTILEVEL_NODE_LIMIT, minimum_curvature_cell_size, suggest_flight_cell_size,
+    _MULTILEVEL_NODE_LIMIT, minimum_curvature_cell_size, suggest_survey_cell_size,
 )
+
+
+
+_POINT_WKB = np.dtype([("header", "V5"), ("xy", "<f8", (2,))])
+_POINT_HEADER = b"\x01\x01\x00\x00\x00"
+
+
+def _reproject_survey_batch(x, y, transform):
+    """Run the QGIS geometry transform without allocating Python point wrappers."""
+    points = np.empty(len(x), dtype=_POINT_WKB)
+    points["header"] = np.void(_POINT_HEADER)
+    points["xy"][:, 0] = x
+    points["xy"][:, 1] = y
+    geometry = QgsGeometry()
+    geometry.fromWkb(struct.pack("<BII", 1, 4, len(x)) + points.tobytes())
+    if geometry.isNull() or geometry.transform(transform) != 0:
+        raise QgsProcessingException("Could not reproject the survey coordinates.")
+
+    wkb = bytes(geometry.asWkb())
+    if len(wkb) == 9 + points.nbytes and wkb[0] in (0, 1):
+        marker = wkb[0]
+        order = "<" if marker == 1 else ">"
+        if wkb[:9] == struct.pack(order + "BII", marker, 4, len(x)):
+            transformed = np.frombuffer(wkb, _POINT_WKB.newbyteorder(order), offset=9)
+            header = np.void(struct.pack(order + "BI", marker, 1))
+            if np.all(transformed["header"] == header):
+                return transformed["xy"].T
+    return np.array([(point.x(), point.y()) for point in geometry.asMultiPoint()]).T
+
+
+class SurveyStoreGridSource:
+    """Versioned, column-projected observations for the Processing grid runner."""
+
+    def __init__(self, descriptor):
+        self.store = SurveyStore(descriptor["workspace"])
+        self.database = descriptor["database"]
+        self.x, self.y = descriptor["x"], descriptor["y"]
+        self.crs = QgsCoordinateReferenceSystem(descriptor["crs"])
+        self.filters = descriptor["filters"]
+        self.versions = descriptor["versions"]
+        self.date_field = descriptor.get("date_field")
+        self.rows = next((row["rows"] for row in self.store.databases()
+                          if row["id"] == self.database), 0)
+        if not self.rows:
+            raise ValueError("The survey database has no observations.")
+
+    def sourceCrs(self):
+        return self.crs
+
+    def fields(self):
+        # This adapter exposes only the channels pinned by the job.
+        from qgis.core import QgsField, QgsFields
+
+        fields = QgsFields()
+        for name in self.versions:
+            fields.append(QgsField(name))
+        return fields
+
+    def batches(self, names, feedback=None, scanned=None):
+        return self.store.batches(
+            self.database, list(dict.fromkeys(names)), filters=self.filters,
+            expected_versions=self.versions, scanned=scanned,
+            canceled=feedback.isCanceled if feedback is not None else None,
+        )
+
+    def center(self, feedback):
+        minimum, maximum = np.full(2, np.inf), np.full(2, -np.inf)
+        for batch in self.batches((self.x, self.y), feedback):
+            xy = np.column_stack([self.numeric(batch, name) for name in (self.x, self.y)])
+            xy = xy[np.isfinite(xy).all(axis=1)]
+            if len(xy):
+                minimum = np.minimum(minimum, xy.min(axis=0))
+                maximum = np.maximum(maximum, xy.max(axis=0))
+        if not np.isfinite(minimum).all():
+            raise QgsProcessingException("No finite survey coordinates were found.")
+        return QgsPointXY(*((minimum + maximum) / 2))
+
+    @staticmethod
+    def numeric(batch, name):
+        import pyarrow as pa
+
+        column = batch.column(batch.schema.get_field_index(name))
+        try:
+            return column.cast(pa.float64()).to_numpy(zero_copy_only=False)
+        except (pa.ArrowInvalid, pa.ArrowNotImplementedError):
+            from ..terraworkbench_core.survey_map import _number
+
+            return _number(column.to_pylist())
+
+    def collect(self, value_field, line_field, transform, dummy, excluded, feedback, extent,
+                survey_dates=None, gradient_field=None):
+        import pyarrow as pa
+        import pyarrow.compute as pc
+
+        names = [self.x, self.y, value_field]
+        if line_field:
+            names.append(line_field)
+        if gradient_field:
+            names.append(gradient_field)
+        if self.date_field and survey_dates is not None:
+            names.append(self.date_field)
+        coordinates, values, lines, gradients = [], [], [], []
+        line_codes = {}
+
+        def scanned(rows):
+            feedback.setProgress(20 * rows / self.rows)
+
+        for batch in self.batches(names, feedback, scanned):
+            x, y, z = (self.numeric(batch, name) for name in names[:3])
+            valid = np.isfinite(x) & np.isfinite(y) & np.isfinite(z)
+            if dummy is not None:
+                valid &= z != dummy
+            x, y, z = x[valid], y[valid], z[valid]
+            if transform is not None and len(x):
+                x, y = _reproject_survey_batch(x, y, transform)
+            keep = np.isfinite(x) & np.isfinite(y)
+            if extent is not None and not extent.isEmpty():
+                keep &= ((x >= extent.xMinimum()) & (x <= extent.xMaximum())
+                         & (y >= extent.yMinimum()) & (y <= extent.yMaximum()))
+            if line_field:
+                labels = pc.filter(batch.column(batch.schema.get_field_index(line_field)), pa.array(valid))
+                keep &= labels.is_valid().to_numpy(zero_copy_only=False)
+                if excluded:
+                    keep &= ~pc.is_in(labels.cast(pa.string()), value_set=pa.array(sorted(excluded))).to_numpy(zero_copy_only=False)
+                encoded = pc.dictionary_encode(pc.filter(labels, pa.array(keep)))
+                codes = np.array([line_codes.setdefault(label, len(line_codes))
+                                  for label in encoded.dictionary.to_pylist()], dtype=np.int32)
+                lines.append(codes[encoded.indices.to_numpy()])
+            if np.any(keep):
+                coordinates.append(np.column_stack((x[keep], y[keep])))
+                values.append(z[keep])
+                if gradient_field:
+                    gradients.append(self.numeric(batch, gradient_field)[valid][keep])
+                if self.date_field and survey_dates is not None:
+                    dates = batch.column(batch.schema.get_field_index(self.date_field))
+                    dates = pc.filter(dates, pa.array(valid))
+                    survey_dates.update(pc.unique(pc.filter(dates, pa.array(keep))).to_pylist())
+        if feedback.isCanceled():
+            raise InterruptedError("Processing canceled.")
+        if sum(map(len, values)) < 3:
+            raise QgsProcessingException("At least three finite survey points are required.")
+        result = np.concatenate(coordinates), np.concatenate(values), np.concatenate(lines) if line_field else None
+        return (*result, np.concatenate(gradients)) if gradient_field else result
 
 
 class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
@@ -51,6 +207,7 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
     NEIGHBORS = "NEIGHBORS"
     SEARCH_RADIUS = "SEARCH_RADIUS"
     OUTPUT = "OUTPUT"
+    SURVEY_SOURCE = "SURVEY_SOURCE"
     ALLOW_LARGE_GRID = "ALLOW_LARGE_MINIMUM_CURVATURE_GRID"
     NODE_LIMIT_MESSAGE = (
         "Minimum curvature needs {nodes:,} working nodes; the limit is {limit:,}. "
@@ -58,9 +215,9 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
     )
 
     def createCustomParametersWidget(self, parent=None):
-        from ..ui.survey_gridding_dialog import SurveyGriddingDialog
+        from ..ui.channel_gridding_dialog import ChannelGriddingDialog
 
-        return SurveyGriddingDialog(self, parent=parent)
+        return ChannelGriddingDialog(self, parent=parent)
 
     def _node_limit_message(self, nodes, size):
         return self.tr(self.NODE_LIMIT_MESSAGE).format(
@@ -79,25 +236,31 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
     def groupId(self):
         return "survey_data_preparation"
 
+    def __init__(self, survey_source=None):
+        super().__init__()
+        self.survey_source = survey_source
+
     def createInstance(self):
-        return type(self)()
+        return type(self)(self.survey_source)
 
     def tr(self, text):
         return translate(text)
 
     def initAlgorithm(self, config=None):
-        self.addParameter(
-            QgsProcessingParameterFeatureSource(
-                self.INPUT, self.tr("Survey point layer")
-            )
+        source = QgsProcessingParameterString(
+            self.SURVEY_SOURCE, text("SurveyStore source", "Origen de SurveyStore", "Origem do SurveyStore"),
+            optional=True,
+            defaultValue=json.dumps(self.survey_source) if self.survey_source else None,
         )
-        self.addParameter(
-            QgsProcessingParameterField(
-                self.VALUE_FIELD,
-                self.tr("Numeric channel to grid"),
-                parentLayerParameterName=self.INPUT,
-            )
+        self._add_hidden(source)
+        points = QgsProcessingParameterFeatureSource(
+            self.INPUT, self.tr("Survey point layer"), optional=True,
         )
+        if self.survey_source:
+            self._add_hidden(points)
+        else:
+            self.addParameter(points)
+        self._add_source_field(self.VALUE_FIELD, "Numeric channel to grid", "value")
         self.addParameter(
             QgsProcessingParameterCrs(
                 self.TARGET_CRS,
@@ -107,6 +270,9 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
                 optional=True,
             )
         )
+        self.addParameter(QgsProcessingParameterExtent(
+            "EXTENT", self.tr("Gridding extent (optional)"), optional=True,
+        ))
         self.addParameter(
             QgsProcessingParameterEnum(
                 self.METHOD,
@@ -164,21 +330,38 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
         self.addParameter(QgsProcessingParameterNumber(
             "DUMMY_VALUE", self.tr("Numeric dummy value (optional)"),
             type=PROCESSING_NUMBER_DOUBLE, optional=True))
-        self.addParameter(QgsProcessingParameterField(
-            "LINE_FIELD", self.tr("Flight-line ID field"), parentLayerParameterName=self.INPUT,
+        self._add_source_field("LINE_FIELD", "Flight-line ID field", "line", optional=True)
+        self.addParameter(QgsProcessingParameterString(
+            "EXCLUDE_LINES", self.tr("Exclude control-line IDs (comma separated)"),
             optional=True))
         self.addParameter(QgsProcessingParameterEnum(
             "LINE_SPACING_DIVISOR", self.tr("Automatic cell size: fraction of flight-line spacing"),
             options=["1/4", "1/5"], defaultValue=0))
         self.addParameter(QgsProcessingParameterEnum(
             "CROSS_METHOD", self.tr("Cross-line interpolation"),
-            options=[self.tr("Piecewise linear"), self.tr("Shape-preserving cubic (PCHIP)")], defaultValue=0))
+            options=[
+                self.tr("Piecewise linear"), self.tr("Shape-preserving cubic (PCHIP)"),
+                text("Measured transverse gradient (25% blend)",
+                     "Gradiente transversal medido (mezcla del 25 %)",
+                     "Gradiente transversal medido (mistura de 25%)"),
+            ], defaultValue=0))
+        gradient_label = text("Transverse gradient field (nT/m)", "Canal de gradiente transversal (nT/m)",
+                              "Canal de gradiente transversal (nT/m)")
+        if self.survey_source:
+            self.addParameter(QgsProcessingParameterString(
+                "GRADIENT_FIELD", gradient_label, optional=True,
+                defaultValue=self.survey_source.get("transverse_gradient", ""),
+            ))
+        else:
+            self.addParameter(QgsProcessingParameterField(
+                "GRADIENT_FIELD", gradient_label, optional=True,
+                parentLayerParameterName=self.INPUT, type=QgsProcessingParameterField.Numeric,
+            ))
         self.addParameter(QgsProcessingParameterBoolean(
             "LINE_TREND", self.tr("Remove and restore a planar trend"), defaultValue=False))
         for key, label in (
             ("LINE_GAP", "Maximum gap between flight lines (0 = unlimited)"),
             ("SAMPLE_GAP", "Maximum gap along a flight line (0 = unlimited)"),
-            ("LINE_BLANKING", "Bidirectional blanking distance (0 = disabled)"),
         ):
             self.addParameter(QgsProcessingParameterNumber(
                 key, self.tr(label), type=PROCESSING_NUMBER_DOUBLE, defaultValue=0.0, minValue=0.0))
@@ -220,9 +403,7 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
         self.addParameter(QgsProcessingParameterNumber(
             "RANGRID_SEARCH_RADIUS", self.tr("Minimum-curvature starting search radius"),
             type=PROCESSING_NUMBER_DOUBLE, defaultValue=0.0, minValue=0.0))
-        self.addParameter(QgsProcessingParameterNumber(
-            "RANGRID_BLANKING", self.tr("Minimum-curvature blanking distance"),
-            type=PROCESSING_NUMBER_DOUBLE, defaultValue=0.0, minValue=0.0))
+
         self.addParameter(QgsProcessingParameterNumber(
             "RANGRID_DESAMPLE", self.tr("Minimum-curvature desample factor"),
             type=PROCESSING_NUMBER_INTEGER, defaultValue=1, minValue=1, maxValue=64))
@@ -230,7 +411,7 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
             "RANGRID_WEIGHT_POWER", self.tr("Minimum-curvature weighting power"),
             type=PROCESSING_NUMBER_DOUBLE, defaultValue=2.0, minValue=0.1, maxValue=20.0))
         self.addParameter(QgsProcessingParameterNumber(
-            "RANGRID_WEIGHT_SLOPE", self.tr("Minimum-curvature weighting slope"),
+            "RANGRID_WEIGHT_SLOPE", self.tr("Minimum-curvature weighting slope (reserved: use 0)"),
             type=PROCESSING_NUMBER_DOUBLE, defaultValue=0.0, minValue=0.0, maxValue=1000.0))
         self.addParameter(QgsProcessingParameterNumber(
             "SINC_RADIUS", self.tr("Sinc(x)/x support radius (sample spacings)"),
@@ -241,17 +422,64 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
         self.addParameter(QgsProcessingParameterNumber(
             "SINC_SPACING_Y", self.tr("Sinc original Y spacing (0 = X spacing)"),
             type=PROCESSING_NUMBER_DOUBLE, defaultValue=0.0, minValue=0.0))
-        self.addParameter(QgsProcessingParameterNumber(
-            "SINC_BLANKING", self.tr("Sinc(x)/x blanking distance"),
-            type=PROCESSING_NUMBER_DOUBLE, defaultValue=0.0, minValue=0.0))
+        for method, key in BLANKING_PARAMETERS.items():
+            label = self.parameterDefinition("METHOD").options()[method]
+            description = text(
+                "{method}: blanking distance (-1 = twice the line spacing, 0 = off)",
+                "{method}: distancia de enmascarado (-1 = dos veces el espaciado, 0 = desactivado)",
+                "{method}: distância de mascaramento (-1 = duas vezes o espaçamento, 0 = desativado)",
+            ).format(method=label)
+            self.addParameter(QgsProcessingParameterNumber(
+                key, description, type=PROCESSING_NUMBER_DOUBLE,
+                defaultValue=0.0, minValue=AUTOMATIC_BLANKING))
         self.addParameter(
             QgsProcessingParameterRasterDestination(
                 self.OUTPUT, self.tr("Gridded GeoTIFF")
             )
         )
 
+        for key in set().union(*METHOD_PARAMETERS.values()) - set(METHOD_PARAMETERS[0]):
+            parameter = self.parameterDefinition(key)
+            parameter.setFlags(parameter.flags() | QgsProcessingParameterDefinition.FlagAdvanced)
+
+    def _add_hidden(self, parameter):
+        parameter.setFlags(parameter.flags() | QgsProcessingParameterDefinition.FlagHidden)
+        self.addParameter(parameter)
+
+    def _add_source_field(self, key, label, role, optional=False):
+        if self.survey_source:
+            self._add_hidden(QgsProcessingParameterString(
+                key, self.tr(label), defaultValue=self.survey_source[role], optional=optional,
+            ))
+        else:
+            self.addParameter(QgsProcessingParameterField(
+                key, self.tr(label), parentLayerParameterName=self.INPUT, optional=optional,
+            ))
+
+    def observation_source(self, parameters, context):
+        encoded = self.parameterAsString(parameters, self.SURVEY_SOURCE, context)
+        if encoded:
+            try:
+                return SurveyStoreGridSource(json.loads(encoded))
+            except (KeyError, ValueError, TypeError, OSError) as error:
+                raise QgsProcessingException(str(error)) from error
+        return self.parameterAsSource(parameters, self.INPUT, context)
+
     def processAlgorithm(self, parameters, context, feedback):
-        source = self.parameterAsSource(parameters, self.INPUT, context)
+        output = self.parameterAsOutputLayer(parameters, self.OUTPUT, context)
+        # Publish only a complete raster, including when Processing cancels during writing.
+        with TemporaryDirectory(prefix=".tw-grid-", dir=Path(output).absolute().parent,
+                                ignore_cleanup_errors=True) as folder:
+            staged = str(Path(folder) / Path(output).name)
+            result = self._grid(parameters, context, feedback, staged)
+            if result and not feedback.isCanceled():
+                os.replace(staged, output)
+                feedback.setProgress(100)
+                return {self.OUTPUT: output}
+        return {}
+
+    def _grid(self, parameters, context, feedback, output):
+        source = self.observation_source(parameters, context)
         if source is None:
             raise QgsProcessingException("A valid survey point layer is required.")
         value_field = self.parameterAsString(parameters, self.VALUE_FIELD, context)
@@ -262,7 +490,10 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
         if not target_crs.isValid():
             if not source_crs.isValid():
                 raise QgsProcessingException("Choose a projected output CRS.")
-            target_crs = self._automatic_target_crs(source, source_crs)
+            try:
+                target_crs = self._automatic_target_crs(source, source_crs, feedback)
+            except InterruptedError:
+                return {}
         if target_crs.isGeographic():
             raise QgsProcessingException(
                 "Gridding requires a projected CRS with linear units. Choose a suitable UTM CRS."
@@ -274,6 +505,18 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
             )
 
         method = self.parameterAsInt(parameters, self.METHOD, context)
+        cross_method = self.parameterAsInt(parameters, "CROSS_METHOD", context)
+        gradient_field = None
+        if method == 6 and cross_method == 2:
+            gradient_field = self.parameterAsString(parameters, "GRADIENT_FIELD", context).strip()
+            if not gradient_field or source.fields().indexOf(gradient_field) < 0:
+                raise QgsProcessingException(text(
+                    "Choose a measured transverse gradient field in nT/m.",
+                    "Selecciona un canal de gradiente transversal medido en nT/m.",
+                    "Selecione um canal de gradiente transversal medido em nT/m.",
+                ))
+            require_metre_projected_crs(target_crs.toWkt(), text(
+                "Measured transverse gradient", "Gradiente transversal medido", "Gradiente transversal medido"))
         line_field = self.parameterAsString(parameters, "LINE_FIELD", context)
         if method == 6 and not line_field:
             raise QgsProcessingException(self.tr("Choose a flight-line ID field for bidirectional gridding."))
@@ -281,57 +524,62 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
             raise QgsProcessingException(self.tr("The flight-line ID field does not exist."))
         dummy = (self.parameterAsDouble(parameters, "DUMMY_VALUE", context)
                  if parameters.get("DUMMY_VALUE") not in (None, "") else None)
-        blocks = []
-        block = np.empty((65536, 4 if line_field else 3))
-        used = 0
-        line_codes = {}
-        total = source.featureCount()
-        request = QgsFeatureRequest().setSubsetOfAttributes(
-            [value_field, line_field] if line_field else [value_field], source.fields())
-        for index, feature in enumerate(source.getFeatures(request)):
-            if feedback.isCanceled():
-                return {}
-            geometry = feature.geometry()
-            if not geometry or geometry.isEmpty():
-                continue
-            point = geometry.asPoint() if geometry.type() == QgsWkbTypes.PointGeometry and not geometry.isMultipart() else geometry.centroid().asPoint()
-            if transform is not None:
-                point = transform.transform(point)
-            try:
-                value = float(feature[value_field])
-            except (TypeError, ValueError):
-                continue
-            if math.isfinite(point.x()) and math.isfinite(point.y()) and math.isfinite(value) and value != dummy:
-                block[used, :3] = point.x(), point.y(), value
-                if line_field:
-                    label = feature[line_field]
-                    if QgsVariantUtils.isNull(label):
-                        continue
-                    block[used, 3] = line_codes.setdefault(label, len(line_codes))
-                used += 1
-                if used == len(block):
-                    blocks.append(block)
-                    block = np.empty_like(block)
-                    used = 0
-            if total > 0 and index % 10000 == 0:
-                feedback.setProgress(min(20.0, 20.0 * index / total))
-        blocks.append(block[:used])
-        observations = np.concatenate(blocks)
-        del blocks, block
-        if len(observations) < 3:
-            raise QgsProcessingException("At least three finite survey points are required.")
-        coordinates = np.ascontiguousarray(observations[:, :2])
-        values = observations[:, 2].copy()
-        line_ids = observations[:, 3].astype(np.int32) if line_field else None
-        del observations
+        excluded = self.parameterAsString(parameters, "EXCLUDE_LINES", context)
+        if excluded.strip() and not line_field:
+            raise QgsProcessingException(self.tr("Select a line field before excluding control lines."))
+        extent = self.parameterAsExtent(parameters, "EXTENT", context, target_crs)
+        survey_dates = set()
+        try:
+            observations = self.collect_observations(
+                source, value_field, line_field, transform, dummy, excluded, feedback, extent,
+                survey_dates=survey_dates, gradient_field=gradient_field,
+            )
+        except InterruptedError:
+            return {}
+        except (ValueError, TypeError) as error:
+            raise QgsProcessingException(str(error)) from error
+        if feedback.isCanceled():
+            return {}
+        coordinates, values, line_ids = observations[:3]
+        gradient = observations[3] if gradient_field else None
+        divisor = 4 + self.parameterAsInt(parameters, "LINE_SPACING_DIVISOR", context)
+        blanking_key = BLANKING_PARAMETERS.get(method)
+        blanking = self.parameterAsDouble(parameters, blanking_key, context) if blanking_key else 0.0
+        if AUTOMATIC_BLANKING < blanking < 0.0:
+            raise QgsProcessingException(text(
+                "Use -1 for automatic blanking, 0 to disable it, or a positive distance.",
+                "Use -1 para enmascarado automático, 0 para desactivarlo o una distancia positiva.",
+                "Use -1 para mascaramento automático, 0 para desativá-lo ou uma distância positiva.",
+            ))
+        line_spacing = None
+        if blanking == AUTOMATIC_BLANKING:
+            if line_ids is not None:
+                try:
+                    line_spacing = divisor * suggest_survey_cell_size(coordinates, line_ids, divisor)
+                except ValueError:
+                    pass
+            blanking = 2.0 * line_spacing if line_spacing is not None else 0.0
+            if line_spacing is None:
+                feedback.pushWarning(text(
+                    "Could not estimate flight-line spacing. Set a blanking distance to mask unsupported cells.",
+                    "No se pudo estimar el espaciado entre líneas de vuelo. Indique una distancia de enmascarado para excluir celdas sin soporte.",
+                    "Não foi possível estimar o espaçamento entre linhas de voo. Informe uma distância de mascaramento para excluir células sem suporte.",
+                ))
+            else:
+                feedback.pushInfo(text(
+                    "Automatic blanking: {distance:.3f} CRS units (twice the flight-line spacing).",
+                    "Enmascarado automático: {distance:.3f} unidades del SRC (dos veces el espaciado entre líneas).",
+                    "Mascaramento automático: {distance:.3f} unidades do SRC (duas vezes o espaçamento entre linhas).",
+                ).format(distance=blanking))
         try:
             bidirectional = BidirectionalGridder(
                 coordinates, values, line_ids,
                 trend=self.parameterAsBool(parameters, "LINE_TREND", context),
-                cross_method=("linear", "pchip")[self.parameterAsInt(parameters, "CROSS_METHOD", context)],
-                blanking_distance=self.parameterAsDouble(parameters, "LINE_BLANKING", context),
+                cross_method="pchip" if cross_method else "linear",
+                blanking_distance=blanking,
                 max_line_gap=self.parameterAsDouble(parameters, "LINE_GAP", context),
                 max_sample_gap=self.parameterAsDouble(parameters, "SAMPLE_GAP", context),
+                transverse_gradient=gradient,
             ) if method == 6 else None
         except ValueError as error:
             raise QgsProcessingException(str(error)) from error
@@ -342,22 +590,29 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
             raise QgsProcessingException(
                 "The survey points do not span a two-dimensional area."
             )
+        if not extent.isEmpty():
+            minimum = np.array([extent.xMinimum(), extent.yMinimum()])
+            maximum = np.array([extent.xMaximum(), extent.yMaximum()])
+            width, height = maximum - minimum
 
         cell_size = self.parameterAsDouble(parameters, self.CELL_SIZE, context)
         if cell_size <= 0.0:
-            divisor = 4 + self.parameterAsInt(parameters, "LINE_SPACING_DIVISOR", context)
             try:
-                if bidirectional is not None:
-                    cell_size = bidirectional.line_spacing/divisor
-                elif line_ids is not None:
-                    cell_size = suggest_flight_cell_size(coordinates, line_ids, divisor)
-                else:
-                    cell_size = math.sqrt(width * height / len(values))
+                cell_size = suggest_survey_cell_size(
+                    coordinates, line_ids, divisor,
+                    line_spacing=bidirectional.line_spacing if bidirectional is not None else line_spacing,
+                )
             except ValueError as error:
                 raise QgsProcessingException(str(error)) from error
             feedback.pushInfo(self.tr("Automatic cell size: {size:.3f} CRS units.").format(size=cell_size))
-        columns = int(math.ceil(width / cell_size)) + 1
-        rows = int(math.ceil(height / cell_size)) + 1
+        if extent.isEmpty():
+            columns = int(math.ceil(width / cell_size)) + 1
+            rows = int(math.ceil(height / cell_size)) + 1
+        else:
+            columns = int(math.ceil(width / cell_size))
+            rows = int(math.ceil(height / cell_size))
+            minimum[0] += 0.5 * cell_size
+            maximum[1] -= 0.5 * cell_size
         cell_count = rows * columns
         allow_large_grid = self.parameterAsBool(parameters, self.ALLOW_LARGE_GRID, context)
         working_nodes = (rows+4)*(columns+4)
@@ -379,12 +634,11 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
         power = self.parameterAsDouble(parameters, self.POWER, context)
 
         try:
-            from scipy.spatial import cKDTree
+            distance_gridder = DistanceGridder(coordinates, values) if method in (0, 1, 2, 3) else None
         except ImportError as error:
             raise QgsProcessingException(
                 "SciPy is required for survey gridding. Use TerraWorkbench's built-in dependency manager."
             ) from error
-        tree = cKDTree(coordinates) if method in (0, 1, 2, 3) else None
         tps = None
         minimum_curvature = None
         sinc = None
@@ -409,7 +663,7 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
                     values,
                     cell_size,
                     average_cells=self.parameterAsBool(parameters, "RANGRID_AVERAGE", context),
-                    blanking_distance=self.parameterAsDouble(parameters, "RANGRID_BLANKING", context),
+                    blanking_distance=blanking,
                     desample_factor=self.parameterAsInt(parameters, "RANGRID_DESAMPLE", context),
                     search_radius=rangrid_radius,
                     weighting_power=self.parameterAsDouble(parameters, "RANGRID_WEIGHT_POWER", context),
@@ -433,7 +687,7 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
                     values,
                     (sinc_spacing, self.parameterAsDouble(parameters, "SINC_SPACING_Y", context) or sinc_spacing),
                     radius=self.parameterAsInt(parameters, "SINC_RADIUS", context),
-                    blanking_distance=self.parameterAsDouble(parameters, "SINC_BLANKING", context),
+                    blanking_distance=blanking,
                 )
             except ValueError as error:
                 raise QgsProcessingException(str(error)) from error
@@ -461,7 +715,6 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
             )) from error
         except ValueError as error:
             raise QgsProcessingException(str(error)) from error
-        output = self.parameterAsOutputLayer(parameters, self.OUTPUT, context)
         dataset = gdal.GetDriverByName("GTiff").Create(
             output,
             columns,
@@ -483,7 +736,8 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
         dataset.SetProjection(target_crs.toWkt())
         dataset.SetMetadata(
             {
-                "SOURCE_FORMAT": "QGIS survey point layer",
+                "SOURCE_FORMAT": "SurveyStore Parquet" if isinstance(source, SurveyStoreGridSource)
+                else "QGIS survey point layer",
                 "VALUE_FIELD": value_field,
                 "INTERPOLATION": (
                     "IDW",
@@ -501,6 +755,12 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
                 "IDW_POWER": str(power),
             }
         )
+        dated = [date for value in survey_dates if (date := parse_survey_date(value)) is not None]
+        if dated:
+            dataset.SetMetadataItem("SURVEY_START", min(dated).isoformat())
+            dataset.SetMetadataItem("SURVEY_END", max(dated).isoformat())
+        if line_spacing is not None:
+            dataset.SetMetadataItem("FLIGHT_LINE_SPACING", str(line_spacing))
         if tps is not None:
             import scipy
             dataset.SetMetadataItem("TPS_BACKEND", "SciPy RBFInterpolator " + scipy.__version__)
@@ -536,13 +796,17 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
             dataset.SetMetadataItem("LINE_BLANKING", str(bidirectional.blanking_distance))
             dataset.SetMetadataItem("MAX_LINE_GAP", str(bidirectional.max_line_gap))
             dataset.SetMetadataItem("MAX_SAMPLE_GAP", str(bidirectional.max_sample_gap))
+            if gradient_field:
+                dataset.SetMetadataItem("TRANSVERSE_GRADIENT_FIELD", gradient_field)
+                dataset.SetMetadataItem("TRANSVERSE_GRADIENT_BLEND", "0.25")
+                dataset.SetMetadataItem("TRANSVERSE_GRADIENT_SIGN", str(bidirectional.transverse_gradient_sign))
         band = dataset.GetRasterBand(1)
         nodata = -3.4028234663852886e38
         band.SetNoDataValue(nodata)
         if minimum_curvature is not None:
             dataset.SetMetadataItem("TW_MINIMUM_CURVATURE", json.dumps(minimum_curvature.metadata))
             if not minimum_curvature.metadata["converged"]:
-                feedback.reportError("Minimum curvature reached the iteration limit without meeting convergence tolerance.", fatalError=False)
+                feedback.reportError(translate("Minimum curvature reached the iteration limit without meeting convergence tolerance."), fatalError=False)
             feedback.pushInfo(f"Minimum-curvature levels: {minimum_curvature.metadata['levels']}")
         block_rows = max(1, min(128, 65536 // columns))
         for row_start in range(0, rows, block_rows):
@@ -562,10 +826,10 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
                     raise QgsProcessingException("Interpolation output exceeds Float32 range.")
                 result = np.where(np.isfinite(result), result, nodata).astype(np.float32)
                 band.WriteArray(result.reshape(row_end - row_start, columns), 0, row_start)
-                feedback.setProgress(80.0 + 20.0 * row_end / rows)
+                feedback.setProgress(80.0 + 19.0 * row_end / rows)
                 continue
             if tps is not None:
-                distances, _ = tree.query(query, k=1)
+                distances = distance_gridder.nearest_distances(query)
                 supported = distances <= query_radius
                 result = np.full(len(query), nodata, dtype=np.float64)
                 # Bound TPS evaluation memory independently of raster width.
@@ -586,7 +850,7 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
                 if boundary is not None:
                     result[~boundary(query)] = nodata
                 band.WriteArray(result.reshape(row_end - row_start, columns).astype(np.float32), 0, row_start)
-                feedback.setProgress(20.0 + 80.0 * row_end / rows)
+                feedback.setProgress(20.0 + 79.0 * row_end / rows)
                 continue
             if sinc is not None:
                 try:
@@ -601,44 +865,87 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
                 if boundary is not None:
                     result[~boundary(query)] = nodata
                 band.WriteArray(result.reshape(row_end - row_start, columns), 0, row_start)
-                feedback.setProgress(20.0 + 80.0 * row_end / rows)
+                feedback.setProgress(20.0 + 79.0 * row_end / rows)
                 continue
             k = 1 if method == 1 else neighbors
-            distances, indices = tree.query(
-                query, k=k, distance_upper_bound=query_radius, workers=-1
-            )
-            if k == 1:
-                valid = np.isfinite(distances) & (indices < len(values))
-                result = np.full(query.shape[0], nodata, dtype=np.float32)
-                result[valid] = values[indices[valid]]
-            else:
-                distances = np.asarray(distances)
-                indices = np.asarray(indices)
-                valid = np.isfinite(distances) & (indices < len(values))
-                safe_indices = np.where(valid, indices, 0)
-                exact = valid & (distances <= np.finfo(float).eps)
-                weights = np.zeros_like(distances, dtype=np.float64)
-                weights[valid & ~exact] = 1.0 / distances[valid & ~exact] ** power
-                weighted = np.sum(weights * values[safe_indices], axis=1)
-                weight_sum = np.sum(weights, axis=1)
-                result = np.full(query.shape[0], nodata, dtype=np.float64)
-                usable = weight_sum > 0.0
-                result[usable] = weighted[usable] / weight_sum[usable]
-                exact_rows = np.any(exact, axis=1)
-                if np.any(exact_rows):
-                    first_exact = np.argmax(exact[exact_rows], axis=1)
-                    exact_indices = safe_indices[exact_rows, first_exact]
-                    result[exact_rows] = values[exact_indices]
-                result = result.astype(np.float32)
+            result = distance_gridder.evaluate(query, k, query_radius, power, nodata)
             if boundary is not None:
                 result[~boundary(query)] = nodata
             band.WriteArray(result.reshape(row_end - row_start, columns), 0, row_start)
-            feedback.setProgress(20.0 + 80.0 * row_end / rows)
+            feedback.setProgress(20.0 + 79.0 * row_end / rows)
         band.SetDescription(f"Gridded {value_field}")
         band.FlushCache()
         dataset.FlushCache()
         dataset = None
         return {self.OUTPUT: output}
+
+    @staticmethod
+    def collect_observations(source, value_field, line_field, transform, dummy, excluded, feedback,
+                             extent=None, *, survey_dates=None, gradient_field=None):
+        """Shared finite-point ingestion for preview and execution; no UI state."""
+        excluded = {value.strip() for value in excluded.split(",") if value.strip()}
+        if isinstance(source, SurveyStoreGridSource):
+            return source.collect(value_field, line_field, transform, dummy, excluded, feedback, extent,
+                                  survey_dates, gradient_field)
+        blocks = []
+        block = np.empty((65536, 3 + bool(line_field) + bool(gradient_field)))
+        used = 0
+        line_codes = {}
+        total = source.featureCount()
+        clip = extent is not None and not extent.isEmpty()
+        date_field = survey_date_channel(source.fields().names()) if survey_dates is not None else None
+        attributes = list(dict.fromkeys(key for key in (value_field, line_field, date_field, gradient_field) if key))
+        request = QgsFeatureRequest().setSubsetOfAttributes(attributes, source.fields())
+        for index, feature in enumerate(source.getFeatures(request)):
+            if feedback.isCanceled():
+                raise InterruptedError("Processing canceled.")
+            geometry = feature.geometry()
+            if not geometry or geometry.isEmpty():
+                continue
+            point = geometry.asPoint() if geometry.type() == QgsWkbTypes.PointGeometry and not geometry.isMultipart() else geometry.centroid().asPoint()
+            if transform is not None:
+                point = transform.transform(point)
+            if clip and not extent.contains(point):
+                continue
+            try:
+                value = float(feature[value_field])
+            except (TypeError, ValueError):
+                continue
+            if math.isfinite(point.x()) and math.isfinite(point.y()) and math.isfinite(value) and value != dummy:
+                block[used, :3] = point.x(), point.y(), value
+                if line_field:
+                    label = feature[line_field]
+                    if QgsVariantUtils.isNull(label) or str(label) in excluded:
+                        continue
+                    block[used, 3] = line_codes.setdefault(label, len(line_codes))
+                if gradient_field:
+                    try:
+                        block[used, -1] = float(feature[gradient_field])
+                    except (TypeError, ValueError):
+                        block[used, -1] = np.nan
+                if date_field:
+                    date = feature[date_field]
+                    if not QgsVariantUtils.isNull(date):
+                        survey_dates.add(str(date.toPyDate() if callable(getattr(date, "toPyDate", None)) else date))
+                used += 1
+                if used == len(block):
+                    blocks.append(block)
+                    block = np.empty_like(block)
+                    used = 0
+            if total > 0 and index % 10000 == 0:
+                feedback.setProgress(min(20.0, 20.0 * index / total))
+        blocks.append(block[:used])
+        observations = np.concatenate(blocks)
+        del blocks, block
+        if len(observations) < 3:
+            raise QgsProcessingException("At least three finite survey points are required.")
+        coordinates = np.ascontiguousarray(observations[:, :2])
+        values = observations[:, 2].copy()
+        line_ids = observations[:, 3].astype(np.int32) if line_field else None
+        gradient = observations[:, -1].copy() if gradient_field else None
+        del observations
+        result = coordinates, values, line_ids
+        return (*result, gradient) if gradient_field else result
 
     def _coverage_mask(self, parameters, context, target_crs):
         from qgis.core import QgsGeometry, QgsPointXY
@@ -680,17 +987,23 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
         return intersects
 
     @staticmethod
-    def _automatic_target_crs(source, source_crs):
+    def _automatic_target_crs(source, source_crs, feedback=None):
         if not source_crs.isGeographic():
             return source_crs
-        center = source.sourceExtent().center()
+        center = (source.center(feedback) if isinstance(source, SurveyStoreGridSource)
+                  else source.sourceExtent().center())
         longitude, latitude = center.x(), center.y()
         zone = max(1, min(60, int(math.floor((longitude + 180.0) / 6.0)) + 1))
         epsg = (32600 if latitude >= 0.0 else 32700) + zone
         return QgsCoordinateReferenceSystem(f"EPSG:{epsg}")
 
     def shortHelpString(self):
-        return self.tr(
+        groups = "".join(
+            "<p><b>" + self.parameterDefinition("METHOD").options()[method] + "</b>: "
+            + "; ".join(self.parameterDefinition(key).description() for key in keys) + "</p>"
+            for method, keys in METHOD_PARAMETERS.items()
+        )
+        return groups + self.tr(
             "Grid a numeric survey channel in a projected CRS. With a flight-line ID field, "
             "automatic cell size uses one quarter or one fifth of the median line spacing. "
             "Without line IDs, automatic cell size uses point density. Bidirectional gridding "

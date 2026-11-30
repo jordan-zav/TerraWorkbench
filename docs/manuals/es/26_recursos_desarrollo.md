@@ -36,7 +36,7 @@ Colocar kernels numéricos en terraworkbench_core, widgets en ui y adaptadores d
 
 El empaquetado del plugin usa listas permitidas. Agregar documentación o imágenes exige verificar su inclusión y el límite de tamaño, sin arrastrar datos, credenciales o reportes privados. La distribución independiente del Core contiene el paquete científico, no toda la interfaz.
 
-Ver [organización](../../development/repository_structure.md), [propiedad del Core](../../validation/README.md), [configuración de calidad](../../validation/README.md) y [paquete](../../../scripts/package_plugin.py).
+Ver [organización](../../guides/repository_structure.md), [propiedad del Core](../../validation/README.md), [configuración de calidad](../../validation/README.md) y [paquete](../../../scripts/package_plugin.py).
 
 ## Implementación relacionada
 

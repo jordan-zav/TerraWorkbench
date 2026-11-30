@@ -10,19 +10,14 @@ from ..qgis_plugin.raster_io import nodata_mask, write_geotiff
 
 
 class SincInterpolationAlgorithm(RasterAlgorithmBase):
-    processing_domain = "SPACE / GRID"
+    raster_group = ("survey_data_preparation", "Survey data preparation")
+    processing_domain = "SPATIAL / INTERPOLATION"
 
     def name(self):
         return "sinc_interpolation"
 
     def displayName(self):
-        return self.tr("Sin(x)/x grid interpolation")
-
-    def group(self):
-        return self.tr("Survey data preparation")
-
-    def groupId(self):
-        return "survey_data_preparation"
+        return self.tr("Windowed sinc grid interpolation (Lanczos)")
 
     def initAlgorithm(self, config=None):
         self.add_raster_parameters()
@@ -35,7 +30,7 @@ class SincInterpolationAlgorithm(RasterAlgorithmBase):
                 key, self.tr(label), type=PROCESSING_NUMBER_INTEGER,
                 defaultValue=value, minValue=1, maxValue=maximum))
 
-    def shortHelpString(self):
+    def technicalHelpString(self):
         return self.tr("Interpolate a regular grid using separable windowed sin(x)/x. Original sample centres are retained. Missing support remains NoData. Expansion adds samples, not measured resolution. Uses Lanczos weights.")
 
     def processAlgorithm(self, parameters, context, feedback):

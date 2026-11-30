@@ -140,10 +140,8 @@ def compare_survey_profiles(store, database_id, primary, secondary, **options):
     difference_name = "@difference"
     while difference_name in before:
         difference_name += "_"
-    if (
-        not before[primary]["unit"]
-        or before[primary]["unit"] != before[secondary]["unit"]
-    ):
+    unit = before[primary]["unit"].strip()
+    if unit != before[secondary]["unit"].strip():
         raise ValueError(
             "Comparison requires identical explicitly declared units; no automatic conversion"
         )
@@ -199,7 +197,8 @@ def compare_survey_profiles(store, database_id, primary, secondary, **options):
         "primary": first,
         "secondary": second,
         "difference": difference,
-        "unit": before[primary]["unit"],
+        "unit": unit,
+        "units_undeclared": not bool(unit),
         "inputs": {name: before[name]["version_id"] for name in dependencies},
     }
 

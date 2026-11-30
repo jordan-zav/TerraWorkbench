@@ -130,7 +130,7 @@ def rotate_grid_velocity_to_true(east_velocity, north_velocity, convergence_degr
         np.asarray(east_velocity, dtype=np.float64),
         np.asarray(north_velocity, dtype=np.float64),
     )
-    angle = np.deg2rad(float(convergence_degrees))
+    angle = np.deg2rad(np.asarray(convergence_degrees, dtype=np.float64))
     true_east = east * np.cos(angle) - north * np.sin(angle)
     true_north = east * np.sin(angle) + north * np.cos(angle)
     return true_east, true_north
@@ -164,3 +164,98 @@ def linear_drift(time_seconds, rate_per_hour, reference_time=None):
     if reference_time is None:
         reference_time = float(finite.min()) if finite.size else 0.0
     return float(rate_per_hour) * (time_seconds - float(reference_time)) / 3600.0
+
+
+def magnetic_line_corrections(time, east, north, observed, *, lag=0.0, cosine=0.0,
+                              sine=0.0, radius=3, threshold=4.5, convergence=0.0,
+                              base_time=None, base_values=None):
+    """Ordered projected line -> base, lagged, heading, heading term, corrected, spike, valid.
+
+    Time/lag are seconds, coordinates metres, magnetic values nT, convergence
+    degrees. Sequence: lag, optional Hampel, base subtraction, heading addition.
+    No extrapolation; NaN edges are retained. Returns records and spike count.
+    """
+    time, east, north, observed = map(np.asarray, (time, east, north, observed))
+    shifted = lag_shift(time.astype(float), observed.astype(float), lag)
+    if radius > 0:
+        shifted, spikes = hampel_filter_1d(shifted, radius, threshold)
+    else:
+        spikes = np.zeros(shifted.shape, dtype=bool)
+    east_velocity, north_velocity = segment_velocity(
+        east.astype(float), north.astype(float), time.astype(float)
+    )
+    true_east, true_north = rotate_grid_velocity_to_true(
+        east_velocity, north_velocity, convergence
+    )
+    heading = azimuth_from_velocity(true_east, true_north)
+    head_term = heading_correction(heading, cosine, sine)
+    if base_time is not None:
+        base_term = interpolate_base_variation(time.astype(float), base_time, base_values)
+    else:
+        base_term = np.zeros(time.shape, dtype=float)
+    corrected = shifted - base_term + head_term
+    records = []
+    for index in range(len(time)):
+        valid = bool(np.isfinite(corrected[index]))
+        records.append((
+            float(base_term[index]),
+            float(shifted[index]),
+            float(heading[index]),
+            float(head_term[index]),
+            float(corrected[index]),
+            bool(spikes[index]),
+            valid,
+        ))
+    return records, int(spikes.sum())
+
+
+def gravity_record_correction(observed, drift, tide, eotvos, eotvos_sign=-1.0):
+    """Compose mGal terms in historical subtraction/addition order.
+
+    Returns drift, tide, Eotvos, corrected, valid. Tide must be a numeric
+    supplied correction (zero when unused); None retains the legacy TypeError.
+    eotvos_sign is -1 (subtract), +1 (add), or 0 (do not apply).
+    """
+    if any(np.ndim(term) for term in (observed, drift, tide, eotvos)):
+        observed, drift, tide, eotvos = np.broadcast_arrays(
+            *(np.asarray(term, dtype=float) for term in (observed, drift, tide, eotvos))
+        )
+        valid = np.isfinite(observed + drift + tide + eotvos)
+        corrected = np.where(valid, observed - drift - tide + eotvos_sign * eotvos, np.nan)
+        return drift, tide, eotvos, corrected, valid
+    valid = tide is not None and np.isfinite(eotvos)
+    corrected = (
+        float(observed) - drift - float(tide)
+        + eotvos_sign * eotvos
+        if valid else None
+    )
+    return (
+        float(drift),
+        float(tide),
+        float(eotvos),
+        None if corrected is None else float(corrected),
+        bool(valid),
+    )
+
+
+def gravity_line_terms(time, east, north, latitude, drift_rate, drift_reference, convergence=0.0):
+    """Ordered metre coordinates/seconds -> Eotvos and drift mGal.
+
+    Latitude/convergence are degrees; drift_rate is mGal/hour. The reference
+    time must be shared across all lines of a survey, not reset per line.
+    """
+    time, east, north = map(np.asarray, (time, east, north))
+    east_velocity, north_velocity = segment_velocity(east, north, time.astype(float))
+    east_velocity, north_velocity = rotate_grid_velocity_to_true(
+        east_velocity, north_velocity, convergence
+    )
+    eotvos = eotvos_correction(latitude, east_velocity, north_velocity)
+    drift = linear_drift(
+        time.astype(float), drift_rate, reference_time=drift_reference
+    )
+    return eotvos, drift
+
+
+def survey_drift_reference(times):
+    """Earliest retained survey time in seconds, shared by every line."""
+    return float(np.min(times))

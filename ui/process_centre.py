@@ -178,6 +178,7 @@ class ProcessCentre(QDialog):
             (
                 a
                 for a in QgsApplication.processingRegistry().algorithms()
+                if not hasattr(a, "legacy_id")
                 if a.id().startswith("terraworkbench:")
             ),
             key=lambda a: (a.group(), a.displayName()),

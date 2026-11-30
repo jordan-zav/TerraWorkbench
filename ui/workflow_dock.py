@@ -10,6 +10,7 @@ import inspect
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+from time import monotonic
 import re
 
 import numpy as np
@@ -21,6 +22,7 @@ from qgis.PyQt.QtCore import (
     QProcessEnvironment,
     QRectF,
     QSize,
+    QTimer,
     Qt,
     QUrl,
     QUrlQuery,
@@ -74,12 +76,17 @@ from qgis.core import (
     QgsProcessingException,
     QgsProcessingFeedback,
     QgsProcessingMultiStepFeedback,
+    QgsProcessingParameterEnum,
     QgsProcessingParameterNumber,
     QgsProcessingParameterRasterLayer,
+    QgsProcessingParameterRasterDestination,
+    QgsProcessingParameterExtent,
     QgsProcessingUtils,
     QgsProject,
     QgsRasterLayer,
+    QgsRectangle,
     QgsSettings,
+    QgsUnitTypes,
     QgsVectorLayer,
 )
 
@@ -91,11 +98,14 @@ from ..qgis_plugin.qgis_compat import (
     qt_enum,
 )
 from ..qgis_plugin.raster_io import (
+    raster_window,
     read_raster,
     restore_raster_order,
+    spectral_context,
     to_regular_data_array,
     write_geotiff,
 )
+from ..qgis_plugin.crs_utils import require_metre_projected_crs
 from .knowledge_content import CHAPTERS, LANGUAGES, chapter_text
 from ..compat.spectral import (
     apply_spectrum,
@@ -129,6 +139,7 @@ from ..qgis_plugin.geosoft_runtime import (
     GeosoftRuntime,
     find_geosoft_runtime,
 )
+from .filter_search import filter_search_index, matches_filter, search_words
 from .i18n import language, text, translate
 from .settings_dialog import (
     KEY_ADD_RESULT,
@@ -148,6 +159,22 @@ PIPELINE_FORMAT_VERSION = 1
 _FIXED_PARAMETERS = {"INPUT", "BAND", "OUTPUT"}
 _SEARCH_TEXT_ROLE = int(qt_enum(Qt, "ItemDataRole", "UserRole")) + 1
 BRAND_ICON_PATH = PLUGIN_ROOT / "assets" / "branding" / "terraworkbench-icon.png"
+STACK_DERIVED = "TerraWorkbench/filterStackDerived"
+_MAGNETIC_RTP = PLUGIN_PREFIX + "reduction_to_pole_igrf"
+_DERIVATIVE_FILTERS = frozenset({
+    "first_vertical_derivative", "second_vertical_derivative", "total_horizontal_derivative",
+    "tilt", "total_gradient_amplitude", "horizontal_tilt", "theta_angle",
+    "directional_horizontal_gradient",
+    "mag_dx", "mag_dy", "mag_dz", "mag_dz2", "mag_thdr", "mag_tilt", "mag_as",
+    "mag_tdx", "mag_theta", "mag_directional_horizontal_gradient",
+    "grav_dx", "grav_dy", "grav_dz", "grav_dz2", "grav_thdr", "grav_tga", "grav_tilt",
+    "derivative_easting", "derivative_northing", "derivative_upward",
+    "fft_derivative_easting", "fft_derivative_northing", "fft_derivative_upward",
+    "fft_directional_derivative",
+})
+_CONTINUATION_FILTERS = {
+    "upward_continuation", "mag_upward_continuation", "grav_upward_continuation",
+}
 
 _KNOWLEDGE_REPOSITORIES = (
     (
@@ -197,6 +224,11 @@ _KNOWLEDGE_REPOSITORIES = (
                 "SGTool",
                 "https://github.com/swaxi/SGTool",
                 "Plugin QGIS/ArcGIS para cálculos de campos potenciales.",
+            ),
+            (
+                "GRD_Loader",
+                "https://github.com/Loop3D/grd_loader",
+                "Plugin QGIS de Mark Jessell para cargar grillas GRD de Oasis montaj.",
             ),
             (
                 "QGIS",
@@ -296,6 +328,7 @@ _REPOSITORY_DESCRIPTIONS_EN = {
     "xrft": "FFT with labelled xarray dimensions and coordinates.",
     "PyGMI": "Open magnetic, gravity, raster and modelling suite.",
     "SGTool": "QGIS/ArcGIS plugin for potential-field calculations.",
+    "GRD_Loader": "Mark Jessell's QGIS plugin for loading Oasis montaj GRD grids.",
     "QGIS": "Host application, Processing framework, tasks and raster providers.",
     "SimPEG": "Gravity, magnetic, MVI, regularization and joint inversion.",
     "discretize": "TensorMesh, TreeMesh and numerical operators.",
@@ -336,7 +369,22 @@ class PipelineStep:
             raise ValueError("Invalid TerraWorkbench pipeline step")
         if _FIXED_PARAMETERS.intersection(parameters):
             raise ValueError("Pipeline steps cannot override input, band or output")
-        return cls(algorithm_id, dict(parameters))
+        return cls(algorithm_id, saved_filter_parameters(algorithm_id, parameters))
+
+
+def saved_filter_parameters(algorithm_id, parameters):
+    """Preserve the historical default in old recipes that omitted the angle."""
+    restored = dict(parameters)
+    if algorithm_id in {PLUGIN_PREFIX + "tilt", PLUGIN_PREFIX + "mag_tilt"}:
+        restored.setdefault("VERTICAL_POSITIVE", 0)
+    if algorithm_id == PLUGIN_PREFIX + "reduction_to_pole":
+        restored.setdefault("INCLINATION", -20.0)
+    elif algorithm_id.removeprefix(PLUGIN_PREFIX) in {
+        "reduction_to_pole_igrf", "reduction_to_equator",
+        "field_direction_transform", "magnetic_pseudogravity",
+    } and restored.get("FIELD_MODE") == 0:
+        restored.setdefault("INCLINATION", -15.0)
+    return restored
 
 
 def available_algorithms():
@@ -345,27 +393,39 @@ def available_algorithms():
         algorithm
         for algorithm in QgsApplication.processingRegistry().algorithms()
         if algorithm.id().startswith(PLUGIN_PREFIX)
+        and not hasattr(algorithm, "legacy_id")
         and isinstance(
             algorithm.parameterDefinition("INPUT"), QgsProcessingParameterRasterLayer
         )
         and all(
             parameter.name() in _FIXED_PARAMETERS
             or isinstance(parameter, QgsProcessingParameterNumber)
+            or (algorithm.name() == "tilt"
+                and isinstance(parameter, QgsProcessingParameterEnum))
             for parameter in algorithm.parameterDefinitions()
         )
     ]
-    return sorted(
-        algorithms, key=lambda algorithm: (algorithm.group(), algorithm.displayName())
-    )
+    preferred_rtp = next((item for item in algorithms if item.id() == _MAGNETIC_RTP), None)
+    if preferred_rtp is None:
+        return sorted(algorithms, key=lambda algorithm: (algorithm.group(), algorithm.displayName()))
+
+    def display_order(algorithm):
+        if algorithm.id() == _MAGNETIC_RTP:
+            return preferred_rtp.group(), 0, algorithm.displayName()
+        if algorithm.name() == "reduction_to_pole":
+            return preferred_rtp.group(), 1, algorithm.displayName()
+        return algorithm.group(), 1, algorithm.displayName()
+
+    return sorted(algorithms, key=display_order)
 
 
 def algorithm_defaults(algorithm):
-    """Return editable numeric defaults for an algorithm."""
+    """Return editable defaults for a filter."""
     defaults = {}
     for parameter in algorithm.parameterDefinitions():
         if parameter.name() in _FIXED_PARAMETERS:
             continue
-        if not isinstance(parameter, QgsProcessingParameterNumber):
+        if not isinstance(parameter, (QgsProcessingParameterNumber, QgsProcessingParameterEnum)):
             raise ValueError(
                 f"Unsupported pipeline parameter {parameter.name()} in {algorithm.id()}"
             )
@@ -378,8 +438,34 @@ def algorithm_domain(algorithm):
     return getattr(algorithm, "processing_domain", "GRID / UNSPECIFIED")
 
 
+def _is_derivative(step):
+    return step.algorithm_id.removeprefix(PLUGIN_PREFIX) in _DERIVATIVE_FILTERS
+
+
+def _stack_step_label(layer, step, algorithm):
+    name = step.algorithm_id.removeprefix(PLUGIN_PREFIX)
+    if name in {"total_gradient_amplitude", "mag_as", "grav_tga"}:
+        return "TGA/AS"
+    if name in _CONTINUATION_FILTERS:
+        height = step.parameters.get("HEIGHT")
+        if height in (None, ""):
+            height = algorithm.parameterDefinition("HEIGHT").defaultValue()
+        units = QgsUnitTypes.toAbbreviatedString(layer.crs().mapUnits())
+        return f"UC {float(height):g} {units}".rstrip()
+    if name == "reduction_to_pole_igrf":
+        mode = step.parameters.get("FIELD_MODE")
+        if mode in (None, ""):
+            mode = algorithm.parameterDefinition("FIELD_MODE").defaultValue()
+        return "RTP IGRF" if int(mode) == 1 else "RTP manual"
+    if name == "reduction_to_pole":
+        return "RTP Harmonica"
+    label = re.sub(r"^(?:\d+\s+)?(?:\[[^]]+\]\s*)+", "", algorithm.displayName())
+    return label.split(" — ", 1)[0]
+
+
 def _safe_output_stem(index, algorithm):
-    stem = re.sub(r"[^0-9A-Za-z_-]+", "_", algorithm.name()).strip("_")
+    name = "mag_tga" if algorithm.name() == "mag_as" else algorithm.name()
+    stem = re.sub(r"[^0-9A-Za-z_-]+", "_", name).strip("_")
     return f"{index:02d}_{stem or 'result'}"
 
 
@@ -392,6 +478,7 @@ def run_filter_stack(
     feedback=None,
     output_directory=None,
     keep_intermediate=False,
+    final_extent=None,
 ):
     """Run a stack, combining compatible FFT operators into one forward FFT."""
     if not steps:
@@ -409,19 +496,29 @@ def run_filter_stack(
         output_path.mkdir(parents=True, exist_ok=True)
 
     from ..algorithms.spectral_filters import SpectralFilterBase
+    from ..algorithms.magnetic_filters import TiltAlgorithm
 
     spectral_algorithms = [
         QgsApplication.processingRegistry().algorithmById(step.algorithm_id)
         for step in steps
     ]
+    terminal_tilt = (
+        isinstance(spectral_algorithms[-1], TiltAlgorithm)
+        and spectral_algorithms[-1].uses_prepared_grid(steps[-1].parameters, context)
+    )
+    transfer_algorithms = spectral_algorithms[:-1] if terminal_tilt else spectral_algorithms
     if all(
-        isinstance(algorithm, SpectralFilterBase) for algorithm in spectral_algorithms
+        isinstance(algorithm, SpectralFilterBase) and getattr(algorithm, "supports_combined_fft", True)
+        for algorithm in transfer_algorithms
     ):
         preprocessing = [
             algorithm.preprocessing_values(step.parameters, context)
-            for algorithm, step in zip(spectral_algorithms, steps)
+            for algorithm, step in zip(transfer_algorithms, steps)
         ]
         if all(values[:3] == preprocessing[0][:3] for values in preprocessing[1:]):
+            if terminal_tilt:
+                first = preprocessing[0][:3] if preprocessing else (0, 25., 100.)
+                preprocessing.append((*first, False))
             return _run_combined_spectral_stack(
                 input_raster,
                 band,
@@ -432,7 +529,14 @@ def run_filter_stack(
                 base_feedback,
                 output_path,
                 keep_intermediate,
+                final_extent=final_extent,
+                terminal_tilt=terminal_tilt,
             )
+    if final_extent is not None:
+        raise QgsProcessingException(text(
+            "A final extent requires spectral filters with the same FFT preprocessing. Tilt with FFT or central X/Y derivatives can be the last filter.",
+            "La extensión final requiere filtros espectrales con la misma preparación FFT. Tilt con derivadas X/Y FFT o centrales puede ser el último filtro.",
+            "A extensão final requer filtros espectrais com a mesma preparação FFT. Tilt com derivadas X/Y FFT ou centrais pode ser o último filtro."))
 
     current_input = input_raster
     outputs = []
@@ -452,6 +556,8 @@ def run_filter_stack(
             "INPUT": current_input,
             "BAND": int(band),
         }
+        if algorithm.name() == "rtp_tilt":
+            parameters.setdefault("TILT", QgsProcessing.TEMPORARY_OUTPUT)
         persist = output_path is not None and (keep_intermediate or index == last_index)
         if persist:
             parameters["OUTPUT"] = str(
@@ -484,6 +590,9 @@ def _run_combined_spectral_stack(
     output_path,
     keep_intermediate,
     temporary_prefix=None,
+    *,
+    final_extent=None,
+    terminal_tilt=False,
 ):
     """Apply compatible Fourier operators to one prepared forward transform."""
     source_layer = (
@@ -493,44 +602,62 @@ def _run_combined_spectral_stack(
     )
     if not source_layer.isValid():
         raise QgsProcessingException("The FFT stack input raster is not valid.")
-    grid = read_raster(source_layer, int(band))
-    orientation = to_regular_data_array(grid, fill_missing=True)
+    source_grid = read_raster(source_layer, int(band))
+    grid, crop = source_grid, (slice(0, source_grid.values.shape[0]), slice(0, source_grid.values.shape[1]))
+    if final_extent is not None:
+        try:
+            require_metre_projected_crs(source_grid.projection, "Spectral final extent")
+        except ValueError as error:
+            raise QgsProcessingException(str(error)) from error
+        grid, crop = spectral_context(source_grid, final_extent, feedback)
+    elif terminal_tilt and source_layer.crs().isGeographic():
+        raise QgsProcessingException("Tilt requires a projected CRS.")
+    orientation = to_regular_data_array(grid, fill_missing=not terminal_tilt, allow_missing=True)
     data = orientation.data
-    northing = np.asarray(data.coords["northing"])
-    easting = np.asarray(data.coords["easting"])
-    spacing_northing = abs(float(northing[1] - northing[0]))
-    spacing_easting = abs(float(easting[1] - easting[0]))
+    spacing_northing = abs(grid.geotransform[5])
+    spacing_easting = abs(grid.geotransform[1])
     detrend, padding, taper, _restore = preprocessing[0]
-    prepared, fft_state = prepare_fft_grid(data.values, detrend, padding, taper)
-    k_east, k_north, radial = frequency_grid(
+    try:
+        prepared, fft_state = prepare_fft_grid(data.values, detrend, padding, taper)
+    except ValueError as error:
+        raise QgsProcessingException(str(error)) from error
+    frequencies = frequency_grid(
         prepared.shape, spacing_northing, spacing_easting
     )
     transformed = np.fft.fft2(prepared)
     combined = np.ones(prepared.shape, dtype=np.complex128)
-    source_values = grid.values
+    source_values = restore_raster_order(data.values, orientation) if terminal_tilt else grid.values
     outputs = []
     last_index = len(steps)
     feedback.pushInfo(
         "Combined FFT stack: one detrend/padding stage and one forward transform; "
         f"{last_index} transfer operators."
     )
+    padded = prepared
+    if terminal_tilt:
+        grid.metadata = dict(grid.metadata,
+                             TW_NODATA="Nearest-filled FFT workspace only; original mask restored")
+    final_grid = raster_window(grid, *crop)
     for index, (step, algorithm, settings) in enumerate(
         zip(steps, algorithms, preprocessing), start=1
     ):
         if feedback.isCanceled():
             raise QgsProcessingException("Filter stack was canceled.")
-        algorithm.prepare(grid, step.parameters, context, feedback)
-        response = algorithm.transfer(k_east, k_north, radial, step.parameters, context)
-        if not np.isfinite(response).all():
-            raise QgsProcessingException(
-                f"Non-finite FFT response: {algorithm.displayName()}"
+        if terminal_tilt and index == last_index:
+            padded = algorithm.calculate_prepared(
+                padded, frequencies, spacing_northing, spacing_easting, step.parameters, context
             )
-        combined *= response
-        filtered = finish_fft_grid(
-            apply_spectrum(transformed, combined),
-            fft_state,
-            restore_trend=settings[3],
-        )
+            stage_grid = algorithm.result_grid(final_grid, step.parameters, context)
+            stage_grid.metadata["TW_TILT_UNITS"] = "degrees"
+        else:
+            algorithm.prepare(source_grid, step.parameters, context, feedback)
+            response = algorithm.transfer(*frequencies, step.parameters, context)
+            if not np.isfinite(response).all():
+                raise QgsProcessingException(f"Non-finite FFT response: {algorithm.displayName()}")
+            combined *= response
+            padded = apply_spectrum(transformed, combined)
+            stage_grid = final_grid
+        filtered = finish_fft_grid(padded, fft_state, restore_trend=settings[3])
         unadjusted = restore_raster_order(filtered, orientation)
         values = algorithm.finalize_values(unadjusted, source_values, step.parameters, context)
         source_values = unadjusted
@@ -538,7 +665,7 @@ def _run_combined_spectral_stack(
         if persist:
             destination = output_path / f"{_safe_output_stem(index, algorithm)}.tif"
         elif temporary_prefix:
-            destination = Path(temporary_prefix + f"-{index}.tif")
+            destination = temporary_prefix + f"-{index}.tif"
         else:
             destination = Path(
                 QgsProcessingUtils.generateTempFilename(
@@ -547,10 +674,11 @@ def _run_combined_spectral_stack(
             )
         write_geotiff(
             str(destination),
-            values,
-            grid,
+            values[crop],
+            stage_grid,
             f"Combined FFT stack through {algorithm.displayName()}",
             output_nodata=float("nan"),
+            unit=stage_grid.unit if terminal_tilt else None,
         )
         outputs.append(str(destination))
         feedback.setProgress(100.0 * index / last_index)
@@ -1036,6 +1164,14 @@ class FilterStackDock(QDockWidget):
         self.quick_tools.setColumnStretch(3, 1)
         self._quick_tools_wrapped = None
         self.workspace_button = QToolButton()
+        # Main entry to survey databases: highlighted so it reads as the primary action.
+        self.workspace_button.setObjectName("twDatabasesButton")
+        self.workspace_button.setStyleSheet(
+            "QToolButton#twDatabasesButton { background-color: palette(highlight);"
+            " color: palette(highlighted-text); font-weight: 600; border-radius: 3px;"
+            " padding: 3px 10px; }"
+            "QToolButton#twDatabasesButton:hover { background-color: palette(dark); }"
+        )
         self.workspace_button.clicked.connect(lambda: self.workspaceRequested.emit("", ""))
         layout.addLayout(self.quick_tools)
 
@@ -1091,6 +1227,10 @@ class FilterStackDock(QDockWidget):
         self.empty_stack_note.setWordWrap(True)
         self.empty_stack_note.setAlignment(qt_enum(Qt, "AlignmentFlag", "AlignCenter"))
         layout.addWidget(self.empty_stack_note)
+        self.derivative_warning = QLabel()
+        self.derivative_warning.setWordWrap(True)
+        self.derivative_warning.setObjectName("TerraWorkbenchEmptyState")
+        layout.addWidget(self.derivative_warning)
 
         self.step_list = QListWidget()
         self.step_list.setObjectName("TerraWorkbenchStepList")
@@ -1208,15 +1348,19 @@ class FilterStackDock(QDockWidget):
         )
         self.domain_note.setWordWrap(True)
         picker_layout.addWidget(self.domain_note)
-        self.search_label = QLabel("Search by method, group or abbreviation")
+        self.search_label = QLabel()
         picker_layout.addWidget(self.search_label)
         self.algorithm_search = QLineEdit()
-        self.algorithm_search.setPlaceholderText("RTP, upward, THDR, Butterworth…")
+        self.algorithm_search.setClearButtonEnabled(True)
+        self.search_label.setBuddy(self.algorithm_search)
         picker_layout.addWidget(self.algorithm_search)
         self.algorithm_list = QListWidget()
         self.algorithm_list.setAlternatingRowColors(True)
         self.algorithm_list.setSpacing(4)
         picker_layout.addWidget(self.algorithm_list, 1)
+        self.algorithm_search_status = QLabel()
+        self.algorithm_search_status.setWordWrap(True)
+        picker_layout.addWidget(self.algorithm_search_status)
         picker_buttons = QHBoxLayout()
         picker_buttons.addStretch(1)
         self.close_picker = QPushButton("Close")
@@ -1246,6 +1390,11 @@ class FilterStackDock(QDockWidget):
         self.review_stages_button.setEnabled(False)
         self.review_stages_button.clicked.connect(self.review_stages)
         output_layout.addWidget(self.review_stages_button, 2, 0, 1, 2)
+        self.final_extent_label = QLabel()
+        self.final_extent_edit = QLineEdit()
+        self.final_extent_edit.setPlaceholderText("E min, E max, N min, N max")
+        output_layout.addWidget(self.final_extent_label, 3, 0, 1, 2)
+        output_layout.addWidget(self.final_extent_edit, 4, 0, 1, 2)
         layout.addWidget(self.output_group)
 
         self.file_grid = QGridLayout()
@@ -1374,6 +1523,7 @@ class FilterStackDock(QDockWidget):
         self.step_list.model().rowsRemoved.connect(self._update_stack_state)
         self.step_list.model().rowsMoved.connect(self._update_stack_state)
         self.step_list.currentRowChanged.connect(self._update_stack_state)
+        self.layer_combo.currentIndexChanged.connect(self._update_stack_state)
         self._update_stack_state()
 
     def _apply_visual_style(self):
@@ -1449,6 +1599,22 @@ class FilterStackDock(QDockWidget):
             ).format(count=count)
         )
         self.empty_stack_note.setVisible(count == 0)
+        layer = self._selected_raster()
+        derived = bool(layer and layer.customProperty(STACK_DERIVED, False))
+        repeated = False
+        for step in self.steps():
+            if _is_derivative(step):
+                repeated |= derived
+                derived = True
+        self.derivative_warning.setText(text(
+            "This stack applies a derivative to a derivative. To make separate products, "
+            "select the same RTP output as input for each stack.",
+            "Esta pila aplica una derivada sobre otra. Para obtener productos separados, "
+            "seleccione la misma salida de RTP como entrada de cada pila.",
+            "Esta pilha aplica uma derivada sobre outra. Para obter produtos separados, "
+            "selecione a mesma saída de RTP como entrada de cada pilha.",
+        ))
+        self.derivative_warning.setVisible(repeated)
         self.run_button.setEnabled(count > 0 and self.layer_combo.count() > 0)
         self.save_button.setEnabled(count > 0)
         self.clear_button.setEnabled(count > 0)
@@ -1598,16 +1764,20 @@ class FilterStackDock(QDockWidget):
             self.domain_filter.setItemText(index, translate(label))
         self.search_label.setText(
             text(
-                "Search by method, group or abbreviation",
-                "Buscar por método, grupo o abreviatura",
+                "Search by name, alias, group or domain",
+                "Buscar por nombre, alias, grupo o dominio",
+                "Buscar por nome, alias, grupo ou domínio",
             )
         )
         self.algorithm_search.setPlaceholderText(
-            "RTP, upward, THDR, Butterworth…"
-            if language() == "en"
-            else "RTP, ascendente, THDR, Butterworth…"
-            if language() == "es"
-            else "RTP, ascendente, THDR, Butterworth…"
+            text("ASIG, tilt, upward, Fourier…",
+                 "ASIG, tilt, ascendente, Fourier…",
+                 "ASIG, tilt, ascendente, Fourier…")
+        )
+        self.algorithm_search_status.setText(
+            text("No filters match the search.",
+                 "Ningún filtro coincide con la búsqueda.",
+                 "Nenhum filtro corresponde à busca.")
         )
         self.close_picker.setText(text("Close", "Cerrar"))
         self.output_group.setTitle(text("Outputs", "Salidas"))
@@ -1630,6 +1800,14 @@ class FilterStackDock(QDockWidget):
         self.keep_intermediate.setText(
             text("Save every intermediate raster", "Guardar cada ráster intermedio")
         )
+        self.final_extent_label.setText(text(
+            "Spectral final extent (optional, input CRS)",
+            "Extensión final espectral (opcional, CRS de entrada)",
+            "Extensão final espectral (opcional, SRC de entrada)"))
+        self.final_extent_edit.setToolTip(text(
+            "Enter four bounds in metres. Up to 10 km of real data around the bounds are used before cropping the outputs.",
+            "Introduce cuatro límites en metros. Se usan hasta 10 km de datos reales alrededor antes de recortar las salidas.",
+            "Insira quatro limites em metros. São usados até 10 km de dados reais ao redor antes de recortar as saídas."))
         self.import_button.setText(text("Import…", "Importar…"))
         self.knowledge_button.setText(text("Knowledge…", "Conocimiento…"))
         self.load_button.setText(text("Load stack…", "Cargar pila…"))
@@ -1742,6 +1920,7 @@ class FilterStackDock(QDockWidget):
 
     def _connect_project(self):
         project = QgsProject.instance()
+        self._project_work_directory = project_work_directory(project)
         project.layersAdded.connect(self.refresh_layers)
         project.layersRemoved.connect(self.refresh_layers)
         project.writeProject.connect(self.warn_temporary_imports)
@@ -1830,11 +2009,15 @@ class FilterStackDock(QDockWidget):
         self.algorithm_combo.clear()
         self.algorithm_list.clear()
         self._algorithm_labels.clear()
+        locale = language()
         for algorithm in available_algorithms():
-            label = (
-                f"[{translate(algorithm_domain(algorithm))}] "
-                f"{algorithm.group()} — {algorithm.displayName()}"
-            )
+            title = algorithm.displayName()
+            if algorithm.id() == _MAGNETIC_RTP:
+                title += " · " + text(
+                    "Recommended for magnetic data", "Recomendado para datos magnéticos",
+                    "Recomendado para dados magnéticos",
+                )
+            label = f"[{translate(algorithm_domain(algorithm))}] {algorithm.group()} — {title}"
             self._algorithm_labels[algorithm.id()] = label
             self.algorithm_combo.addItem(label, algorithm.id())
             self.algorithm_combo.setItemData(
@@ -1847,14 +2030,19 @@ class FilterStackDock(QDockWidget):
             # overlapping text on Windows/QGIS dark themes.
             item = QListWidgetItem()
             item.setData(qt_enum(Qt, "ItemDataRole", "UserRole"), algorithm.id())
-            item.setData(_SEARCH_TEXT_ROLE, label)
+            english_domain = algorithm_domain(algorithm)
+            indexed_words = filter_search_index(
+                algorithm.id(), locale, algorithm.displayName(), algorithm.group(),
+                algorithm.raster_group[1], translate(english_domain), english_domain,
+            )
+            item.setData(_SEARCH_TEXT_ROLE, sorted(indexed_words))
             item.setToolTip(label)
             self.algorithm_list.addItem(item)
             row = QWidget(self.algorithm_list)
             row_layout = QHBoxLayout(row)
             row_layout.setContentsMargins(2, 1, 2, 1)
             choose_button = ElidedButton(
-                algorithm.displayName()
+                title
                 + "\n"
                 + translate(algorithm_domain(algorithm))
                 + " · "
@@ -1904,31 +2092,32 @@ class FilterStackDock(QDockWidget):
         self.algorithm_button.setText(label)
         self.algorithm_button.setToolTip(label)
 
-    def filter_algorithm_picker(self, text):
-        words = text.casefold().split()
+    def filter_algorithm_picker(self, query):
+        words = search_words(query)
         selected_domain = self.domain_filter.currentData()
+        has_match = False
         for index in range(self.algorithm_list.count()):
             item = self.algorithm_list.item(index)
-            label = str(item.data(_SEARCH_TEXT_ROLE) or "").casefold()
+            indexed_words = item.data(_SEARCH_TEXT_ROLE)
             algorithm = self._algorithm(
                 item.data(qt_enum(Qt, "ItemDataRole", "UserRole"))
             )
             domain = algorithm_domain(algorithm).upper() if algorithm else ""
-            category = (
-                "MIXED"
-                if "MIXED" in domain
-                else "MODEL"
-                if "MODEL" in domain
-                else "FREQUENCY"
-                if "FREQUENCY" in domain
-                else "SPACE"
-                if "SPACE" in domain or "SPATIAL" in domain
-                else "OTHER"
+            if domain.startswith("MIXED OR FREQUENCY"):
+                categories = {"MIXED", "FREQUENCY"}
+            else:
+                categories = {domain.split(" / ", 1)[0]}
+                if "SPATIAL" in categories:
+                    categories = {"SPACE"}
+                elif "PHYSICAL MODEL" in categories:
+                    categories = {"MODEL"}
+            matches = (
+                (not selected_domain or selected_domain in categories)
+                and matches_filter(words, indexed_words)
             )
-            item.setHidden(
-                not all(word in label for word in words)
-                or bool(selected_domain and selected_domain != category)
-            )
+            item.setHidden(not matches)
+            has_match |= matches
+        self.algorithm_search_status.setVisible(not has_match)
 
     def choose_algorithm_item(self, item):
         algorithm_id = item.data(qt_enum(Qt, "ItemDataRole", "UserRole"))
@@ -1978,7 +2167,7 @@ class FilterStackDock(QDockWidget):
         label = algorithm.displayName() if algorithm else step.algorithm_id
         if algorithm:
             domain = translate(algorithm_domain(algorithm))
-            item.setText(f"[{domain}] {label}")
+            item.setText(f"{algorithm.group()} — {label}")
             item.setToolTip(f"{domain} | {algorithm.group()} — {label}")
         else:
             item.setText(label)
@@ -2073,17 +2262,23 @@ class FilterStackDock(QDockWidget):
             # Provider refresh deletes its C++ parameter objects. Editors must
             # own copies so switching language cannot invalidate unsaved values.
             parameter = definition.clone()
-            editor = QLineEdit()
             value = step.parameters.get(parameter.name())
-            editor.setText("" if value is None else str(value))
-            optional = processing_parameter_is_optional(parameter)
-            editor.setPlaceholderText(
-                text("Optional", "Opcional")
-                if optional
-                else text("Required", "Obligatorio")
-            )
-            editor.editingFinished.connect(self.update_current_parameters)
-            editor.textChanged.connect(self.live_preview.schedule)
+            if isinstance(parameter, QgsProcessingParameterEnum):
+                editor = QComboBox()
+                editor.addItems(parameter.options())
+                editor.setCurrentIndex(parameter.defaultValue() if value is None else int(value))
+                editor.currentIndexChanged.connect(self.update_current_parameters)
+                editor.currentIndexChanged.connect(self.live_preview.schedule)
+            else:
+                editor = QLineEdit("" if value is None else str(value))
+                optional = processing_parameter_is_optional(parameter)
+                editor.setPlaceholderText(
+                    text("Optional", "Opcional")
+                    if optional
+                    else text("Required", "Obligatorio")
+                )
+                editor.editingFinished.connect(self.update_current_parameters)
+                editor.textChanged.connect(self.live_preview.schedule)
             self._parameter_editors[parameter.name()] = (editor, parameter)
             self.parameter_form.addRow(parameter.description(), editor)
             editable += 1
@@ -2165,6 +2360,8 @@ class FilterStackDock(QDockWidget):
                 ).format(source=source),
             )
             return None
+        from ..qgis_plugin.georamp import apply_default_ramp
+        apply_default_ramp(layer)
         QgsProject.instance().addMapLayer(layer)
         self.refresh_layers()
         index = self.layer_combo.findData(layer.id())
@@ -2347,6 +2544,8 @@ class FilterStackDock(QDockWidget):
         if suffix in {".tif", ".tiff"}:
             layer = QgsRasterLayer(str(source), source.stem)
             if layer.isValid():
+                from ..qgis_plugin.georamp import apply_default_ramp
+                apply_default_ramp(layer)
                 QgsProject.instance().addMapLayer(layer)
                 self.refresh_layers()
                 index = self.layer_combo.findData(layer.id())
@@ -2395,6 +2594,18 @@ class FilterStackDock(QDockWidget):
             return GeosoftRuntime(dependency_directory(), None, Path(python_command()),
                                   standalone=True, redist=redist)
         return None
+
+    @staticmethod
+    def _geosoft_progress_label(label, current, total, started):
+        if total <= 0:
+            return label
+        percent = min(100.0, 100 * current / total)
+        if 0 < current < total:
+            seconds = round((monotonic() - started) * (total - current) / current)
+            minutes, seconds = divmod(seconds, 60)
+            remaining = text("est. remaining", "restante estimado", "restante estimado")
+            return f"{label} · {percent:.1f}% · {remaining} {minutes}:{seconds:02d}"
+        return f"{label} · {percent:.1f}%"
 
     def import_geosoft_gdb(self, source=None, *, choose_destination=False):
         """Ignore repeated import events while a prompt or conversion is active."""
@@ -2528,35 +2739,100 @@ class FilterStackDock(QDockWidget):
             starting_message, text("Cancel", "Cancelar"), 0, 0, self
         )
         progress.setWindowTitle("TerraWorkbench — Geosoft GeoDatabase")
-        progress.setWindowModality(qt_enum(Qt, "WindowModality", "WindowModal"))
         progress.setMinimumDuration(0)
         progress.setAutoClose(False)
+        progress.setAutoReset(False)
         self._geosoft_process = process
         self._geosoft_progress = progress
-        cancelled = {"value": False}
+        cancelled = timed_out = finishing = False
+        pending_output = b""
+        previous_phase, phase_started = "", monotonic()
+        watchdog = QTimer(process)
+        watchdog.setSingleShot(True)
+        watchdog.setTimerType(qt_enum(Qt, "TimerType", "PreciseTimer"))
+        watchdog.setInterval(60_000)
+        access_message = text(
+            "Geosoft GX could not obtain access. Sign in to Seequent Connect and check its connection and license, then retry.",
+            "Geosoft GX no pudo obtener acceso. Inicie sesión en Seequent Connect y compruebe la conexión y la licencia antes de reintentar.",
+            "O Geosoft GX não conseguiu obter acesso. Entre no Seequent Connect e verifique a conexão e a licença antes de tentar novamente.",
+        )
+
+        labels = {
+            "source": text("Checking source…", "Comprobando el original…", "Verificando o original…"),
+            "copy": text("Copying source for the GX reader…", "Copiando el original para el lector GX…", "Copiando o original para o leitor GX…"),
+            "ready": text("Reading Geosoft metadata…", "Leyendo metadatos Geosoft…", "Lendo metadados Geosoft…"),
+            "archive": text("Reading GX and writing archive", "Leyendo GX y guardando el archivo", "Lendo GX e gravando o arquivo"),
+            "verify": text("Verifying archive", "Verificando el archivo", "Verificando o arquivo"),
+            "seal": text("Rechecking source", "Volviendo a comprobar el original", "Verificando novamente o original"),
+        }
+
+        def timeout():
+            nonlocal timed_out
+            timed_out = True
+            process.kill()
 
         def update_progress():
-            output_text = (
-                bytes(process.readAllStandardOutput()).decode(errors="replace").strip()
-            )
-            if output_text:
-                progress.setLabelText(output_text.splitlines()[-1])
+            nonlocal pending_output, previous_phase, phase_started
+            lines = (pending_output + bytes(process.readAllStandardOutput())).split(b"\n")
+            pending_output = lines.pop()
+            for raw in lines:
+                if finishing or cancelled or timed_out:
+                    break
+                line = raw.decode(errors="replace").strip()
+                if not line.startswith("TW_GX_PHASE "):
+                    continue
+                _, phase, *counts = line.split()
+                if phase != previous_phase:
+                    previous_phase, phase_started = phase, monotonic()
+                if phase == "wait":
+                    watchdog.start()
+                    progress.setRange(0, 0)
+                    progress.setLabelText(text(
+                        "Waiting for Geosoft GX / Seequent Connect (up to 60 seconds)…",
+                        "Esperando a Geosoft GX / Seequent Connect (hasta 60 segundos)…",
+                        "Aguardando o Geosoft GX / Seequent Connect (até 60 segundos)…",
+                    ))
+                else:
+                    watchdog.stop()
+                    if phase not in labels:
+                        continue
+                    if len(counts) == 2:
+                        current, total = map(int, counts)
+                        if total > 0:
+                            progress.setRange(0, 1000)
+                            progress.setLabelText(self._geosoft_progress_label(
+                                labels[phase], current, total, phase_started
+                            ))
+                            progress.setValue(current * 1000 // total)
+                            continue
+                    progress.setRange(0, 0)
+                    progress.setLabelText(labels[phase])
 
-        def finished(exit_code, _exit_status):
-            update_progress()
+        def finished(exit_code, _exit_status=None):
+            nonlocal finishing
+            if finishing:
+                return
+            finishing = True
+            watchdog.stop()
             error_text = (
                 bytes(process.readAllStandardError()).decode(errors="replace").strip()
-            )
+            ) or process.errorString()
             progress.canceled.disconnect(cancel_process)
             progress.close()
             process.deleteLater()
             self._geosoft_process = None
             self._geosoft_progress = None
-            if cancelled["value"]:
+            if cancelled:
                 return
             from .dependency_dialog import runtime_error_message, show_gx_error
 
-            if exit_code == 0:
+            if timed_out:
+                QMessageBox.critical(self, "TerraWorkbench", text(
+                    "Geosoft GX did not respond within 60 seconds.",
+                    "Geosoft GX no respondió en 60 segundos.",
+                    "O Geosoft GX não respondeu em 60 segundos.",
+                ) + "\n\n" + access_message)
+            elif exit_code == 0:
                 if open_archive:
                     self.import_open_archive(Path(output) / (Path(source).stem + ".twarchive"))
                 else:
@@ -2565,6 +2841,11 @@ class FilterStackDock(QDockWidget):
                 "GX_DOTNET6:", "GX_REDIST_CONFIG:", "TW_GX_CHECK:", "geodist.dll", "hostfxr",
             )):
                 show_gx_error(self, error_text)
+            elif any(term in error_text.casefold() for term in (
+                "sign-in", "sign in", "not signed in", "authentication", "licence",
+                "license", "subscription", "entitlement", "checkout", '"access_required": true',
+            )):
+                QMessageBox.critical(self, "TerraWorkbench", f"{access_message}\n\n{error_text}")
             else:
                 error_text = runtime_error_message(error_text)
                 failure_text = (
@@ -2588,18 +2869,27 @@ class FilterStackDock(QDockWidget):
                 )
 
         def cancel_process():
-            cancelled["value"] = True
+            nonlocal cancelled
+            cancelled = True
+            watchdog.stop()
             process.kill()
 
+        def process_error(error):
+            if error == qt_enum(QProcess, "ProcessError", "FailedToStart"):
+                finished(-1)
+
+        watchdog.timeout.connect(timeout)
         process.readyReadStandardOutput.connect(update_progress)
         process.finished.connect(finished)
+        process.errorOccurred.connect(process_error)
         progress.canceled.connect(cancel_process)
         progress.show()
+        watchdog.start()
         process.start(str(runtime.python), arguments)
 
     def import_open_archive(self, source=None):
         """Load a verified open copy with existing survey layers, without GX."""
-        from ..terraworkbench_core.gdb_archive import open_archive, attach_archive
+        from ..terraworkbench_core.gdb_archive import attach_archive
         if source is None:
             source, _ = QFileDialog.getOpenFileName(
                 self, text("Open converted survey archive…", "Abrir copia abierta de levantamiento…"),
@@ -2607,25 +2897,30 @@ class FilterStackDock(QDockWidget):
             )
         if not source:
             return
-        try:
-            archived, _, manifest = open_archive(source)
-            x, y = manifest.get("x_field"), manifest.get("y_field")
-            pairs = {(row["line"], row["channel"]): (row["start"], row["increment"], row["length"])
-                     for row in manifest["alignment"]}
-            if x and y and any(pairs[(line["name"], x)] != pairs[(line["name"], y)] for line in manifest["lines"]):
-                raise ValueError(text(
-                    "X/Y fiducials differ. The archive is preserved; automatic map creation would require explicit alignment.",
-                    "Los fiduciales X/Y difieren. El archivo se conserva; crear el mapa requiere una alineación explícita.",
-                ))
-        except (ValueError, OSError, KeyError) as error:
-            self._import_error(error)
-            return
+        archive = Path(source).resolve()
+        if archive.is_file():
+            archive = archive.parent.parent if archive.suffix.lower() == ".parquet" else archive.parent
 
-        def import_data(store, canceled):
-            return attach_archive(store, archived.root, canceled)
+        def import_data(store, canceled, progress):
+            started = monotonic()
 
-        name = Path(manifest["provenance"]["source_path"]).stem
-        self._start_gdb_survey_maps(str(archived.root.parent), [(name, import_data)])
+            def copied(done, total):
+                label = text("Copying verified archive", "Copiando el archivo verificado", "Copiando o arquivo verificado")
+                progress(self._geosoft_progress_label(label, done, total, started))
+
+            try:
+                return attach_archive(store, archive, canceled, copied, require_aligned_xy=True)
+            except ValueError as error:
+                message = str(error)
+                if message.startswith("X/Y fiducials differ."):
+                    message = text(
+                        message,
+                        "Los fiduciales X/Y difieren. El archivo se conserva; crear el mapa requiere una alineación explícita.",
+                        "Os fiduciais X/Y diferem. O arquivo é preservado; criar o mapa requer alinhamento explícito.",
+                    )
+                raise ValueError(message) from error
+
+        self._start_gdb_survey_maps(str(archive.parent), [(archive.stem, import_data)])
 
     def _start_gdb_survey_maps(self, folder, jobs, workspace=None):
         """Run the existing survey worker for point data from the GDB importers."""
@@ -2650,13 +2945,19 @@ class FilterStackDock(QDockWidget):
         def run(cancel, progress):
             store = SurveyStore(workspace, create=True)
             results = []
+            rows_label = text("Importing rows", "Importando filas", "Importando linhas")
+
+            def import_progress(value):
+                progress(f"{rows_label} · {value:,}" if isinstance(value, int) else value)
+
             for name, import_data in jobs:
                 try:
-                    database_id = import_data(store, canceled=cancel)
+                    database_id = import_data(store, canceled=cancel, progress=import_progress)
                     metadata = json.loads(next(row["metadata"] for row in store.databases() if row["id"] == database_id))
                     results.append(
                         SurveyWorkspaceDialog._try_survey_map(
-                            store, database_id, cancel, progress, columns=metadata.get("gdb_map_columns")
+                            store, database_id, cancel, progress,
+                            columns=metadata.get("gdb_map_columns"), automatic=True,
                         )
                     )
                 except InterruptedError:
@@ -2666,7 +2967,7 @@ class FilterStackDock(QDockWidget):
             return store, results
 
         progress = QProgressDialog(
-            text("Building survey map…", "Construyendo mapa del levantamiento…"),
+            text("Importing survey observations…", "Importando observaciones del levantamiento…", "Importando observações do levantamento…"),
             text("Cancel", "Cancelar"),
             0,
             0,
@@ -2716,7 +3017,7 @@ class FilterStackDock(QDockWidget):
                             line=channels.line,
                         )
                         retry.append(
-                            (name, lambda _store, canceled, value=database_id: value)
+                            (name, lambda _store, canceled, progress, value=database_id: value)
                         )
             if retry:
                 self._start_gdb_survey_maps(
@@ -2734,9 +3035,20 @@ class FilterStackDock(QDockWidget):
             if not getattr(self, "_tw_disposing", False):
                 QMessageBox.warning(self, "TerraWorkbench", message)
 
+        def report_cancelled():
+            if self.iface is not None and not getattr(self, "_tw_disposing", False):
+                self.iface.messageBar().pushInfo('TerraWorkbench', text(
+                    'Survey import cancelled.', 'Importación del levantamiento cancelada.',
+                    'Importação do levantamento cancelada.'))
+
         worker.completed.connect(complete)
         worker.failed.connect(fail)
-        worker.progress.connect(progress.setLabelText)
+        worker.cancelled.connect(report_cancelled)
+        def update_import_progress(label):
+            if not progress.wasCanceled():
+                progress.setLabelText(label)
+
+        worker.progress.connect(update_import_progress)
         progress.canceled.connect(worker.requestInterruption)
         worker.finished.connect(progress.close)
         worker.finished.connect(progress.deleteLater)
@@ -2780,9 +3092,9 @@ class FilterStackDock(QDockWidget):
 
             name = Path(source).stem
 
-            def import_data(store, canceled):
+            def import_data(store, canceled, progress):
                 return import_geosoft_observations(
-                    store, csv_path, name, manifest, canceled
+                    store, csv_path, name, manifest, canceled, progress
                 )
 
             self._start_gdb_survey_maps(
@@ -2792,6 +3104,11 @@ class FilterStackDock(QDockWidget):
         return loaded
 
     def _offer_survey_gridding(self, point_layer):
+        """Retained legacy integration hook; no automatic prompt in the 1.2 flow.
+
+        Existing workspace gridding is explicit. External host extensions may
+        call this hook; retain until a separately announced deprecation.
+        """
         answer = QMessageBox.question(
             self,
             text("Create analysis grid", "Crear grilla de análisis"),
@@ -2973,6 +3290,7 @@ class FilterStackDock(QDockWidget):
     def _work_project_changed(self, *_args):
         self._ignored_temporary_imports.clear()
         self._warned_work_directories.clear()
+        self._project_work_directory = project_work_directory()
         self.refresh_work_directory()
 
     def _active_work_directory(self):
@@ -2990,6 +3308,7 @@ class FilterStackDock(QDockWidget):
         return active
 
     def refresh_work_directory(self):
+        self._project_work_directory = project_work_directory()
         active = self._active_work_directory()
         button = self.work_directory_button
         label = text("Work folder", "Carpeta de trabajo")
@@ -3040,6 +3359,7 @@ class FilterStackDock(QDockWidget):
 
     def _set_work_directory(self, directory):
         write_project_work_directory(QgsProject.instance(), directory)
+        self._project_work_directory = Path(directory).resolve() if directory is not None else None
         if directory is not None:
             remember_work_directory(directory)
         self.refresh_work_directory()
@@ -3055,15 +3375,19 @@ class FilterStackDock(QDockWidget):
                 return
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(directory)))
 
-    def _finish_import(self, source, subdataset=None):
+    def _finish_import(self, source, subdataset=None, temporary=False):
         path = Path(source)
         QApplication.setOverrideCursor(qt_enum(Qt, "CursorShape", "WaitCursor"))
         try:
             native = subdataset is None and path.is_file() and path.suffix.casefold() in {".tif", ".tiff"}
             if native:
                 imported = str(path)
+            elif temporary:
+                temporary_root = temporary_import_root()
+                batch = new_import_directory(path, temporary_root)
             else:
                 batch, temporary_root = self._import_destination(path)
+            if not native:
                 destination = batch / f"{path.stem}.tif"
                 imported, _metadata = import_survey_grid(source, destination, subdataset=subdataset)
             layer = QgsRasterLayer(imported, path.stem)
@@ -3108,7 +3432,9 @@ class FilterStackDock(QDockWidget):
 
     def warn_temporary_imports(self, document):
         project = QgsProject.instance()
-        configured = project_work_directory(project)
+        # Save As has already changed absolutePath at this signal. Resolve
+        # against the old location when choosing/reading, then reserialize here.
+        configured = self._project_work_directory or project_work_directory(project)
         if configured is not None and configured.is_absolute():
             write_project_work_directory(project, configured)
         layers = [layer for layer in project.mapLayers().values()
@@ -3163,14 +3489,19 @@ class FilterStackDock(QDockWidget):
         step = self._item_step(item)
         valid = True
         for name, (editor, parameter) in self._parameter_editors.items():
-            text = editor.text().strip()
             try:
-                if not text and processing_parameter_is_optional(parameter):
-                    value = None
-                elif parameter.dataType() == PROCESSING_NUMBER_INTEGER:
-                    value = int(text) if text else parameter.defaultValue()
+                if isinstance(editor, QComboBox):
+                    value = editor.currentIndex()
                 else:
-                    value = float(text) if text else parameter.defaultValue()
+                    raw = editor.text().strip()
+                    if not raw and processing_parameter_is_optional(parameter):
+                        value = None
+                    elif isinstance(parameter, (QgsProcessingParameterExtent, QgsProcessingParameterRasterDestination)):
+                        value = raw or None
+                    elif parameter.dataType() == PROCESSING_NUMBER_INTEGER:
+                        value = int(raw) if raw else parameter.defaultValue()
+                    else:
+                        value = float(raw) if raw else parameter.defaultValue()
                 if value is not None and not parameter.checkValueIsAcceptable(value):
                     raise ValueError
                 step.parameters[name] = value
@@ -3191,6 +3522,11 @@ class FilterStackDock(QDockWidget):
             self.output_directory.setText(directory)
 
     def save_stack(self):
+        try:
+            self._final_extent()
+        except ValueError as error:
+            QMessageBox.warning(self, "TerraWorkbench", str(error))
+            return
         if not self.update_current_parameters():
             QMessageBox.warning(
                 self,
@@ -3219,6 +3555,7 @@ class FilterStackDock(QDockWidget):
         payload = {
             "format": PIPELINE_FORMAT_VERSION,
             "steps": [step.to_dict() for step in self.steps()],
+            "final_extent": self.final_extent_edit.text().strip(),
         }
         Path(path).write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
@@ -3247,6 +3584,8 @@ class FilterStackDock(QDockWidget):
             ]
             if missing:
                 raise ValueError(f"Unavailable filters: {', '.join(missing)}")
+            extent = payload.get("final_extent", "")
+            self._parse_extent(extent)
         except (OSError, ValueError, TypeError, json.JSONDecodeError) as error:
             QMessageBox.critical(
                 self,
@@ -3259,6 +3598,7 @@ class FilterStackDock(QDockWidget):
             return
 
         self.step_list.clear()
+        self.final_extent_edit.setText(extent)
         for step in steps:
             item = QListWidgetItem()
             self._set_item_step(item, step)
@@ -3269,6 +3609,25 @@ class FilterStackDock(QDockWidget):
         layer_id = self.layer_combo.currentData()
         layer = QgsProject.instance().mapLayer(layer_id) if layer_id else None
         return layer if isinstance(layer, QgsRasterLayer) and layer.isValid() else None
+
+    @staticmethod
+    def _parse_extent(raw):
+        if not isinstance(raw, str):
+            raise ValueError("Invalid final extent")
+        if not raw.strip():
+            return None
+        try:
+            xmin, xmax, ymin, ymax = (float(value.strip()) for value in raw.split(","))
+            if np.isfinite([xmin, xmax, ymin, ymax]).all() and xmin < xmax and ymin < ymax:
+                return QgsRectangle(xmin, ymin, xmax, ymax)
+        except ValueError:
+            pass
+        raise ValueError(text("Enter four ordered bounds: E min, E max, N min, N max.",
+                              "Introduce cuatro límites ordenados: E mín., E máx., N mín., N máx.",
+                              "Insira quatro limites ordenados: E mín., E máx., N mín., N máx."))
+
+    def _final_extent(self):
+        return self._parse_extent(self.final_extent_edit.text())
 
     def preview_spectrum(self):
         if not self.update_current_parameters():
@@ -3318,7 +3677,7 @@ class FilterStackDock(QDockWidget):
             preview_feedback = QgsProcessingFeedback()
             for step in self.steps():
                 algorithm = self._algorithm(step.algorithm_id)
-                if not isinstance(algorithm, SpectralFilterBase):
+                if not isinstance(algorithm, SpectralFilterBase) or not getattr(algorithm, "supports_combined_fft", True):
                     spectral_steps = False
                     break
                 current_preprocessing = algorithm.preprocessing_values(
@@ -3432,6 +3791,7 @@ class FilterStackDock(QDockWidget):
         progress.show()
         QApplication.setOverrideCursor(qt_enum(Qt, "CursorShape", "WaitCursor"))
         try:
+            extent = self._final_extent()
             if output_directory:
                 run_folder = Path(output_directory) / ("run_" + uuid.uuid4().hex)
                 run_folder.mkdir(parents=True, exist_ok=False)
@@ -3443,6 +3803,7 @@ class FilterStackDock(QDockWidget):
                 feedback=feedback,
                 output_directory=output_directory,
                 keep_intermediate=self.keep_intermediate.isChecked(),
+                final_extent=extent,
             )
             if feedback.isCanceled():
                 return
@@ -3489,6 +3850,7 @@ class FilterStackDock(QDockWidget):
             manifest = {
                 "format": PIPELINE_FORMAT_VERSION,
                 "steps": [step.to_dict() for step in steps],
+                "final_extent": self.final_extent_edit.text().strip(),
                 "source": source_identity,
                 "stages": self.last_stages,
                 "implementations": implementations,
@@ -3504,14 +3866,21 @@ class FilterStackDock(QDockWidget):
             )
             self.last_recipe = str(recipe_path)
             self.review_stages_button.setToolTip(self.last_recipe)
-            result_layer = QgsRasterLayer(
-                str(final_output),
-                f"TerraWorkbench — {steps[-1].algorithm_id.split(':', 1)[1]}",
+            labels = [
+                _stack_step_label(layer, step, self._algorithm(step.algorithm_id))
+                for step in steps
+            ]
+            result_layer = QgsRasterLayer(str(final_output), " > ".join([layer.name(), *labels]))
+            result_layer.setCustomProperty(
+                STACK_DERIVED, bool(layer.customProperty(STACK_DERIVED, False))
+                or any(_is_derivative(step) for step in steps),
             )
             if not result_layer.isValid():
                 raise QgsProcessingException(
                     f"The final output is invalid: {final_output}"
                 )
+            from ..qgis_plugin.georamp import apply_default_ramp
+            apply_default_ramp(result_layer, steps[-1].algorithm_id)
             if QgsSettings().value(KEY_ADD_RESULT, True, type=bool):
                 QgsProject.instance().addMapLayer(result_layer)
             QMessageBox.information(

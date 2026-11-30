@@ -26,6 +26,14 @@ Para trabajar con una base, leer primero los capítulos 2 a 7. Para GRD y filtro
 
 Los capítulos enlazan sus implementaciones y guías detalladas. La referencia de API ofrece firmas derivadas del código, incluyendo utilidades que no forman parte del catálogo de procesos. Las firmas explican cómo llamar una función; los capítulos explican cuándo es defendible utilizarla.
 
+## Lectura sin conexión y privacidad de las figuras
+
+El visor integrado abre el texto del manual y las guías desde el complemento instalado. Al abrir una página con figuras PNG o JPEG, el visor consulta primero su caché local y descarga en segundo plano las figuras que faltan. Si una figura no está disponible, conserva su pie y el enlace **Ver en línea**. Los diagramas del manual incluidos en el complemento están disponibles sin conexión.
+
+Las solicitudes automáticas se limitan a los archivos de figuras listados del repositorio público configurado de TerraWorkbench en raw.githubusercontent.com, mediante la configuración de red y proxy de QGIS. El visor no envía telemetría, archivos de proyecto ni datos del usuario. GitHub recibe información normal de la conexión, como la dirección IP de origen.
+
+La caché guarda hasta 32 MiB de imágenes por perfil de QGIS. En **Configuración → General**, pulsa **Vaciar la caché de imágenes del manual** para retirar las figuras guardadas.
+
 ## Vocabulario operativo
 
 | Término | Significado |
@@ -38,7 +46,7 @@ Los capítulos enlazan sus implementaciones y guías detalladas. La referencia d
 | QC | Comprobaciones de integridad y calidad de observaciones |
 | Validación | Evidencia de que una operación satisface criterios definidos para un uso |
 
-Consultar también la [estructura del repositorio](../../development/repository_structure.md) y la [regla de evidencia](../../handbook/README.md).
+Consultar también la [estructura del repositorio](../../guides/repository_structure.md) y la [regla de evidencia](../../handbook/README.md).
 
 ## Implementación relacionada
 

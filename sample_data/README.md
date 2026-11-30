@@ -6,6 +6,8 @@ The synthetic directory contains educational magnetic, gravity, DEM and calibrat
 
 Regenerate explicitly using the QGIS Python interpreter: <code>python scripts/generate_sample_data.py</code>. Generation is separate from ordinary validation and should be performed on a working copy.
 
+The connected gravity exercise uses [gravity_workflow.csv](synthetic/gravity_workflow.csv) and [gravity_dem.tif](synthetic/gravity_dem.tif) in EPSG:32631. Both are CC0-1.0 and independent of the older EPSG:32718 samples. See the [gravity guide](../docs/guides/en/gravity_workflow.md) for field mappings and numerical checkpoints.
+
 ## External surveys
 
 No NRCan grids or other third-party source surveys are distributed in the public edition. Private development data remain in the development archive. The plugin hides unavailable NRCan example actions; generic GRD import continues to accept a legitimate file chosen by the user. User-selected external test directories are optional and never part of a release package.

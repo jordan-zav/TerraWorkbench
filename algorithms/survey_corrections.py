@@ -27,16 +27,9 @@ from .base import ProcessingAlgorithmBase
 from ..ui.i18n import translate
 from ..qgis_plugin.crs_utils import grid_convergence_degrees
 from ..qgis_plugin.qgis_compat import FIELD_TYPE_BOOL, FIELD_TYPE_DOUBLE, PROCESSING_NUMBER_DOUBLE, PROCESSING_NUMBER_INTEGER
-from ..compat.survey_corrections import (
-    azimuth_from_velocity,
-    eotvos_correction,
-    hampel_filter_1d,
-    heading_correction,
-    interpolate_base_variation,
-    lag_shift,
-    linear_drift,
-    rotate_grid_velocity_to_true,
-    segment_velocity,
+from ..terraworkbench_core.survey_corrections import (
+    magnetic_line_corrections, gravity_record_correction, gravity_line_terms,
+    survey_drift_reference,
 )
 
 
@@ -178,21 +171,47 @@ class MagneticSurveyCorrectionAlgorithm(SurveyCorrectionBase):
         line_field = self.parameterAsString(parameters, self.LINE_FIELD, context)
         features, groups = _line_rows(source, line_field, time_field, value_field)
         if not groups:
-            raise QgsProcessingException("No finite ordered magnetic observations were found.")
+            raise QgsProcessingException(
+                "No finite ordered magnetic observations were found."
+            )
 
         base_source = self.parameterAsSource(parameters, self.BASE, context)
         base_time = base_values = None
         if base_source is not None:
-            base_time_field = self.parameterAsString(parameters, self.BASE_TIME, context)
-            base_value_field = self.parameterAsString(parameters, self.BASE_VALUE, context)
+            base_time_field = self.parameterAsString(
+                parameters, self.BASE_TIME, context
+            )
+            base_value_field = self.parameterAsString(
+                parameters, self.BASE_VALUE, context
+            )
             base_rows = [
                 (_number(feature, base_time_field), _number(feature, base_value_field))
                 for feature in base_source.getFeatures()
             ]
             base_rows = [row for row in base_rows if None not in row]
             if len(base_rows) < 2:
-                raise QgsProcessingException("The base-station layer needs at least two finite observations.")
+                raise QgsProcessingException(
+                    "The base-station layer needs at least two finite observations."
+                )
             base_time, base_values = np.asarray(base_rows, dtype=float).T
+            from ..terraworkbench_core.survey_calibration import validate_base_clock
+
+            # Preserve the legacy numeric-clock API; refuse noncovering clocks,
+            # rather than publishing an entirely/partly extrapolated base result.
+            order = np.argsort(base_time)
+            ordered_base = np.unique(base_time[order])
+            survey_times = np.array(
+                [row[0] for rows in groups.values() for row in rows]
+            )
+            try:
+                validate_base_clock(
+                    survey_times,
+                    ordered_base,
+                    survey_clock="GPS_SECONDS_1980",
+                    base_clock="GPS_SECONDS_1980",
+                )
+            except ValueError as error:
+                raise QgsProcessingException(str(error)) from error
 
         lag = self.parameterAsDouble(parameters, self.LAG, context)
         cosine = self.parameterAsDouble(parameters, self.HEADING_COS, context)
@@ -200,7 +219,9 @@ class MagneticSurveyCorrectionAlgorithm(SurveyCorrectionBase):
         radius = self.parameterAsInt(parameters, self.HAMPEL_RADIUS, context)
         threshold = self.parameterAsDouble(parameters, self.HAMPEL_THRESHOLD, context)
         if (cosine != 0.0 or sine != 0.0) and source.sourceCrs().isGeographic():
-            raise QgsProcessingException("Heading correction requires a projected survey CRS.")
+            raise QgsProcessingException(
+                "Heading correction requires a projected survey CRS."
+            )
         convergence = 0.0
         if cosine != 0.0 or sine != 0.0:
             center = source.sourceExtent().center()
@@ -216,52 +237,47 @@ class MagneticSurveyCorrectionAlgorithm(SurveyCorrectionBase):
         for rows in groups.values():
             rows.sort(key=lambda row: row[0])
             time, ids, east, north, observed = map(np.asarray, zip(*rows))
-            shifted = lag_shift(time.astype(float), observed.astype(float), lag)
-            if radius > 0:
-                shifted, spikes = hampel_filter_1d(shifted, radius, threshold)
-            else:
-                spikes = np.zeros(shifted.shape, dtype=bool)
-            east_velocity, north_velocity = segment_velocity(
-                east.astype(float), north.astype(float), time.astype(float)
+            records, count = magnetic_line_corrections(
+                time,
+                east,
+                north,
+                observed,
+                lag=lag,
+                cosine=cosine,
+                sine=sine,
+                radius=radius,
+                threshold=threshold,
+                convergence=convergence,
+                base_time=base_time,
+                base_values=base_values,
             )
-            true_east, true_north = rotate_grid_velocity_to_true(
-                east_velocity, north_velocity, convergence
-            )
-            heading = azimuth_from_velocity(true_east, true_north)
-            head_term = heading_correction(heading, cosine, sine)
-            if base_time is not None:
-                base_term = interpolate_base_variation(time.astype(float), base_time, base_values)
-            else:
-                base_term = np.zeros(time.shape, dtype=float)
-            corrected = shifted - base_term + head_term
-            for index, feature_id in enumerate(ids.astype(int)):
-                valid = bool(np.isfinite(corrected[index]))
-                corrections[feature_id] = (
-                    float(base_term[index]),
-                    float(shifted[index]),
-                    float(heading[index]),
-                    float(head_term[index]),
-                    float(corrected[index]),
-                    bool(spikes[index]),
-                    valid,
-                )
-            spike_count += int(spikes.sum())
+            corrections.update(zip(ids.astype(int), records))
+            spike_count += count
 
         names = (
-            ("tw_base", FIELD_TYPE_DOUBLE), ("tw_lagged", FIELD_TYPE_DOUBLE),
-            ("tw_azimuth", FIELD_TYPE_DOUBLE), ("tw_heading", FIELD_TYPE_DOUBLE),
-            ("tw_mag", FIELD_TYPE_DOUBLE), ("tw_spike", FIELD_TYPE_BOOL),
+            ("tw_base", FIELD_TYPE_DOUBLE),
+            ("tw_lagged", FIELD_TYPE_DOUBLE),
+            ("tw_azimuth", FIELD_TYPE_DOUBLE),
+            ("tw_heading", FIELD_TYPE_DOUBLE),
+            ("tw_mag", FIELD_TYPE_DOUBLE),
+            ("tw_spike", FIELD_TYPE_BOOL),
             ("tw_mag_ok", FIELD_TYPE_BOOL),
         )
         output_fields = self.output_fields(source, names)
         sink, sink_id = self.parameterAsSink(
-            parameters, self.OUTPUT, context, output_fields,
-            source.wkbType(), source.sourceCrs(),
+            parameters,
+            self.OUTPUT,
+            context,
+            output_fields,
+            source.wkbType(),
+            source.sourceCrs(),
         )
         if sink is None:
             raise QgsProcessingException("Could not create corrected magnetic output.")
         for feature in features:
-            values = corrections.get(feature.id(), (None, None, None, None, None, False, False))
+            values = corrections.get(
+                feature.id(), (None, None, None, None, None, False, False)
+            )
             output = QgsFeature(output_fields)
             if feature.hasGeometry():
                 output.setGeometry(feature.geometry())
@@ -271,7 +287,9 @@ class MagneticSurveyCorrectionAlgorithm(SurveyCorrectionBase):
                 raise QgsProcessingException(
                     "Could not write a corrected magnetic feature. " + detail
                 )
-        feedback.pushInfo(f"Corrected {len(corrections)} observations; replaced {spike_count} spikes.")
+        feedback.pushInfo(
+            f"Corrected {len(corrections)} observations; replaced {spike_count} spikes."
+        )
         if cosine != 0.0 or sine != 0.0:
             feedback.pushInfo(
                 f"Heading directions converted from grid axes to true north using "
@@ -341,7 +359,7 @@ class GravitySurveyCorrectionAlgorithm(SurveyCorrectionBase):
         corrections = {}
         feature_by_id = {feature.id(): feature for feature in features}
         all_times = [row[0] for rows in groups.values() for row in rows]
-        drift_reference = float(np.min(all_times))
+        drift_reference = survey_drift_reference(all_times)
         center = source.sourceExtent().center()
         try:
             convergence = grid_convergence_degrees(
@@ -354,33 +372,18 @@ class GravitySurveyCorrectionAlgorithm(SurveyCorrectionBase):
             time, ids, east, north, observed = map(np.asarray, zip(*rows))
             east = east.astype(float) * unit_factor
             north = north.astype(float) * unit_factor
-            east_velocity, north_velocity = segment_velocity(east, north, time.astype(float))
-            east_velocity, north_velocity = rotate_grid_velocity_to_true(
-                east_velocity, north_velocity, convergence
-            )
             latitude = []
             for row in rows:
                 point = to_geographic.transform(float(row[2]), float(row[3]))
                 latitude.append(point.y())
-            eotvos = eotvos_correction(latitude, east_velocity, north_velocity)
-            drift = linear_drift(
-                time.astype(float), drift_rate, reference_time=drift_reference
+            eotvos, drift = gravity_line_terms(
+                time, east, north, latitude, drift_rate, drift_reference, convergence
             )
             for index, feature_id in enumerate(ids.astype(int)):
                 feature = feature_by_id[feature_id]
                 tide = _number(feature, tide_field) if tide_field else 0.0
-                valid = tide is not None and np.isfinite(eotvos[index])
-                corrected = (
-                    float(observed[index]) - drift[index] - float(tide)
-                    + eotvos_sign * eotvos[index]
-                    if valid else None
-                )
-                corrections[feature_id] = (
-                    float(drift[index]),
-                    float(tide),
-                    float(eotvos[index]),
-                    None if corrected is None else float(corrected),
-                    bool(valid),
+                corrections[feature_id] = gravity_record_correction(
+                    observed[index], drift[index], tide, eotvos[index], eotvos_sign
                 )
         feedback.pushInfo(
             f"Drift uses one survey-wide reference time ({drift_reference:g}); "

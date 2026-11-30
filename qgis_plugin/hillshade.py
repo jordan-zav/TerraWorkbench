@@ -177,6 +177,9 @@ def calculate_shades(task, source, destination, stem, directions, altitude, z_fa
         )):
             azimuth = directions[index]
             if combined:
+                # B12: visual compositing, not a new terrain kernel. The core
+                # produces each illumination; equal display weights preserve the
+                # historical accumulation order and Float64 rounding exactly.
                 average += shading / len(directions)
             else:
                 write(shading, factor, [azimuth], f"az{azimuth:g}_alt{altitude:g}")

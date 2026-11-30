@@ -5,7 +5,7 @@ import importlib.metadata
 import inspect
 import os
 from pathlib import Path
-import shutil
+from functools import partial
 import tempfile
 
 import numpy as np
@@ -18,8 +18,11 @@ class GXAccessRequired(RuntimeError):
 class GXArchiveReader:
     """Adapt documented GX channel APIs without resampling or float promotion."""
 
-    def __init__(self, database, gdb_module, utility):
+    def __init__(self, database, gdb_module, utility, status=None, *, signed_in=None):
         self.database, self.gdb, self.utility = database, gdb_module, utility
+        self.status = status
+        self.signed_in = signed_in
+        self.layouts = {}
 
     def inventory(self):
         """Read both name lists independently, before requesting any metadata."""
@@ -50,6 +53,13 @@ class GXArchiveReader:
         channels = []
         channel_errors = []
         inventory = self.inventory()
+        if self.status:
+            self.status("ready")
+        if (
+            not inventory["channels"] and not inventory["lines"] and not inventory["errors"]
+            and self.signed_in is not None and not self.signed_in()
+        ):
+            raise GXAccessRequired("GX returned no readable inventory. Seequent Connect sign-in is required.")
         declared_channels = inventory["channels"]
         channel_errors.extend({"line": None, "channel": None,
                                "reason": item["field"] + ": " + item["error"]}
@@ -59,6 +69,7 @@ class GXArchiveReader:
                 details = dict(db.channel_details(name))
                 dtype = np.dtype(db.channel_dtype(name))
                 width = db.channel_width(name)
+                self.layouts[name] = width, dtype
                 dummy = np.asarray(self.utility.gx_dummy(dtype), dtype=dtype).item()
                 channels.append(
                     {
@@ -142,11 +153,13 @@ class GXArchiveReader:
     def read(self, line, channel):
         """Return raw native values and fiducials, including original float dummies."""
         db = self.database
-        width = db.channel_width(channel)
+        layout = self.layouts.get(channel)
+        width, dtype = layout if layout else (db.channel_width(channel), None)
+        options = {"dtype": dtype} if dtype is not None else {}
         if width == 1:
-            with db.read_channel_vv(line, channel) as vector:
+            with db.read_channel_vv(line, channel, **options) as vector:
                 return vector.get_data(float_dummies_to_nan=False)
-        with db.read_channel_va(line, channel) as vector:
+        with db.read_channel_va(line, channel, **options) as vector:
             # GXva.get_data replaces float dummies with NaN. GXVA's documented
             # public NumPy accessor preserves both actual NaNs and raw dummies.
             if not vector.length:
@@ -156,7 +169,7 @@ class GXArchiveReader:
 
 
 @contextmanager
-def gx_archive_reader(source):
+def gx_archive_reader(source, status=None):
     """Open a copied GDB read-only, without explicit sign-in or checkout calls.
 
     All GX auxiliary files stay outside the source directory. The native SDK
@@ -168,6 +181,8 @@ def gx_archive_reader(source):
         )
     from .geosoft_bridge import import_gxpy
 
+    if status:
+        status("wait")
     options = gx_context_options()
     gdb, gx = import_gxpy()
     from geosoft import gxapi
@@ -180,17 +195,30 @@ def gx_archive_reader(source):
         except Exception as error:
             raise GXAccessRequired(str(error)) from error
         with context:
-            # Read access is determined by the read-only API, not is_signed_in().
-            # A failed read can leave the native handle alive in the traceback;
-            # never let temp cleanup mask the real error.
+            # A failed native read can leave a handle alive in the traceback.
+            # Keep the source copy separate from GX context files.
             with tempfile.TemporaryDirectory(
                 prefix="tw-gdb-reader-", ignore_cleanup_errors=True
             ) as folder:
                 copied = Path(folder) / source.name
-                shutil.copyfile(source, copied)
+                total = source.stat().st_size
+                copied_bytes = 0
+                if status:
+                    status("copy", 0, total)
+                with source.open("rb") as original, copied.open("xb") as target:
+                    while block := original.read(8 * 1024 * 1024):
+                        target.write(block)
+                        copied_bytes += len(block)
+                        if status:
+                            status("copy", copied_bytes, total)
+                if status:
+                    status("wait")
                 native = gxapi.GXDB.open_read_only(str(copied), "SUPER", "")
                 with gdb.Geosoft_gdb(db=native) as database:
-                    yield GXArchiveReader(database, gdb, utility)
+                    yield GXArchiveReader(
+                        database, gdb, utility, status,
+                        signed_in=getattr(gxapi.GXSYS, "is_signed_in", None),
+                    )
 
 
 @contextmanager
@@ -273,6 +301,7 @@ def convert_gdb_archive(
     verify=True,
     reader_factory=gx_archive_reader,
     engine_version=None,
+    progress=None,
 ):
     """Convert an immutable GDB through the public reader and check its identity."""
     if __package__ == "qgis_plugin":
@@ -293,11 +322,14 @@ def convert_gdb_archive(
 
     source, destination = Path(source).resolve(), Path(destination).resolve()
     provenance = source_provenance(
-        source, engine_version or gxpy_version(), plugin_version()
+        source, engine_version or gxpy_version(), plugin_version(),
+        partial(progress, "source") if progress else None,
     )
     try:
         with reader_factory(source) as reader:
-            report = convert_database(reader, destination, provenance, verify=verify)
+            report = convert_database(
+                reader, destination, provenance, verify=verify, progress=progress
+            )
     except Exception as error:
         failure = {
             "status": "failed",
@@ -315,7 +347,7 @@ def convert_gdb_archive(
             json.dumps(failure, indent=2), encoding="utf-8"
         )
         raise
-    if file_sha256(source) != provenance["source_sha256"]:
+    if file_sha256(source, partial(progress, "seal") if progress else None) != provenance["source_sha256"]:
         report.update(
             status="incomplete",
             verified=False,

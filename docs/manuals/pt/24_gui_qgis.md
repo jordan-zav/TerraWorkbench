@@ -4,7 +4,7 @@
 
 ## Entradas da interface
 
-No QGIS, abrir Raster → TerraWorkbench → Processos geofísicos. O mesmo menu oferece explorador de bases, pilha de filtros, dependências e base de conhecimento. A redação visível depende do idioma e da versão do host.
+No QGIS, abrir Raster → TerraWorkbench → **TerraWorkbench — Processos geofísicos…**. O mesmo menu oferece explorador de bases, pilha de filtros, dependências e base de conhecimento. A redação visível depende do idioma e da versão do host.
 
 O centro de processos reúne provedor QGIS e catálogo avançado do Core. O explorador abre workspaces, seleciona bases/canais, mostra páginas e perfis e aplica filtros de visualização. O dock de filtros trabalha com raster. Esses espaços não representam os mesmos tipos de dado nem compartilham todos os parâmetros.
 
@@ -53,3 +53,9 @@ Figura 6. Leitor real dos 28 capítulos capturado pela API offscreen. O idioma d
 ---
 
 [Índice](README.md) · [Anterior](23_integracion_experimentos.md) · [Próximo](25_api_workflows.md)
+
+## Referências de integração com o QGIS
+
+- [Estrutura da interface](../../../ui/README.md)
+- [Integração com o QGIS](../../../qgis_plugin/README.md)
+- [Recursos de identidade visual do plugin](../../../assets/branding/README.md)

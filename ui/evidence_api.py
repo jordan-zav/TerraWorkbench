@@ -41,6 +41,7 @@ def capture_workspace(
     filter_channel=None,
     filter_values=(),
     workspace_label=None,
+    columns_only=False,
 ):
     """Open a stored database, wait for its real preview, then capture it."""
     from .survey_workspace_dialog import SurveyWorkspaceDialog
@@ -123,6 +124,9 @@ def capture_workspace(
         selected_items = dialog.channels_list.selectedItems()
         if selected_items:
             dialog.channels_list.scrollToItem(selected_items[0])
+        if columns_only:
+            for index, column in enumerate(model.channels):
+                dialog.table.setColumnHidden(index, column["name"] not in channels)
         return capture_widget(dialog, destination)
     finally:
         if dialog.worker is None:

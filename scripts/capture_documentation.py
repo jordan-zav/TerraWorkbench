@@ -13,6 +13,107 @@ from pathlib import Path
 import sys
 
 
+def export_catalogue(provider, language, destination):
+    """Export the live provider and filter domains in the active language."""
+    from qgis.core import Qgis
+    from TerraWorkbench.ui.i18n import translate
+    from TerraWorkbench.ui.workflow_dock import algorithm_domain, available_algorithms
+
+    stack_ids = {a.id() for a in available_algorithms()}
+    catalog = [
+        {
+            "id": algorithm.id(),
+            "name": algorithm.displayName(),
+            "group": algorithm.group(),
+            "parameters": [p.name() for p in algorithm.parameterDefinitions()],
+            **({"domain": translate(algorithm_domain(algorithm))}
+               if algorithm.id() in stack_ids else {}),
+        }
+        for algorithm in sorted(provider.algorithms(), key=lambda item: item.id())
+        if not hasattr(algorithm, "legacy_id")
+    ]
+    target = Path(destination)
+    target.mkdir(parents=True, exist_ok=True)
+    record = {
+        "qgis_version": Qgis.QGIS_VERSION,
+        "locale": language,
+        "scope": "Actual provider inventory, not numerical or field validation",
+        "algorithms": catalog,
+    }
+    (target / ("qgis_" + language + ".json")).write_text(
+        json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    if language == "en":
+        (target / "qgis.json").write_text(
+            json.dumps(record, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+    labels = {
+        "es": (
+            "Catálogo real del proveedor QGIS",
+            "Índice",
+            "Nombre visible",
+            "Parámetros",
+            "Los IDs y parámetros son identificadores técnicos. Abrir un formulario no ejecuta ni valida un cálculo.",
+        ),
+        "en": (
+            "Actual QGIS provider catalogue",
+            "Contents",
+            "Display name",
+            "Parameters",
+            "IDs and parameters are technical identifiers. Opening a form does not execute or validate a calculation.",
+        ),
+        "pt": (
+            "Catálogo real do provedor QGIS",
+            "Índice",
+            "Nome visível",
+            "Parâmetros",
+            "IDs e parâmetros são identificadores técnicos. Abrir formulário não executa nem valida um cálculo.",
+        ),
+    }[language]
+    group, domain = {
+        "en": ("Group", "Filter Stack domain"),
+        "es": ("Grupo", "Dominio en pila de filtros"),
+        "pt": ("Grupo", "Domínio na pilha de filtros"),
+    }[language]
+    lines = [
+        "# " + labels[0],
+        "",
+        "[English](qgis_en.md) · [Español](qgis_es.md) · [Português](qgis_pt.md)",
+        "",
+        f"[{labels[1]}](../../manuals/{language}/README.md)",
+        "",
+        "QGIS "
+        + Qgis.QGIS_VERSION
+        + " · "
+        + str(len(catalog))
+        + " · "
+        + language,
+        "",
+        labels[4],
+        "",
+        "| ID | " + labels[2] + " | " + group + " | " + domain + " | " + labels[3] + " |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    lines += [
+        "| "
+        + item["id"]
+        + " | "
+        + item["name"].replace("|", "/")
+        + " | "
+        + item["group"]
+        + " | "
+        + item.get("domain", "—")
+        + " | "
+        + ", ".join(item["parameters"])
+        + " |"
+        for item in catalog
+    ]
+    (target / ("qgis_" + language + ".md")).write_text(
+        "\n".join(lines) + "\n", encoding="utf-8"
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workspace")
@@ -47,7 +148,7 @@ def main():
         package = importlib.util.module_from_spec(spec)
         sys.modules["TerraWorkbench"] = package
         spec.loader.exec_module(package)
-    from qgis.core import QgsApplication, Qgis
+    from qgis.core import QgsApplication
     from qgis.PyQt.QtCore import QSettings, QCoreApplication
     from qgis.PyQt.QtGui import QFont, QFontDatabase
     from TerraWorkbench.ui.evidence_api import capture_workspace, capture_widget
@@ -115,101 +216,22 @@ def main():
         viewer = FullManualWidget()
         viewer.retranslate(args.language)
         viewer.set_chapter_id("01")
-        assert viewer.chapter_combo.count() == 28
+        assert viewer.chapter_combo.count() == 31
         capture_widget(viewer, args.manual_output, width=1280, height=1000)
         viewer.close()
     provider = TerraWorkbenchProvider()
     if not app.processingRegistry().addProvider(provider):
         raise RuntimeError("Could not register the actual provider")
-    catalog = [
-        {
-            "id": algorithm.id(),
-            "name": algorithm.displayName(),
-            "group": algorithm.group(),
-            "parameters": [p.name() for p in algorithm.parameterDefinitions()],
-        }
-        for algorithm in sorted(provider.algorithms(), key=lambda item: item.id())
-    ]
     if args.catalog_dir:
-        target = Path(args.catalog_dir)
-        target.mkdir(parents=True, exist_ok=True)
-        record = {
-            "qgis_version": Qgis.QGIS_VERSION,
-            "locale": args.language,
-            "scope": "Actual provider inventory, not numerical or field validation",
-            "algorithms": catalog,
-        }
-        (target / ("qgis_" + args.language + ".json")).write_text(
-            json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-        )
-        if args.language == "en":
-            (target / "qgis.json").write_text(
-                json.dumps(record, ensure_ascii=False, indent=2) + "\n",
-                encoding="utf-8",
-            )
-        labels = {
-            "es": (
-                "Catálogo real del proveedor QGIS",
-                "Índice",
-                "Nombre visible",
-                "Parámetros",
-                "Los IDs y parámetros son identificadores técnicos. Abrir un formulario no ejecuta ni valida un cálculo.",
-            ),
-            "en": (
-                "Actual QGIS provider catalogue",
-                "Contents",
-                "Display name",
-                "Parameters",
-                "IDs and parameters are technical identifiers. Opening a form does not execute or validate a calculation.",
-            ),
-            "pt": (
-                "Catálogo real do provedor QGIS",
-                "Índice",
-                "Nome visível",
-                "Parâmetros",
-                "IDs e parâmetros são identificadores técnicos. Abrir formulário não executa nem valida um cálculo.",
-            ),
-        }[args.language]
-        lines = [
-            "# " + labels[0],
-            "",
-            "[English](qgis_en.md) · [Español](qgis_es.md) · [Português](qgis_pt.md)",
-            "",
-            f"[{labels[1]}](../../manuals/{args.language}/README.md)",
-            "",
-            "QGIS "
-            + Qgis.QGIS_VERSION
-            + " · "
-            + str(len(catalog))
-            + " · "
-            + args.language,
-            "",
-            labels[4],
-            "",
-            "| ID | " + labels[2] + " | " + labels[3] + " |",
-            "| --- | --- | --- |",
-        ]
-        lines += [
-            "| "
-            + item["id"]
-            + " | "
-            + item["name"].replace("|", "/")
-            + " | "
-            + ", ".join(item["parameters"])
-            + " |"
-            for item in catalog
-        ]
-        (target / ("qgis_" + args.language + ".md")).write_text(
-            "\n".join(lines) + "\n", encoding="utf-8"
-        )
+        export_catalogue(provider, args.language, args.catalog_dir)
     print(
         json.dumps(
             {
                 "platform": app.platformName(),
                 "rows": database["rows"],
                 "language": args.language,
-                "algorithms": len(catalog),
-                "manual_chapters": 28 if args.manual_output else None,
+                "algorithms": len(provider.algorithms()),
+                "manual_chapters": 31 if args.manual_output else None,
             }
         )
     )

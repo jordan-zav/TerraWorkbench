@@ -74,6 +74,8 @@ def main():
                 }:
                     dialog.store.rename_channel(database, "signal", "signal", "nT")
                     dialog.store.derive(database, "signal_B", 'c("signal")+2', "nT")
+                    dialog.store.derive(database, "untyped_A", 'c("signal")', "")
+                    dialog.store.derive(database, "untyped_B", 'c("signal")+56000', "")
                     dialog.refresh()
                 history = dialog.store.history(database)
                 for i in range(dialog.channels_list.count()):
@@ -138,6 +140,23 @@ def main():
                 dialog.load_profile()
                 wait()
                 assert len(dialog.profile_plot.profile["segments"]) == 4
+                choose(dialog.profile_channel, "untyped_A")
+                choose(dialog.profile_compare, "untyped_B")
+                dialog.load_profile()
+                wait()
+                warning = {
+                    "en": "Neither channel declares a unit",
+                    "es": "Ningún canal declara unidad",
+                    "pt": "Nenhum canal declara unidade",
+                }[lang]
+                assert warning in dialog.profile_statistics.text()
+                assert "[]" not in dialog.profile_plot.y_label
+                choose(dialog.profile_compare_mode, "difference")
+                dialog.load_profile()
+                wait()
+                assert abs(dialog.profile_plot.profile["mean"] - 56000) < 1e-9
+                assert warning in dialog.profile_statistics.text()
+                assert "untyped_B − untyped_A" in dialog.profile_plot.y_label
                 dialog.resize(1000, 720)
                 app.processEvents()
                 shot = Path(tempfile.gettempdir()) / f"tw_explorer_{lang}.png"

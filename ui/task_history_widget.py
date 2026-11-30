@@ -136,7 +136,7 @@ class TaskHistoryWidget(QWidget):
             self.active["item"].setText(2, str(rows))
 
     def request_cancel(self):
-        if self.active is not None:
+        if self.active is not None and self.active['state'] == 'running':
             self.active["state"] = "cancel_requested"
             self.active["item"].setText(1, self._state_label("cancel_requested"))
             self.cancel.setEnabled(False)

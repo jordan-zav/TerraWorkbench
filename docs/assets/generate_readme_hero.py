@@ -15,6 +15,7 @@ import sys
 
 COAST_URL = 'https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_coastline.zip'
 PROJECT_NAME = 'Britain aeromagnetic survey'
+THDR_ALGORITHM_ID = 'terraworkbench:total_horizontal_derivative'
 WIDTH, HEIGHT = 1920, 1080
 
 
@@ -220,7 +221,7 @@ def build_project(args, root):
         'grid': {'crs': 'EPSG:27700', 'method': 'local thin-plate spline', 'neighbors': 32,
                  'cell_m': cell, 'smoothing': 0, 'support_distance_m': 6000,
                  'shape': list(grid.shape), 'survey_map': survey_map.summary},
-        'filter': {'algorithm': 'terraworkbench:mag_thdr', 'recipes': recipes,
+        'filter': {'algorithm': THDR_ALGORITHM_ID, 'recipes': recipes,
                    'display_mask': 'Apply the same support mask after the derivative.'},
         'style': {'function': 'HillshadeActions.toggle', 'palette': 'classic',
                   'parameters': 'TerraWorkbench defaults; automatic z factor and percentile stretch'},
@@ -317,11 +318,11 @@ def capture_window(config):
             source = next(layer for layer in project.mapLayers().values()
                           if layer.customProperty('terraworkbench/demo_input', False))
             dock.layer_combo.setCurrentIndex(dock.layer_combo.findData(source.id()))
-            dock.choose_algorithm_id('terraworkbench:mag_thdr')
+            dock.choose_algorithm_id(THDR_ALGORITHM_ID)
             dock.add_step()
             dock._set_work_directory(Path(config['project']).parent / 'Britain workspace')
             dock.inspector.hide()
-            if len(dock.steps()) != 1 or dock.steps()[0].algorithm_id != 'terraworkbench:mag_thdr':
+            if len(dock.steps()) != 1 or dock.steps()[0].algorithm_id != THDR_ALGORITHM_ID:
                 raise RuntimeError('The actual dock does not contain the THDR filter')
             display = project.mapLayersByName('Total-field anomaly (nT)')[0]
             iface.setActiveLayer(display)

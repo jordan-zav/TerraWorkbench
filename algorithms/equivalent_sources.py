@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-import numpy as np
 from qgis.core import QgsProcessingException, QgsProcessingParameterNumber
 
+from ..terraworkbench_core.equivalent_sources import continue_regular_grid
 from .base import RasterAlgorithmBase
 from ..qgis_plugin.dependencies import import_harmonica
 from ..qgis_plugin.qgis_compat import PROCESSING_NUMBER_DOUBLE, PROCESSING_NUMBER_INTEGER
@@ -31,11 +31,7 @@ class EquivalentSourceContinuationAlgorithm(RasterAlgorithmBase):
     def displayName(self):
         return self.tr("Equivalent sources — fit and continue regular grid")
 
-    def group(self):
-        return self.tr("Potential-field modelling and depth")
-
-    def groupId(self):
-        return "potential_field_modelling"
+    raster_group = ("field_continuation", "Field continuation")
 
     def initAlgorithm(self, config=None):
         del config
@@ -76,81 +72,23 @@ class EquivalentSourceContinuationAlgorithm(RasterAlgorithmBase):
         grid = self.input_grid(parameters, context, require_projected=True)
         orientation = to_regular_data_array(grid)
         data = orientation.data
-        cells = int(data.size)
-        limit = self.parameterAsInt(parameters, self.MAX_CELLS, context)
-        if cells > limit:
-            raise QgsProcessingException(
-                f"Grid has {cells:,} cells; resample or raise the explicit safety limit ({limit:,})."
+        holdout_percent = self.parameterAsDouble(parameters, self.HOLDOUT_PERCENT, context)
+        try:
+            prediction, holdout_stats = continue_regular_grid(
+                data.values, data.coords["easting"], data.coords["northing"],
+                depth=self.parameterAsDouble(parameters, self.SOURCE_DEPTH, context),
+                damping=self.parameterAsDouble(parameters, self.DAMPING, context),
+                block_size=self.parameterAsDouble(parameters, self.BLOCK_SIZE, context),
+                target_height=self.parameterAsDouble(parameters, self.TARGET_HEIGHT, context),
+                holdout_percent=holdout_percent,
+                limit=self.parameterAsInt(parameters, self.MAX_CELLS, context),
+                matrix_limit=self.parameterAsInt(parameters, self.MAX_MATRIX_ELEMENTS, context),
+                harmonica=import_harmonica(), notify=feedback.pushInfo, progress=feedback.setProgress,
             )
-        easting, northing = np.meshgrid(
-            np.asarray(data.coords["easting"], dtype=float),
-            np.asarray(data.coords["northing"], dtype=float),
-        )
-        upward = np.zeros(easting.size, dtype=float)
-        coordinates = (easting.ravel(), northing.ravel(), upward)
-        damping = self.parameterAsDouble(parameters, self.DAMPING, context)
-        block_size = self.parameterAsDouble(parameters, self.BLOCK_SIZE, context)
-        if block_size == 0.0:
-            estimated_sources = cells
-        else:
-            source_columns = max(
-                1, int(np.ceil(np.ptp(easting) / block_size)) + 1
-            )
-            source_rows = max(
-                1, int(np.ceil(np.ptp(northing) / block_size)) + 1
-            )
-            estimated_sources = min(cells, source_columns * source_rows)
-        matrix_elements = cells * estimated_sources
-        matrix_limit = self.parameterAsInt(
-            parameters, self.MAX_MATRIX_ELEMENTS, context
-        )
-        if matrix_elements > matrix_limit:
-            gibibytes = matrix_elements * 8.0 / (1024.0**3)
-            raise QgsProcessingException(
-                f"Estimated Jacobian has {matrix_elements:,} elements "
-                f"(~{gibibytes:.2f} GiB before working copies), exceeding the "
-                f"{matrix_limit:,}-element guard. Increase source block size or "
-                "resample the grid."
-            )
-        harmonica = import_harmonica()
-        depth = self.parameterAsDouble(parameters, self.SOURCE_DEPTH, context)
-
-        def new_model():
-            return harmonica.EquivalentSources(
-                damping=None if damping == 0.0 else damping,
-                depth=depth,
-                block_size=None if block_size == 0.0 else block_size,
-                parallel=True,
-            )
-
-        observations = np.asarray(data.values, dtype=float).ravel()
-        holdout_percent = self.parameterAsDouble(
-            parameters, self.HOLDOUT_PERCENT, context
-        )
-        if holdout_percent > 0.0:
-            rng = np.random.default_rng(0)
-            holdout_count = max(1, int(round(cells * holdout_percent / 100.0)))
-            holdout = np.sort(rng.choice(cells, holdout_count, replace=False))
-            training = np.ones(cells, dtype=bool)
-            training[holdout] = False
-            if int(training.sum()) < 4:
-                raise QgsProcessingException(
-                    "Holdout validation leaves fewer than four training cells."
-                )
-            validation_model = new_model()
-            validation_model.fit(
-                tuple(component[training] for component in coordinates),
-                observations[training],
-            )
-            validation_prediction = validation_model.predict(
-                tuple(component[holdout] for component in coordinates)
-            )
-            residual = observations[holdout] - validation_prediction
-            holdout_rmse = float(np.sqrt(np.mean(residual**2)))
-            holdout_scale = float(np.std(observations[holdout]))
-            holdout_nrmse = (
-                holdout_rmse / holdout_scale if holdout_scale > 0.0 else None
-            )
+        except ValueError as error:
+            raise QgsProcessingException(str(error)) from error
+        if holdout_stats is not None:
+            holdout_count, holdout_rmse, holdout_nrmse = holdout_stats
             feedback.pushInfo(
                 f"Deterministic holdout ({holdout_count:,} cells): RMSE="
                 f"{holdout_rmse:.6g}; normalized RMSE="
@@ -168,23 +106,11 @@ class EquivalentSourceContinuationAlgorithm(RasterAlgorithmBase):
                     else str(holdout_nrmse),
                 }
             )
-        model = new_model()
-        feedback.pushInfo(
-            f"Fitting {cells:,} observations with approximately "
-            f"{estimated_sources:,} equivalent sources."
-        )
-        model.fit(coordinates, observations)
-        feedback.setProgress(65)
-        target_upward = np.full(
-            upward.shape,
-            self.parameterAsDouble(parameters, self.TARGET_HEIGHT, context),
-        )
-        prediction = model.predict((coordinates[0], coordinates[1], target_upward))
-        values = restore_raster_order(prediction.reshape(data.shape), orientation)
+        values = restore_raster_order(prediction, orientation)
         output = self.output_path(parameters, context)
         write_geotiff(output, values, grid, "Equivalent-source prediction")
         feedback.setProgress(100)
         return {self.OUTPUT: output}
 
-    def shortHelpString(self):
+    def technicalHelpString(self):
         return self.tr("Fits Harmonica equivalent point sources below a complete projected grid and predicts the field on the same horizontal mesh at a configurable relative height. Damping and source blocking control stability and cost. This is a physical interpolation/continuation model, not a unique source-depth estimate; use spatial holdout validation and sensitivity tests.")

@@ -24,7 +24,7 @@ def main():
     app = QgsApplication([], False)
     app.initQgis()
     if os.name == "nt":
-        font = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts" / "arial.ttf"
+        font = Path(os.environ.get("WINDIR", "")) / "Fonts" / "arial.ttf"
         if font.exists():
             QFontDatabase.addApplicationFont(str(font))
     app.setFont(QFont("Arial", 10))
@@ -87,6 +87,19 @@ def main():
                 assert samples.featureCount() == 2
                 assert samples.crs().authid() == "EPSG:32617"
                 assert {"x", "y", "base", "mag"}.issubset(samples.fields().names())
+                from qgis.core import QgsVectorLayer
+
+                project = QgsProject.instance()
+                group = project.layerTreeRoot().findLayer(samples.id()).parent()
+                product = QgsVectorLayer("Point?crs=EPSG:32617", "Independent result", "memory")
+                project.addMapLayer(product, False)
+                group.addLayer(product)
+                product_id = product.id()
+                dialog.to_qgis()
+                wait()
+                assert project.mapLayer(product_id) is product
+                assert project.layerTreeRoot().findLayer(product_id).parent() is project.layerTreeRoot()
+                assert sum("layername=samples" in item.source() for item in project.mapLayers().values()) == 1
                 QgsProject.instance().clear()
                 layers.clear()
                 screenshot = Path(tempfile.gettempdir()) / f"tw_workspace_{lang}.png"

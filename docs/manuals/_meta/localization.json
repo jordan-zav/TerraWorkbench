@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "scope": "28 complete chapters per locale; translated prose and editorial notes; original API docstrings and historical reports retain their language",
+  "scope": "31 complete chapters per locale; translated prose and editorial notes; original API docstrings and historical reports retain their language",
   "hash_scheme": "sha256 of UTF-8 files normalized to LF",
   "source_locale": "es",
   "review": "Authored translations share chapter IDs, figures, implementation targets and scientific caveats. Structural checks detect drift; they do not certify translation semantics.",
@@ -9,9 +9,9 @@
       "file": "01_inicio.md",
       "versions": {
         "es": {
-          "sha256_lf": "58fd140d05429932fd351b9acb6f323c472d12f54714aefd8bad6520cb685ffb",
-          "words": 455,
-          "sections": 5,
+          "sha256_lf": "c7d555ca9b6af10aceaa9b9bbfa6efc8ef16e8abf809021eb67f3e967c512b30",
+          "words": 613,
+          "sections": 6,
           "images": 1,
           "table_rows": 9,
           "source_modules": [
@@ -20,9 +20,9 @@
           "external_urls": []
         },
         "en": {
-          "sha256_lf": "12d08b7f0ee4cb5637ddf0e5d4a2c7e35468d6d4bd479231a301e9890b7724d3",
-          "words": 413,
-          "sections": 5,
+          "sha256_lf": "f83918ab3e1a8a5c4f47886531fd336b4c5ae0c4b458841325cd63925cc4e50d",
+          "words": 547,
+          "sections": 6,
           "images": 1,
           "table_rows": 9,
           "source_modules": [
@@ -31,9 +31,9 @@
           "external_urls": []
         },
         "pt": {
-          "sha256_lf": "fa4d18655fcca1542c4f7c908b5dfe2588bd064c0a5097bf59c7a96db23d27a0",
-          "words": 444,
-          "sections": 5,
+          "sha256_lf": "e915e345e5271c7571d54b828e3736f395a46c3c781f50ee1b76918cd8a388c6",
+          "words": 595,
+          "sections": 6,
           "images": 1,
           "table_rows": 9,
           "source_modules": [
@@ -47,27 +47,27 @@
       "file": "02_instalacion.md",
       "versions": {
         "es": {
-          "sha256_lf": "9d0ba326db58843b808bc19235423c202705e487fced5a672ce16491f48040cb",
-          "words": 684,
-          "sections": 5,
+          "sha256_lf": "95046ea4da264832fb9a8fffeeb233a61b53706abdfd5b538c2b6587099b0191",
+          "words": 859,
+          "sections": 8,
           "images": 0,
           "table_rows": 11,
           "source_modules": [],
           "external_urls": []
         },
         "en": {
-          "sha256_lf": "cb54a416e898b4e210bca84b90006f7d2eec1cd239fa46442b3e24d1d369e283",
-          "words": 620,
-          "sections": 5,
+          "sha256_lf": "62566dfe9b155fade154d1fdf78937c7e2bee672be98c8ec86b4c77d334aadab",
+          "words": 790,
+          "sections": 8,
           "images": 0,
           "table_rows": 11,
           "source_modules": [],
           "external_urls": []
         },
         "pt": {
-          "sha256_lf": "f7263a33146a54bfc0ace04c0e1c801d21755c1fde4aea52b3ef810fcccd0cd5",
-          "words": 654,
-          "sections": 5,
+          "sha256_lf": "52bd874cef886160a4b6e70a8640291c1392b0210bd131e2624b74f9d380bbf9",
+          "words": 824,
+          "sections": 8,
           "images": 0,
           "table_rows": 11,
           "source_modules": [],
@@ -79,11 +79,11 @@
       "file": "03_coordenadas.md",
       "versions": {
         "es": {
-          "sha256_lf": "567fa3cee644a421d7670dc977aab07692f34a6185b99198b5f129d00a4fa235",
-          "words": 506,
-          "sections": 5,
-          "images": 0,
-          "table_rows": 15,
+          "sha256_lf": "217477509a803d127fefc614259ec18bfed6ef803835780c8928a8dbc1036031",
+          "words": 711,
+          "sections": 6,
+          "images": 1,
+          "table_rows": 25,
           "source_modules": [
             "coordinates.py"
           ],
@@ -93,11 +93,11 @@
           ]
         },
         "en": {
-          "sha256_lf": "f02d9dd64b18256eb5c779b40023fac5170eebe6fe49e759fd98f8775f731de1",
-          "words": 460,
-          "sections": 5,
-          "images": 0,
-          "table_rows": 15,
+          "sha256_lf": "33ed1a7bb296c73f413a8f7707422044115a45d7180b601c16500ec20d880fb4",
+          "words": 659,
+          "sections": 6,
+          "images": 1,
+          "table_rows": 25,
           "source_modules": [
             "coordinates.py"
           ],
@@ -107,11 +107,11 @@
           ]
         },
         "pt": {
-          "sha256_lf": "fca16580d33a523569c970f8c119b2a2add339ec5ef75b45409922fd5c227629",
-          "words": 473,
-          "sections": 5,
-          "images": 0,
-          "table_rows": 15,
+          "sha256_lf": "c98dd4f8902291ee8e3fa6b63a4a9a7bd26fe8c4e0ed90027ef0e6c717ee22e0",
+          "words": 677,
+          "sections": 6,
+          "images": 1,
+          "table_rows": 25,
           "source_modules": [
             "coordinates.py"
           ],
@@ -126,48 +126,57 @@
       "file": "04_importacion.md",
       "versions": {
         "es": {
-          "sha256_lf": "9d662aaeef7eb24e15d91161d72da8dadbbc26572b7df425658540247939e39b",
-          "words": 626,
-          "sections": 7,
-          "images": 0,
+          "sha256_lf": "882d2dc798bbd31909e6044ee8881b2344bf244292c40090957634af3d1f9e69",
+          "words": 1754,
+          "sections": 8,
+          "images": 1,
           "table_rows": 0,
           "source_modules": [
             "survey_text_import.py",
             "text_import.py"
           ],
           "external_urls": [
+            "https://doi.org/10.5285/eb6bf8df-ea87-4c3c-8f27-33fa8d5ac663",
             "https://dotnet.microsoft.com/en-us/download/dotnet/6.0",
-            "https://gdal.org/en/stable/user/raster_data_model.html"
+            "https://gdal.org/en/stable/user/raster_data_model.html",
+            "https://hpiers.obspm.fr/iers/bul/bulc/ntp/leap-seconds.list",
+            "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
           ]
         },
         "en": {
-          "sha256_lf": "fad293561d8969860a450b68c46db211b491c9914457f1398f9204b0d5d772d7",
-          "words": 572,
-          "sections": 7,
-          "images": 0,
+          "sha256_lf": "9da5fc6b3829c0861f600515283fd6b819a9c9a69beffc86deae3b1f0f6c50db",
+          "words": 1574,
+          "sections": 8,
+          "images": 1,
           "table_rows": 0,
           "source_modules": [
             "survey_text_import.py",
             "text_import.py"
           ],
           "external_urls": [
+            "https://doi.org/10.5285/eb6bf8df-ea87-4c3c-8f27-33fa8d5ac663",
             "https://dotnet.microsoft.com/en-us/download/dotnet/6.0",
-            "https://gdal.org/en/stable/user/raster_data_model.html"
+            "https://gdal.org/en/stable/user/raster_data_model.html",
+            "https://hpiers.obspm.fr/iers/bul/bulc/ntp/leap-seconds.list",
+            "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
           ]
         },
         "pt": {
-          "sha256_lf": "9e35100c1a245289aa00249c5c319078cfd316ff1793640674bfdfb6abed6429",
-          "words": 588,
-          "sections": 7,
-          "images": 0,
+          "sha256_lf": "3b50ffcf40905799cc9fb6d34bf64dc870902385d83e9fc7dedd3e3737e18561",
+          "words": 1689,
+          "sections": 8,
+          "images": 1,
           "table_rows": 0,
           "source_modules": [
             "survey_text_import.py",
             "text_import.py"
           ],
           "external_urls": [
+            "https://doi.org/10.5285/eb6bf8df-ea87-4c3c-8f27-33fa8d5ac663",
             "https://dotnet.microsoft.com/en-us/download/dotnet/6.0",
-            "https://gdal.org/en/stable/user/raster_data_model.html"
+            "https://gdal.org/en/stable/user/raster_data_model.html",
+            "https://hpiers.obspm.fr/iers/bul/bulc/ntp/leap-seconds.list",
+            "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
           ]
         }
       }
@@ -176,39 +185,54 @@
       "file": "05_bases_canales.md",
       "versions": {
         "es": {
-          "sha256_lf": "6a6e4ed0d6ca1147e7c840ab2eba1db97626e5af2552b59e8a1a65e701a832ed",
-          "words": 1143,
-          "sections": 8,
-          "images": 1,
-          "table_rows": 0,
+          "sha256_lf": "3a18cbc8af2eabc7d0b2a74b1af479292bb461bb76980d98de80a5b57ee415b7",
+          "words": 4133,
+          "sections": 14,
+          "images": 11,
+          "table_rows": 10,
           "source_modules": [
+            "magnetic_compensation.py",
+            "survey_calibration.py",
+            "survey_compensation.py",
             "survey_explorer.py",
+            "survey_job_products.py",
+            "survey_jobs.py",
             "survey_recipes.py",
             "survey_store.py"
           ],
           "external_urls": []
         },
         "en": {
-          "sha256_lf": "a4beaf863044ac84994e8dcaad98f95e23299e1853e028f559b5e1010cb4c565",
-          "words": 996,
-          "sections": 8,
-          "images": 1,
-          "table_rows": 0,
+          "sha256_lf": "08c9c340f7c5bffc88ea3528fcc1d067cd5291ae4c97faeeacf143d19a709adb",
+          "words": 3720,
+          "sections": 14,
+          "images": 11,
+          "table_rows": 10,
           "source_modules": [
+            "magnetic_compensation.py",
+            "survey_calibration.py",
+            "survey_compensation.py",
             "survey_explorer.py",
+            "survey_job_products.py",
+            "survey_jobs.py",
             "survey_recipes.py",
             "survey_store.py"
           ],
           "external_urls": []
         },
         "pt": {
-          "sha256_lf": "153ff2fc5b5ab63cde9304ba2a8eeaa9f9851d8de656d79d80600f3a720185aa",
-          "words": 1046,
-          "sections": 8,
-          "images": 1,
-          "table_rows": 0,
+          "sha256_lf": "d7c354007d7755f00a4c14ab1c65af0e028f696282d4a5211d174786ddb11902",
+          "words": 3925,
+          "sections": 14,
+          "images": 11,
+          "table_rows": 10,
           "source_modules": [
+            "magnetic_compensation.py",
+            "survey_calibration.py",
+            "survey_compensation.py",
             "survey_explorer.py",
+            "survey_job_products.py",
+            "survey_jobs.py",
             "survey_recipes.py",
             "survey_store.py"
           ],
@@ -220,11 +244,11 @@
       "file": "06_perfiles_qc.md",
       "versions": {
         "es": {
-          "sha256_lf": "83fafa60b31a7814d2c42d665dad5c58b4137d024ba02d2aee746e8a93d9b331",
-          "words": 496,
-          "sections": 5,
-          "images": 0,
-          "table_rows": 7,
+          "sha256_lf": "ea3ffaa822f84f4a0a31125ad3cdd3d428ff1b10f9b9fc4d70b173b9259aecc5",
+          "words": 862,
+          "sections": 7,
+          "images": 2,
+          "table_rows": 17,
           "source_modules": [
             "channel_filters.py",
             "magnetic_compensation.py",
@@ -239,11 +263,11 @@
           ]
         },
         "en": {
-          "sha256_lf": "8f818ed01d43dfa75991445118dbba4b8937c847a417e28aedb5bca111e81405",
-          "words": 427,
-          "sections": 5,
-          "images": 0,
-          "table_rows": 7,
+          "sha256_lf": "b8dc7711a48d563c45296882726d3ca83ed34aa8bf3754dc602fd73e5c3db179",
+          "words": 763,
+          "sections": 7,
+          "images": 2,
+          "table_rows": 17,
           "source_modules": [
             "channel_filters.py",
             "magnetic_compensation.py",
@@ -258,11 +282,11 @@
           ]
         },
         "pt": {
-          "sha256_lf": "8ddbcd4f38d9729d00995a774cbc09b1a6cdf9af1b347c93b089cc24934da971",
-          "words": 442,
-          "sections": 5,
-          "images": 0,
-          "table_rows": 7,
+          "sha256_lf": "a2fb95ab9df618b155d7f818ab664b8845f257ddd30344ab4deceacdcdf1f884",
+          "words": 794,
+          "sections": 7,
+          "images": 2,
+          "table_rows": 17,
           "source_modules": [
             "channel_filters.py",
             "magnetic_compensation.py",
@@ -282,10 +306,10 @@
       "file": "07_nivelacion_gridding.md",
       "versions": {
         "es": {
-          "sha256_lf": "20a40a7d0dfef231f855a17f355f93b394b6619b89e6c26114cae1c84940b550",
-          "words": 974,
-          "sections": 7,
-          "images": 0,
+          "sha256_lf": "0f44758cb2660ab737cb3905562fc35fcc6e8fd10b15b712a9a1a6aeb23bcdbf",
+          "words": 1239,
+          "sections": 9,
+          "images": 3,
           "table_rows": 10,
           "source_modules": [
             "equivalent_sources.py",
@@ -301,10 +325,10 @@
           ]
         },
         "en": {
-          "sha256_lf": "cb8ad74cff3a886e7d6dcf1e29b85fd4ceb30f28079271bfd2a24d62e8f66f69",
-          "words": 813,
-          "sections": 7,
-          "images": 0,
+          "sha256_lf": "32b4394dd2e39c9186cc8bbf9c695f9b3da04412178c06a13a5338006f154d7a",
+          "words": 1043,
+          "sections": 9,
+          "images": 3,
           "table_rows": 10,
           "source_modules": [
             "equivalent_sources.py",
@@ -320,10 +344,10 @@
           ]
         },
         "pt": {
-          "sha256_lf": "6054c274fe9c1de132a15ad8fdc078bf30f2756eae8737d2281d2bfa54fb019d",
-          "words": 886,
-          "sections": 7,
-          "images": 0,
+          "sha256_lf": "8718bf0e7b3ef8a0a14a3fac0ae8c05d4bff5009dbc80c73c75d87d7a41200e7",
+          "words": 1130,
+          "sections": 9,
+          "images": 3,
           "table_rows": 10,
           "source_modules": [
             "equivalent_sources.py",
@@ -344,10 +368,10 @@
       "file": "08_filtros_espaciales.md",
       "versions": {
         "es": {
-          "sha256_lf": "5145c20c591a8ca812953651d335c64c1ef8c4011c1a725a9a760025cac4f470",
-          "words": 400,
-          "sections": 5,
-          "images": 0,
+          "sha256_lf": "961a897b1cdfccd3e86d0a149dc1017e74941369a4f18e3f70b8feeefe3e7b7e",
+          "words": 617,
+          "sections": 6,
+          "images": 2,
           "table_rows": 0,
           "source_modules": [
             "basic_processing.py",
@@ -356,10 +380,10 @@
           "external_urls": []
         },
         "en": {
-          "sha256_lf": "e90696bdfad48b97ba1cabe99ab42ad1c6692cff5d4575092efb84f0acc0ddb8",
-          "words": 346,
-          "sections": 5,
-          "images": 0,
+          "sha256_lf": "ae41f9c4ed1193e87ab71d451fc5ea42b9db20dd82a1ba19f0cc01b5def3dcbd",
+          "words": 530,
+          "sections": 6,
+          "images": 2,
           "table_rows": 0,
           "source_modules": [
             "basic_processing.py",
@@ -368,10 +392,10 @@
           "external_urls": []
         },
         "pt": {
-          "sha256_lf": "4c353ece10f362921384e3970ee1db37a708ceb41c0672258d8753c87482bf23",
-          "words": 342,
-          "sections": 5,
-          "images": 0,
+          "sha256_lf": "102734d8cd344d53641fe94ac612d98399a69291bfdbec058542848fc7848dfa",
+          "words": 553,
+          "sections": 6,
+          "images": 2,
           "table_rows": 0,
           "source_modules": [
             "basic_processing.py",
@@ -385,10 +409,10 @@
       "file": "09_fft_espectros.md",
       "versions": {
         "es": {
-          "sha256_lf": "ee4f6d6f13d3f5b532803fd4c445a93b255061d7c57f003ab132607319c69525",
-          "words": 700,
-          "sections": 5,
-          "images": 1,
+          "sha256_lf": "7b0d0be5d85e07da67e219e75df2850f364c7e104e39c09911def6a9959e7257",
+          "words": 991,
+          "sections": 6,
+          "images": 2,
           "table_rows": 0,
           "source_modules": [
             "classic_style.py",
@@ -400,10 +424,10 @@
           "external_urls": []
         },
         "en": {
-          "sha256_lf": "bd921cac0834a4c8d6c01fc6a0c80a7081c8ae52ca44f17917d8b965a2626693",
-          "words": 603,
-          "sections": 5,
-          "images": 1,
+          "sha256_lf": "3ca72d82336135a3cebe7e662bc23c83174c1ed10f580e055e60baccd23d5c2c",
+          "words": 852,
+          "sections": 6,
+          "images": 2,
           "table_rows": 0,
           "source_modules": [
             "classic_style.py",
@@ -415,10 +439,10 @@
           "external_urls": []
         },
         "pt": {
-          "sha256_lf": "ba08c5f8b1059ff32400047dc6780d3dcf73bc5cfd559d292bb2e6944b2b4e84",
-          "words": 624,
-          "sections": 5,
-          "images": 1,
+          "sha256_lf": "922f9008ff9ce82de89e4ffb6d48087fe498490cd5555d379ac177c1885de6bc",
+          "words": 906,
+          "sections": 6,
+          "images": 2,
           "table_rows": 0,
           "source_modules": [
             "classic_style.py",
@@ -435,10 +459,10 @@
       "file": "10_magnetometria.md",
       "versions": {
         "es": {
-          "sha256_lf": "900b9855acb8c2c3e0a21c4736045f8b7a50c4200fa3f6837505e0c843652b69",
-          "words": 475,
-          "sections": 5,
-          "images": 0,
+          "sha256_lf": "da43e7e5ff9ac802c1e417284151ae2b766aced4b037dc8ad17e09571eb2abfb",
+          "words": 1101,
+          "sections": 9,
+          "images": 3,
           "table_rows": 7,
           "source_modules": [
             "compact_magnetics.py",
@@ -452,10 +476,10 @@
           ]
         },
         "en": {
-          "sha256_lf": "91ebc53121fa9946f692a866c9e03d6da74c038475232895c1fbbce72ce1b465",
-          "words": 409,
-          "sections": 5,
-          "images": 0,
+          "sha256_lf": "1af0e394f1707434921512583f8d2a2aa613513fbe8de03f549e148ba9e3d28d",
+          "words": 956,
+          "sections": 9,
+          "images": 3,
           "table_rows": 7,
           "source_modules": [
             "compact_magnetics.py",
@@ -469,10 +493,10 @@
           ]
         },
         "pt": {
-          "sha256_lf": "04f76e0c6910e6846ffec10d6dc4935fdf99ee93371c5e62b21b007b096ac13e",
-          "words": 429,
-          "sections": 5,
-          "images": 0,
+          "sha256_lf": "2d32348787d452151a047afe3e0eb3067844829a3d42fa82256045150a2b98c9",
+          "words": 1045,
+          "sections": 9,
+          "images": 3,
           "table_rows": 7,
           "source_modules": [
             "compact_magnetics.py",
@@ -491,10 +515,10 @@
       "file": "11_gravimetria.md",
       "versions": {
         "es": {
-          "sha256_lf": "f1b2794eec694958a65ae6ed0c911a963117f391867de5af8dac9a114525dfea",
-          "words": 458,
+          "sha256_lf": "f2a0ddadc9917499f51164fdc7f142005e387dfa945b3679d2086f43ea025c26",
+          "words": 471,
           "sections": 6,
-          "images": 0,
+          "images": 1,
           "table_rows": 0,
           "source_modules": [
             "gravity_corrections.py",
@@ -506,10 +530,10 @@
           ]
         },
         "en": {
-          "sha256_lf": "53f16345a44331d7ebf2c31678c71f238300464b4ab7f9ac4c130f8a9c6c60b7",
-          "words": 381,
+          "sha256_lf": "111336eaad7ed6527c1326e8e3127e62d1c81a080bcf1d41736800612b5732a4",
+          "words": 389,
           "sections": 6,
-          "images": 0,
+          "images": 1,
           "table_rows": 0,
           "source_modules": [
             "gravity_corrections.py",
@@ -521,10 +545,10 @@
           ]
         },
         "pt": {
-          "sha256_lf": "8bce9b1ba3f1e0f6f64bf7b5e0cd738821872cb22c54f9bf215306694716e984",
-          "words": 393,
+          "sha256_lf": "4e9908f387b34458a6f9019b47243c6e9c210c28230670060deea14bd7c0c7f5",
+          "words": 406,
           "sections": 6,
-          "images": 0,
+          "images": 1,
           "table_rows": 0,
           "source_modules": [
             "gravity_corrections.py",
@@ -541,10 +565,10 @@
       "file": "12_terreno_isostasia.md",
       "versions": {
         "es": {
-          "sha256_lf": "8d610b797406bdef16afc3b2de25161c4e1062d594186f782b7c8488442b34c1",
-          "words": 414,
+          "sha256_lf": "08d92a5a5591e8087d2fc04a940f2489c2fef36a1e3e93fb5ac602b88d55f805",
+          "words": 428,
           "sections": 6,
-          "images": 0,
+          "images": 1,
           "table_rows": 0,
           "source_modules": [
             "adaptive_terrain.py",
@@ -560,10 +584,10 @@
           ]
         },
         "en": {
-          "sha256_lf": "0ddc7231f5a1d03f35de850de218ee9ce7d6dd7f6e94f4d1fb8b9ffa033e2d42",
-          "words": 354,
+          "sha256_lf": "5377413590b324f9526dfa2ae01f7137bb01f150ed03074d21033c583aac31ab",
+          "words": 364,
           "sections": 6,
-          "images": 0,
+          "images": 1,
           "table_rows": 0,
           "source_modules": [
             "adaptive_terrain.py",
@@ -579,10 +603,10 @@
           ]
         },
         "pt": {
-          "sha256_lf": "6f974ffc67179a0b49a93caff1f14f8ee391353614bad226edaa536fead1af22",
-          "words": 364,
+          "sha256_lf": "222240200e5814c14eacd4fca9f65594fe6781cc64fe6f25f5a1dcdc8c1e00aa",
+          "words": 378,
           "sections": 6,
-          "images": 0,
+          "images": 1,
           "table_rows": 0,
           "source_modules": [
             "adaptive_terrain.py",
@@ -603,10 +627,10 @@
       "file": "13_radiometria.md",
       "versions": {
         "es": {
-          "sha256_lf": "f73036837181b340f4f8abd10870c3615e73438db5cdb156b8e833913d324369",
-          "words": 430,
+          "sha256_lf": "e0aabafabeda452f48fb1e6ca70e85c097b2ed86243166fc8441d5423a8081b4",
+          "words": 447,
           "sections": 5,
-          "images": 0,
+          "images": 1,
           "table_rows": 0,
           "source_modules": [
             "radiometric_calibration.py",
@@ -620,10 +644,10 @@
           ]
         },
         "en": {
-          "sha256_lf": "f5db40a0119e589a44f0703713388ed3df04d55d22bafa5642310cd932be3187",
-          "words": 376,
+          "sha256_lf": "7b90731250524897b2260febf3fc49c3fb119d28de135132b7f97382146047ae",
+          "words": 390,
           "sections": 5,
-          "images": 0,
+          "images": 1,
           "table_rows": 0,
           "source_modules": [
             "radiometric_calibration.py",
@@ -637,10 +661,10 @@
           ]
         },
         "pt": {
-          "sha256_lf": "0502250a3266dd163a4bfc0afa33291f10eeb64be74628a0557ef1317b7ee272",
-          "words": 389,
+          "sha256_lf": "91f317f2890610ee6b8ff75d86a5d2c2d99d96d161f6dbd48286f5aac06503b8",
+          "words": 406,
           "sections": 5,
-          "images": 0,
+          "images": 1,
           "table_rows": 0,
           "source_modules": [
             "radiometric_calibration.py",
@@ -659,11 +683,11 @@
       "file": "14_estructura_profundidad.md",
       "versions": {
         "es": {
-          "sha256_lf": "836b13d7d091a3bf4c58260db80ce0966043c3137c2e5a063d9316c4d1387e44",
-          "words": 408,
-          "sections": 5,
-          "images": 0,
-          "table_rows": 0,
+          "sha256_lf": "04a8e793819bba7caab8ebd3f6e8186e035b01d7b6c10e7c2bb471104b3375fb",
+          "words": 629,
+          "sections": 6,
+          "images": 2,
+          "table_rows": 10,
           "source_modules": [
             "lineament_geometry.py",
             "source_depth.py",
@@ -672,11 +696,11 @@
           "external_urls": []
         },
         "en": {
-          "sha256_lf": "5892bad6d76486d15567f4153335aa960d98130924c6a8bb14d7dc8f18d0a536",
-          "words": 345,
-          "sections": 5,
-          "images": 0,
-          "table_rows": 0,
+          "sha256_lf": "c2527c3d36b37dc8120740257d485354fea5fcfbbff06a10f16a13c48eed569e",
+          "words": 552,
+          "sections": 6,
+          "images": 2,
+          "table_rows": 10,
           "source_modules": [
             "lineament_geometry.py",
             "source_depth.py",
@@ -685,11 +709,11 @@
           "external_urls": []
         },
         "pt": {
-          "sha256_lf": "8f08e1d6f85727528c2d2ea8c5477ca9b1d242604704987678ebd562d32de4d0",
-          "words": 366,
-          "sections": 5,
-          "images": 0,
-          "table_rows": 0,
+          "sha256_lf": "42900b0fe6396e1c4e84012487f6df336eb66ed4cc3dc6455802764790bea59f",
+          "words": 585,
+          "sections": 6,
+          "images": 2,
+          "table_rows": 10,
           "source_modules": [
             "lineament_geometry.py",
             "source_depth.py",
@@ -703,10 +727,10 @@
       "file": "15_inversion_potencial.md",
       "versions": {
         "es": {
-          "sha256_lf": "99dd7e9f220ef5640aa9d2064f7b031ac0503067b5a883c817c3dc028407e4af",
-          "words": 446,
+          "sha256_lf": "df8ec65a623677176ee53b838c9058ab421169b231edcab63256e7a9c1d21776",
+          "words": 480,
           "sections": 6,
-          "images": 0,
+          "images": 2,
           "table_rows": 0,
           "source_modules": [
             "apparent_properties.py",
@@ -721,10 +745,10 @@
           ]
         },
         "en": {
-          "sha256_lf": "22946f85cae0ddcaaa8f45a77e8081ac5a42507e6a3ac4b28fc2b069de7a4e6e",
-          "words": 386,
+          "sha256_lf": "4a25b274abe2563a2241e1d6d8365715ccc7aba7e1fcae499dd29238a0d138a1",
+          "words": 413,
           "sections": 6,
-          "images": 0,
+          "images": 2,
           "table_rows": 0,
           "source_modules": [
             "apparent_properties.py",
@@ -739,10 +763,10 @@
           ]
         },
         "pt": {
-          "sha256_lf": "c09f6ab8d4a70ec49bb660648dbcdef47e48e1da0d751e98f0a1e39a0e254451",
-          "words": 393,
+          "sha256_lf": "97e486b0048d239ca8ab4da5498ee7b74ff1412cce3d1a81de6b677610cfc0eb",
+          "words": 426,
           "sections": 6,
-          "images": 0,
+          "images": 2,
           "table_rows": 0,
           "source_modules": [
             "apparent_properties.py",
@@ -762,33 +786,33 @@
       "file": "16_mvi_conjunta.md",
       "versions": {
         "es": {
-          "sha256_lf": "492fb421bcb68ca858ff7c2c6e72b91001a7688acee7ed331b4fef89e47de9b3",
-          "words": 408,
-          "sections": 5,
-          "images": 0,
-          "table_rows": 0,
+          "sha256_lf": "ec7febc0624befb5edaf9fd50da6100775fce17f2bdc8f5ca21e6a21a8a1a04f",
+          "words": 633,
+          "sections": 6,
+          "images": 2,
+          "table_rows": 10,
           "source_modules": [
             "spherical_mvi.py"
           ],
           "external_urls": []
         },
         "en": {
-          "sha256_lf": "3c2bc03e467269ae7ddb3ec265ea960ecc1fc68de97ab63e02211744f8022e59",
-          "words": 325,
-          "sections": 5,
-          "images": 0,
-          "table_rows": 0,
+          "sha256_lf": "c46acca57570f151146c02464172851042073bea66655bafc8e1b10d0eb5dacc",
+          "words": 536,
+          "sections": 6,
+          "images": 2,
+          "table_rows": 10,
           "source_modules": [
             "spherical_mvi.py"
           ],
           "external_urls": []
         },
         "pt": {
-          "sha256_lf": "01cc93cf953f6315867ad75ac93bea3ec2b8fafdc3d2aa52acd4609420be7f50",
-          "words": 350,
-          "sections": 5,
-          "images": 0,
-          "table_rows": 0,
+          "sha256_lf": "2840e3aa0bb73e0900de18438b0d5434159deeb5cf7480a39f3f7a2001669880",
+          "words": 572,
+          "sections": 6,
+          "images": 2,
+          "table_rows": 10,
           "source_modules": [
             "spherical_mvi.py"
           ],
@@ -1147,27 +1171,27 @@
       "file": "24_gui_qgis.md",
       "versions": {
         "es": {
-          "sha256_lf": "ce5e9003e8cd021a2e8c3ff992ab120145d29447f94278638fcd75277aa264d2",
-          "words": 836,
-          "sections": 5,
+          "sha256_lf": "459d43e417905abf64efed99709880a13d60957fae6d780ad45a9e01f8f0f742",
+          "words": 860,
+          "sections": 6,
           "images": 2,
           "table_rows": 0,
           "source_modules": [],
           "external_urls": []
         },
         "en": {
-          "sha256_lf": "706f343da0b3afbcec03d540cfcd1d2226fc6e01e4a8ca211f44d2ce387b7104",
-          "words": 705,
-          "sections": 5,
+          "sha256_lf": "e46d211ba33bfb31d6a414cad9a81af14235db5b66a1fa69e5d3b35a29deef64",
+          "words": 722,
+          "sections": 6,
           "images": 2,
           "table_rows": 0,
           "source_modules": [],
           "external_urls": []
         },
         "pt": {
-          "sha256_lf": "c11227ddea61f843e578f95d93330f31795f996327dcb312b642e95df273e9bc",
-          "words": 761,
-          "sections": 5,
+          "sha256_lf": "c14b0afadde27e340c3e9f28cbe41d885aa1789ab9f0d4bfa6f5b3f39f0190c4",
+          "words": 786,
+          "sections": 6,
           "images": 2,
           "table_rows": 0,
           "source_modules": [],
@@ -1179,11 +1203,11 @@
       "file": "25_api_workflows.md",
       "versions": {
         "es": {
-          "sha256_lf": "0ab65420ff9aea4aeefcf1872db938b471908b1469e043166b20893e3193cc86",
-          "words": 417,
-          "sections": 4,
+          "sha256_lf": "ee78915f8f3714f7df0d50de1b452db0997064b108b6302d7969fba67411746c",
+          "words": 1559,
+          "sections": 10,
           "images": 0,
-          "table_rows": 5,
+          "table_rows": 38,
           "source_modules": [
             "operation_jobs.py",
             "operation_workflows.py",
@@ -1192,11 +1216,11 @@
           "external_urls": []
         },
         "en": {
-          "sha256_lf": "efd041f79d8ac71518b9e58f1c9f7fdc81365bf2a0c5a53b656e7e67e2abe083",
-          "words": 338,
-          "sections": 4,
+          "sha256_lf": "a7df9b8eb8ca06d6a842ebbf31e6c224ce6bcd1340311e8edcab91681f9d443c",
+          "words": 1485,
+          "sections": 10,
           "images": 0,
-          "table_rows": 5,
+          "table_rows": 38,
           "source_modules": [
             "operation_jobs.py",
             "operation_workflows.py",
@@ -1205,11 +1229,11 @@
           "external_urls": []
         },
         "pt": {
-          "sha256_lf": "d80cff28a9da042ae5a2f8bf45d135bae7dcc51cf6bf3b841998cfb7ee526d85",
-          "words": 351,
-          "sections": 4,
+          "sha256_lf": "4722e831aa82254479c1c2caab889377817455009f7e1f96c3dd25885acb3b84",
+          "words": 1462,
+          "sections": 10,
           "images": 0,
-          "table_rows": 5,
+          "table_rows": 38,
           "source_modules": [
             "operation_jobs.py",
             "operation_workflows.py",
@@ -1223,7 +1247,7 @@
       "file": "26_recursos_desarrollo.md",
       "versions": {
         "es": {
-          "sha256_lf": "aa52cfd6cf3a85a7a6673d61e61e1747dfd144669a632c328bf0f8961b7e30fa",
+          "sha256_lf": "5783b3957cdddcb081286ffdeefaa472457ec3d77d2af9bfa077da7ff815e3be",
           "words": 466,
           "sections": 5,
           "images": 0,
@@ -1234,7 +1258,7 @@
           "external_urls": []
         },
         "en": {
-          "sha256_lf": "da2746e848916f0a9a6be8deff9bee957f3c842c38fd7a2045c3c849a0e7f589",
+          "sha256_lf": "c84a161d09927257f367ee80fff0db89d933f9c880a0d4dc3bb0272e7f707d49",
           "words": 372,
           "sections": 5,
           "images": 0,
@@ -1245,7 +1269,7 @@
           "external_urls": []
         },
         "pt": {
-          "sha256_lf": "a07d1e85081d48690d7090557bf10aa0fc950328a347f01243bc0144b307c863",
+          "sha256_lf": "b4121f2b5cd3b032d447d88074b68af0d080d56c2beff2709c7ca0de918090a9",
           "words": 389,
           "sections": 5,
           "images": 0,
@@ -1261,28 +1285,28 @@
       "file": "27_tutoriales.md",
       "versions": {
         "es": {
-          "sha256_lf": "59a2b66c466e29c1c4ea5d7cd309cc5934eea9476cb716c86e62a52a819fc561",
-          "words": 478,
-          "sections": 6,
-          "images": 0,
+          "sha256_lf": "7b7ef62cf5e6380ab0f4a5fe911b2f883b33887ec635d1d554a28eae8a329bab",
+          "words": 1830,
+          "sections": 8,
+          "images": 2,
           "table_rows": 0,
           "source_modules": [],
           "external_urls": []
         },
         "en": {
-          "sha256_lf": "0bed2a2054370b5bf3fe995642e8c39a9844814079bba48cd31653d78ef5a83b",
-          "words": 390,
-          "sections": 6,
-          "images": 0,
+          "sha256_lf": "d48cf3e2e1971294a1058d7e5cd0c15197467f7fbc095653ff1479ddc392f11e",
+          "words": 1819,
+          "sections": 8,
+          "images": 2,
           "table_rows": 0,
           "source_modules": [],
           "external_urls": []
         },
         "pt": {
-          "sha256_lf": "049aff473243f83ec836638d09c43ae36236e78451c077e08f37862fb769b655",
-          "words": 390,
-          "sections": 6,
-          "images": 0,
+          "sha256_lf": "f7a9e930f869ddcf37bec2f0636e5c50ed968a0d271e2a625ad82b3e428830df",
+          "words": 1652,
+          "sections": 8,
+          "images": 2,
           "table_rows": 0,
           "source_modules": [],
           "external_urls": []
@@ -1320,14 +1344,137 @@
           "external_urls": []
         }
       }
+    },
+    {
+      "file": "29_visor_inversiones.md",
+      "versions": {
+        "es": {
+          "sha256_lf": "ffa324ab36bfee2671c443a750e58c473f079ccd8bf66d5f00da9c51d71c91c0",
+          "words": 3385,
+          "sections": 12,
+          "images": 9,
+          "table_rows": 10,
+          "source_modules": [
+            "inversion_viewer.py"
+          ],
+          "external_urls": [
+            "https://open.canada.ca/data/en/dataset/1ea0ac61-86a7-5a0c-a3ea-c3967ffde147"
+          ]
+        },
+        "en": {
+          "sha256_lf": "784791b96abde59672b8a11b980ed00d78f531481ebf2f736423914f6f478935",
+          "words": 3056,
+          "sections": 12,
+          "images": 9,
+          "table_rows": 10,
+          "source_modules": [
+            "inversion_viewer.py"
+          ],
+          "external_urls": [
+            "https://open.canada.ca/data/en/dataset/1ea0ac61-86a7-5a0c-a3ea-c3967ffde147"
+          ]
+        },
+        "pt": {
+          "sha256_lf": "2b6543e4ccd9c1723d50c2274d62750b7cb7ef43cf82b947a46d17ec4e5e8d53",
+          "words": 3241,
+          "sections": 12,
+          "images": 9,
+          "table_rows": 10,
+          "source_modules": [
+            "inversion_viewer.py"
+          ],
+          "external_urls": [
+            "https://open.canada.ca/data/en/dataset/1ea0ac61-86a7-5a0c-a3ea-c3967ffde147"
+          ]
+        }
+      }
+    },
+    {
+      "file": "30_interpretacion_mapas.md",
+      "versions": {
+        "es": {
+          "sha256_lf": "78f3d59da6644f17ddace7311726b0d89c6b9c3a57ed90deb2f0cb81ab20a480",
+          "words": 446,
+          "sections": 2,
+          "images": 5,
+          "table_rows": 0,
+          "source_modules": [],
+          "external_urls": []
+        },
+        "en": {
+          "sha256_lf": "beeca8b07425df11335141677105a79a72d5433e95979521ed148efb0cff6f7e",
+          "words": 381,
+          "sections": 2,
+          "images": 5,
+          "table_rows": 0,
+          "source_modules": [],
+          "external_urls": []
+        },
+        "pt": {
+          "sha256_lf": "6337f5ab961090b72c7a09b19ae399e96ee9b79d2312f86ee4fa1ecd80141690",
+          "words": 441,
+          "sections": 2,
+          "images": 5,
+          "table_rows": 0,
+          "source_modules": [],
+          "external_urls": []
+        }
+      }
+    },
+    {
+      "file": "31_lineamientos.md",
+      "versions": {
+        "es": {
+          "sha256_lf": "c7013647ff14058584a10d40e0bb96a3a289d1866837326605640239e375242f",
+          "words": 1116,
+          "sections": 9,
+          "images": 1,
+          "table_rows": 0,
+          "source_modules": [
+            "lineaments.py"
+          ],
+          "external_urls": [
+            "https://github.com/jordan-zav/MIRAGE",
+            "https://github.com/xavysp/TEED"
+          ]
+        },
+        "en": {
+          "sha256_lf": "0e9d3b9610bcb4b8e2d0527b9f09bc5b19a82092f3ee41b56124f59403ccbe3f",
+          "words": 999,
+          "sections": 9,
+          "images": 1,
+          "table_rows": 0,
+          "source_modules": [
+            "lineaments.py"
+          ],
+          "external_urls": [
+            "https://github.com/jordan-zav/MIRAGE",
+            "https://github.com/xavysp/TEED"
+          ]
+        },
+        "pt": {
+          "sha256_lf": "03716b0e0c8cc74afc2e4cd19e1d638279315b4e3c2fce561ca7904ce8eac8c9",
+          "words": 1089,
+          "sections": 9,
+          "images": 1,
+          "table_rows": 0,
+          "source_modules": [
+            "lineaments.py"
+          ],
+          "external_urls": [
+            "https://github.com/jordan-zav/MIRAGE",
+            "https://github.com/xavysp/TEED"
+          ]
+        }
+      }
     }
   ],
   "supporting_documents": {
-    "es/README.md": "1090585eb7d09d5c2f4f6f1de7a1848c15ec1256189392d465124f036ce447b6",
-    "es/fuentes.md": "9013e4fbbbb50202d59303af2b2721fc9d3cd76b40d8e964d1a4b8b6baf8e202",
-    "en/README.md": "0de88bcc76f06f9b650abc28f8fcf825696709d7a934e67729fd15a74ac95485",
+    "es/README.md": "5fc16bb780ec7f2b0bdf2deb0c21e45ca02c85771036eccbf2e1e023d1ba6251",
+    "es/fuentes.md": "6f52f6bf915d8723bb558532799cefa86a68dd078afb3375e861154a6495c0a9",
+    "en/README.md": "122daf8be331a05cfb497dfca8b985f6c66ac53e7c5470299b29d5fedbf6743e",
     "en/fuentes.md": "b0715a7e89fd972cbf7970db4105357338a3e590c97053958420a5de1bd5720a",
-    "pt/README.md": "c90e576821dc12b65a55850a3586fda4ee74fc308c7f1b91718af7d2cd231c08",
+    "pt/README.md": "6d51fc09b3bf5a2579ac152fa0cf27b004c7ef6c8f9410efb643a500659bffe0",
     "pt/fuentes.md": "9fe6ae86b5f18f9c5fb3b9939b56cbaa725c9f27b48bdf580e3c9d27e51b654b"
   }
 }

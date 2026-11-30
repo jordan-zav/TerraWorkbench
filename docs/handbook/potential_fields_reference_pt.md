@@ -36,7 +36,7 @@ Subtrair um campo regional continuado para cima realça componentes mais rasas. 
 
 - **THDR:** sqrt(DX² + DY²), útil para limites laterais.
 - **Tilt:** atan2(DZ, THDR), normaliza amplitudes em um ângulo.
-- **Amplitude do sinal analítico:** sqrt(DX² + DY² + DZ²), menos sensível à direção de magnetização que o campo original.
+- **Amplitude do gradiente total (sinal analítico):** sqrt(DX² + DY² + DZ²), menos sensível à direção de magnetização que o campo original.
 - **TDX:** atan2(THDR, abs(DZ)), medida de tilt horizontal voltada a bordas.
 - **Mapa Theta:** atributo normalizado de derivadas para interpretação de bordas de fontes.
 
@@ -52,7 +52,7 @@ O azimute é definido pelo usuário. Nenhum ângulo é codificado no nome ou no 
 
 ### IGRF-14
 
-O modo automático calcula o IGRF-14 no centro do raster usando data do levantamento e altitude elipsoidal. O modo manual recebe inclinação e declinação diretamente. Verifique metadados, convenções de sinal e época do campo.
+O modo automático calcula o IGRF-14 no centro do raster usando data do levantamento e altitude elipsoidal. O modo manual recebe inclinação e declinação diretamente. A origem de data 1 lê SURVEY_START do raster. Se faltar uma data de aquisição válida, selecione a origem 0 e informe ano, mês e dia. O RTP manual do Harmonica exige inclinação explícita.
 
 ### Redução ao polo (RTP)
 

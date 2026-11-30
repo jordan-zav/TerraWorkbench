@@ -55,11 +55,24 @@ def audit_data_catalogues():
         "ui/core_parameter_form.py",
         "ui/core_job_dialog.py",
         "ui/core_presentation.py",
+        "ui/survey_job_dialog.py",
         "ui/knowledge_content.py",
         "ui/knowledge_methods.py",
+        "ui/lineament_text.py",
     ):
         tree = ast.parse((ROOT / name).read_text(encoding="utf-8"))
         for node in ast.walk(tree):
+            if (
+                name == "ui/survey_job_dialog.py"
+                and isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute)
+                and node.func.attr in ("text_field", "number", "choice")
+                and len(node.args) > 1
+                and isinstance(node.args[1], ast.Tuple)
+            ):
+                count += 1
+                if not validate_triplet(ast.literal_eval(node.args[1])):
+                    errors.append(f"{name}:{node.lineno}: invalid form label translations")
             if not isinstance(node, ast.Dict):
                 continue
             for value in node.values:

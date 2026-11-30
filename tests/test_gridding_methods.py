@@ -2,6 +2,43 @@ import numpy as np
 import pytest
 
 from compat.gridding_methods import MinimumCurvatureGridder, SincGridder
+from terraworkbench_core.gridding_methods import BidirectionalGridder
+
+
+def test_bidirectional_measured_gradient_sign_and_null_fallback():
+    x, y = np.meshgrid(np.arange(0., 2501., 25.), np.arange(0., 2001., 250.))
+    phase = y / 300. + x / 1200.
+    values = 60. * np.sin(phase).ravel()
+    gradient = (.2 * np.cos(phase)).ravel()
+    gradient[10:20] = np.nan
+    points = np.column_stack((x.ravel(), y.ravel()))
+    labels = np.repeat(np.arange(x.shape[0]), x.shape[1])
+    gx, gy = np.arange(0., 2501., 50.), np.arange(0., 2001., 50.)
+    baseline = BidirectionalGridder(points, values, labels, cross_method="pchip").grid(gx, gy)
+    model = BidirectionalGridder(points, values, labels, cross_method="pchip",
+                                transverse_gradient=gradient)
+    reversed_model = BidirectionalGridder(points, values, labels, cross_method="pchip",
+                                         transverse_gradient=-gradient)
+    result = model.grid(gx, gy)
+    np.testing.assert_array_equal(np.isfinite(result), np.isfinite(baseline))
+    np.testing.assert_array_equal(result, reversed_model.grid(gx, gy))
+    assert model.transverse_gradient_sign == -reversed_model.transverse_gradient_sign
+    assert .5 < model.transverse_gradient_scale < 2.
+    assert np.nanmax(abs(result - baseline)) > .01
+
+
+@pytest.mark.parametrize("factor", [1000., -1000., .001])
+def test_bidirectional_measured_gradient_rejects_wrong_units(factor):
+    x, y = np.meshgrid(np.arange(0., 2501., 25.), np.arange(0., 2001., 250.))
+    phase = y / 300. + x / 1200.
+    values = 60. * np.sin(phase).ravel()
+    gradient = factor * (.2 * np.cos(phase)).ravel()  # nT/km or µT/m instead of nT/m
+    points = np.column_stack((x.ravel(), y.ravel()))
+    labels = np.repeat(np.arange(x.shape[0]), x.shape[1])
+    model = BidirectionalGridder(points, values, labels, cross_method="pchip",
+                                 transverse_gradient=gradient)
+    with pytest.raises(ValueError, match="nT/m"):
+        model.grid(np.arange(0., 2501., 50.), np.arange(0., 2001., 50.))
 
 
 def _plane_points(size=5):

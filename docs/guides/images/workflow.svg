@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1600" viewBox="0 0 1280 1600" role="img" aria-labelledby="title desc">
+<title id="title">TerraWorkbench workflow / Flujo de trabajo / Fluxo de trabalho</title>
+<desc id="desc">Nine stages. Quality control can return to corrections. Microleveling requires a preliminary grid from stage five.</desc>
+<rect width="1280" height="1600" fill="#f7fafc"/>
+<g font-family="Arial, sans-serif" fill="#17394f">
+<text x="50" y="42" font-size="26">TerraWorkbench — workflow / flujo / fluxo</text>
+<rect x="40" y="65" width="1200" height="137" rx="12" fill="#e1eef8" stroke="#24577c"/>
+<text x="60" y="92" font-size="19">1. Import and organize</text>
+<text x="60" y="119" font-size="19">1. Importar y organizar</text>
+<text x="60" y="146" font-size="19">1. Importar e organizar</text>
+<text x="60" y="181" font-size="17">Import text / Parquet · Coordinates / CRS · Calculator</text>
+<path d="M640 204v15m-5-5 5 5 5-5" stroke="#24577c" fill="none"/>
+<rect x="40" y="223" width="1200" height="137" rx="12" fill="#e1eef8" stroke="#24577c"/>
+<text x="60" y="250" font-size="19">2. Quality control</text>
+<text x="60" y="277" font-size="19">2. Control de calidad</text>
+<text x="60" y="304" font-size="19">2. Controle de qualidade</text>
+<text x="60" y="339" font-size="17">Flight QC · Base station QC · Statistics by line</text>
+<path d="M640 362v15m-5-5 5 5 5-5" stroke="#24577c" fill="none"/>
+<rect x="40" y="381" width="1200" height="137" rx="12" fill="#e1eef8" stroke="#24577c"/>
+<text x="60" y="408" font-size="19">3. Corrections: diurnal, IGRF, lag and height</text>
+<text x="60" y="435" font-size="19">3. Correcciones: diurna, IGRF, lag y altura</text>
+<text x="60" y="462" font-size="19">3. Correções: diurna, IGRF, atraso e altura</text>
+<text x="60" y="497" font-size="17">Diurnal / lag / heading · IGRF · Height corrections</text>
+<path d="M640 520v15m-5-5 5 5 5-5" stroke="#24577c" fill="none"/>
+<rect x="40" y="539" width="1200" height="137" rx="12" fill="#e1eef8" stroke="#24577c"/>
+<text x="60" y="566" font-size="19">4. Leveling and microleveling</text>
+<text x="60" y="593" font-size="19">4. Nivelación y micronivelación</text>
+<text x="60" y="620" font-size="19">4. Nivelamento e micronivelamento</text>
+<text x="60" y="655" font-size="17">Crossover leveling · Directional microleveling*</text>
+<path d="M640 678v15m-5-5 5 5 5-5" stroke="#24577c" fill="none"/>
+<rect x="40" y="697" width="1200" height="137" rx="12" fill="#e1eef8" stroke="#24577c"/>
+<text x="60" y="724" font-size="19">5. Gridding</text>
+<text x="60" y="751" font-size="19">5. Grillado</text>
+<text x="60" y="778" font-size="19">5. Interpolação em grade</text>
+<text x="60" y="813" font-size="17">IDW · Kriging · Minimum curvature · Bidirectional</text>
+<path d="M640 836v15m-5-5 5 5 5-5" stroke="#24577c" fill="none"/>
+<rect x="40" y="855" width="1200" height="137" rx="12" fill="#e1eef8" stroke="#24577c"/>
+<text x="60" y="882" font-size="19">6. Filtering and enhancement</text>
+<text x="60" y="909" font-size="19">6. Filtrado y realce</text>
+<text x="60" y="936" font-size="19">6. Filtragem e realce</text>
+<text x="60" y="971" font-size="17">Filter Stack · Apparent susceptibility · Decorrugation · Matched filter</text>
+<path d="M640 994v15m-5-5 5 5 5-5" stroke="#24577c" fill="none"/>
+<rect x="40" y="1013" width="1200" height="137" rx="12" fill="#e1eef8" stroke="#24577c"/>
+<text x="60" y="1040" font-size="19">7. Interpretation: lineaments, signal and source depth</text>
+<text x="60" y="1067" font-size="19">7. Interpretación: lineamientos, señal y profundidad de fuentes</text>
+<text x="60" y="1094" font-size="19">7. Interpretação: lineamentos, sinal e profundidade de fontes</text>
+<text x="60" y="1129" font-size="17">Lineaments · THDR / analytic signal · Euler / SPI / Werner</text>
+<path d="M640 1152v15m-5-5 5 5 5-5" stroke="#24577c" fill="none"/>
+<rect x="40" y="1171" width="1200" height="137" rx="12" fill="#e1eef8" stroke="#24577c"/>
+<text x="60" y="1198" font-size="19">8. Depth and inversion</text>
+<text x="60" y="1225" font-size="19">8. Profundidad e inversión</text>
+<text x="60" y="1252" font-size="19">8. Profundidade e inversão</text>
+<text x="60" y="1287" font-size="17">Susceptibility · Density · MVI · Joint inversion</text>
+<path d="M640 1310v15m-5-5 5 5 5-5" stroke="#24577c" fill="none"/>
+<rect x="40" y="1329" width="1200" height="137" rx="12" fill="#e1eef8" stroke="#24577c"/>
+<text x="60" y="1356" font-size="19">9. Output and maps</text>
+<text x="60" y="1383" font-size="19">9. Salida y mapas</text>
+<text x="60" y="1410" font-size="19">9. Saída e mapas</text>
+<text x="60" y="1445" font-size="17">Inversion viewer · Campaign layout · Export</text>
+<text x="40" y="1515" font-size="17">* Grid first (5), inspect stripes, return to microleveling (4) if required.</text>
+<text x="40" y="1545" font-size="17">* Grillar primero (5), revisar bandas y volver a micronivelación (4) si corresponde.</text>
+<text x="40" y="1575" font-size="17">* Interpolar primeiro (5), revisar faixas e retornar ao micronivelamento (4) quando necessário.</text>
+</g></svg>

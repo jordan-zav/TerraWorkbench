@@ -36,7 +36,7 @@ Numerical kernels belong in terraworkbench_core, widgets in ui and host adapters
 
 Plugin packaging uses allowlists. New documents/images need inclusion and size checks without adding datasets, credentials or internal reports. The standalone distribution contains the scientific package rather than the full interface.
 
-See [organisation](../../development/repository_structure.md), [Core ownership](../../validation/README.md), [quality configuration](../../validation/README.md) and [packaging](../../../scripts/package_plugin.py).
+See [organisation](../../guides/repository_structure.md), [Core ownership](../../validation/README.md), [quality configuration](../../validation/README.md) and [packaging](../../../scripts/package_plugin.py).
 
 ## Related implementation
 

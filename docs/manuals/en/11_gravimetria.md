@@ -32,11 +32,13 @@ polygon_gravity_2d uses X/upward-Z sections, kg/m³ density and infinite extent 
 
 Verify latitude, horizontal datum, heights, instrument scale, repeat bases, drift, free-air term, density and topography. Inspect corrections separately. Before inversion, confirm whether observations are upward- or downward-positive and whether they are contrasts relative to a regional.
 
-See [reductions and conventions](../../development/standalone_acquisition.md), [networks and profiles](../../validation/reports/2d_extensions.md) and [Boule normal gravity](https://www.fatiando.org/boule/latest/user_guide/normal_gravity.html). Function defaults do not replace survey metadata.
+See [reductions and conventions](../../guides/standalone_acquisition.md), [networks and profiles](../../validation/reports/2d_extensions.md) and [Boule normal gravity](https://www.fatiando.org/boule/latest/user_guide/normal_gravity.html). Function defaults do not replace survey metadata.
 
 ## Related implementation
 
 [gravity_corrections](../../../terraworkbench_core/gravity_corrections.py), [gravity_network](../../../terraworkbench_core/gravity_network.py), [gravity_profiles](../../../terraworkbench_core/gravity_profiles.py)
+
+![Free-air anomaly form with input and correction fields.](../assets/en/release120-gravity.png)
 
 ---
 

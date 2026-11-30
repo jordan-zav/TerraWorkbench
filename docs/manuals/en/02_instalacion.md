@@ -6,16 +6,16 @@ The first dependency installation can take about 10 minutes, depending on connec
 
 ## Choose an entry point
 
-The QGIS plugin and standalone Core distribution are related products with different versions. The plugin version is in metadata.txt; the Python package version is in pyproject.toml. Their numbers need not match. QGIS compatibility declarations do not replace checking the Python interpreter used by an optional engine.
+The QGIS plugin and standalone Core distribution are separate products, both numbered 1.2.0 for this release. The plugin version is in metadata.txt; the Python package version is in pyproject.toml. Their numbers need not match. QGIS compatibility declarations do not replace checking the Python interpreter used by an optional engine.
 
 The Core declares Python 3.10 or later and requires NumPy and SciPy. The inversion, electrical and EM extras are declared for Python 3.11 or later, with SimPEG 0.25, discretize 0.12 and choclo 0.3 within the project's specified ranges. Always inspect the [installation contract](../../../pyproject.toml) before pinning an environment.
 
 ## Standalone installation
 
-From a dedicated Python environment, in the repository root:
+In a dedicated Python environment, from PyPI. From a checkout, use python -m pip install . instead.
 
-    python -m pip install .
-    python -m pip install ".[storage,coordinates,geomagnetism]"
+    python -m pip install terraworkbench
+    python -m pip install "terraworkbench[storage,coordinates,geomagnetism]"
 
 For inversion, use the inversion extra with a compatible Python. These commands explain installation; they should not be run indiscriminately against QGIS Python in an attempt to repair native libraries.
 
@@ -51,8 +51,24 @@ Check the actual Python executable, import only the required module, inspect its
 
 On shared-resource machines, separate reusable caches from per-run temporaries and avoid concurrent writers to one workspace. Matrix memory is not total process memory.
 
-Details: [scientific Core](../../development/scientific_core.md), [dependencies](../../../requirements/base.txt) and [third-party licences](../../legal/THIRD_PARTY_LICENSES.md).
+Details: [scientific Core](../../guides/scientific_core.md), [dependencies](../../../requirements/base.txt) and [third-party licences](../../legal/THIRD_PARTY_LICENSES.md).
+
+## 1.2.0 operating contract
+
+The dependency manager performs functional diagnostics, not just package-name discovery. It installs missing dependencies only and refuses replacement of host binaries. Restart QGIS and repeat the diagnostic after installation; a successful pip exit alone does not establish readiness. NumPy, SciPy, Qt and GDAL provided by QGIS must remain compatible. Optional-engine failure leaves unrelated tools available.
+
+
+## Installed package, stable API and command line
+
+The distribution terraworkbench 1.2.0 installs the import terraworkbench_core and two equivalent command entries: terraworkbench and python -m terraworkbench_core. It does not install QGIS, Qt or the plugin. The commands below install from PyPI; from a checkout, use python -m pip install . in an isolated environment. Base requirements are Python >=3.10, NumPy >=1.23,<3 and SciPy >=1.12,<2. SciPy 1.8 is unsupported. SimPEG and MIRAGE require Python >=3.11; on 3.10 the extra markers exclude those engines rather than making inversion available.
+
+[Extras by capability](25_api_workflows.md)
 
 ---
 
 [Contents](README.md) · [Previous](01_inicio.md) · [Next](03_coordenadas.md)
+
+## Dependency references
+
+- [Plugin requirements](../../../requirements/README.md)
+- [Embedded QPIP notice](../../../embedded_qpip/NOTICE.md)

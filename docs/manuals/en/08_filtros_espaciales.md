@@ -2,11 +2,19 @@
 
 [English](../en/08_filtros_espaciales.md) · [Español](../es/08_filtros_espaciales.md) · [Português](../pt/08_filtros_espaciales.md)
 
+## Filter Stack search
+
+Open the filter selector and type a name, alias, abbreviation, group or domain. The selector matches words in the active language and in English, regardless of case or accents. ASIG finds the single TGA / AS filter for magnetic and gravity grids. The QGIS Processing Toolbox also indexes these terms. [Filter aliases in EN, ES and PT](../../guides/en/tool_reference.md#filter-search-aliases).
+
+Filter Stack products read the unit of the selected band. For a projected grid in metres, field products retain nT or mGal, first derivatives use nT/m or mGal/m, and 2VD uses nT/m² or mGal/m². Tilt, TDX and theta are in degrees. Without a field unit, the export labels it input unit, with the appropriate length denominator for a derivative.
+
 ## Space versus frequency domain
 
 A spatial filter works on raster neighbourhoods; an FFT filter applies a spectral transfer. Some linear filters have related representations in both domains, but a median is nonlinear and has no single Fourier transfer. The 2D circular median and a 1D channel median are distinct tools.
 
 smooth_nine_point provides TerraWorkbench binomial smoothing. The optional smooth_least_squares_9x9 API was removed in 1.1.0 and always raises NotImplementedError; migrate explicitly to smooth_nine_point or circular_median. These alternatives are different filters, with no numerical equivalence claimed. circular_median uses circular support; its size follows the API or form contract. automatic_gain_control changes local contrast: an enhanced anomaly does not necessarily retain its original amplitude for physical-property estimation.
+
+The picker groups nine-point binomial convolution and circular median under Spatial smoothing. AGC uses a square local RMS window under Local statistics and gain. Lanczos sinc interpolation is a spatial gridding tool. Radiometric despiking stays with gamma-ray spectrometry and uses a local median/MAD window.
 
 ## Recommended procedure
 
@@ -33,6 +41,10 @@ For exact parameters see the [API reference](../../reference/api/en.md), [provid
 ## Related implementation
 
 [basic_processing](../../../terraworkbench_core/basic_processing.py), [grid_tools](../../../terraworkbench_core/grid_tools.py)
+
+![Nine-point binomial smoothing form with one pass on the synthetic magnetic anomaly.](../assets/en/release120-spatial.png)
+
+![Smoothed synthetic magnetic anomaly in the QGIS canvas.](../assets/shared/release120-spatial-map.png)
 
 ---
 

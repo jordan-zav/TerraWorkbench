@@ -1,5 +1,83 @@
 # Historial de cambios
 
+## 1.2.0 — 2026-11-28
+
+- Motor opcional MIRAGE actualizado a 1.4.1.
+- Visor de inversiones y perfiles enlazados al mapa: pestañas Modelo/Corte/Sección/Color/Datos, consultas XYZ y propiedad, recorrido de profundidad, comparación de variantes y exportaciones GeoTIFF/PNG/SVG/CSV. Revisión del ajuste registrado con mapas observado/predicho/residual, residuos normalizados, paridad e informe HTML portátil.
+- Vista 3D nativa de QGIS para inversiones: isosuperficies acotadas, centros de vóxeles muestreados, flechas MVI, límites de malla, terreno y cortes móviles. Escenas GeoPackage persistentes, tareas cancelables y exageración visual explícita conservan valores y coordenadas canónicos.
+- 69 filtros, con susceptibilidad aparente, decorrugación de bandas de vuelo y filtro adaptado para separar fuentes someras/profundas, con hipótesis y límites documentados. DWT direccional y vistas previas complementan la pila de filtros.
+- Bases de levantamiento tipo Oasis con 45 herramientas revisadas: importación de secciones XYZ Geosoft, versiones inmutables de canales, formatos/unidades persistentes, operaciones de canal, renumeración/inversión/recorte/remuestreo de líneas, distancia/velocidad proyectada e informes CSV con canal y unidades. El acceso GDB propietario sigue siendo opcional y requiere licencia separada.
+- Referencia de 142 herramientas en inglés, español y portugués, guías actualizadas y notebooks ejecutables. La distribución independiente terraworkbench 1.2.0 conserva el import terraworkbench_core, la fachada API estable y la CLI.
+- Rampas perceptuales, estado físico de color común 2D/3D y GeoRamp, valores P2–P98 y límites MVI con signo, histograma editable, unidades compactas y opacidad independiente del terreno. Los cambios visuales conservan las matrices originales; se refuerzan cancelación y ciclo de vida 3D.
+
+### Añadidos
+
+Exploración de inversiones con pestañas Modelo/Corte/Sección/Color/Datos, sección
+redimensionable, consulta XYZ y propiedad con cruces enlazadas, recorrido de
+profundidades y exportaciones GeoTIFF, PNG, SVG y CSV. Rampas integradas, escala
+logarítmica positiva, opacidad e histograma con percentiles 2–98 %. La revisión
+añade mapas de observado/predicho/residual con escala común, histograma normalizado,
+gráfico de paridad e informe HTML portátil. El panel 3D actualiza umbral,
+representación, opacidad, exageración, visibilidad y cortes móviles X/Y/Z sobre
+el mismo lienzo; incluye vistas predefinidas y captura con escala física.
+
+El perfil de inversión incorpora su traza correspondiente en el mapa. Los lineamientos de MIRAGE usan líneas claras con borde oscuro para facilitar su lectura sobre rásteres. El visor incluye rampas de color integradas y acceso a GeoRamp.
+
+La versión 1.2.0 conecta roles de adquisición, relojes y alturas, QC cartográfico con banderas, correcciones magnéticas encadenadas, calibraciones aceptadas de lag/heading, nivelación y canales de resultados versionados. Añade compensación UAV multisensor, cortes de inversión con revisión guiada del ajuste, Euler/Werner/SPI desde capas, plantillas de mapas, lineamientos con MIRAGE externo opcional, DWT direccional y diagnóstico funcional de dependencias. La distribución independiente es terraworkbench 1.2.0, con import terraworkbench_core, fachada estable terraworkbench_core.api y comando terraworkbench.
+
+El atajo **RTP + Tilt** calcula ambos rásteres con hasta 10 km de datos
+disponibles alrededor de la extensión solicitada. Las diferencias centrales
+son opcionales para las derivadas horizontales. El filtro Tilt independiente
+ofrece ambas convenciones de signo. La nivelación de cruces admite un peso
+entre líneas vecinas de vuelos distintos. El grideo bidireccional acepta un
+canal de gradiente transversal medido en nT/m con mezcla fija del 25 % y usa
+PCHIP cuando faltan medidas.
+
+Las Propiedades del levantamiento abren con el inventario y calculan a pedido
+las métricas de vuelo, el área estimada y el área detallada cancelable.
+El tutorial de Search Phase III cubre el flujo de Kemess en inglés, español y portugués.
+
+### Cambios
+
+La fachada estable es terraworkbench_core.api; se permiten adiciones compatibles en 1.x. Retiradas o cambios incompatibles requieren una versión mayor y al menos una versión menor previa con DeprecationWarning. Se explicitan unidades, componentes retiradas con signo y procedencia. La edición de perfiles genera versiones; la tabla no edita celdas originales.
+
+La importación GDB por lotes informa el progreso y admite cancelación. El lector
+GX limita la espera y avisa si se necesita iniciar sesión. El grideo lee el
+almacén directamente. La importación de texto detecta el tiempo numérico y
+sugiere unidades. El QC de vuelo prepara más rápido los puntos del mapa, incluye
+el tiempo y cuenta las banderas por prueba. La comparación de perfiles admite
+canales sin unidades declaradas y ofrece un modo de diferencia. Las capas
+filtradas llevan en el nombre la grilla de entrada y la cadena de filtros.
+El grideo sugiere una distancia de máscara y el RTP IGRF automático usa la fecha
+del levantamiento cuando está disponible.
+
+### Correcciones
+
+Cancelar sigue el estado de las tareas; ejes y valores compactos caben en el visor.
+La inspección de residuales también admite fit.npz. La liberación 3D desconecta
+callbacks de destrucción antes de cerrar Qt. Los cambios visuales conservan
+los valores originales de inversión y las geometrías canónicas XYZ.
+
+El cierre 3D cancela el trabajo pendiente, detiene las llamadas de sincronización del mapa y libera las vistas nativas en el hilo de la interfaz antes del desmontaje del anfitrión.
+
+La instalación de dependencias resuelve contra el anfitrión/perfil activo e instala solo las distribuciones resueltas faltantes, evitando reemplazar DLL cargadas en Windows al añadir inversión tras el stack base.
+
+Se mejoran leyendas QC y resúmenes por línea/sensor, diagnóstico de dependencias y protección de binarios del anfitrión, ejes y precisión del visor y alias/sidecars de unidades. MIRAGE utiliza staging y journal complete/failed/cancelled; la cancelación cooperativa conserva diagnósticos. El journal completo marca un conjunto válido, sin garantizar atomicidad de todo el sistema de archivos.
+
+### Compatibilidad
+
+El plugin declara QGIS 3.44–3.99; solo se ha probado QGIS 3.44.12 en Windows. GeoRamp es un editor de colores QGIS opcional; las rampas integradas funcionan sin él. Las dependencias científicas se diagnostican en el perfil activo preservando Python/Qt/GDAL del anfitrión. Instalar el paquete independiente no instala el plugin ni QGIS. Python >=3.10; NumPy >=1.23,<3; SciPy >=1.12,<2; inversion/lineaments Python >=3.11; MIRAGE NumPy >=1.26.
+
+### Migración
+
+El nombre interno anterior terraworkbench-core/0.1.0 se sustituye por terraworkbench/1.2.0; se mantiene el import terraworkbench_core. Las integraciones nuevas usan la fachada api. Se conservan formatos de workspace y canales originales; las recetas fijan versiones de entrada y hashes de calibraciones aceptadas. Los NPZ antiguos de inversión requieren malla original y CRS declarado antes de convertirse. Se conservan los manifiestos con los modelos. No hay DOI de versión asignado; se mantiene el DOI de concepto.
+
+### Límites
+
+La edición de perfiles publica versiones derivadas; la tabla paginada es una vista previa y no sobrescribe celdas originales. Los canales originales son inmutables. Los trabajos conectados cubren magnetometría y gravimetría, con reducción, nivelación, interpolación y filtros gravimétricos. Radiometría usa herramientas individuales. La 1.3.0 es el objetivo anunciado para worms multialtura conectados en 3D, flujos conectados de radiometría, procesamiento fuera de memoria, QGIS 4 y Android; quedan fuera de la 1.2.0.
+
+La versión 1.2.0 está preparada para publicación con fecha 22 de noviembre de 2026; plugin y distribución independiente usan 1.2.0. Los métodos experimentales conservan sus límites. El DOI de versión 1.2.0 no está asignado; [CITATION.cff](CITATION.cff) conserva el DOI de concepto. Las pruebas y capturas no certifican recuperación geológica. Sigue siendo necesaria la revisión científica independiente de las novedades.
+
 ## 1.1.0
 
 Añade marcas de graduación a los ejes del visor de perfiles. Mejora la robustez de la interpolación y avisa cuando la escala de la grilla solicitada no es adecuada para mínima curvatura. Corrige el cálculo de IGRF y tilt. Conserva por defecto el nivel medio en la reducción al polo (RTP), también en la vista previa. Incorpora la vista previa en vivo de la pila de filtros y recomienda GeoRamp para las rampas de color.

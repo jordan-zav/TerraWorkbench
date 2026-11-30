@@ -24,7 +24,10 @@ from qgis.core import (
 from .base import ProcessingAlgorithmBase
 
 from ..compat.line_processing import (
-    evaluate_polynomial_correction,
+    apply_line_correction,
+    corrected_crossover_residual,
+    crossover_sample,
+    cumulative_line_distance,
     polynomial_residual_statistics,
     residual_statistics,
     robust_line_corrections,
@@ -225,12 +228,9 @@ class CrossoverLevelingAlgorithm(ProcessingAlgorithmBase):
             if len(points) < 2:
                 continue
             geometry = QgsGeometry.fromPolylineXY(points)
-            distances = np.r_[
-                0.0,
-                np.cumsum(
-                    [points[i].distance(points[i - 1]) for i in range(1, len(points))]
-                ),
-            ]
+            distances = cumulative_line_distance(
+                [points[i].distance(points[i - 1]) for i in range(1, len(points))]
+            )
             lines.append(
                 {
                     "name": name,
@@ -264,23 +264,14 @@ class CrossoverLevelingAlgorithm(ProcessingAlgorithmBase):
                     di = tie["geometry"].lineLocatePoint(point_geometry)
                     if dt < 0 or di < 0:
                         continue
-                    vt = float(np.interp(dt, traverse["distance"], traverse["values"]))
-                    vi = float(np.interp(di, tie["distance"], tie["values"]))
-                    position_traverse = (
-                        2.0 * dt / traverse["length"] - 1.0
-                        if traverse["length"] > 0.0
-                        else 0.0
-                    )
-                    position_tie = (
-                        2.0 * di / tie["length"] - 1.0
-                        if tie["length"] > 0.0
-                        else 0.0
+                    residual, vt, vi, position_traverse, position_tie = crossover_sample(
+                        dt, di, traverse, tie
                     )
                     rows.append(
                         (
                             traverse["name"],
                             tie["name"],
-                            vt - vi,
+                            residual,
                             point,
                             vt,
                             vi,
@@ -377,19 +368,14 @@ class CrossoverLevelingAlgorithm(ProcessingAlgorithmBase):
                 if line is not None
                 else -1.0
             )
-            position = (
-                2.0 * distance / line["length"] - 1.0
-                if line is not None and line["length"] > 0.0 and distance >= 0.0
-                else 0.0
+            length = line["length"] if line is not None else 0.0
+            correction, corrected_value = apply_line_correction(
+                float(feature[value_field]), coefficients, distance, length
             )
-            correction = float(
-                evaluate_polynomial_correction(coefficients, position)
-            )
-            value = float(feature[value_field])
             attributes = feature.attributes()
             output_feature = QgsFeature(corrected_fields)
             output_feature.setGeometry(feature.geometry())
-            output_feature.setAttributes(attributes + [correction, value + correction])
+            output_feature.setAttributes(attributes + [correction, corrected_value])
             corrected_sink.addFeature(output_feature, QgsFeatureSink.FastInsert)
         counts = {name: 0 for name in corrections}
         for accepted, row in zip(keep, rows):
@@ -406,17 +392,9 @@ class CrossoverLevelingAlgorithm(ProcessingAlgorithmBase):
                     vt,
                     vi,
                     residual,
-                    residual
-                    + float(
-                        evaluate_polynomial_correction(
-                            corrections.get(traverse, np.zeros(order + 1)),
-                            position_traverse,
-                        )
-                    )
-                    - float(
-                        evaluate_polynomial_correction(
-                            corrections.get(tie, np.zeros(order + 1)), position_tie
-                        )
+                    corrected_crossover_residual(
+                        residual, corrections, order, traverse, tie,
+                        position_traverse, position_tie,
                     ),
                     bool(accepted),
                 ]

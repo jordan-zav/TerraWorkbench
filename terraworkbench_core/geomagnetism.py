@@ -4,7 +4,7 @@ ppigrf is optional and loaded at execution. Dates outside the packaged SHC
 epochs are rejected, not silently extrapolated. No vertical datum is inferred.
 """
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 import hashlib
 import inspect
 from importlib.metadata import version
@@ -136,3 +136,70 @@ def evaluate_igrf(longitude, latitude, altitude_km, date, **options):
     """Compatibility ENU component API for the existing QGIS adapters."""
     result = igrf_field(longitude, latitude, altitude_km, date, **options)
     return [result[key] for key in ("east_nt", "north_nt", "up_nt")]
+
+
+class SurveyCalendarDateError(ValueError):
+    """Unparseable survey date with its original value and channel name."""
+
+    def __init__(self, value, channel=None):
+        """Describe the invalid value and the supported calendar formats."""
+        self.value, self.channel = value, channel
+        context = f" in date channel {channel!r}" if channel else ""
+        super().__init__(
+            f"Invalid survey calendar date{context}: {value!r}. "
+            "Expected YYYY-MM-DD or YYYYMMDD (YYYY/MM/DD also accepted)."
+        )
+
+
+def survey_calendar_day(value, *, channel=None):
+    """Parse a real calendar day, including compact dates in survey tables."""
+    if isinstance(value, datetime):
+        value = value.astimezone(timezone.utc) if value.tzinfo is not None else value
+        return value.date()
+    if isinstance(value, date):
+        return value
+    if isinstance(value, np.datetime64) and not np.isnat(value):
+        value = np.datetime_as_string(value, unit="D")
+    if isinstance(value, (float, np.floating)) and float(value).is_integer():
+        value = int(value)
+    if isinstance(value, (int, np.integer)):
+        value = str(value)
+    if isinstance(value, str):
+        text = value.strip()
+        if len(text) == 8 and text.isascii() and text.isdecimal():
+            text = f"{text[:4]}-{text[4:6]}-{text[6:]}"
+        if len(text) == 10 and text[4] == text[7] and text[4] in "-/":
+            try:
+                return date.fromisoformat(text.replace("/", "-"))
+            except ValueError:
+                pass
+    raise SurveyCalendarDateError(value, channel)
+
+
+def evaluate_igrf_by_date(longitude, latitude, altitude_km, dates, *, canceled=None, date_channel=None):
+    """Evaluate a calendar-day field without changing the observation order."""
+    lon, lat, height = (as_array(value, float) for value in (longitude, latitude, altitude_km))
+    if lon.ndim != 1 or not lon.size or lat.shape != lon.shape or height.shape != lon.shape:
+        raise ValueError("IGRF requires aligned nonempty coordinate channels")
+    if len(dates) != len(lon):
+        raise ValueError("IGRF date and coordinate channels must be aligned")
+    groups = {}
+    for index, value in enumerate(dates):
+        groups.setdefault(survey_calendar_day(value, channel=date_channel), []).append(index)
+    result = np.empty((3, len(lon)))
+    for day, indices in groups.items():
+        result[:, indices] = evaluate_igrf(
+            lon[indices], lat[indices], height[indices], day.isoformat(), canceled=canceled
+        )
+    return result
+
+
+def igrf_direction_elements(longitude, latitude, altitude_km, date, **options):
+    """IGRF at one geodetic location: total/horizontal nT, declination/inclination degrees.
+
+    Longitude is east positive, height is geodetic km, inclination is down
+    positive. Shares IGRF epoch/budget validation and magnetic_elements;
+    retains the scalar math rounding historically used by Processing RTP/RTE.
+    """
+    east, north, up = evaluate_igrf([longitude], [latitude], [altitude_km], date, **options)
+    return magnetic_elements(east[0], north[0], up[0], scalar=True)

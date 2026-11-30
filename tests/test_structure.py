@@ -21,7 +21,7 @@ def test_metadata_declares_processing_provider():
     assert re.fullmatch(
         r"\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?", parser["general"]["version"]
     )
-    assert parser["general"].get("plugin_dependencies", "").strip() == "GeoRamp"
+    assert parser["general"].get("plugin_dependencies", "").strip() == ""
     assert parser["general"]["qgismaximumversion"] == "3.99"
     assert parser["general"]["experimental"] == "False"
     assert "requirements/base.txt" in parser["general"]["about"]
@@ -62,32 +62,9 @@ def test_runtime_versions_are_derived_from_metadata():
 
 
 def test_every_static_processing_label_has_a_spanish_translation():
-    translation_tree = ast.parse((ROOT / "ui/i18n.py").read_text(encoding="utf-8"))
-    translation_dict = next(
-        node.value
-        for node in translation_tree.body
-        if isinstance(node, ast.Assign)
-        and any(isinstance(target, ast.Name) and target.id == "_ES" for target in node.targets)
-    )
-    translated = {key.value for key in translation_dict.keys}
-    # Whole-string additions are also authored catalogue entries. Audit runtime
-    # updates instead of assuming every entry lives in the first literal.
-    for node in translation_tree.body:
-        if (isinstance(node, ast.Expr) and isinstance(node.value, ast.Call)
-                and isinstance(node.value.func, ast.Attribute)
-                and isinstance(node.value.func.value, ast.Name)
-                and node.value.func.value.id == "_ES"
-                and node.value.func.attr == "update"
-                and node.value.args and isinstance(node.value.args[0], ast.Dict)):
-            translated.update(key.value for key in node.value.args[0].keys)
-    # The paired new-process catalogue extends both ES and PT at runtime.
-    paired = next(node.value for node in translation_tree.body
-                  if isinstance(node, ast.Assign) and any(
-                      isinstance(target, ast.Name) and target.id == "_BASIC_PROCESSING_TRANSLATIONS"
-                      for target in node.targets))
-    for key, value in zip(paired.keys, paired.values):
-        assert len(value.elts) == 2 and all(isinstance(item, ast.Constant) and item.value for item in value.elts)
-        translated.add(key.value)
+    from scripts.check_localization import load_catalog
+
+    catalog = load_catalog()
     processing_strings = set()
     for path in (ROOT / "algorithms").glob("*.py"):
         tree = ast.parse(path.read_text(encoding="utf-8"))
@@ -101,47 +78,9 @@ def test_every_static_processing_label_has_a_spanish_translation():
                 and isinstance(node.args[0].value, str)
             ):
                 processing_strings.add(node.args[0].value)
-    assert processing_strings <= translated
-
-    portuguese_exact = next(
-        ast.literal_eval(node.value)
-        for node in translation_tree.body
-        if isinstance(node, ast.Assign)
-        and any(
-            isinstance(target, ast.Name) and target.id == "_PT_EXACT"
-            for target in node.targets
-        )
-    )
-    portuguese_replacements = next(
-        ast.literal_eval(node.value)
-        for node in translation_tree.body
-        if isinstance(node, ast.Assign)
-        and any(
-            isinstance(target, ast.Name) and target.id == "_PT_REPLACEMENTS"
-            for target in node.targets
-        )
-    )
-
-    portuguese_exact.update({key.value: ast.literal_eval(value)[1]
-                             for key, value in zip(paired.keys, paired.values)})
-    for node in translation_tree.body:
-        if (isinstance(node, ast.Expr) and isinstance(node.value, ast.Call)
-                and isinstance(node.value.func, ast.Attribute)
-                and isinstance(node.value.func.value, ast.Name)
-                and node.value.func.value.id == "_PT_EXACT"
-                and node.value.func.attr == "update"
-                and node.value.args and isinstance(node.value.args[0], ast.Dict)):
-            portuguese_exact.update(ast.literal_eval(node.value.args[0]))
-
-    def portuguese(source):
-        if source in portuguese_exact:
-            return portuguese_exact[source]
-        result = source
-        for english, translated_text in portuguese_replacements:
-            result = result.replace(english, translated_text)
-        return result
-
-    assert all(portuguese(source) != source for source in processing_strings)
+    assert processing_strings <= catalog["_ES"].keys()
+    assert processing_strings <= catalog["_PT_EXACT"].keys()
+    assert all(catalog["_PT_EXACT"][source] != source for source in processing_strings)
 
 
 def test_embedded_dependency_manager_replaces_external_qpip_dependency():
@@ -149,7 +88,7 @@ def test_embedded_dependency_manager_replaces_external_qpip_dependency():
     parser.read(ROOT / "metadata.txt", encoding="utf-8")
     packager = (ROOT / "scripts" / "package_plugin.py").read_text(encoding="utf-8")
     manager = (ROOT / "embedded_qpip" / "manager.py").read_text(encoding="utf-8")
-    assert parser["general"].get("plugin_dependencies", "").strip() == "GeoRamp"
+    assert parser["general"].get("plugin_dependencies", "").strip() == ""
     assert "--progress-bar" in manager
     assert '"raw"' in manager
     assert "active QGIS user profile" in manager
@@ -195,13 +134,9 @@ def test_user_knowledge_base_is_clickable_and_packaged():
     assert len(sources["sources"]) >= 20
     assert all(source["url"].startswith("https://") for source in sources["sources"])
     for name in (
-        "README.md",
         "geofisica_potencial_referencia.md",
         "potential_fields_reference_en.md",
         "potential_fields_reference_pt.md",
-        "repositorios_referencia.md",
-        "roadmap_cobertura.md",
-        "sources.json",
     ):
         assert (knowledge_root / name).is_file()
         assert f'"docs/handbook/{name}"' in packager
@@ -321,35 +256,25 @@ def test_local_reference_data_is_configurable_and_not_hardcoded():
     assert "i:\\gdrive" not in combined
 
 
-def test_exploration_upward_continuations_are_configurable():
-    magnetic = (ROOT / "algorithms" / "magnetic_filters.py").read_text(
-        encoding="utf-8"
-    )
-    gravity = (ROOT / "algorithms" / "gravity_filters.py").read_text(
-        encoding="utf-8"
-    )
-    for source in (magnetic, gravity):
-        assert 'HEIGHT = "HEIGHT"' in source
-        assert "height_displacement=height" in source
-        assert "Upward continuation (configurable)" in source
+def test_upward_continuation_has_one_configurable_operator():
+    neutral = (ROOT / "algorithms/transforms.py").read_text(encoding="utf-8")
+    aliases = (ROOT / "algorithms/gravity_filters.py").read_text(encoding="utf-8")
+    assert 'return "upward_continuation"' in neutral
+    assert 'HEIGHT = "HEIGHT"' in neutral
+    assert "height_displacement=height" in neutral
+    assert "defaultValue=self.default_height" in neutral
+    for legacy in ("mag_upward_continuation", "grav_upward_continuation"):
+        assert f'"{legacy}": (UpwardContinuationAlgorithm, {{"default_height": 500.0}})' in aliases
 
 
 def test_configurable_filter_ids_are_neutral():
-    magnetic = (ROOT / "algorithms" / "magnetic_filters.py").read_text(
-        encoding="utf-8"
-    )
-    gravity = (ROOT / "algorithms" / "gravity_filters.py").read_text(
-        encoding="utf-8"
-    )
+    operators = (ROOT / "algorithms/magnetic_filters.py").read_text(encoding="utf-8")
     plugin = (ROOT / "qgis_plugin/plugin.py").read_text(encoding="utf-8")
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert 'return "mag_upward_continuation"' in magnetic
-    assert 'return "grav_upward_continuation"' in gravity
-    assert 'return "mag_directional_horizontal_gradient"' in magnetic
-    combined = "\n".join((magnetic, gravity, plugin, readme)).casefold()
+    assert 'return "directional_horizontal_gradient"' in operators
+    assert 'AZIMUTH = "AZIMUTH"' in operators
+    combined = "\n".join((operators, plugin, (ROOT / "README.md").read_text(encoding="utf-8"))).casefold()
     assert "uc" + "500" not in combined
     assert "45" + "hg" not in combined
-    assert "addalgorithmalias" not in plugin.casefold()
 
 
 def test_inversion_dependencies_are_declared_for_embedded_manager_and_packaged():

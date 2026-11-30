@@ -1,5 +1,7 @@
 """Construct survey map geometry from row-aligned SurveyStore observations."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass, replace
 from datetime import date as _Date, datetime
 import json
@@ -7,7 +9,7 @@ import re
 
 import numpy as np
 
-from .survey_text_import import _role
+from .survey_text_import import _header_key, _role
 
 
 @dataclass(frozen=True)
@@ -110,6 +112,23 @@ def survey_map_channels(store, database_id):
     return channels, metadata
 
 
+def qc_seconds_channel(channels, channel_rows):
+    """Prefer a declared numeric clock in seconds, never a row or fid ID."""
+    seconds = {
+        row["name"] for row in channel_rows
+        if row["data_type"].startswith(("float", "double", "int", "uint"))
+        and row["unit"].strip().casefold() in {"s", "sec", "second", "seconds"}
+        and _header_key(row["name"]) != "fid"
+    }
+    for name in ("time_gps_seconds", channels.time, "time", channels.fiducial):
+        if name in seconds:
+            return name
+    for name in ("time_s", "time_seconds", "fiducial", "fiducial_s", "fiducial_seconds"):
+        if name in seconds:
+            return name
+    return None
+
+
 def _number(values):
     result = np.full(len(values), np.nan)
     for index, value in enumerate(values):
@@ -154,7 +173,18 @@ def _line_kind(value):
         return "traverse"
     if key in {"tie", "tieline", "control", "crossline"}:
         return "tie"
-    if key in {"other", "test", "base", "calibration", "special", "random"}:
+    if key in {
+        "other",
+        "test",
+        "base",
+        "calibration",
+        "special",
+        "random",
+        "transit",
+        "transito",
+        "turn",
+        "ferry",
+    }:
         return "other"
     return None
 
@@ -246,22 +276,24 @@ def _spacing(lines, classes, kind):
             continue
         for points in line.get("parts", [line["xy"]]):
             if len(points) > 1 and np.linalg.norm(points[-1] - points[0]) > 1:
-                records.append((name, points))
+                records.append((name, points[0], points[-1], np.linalg.norm(np.diff(points, axis=0), axis=1).sum()))
+    return _spacing_records(records)
+
+
+def _spacing_records(records):
     if not records:
         return None, None, {}
-    starts = np.asarray([points[0] for _, points in records])
-    ends = np.asarray([points[-1] for _, points in records])
+    starts = np.asarray([start for _, start, _, _ in records])
+    ends = np.asarray([end for _, _, end, _ in records])
     chords = ends - starts
     centers = (starts + ends) / 2
     bearings = np.degrees(np.arctan2(chords[:, 0], chords[:, 1])) % 180
-    lengths = np.asarray(
-        [np.linalg.norm(np.diff(points, axis=0), axis=1).sum() for _, points in records]
-    )
+    lengths = np.asarray([length for _, _, _, length in records])
     mean = np.average(np.exp(2j * np.deg2rad(bearings)), weights=lengths)
     azimuth = float(np.degrees(np.angle(mean)) / 2 % 180) if abs(mean) >= 0.65 else None
-    identities = np.asarray([_line_identity(name) for name, _ in records])
+    identities = np.asarray([_line_identity(name) for name, *_ in records])
     estimates = {}
-    for index, (name, _) in enumerate(records):
+    for index, (name, *_) in enumerate(records):
         angle = np.deg2rad(bearings[index])
         axis = np.array([np.sin(angle), np.cos(angle)])
         normal = np.array([np.cos(angle), -np.sin(angle)])
@@ -336,6 +368,41 @@ def _positive_metadata(metadata, key):
     return value if np.isfinite(value) and value >= 0 else None
 
 
+def _overview_batches(batches, channels, source_rows, budget):
+    """Scan projected columns, keeping periodic vertices and line/run endpoints."""
+    import pyarrow as pa
+    import pyarrow.compute as pc
+
+    stride = max(1, (source_rows + budget - 1) // budget)
+    offset = valid_rows = invalid_rows = 0
+    selected = []
+    for batch in batches:
+        count = batch.num_rows
+        coordinates = []
+        for name in (channels.x, channels.y):
+            column = batch.column(name)
+            if pa.types.is_integer(column.type) or pa.types.is_floating(column.type):
+                coordinates.append(column.to_numpy(zero_copy_only=False).astype(float, copy=False))
+            else:
+                coordinates.append(_number(column.to_pylist()))
+        valid = np.isfinite(coordinates[0]) & np.isfinite(coordinates[1])
+        valid_rows += int(valid.sum())
+        invalid_rows += count - int(valid.sum())
+        keep = (offset + np.arange(count)) % stride == 0
+        keep[0] = keep[-1] = True
+        changes = valid[1:] != valid[:-1]
+        if channels.line:
+            line = batch.column(channels.line)
+            left, right = line.slice(0, count - 1), line.slice(1)
+            same = pc.coalesce(pc.equal(left, right), pc.and_(pc.is_null(left), pc.is_null(right)))
+            changes |= ~same.to_numpy(zero_copy_only=False)
+        keep[:-1] |= changes
+        keep[1:] |= changes
+        selected.append(batch.filter(pa.array(keep)))
+        offset += count
+    return selected, valid_rows, invalid_rows
+
+
 def build_survey_map(
     store,
     database_id,
@@ -346,11 +413,20 @@ def build_survey_map(
     max_gap_m=None,
     canceled=None,
     boundary_builder=None,
+    row_key=None,
+    expected_versions=None,
+    overview_budget=None,
+    overview_spacing=False,
+    scanned=None,
 ):
     """Read a store snapshot and construct lines and a buffered coverage estimate.
 
     Lengths and thresholds are metres. Geographic samples are projected to a local
     azimuthal equidistant CRS. Original channels in the sample table stay unchanged.
+    An overview_budget keeps periodic vertices and the ends of line runs.
+    Its lengths and coverage are approximate and its sample table has only the
+    retained map vertices. Full-resolution observations stay in the store.
+    Set overview_spacing to estimate the line spacing from retained vertices.
     An optional boundary_builder receives metric line arrays, valid metric sample
     coordinates, a BoundaryPlan and output unit factor, and returns an object with
     WKB bytes. The default standalone builder requires the survey-map extra.
@@ -379,17 +455,53 @@ def build_survey_map(
             if name
         )
     )
-    batches = list(
-        store.batches(database_id, selected, filters=filters, canceled=canceled)
+    needed = set(selected) | set(filters or {})
+    source_versions = {
+        row["name"]: row["version_id"]
+        for row in store.channels(database_id)
+        if row["name"] in needed
+    }
+    if expected_versions is not None and any(
+        expected_versions.get(n) != v for n, v in source_versions.items()
+    ):
+        raise ValueError("Map input versions changed; rebuild the survey map.")
+    stream = store.batches(
+        database_id,
+        selected,
+        filters=filters,
+        canceled=canceled,
+        row_key=row_key,
+        expected_versions=source_versions,
+        scanned=scanned,
     )
+    try:
+        if overview_budget:
+            source_rows = next(row["rows"] for row in store.databases() if row["id"] == database_id)
+            batches, valid_rows, invalid_rows = _overview_batches(
+                stream, channels, source_rows, overview_budget
+            )
+        else:
+            batches = list(stream)
+    finally:
+        stream.close()
     if not batches:
         raise ValueError("There are no observations in the selected survey.")
     table = pa.Table.from_batches(batches)
+
+    def check_cancel():
+        if canceled and canceled():
+            raise InterruptedError("Survey map cancelled.")
+
+    def numeric(name):
+        column = table[name]
+        if pa.types.is_integer(column.type) or pa.types.is_floating(column.type):
+            return column.to_numpy().astype(np.float64, copy=False)
+        return _number(column.to_pylist())
+
+    check_cancel()
     xy, crs, factor = _working_coordinates(
         channels.crs,
-        np.column_stack(
-            [_number(table[name].to_pylist()) for name in (channels.x, channels.y)]
-        ),
+        np.column_stack([numeric(name) for name in (channels.x, channels.y)]),
     )
     valid = np.isfinite(xy).all(axis=1)
     if not valid.any():
@@ -397,12 +509,12 @@ def build_survey_map(
     labels = table[channels.line].to_pylist() if channels.line else []
     grouping = {}
     for index, value in enumerate(labels):
+        if index % 4096 == 0:
+            check_cancel()
         name = _line_label(value)
         if name is not None:
             grouping.setdefault(name, []).append(index)
-    fiducial = (
-        _number(table[channels.fiducial].to_pylist()) if channels.fiducial else None
-    )
+    fiducial = numeric(channels.fiducial) if channels.fiducial else None
     time = _time_order(table[channels.time].to_pylist()) if channels.time else None
     dates = (
         table[channels.date or channels.time].to_pylist()
@@ -413,8 +525,7 @@ def build_survey_map(
 
     lines, segmented, sample_steps = {}, {}, []
     for name, rows in grouping.items():
-        if canceled and canceled():
-            raise InterruptedError("Survey map cancelled.")
+        check_cancel()
         indexes = np.asarray(rows)
         order = next(
             (
@@ -438,6 +549,7 @@ def build_survey_map(
     nominal_sample = float(np.median(sample_steps)) if sample_steps else 100.0
     pieces = {}
     for name, (indexes, distances, positive) in segmented.items():
+        check_cancel()
         typical = float(np.median(positive)) if positive.size >= 3 else nominal_sample
         gap = max_gap_m if max_gap_m is not None else 10 * typical
         parts = np.split(
@@ -468,6 +580,7 @@ def build_survey_map(
     classes = _classify(lines, line_metadata, direction)
     segments, geometries = [], []
     for name, parts in pieces.items():
+        check_cancel()
         kind, source = classes.get(name, ("other", "unclassified"))
         detail = line_metadata.get(name, {})
         number = detail.get("number")
@@ -478,13 +591,19 @@ def build_survey_map(
             points = xy[part]
             vectors = np.diff(points, axis=0)
             distances = np.linalg.norm(vectors, axis=1)
-            stamps = sorted(
-                str(dates[index])
-                for index in part
-                if dates and dates[index] is not None and str(dates[index]).strip()
-            )
-            if not stamps and detail.get("date"):
-                stamps = [str(detail["date"])]
+            first_stamp = last_stamp = None
+            if dates:
+                for index in part:
+                    if dates[index] is None:
+                        continue
+                    stamp = str(dates[index])
+                    if stamp.strip():
+                        if first_stamp is None or stamp < first_stamp:
+                            first_stamp = stamp
+                        if last_stamp is None or stamp > last_stamp:
+                            last_stamp = stamp
+            if first_stamp is None and detail.get("date"):
+                first_stamp = last_stamp = str(detail["date"])
             segments.append(
                 FlightSegment(
                     name,
@@ -495,13 +614,17 @@ def build_survey_map(
                     _axial(vectors, distances),
                     float(distances.sum()),
                     points / factor,
-                    stamps[0] if stamps else None,
-                    stamps[-1] if stamps else None,
+                    first_stamp,
+                    last_stamp,
                 )
             )
             geometries.append(points)
 
-    measured = {kind: _spacing(lines, classes, kind) for kind in ("traverse", "tie")}
+    measured = {}
+    for kind in ("traverse", "tie"):
+        check_cancel()
+        measured[kind] = ((None, None, {}) if overview_budget and not overview_spacing
+                          else _spacing(lines, classes, kind))
     local_spacing = {
         name: value for result in measured.values() for name, value in result[2].items()
     }
@@ -513,13 +636,23 @@ def build_survey_map(
     plan = _boundary_plan(segments, measured, nominal_line, nominal_sample)
     if boundary_builder is None:
         boundary_builder = _shapely_boundary
-    boundary = boundary_builder(geometries, xy[valid], plan, factor)
+    check_cancel()
+    valid_xy = xy[valid]
+    boundary = boundary_builder(geometries, valid_xy, plan, factor)
+    check_cancel()
     mapped_lines = {segment.line: segment.kind for segment in segments}
+    current_versions = {
+        row["name"]: row["version_id"] for row in store.channels(database_id)
+    }
+    if any(current_versions.get(n) != v for n, v in source_versions.items()):
+        raise ValueError("Map inputs changed during construction; rebuild the map.")
     summary = {
+        "source_row_field": row_key,
+        "input_versions": source_versions,
         "has_line_channel": bool(channels.line),
         "line_channel": channels.line,
-        "samples": int(valid.sum()),
-        "invalid_samples": int((~valid).sum()),
+        "samples": valid_rows if overview_budget else int(valid.sum()),
+        "invalid_samples": invalid_rows if overview_budget else int((~valid).sum()),
         "line_ids": len(grouping),
         "mapped_lines": len(mapped_lines),
         "segments": len(segments),
@@ -547,9 +680,20 @@ def build_survey_map(
         "boundary_simplify_m": plan.simplify_m,
         "max_gap_m": max_gap_m,
     }
+    if overview_budget:
+        summary.update(overview=True, overview_vertices=len(valid_xy))
+        if getattr(boundary, "method", None) == "convex_hull_overview":
+            summary.update(
+                boundary_method=boundary.method,
+                boundary_buffer_m=None,
+                boundary_closing_m=None,
+                boundary_hole_area_m2=None,
+                boundary_fragment_area_m2=None,
+                boundary_simplify_m=None,
+            )
     return SurveyMap(
         crs.to_wkt(),
-        xy[valid] / factor,
+        valid_xy / factor,
         table.filter(pa.array(valid)),
         tuple(segments),
         boundary,
@@ -648,6 +792,8 @@ def _shapely_boundary(lines, samples, plan, factor):
             -plan.closing_m, quad_segs=8
         )
     else:
+        if callable(samples):
+            samples = samples()
         boundary = concave_hull(
             MultiPoint(samples), ratio=plan.concavity, allow_holes=True
         )

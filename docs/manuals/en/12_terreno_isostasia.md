@@ -34,6 +34,8 @@ Sources: [Harmonica prisms](https://www.fatiando.org/harmonica/latest/api/genera
 
 [terrain_gravity](../../../terraworkbench_core/terrain_gravity.py), [adaptive_terrain](../../../terraworkbench_core/adaptive_terrain.py), [terrain_tree_walk](../../../terraworkbench_core/terrain_tree_walk.py), [isostasy](../../../terraworkbench_core/isostasy.py), [flexure](../../../terraworkbench_core/flexure.py), [potential_tensors](../../../terraworkbench_core/potential_tensors.py)
 
+![Airy isostatic anomaly form with crustal parameters and output controls.](../assets/en/release120-terrain.png)
+
 ---
 
 [Contents](README.md) · [Previous](11_gravimetria.md) · [Next](13_radiometria.md)

@@ -13,6 +13,7 @@ from qgis.core import (
 )
 
 from .base import RasterAlgorithmBase
+from ..terraworkbench_core.gravity_corrections import bouguer_plate_correction
 from ..qgis_plugin.dependencies import import_harmonica
 from ..terraworkbench_core.terrain_gravity import terrain_correction_prisms
 from ..compat.gravity_corrections import (
@@ -33,7 +34,10 @@ from ..qgis_plugin.raster_io import (
     to_regular_data_array,
     write_geotiff,
 )
-from ..compat.isostasy import airy_prisms, airy_root_effect, airy_root_effect_fft
+from ..compat.isostasy import (
+    airy_prisms, airy_residual, airy_root_effect, airy_root_effect_fft,
+    interpolate_airy_residual,
+)
 
 
 HARMONICA_GRAVITY_DETAILS = (
@@ -46,6 +50,7 @@ HARMONICA_GRAVITY_DETAILS = (
 class GravityCorrectionBase(RasterAlgorithmBase):
     """Shared utilities and metadata for gravity reductions."""
 
+    raster_group = ("gravity_corrections", "Gravity corrections and anomalies")
     processing_domain = "PHYSICAL MODEL / SPATIAL GRID"
     implementation_details = (
         ("Numerical backend", "TerraWorkbench gravity equations using NumPy"),
@@ -57,12 +62,6 @@ class GravityCorrectionBase(RasterAlgorithmBase):
     DENSITY_CRUST = "DENSITY_CRUST"
     DENSITY_WATER = "DENSITY_WATER"
     VERTICAL_GRADIENT = "VERTICAL_GRADIENT"
-
-    def group(self):
-        return self.tr("Gravity corrections and anomalies")
-
-    def groupId(self):
-        return "gravity_corrections"
 
     def add_elevation_parameters(self):
         self.addParameter(
@@ -210,7 +209,7 @@ class NormalGravityAlgorithm(GravityCorrectionBase):
         feedback.setProgress(100)
         return {self.OUTPUT: output}
 
-    def shortHelpString(self):
+    def technicalHelpString(self):
         return self.tr(
             "Creates normal gravity on the GRS80 ellipsoid from the latitude of every pixel center using Somigliana's formula. The input values are ignored; the raster supplies the grid and CRS. Output is mGal."
         )
@@ -221,7 +220,7 @@ class LatitudeCorrectionAlgorithm(GravityCorrectionBase):
         return "gravity_disturbance_grs80"
 
     def displayName(self):
-        return self.tr("02 Latitude correction — gravity disturbance (GRS80)")
+        return self.tr("02 Latitude reduction — Gravity minus ellipsoidal GRS80")
 
     def initAlgorithm(self, config=None):
         self.add_raster_parameters()
@@ -241,7 +240,7 @@ class LatitudeCorrectionAlgorithm(GravityCorrectionBase):
         feedback.setProgress(100)
         return {self.OUTPUT: output}
 
-    def shortHelpString(self):
+    def technicalHelpString(self):
         return self.tr(
             "Subtracts GRS80 normal gravity at each pixel latitude from observed gravity. Input observed gravity and output disturbance are in mGal. Instrument drift and Earth tides must already be corrected."
         )
@@ -273,7 +272,7 @@ class FreeAirCorrectionAlgorithm(GravityCorrectionBase):
         feedback.setProgress(100)
         return {self.OUTPUT: output}
 
-    def shortHelpString(self):
+    def technicalHelpString(self):
         return self.tr(
             "Calculates FAC = vertical_gradient × geometric height. Input height is metres and output is mGal; the default gradient is 0.3086 mGal/m."
         )
@@ -335,7 +334,7 @@ class CurvatureCorrectionAlgorithm(GravityCorrectionBase):
         feedback.setProgress(100)
         return {self.OUTPUT: output}
 
-    def shortHelpString(self):
+    def technicalHelpString(self):
         return self.tr(
             "Lambert/Bullard-B spherical-cap correction for non-negative land elevation. The polynomial is density-scaled from 2670 kg/m³. Subtract this positive correction when forming CBA = SBA + terrain - Bullard B."
         )
@@ -358,8 +357,8 @@ class SimpleBouguerAnomalyAlgorithm(GravityCorrectionBase):
 
     def processAlgorithm(self, parameters, context, feedback):
         observed, elevation, normal, mask = self.anomaly_inputs(parameters, context)
-        harmonica = import_harmonica()
-        bouguer = harmonica.bouguer_correction(
+        import_harmonica()  # preserve the host's managed dependency search path
+        bouguer = bouguer_plate_correction(
             elevation.values,
             density_crust=self.parameterAsDouble(
                 parameters, self.DENSITY_CRUST, context
@@ -460,7 +459,7 @@ class TerrainCorrectionAlgorithm(GravityCorrectionBase):
         feedback.setProgress(100)
         return {self.OUTPUT: output}
 
-    def shortHelpString(self):
+    def technicalHelpString(self):
         return self.tr(
             "Computes the difference between the infinite Bouguer plate and the exact rectangular-prism attraction of the supplied projected DEM, evaluated just above each cell. Output is the terrain term added to the simple Bouguer anomaly. The DEM extent defines the outer correction radius; use a sufficiently broad, filled DEM and inspect edge effects. Cost grows approximately with cells squared."
         )
@@ -506,8 +505,8 @@ class CompleteBouguerAnomalyAlgorithm(GravityCorrectionBase):
         mask |= nodata_mask(terrain)
         crust = self.parameterAsDouble(parameters, self.DENSITY_CRUST, context)
         water = self.parameterAsDouble(parameters, self.DENSITY_WATER, context)
-        harmonica = import_harmonica()
-        bouguer = harmonica.bouguer_correction(
+        import_harmonica()  # preserve the host's managed dependency search path
+        bouguer = bouguer_plate_correction(
             elevation.values, density_crust=crust, density_water=water
         )
         curvature = curvature_correction(elevation.values, crust)
@@ -775,7 +774,7 @@ class AiryIsostaticAnomalyAlgorithm(AiryMohoAlgorithm):
             )
         except (ValueError, InterruptedError) as error:
             raise QgsProcessingException(str(error)) from error
-        values = bouguer.values - root_effect
+        values = airy_residual(bouguer.values, root_effect)
         bouguer.metadata = dict(
             bouguer.metadata,
             TW_ISOSTASY=json.dumps(
@@ -919,7 +918,6 @@ class AiryFFTAnomalyAlgorithm(AiryMohoAlgorithm):
         )
 
     def processAlgorithm(self, parameters, context, feedback):
-        from scipy.interpolate import RegularGridInterpolator
 
         bouguer = self.input_grid(
             parameters, context, require_projected=True, require_metric=True
@@ -990,13 +988,11 @@ class AiryFFTAnomalyAlgorithm(AiryMohoAlgorithm):
             gt = bouguer.geotransform
             east = gt[0] + (cols + 0.5) * gt[1] + (rows + 0.5) * gt[2]
             north = gt[3] + (cols + 0.5) * gt[4] + (rows + 0.5) * gt[5]
-            correction = RegularGridInterpolator((y, x), effect, bounds_error=True)(
-                np.column_stack((north[~mask], east[~mask]))
+            values = interpolate_airy_residual(
+                bouguer.values, mask, east, north, x, y, effect
             )
         except (ValueError, InterruptedError) as error:
             raise QgsProcessingException(str(error)) from error
-        values = np.full(bouguer.values.shape, np.nan)
-        values[~mask] = bouguer.values[~mask] - correction
         recipe.update(
             regional_source=model.source_path,
             water_source=water_source,

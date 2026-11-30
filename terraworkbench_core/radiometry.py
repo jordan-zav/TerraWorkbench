@@ -294,3 +294,40 @@ def median_mad_despike(values, radius=1, threshold=5.0):
     result = values.copy()
     result[spikes] = local_median[spikes]
     return result, spikes
+
+
+def correct_survey_record(
+    raw, total_count, dead_time, backgrounds, response,
+    height, reference_height, attenuation, sensitivities,
+):
+    """Reduce one K/U/Th record from cps to concentrations and dose rate.
+
+    Dead time is in seconds, heights in metres and attenuation in inverse
+    metres. Output is three corrected count rates, K in percent, eU/eTh in
+    ppm and terrestrial dose rate in nGy/h. None for height disables height
+    correction. Return the record and a flag for finite outputs.
+    """
+    if dead_time > 0.0:
+        corrected_total = dead_time_correction([total_count], dead_time)[0]
+        counts = np.asarray(raw) * (corrected_total / total_count)
+    else:
+        counts = np.asarray(raw, dtype=np.float64)
+    counts = np.asarray(
+        [background_correction([value], background)[0] for value, background in zip(counts, backgrounds)]
+    )
+    counts = spectral_unmix(
+        [counts[0]], [counts[1]], [counts[2]], response
+    )[:, 0]
+    if height is not None:
+        counts = np.asarray(
+            [height_attenuation_correction([value], [height], reference_height, coefficient)[0] for value, coefficient in zip(counts, attenuation)]
+        )
+    concentrations = np.asarray(
+        [sensitivity_calibration([value], sensitivity)[0] for value, sensitivity in zip(counts, sensitivities)]
+    )
+    dose = terrestrial_dose_rate(
+        [concentrations[0]], [concentrations[1]], [concentrations[2]]
+    )[0]
+    values = [*counts.tolist(), *concentrations.tolist(), float(dose)]
+    valid = bool(np.all(np.isfinite(values)))
+    return values, valid

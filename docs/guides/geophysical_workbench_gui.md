@@ -9,8 +9,7 @@ private surveys or experimental archaeological workflows into the repository.
 
 Raster → TerraWorkbench → Geophysical processes opens the complete registered
 QGIS provider and the curated Core operation registry. The survey workspace
-also has an All geophysical processes button. The current snapshot contains
-95 QGIS forms and 120 Core entries in the 6 November 2026 inventory; see the
+also has an All geophysical processes button. The 6 November snapshot contained 95 QGIS forms and 120 Core entries and is historical. For 1.2.0 the actual provider inventory contains 107 IDs (106 before directional DWT); counts are derived from the integrated catalogue. See the
 [actual QGIS catalogue](../reference/catalogues/qgis.md) and the
 [source-derived Core reference](../reference/api/es.md). Entries can wrap related kernels; these counts are not counts of
 independent methods or proof of complete geophysical coverage.

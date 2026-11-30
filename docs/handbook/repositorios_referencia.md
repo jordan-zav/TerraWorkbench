@@ -22,6 +22,7 @@ pueda copiar código sin revisar licencia y atribución.
 | --- | --- | --- | --- |
 | [PyGMI](https://github.com/Patrick-Cole/pygmi) | GUI de magnetismo, gravedad, raster, modelado 3D y otros métodos | GPL-3.0 | Comparar arquitectura, nombres, flujos de usuario y pruebas; revisar atribución antes de portar código |
 | [SGTool](https://github.com/swaxi/SGTool) | Plugin QGIS/ArcGIS de cálculos de campos potenciales, incluidos RTP y pseudogravedad | MIT | Referencia directa de UX de Processing y formatos aceptados en QGIS |
+| [GRD_Loader](https://github.com/Loop3D/grd_loader) | Plugin QGIS de Mark Jessell que carga grillas GRD de Oasis montaj y extrae su proyección | MIT | Referencia previa para la importación de GRD Geosoft en QGIS; TerraWorkbench usa el lector de Harmonica |
 | [QGIS](https://github.com/qgis/QGIS) | Processing, raster providers, tareas, docks y API del host | GPL-2.0 | Comportamiento nativo, cancelación, feedback y compatibilidad del plugin |
 | [QGIS Documentation](https://github.com/qgis/QGIS-Documentation) | Manual de usuario, Processing y desarrollo | CC-BY-SA | Terminología y patrones documentales del ecosistema QGIS |
 

@@ -1,6 +1,6 @@
 import numpy as np
 
-from qgis_plugin.microlevel import microlevel_grid
+from terraworkbench_core.microlevel import microlevel_grid
 
 
 def test_microlevel_removes_line_corrugation_without_changing_mean():
@@ -13,3 +13,20 @@ def test_microlevel_removes_line_corrugation_without_changing_mean():
     assert np.isclose(corrected.mean(), data.mean(), atol=1e-10)
     assert np.std(corrected - geology) < np.std(corrugation) * 0.2
     assert np.std(correction) > 1.0
+
+
+
+def test_stripe_rms_keeps_grid_units_and_selects_azimuth_and_wavelength():
+    from terraworkbench_core.microlevel import stripe_rms
+
+    x = np.arange(240) * 50.
+    y = np.arange(160) * 50.
+    easting, northing = np.meshgrid(x, y)
+    good = 6 * np.cos(2 * np.pi * easting / 500)
+    other = 20 * np.cos(2 * np.pi * northing / 500)
+    broad = 40 * np.cos(2 * np.pi * easting / 2000)
+    field = good + other + broad
+    assert np.isclose(stripe_rms(field, 50, 50, 0, taper_distance=50), 6 / np.sqrt(2))
+    field[40:55, 90:110] = np.nan
+    assert np.isclose(stripe_rms(field, 50, 50, 0), 6 / np.sqrt(2), atol=0.25)
+    assert stripe_rms(field, 50, 50, 90) > 13
