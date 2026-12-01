@@ -8,7 +8,7 @@ Documento generado desde el código. Las firmas, IDs y docstrings originales con
 
 [API / CLI](../../manuals/es/25_api_workflows.md#package-api)
 
-117 módulo · 573 definiciones · 120 operaciones registradas.
+120 módulo · 622 definiciones · 121 operaciones registradas.
 
 | Módulo | Capítulo | Definiciones | Operaciones registradas |
 | --- | --- | ---: | ---: |
@@ -44,9 +44,10 @@ Documento generado desde el código. Las firmas, IDs y docstrings originales con
 | gdb_archive | [04](../../manuals/es/04_importacion.md) | 6 | 0 |
 | geomagnetism | [10](../../manuals/es/10_magnetometria.md) | 7 | 1 |
 | geostatistics | [07](../../manuals/es/07_nivelacion_gridding.md) | 2 | 2 |
-| gravity_corrections | [11](../../manuals/es/11_gravimetria.md) | 13 | 0 |
+| gravity_corrections | [11](../../manuals/es/11_gravimetria.md) | 17 | 0 |
 | gravity_network | [11](../../manuals/es/11_gravimetria.md) | 2 | 2 |
 | gravity_profiles | [11](../../manuals/es/11_gravimetria.md) | 2 | 2 |
+| gravity_tide | [11](../../manuals/es/11_gravimetria.md) | 3 | 1 |
 | grid_tools | [08](../../manuals/es/08_filtros_espaciales.md) | 6 | 0 |
 | gridding_methods | [07](../../manuals/es/07_nivelacion_gridding.md) | 19 | 0 |
 | gridding_parameters | [07](../../manuals/es/07_nivelacion_gridding.md) | 1 | 0 |
@@ -75,7 +76,7 @@ Documento generado desde el código. Las firmas, IDs y docstrings originales con
 | magnetic_products | [10](../../manuals/es/10_magnetometria.md) | 1 | 0 |
 | magnetotellurics | [20](../../manuals/es/20_em_mt.md) | 5 | 5 |
 | matrix_free_resolution | [17](../../manuals/es/17_resolucion_incertidumbre.md) | 2 | 2 |
-| microlevel | [07](../../manuals/es/07_nivelacion_gridding.md) | 3 | 0 |
+| microlevel | [07](../../manuals/es/07_nivelacion_gridding.md) | 4 | 0 |
 | multisensor_fusion | [23](../../manuals/es/23_integracion_experimentos.md) | 5 | 0 |
 | multisensor_project | [23](../../manuals/es/23_integracion_experimentos.md) | 2 | 0 |
 | operation_jobs | [25](../../manuals/es/25_api_workflows.md) | 4 | 0 |
@@ -88,11 +89,12 @@ Documento generado desde el código. Las firmas, IDs y docstrings originales con
 | process_effect | [23](../../manuals/es/23_integracion_experimentos.md) | 1 | 0 |
 | profile_distance | [06](../../manuals/es/06_perfiles_qc.md) | 1 | 0 |
 | profile_preparation | [06](../../manuals/es/06_perfiles_qc.md) | 3 | 0 |
+| provenance | [07](../../manuals/es/07_nivelacion_gridding.md) | 29 | 0 |
 | radial_filters | [09](../../manuals/es/09_fft_espectros.md) | 1 | 1 |
 | radiometric_calibration | [13](../../manuals/es/13_radiometria.md) | 2 | 2 |
 | radiometric_radon | [13](../../manuals/es/13_radiometria.md) | 1 | 1 |
 | radiometric_spectra | [13](../../manuals/es/13_radiometria.md) | 7 | 7 |
-| radiometry | [13](../../manuals/es/13_radiometria.md) | 15 | 1 |
+| radiometry | [13](../../manuals/es/13_radiometria.md) | 20 | 1 |
 | radon_corrections | [13](../../manuals/es/13_radiometria.md) | 3 | 3 |
 | recovery_metrics | [17](../../manuals/es/17_resolucion_incertidumbre.md) | 1 | 1 |
 | regularization_profiles | [15](../../manuals/es/15_inversion_potencial.md) | 1 | 0 |
@@ -111,9 +113,10 @@ Documento generado desde el código. Las firmas, IDs y docstrings originales con
 | survey_corrections | [06](../../manuals/es/06_perfiles_qc.md) | 13 | 0 |
 | survey_explorer | [05](../../manuals/es/05_bases_canales.md) | 4 | 0 |
 | survey_grid_pipeline | [07](../../manuals/es/07_nivelacion_gridding.md) | 1 | 0 |
-| survey_job_gravity | [05](../../manuals/es/05_bases_canales.md) | 3 | 0 |
+| survey_job_gravity | [05](../../manuals/es/05_bases_canales.md) | 5 | 0 |
 | survey_job_products | [05](../../manuals/es/05_bases_canales.md) | 1 | 0 |
-| survey_jobs | [05](../../manuals/es/05_bases_canales.md) | 7 | 0 |
+| survey_job_radiometry | [13](../../manuals/es/13_radiometria.md) | 4 | 0 |
+| survey_jobs | [05](../../manuals/es/05_bases_canales.md) | 8 | 0 |
 | survey_map | [05](../../manuals/es/05_bases_canales.md) | 7 | 0 |
 | survey_processing | [07](../../manuals/es/07_nivelacion_gridding.md) | 1 | 0 |
 | survey_profile_edits | [05](../../manuals/es/05_bases_canales.md) | 13 | 0 |
@@ -1488,6 +1491,41 @@ and formulas can be tested without a QGIS runtime.
 
 [Fuente](../../../terraworkbench_core/gravity_corrections.py) · [Capítulo](../../manuals/es/11_gravimetria.md)
 
+### CoastalBouguerError
+
+    class CoastalBouguerError
+
+An actionable coastal depth, height, datum or coverage error.
+
+### coastal_surface_height
+
+    coastal_surface_height(ground_height_m, water_depth_m)
+
+Return signed relief about MSL from positive-down depth and dry ground height.
+
+A zero depth selects the dry/coastline height. At positive depths the
+ground channel may be blank; the bed is at minus the water depth.
+Unknown depth stays missing. Both inputs must be row-aligned in metres.
+
+### marine_bouguer_plate_correction
+
+    marine_bouguer_plate_correction(water_depth_m, density_crust=2670.0, density_water=MARINE_WATER_DENSITY)
+
+Signed water-minus-rock plate effect in mGal; subtract it from FAA.
+
+Positive-down gravity and positive-down water depth in metres. The
+additive replacement correction is +2 pi G (rock-water) depth.
+
+### coastal_curvature_correction
+
+    coastal_curvature_correction(surface_height_m, density_crust=2670.0, density_water=MARINE_WATER_DENSITY)
+
+Signed local Bullard B for dry relief or a submerged water deficit.
+
+Uses the terrestrial polynomial on thickness and scales linearly by
+the signed density contrast. The result is subtracted from FAA along
+with the prism effect. This is a local cap approximation.
+
 ### bouguer_plate_correction
 
     bouguer_plate_correction(elevation, density_crust=2670.0, density_water=1040.0)
@@ -1611,7 +1649,9 @@ use normalized time. Rank deficiency/disconnected unanchored components
 are errors. Formal covariance assumes independent absolute reading errors;
 Anchors are exact unless anchor_std_mgal supplies a positive standard
 deviation per anchor; then anchor observations enter the GLS system and
-their uncertainty propagates to all station and drift estimates. Anchor
+their uncertainty propagates to all station and drift estimates. Reading
+residuals are standardized with their leverage-adjusted formal errors;
+exactly determined readings have NaN standardized residuals. Anchor
 errors are independent of each other and of instrument readings. Correlated
 reference/instrument errors require an explicitly different noise model.
 
@@ -1661,6 +1701,45 @@ Known-error GLS density contrasts, fixed geometry, optional constant offset.
 Signed contrasts are unconstrained. Formal covariance conditions on exact
 body geometry and independent absolute measurement errors, without residual
 rescaling. Rank deficiency is rejected instead of returning arbitrary masses.
+
+
+## gravity_tide
+
+Solid-Earth gravity tide from the lunisolar series of Longman (1959).
+
+I. M. Longman, JGR 64(12), 2351–2355, doi:10.1029/JZ064i012p02351.
+
+[Fuente](../../../terraworkbench_core/gravity_tide.py) · [Capítulo](../../manuals/es/11_gravimetria.md)
+
+| Operación | Función | Dominio | Extra opcional |
+| --- | --- | --- | --- |
+| gravity.earth_tide | longman_earth_tide | time-space | base |
+
+### TideClockError
+
+    class TideClockError
+
+The clock used for tide synthesis must have an explicit UTC offset.
+
+### tide_epoch_utc
+
+    tide_epoch_utc(value)
+
+Parse an explicitly zoned datetime or ISO 8601 timestamp as UTC.
+
+### longman_earth_tide
+
+    longman_earth_tide(latitude_deg, longitude_deg, height_m, epoch, *, elapsed_seconds=0, amplitude_factor=DEFAULT_TIDE_FACTOR)
+
+Return the tide contribution to observed downward gravity in mGal.
+
+Inputs broadcast as NumPy arrays. Latitude is geodetic, longitude is east
+positive, and height is in metres above sea level. Epoch is a timezone-aware
+datetime or an ISO 8601 string with an explicit offset. Elapsed seconds use a
+continuous clock relative to that epoch (UTC treated as UT1, without leap
+seconds). NaNs propagate. Subtract the result from observed gravity.
+Longman's positive-upward acceleration has the opposite sign. A single
+gravimetric amplitude factor scales both bodies (1 for a rigid Earth).
 
 
 ## grid_tools
@@ -3489,6 +3568,17 @@ Directional frequency-domain microleveling helpers.
 
 [Fuente](../../../terraworkbench_core/microlevel.py) · [Capítulo](../../manuals/es/07_nivelacion_gridding.md)
 
+### suggest_microlevel_wavelengths
+
+    suggest_microlevel_wavelengths(line_spacing_m)
+
+Starting across/along wavelengths in metres scaled by the traverse spacing.
+
+The factors reproduce the 750 x 2500 m setting that removed 90 % of the
+line stripes on the 200 m synthetic survey while keeping 92-98 % of the peak
+of 300-1200 m anomalies. Values are rounded to 50 m; an unknown spacing
+falls back to that setting. They are starting points to review, not a fit.
+
 ### microlevel_grid
 
     microlevel_grid(values, dx, dy, line_azimuth, across_wavelength, along_wavelength)
@@ -4095,6 +4185,187 @@ Inactive rows retain original metadata but selected signal becomes NaN so later
     crossovers cannot bridge exclusions or clipping. Original columns are copied.
 
 
+## provenance
+
+Portable processing history without GIS host dependencies.
+
+[Fuente](../../../terraworkbench_core/provenance.py) · [Capítulo](../../manuals/es/07_nivelacion_gridding.md)
+
+### now
+
+    now()
+
+Return an ISO 8601 timestamp in UTC.
+
+### basename
+
+    basename(path)
+
+Return a portable filename from a Windows or POSIX source.
+
+### sanitize
+
+    sanitize(value, *, full_paths=False)
+
+Make host values JSON-safe and remove local identity and absolute paths.
+
+### file_reference
+
+    file_reference(path, **details)
+
+Describe an input and hash its bytes when it is a readable file.
+
+### step
+
+    step(kind, title, tool='', **fields)
+
+Create one timeline item with default fields for optional evidence.
+
+### document
+
+    document(product, steps=(), *, parents=(), software=None, full_paths=False)
+
+Create a product history and merge parent timelines in their supplied order.
+
+### validate
+
+    validate(value)
+
+Reject unsupported schemas, malformed steps and duplicate step identifiers.
+
+### dumps
+
+    dumps(value, *, pretty=False)
+
+Serialize a validated history as strict JSON.
+
+### loads
+
+    loads(payload)
+
+Parse a versioned history from JSON text or bytes.
+
+### encode
+
+    encode(value)
+
+Encode large compact payloads with zlib and Base64.
+
+### decode
+
+    decode(payload, encoding='json')
+
+Decode a bounded embedded history and validate the document.
+
+### sidecar
+
+    sidecar(path)
+
+Return the path to the portable JSON companion.
+
+### external
+
+    external(path, **metadata)
+
+Represent an input that has no recorded parent history.
+
+### workspace_steps
+
+    workspace_steps(events)
+
+Project existing database evidence into timeline steps in insertion order.
+
+### metadata
+
+    metadata(value)
+
+Return the GeoTIFF metadata keys for this history.
+
+### read_raster_history
+
+    read_raster_history(path, dataset=None)
+
+Prefer embedded GDAL metadata and fall back to the sibling document.
+
+### write_sidecar
+
+    write_sidecar(path, value)
+
+Publish portable JSON by replacing its sibling file after writing.
+
+### array_digest
+
+    array_digest(arrays)
+
+Hash stored band bytes in little-endian row-major order.
+
+### raster_product
+
+    raster_product(path, *, arrays, unit='', crs='', cell_size=None, name=None)
+
+Describe georeferencing and the hash of the stored raster values.
+
+### write_gdal_history
+
+    write_gdal_history(dataset, path, value, *, full_paths=False)
+
+Attach to an already-open output GDAL dataset and write the sibling.
+
+### Run
+
+    class Run
+
+One execution, with bounded local logs and a shared identifier for its steps.
+
+### Run.__init__
+
+    Run.__init__(self, title, folder=None, *, keep_open=False)
+
+Create a run identifier and start buffering records.
+
+### Run.bind
+
+    Run.bind(self, folder)
+
+Select the local log directory and persist buffered records.
+
+### Run.write
+
+    Run.write(self, level, message)
+
+Append one UTF-8 record with bounded rotation.
+
+### Run.close
+
+    Run.close(self)
+
+Close a retained append handle and allow the run to rotate or finish.
+
+### Run.fields
+
+    Run.fields(self)
+
+Return the timing and log information for a history step.
+
+### workspace_document
+
+    workspace_document(store, database, *, full_paths=False, include_results=False)
+
+Read database events and optionally expand published job manifests.
+
+### job_scope
+
+    job_scope(source, branch, item, full_paths)
+
+Pass recipe lineage to product writers for the current job step.
+
+### job_raster_history
+
+    job_raster_history(path, arrays, crs, cell_size, unit, *, include_step=True)
+
+Build the product history for the current survey job grid.
+
+
 ## radial_filters
 
 Explicit tabulated radial Fourier filters; no vendor control-file parser.
@@ -4307,6 +4578,18 @@ their coefficients instead of hiding survey-specific constants.
 | --- | --- | --- | --- |
 | radiometry.background_correction | background_correction | time | base |
 
+### stp_clearance
+
+    stp_clearance(height_m, temperature_c, pressure_kpa)
+
+Equivalent terrain clearance in metres at 0 C and 101.325 kPa (IAEA 5.13).
+
+### profile_hann
+
+    profile_hann(values, segments, points)
+
+Smooth contiguous finite segments with a normalized Hann window and reflected edges.
+
 ### live_time_correction
 
     live_time_correction(count_rate, live_time_ms, sample_interval_ms=1000.0)
@@ -4364,6 +4647,12 @@ Create K-red, eTh-green, eU-blue radiometric RGB bands.
 
 Apply the non-paralyzable detector dead-time correction.
 
+### dead_time_factor
+
+    dead_time_factor(total_rate, dead_time_seconds)
+
+Correction factor shared by all windows of the same detector.
+
 ### background_correction
 
     background_correction(count_rate, aircraft=0.0, cosmic=0.0, radon=0.0)
@@ -4387,6 +4676,24 @@ Convert corrected count rate to concentration with survey calibration.
     spectral_unmix(observed_k, observed_u, observed_th, cross_talk)
 
 Solve a user-supplied 3x3 window-response system for true channel rates.
+
+### strip_airborne_windows
+
+    strip_airborne_windows(k, u, th, *, alpha, beta, gamma, a=0, b=0, g=0, height_m=0, gradients=IAEA_STRIPPING_GRADIENTS)
+
+Solve the airborne response in K/U/Th order (IAEA 5.11).
+
+Alpha is Th into U, beta Th into K, gamma U into K. Reverse
+terms a, b and g are U into Th, K into Th and K into U.
+
+### upward_radon_proxy
+
+    upward_radon_proxy(upward_u, downward_u, downward_th, *, a1, a2, au, ath, bu=0, bth=0)
+
+Return radon contribution in downward U cps from filtered windows.
+
+Terms follow the upward-detector balance in DB413TR section 5.2.
+Inputs have already been corrected for aircraft and cosmic background.
 
 ### channel_qc
 
@@ -5478,6 +5785,12 @@ Row-aligned gravity steps for the connected survey recipe.
 
 [Fuente](../../../terraworkbench_core/survey_job_gravity.py) · [Capítulo](../../manuals/es/05_bases_canales.md)
 
+### gravity_bouguer_roles
+
+    gravity_bouguer_roles(operation, parameters)
+
+Return required and optional roles for the selected reduction setting.
+
 ### check_gravity_units
 
     check_gravity_units(units)
@@ -5489,6 +5802,12 @@ Reject conflicting declared units. Blank legacy metadata remain reviewable.
     dem_source(parameters, *, pin=False)
 
 Pin a local DEM at review time and verify it on replay.
+
+### gravity_record_roles
+
+    gravity_record_roles(parameters)
+
+Describe the required and optional inputs for the selected correction modes.
 
 ### execute_gravity
 
@@ -5510,6 +5829,37 @@ Connected survey products using the existing numerical engines.
 Execute a supported workspace product and return aligned outputs/artifacts.
 
 
+## survey_job_radiometry
+
+Connected, row-aligned airborne gamma spectrometry stages.
+
+[Fuente](../../../terraworkbench_core/survey_job_radiometry.py) · [Capítulo](../../manuals/es/13_radiometria.md)
+
+### radiometry_outputs
+
+    radiometry_outputs(operation, bindings, parameters)
+
+List conditional outputs for recipe references and the step selector.
+
+### required_radiometry_bindings
+
+    required_radiometry_bindings(operation, parameters)
+
+Return the input roles required by the selected radiometry mode.
+
+### check_radiometry_units
+
+    check_radiometry_units(operation, units)
+
+Check declared channel units against the selected radiometry stage.
+
+### execute_radiometry
+
+    execute_radiometry(operation, arrays, parameters, canceled=None)
+
+Apply one airborne stage with explicit calibration and immutable provenance.
+
+
 ## survey_jobs
 
 Replayable row-aligned survey jobs; numerical execution never imports Qt/QGIS.
@@ -5527,6 +5877,12 @@ Prefer declared geometry and primary results for the requested field.
     published_survey_grids(store, database, crs)
 
 Find registered workspace grids with matching survey identity and CRS.
+
+### survey_job_outputs
+
+    survey_job_outputs(step)
+
+List the outputs actually available from a reviewed step.
 
 ### validate_survey_job
 
@@ -5554,7 +5910,7 @@ Read declared station clocks/components; explicit duplicate-time averaging.
 
 ### run_survey_job
 
-    run_survey_job(store, plan, *, canceled=None, progress=None, grid_filter_runner=None)
+    run_survey_job(store, plan, *, canceled=None, progress=None, grid_filter_runner=None, full_paths=False)
 
 Run a reviewed chain into new channels; preserve partial/failed job records.
 
@@ -5941,7 +6297,7 @@ Nota editorial basada en la implementación; no equivale a una nueva prueba cien
 
 ### SurveyStore.record_processing_result
 
-    SurveyStore.record_processing_result(self, database_id, recipe, outputs)
+    SurveyStore.record_processing_result(self, database_id, recipe, outputs, *, run_id=None, log=None)
 
 Record a completed Processing run and its workspace-relative outputs.
 

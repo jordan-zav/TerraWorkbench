@@ -74,6 +74,11 @@ class SurveyProfileDock(QDockWidget):
         self._button(
             top, ("Fit", "Ajustar", "Ajustar"), lambda: self.redraw(reset=True)
         )
+        self.history_button = self._button(
+            top, ("View processing history", "Ver historial de procesamiento", "Ver histórico de processamento"),
+            self.show_processing_history,
+        )
+        self.history_button.setEnabled(False)
         if canvas is not None:
             self._button(
                 top,
@@ -145,6 +150,15 @@ class SurveyProfileDock(QDockWidget):
         self.visibilityChanged.connect(self._visibility)
         self.retranslate()
 
+    def show_processing_history(self):
+        from ..terraworkbench_core.provenance import workspace_document
+        from .processing_history_dialog import ProcessingHistoryDialog
+
+        dialog = ProcessingHistoryDialog(workspace_document(self.store, self.database, include_results=True),
+                                         self.store.root, self)
+        dialog.show()
+        return dialog
+
     def _button(self, layout, labels, callback=None):
         button = QPushButton()
         self._labels.append((button.setText, labels))
@@ -215,6 +229,7 @@ class SurveyProfileDock(QDockWidget):
             return
         self.context = context
         self.store, self.database, self.roles = store, database, roles
+        self.history_button.setEnabled(True)
         self._snapshots = snapshots
         self._lines, self._data = {}, {}
         self._generation += 1

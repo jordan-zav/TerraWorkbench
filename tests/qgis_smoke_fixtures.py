@@ -4,10 +4,43 @@ import csv
 import json
 import os
 import shutil
+import sys
+from contextlib import contextmanager
 from datetime import timedelta
 from pathlib import Path
 
 import numpy as np
+
+
+@contextmanager
+def qgis_smoke_application(app):
+    """Own the lifetime of a standalone smoke's initialized QGIS host."""
+    from qgis.PyQt import sip
+    from qgis.PyQt.QtCore import QCoreApplication, QEvent
+    from qgis.core import QgsProject
+
+    app.initQgis()
+    registry = app.processingRegistry()
+    original_providers = {provider.id() for provider in registry.providers()}
+    original_widgets = set(app.topLevelWidgets())
+    try:
+        yield
+    finally:
+        # Some closed dialogs still have a C++ owner or a Python callback.
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+        for widget in app.topLevelWidgets():
+            if widget not in original_widgets and not sip.isdeleted(widget):
+                sip.delete(widget)
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+        QgsProject.instance().clear()
+        processing_module = sys.modules.get("processing.core.Processing")
+        basic = processing_module.Processing.BASIC_PROVIDERS if processing_module else ()
+        for provider in registry.providers():
+            if provider.id() not in original_providers and provider not in basic:
+                assert registry.removeProvider(provider)
+        if basic:
+            processing_module.Processing.deinitialize()
+        app.exitQgis()
 
 
 def bas_workspace(destination, source=None):

@@ -1,5 +1,7 @@
 """Run with QGIS Python offscreen and an isolated TW_FLOW_SESSION."""
 
+from qgis_smoke_fixtures import qgis_smoke_application
+
 import argparse
 import hashlib
 import importlib.util
@@ -103,13 +105,19 @@ def verify_catalogues(app, provider_class, i18n, output):
                 "parameters": [p.name() for p in a.parameterDefinitions()],
             }
             for a in sorted(provider.algorithms(), key=lambda item: item.id())
+            if not hasattr(a, 'legacy_id')
         ]
         baseline = json.loads(
             (CATALOGUE / f"qgis_{locale}.json").read_text(encoding="utf-8")
         )
-        assert [a for a in entries if a["id"] not in NEW_IDS] == [
-            a for a in baseline["algorithms"] if a["id"] not in NEW_IDS
-        ]
+        live = {entry["id"]: entry for entry in entries}
+        for expected in baseline["algorithms"]:
+            if expected["id"] not in NEW_IDS:
+                actual = live[expected["id"]]
+                assert (actual["name"], actual["group"]) == (expected["name"], expected["group"]), (actual, expected)
+                # Preserve the order of documented parameters when newer ones are inserted.
+                old_parameters = expected["parameters"]
+                assert [key for key in actual["parameters"] if key in old_parameters] == old_parameters, (actual, expected)
         assert NEW_IDS <= {a["id"] for a in entries}
         baseline["algorithms"] = entries
         write_json(output / f"qgis_{locale}.json", baseline)
@@ -316,7 +324,12 @@ def main():
     QCoreApplication.setOrganizationName("TerraWorkbenchCampaignSmoke")
     QCoreApplication.setApplicationName("IsolatedEvidence")
     app = QgsApplication([], False, os.environ["QGIS_CUSTOM_CONFIG_PATH"])
-    app.initQgis()
+    with qgis_smoke_application(app):
+        exercise(app, args)
+    print("PASS: qgis_campaign_flow_smoke", flush=True)
+
+
+def exercise(app, args):
     assert app.platformName() == "offscreen"
     assert (
         Path(os.environ["QGIS_CUSTOM_CONFIG_PATH"]).resolve()

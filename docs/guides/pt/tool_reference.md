@@ -6,7 +6,7 @@ Seguir as etapas numeradas. O controle de qualidade pode exigir retorno à aquis
 
 ![Referência de ferramentas por etapa](../images/workflow_stages.svg)
 
-134 ferramentas registradas; 55 também estão disponíveis na pilha de filtros. Cada filtro possui uma entrada com ambos os caminhos de acesso.
+144 ferramentas registradas; 55 também estão disponíveis na pilha de filtros. Cada filtro possui uma entrada com ambos os caminhos de acesso.
 
 ## 1. Importar e organizar
 
@@ -279,6 +279,18 @@ Audita amostras da estação base magnética quanto a tempo inválido ou inverti
 | Saídas | Pontos da base com indicadores QC e resumo de lacunas, picos e deriva. |
 | Quando usar | Antes de corrigir variação diurna, verificar se a base magnética cobre os tempos de voo sem picos ou lacunas. |
 | Risco ou erro comum | Desenvolver meia-noite não corrige data ou escala de relógio errada; a deriva do registro inteiro não mede atividade local. |
+
+### QC de canais radiométricos
+
+Sinaliza janelas espectrais, tempo vivo e observações auxiliares inválidos.
+
+| Campo | Detalhe |
+|---|---|
+| Localização | Ferramentas > Trabalho conectado do levantamento… > QC de canais radiométricos |
+| Entradas | K, U e Th brutos e canais opcionais cósmico, ascendente, total, radônio e tempo vivo em ms. |
+| Saídas | Janelas alinhadas e máscara de bits QC. |
+| Quando usar | Revise as entradas gama aéreas antes das correções. |
+| Risco ou erro comum | Vincule os canais pertinentes à aquisição. Campos vazios em canais alheios podem excluir linhas válidas. |
 
 ### QC de drape e altura sobre terreno contra DEM
 
@@ -557,6 +569,30 @@ Gravidade de raízes Airy pela série de Parker em um plano de observação cons
 | Quando usar | Após preparar uma grade regional Airy completa, comparar gravidade de raízes periódicas com Bouguer antes de escolher um modelo residual isostático. |
 | Risco ou erro comum | A repetição periódica, incluindo a carga média, difere de raízes finitas; a série de Parker exige verificar convergência. |
 
+### Altura STP e atenuação
+
+Usa altura STP equivalente para normalizar exponencialmente à referência calibrada.
+
+| Campo | Detalhe |
+|---|---|
+| Localização | Ferramentas > Trabalho conectado do levantamento… > Altura STP e atenuação |
+| Entradas | Taxas separadas, altura sobre terreno, °C e kPa opcionais e magnitudes de atenuação por janela. |
+| Saídas | Taxas normalizadas e altura STP em metros. |
+| Quando usar | Aplique antes de calibrar por sensibilidades. |
+| Risco ou erro comum | Use altura sobre o terreno e respeite a faixa de alturas e as hipóteses topográficas da calibração. |
+
+### Anomalia Bouguer marinha e costeira
+
+Reduz a anomalia ar livre de estação a Bouguer costeira simples ou completa.
+
+| Campo | Detalhe |
+|---|---|
+| Localização | Processing > TerraWorkbench > Preparação de levantamentos > Anomalia Bouguer marinha e costeira |
+| Entradas | Anomalia ar livre, profundidade positiva para baixo, altitude do terreno e densidades. O modo completo acrescenta altitude do sensor e MDE combinado. |
+| Saídas | Pontos de estação com anomalia e termos com sinal em mGal. |
+| Quando usar | Reduzir estações sobre água e terra em um levantamento costeiro. |
+| Risco ou erro comum | Revise o nível médio do mar, o sinal da batimetria e a cobertura do MDE finito. |
+
 ### Anomalia Bouguer simples
 
 Subtrai a atração da placa infinita da anomalia ar livre.
@@ -564,7 +600,7 @@ Subtrai a atração da placa infinita da anomalia ar livre.
 | Campo | Detalhe |
 |---|---|
 | Localização | Ferramentas > Trabalho conectado do levantamento… > Anomalia Bouguer simples |
-| Entradas | Anomalia ar livre, altitude do terreno em m e densidades de rocha/água em kg/m³. |
+| Entradas | Anomalia ar livre, altitude do terreno em m e densidades de rocha/água em kg/m³. O modo costeiro também usa profundidade da água positiva para baixo em metros. |
 | Saídas | Anomalia simples e termo de placa em mGal. |
 | Quando usar | Revisar a redução por densidade antes da modelagem opcional do terreno. |
 | Risco ou erro comum | Relevo local acentuado pode dominar a redução de placa infinita. |
@@ -617,17 +653,29 @@ Aplica correções revisadas de base, lag com sinal, rumo e Hampel da receita co
 | Quando usar | Após revisar relógio normalizado e calibração, corrigir o canal magnético antes de remover IGRF ou nivelar conforme configuração. |
 | Risco ou erro comum | Lag ou rumo não nulos exigem calibração revisada ou cenário explícito; melhora visual não valida coeficientes. |
 
-### Bouguer completa terrestre com MDE
+### Bouguer completa com MDE
 
-Combina placa, termo de terreno por prismas finitos e curvatura Bullard B em estações terrestres.
+Combina placa com sinal, terreno por prismas finitos e Bullard B em estações terrestres e costeiras.
 
 | Campo | Detalhe |
 |---|---|
-| Localização | Ferramentas > Trabalho conectado do levantamento… > Bouguer completa terrestre com MDE |
-| Entradas | Canal ar livre, estações e altitudes, MDE local orientado ao norte e densidade em kg/m³. |
+| Localização | Ferramentas > Trabalho conectado do levantamento… > Bouguer completa com MDE |
+| Entradas | Canal ar livre, estações e altitudes, MDE local orientado ao norte e densidade em kg/m³. O modo costeiro usa profundidade positiva para baixo e cotas do fundo no MDE. |
 | Saídas | Anomalia completa, placa, terreno e curvatura em mGal, com SHA-256 do MDE. |
-| Quando usar | Usar quando o MDE cobre as estações terrestres e o relevo relevante ao redor. |
+| Quando usar | Reduzir estações sobre água e terra em um levantamento costeiro. |
 | Risco ou erro comum | A extensão finita e um datum vertical inconsistente podem enviesar o resultado. |
+
+### Concentrações e taxa de dose absorvida
+
+Converte contagens corrigidas em concentrações aparentes e taxas de dose absorvida.
+
+| Campo | Detalhe |
+|---|---|
+| Localização | Ferramentas > Trabalho conectado do levantamento… > Concentrações e taxa de dose absorvida |
+| Entradas | Taxas corrigidas à referência de calibração e sensibilidades do detector. |
+| Saídas | K em %, eU e eTh em ppm e dose absorvida em nGy/h. |
+| Quando usar | Reduza as taxas corrigidas antes de calcular razões ou grades. |
+| Risco ou erro comum | Informe sensibilidades para o detector na mesma altura de referência. |
 
 ### Correção da lâmina de Bouguer (Bullard A)
 
@@ -644,15 +692,15 @@ Calcula o efeito gravitacional da topografia pela aproximação da placa infinit
 
 ### Correção de gravidade móvel — deriva, campo de maré e Eötvös
 
-Corrige observações gravimétricas ordenadas de uma plataforma móvel antes da interpolação. A deriva instrumental linear e um campo opcional de maré modelado externamente são subtraídos.
+Subtrai a deriva linear e a maré fornecida ou terrestre Longman 1959 e aplica o termo Eötvös escolhido.
 
 | Campo | Detalhe |
 |---|---|
 | Localização | Processing > TerraWorkbench > Preparação de dados de levantamento > Correção de gravidade móvel — deriva, campo de maré e Eötvös |
-| Entradas | Pontos ordenados de gravidade (mGal), tempo (s), linhas, maré opcional (mGal), deriva (mGal/hora), convenção Eötvös. |
+| Entradas | Pontos ordenados (mGal e segundos), linhas, fonte de maré, taxa de deriva e sinal Eötvös. Longman usa origem ISO 8601 com fuso, altura da observação e fator de amplitude. |
 | Saídas | Pontos com gravidade móvel corrigida e diagnósticos de correção (mGal). |
-| Quando usar | Após revisar navegação e tempos, remover deriva, maré externa e o termo Eötvös escolhido antes de reduzir gravidade e interpolar. |
-| Risco ou erro comum | A maré deve ser modelada externamente; a convenção de sinal Eötvös e erros de velocidade podem dominar o canal corrigido. |
+| Quando usar | Após revisar posição e tempo, corrija os termos instrumentais e de maré antes de reduzir e interpolar a gravidade. |
+| Risco ou erro comum | A contribuição de maré segue o sinal para baixo da gravidade observada. Revise o deslocamento UTC e a convenção Eötvös. |
 
 ### Correção de levantamento radiométrico — janelas brutas para K/eU/eTh
 
@@ -703,6 +751,18 @@ Ajusta intercepto e densidade de placa Parasnis por mínimos quadrados ponderado
 | Quando usar | Comparar uma densidade de redução de teste usando várias altitudes. |
 | Risco ou erro comum | Geologia correlacionada com o relevo pode enviesar a densidade. |
 
+### Fundo da aeronave e cósmico
+
+Subtrai o intercepto da aeronave e a resposta calibrada à janela cósmica.
+
+| Campo | Detalhe |
+|---|---|
+| Localização | Ferramentas > Trabalho conectado do levantamento… > Fundo da aeronave e cósmico |
+| Entradas | Janelas corrigidas pelo tempo vivo, monitor cósmico e fundos e inclinações por canal. |
+| Saídas | Taxas elementares, totais e ascendentes após remoção de fundo conforme seleção. |
+| Quando usar | Execute antes de isolar a resposta ao radônio atmosférico. |
+| Risco ou erro comum | Mantenha as linhas na ordem de aquisição e defina uma lacuna de relógio adequada para Hann. |
+
 ### Gradiente de sensores sincronizados
 
 Calcula a diferença finita com sinal (B - A) dividida pela separação dos sensores na direção A→B, nas linhas A sincronizadas sem parear datas distintas.
@@ -729,15 +789,39 @@ Calcula o campo normal de Somigliana no elipsoide GRS80 com a latitude geodésic
 
 ### Gravímetro, deriva, maré e Eötvös
 
-Subtrai a deriva instrumental e a maré fornecida e aplica o termo de Eötvös com o sinal escolhido.
+Subtrai maré fornecida ou Longman 1959 e corrige a deriva. Ajusta uma rede multibase ancorada para circuitos estacionários ou aplica Eötvös com sinal em linhas móveis.
 
 | Campo | Detalhe |
 |---|---|
 | Localização | Ferramentas > Trabalho conectado do levantamento… > Gravímetro, deriva, maré e Eötvös |
-| Entradas | Leituras calibradas em mGal, tempo em segundos, repetições de base ou taxa opcionais e linhas projetadas para percursos móveis. |
-| Saídas | Gravidade corrigida e três canais de correção em mGal. |
+| Entradas | Leituras calibradas e segundos. Escolha a fonte de maré e o modo de deriva. A rede usa estações, circuitos, bases fixas e erros de leitura. |
+| Saídas | Gravidade corrigida e canais de correção, além de resíduos, marcas de valores atípicos e erros padrão por estação para uma rede. |
 | Quando usar | Preparar as observações antes de reduzir ao ar livre. |
-| Risco ou erro comum | As repetições devem abranger a aquisição. Confira o sinal e o datum absoluto. |
+| Risco ou erro comum | As repetições de uma base abrangem o levantamento. A rede multibase exige repetições e tempos suficientes para determinar cada inclinação. |
+
+### Radônio atmosférico
+
+Retira a contribuição atmosférica de radônio estimada na janela U descendente.
+
+| Campo | Detalhe |
+|---|---|
+| Localização | Ferramentas > Trabalho conectado do levantamento… > Radônio atmosférico |
+| Entradas | Taxas com fundo corrigido e proxy fornecido ou janela U ascendente calibrada com termos de contribuição do terreno. |
+| Saídas | Taxas com radônio subtraído e proxy de radônio no U descendente em cps. |
+| Quando usar | Aplique antes de resolver a sobreposição Compton entre janelas. |
+| Risco ou erro comum | Escolha comprimentos de filtro e constantes do detector e confira os resíduos. |
+
+### Razões de radioelementos
+
+Calcula eU/eTh, eU/K e eTh/K com denominadores locais ou amostras acumuladas.
+
+| Campo | Detalhe |
+|---|---|
+| Localização | Ferramentas > Trabalho conectado do levantamento… > Razões de radioelementos |
+| Entradas | K, eU e eTh calibrados, limiares e linhas para acumulação. |
+| Saídas | Três canais de razões e contagem opcional de amostras na janela. |
+| Quando usar | Compare proporções de radioelementos com suporte suficiente. |
+| Risco ou erro comum | Denominadores baixos ou lacunas reduzem o suporte. Confira quais limiares foram atingidos. |
 
 ### Remover IGRF por data
 
@@ -750,6 +834,30 @@ Avalia IGRF por data na posição e altura de cada linha válida e subtrai inten
 | Saídas | Canais de anomalia e intensidade principal removida (nT), com procedência da data/modelo. |
 | Quando usar | Após revisar relógio/data e altitude, formar a anomalia magnética antes de nivelar e interpolar na receita. |
 | Risco ou erro comum | Uma data fixa pode representar mal levantamentos de várias datas; a referência de altura deve coincidir com as hipóteses de entrada IGRF. |
+
+### Separação Compton
+
+Resolve a matriz calibrada de resposta K/U/Th com gradientes de altura opcionais.
+
+| Campo | Detalhe |
+|---|---|
+| Localização | Ferramentas > Trabalho conectado do levantamento… > Separação Compton |
+| Entradas | Janelas com fundo corrigido, coeficientes de plataformas de calibração e altura sobre terreno opcional. |
+| Saídas | Taxas separadas de K, U e Th em cps. |
+| Quando usar | Execute antes da atenuação exponencial e conversão em concentração. |
+| Risco ou erro comum | Confira o sentido dos coeficientes e seu condicionamento. Os gradientes são expressos por metro. |
+
+### Tempo vivo / tempo morto
+
+Normaliza as taxas selecionadas pelo tempo vivo de aquisição.
+
+| Campo | Detalhe |
+|---|---|
+| Localização | Ferramentas > Trabalho conectado do levantamento… > Tempo vivo / tempo morto |
+| Entradas | Taxas normalizadas pelo intervalo e tempo vivo medido, ou taxa total do detector e tempo morto em segundos. |
+| Saídas | Taxas corrigidas pelo tempo vivo em cps. |
+| Quando usar | Execute antes de estimar fundos instrumentais e atmosféricos. |
+| Risco ou erro comum | Use um modelo de correção e confira a convenção da taxa total do detector. |
 
 ## 4. Nivelamento e micronivelamento
 
@@ -1455,6 +1563,18 @@ Continua o campo para cima aplicando exp(−kh). A altura editável começa em 1
 | Quando usar | Após interpolar o campo potencial, comparar alturas para avaliar continuidade de fontes amplas antes de interpretar o regional. |
 | Risco ou erro comum | Alturas grandes apagam anomalias estreitas do campo potencial; a continuação supõe espaço sem fontes entre planos. |
 
+### Ver histórico de processamento
+
+Abre a sequência do produto com etapas herdadas, parâmetros, referências de entrada e saída e mensagens do registro local.
+
+| Campo | Detalhe |
+|---|---|
+| Localização | Menu de contexto do raster > TerraWorkbench > Ver histórico de processamento |
+| Entradas | Camada raster com histórico incorporado, JSON associado ou cadeia de filtros registrada. |
+| Saídas | Sequência na tela e exportação opcional em JSON, Markdown ou texto. |
+| Quando usar | Antes de compartilhar um raster derivado, revise sua origem e exporte o resumo de processamento. |
+| Risco ou erro comum | O registro local pode conter caminhos completos. Exporte o histórico portátil para compartilhar detalhes do processamento. |
+
 ## 7. Interpretação: lineamentos, sinal e profundidade de fontes
 
 ![Interpretação: lineamentos, sinal e profundidade de fontes](../images/pt-stage-07.png)
@@ -1621,7 +1741,7 @@ Ajusta conjuntamente modelos escalares gravimétrico e magnético em uma malha, 
 
 ### Inversão vetorial magnética 3D — MVI (SimPEG)
 
-Ajusta um modelo 3D limitado de vetor de magnetização às observações por kernels integrais SimPEG em TensorMesh ou TreeMesh adaptativa.
+Ajusta um modelo 3D limitado de magnetização total às anomalias do campo total com kernels integrais SimPEG em TensorMesh ou TreeMesh adaptativa. A regularização por componentes é o padrão. Selecione a regularização por amplitude para reproduzir a receita anterior do Processamento.
 
 | Campo | Detalhe |
 |---|---|

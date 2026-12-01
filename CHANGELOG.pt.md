@@ -1,6 +1,13 @@
 # Histórico de alterações
 
-## 1.2.0 — 2026-11-28
+## 1.2.0 — 2026-12-01
+
+- Fluxo conectado de espectrometria gama (controle de qualidade, tempo vivo, fundos de aeronave, cósmico e radônio, stripping, altura, concentrações e dose, razões, nivelamento e grade) segundo a IAEA-TECDOC-1363.
+- Gravimetria: maré terrestre calculada (Longman 1959, a 4,6 µGal de ETERNA/HW95), ajuste de rede com várias bases e resíduos, e Bouguer completa costeira e marinha.
+- Histórico de processamento portátil dentro de cada GeoTIFF, herdado da tabela de origem até o último filtro, com visualizador traduzido, registros por execução e recarga como receita.
+- A inversão de vetor magnético regulariza por padrão cada componente separadamente; a direção recuperada coincide com o SimPEG.
+- O micronivelamento sugere comprimentos de onda conforme o espaçamento medido; os nomes de camada respeitam o nome do usuário e listam todos os filtros; sombreamento mais suave de perto.
+- Validado a partir de dados de linha com levantamentos públicos do NRCan (Hydraulic, Toodoggone River); correções em canais de linha GDB, coordenadas e rejeição de cruzamentos.
 
 - Motor opcional MIRAGE atualizado para 1.4.1.
 - Visualizador de inversões e perfis vinculados ao mapa: abas Modelo/Corte/Seção/Cor/Dados, consultas XYZ e propriedade, percurso de profundidade, comparação de variantes e exportações GeoTIFF/PNG/SVG/CSV. Revisão do ajuste registrado com mapas observado/predito/resíduo, resíduos normalizados, paridade e relatório HTML portátil.

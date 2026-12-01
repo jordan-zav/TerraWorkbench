@@ -1,5 +1,7 @@
 """Exercise the ASC-to-raster runner without private survey data."""
 
+from qgis_smoke_fixtures import qgis_smoke_application
+
 from argparse import Namespace
 import os
 from pathlib import Path
@@ -17,7 +19,12 @@ from processing.core.Processing import Processing
 
 def main():
     app = QgsApplication([], False)
-    app.initQgis()
+    with qgis_smoke_application(app):
+        exercise()
+    print("PASS: qgis_survey_asc_smoke", flush=True)
+
+
+def exercise():
     Processing.initialize()
     provider = TerraWorkbenchProvider()
     QgsApplication.processingRegistry().addProvider(provider)
@@ -55,7 +62,7 @@ def main():
         assert corrected["passed"] and corrected["gridded_rows"] == 80
         assert corrected["excluded_null_rows"] == 48
         assert corrected["corrections"]["recipe"]["statistics"]["segments"] == 8
-    print("PASS: complete ASC import, point bridge, seven rasters, numerical checks and overwrite protection")
+    print("OK: complete ASC import, point bridge, seven rasters, numerical checks and overwrite protection")
 
 
 if __name__ == "__main__":

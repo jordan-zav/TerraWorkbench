@@ -7,6 +7,8 @@ desktop control and no user profile. All generated evidence is in TW_SESSION.
 # QGIS and the plugin package are initialized before host-dependent imports.
 # ruff: noqa: E402
 
+from qgis_smoke_fixtures import qgis_smoke_application
+
 import csv
 import hashlib
 import importlib.util
@@ -46,21 +48,6 @@ from TerraWorkbench.qgis_plugin.survey_compensation_layers import comparison_lay
 
 QSettings.setDefaultFormat(QSettings.IniFormat)
 QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, str(SESSION / "settings"))
-app = QgsApplication([], False, str(SESSION / "qgis-profile"))
-app.initQgis()
-assert app.platformName() == "offscreen"
-assert Qgis.QGIS_VERSION.startswith("3.44.12")
-QFontDatabase.addApplicationFont(str(Path(os.environ["WINDIR"]) / "Fonts/arial.ttf"))
-app.setFont(QFont("Arial", 10))
-Processing.initialize()
-provider = TerraWorkbenchProvider()
-assert app.processingRegistry().addProvider(provider)
-errors = []
-owner = SurveyWorkspaceDialog()
-owner.fail = errors.append
-owner.task_failed = errors.append
-
-
 def wait():
     deadline = time.monotonic()+600
     while owner.worker is not None and time.monotonic() < deadline:
@@ -236,7 +223,7 @@ def synthetic_stations(store, directory, start):
     return stations
 
 
-def main():
+def exercise():
     import pandas as pd
 
     target = SESSION / "synthetic"
@@ -316,6 +303,24 @@ def main():
         assert base["base"]["unique_timestamps"] == 9 and base["base"]["duplicate_policy"] == "mean"
     (SESSION / "qgis-compensation.json").write_text(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
     owner.close()
+
+
+def main():
+    global app, owner, errors
+    app = QgsApplication([], False, str(SESSION / "qgis-profile"))
+    with qgis_smoke_application(app):
+        assert app.platformName() == "offscreen"
+        assert Qgis.QGIS_VERSION.startswith("3.44.12")
+        QFontDatabase.addApplicationFont(str(Path(os.environ["WINDIR"]) / "Fonts/arial.ttf"))
+        app.setFont(QFont("Arial", 10))
+        Processing.initialize()
+        provider = TerraWorkbenchProvider()
+        assert app.processingRegistry().addProvider(provider)
+        errors = []
+        owner = SurveyWorkspaceDialog()
+        owner.fail = errors.append
+        owner.task_failed = errors.append
+        exercise()
     print("QGIS_COMPENSATION_OK", flush=True)
 
 

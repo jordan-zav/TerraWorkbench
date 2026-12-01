@@ -16,6 +16,7 @@ Escopo: são tutoriais de interface, não validação científica ou de campo. D
   [Página de download da Geoscience BC](https://www.geosciencebc.com/projects/2017-sea02/) · [Qual ZIP baixar e como preparar o CSV de Kemess](../../datasets/search_phase_iii.md#download-and-prepare-kemess)
 
 - [Gravimetria conectada no QGIS](gravity_workflow.md)
+- [Radiometria aérea conectada no QGIS](radiometry_workflow.md)
 
 ![TerraWorkbench workflow](../images/workflow.svg)
 

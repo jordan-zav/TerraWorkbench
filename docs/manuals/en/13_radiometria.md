@@ -13,11 +13,15 @@ radiometry provides safe ratios, terrestrial dose rate, F parameter, ternaries a
 1. Identify integration time, live time and prior corrections.
 2. Apply the appropriate dead-time or live-time model without double correction.
 3. Estimate and remove instrument, cosmic and radon backgrounds using appropriate calibration.
-4. Correct height relative to a justified reference.
-5. Resolve window or spectral mixing using a calibrated response matrix.
+4. Resolve window or spectral mixing using a calibrated response matrix.
+5. Correct height relative to a justified reference.
 6. Convert to concentrations and propagate uncertainty under declared assumptions.
 
 For a non-paralysable detector, dead-time correction is n = m/(1 − τm). It fails when the denominator is not positive. live_time_correction is different: it needs measured live time and interval-normalised rates. Do not routinely combine both corrections.
+
+## Connected airborne work
+
+Use a connected survey job for the ordered reduction of airborne gamma windows. The recipe links channel QC, live or dead time, aircraft and cosmic backgrounds, atmospheric radon, Compton stripping, attenuation at STP, concentrations, dose, ratios, levelling and gridding. Enter the survey's calibrated coefficients and review the output units. The same reviewed recipe runs from the survey database and Processing. [Connected airborne radiometry in QGIS](../../guides/en/radiometry_workflow.md).
 
 ## Spectra and covariance
 
@@ -35,7 +39,7 @@ Further reading: [IAEA-TECDOC-1363](https://www-pub.iaea.org/MTCD/Publications/P
 
 ## Related implementation
 
-[radiometry](../../../terraworkbench_core/radiometry.py), [radiometric_calibration](../../../terraworkbench_core/radiometric_calibration.py), [radiometric_spectra](../../../terraworkbench_core/radiometric_spectra.py), [radiometric_radon](../../../terraworkbench_core/radiometric_radon.py), [radon_corrections](../../../terraworkbench_core/radon_corrections.py)
+[radiometry](../../../terraworkbench_core/radiometry.py), [survey_job_radiometry](../../../terraworkbench_core/survey_job_radiometry.py), [radiometric_calibration](../../../terraworkbench_core/radiometric_calibration.py), [radiometric_spectra](../../../terraworkbench_core/radiometric_spectra.py), [radiometric_radon](../../../terraworkbench_core/radiometric_radon.py), [radon_corrections](../../../terraworkbench_core/radon_corrections.py)
 
 ![Radiometric quality form with the synthetic potassium input, expected minimum and JSON report output.](../assets/en/release120-radiometry.png)
 

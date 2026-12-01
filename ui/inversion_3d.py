@@ -330,7 +330,6 @@ class SceneControls(QWidget):
             if not layer.dataProvider().changeGeometryValues(changes):
                 raise RuntimeError(translate("Cannot update display geometry"))
             layer.setCustomProperty("TerraWorkbench/verticalExaggeration",ve)
-            layer.setName(layer.name().replace(f"Z ×{old:g}",f"Z ×{ve:g}"))
             if layer.providerType() == "ogr":
                 part = layer.customProperty("TerraWorkbench/scenePart")
                 layer.saveNamedStyle(self.record["path"]+f".{part}.qml")
@@ -349,6 +348,8 @@ class SceneControls(QWidget):
         layer = moving_section_layer(self.model,self.record,axis,coordinate)
         from qgis.core import QgsProject
         old = [item for item in self.layers if item.customProperty("TerraWorkbench/scenePart") == "section"]
+        if old:
+            layer.setName(old[0].name())
         self.layers[:] = [item for item in self.layers if item not in old]+[layer]
         QgsProject.instance().addMapLayer(layer, False)
         self.visibility["section"].setEnabled(True)
@@ -568,11 +569,18 @@ class Inversion3DDialog(QDialog):
                               or item.name() in ("View in 3D", "Ver en 3D", "Ver em 3D")), None)
                 if group is None:
                     group = self.viewer.group.addGroup(translate("View in 3D"))
-                elif reuse is None:
-                    QgsProject.instance().removeMapLayers([node.layerId() for node in group.findLayers()])
+                old = list(reuse.tw_layers) if reuse is not None else [
+                    node.layer() for node in group.findLayers() if node.layer() is not None
+                ]
+                layer_names = {
+                    layer.customProperty("TerraWorkbench/scenePart"): layer.name()
+                    for layer in old
+                    if layer.customProperty("TerraWorkbench/property") == record["property"]
+                }
                 group.setCustomProperty("TerraWorkbench/sceneGroup", True)
-                group.setName(translate("View in 3D"))
-                layers = load_scene(record, model, group, opacity=opacity, voxel_size=size)
+                layers = load_scene(record, model, group, opacity=opacity, voxel_size=size, layer_names=layer_names)
+                if reuse is None and old:
+                    QgsProject.instance().removeMapLayers([layer.id() for layer in old])
                 if reuse is None:
                     name = "TerraWorkbench-"+uuid.uuid4().hex[:8]
                     canvas = open_canvas(self.viewer.iface, model, layers, record, name)
@@ -580,7 +588,6 @@ class Inversion3DDialog(QDialog):
                     canvas.tw_legend.controls.opacity.setValue(round(opacity*100))
                     self.canvases.append((name, canvas))
                 else:
-                    old = list(reuse.tw_layers)
                     old_parts = {layer.customProperty("TerraWorkbench/scenePart") for layer in old}
                     reuse.tw_layers[:] = layers
                     reuse.mapSettings().setLayers(layers)

@@ -1,9 +1,15 @@
 """Shared Processing algorithm foundations."""
 
 from functools import wraps
+from pathlib import Path
 
 from qgis.core import (
+    Qgis,
+    QgsProcessing,
     QgsProcessingAlgorithm,
+    QgsProcessingOutputLayerDefinition,
+    QgsProcessingUtils,
+    QgsVariantUtils,
     QgsProcessingParameterDefinition,
     QgsProcessingException,
     QgsProcessingParameterBand,
@@ -12,6 +18,7 @@ from qgis.core import (
 )
 
 from ..qgis_plugin.raster_io import read_raster
+from ..qgis_plugin.processing_history import model_history, processing_run
 from ..ui.i18n import language, translate
 from ..ui.filter_search import processing_reference, processing_tags
 from ..ui.host_errors import host_error
@@ -26,15 +33,48 @@ class ProcessingAlgorithmBase(QgsProcessingAlgorithm):
         operation = cls.__dict__.get("processAlgorithm")
         if operation is not None:
             @wraps(operation)
-            def localized(self, *args, **kwargs):
+            def localized(self, parameters, context, feedback):
                 try:
-                    return operation(self, *args, **kwargs)
+                    with processing_run(self, parameters, context, feedback) as (record, recording_feedback):
+                        result = operation(self, parameters, context, recording_feedback)
+                        if record.kind == "inversion":
+                            model_history(result, record)
+                        return result
                 except InterruptedError:
                     raise
                 except Exception as error:
                     raise QgsProcessingException(host_error(error)) from error
             localized._tw_localized = True
             cls.processAlgorithm = localized
+
+    def parameterAsOutputLayer(self, parameters, name, context):
+        output = super().parameterAsOutputLayer(parameters, name, context)
+        if (output and isinstance(self.parameterDefinition(name), QgsProcessingParameterRasterDestination)
+                and context.willLoadLayerOnCompletion(output)):
+            self.configure_raster_destination(parameters, name, context, output)
+        return output
+
+    def configure_raster_destination(self, parameters, name, context, output):
+        definition = parameters.get(name)
+        details = context.layerToLoadOnCompletionDetails(output)
+        if isinstance(definition, QgsProcessingOutputLayerDefinition) and definition.destinationName:
+            details.name = definition.destinationName
+        elif self._uses_temporary_output(parameters, name):
+            details.name = self.temporary_raster_name(parameters, name, context)
+        else:
+            details.name = Path(output).stem
+        details.forceName = True
+
+    def _uses_temporary_output(self, parameters, name):
+        definition = parameters.get(name, self.parameterDefinition(name).defaultValue())
+        if isinstance(definition, QgsProcessingOutputLayerDefinition):
+            if definition.destinationName or definition.sink.propertyType() != Qgis.PropertyType.Static:
+                return False
+            definition = definition.sink.staticValue()
+        return QgsVariantUtils.isNull(definition) or definition in ("", QgsProcessing.TEMPORARY_OUTPUT)
+
+    def temporary_raster_name(self, parameters, name, context):
+        return self.displayName()
 
     def tags(self):
         return processing_tags("terraworkbench:" + self.name())
@@ -98,6 +138,44 @@ class RasterAlgorithmBase(ProcessingAlgorithmBase):
                 raise QgsProcessingException(str(error)) from error
         band = self.parameterAsInt(parameters, self.BAND, context)
         return read_raster(layer, band)
+
+    def configure_raster_destination(self, parameters, name, context, output):
+        from ..ui.processing_labels import filter_result_name, layer_filter_lineage, short_operator_name
+
+        super().configure_raster_destination(parameters, name, context, output)
+        source = self.parameterAsRasterLayer(parameters, self.INPUT, context)
+        if source is None:
+            return
+        label = (short_operator_name(self.displayName()) if name == self.OUTPUT
+                 else self.parameterDefinition(name).description())
+        step = {
+            "algorithm": self.id(),
+            "label": label,
+            "parameters": {
+                key: value for key, value in parameters.items()
+                if key not in (self.INPUT, name) and isinstance(value, (str, int, float, bool))
+            },
+        }
+        generated, lineage = filter_result_name(source.name(), [step], layer_filter_lineage(source))
+        if self._uses_temporary_output(parameters, name):
+            context.layerToLoadOnCompletionDetails(output).name = generated
+        if not hasattr(self, "_output_lineage"):
+            self._output_lineage = {}
+        self._output_lineage[output] = lineage
+
+    def postProcessAlgorithm(self, context, feedback):
+        from ..ui.processing_labels import store_filter_lineage
+
+        outputs = getattr(self, "_output_lineage", {})
+        self._output_lineage = {}
+        if not feedback.isCanceled():
+            for output, lineage in outputs.items():
+                layer = QgsProcessingUtils.mapLayerFromString(
+                    output, context, typeHint=QgsProcessingUtils.LayerHint.Raster,
+                )
+                if layer is not None and context.temporaryLayerStore().mapLayer(layer.id()) is not None:
+                    store_filter_lineage(layer, lineage)
+        return {}
 
     def output_path(self, parameters, context):
         return self.parameterAsOutputLayer(parameters, self.OUTPUT, context)

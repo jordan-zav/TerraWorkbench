@@ -4,7 +4,6 @@ from contextlib import closing
 import hashlib
 import json
 from pathlib import Path
-import uuid
 
 import numpy as np
 
@@ -30,6 +29,11 @@ def run_magnetic_grid_pipeline(
 ):
     from osgeo import gdal, osr
     import scipy
+
+    if __package__:
+        from . import provenance as history
+    else:
+        import provenance as history
 
     options.validate()
     if input_precision not in ("float32", "float64"):
@@ -127,7 +131,10 @@ def run_magnetic_grid_pipeline(
     after = path.stat()
     if (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
         raise ValueError("Template changed while processing.")
-    job_id = uuid.uuid4().hex
+    run = history.Run("Magnetic grid pipeline", store.root)
+    job_id = run.id
+    source_history = history.workspace_document(store, database_id)
+    template_history = history.read_raster_history(path, gdal.Open(str(path))) or history.external(path)
     staging, destination = (
         store._path("grids/" + job_id + ".partial"),
         store._path("grids/" + job_id),
@@ -172,14 +179,23 @@ def run_magnetic_grid_pipeline(
                     unit += "/m"
                 target.GetRasterBand(1).SetUnitType(unit)
                 target.GetRasterBand(1).SetNoDataValue(float("nan"))
-                target.GetRasterBand(1).WriteArray(values[::-1])
+                stored = values[::-1]
+                target.GetRasterBand(1).WriteArray(stored)
+                raster = staging / filename
+                filenames.append(history.sidecar(raster).name)
+                product = history.raster_product(raster, arrays=[stored], unit=unit,
+                                                 crs=projection, cell_size=abs(transform[1]))
+                item = history.step("grid", name, "terraworkbench:magnetic_grid_pipeline",
+                                    parameters=recipe, **run.fields())
+                value = history.document(product, [item], parents=[source_history, template_history])
+                history.write_gdal_history(target, raster, value)
                 target.FlushCache()
             finally:
                 target = None
         recipe["products"] = {name: ("TGA" if name == "AS" else name) + ".tif" for name in products}
         filenames.append("recipe.json")
         (staging / "recipe.json").write_text(
-            json.dumps(recipe, indent=2, allow_nan=False), encoding="utf-8"
+            json.dumps(history.sanitize(recipe), indent=2, allow_nan=False), encoding="utf-8"
         )
         check()
         staging.rename(destination)
@@ -195,14 +211,18 @@ def run_magnetic_grid_pipeline(
                     .as_posix(),
                     "inputs": recipe["inputs"],
                     "products": list(products),
+                    "run_id": run.id,
+                    "log": run.relative,
                 },
             )
+        run.write("END", "Magnetic grid pipeline")
         return {
             "directory": str(destination),
             "recipe": str(destination / "recipe.json"),
             "products": {name: str(destination / recipe["products"][name]) for name in products},
         }
-    except BaseException:
+    except BaseException as error:
+        run.write("FAILED", str(error))
         folder = destination if published else staging
         for filename in filenames:
             (folder / filename).unlink(missing_ok=True)

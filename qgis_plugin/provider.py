@@ -102,6 +102,7 @@ from ..algorithms.radiometry import (
 )
 from ..algorithms.radiometric_survey import RadiometricSurveyCorrectionAlgorithm
 from ..algorithms.survey_corrections import (
+    CoastalBouguerAlgorithm,
     GravitySurveyCorrectionAlgorithm,
     MagneticSurveyCorrectionAlgorithm,
 )
@@ -227,6 +228,7 @@ class TerraWorkbenchProvider(QgsProcessingProvider):
         self.addAlgorithm(RadiometricSurveyCorrectionAlgorithm())
         self.addAlgorithm(MagneticSurveyCorrectionAlgorithm())
         self.addAlgorithm(GravitySurveyCorrectionAlgorithm())
+        self.addAlgorithm(CoastalBouguerAlgorithm())
         self.addAlgorithm(MagneticIgrfRemovalAlgorithm())
         self.addAlgorithm(FlightLineQcAlgorithm())
         self.addAlgorithm(RepeatLineQcAlgorithm())

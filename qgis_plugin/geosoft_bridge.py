@@ -77,6 +77,40 @@ def status(phase, current=None, total=None):
     print(f"TW_GX_PHASE {phase}{counts}", flush=True)
 
 
+CSV_METADATA_FIELDS = ("SOURCE_FORMAT", "LINE", "FIDUCIAL")
+
+
+def csv_channel_names(channels):
+    """Keep native channel names distinct from bridge metadata columns."""
+    reserved = {field.casefold() for field in CSV_METADATA_FIELDS}
+    occupied = reserved | {channel.casefold() for channel in channels}
+    names = {}
+    for channel in channels:
+        name = channel
+        if channel.casefold() in reserved:
+            name = f"GX_{channel}"
+            suffix = 2
+            while name.casefold() in occupied:
+                name = f"GX_{channel}_{suffix}"
+                suffix += 1
+            occupied.add(name.casefold())
+        names[channel] = name
+    return names
+
+
+def csv_coordinate_fields(channels, wkt):
+    """Select channels in the top-level coordinate system of the database."""
+    available = {name.casefold(): name for name in channels}
+    if wkt.lstrip().upper().startswith(("GEOGCS[", "GEOGCRS[", "GEODCRS[")):
+        choices = (("LONG", "LONGITUDE", "LON", "P_LONG"), ("LAT", "LATITUDE", "P_LAT"))
+    else:
+        choices = (("EASTING", "X", "UTM_E", "UTME"), ("NORTHING", "Y", "UTM_N", "UTMN"))
+    return tuple(
+        next((available[name.casefold()] for name in axis if name.casefold() in available), "")
+        for axis in choices
+    )
+
+
 def main():
     activate_managed_packages()
     options = arguments()
@@ -188,10 +222,12 @@ def main():
                         returned = list(returned)
                         if header is None:
                             header = returned
+                            csv_names = csv_channel_names(header)
                             writer = csv.writer(stream)
-                            writer.writerow(
-                                ["SOURCE_FORMAT", "LINE", "FIDUCIAL", *header]
-                            )
+                            writer.writerow([*CSV_METADATA_FIELDS, *csv_names.values()])
+                            manifest["csv_channel_names"] = {
+                                source: name for source, name in csv_names.items() if source != name
+                            }
                         column_indices = {
                             name: offset for offset, name in enumerate(returned)
                         }
@@ -214,30 +250,8 @@ def main():
                         status("archive", index, len(lines))
                 manifest["csv"] = str(csv_path)
                 manifest["records"] = written
-                available = {name.casefold(): name for name in (header or [])}
                 wkt = manifest["coordinate_system"]["wkt"] or ""
-                if "GEOGCS" in wkt.upper():
-                    x_choices = ("LONG", "LONGITUDE", "LON", "P_LONG")
-                    y_choices = ("LAT", "LATITUDE", "P_LAT")
-                else:
-                    x_choices = ("EASTING", "X", "UTM_E", "UTME")
-                    y_choices = ("NORTHING", "Y", "UTM_N", "UTMN")
-                manifest["x_field"] = next(
-                    (
-                        available[name.casefold()]
-                        for name in x_choices
-                        if name.casefold() in available
-                    ),
-                    "",
-                )
-                manifest["y_field"] = next(
-                    (
-                        available[name.casefold()]
-                        for name in y_choices
-                        if name.casefold() in available
-                    ),
-                    "",
-                )
+                manifest["x_field"], manifest["y_field"] = csv_coordinate_fields(header or [], wkt)
         finally:
             database.close()
     manifest_path.write_text(

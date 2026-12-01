@@ -80,6 +80,7 @@ from TerraWorkbench.ui.i18n import set_language
 from TerraWorkbench.ui.lineaments_dialog import LineamentsDialog
 from TerraWorkbench.ui.full_manual import FullManualWidget
 from TerraWorkbench.qgis_plugin.lineaments import read_input
+from TerraWorkbench.terraworkbench_core import provenance as processing_history
 
 provider = TerraWorkbenchProvider()
 QgsApplication.processingRegistry().addProvider(provider)
@@ -93,6 +94,11 @@ dataset = gdal.GetDriverByName('GTiff').Create(str(input_path),64,64,1,gdal.GDT_
 dataset.SetGeoTransform((500000,25,0,8000000,0,-25))
 dataset.SetProjection(reference.ExportToWkt())
 dataset.GetRasterBand(1).WriteArray(image)
+parent_history = processing_history.document(
+    {"kind": "raster", "name": input_path.name},
+    [processing_history.step("grid", "Synthetic contact")],
+)
+processing_history.write_gdal_history(dataset, input_path, parent_history)
 dataset = None
 layer = QgsRasterLayer(str(input_path),'Synthetic contact')
 assert layer.isValid()
@@ -135,6 +141,16 @@ else:
             assert dataset.GetLayerByName('worms').GetFeatureCount() > 0
         dataset = None
         assert output.with_suffix('.provenance.json').is_file()
+        raster = Path(result['RASTER'])
+        dataset = gdal.Open(str(raster))
+        history = processing_history.read_raster_history(raster, dataset)
+        assert [item['kind'] for item in history['steps']] == ['grid', 'filter']
+        assert history['parents'] == [parent_history['id']]
+        assert history['steps'][-1]['tool'] == 'terraworkbench:' + algorithm
+        assert processing_history.loads(processing_history.sidecar(raster).read_text(encoding='utf-8')) == history
+        assert (raster.parent / history['steps'][-1]['log']).is_file()
+        assert str(args.session) not in output.with_suffix('.provenance.json').read_text(encoding='utf-8')
+        dataset = None
         record['checks'].append(algorithm)
     # Preparation remains in the TerraWorkbench core, including real RTP.
     for preparation in ('rtp','tilt','thdr','dx','dy','dz'):
@@ -220,7 +236,13 @@ for locale in ('en','es','pt'):
                 app.processEvents()
                 time.sleep(.01)
             assert (args.session/'panel-output.gpkg').exists(),dialog.status.text()
-            assert any(item.name() == dialog.windowTitle() for item in QgsProject.instance().mapLayers().values())
+            layer_names = {item.name() for item in QgsProject.instance().mapLayers().values()}
+            assert {"panel-output", "panel-output.response"} <= layer_names, layer_names
+            response = args.session / 'panel-output.response.tif'
+            history = processing_history.read_raster_history(response)
+            assert history['steps'][-1]['tool'] == 'terraworkbench:mirage_extract'
+            assert history['parents'] == [parent_history['id']]
+            record['checks'].append('panel uses output filenames as layer names')
     else:
         assert 'MIRAGE' in dialog.status.text()
     dialog.output.clear()

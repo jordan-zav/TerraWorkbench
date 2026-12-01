@@ -448,10 +448,19 @@ class RtpTiltAlgorithm(ReductionToPoleIgrfAlgorithm):
                 "Escolha dois arquivos de saída distintos entre si e do arquivo de entrada.",
             ))
         def write_pair(paths):
-            write_geotiff(str(paths[0]), rtp[out_slice], final, self.output_description, output_nodata=np.nan)
-            write_geotiff(str(paths[1]), tilt[out_slice],
-                          replace(final, metadata=dict(metadata, TW_TILT_UNITS="degrees")),
-                          "Tilt angle in degrees (positive down)", output_nodata=np.nan)
+            from ..qgis_plugin.processing_history import recording
+
+            rtp_tool = "terraworkbench:reduction_to_pole_igrf"
+            with recording("filter", self.output_description, rtp_tool, parameters,
+                           [source.source_path]) as (pole_history, _):
+                write_geotiff(str(paths[0]), rtp[out_slice], final, self.output_description,
+                              output_nodata=np.nan, history_operation=pole_history)
+            tilt_parameters = {"LOWPASS": cutoff, "HORIZONTAL_METHOD": int(central_xy)}
+            with recording("filter", "TDR — Tilt", "terraworkbench:tilt", tilt_parameters) as (tilt_history, _):
+                write_geotiff(str(paths[1]), tilt[out_slice],
+                              replace(final, metadata=dict(metadata, TW_TILT_UNITS="degrees")),
+                              "Tilt angle in degrees (positive down)", output_nodata=np.nan, unit="degrees",
+                              history_operation=tilt_history, history_parents=[pole_history.result])
 
         try:
             publish_outputs((rtp_path, tilt_path), write_pair, cancelled=feedback.isCanceled)

@@ -1,5 +1,7 @@
 """Exercise the actual text wizard and workspace import action in QGIS."""
 
+from qgis_smoke_fixtures import qgis_smoke_application
+
 import os
 from pathlib import Path
 import sys
@@ -24,7 +26,12 @@ from TerraWorkbench.ui.text_import_dialog import TextImportDialog
 def main():
     QgsApplication.setPrefixPath(os.environ["QGIS_PREFIX_PATH"], True)
     app = QgsApplication([], False)
-    app.initQgis()
+    with qgis_smoke_application(app):
+        exercise(app)
+    print("PASS: qgis_text_import_smoke", flush=True)
+
+
+def exercise(app):
     if os.name == "nt":
         font = Path(os.environ.get("WINDIR", "")) / "Fonts" / "arial.ttf"
         if font.exists():
@@ -61,7 +68,7 @@ def main():
                 assert "*" in xyz_options.null_values
                 xyz_wizard.close()
                 sip.delete(xyz_wizard)
-                print(f"PASS {lang}: sectioned XYZ preview, projected channel roles and null marker", flush=True)
+                print(f"OK {lang}: sectioned XYZ preview, projected channel roles and null marker", flush=True)
                 wizard = TextImportDialog(first)
                 wizard.show()
                 assert wizard.header.value() == 3 and wizard.data.value() == 4
@@ -82,7 +89,7 @@ def main():
                 assert wizard.grab().save(str(image))
                 wizard.close()
                 sip.delete(wizard)
-                print(f"PASS {lang}: settings, typed preview, review gate, editable channels; {image}", flush=True)
+                print(f"OK {lang}: settings, typed preview, review gate, editable channels; {image}", flush=True)
 
             manager = SurveyWorkspaceDialog()
             manager.fail = errors.append
@@ -111,7 +118,7 @@ def main():
             manager.close()
             sip.delete(manager)
             manager = None
-            print("PASS: multi-file workspace import uses reviewed per-file options", flush=True)
+            print("OK: multi-file workspace import uses reviewed per-file options", flush=True)
     finally:
         TextImportDialog.exec, QFileDialog.getOpenFileNames = execute, get_files
         if manager is not None:

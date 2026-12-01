@@ -1,5 +1,7 @@
 """Offscreen QGIS smoke for exact editing, navigation, map tracking and painting."""
 
+from qgis_smoke_fixtures import qgis_smoke_application
+
 import json
 import os
 from pathlib import Path
@@ -90,7 +92,12 @@ def synthetic(evidence):
 
 def main():
     app = QgsApplication([], True)
-    app.initQgis()
+    with qgis_smoke_application(app):
+        exercise(app)
+    print("PASS: qgis_profile_viewer_smoke", flush=True)
+
+
+def exercise(app):
     if os.name == "nt":
         QFontDatabase.addApplicationFont(
             str(Path(os.environ["WINDIR"]) / "Fonts/arial.ttf")
@@ -223,7 +230,6 @@ def main():
     project.clear()
     iface.window.close()
     app.processEvents()
-    print("Profile viewer smoke passed")
 
 
 if __name__ == "__main__":

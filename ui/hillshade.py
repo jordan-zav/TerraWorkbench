@@ -19,6 +19,9 @@ from ..qgis_plugin.hillshade import (
 from ..qgis_plugin.qgis_compat import qt_enum
 
 
+EFFECT_NAME = "TerraWorkbench/hillshadeGeneratedName"
+
+
 def _angle(value, maximum, parent):
     spin = QDoubleSpinBox(parent)
     spin.setRange(0, maximum)
@@ -75,7 +78,7 @@ class HillshadeActions:
         for shade in self.project.mapLayers().values():
             source = self.project.mapLayer(shade.customProperty(EFFECT, ""))
             if source is not None:
-                shade.setName(self._effect_name(source))
+                self._rename_effect(source, shade)
         self.refresh()
 
     def _source(self):
@@ -98,7 +101,14 @@ class HillshadeActions:
         )
 
     def _effect_name(self, source):
-        return f"{source.name()} ({text('hillshade effect', 'efecto de sombreado')})"
+        label = text("hillshade effect", "efecto de sombreado", "efeito de sombreamento")
+        return f"{source.name()} ({label})"
+
+    def _rename_effect(self, source, shade):
+        if shade.name() == shade.customProperty(EFFECT_NAME):
+            label = self._effect_name(source)
+            shade.setName(label)
+            shade.setCustomProperty(EFFECT_NAME, label)
 
     def _error(self, error):
         QMessageBox.warning(
@@ -122,6 +132,7 @@ class HillshadeActions:
                 raise ValueError("QGIS could not reopen the raster source.")
             shade.setCrs(source.crs())
             shade.setCustomProperty(EFFECT, source.id())
+            shade.setCustomProperty(EFFECT_NAME, shade.name())
             apply_effect(source, shade, ShadeStyle.from_layer(source), statistics)
             group = source_group(self.project, source)
             self.project.addMapLayer(shade, False)
@@ -170,7 +181,7 @@ class HillshadeActions:
         shade = effect_layer(self.project, source) if source is not None else None
         if shade is None:
             return
-        shade.setName(self._effect_name(source))
+        self._rename_effect(source, shade)
         node = self.project.layerTreeRoot().findLayer(source_id)
         if node is not None and node.parent().customProperty(GROUP) == source_id:
             node.parent().setName(source.name())
@@ -310,6 +321,7 @@ class HillshadeActions:
         path = source.source().split("|", 1)[0]
         source_id = source.id()
         stem = Path(path).stem
+        source_name = source.name()
         crs = source.crs()
         crs_override = crs.toWkt() if crs != source.dataProvider().crs() else None
         try:
@@ -332,7 +344,12 @@ class HillshadeActions:
                 return
             group = source_group(owner.project, layer)
             for output in outputs:
-                result = QgsRasterLayer(str(output), output.stem)
+                label = text("Hillshade", "Sombreado", "Sombreamento")
+                if combined:
+                    direction = text("multidirectional", "multidireccional", "multidirecional")
+                else:
+                    direction = output.stem.removeprefix(stem).lstrip("_")
+                result = QgsRasterLayer(str(output), f"{source_name} > {label} {direction}")
                 if not result.isValid():
                     owner._error(output.name)
                     continue

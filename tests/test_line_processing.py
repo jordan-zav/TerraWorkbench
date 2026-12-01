@@ -32,6 +32,18 @@ def test_zero_mean_anchor():
     assert np.isclose(sum(corrections.values()), 0.0)
 
 
+def test_roundoff_sized_mad_does_not_drop_crossover_lines():
+    rows = [
+        (f"L{index}", "T1", residual)
+        for index, residual in enumerate((8.0, -8.0, 8.0 + 3e-11, -8.0, 8.0 + 3e-11))
+    ]
+    corrections, keep = robust_line_corrections(rows)
+
+    assert keep.all()
+    assert set(corrections) == {row[0] for row in rows} | {"T1"}
+    assert residual_statistics(rows, corrections, keep)["rms_after"] < 1e-9
+
+
 def test_neighbor_weight_only_smooths_adjacent_overlapping_supported_lines():
     tracks = {
         "L1": np.array([[0, 0], [0, 100]]),

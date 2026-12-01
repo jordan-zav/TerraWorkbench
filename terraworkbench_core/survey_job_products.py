@@ -3,12 +3,15 @@
 import numpy as np
 
 from .gdb_archive import file_sha256
+from . import provenance
 
-def _save_grid(folder, x, y, values, crs, valid_rows, workspace, *, unit=""):
+def _save_grid(folder, x, y, values, crs, valid_rows, workspace, *, unit="", include_step=True):
     path = folder / "grid.npz"
     np.savez_compressed(path, x=x, y=y, values=values, valid_rows=valid_rows)
     dx, dy = float(x[1] - x[0]), float(y[1] - y[0])
     raster = folder / "grid.tif"
+    stored = values[::-1]
+    history = provenance.job_raster_history(raster, [stored], crs, abs(dx), unit, include_step=include_step)
     transform = (x[0] - dx / 2, dx, 0, y[-1] + dy / 2, 0, -dy)
     try:
         from osgeo import gdal, osr
@@ -28,7 +31,8 @@ def _save_grid(folder, x, y, values, crs, valid_rows, workspace, *, unit=""):
             crs=crs,
             transform=Affine.from_gdal(*transform),
         ) as ds:
-            ds.write(values[::-1], 1)
+            ds.write(stored, 1)
+            ds.update_tags(ns=provenance.DOMAIN, **provenance.metadata(history))
             if unit:
                 ds.set_band_unit(1, unit)
         backend = "rasterio"
@@ -46,11 +50,13 @@ def _save_grid(folder, x, y, values, crs, valid_rows, workspace, *, unit=""):
         band.SetNoDataValue(float("nan"))
         if unit:
             band.SetUnitType(unit)
-        band.WriteArray(values[::-1])
+        band.WriteArray(stored)
+        ds.SetMetadata(provenance.metadata(history), provenance.DOMAIN)
         band.FlushCache()
         band = None
         ds = None
         backend = "gdal"
+    provenance.write_sidecar(raster, history)
     return {
         "grid": path.relative_to(workspace).as_posix(),
         "raster": raster.relative_to(workspace).as_posix(),

@@ -181,6 +181,17 @@ def main():
             assert linked is not None
             dock._set_work_directory(work)
             dock.layer_combo.setCurrentIndex(dock.layer_combo.findData(output.id()))
+            original_name = output.name()
+            output.setName("MAG renamed by user")
+            app.processEvents()
+            index = dock.layer_combo.findData(output.id())
+            assert dock.layer_combo.itemText(index) == "MAG renamed by user", dock.layer_combo.itemText(index)
+            assert dock.layer_combo.currentData() == output.id()
+            linked.setName("My hillshade")
+            output.setName(original_name)
+            app.processEvents()
+            assert linked.name() == "My hillshade"
+            print("PASS: filter source list follows layer renames and preserves the selected ID")
             with patch.object(QFileDialog, "getSaveFileName", new=unexpected):
                 dock.save_import_action.trigger()
             assert Path(output.source()).is_relative_to(work)

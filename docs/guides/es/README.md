@@ -16,6 +16,7 @@ Alcance: son tutoriales de interfaz, no validación científica ni de campo. Deb
   [Página de descarga de Geoscience BC](https://www.geosciencebc.com/projects/2017-sea02/) · [Qué ZIP bajar y cómo preparar el CSV de Kemess](../../datasets/search_phase_iii.md#download-and-prepare-kemess)
 
 - [Gravimetría conectada en QGIS](gravity_workflow.md)
+- [Radiometría aérea conectada en QGIS](radiometry_workflow.md)
 
 ![TerraWorkbench workflow](../images/workflow.svg)
 

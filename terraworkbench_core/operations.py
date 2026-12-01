@@ -509,6 +509,13 @@ _OPERATIONS = {
         "GRAV-03",
         "prisms",
     ),
+    "gravity.earth_tide": (
+        "gravity_tide",
+        "longman_earth_tide",
+        "time-space",
+        "GRAV-07",
+        None,
+    ),
     "gravity.network_adjustment": (
         "gravity_network",
         "adjust_gravity_network",

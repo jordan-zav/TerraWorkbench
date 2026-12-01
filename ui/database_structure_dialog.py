@@ -9,8 +9,9 @@ from qgis.PyQt.QtWidgets import (
 )
 from qgis.core import (
     QgsCoordinateReferenceSystem, QgsCoordinateTransform, QgsGeometry,
-    QgsProject, QgsWkbTypes,
+    QgsMapLayerProxyModel, QgsProject,
 )
+from qgis.gui import QgsMapLayerComboBox
 
 from ..qgis_plugin.qgis_compat import qt_enum
 from ..terraworkbench_core.database_operations import number_text
@@ -127,10 +128,8 @@ class DatabaseStructureDialog(QDialog):
                 self.selection_mode.currentIndexChanged.connect(lambda: self.heading.setEnabled(self.selection_mode.currentData() == 'heading'))
                 self.heading.setEnabled(False)
             if operation == 'clip':
-                self.polygon = QComboBox()
-                for layer in QgsProject.instance().mapLayers().values():
-                    if hasattr(layer, 'geometryType') and layer.geometryType() == QgsWkbTypes.PolygonGeometry:
-                        self.polygon.addItem(layer.name(), layer.id())
+                self.polygon = QgsMapLayerComboBox(self)
+                self.polygon.setFilters(QgsMapLayerProxyModel.PolygonLayer)
                 form.addRow(tr('QGIS polygon layer (all features)', 'Capa poligonal QGIS (todas las entidades)', 'Camada poligonal QGIS (todas as feições)'), self.polygon)
             if operation in ('resample', 'kinematics'):
                 roles = self.metadata.get('channel_roles', {})
@@ -229,7 +228,7 @@ class DatabaseStructureDialog(QDialog):
                     if not crs.isValid() or crs.isGeographic():
                         raise ValueError(tr('Geographic or invalid CRS: reproject the survey first.', 'CRS geográfico o inválido: reproyecta primero el levantamiento.', 'SRC geográfico ou inválido: reprojete primeiro o levantamento.'))
                 if self.operation == 'clip':
-                    layer = QgsProject.instance().mapLayer(self.polygon.currentData())
+                    layer = self.polygon.currentLayer()
                     crs = QgsCoordinateReferenceSystem(self.crs.replace('\\"', '"'))
                     if layer is None or not layer.crs().isValid() or not crs.isValid():
                         raise ValueError(tr('Choose a polygon layer with a declared CRS.', 'Elige una capa poligonal con CRS declarado.', 'Escolha uma camada poligonal com SRC declarado.'))

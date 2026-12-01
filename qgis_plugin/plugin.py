@@ -5,7 +5,7 @@ from pathlib import Path
 from qgis.PyQt.QtCore import QSettings, Qt
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QAction
-from qgis.core import QgsApplication, QgsProject
+from qgis.core import Qgis, QgsApplication, QgsProject
 
 from ..ui.dependency_dialog import open_dependency_dialog, show_dependency_dialog
 from ..ui.i18n import text
@@ -25,6 +25,7 @@ class TerraWorkbenchPlugin:
     def __init__(self, iface):
         self.iface = iface
         self.provider = None
+        self.history_action = None
         self.inversion_viewer = self.inversion_viewer_action = None
         self.filter_stack_dock = None
         self.filter_stack_action = None
@@ -52,6 +53,7 @@ class TerraWorkbenchPlugin:
         # approve installation before opening the workbench itself.
         show_dependency_dialog(self.iface.mainWindow())
         self.initProcessing()
+        self._register_history()
         if not self._scene_save_policy:
             project = QgsProject.instance()
             project.writeProject.connect(self._prepare_project_save)
@@ -133,7 +135,9 @@ class TerraWorkbenchPlugin:
 
         project = QgsProject.instance()
         if self.inversion_viewer is None:
-            self.inversion_viewer = InversionViewerDock(self.iface, self.iface.mainWindow())
+            self.inversion_viewer = InversionViewerDock(
+                self.iface, self.iface.mainWindow(), recipe_callback=self._load_history_recipe,
+            )
             self.iface.addDockWidget(qt_enum(Qt, "DockWidgetArea", "RightDockWidgetArea"), self.inversion_viewer)
             if self.filter_stack_dock is not None and not self.filter_stack_dock.isFloating():
                 self.iface.mainWindow().tabifyDockWidget(self.filter_stack_dock, self.inversion_viewer)
@@ -150,7 +154,45 @@ class TerraWorkbenchPlugin:
                 project.pathResolver().writePath(str(Path(path).resolve())),
             )
 
+    def _register_history(self):
+        if self.history_action is not None or not hasattr(self.iface, "addCustomActionForLayerType"):
+            return
+        from ..ui.processing_history_dialog import history_label
+
+        self.history_action = QAction(history_label(), self.iface.mainWindow())
+        self.history_action.triggered.connect(self._show_layer_history)
+        self.iface.addCustomActionForLayerType(self.history_action, "TerraWorkbench", Qgis.LayerType.Raster, True)
+        project = QgsProject.instance()
+        project.layersAdded.connect(self._apply_layer_histories)
+        self._apply_layer_histories(project.mapLayers().values())
+
+    def _show_layer_history(self):
+        from ..ui.processing_history_dialog import show_layer_history
+
+        layer = self.iface.activeLayer()
+        layer_id = layer.id() if layer is not None else None
+        recipe = (lambda value: self._load_history_recipe(value, layer_id)) if self.filter_stack_dock else None
+        return show_layer_history(layer, self.iface.mainWindow(), recipe_callback=recipe)
+
+    def _load_history_recipe(self, value, layer_id):
+        if self.filter_stack_dock is not None:
+            self.filter_stack_dock.load_history_recipe(
+                value, history_layer_id=layer_id, selected_layer=self.iface.activeLayer(),
+            )
+
+    @staticmethod
+    def _apply_layer_histories(layers):
+        from .processing_history import apply_layer_history
+
+        for layer in layers:
+            apply_layer_history(layer)
+
     def retranslate(self):
+        if self.history_action is not None:
+            from ..ui.processing_history_dialog import history_label
+
+            self.history_action.setText(history_label())
+            self._apply_layer_histories(QgsProject.instance().mapLayers().values())
         if self.inversion_viewer_action is not None:
             from ..ui.i18n import translate
             self.inversion_viewer_action.setText(translate("Inversion viewer"))
@@ -401,6 +443,11 @@ class TerraWorkbenchPlugin:
             self._saved_inversion_path = Path(source)
 
     def unload(self):
+        if self.history_action is not None:
+            QgsProject.instance().layersAdded.disconnect(self._apply_layer_histories)
+            self.iface.removeCustomActionForLayerType(self.history_action)
+            self.history_action.deleteLater()
+            self.history_action = None
         if self._scene_save_policy:
             project = QgsProject.instance()
             project.writeProject.disconnect(self._prepare_project_save)

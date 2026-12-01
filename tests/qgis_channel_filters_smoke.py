@@ -1,5 +1,7 @@
 """Exercise the workspace filtering action and versioned flow graph in QGIS."""
 
+from qgis_smoke_fixtures import qgis_smoke_application
+
 import os
 import copy
 import json
@@ -26,7 +28,12 @@ from TerraWorkbench.ui.survey_workspace_dialog import SurveyWorkspaceDialog, KEY
 def main():
     QgsApplication.setPrefixPath(os.environ["QGIS_PREFIX_PATH"], True)
     app = QgsApplication([], False)
-    app.initQgis()
+    with qgis_smoke_application(app):
+        exercise(app)
+    print("PASS: qgis_channel_filters_smoke", flush=True)
+
+
+def exercise(app):
     if os.name == "nt":
         QFontDatabase.addApplicationFont(
             str(Path(os.environ["WINDIR"]) / "Fonts" / "arial.ttf")
@@ -84,7 +91,7 @@ def main():
                 sip.delete(repeated)
                 sip.delete(dialog)
                 print(
-                    f"PASS {lang}: filter settings, explicit grouping, naming and custom override",
+                    f"OK {lang}: filter settings, explicit grouping, naming and custom override",
                     flush=True,
                 )
 
@@ -152,7 +159,7 @@ def main():
                 )
                 sip.delete(pipeline)
                 print(
-                    f"PASS {lang}: branched pipeline graph and selectable provenance",
+                    f"OK {lang}: branched pipeline graph and selectable provenance",
                     flush=True,
                 )
             unsafe_graph = copy.deepcopy(graph)
@@ -178,7 +185,7 @@ def main():
             assert "future_method" in check.overview.toPlainText()
             sip.delete(check)
             print(
-                "PASS workspace action, worker filtering, unique names and exact-version lineage",
+                "OK workspace action, worker filtering, unique names and exact-version lineage",
                 flush=True,
             )
     finally:

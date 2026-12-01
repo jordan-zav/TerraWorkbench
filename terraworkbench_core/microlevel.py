@@ -5,6 +5,32 @@ from __future__ import annotations
 import numpy as np
 
 
+ACROSS_SPACING_FACTOR = 3.75
+ALONG_SPACING_FACTOR = 12.5
+FALLBACK_WAVELENGTHS_M = (750.0, 2500.0)
+
+
+def suggest_microlevel_wavelengths(line_spacing_m):
+    """Starting across/along wavelengths in metres scaled by the traverse spacing.
+
+    The factors reproduce the 750 x 2500 m setting that removed 90 % of the
+    line stripes on the 200 m synthetic survey while keeping 92-98 % of the peak
+    of 300-1200 m anomalies. Values are rounded to 50 m; an unknown spacing
+    falls back to that setting. They are starting points to review, not a fit.
+    """
+    try:
+        spacing = float(line_spacing_m)
+    except (TypeError, ValueError):
+        return FALLBACK_WAVELENGTHS_M
+    if not np.isfinite(spacing) or spacing <= 0:
+        return FALLBACK_WAVELENGTHS_M
+
+    def rounded(value):
+        return max(50.0, round(value / 50.0) * 50.0)
+
+    return rounded(ACROSS_SPACING_FACTOR * spacing), rounded(ALONG_SPACING_FACTOR * spacing)
+
+
 def microlevel_grid(values, dx, dy, line_azimuth, across_wavelength, along_wavelength):
     """Return corrected grid and estimated line-corrugation component.
 

@@ -1,5 +1,7 @@
 """Offscreen Qt integration: pagination, profile breaks and three languages."""
 
+from qgis_smoke_fixtures import qgis_smoke_application
+
 import gc
 import hashlib
 import os
@@ -23,7 +25,12 @@ from TerraWorkbench.ui.survey_workspace_dialog import KEY_WORKSPACE, SurveyWorks
 def main():
     QgsApplication.setPrefixPath(os.environ["QGIS_PREFIX_PATH"], True)
     app = QgsApplication([], False)
-    app.initQgis()
+    with qgis_smoke_application(app):
+        exercise(app)
+    print("PASS: qgis_survey_explorer_smoke", flush=True)
+
+
+def exercise(app):
     if os.name == "nt":
         font = Path(os.environ["WINDIR"]) / "Fonts" / "arial.ttf"
         QFontDatabase.addApplicationFont(str(font))
@@ -166,7 +173,7 @@ def main():
                 assert dialog.store.history(database) == history
                 assert hashlib.sha256(source.read_bytes()).hexdigest() == original
                 print(
-                    f"PASS {lang}: pagination, selection reset, transect/sensor profiles, immutable source/history; {shot}",
+                    f"OK {lang}: pagination, selection reset, transect/sensor profiles, immutable source/history; {shot}",
                     flush=True,
                 )
                 dialog.close()

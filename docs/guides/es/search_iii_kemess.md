@@ -6,6 +6,8 @@ El recorrido lleva el recorte magnético Kemess de las observaciones a una grill
 
 En cada formulario del trabajo conectado se marca la revisión y se pulsa **Aceptar** para añadir el paso. El trabajo se ejecuta desde su ventana principal. QC, IGRF y nivelación se publican antes de pasar al siguiente trabajo. La grilla de apoyo y la micronivelación se ejecutan juntas en el paso 6.
 
+Las capturas muestran la interfaz usada en el ejemplo. Sigue los nombres de controles y capas de este texto.
+
 ## 1. Importar el CSV una sola vez
 
 El proyecto de levantamientos conserva las filas, los canales y su historial. En **Bases de levantamientos > Base > Nuevo proyecto**, se crea el proyecto. En **Base > Importar > Texto, CSV, XYZ o TSV**, se abre **Kemess_SearchIII_30km_5Hz.csv**.
@@ -24,9 +26,9 @@ El proyecto de levantamientos conserva las filas, los canales y su historial. En
 ![Mapa con vuelos y controles](../images/kemess-visual-es-01-survey.png)
 
 
-**Vas bien si** la base muestra **562 355 filas** y el mapa distingue **162 vuelos** y **17 controles**. **Si ves esto, revisa** el CRS si el mapa cae fuera de la zona. Si aparece un nombre repetido, se vuelve a seleccionar la base Kemess existente. Para una importación adicional se requiere un nombre libre, incluidas las bases archivadas.
+La base muestra **562 355 filas** y el mapa distingue **162 vuelos** y **17 controles**. Comprueba el SRC si el mapa cae fuera de la zona. Si aparece un nombre repetido, se vuelve a seleccionar la base Kemess existente. Para una importación adicional se requiere un nombre libre, incluidas las bases archivadas.
 
-## 2. Revisar vuelo y despeje
+## 2. QC de vuelo
 
 En **Herramientas > Trabajo conectado del levantamiento**, se agrega **QC de vuelo**. Los indicadores permiten inspeccionar velocidad, despeje e interrupciones en la adquisición.
 
@@ -44,7 +46,7 @@ En **Herramientas > Trabajo conectado del levantamiento**, se agrega **QC de vue
 ![Canales de QC publicados](../images/kemess-visual-es-02-qc-result.png)
 
 
-**Vas bien si** aparecen canales de QC y la base conserva 562 355 filas. El resultado de QC tiene una mediana de **26,5 m/s** y **37** muestras por encima de **250 m**. **Si ves esto, revisa** que el tiempo esté en segundos si aparecen velocidades extremas. Para investigar un despeje alto se compara el radar con **altlas_heli** y **gpsz − dem**.
+Aparecen canales de QC y la base conserva 562 355 filas. El resultado de QC tiene una mediana de **26,5 m/s** y **37** muestras por encima de **250 m**. Revisa que el tiempo esté en segundos si aparecen velocidades extremas. Para investigar un despeje alto se compara el radar con **altlas_heli** y **gpsz − dem**.
 
 ## 3. Calcular la corrección diurna
 
@@ -66,7 +68,7 @@ Cada sensor se corrige antes de promediarlos. En **Canal > Calcular**, se ejecut
 ![Promedio calculado y promedio CGG en la misma tabla](../images/kemess-visual-es-03-diurnal-result.png)
 
 
-**Vas bien si** **ave_diu** abarca **55 605,33 a 62 336,74 nT** y coincide con **mag_ave_diu** a unos **0,001 nT**. **Si ves esto, revisa** las tres fórmulas cuando falten **star_diu** o **ave_diu**. El IGRF requiere el promedio ya publicado.
+**ave_diu** abarca **55 605,33 a 62 336,74 nT** y coincide con **mag_ave_diu** a unos **0,001 nT**. Revisa las tres fórmulas cuando falten **star_diu** o **ave_diu**. El IGRF requiere el promedio ya publicado.
 
 ## 4. Retirar IGRF por fecha
 
@@ -85,9 +87,9 @@ En un trabajo conectado se agrega **Retirar IGRF por fecha**. La altura de GPS *
 ![Canal residual publicado junto a la fecha y el campo observado](../images/kemess-visual-es-04-igrf-result.png)
 
 
-**Vas bien si** **ave_diu_igrf** queda entre **−971,84 y 5 767,29 nT**. El campo IGRF-14 calculado queda en promedio **17,81 nT** por debajo del canal **igrf** de CGG, basado en IGRF 2015. **Si ves esto, revisa** **date_iso** antes de repetir si aparece «Invalid survey calendar date». El canal **date** del CSV usa AAAAMMDD. Si el formulario propone **altlas_heli**, se cambian por separado valor y altura.
+**ave_diu_igrf** queda entre **−971,84 y 5 767,29 nT**. El campo IGRF-14 calculado queda en promedio **17,81 nT** por debajo del canal **igrf** de CGG, basado en IGRF 2015. Revisa **date_iso** antes de repetir si aparece «Invalid survey calendar date». El canal **date** del CSV usa AAAAMMDD. Si el formulario propone **altlas_heli**, se cambian por separado valor y altura.
 
-## 5. Seleccionar controles y nivelar
+## 5. Nivelar con controles aceptados
 
 En el panel de capas se activa **Líneas de control** (**Tie lines**). Con la herramienta de selección de QGIS se seleccionan sus 17 entidades. En **Herramientas > Controles, lag y rumbo**, se marca la confirmación y se pulsa **Aceptar controles seleccionados**. Para esta acción se usa el canal de línea y la selección del mapa. Los controles de lag y rumbo se dejan como están. Después se añade **Nivelar con controles aceptados** en **Trabajo conectado del levantamiento** y se ejecuta el trabajo.
 
@@ -108,7 +110,7 @@ En el panel de capas se activa **Líneas de control** (**Tie lines**). Con la he
 ![Resultado de la nivelación en Tie-line misties](../images/kemess-visual-es-05-misties.png)
 
 
-**Vas bien si** se abre **Tie-line misties** y muestra **1 061 de 1 082** cruces aceptados, con RMS de **17,62 a 12,88 nT**. Esa ventana confirma que el paso terminó. El ajuste histórico con peso cero da **12,49 nT** y sirve para reconocer la cifra **17,6 → 12,5 nT** de la guía anterior. **Si ves esto, revisa** que la selección pertenezca a la capa de controles y que el valor sea el residual IGRF. La capa de muestras y la de vuelos no representan esa selección.
+Se abre **Misties de líneas de control** y muestra **1 061 de 1 082** cruces aceptados, con RMS de **17,62 a 12,88 nT**. Esa ventana confirma que el paso terminó. El ajuste histórico con peso cero da **12,49 nT** y sirve para reconocer la cifra **17,6 → 12,5 nT** de la guía anterior. Revisa que la selección pertenezca a la capa de controles y que el valor sea el residual IGRF. La capa de muestras y la de vuelos no representan esa selección.
 
 ![Antes y después de nivelar frente a RMI de CGG. Fila inferior, ventana SW.](../images/kemess-comparison-level.png)
 
@@ -133,14 +135,18 @@ En **el mismo trabajo conectado**, se agrega **Interpolar todo el levantamiento*
 ![Canales nivelado, micronivelado y componente retirado en la línea 10403](../images/kemess-visual-es-06-micro-result.png)
 
 
-**Vas bien si** el componente retirado forma franjas finas paralelas a los vuelos. En el recorte, su RMS es **13,25 nT** y el 96 % central de las celdas cae entre **−29,40 y +29,02 nT**. En el SW el RMS es **4,08 nT**. **Si ves esto, revisa** la entrada cuando el selector esté vacío. Se añade el apoyo en la misma cadena o se elige una grilla publicada de la misma base y CRS. Se sustituyen los valores **90° / 100 / 1 000 m** si aparecen. El canal de corrección de la nivelación contiene los ajustes de línea. Para estos dos pasos se selecciona el campo nivelado.
+El componente retirado forma franjas finas paralelas a los vuelos. En el recorte, su RMS es **13,25 nT** y el 96 % central de las celdas cae entre **−29,40 y +29,02 nT**. En el SW el RMS es **4,08 nT**. Revisa la entrada cuando el selector esté vacío. Se añade el apoyo en la misma cadena o se elige una grilla publicada de la misma base y CRS. Para este ejercicio, se introducen explícitamente **55° / 750 / 2 500 m**. El canal de corrección de la nivelación contiene los ajustes de línea. Para estos dos pasos se selecciona el campo nivelado.
+
+En un levantamiento sintético con líneas cada 200 m y celdas de 25 m, el par 750 × 2 500 m redujo el RMS de las franjas un 90,0 % y conservó entre el 91,7 % y el 98,4 % del pico verdadero de los blancos compactos de 300 a 1 200 m. El lineamiento a 4° del vuelo retuvo el 76,3 % de su pico. Los antiguos valores fijos de 100 × 1 000 m redujeron las franjas solo un 0,2 % para ese espaciamiento. Un blanco de 150 m situado entre vuelos llegó a la grilla de apoyo con el 34,2 % del pico verdadero, lo que muestra la dependencia del muestreo transversal.
+
+El trabajo conectado propone 3,75 veces el espaciado medido entre líneas de producción en sentido transversal y 12,5 veces en sentido longitudinal. Redondea a los 50 m más cercanos, con un mínimo de 50 m. Si falta el espaciado, propone 750 m transversales y 2 500 m longitudinales. Revisa estos valores iniciales con la geometría del levantamiento y el componente retirado.
 
 ![Antes y después de micronivelar junto al RMI de CGG](../images/kemess-comparison-micro.png)
 
 ![Componente retirado con escala común. Las cruces marcan los sitios de contraste.](../images/kemess-comparison-removed.png)
 
 
-## 7. Crear la grilla final
+## 7. Interpolar todo el levantamiento
 
 En la base se selecciona **ave_diu_igrf_lev_mlev**. En **Herramientas > Crear grilla del canal seleccionado**, se interpola el residual con el gradiente transversal medido.
 
@@ -158,14 +164,14 @@ En la base se selecciona **ave_diu_igrf_lev_mlev**. En **Herramientas > Crear gr
 ![RMI final de 50 m](../images/kemess-visual-es-07-grid-result.png)
 
 
-**Vas bien si** el ráster indica **50 m** y **nT**, cubre las líneas de vuelo y conserva los huecos de cobertura. **Si ves esto, revisa** celda y blanqueo cuando el formulario presente valores automáticos. Si falta **transgrad**, se puede usar PCHIP y registrar la diferencia respecto a este ejercicio.
+El ráster indica **50 m** y **nT**, cubre las líneas de vuelo y conserva los huecos de cobertura. Revisa celda y blanqueo cuando el formulario presente valores automáticos. Si falta **transgrad**, se puede usar PCHIP y registrar la diferencia respecto a este ejercicio.
 
 ![PCHIP, mezcla del gradiente y referencia MAGge_RMI de CGG](../images/kemess-comparison-grid.png)
 
 
 ## 8. Aplicar RTP y Tilt como dos filtros
 
-En **Pila de filtros TerraWorkbench** se selecciona el RMI de 50 m. Se agrega **RTP — IGRF-14 automático / manual (estabilizado)** y luego **TDR — Tilt**. Se abre **Parámetros** para ajustar cada filtro.
+En **Pila de filtros TerraWorkbench** se selecciona el RMI de 50 m. Se agrega **RTP — Reducción al polo (IGRF-14 / manual, estabilizada)** y luego **TDR — Tilt**. Se abre **Parámetros** para ajustar cada filtro.
 
 ![Pila con RTP seguido de Tilt](../images/kemess-visual-es-08-stack.png)
 
@@ -195,12 +201,14 @@ El informe de CGG (GBCR2018-02, página 17) declara un RTP con declinación **18
 ![Tilt en grados y con escala propia](../images/kemess-visual-es-08-tilt-result.png)
 
 
-**Vas bien si** el RTP abarca **−889,39 a 6 562,54 nT** y el Tilt **−89,97° a +89,80°**, con transiciones visibles. **Si ves esto, revisa** la simbología de Tilt si el mapa parece binario. Se recalculan sus límites para ese ráster o se fija la escala de **−90° a +90°**. Si el patrón se invierte respecto a CGG, se selecciona **Positivo hacia abajo**. El antiguo algoritmo combinado de Processing quedó obsoleto y sigue disponible para modelos guardados.
+El RTP abarca **−889,39 a 6 562,54 nT** y el Tilt **−89,97° a +89,80°**, con transiciones visibles. Revisa la simbología de Tilt si el mapa parece binario. Se recalculan sus límites para ese ráster o se fija la escala de **−90° a +90°**. Si el patrón se invierte respecto a CGG, se selecciona **Positivo hacia abajo**. El antiguo algoritmo combinado de Processing quedó obsoleto y sigue disponible para modelos guardados.
 
 ![RMI de entrada, RTP y RTP de CGG](../images/kemess-comparison-rtp.png)
 
 ![Tilt histórico, Tilt de este recorrido y Tilt de CGG con la misma escala](../images/kemess-comparison-tilt.png)
 
+
+La Pila de filtros nombra los productos **base > filtro > filtro** con los nombres cortos de los operadores en orden de ejecución. Por ejemplo, una grilla llamada RMI produce **RMI > RTP > TDR**. Si renombras una grilla intermedia, ese nombre pasa a ser la base de los filtros siguientes. Abre **TerraWorkbench → Ver historial de procesamiento** en el menú de la capa ráster para revisar entradas, parámetros y advertencias. En la capa TDR final, el historial muestra el CSV, la base de levantamientos, la interpolación, RTP y Tilt.
 
 ## 9. Cotejar la referencia CGG
 
@@ -220,7 +228,7 @@ En **Importar > Archivo de grilla de levantamiento** se abre cada GRD. [Importar
 ![Diferencia Tilt TerraWorkbench menos CGG para las tres longitudes ensayadas](../images/kemess-comparison-difference.png)
 
 
-**Vas bien si** las anomalías se cotejan sobre la misma extensión y con la misma escala. **Si ves esto, revisa** CRS, desplazamiento de centros y NoData cuando aparezca una franja en el límite del solape. La ventana SW mide **9 × 9 km**, con esquina inferior izquierda **E 633620, N 6307977**.
+Las anomalías se cotejan sobre la misma extensión y con la misma escala. Revisa CRS, desplazamiento de centros y NoData cuando aparezca una franja en el límite del solape. La ventana SW mide **9 × 9 km**, con esquina inferior izquierda **E 633620, N 6307977**.
 
 | Tilt, máscara común | RMS de franjas SW | RMS frente a CGG SW | RMS frente a CGG completo |
 | --- | ---: | ---: | ---: |
@@ -232,7 +240,7 @@ En **Importar > Archivo de grilla de levantamiento** se abre cada GRD. [Importar
 
 Se usa **750 × 2 500 m** porque mantiene la mejora del SW y reduce la discrepancia en todo el recorte frente a las dos variantes de mayor respuesta. El RMS del componente retirado suavizado a σ = 500 m es **0,50 nT**. Las anomalías marcadas se mantienen, aunque cambian sus amplitudes. El alto SW pasa de **637 a 630 nT** de contraste local, frente a **644 nT** de CGG. En **K** el bajo pasa de **−176 a −190 nT**, frente a **−182 nT** de CGG. Los mayores aumentos respecto al Tilt histórico aparecen en partes del norte y del este. La banda direccional incluye señal que puede ser geológica.
 
-## 10. Ensayar una inversión MVI local
+## 10. Invertir y registrar modelo (MVI)
 
 El ejercicio opcional compara el residual observado con la predicción de una inversión vectorial magnética sobre superficie de referencia plana. Se crea un polígono EPSG:26909 de **4 × 4 km** centrado en **E 636772,638, N 6322926,723**. En **Base > Recortar base por polígono** se crea una base nueva. En la Calculadora se crea **rmi_flights** con **where(c('mascara') == 0, c('ave_diu_igrf_lev_mlev'), null)**. Se reemplaza **mascara** por el nombre de la máscara revisada en el paso 5. En **Trabajo conectado del levantamiento** se añade **Invertir y registrar modelo**.
 
@@ -249,6 +257,6 @@ El ejercicio opcional compara el residual observado con la predicción de una in
 
 ![Observaciones, predicción y residual en la base recortada](../images/kemess-visual-es-10-mvi-result.png)
 
-**Vas bien si** la ventana contiene **14 993 filas** y la inversión usa **13 947 observaciones de vuelo finitas**. Tras dos iteraciones, el RMS residual es **211,47 nT** y el ajuste objetivo queda sin alcanzar. **Si ves esto, revisa** si se seleccionó un ráster, si se incluyeron controles o si la cota corresponde al despeje. El ejercicio usa observaciones microniveladas y cota absoluta. El cuaderno de Search III muestra una variante con DEM, 96 observaciones y RMS residual de **199,8 nT**.
+La ventana contiene **14 993 filas** y la inversión usa **13 947 observaciones de vuelo finitas**. Tras dos iteraciones, el RMS residual es **211,47 nT** y el ajuste objetivo queda sin alcanzar. Revisa si se seleccionó un ráster, si se incluyeron controles o si la cota corresponde al despeje. Selecciona puntos de vuelo micronivelados con altura absoluta. El formulario conectado usa una superficie de referencia plana. El cuaderno de Search III muestra una variante con DEM, 96 observaciones y RMS residual de **199,8 nT**.
 
 Para TGA se usa una pila separada desde el RMI o RTP que corresponda a la referencia. **MAGge_RMI_ASIG** es TGA sobre el residual mejorado, en nT/m.

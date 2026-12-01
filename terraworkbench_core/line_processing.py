@@ -19,7 +19,9 @@ def robust_line_corrections(crossovers, outlier_sigma=4.5, *, neighbors=(), neig
     median = float(np.median(residuals))
     mad = float(np.median(np.abs(residuals - median)))
     keep = np.ones(residuals.size, dtype=bool)
-    if mad > 0.0 and outlier_sigma > 0.0:
+    # Subtracting two total-field values can leave a roundoff-sized MAD.
+    # Treat scatter at or below 1e-9 nT like the existing zero-MAD case.
+    if mad > 1e-9 and outlier_sigma > 0.0:
         keep = np.abs(residuals - median) <= outlier_sigma * 1.4826 * mad
     accepted = [row for row, accepted_row in zip(rows, keep) if accepted_row]
     if not accepted:

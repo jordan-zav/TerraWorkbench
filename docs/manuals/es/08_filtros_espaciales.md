@@ -8,6 +8,12 @@ Abre el selector y escribe un nombre, alias, abreviatura, grupo o dominio. Busca
 
 Los productos de la pila leen la unidad de la banda seleccionada. En grillas proyectadas en metros, los productos de campo conservan nT o mGal, las primeras derivadas usan nT/m o mGal/m y 2VD usa nT/m² o mGal/m². Tilt, TDX y theta se expresan en grados. Si falta la unidad del campo, el archivo indica unidad de entrada (input unit), con el denominador de longitud que corresponda en una derivada.
 
+## Nombres de capas
+
+Al elegir un archivo de salida, el nombre de la capa es el del archivo sin la extensión. Una grilla temporal usa el canal, el tamaño de celda y la unidad, por ejemplo **Grilla MAG 25 m**. Los selectores del proyecto reflejan las capas añadidas, quitadas y renombradas.
+
+La pila usa el nombre vigente al aplicar el filtro, por ejemplo **MAG_final > TDR**. Al encadenar resultados con su nombre automático, conserva la base y muestra todos los operadores en orden, por ejemplo **MAG_final > RTP > 1VD > TDR**. Si se renombra un resultado, ese nombre pasa a ser la nueva base. La capa y la receta guardan todos los operadores y sus parámetros.
+
 ## Dominio espacial frente a frecuencia
 
 Un filtro espacial opera sobre vecindarios del raster; un filtro FFT aplica una transferencia espectral. Algunos filtros lineales tienen representaciones relacionadas en ambos dominios, pero una mediana es no lineal y no se describe mediante una transferencia Fourier única. La mediana circular 2D y la mediana sobre un canal 1D son herramientas distintas.

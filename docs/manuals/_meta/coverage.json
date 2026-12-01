@@ -101,6 +101,7 @@
       "gridding_parameters",
       "survey_processing",
       "survey_grid_pipeline",
+      "provenance",
       "equivalent_sources",
       "geostatistics"
     ],
@@ -168,6 +169,7 @@
     "modules": [
       "gravity_corrections",
       "gravity_network",
+      "gravity_tide",
       "gravity_profiles"
     ],
     "titles": {
@@ -198,6 +200,7 @@
     "title": "Radiometría gamma, espectros y radón",
     "modules": [
       "radiometry",
+      "survey_job_radiometry",
       "radiometric_calibration",
       "radiometric_spectra",
       "radiometric_radon",

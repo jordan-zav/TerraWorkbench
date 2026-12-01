@@ -147,3 +147,106 @@ def test_station_terrain_budget_checked_before_numerics():
             stations=([0.], [0.], [10.], [0.]), density_crust=2670,
             density_water=1040, clearance_m=0.1, max_interactions=3,
         )
+
+
+def test_coastal_signed_infinite_slab():
+    from terraworkbench_core.gravity_corrections import marine_bouguer_plate_correction
+
+    pytest.importorskip("harmonica")
+    depths = np.array([0., 30., 90., np.nan])
+    expected = -2 * np.pi * 6.67430e-6 * (2670 - 1030) * depths
+    np.testing.assert_allclose(marine_bouguer_plate_correction(depths), expected, atol=1e-12, rtol=0)
+    out, _, details = step("bouguer", dict(value=[8, 8, 8, 8], terrain_height=[20, np.nan, 0, 0],
+                                           water_depth=depths), bouguer_mode="coastal")
+    expected[0] = 2 * np.pi * 6.67430e-6 * 2670 * 20
+    np.testing.assert_allclose(out["value"], 8 - expected, atol=1e-12, rtol=0)
+    assert details["water_density_kg_m3"] == 1030
+    changed, _, _ = step("bouguer", dict(value=[8], water_depth=[90]),
+                         bouguer_mode="coastal", water_density=1000)
+    assert changed["value"][0] == pytest.approx(8 + 2 * np.pi * 6.67430e-6 * 1670 * 90, abs=1e-12)
+
+
+def test_signed_prism_uses_water_in_place_of_reference_rock():
+    pytest.importorskip("harmonica")
+    for floor, rock, water in [(20., 2670., 1030.), (-20., 2670., 1030.), (-20., 2670., 1000.)]:
+        # For a centered 10 m square sheet, the primitive of its integral
+        # of 1/r simplifies by symmetry. Evaluate both prism faces.
+        def sheet(h):
+            radial = np.sqrt(50 + h*h)
+            return 4*(10*np.log((5 + radial)/np.sqrt(25 + h*h)) - h*np.arctan(25/(h*radial)))
+
+        low, high = sorted((0., floor))
+        mass = rock if floor > 0 else water - rock
+        expected = 6.67430e-6 * mass * (sheet(30 - high) - sheet(30 - low))
+        result = terrain_correction_at_stations(
+            [0, 10], [0, 10], [[floor, 0.], [0., 0.]],
+            stations=([0.], [0.], [30.], [floor]), density_crust=rock,
+            density_water=water, clearance_m=0.1,
+        )
+        assert result["prism_effect_mgal"][0] == pytest.approx(expected, abs=1e-11)
+
+
+def test_coastal_basin_and_reversed_ship_tracks():
+    from pathlib import Path
+
+    pytest.importorskip("harmonica")
+    pytest.importorskip("rasterio")
+    folder = Path(__file__).resolve().parents[1] / "sample_data" / "synthetic"
+    data = np.genfromtxt(folder / "gravity_coastal.csv", delimiter=",", names=True, dtype=None, encoding="utf-8")
+    points = {key: data[key] for key in ("time", "line", "x", "y")}
+    params = dict(dem=str(folder / "gravity_coastal_dem.tif"), crs="EPSG:32631", bouguer_mode="coastal")
+    dem_source(params, pin=True)
+    motion, _, _ = step("record", dict(points, value=data["gravity_mgal"]),
+                        crs=params["crs"], eotvos_sign=1)
+    np.testing.assert_allclose(motion["eotvos"], data["expected_eotvos"], atol=2e-8, rtol=0)
+    assert np.all(motion["eotvos"][:4] > 0) and np.all(motion["eotvos"][4:8] < 0)
+    normal, _, _ = step("normal", points, crs=params["crs"])
+    faa, _, _ = step("free_air", dict(value=motion["value"], normal=normal["value"],
+                                     height=data["observation_height"]))
+    np.testing.assert_allclose(faa["value"], data["free_air_anomaly"], atol=2e-8, rtol=0)
+    complete, _, details = step("complete", dict(
+        points, value=faa["value"], height=data["observation_height"],
+        terrain_height=data["ground_height"], water_depth=data["water_depth"],
+    ), **params)
+    np.testing.assert_allclose(complete["value"], 7.25, atol=2e-8, rtol=0)
+    assert np.all(complete["curvature"][:8] < 0) and np.all(complete["curvature"][8:] > 0)
+    assert details["terrain_model"]["interactions"] == 480
+    # The same coastal land station receives the contribution of the water deficit offshore.
+    same_station, _, _ = step("complete", dict(
+        value=[data["free_air_anomaly"][-1]], x=[data["x"][-1]], y=[data["y"][-1]],
+        height=[24.], terrain_height=[22.],
+    ), **dict(params, bouguer_mode="land", water_density=1030))
+    np.testing.assert_allclose(same_station["value"], [7.25], atol=2e-8, rtol=0)
+
+
+@pytest.mark.parametrize(("changes", "message"), [
+    ({"water_depth": [-30.]}, "inverted bathymetry"),
+    ({"height": [-1.]}, "Marine sensor heights"),
+    ({"water_depth": [50.]}, "disagrees with the combined DEM"),
+    ({"x": [499950.]}, "negative bed elevations"),
+    ({"x": [501000.]}, "including the submerged bed"),
+    ({"water_depth": [0.], "terrain_height": [0.]}, "nonnegative elevations at dry stations"),
+])
+def test_coastal_input_diagnostics(changes, message):
+    from pathlib import Path
+
+    pytest.importorskip("rasterio")
+    folder = Path(__file__).resolve().parents[1] / "sample_data" / "synthetic"
+    params = dict(dem=str(folder / "gravity_coastal_dem.tif"), crs="EPSG:32631", bouguer_mode="coastal")
+    dem_source(params, pin=True)
+    inputs = dict(value=[4.8], height=[4.], terrain_height=[np.nan], water_depth=[30.], x=[500050.], y=[100000.])
+    inputs.update(changes)
+    if changes.get("water_depth") == [-30.]:
+        pytest.importorskip("harmonica")
+    with pytest.raises(ValueError, match=message):
+        step("complete", inputs, **params)
+
+
+def test_coastal_units_and_datum():
+    with pytest.raises(ValueError, match="Supply the dry ground height"):
+        step("bouguer", dict(value=[8], water_depth=[0]), bouguer_mode="coastal")
+    with pytest.raises(ValueError, match="water_depth requires m"):
+        check_gravity_units({"water_depth": "ft"})
+    with pytest.raises(ValueError, match="mean sea level"):
+        step("bouguer", dict(value=[8], terrain_height=[0], water_depth=[20]),
+             bouguer_mode="coastal", height_reference="ellipsoid")

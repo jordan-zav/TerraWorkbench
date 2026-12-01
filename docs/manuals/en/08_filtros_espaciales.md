@@ -8,6 +8,12 @@ Open the filter selector and type a name, alias, abbreviation, group or domain. 
 
 Filter Stack products read the unit of the selected band. For a projected grid in metres, field products retain nT or mGal, first derivatives use nT/m or mGal/m, and 2VD uses nT/m² or mGal/m². Tilt, TDX and theta are in degrees. Without a field unit, the export labels it input unit, with the appropriate length denominator for a derivative.
 
+## Layer names
+
+When you choose an output file, the layer uses the filename without its extension. A temporary grid shows the channel, cell size and unit, for example **Grid MAG 25 m**. Project layer selectors reflect added, removed and renamed layers.
+
+The filter stack uses the current name when you apply it, for example **MAG_final > TDR**. When you chain results that still have their automatic names, the stack keeps the base name and lists every operator in order, for example **MAG_final > RTP > 1VD > TDR**. If you rename a result, that name becomes the new base. The layer and recipe store all operators and their parameters.
+
 ## Space versus frequency domain
 
 A spatial filter works on raster neighbourhoods; an FFT filter applies a spectral transfer. Some linear filters have related representations in both domains, but a median is nonlinear and has no single Fourier transfer. The 2D circular median and a 1D channel median are distinct tools.

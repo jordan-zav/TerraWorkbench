@@ -5,7 +5,7 @@ import json
 import numpy as np
 from qgis.PyQt.QtGui import QColor, QPainter
 from qgis.core import (
-    QgsColorRampShader, QgsHillshadeRenderer, QgsProject, QgsRasterShader,
+    Qgis, QgsColorRampShader, QgsHillshadeRenderer, QgsProject, QgsRasterShader,
     QgsRectangle, QgsSingleBandPseudoColorRenderer,
 )
 
@@ -105,6 +105,24 @@ def effect_layer(project, source):
     )
 
 
+def smooth_zoomed_in(layer):
+    """Interpolate cells at the provider so close-up colour and shade stay continuous.
+
+    Provider resampling runs before the renderer, so the hillshade slope is
+    computed on cubic-interpolated values instead of on enlarged cell blocks.
+    """
+    provider = layer.dataProvider()
+    method = getattr(getattr(provider, "ResamplingMethod", provider), "Cubic", None)
+    if method is None or not hasattr(provider, "enableProviderResampling"):
+        return
+    provider.enableProviderResampling(True)
+    provider.setZoomedInResamplingMethod(method)
+    provider.setZoomedOutResamplingMethod(method)
+    stage = getattr(getattr(Qgis, "RasterResamplingStage", None), "Provider", None)
+    if stage is not None and hasattr(layer, "setResamplingStage"):
+        layer.setResamplingStage(stage)
+
+
 def apply_effect(source, shade, style, statistics):
     low, high, factor = statistics
     colors = CLASSIC if style.palette == "classic" else ("#000000", "#ffffff")
@@ -125,13 +143,26 @@ def apply_effect(source, shade, style, statistics):
     shade.setOpacity(0.34)
     shade.setBlendMode(qt_enum(QPainter, "CompositionMode", "CompositionMode_Multiply"))
     for layer in (source, shade):
+        smooth_zoomed_in(layer)
         layer.triggerRepaint()
     style.save_to_layer(source)
 
 
 def calculate_shades(task, source, destination, stem, directions, altitude, z_factor, combined, crs_override):
-    """Read and write GDAL files in the worker using only copied input values."""
+    """Record one run for all directions of the exported hillshade."""
+    from .processing_history import recording
+
+    parameters = {"azimuths": list(directions), "altitude": altitude, "z_factor": z_factor, "combined": combined}
+    with recording("hillshade", "Hillshade", "terraworkbench:hillshade", parameters,
+                   [str(source)], folder=destination) as (operation, _):
+        return _calculate_shades(task, source, destination, stem, directions, altitude,
+                                 z_factor, combined, crs_override, operation.run)
+
+
+def _calculate_shades(task, source, destination, stem, directions, altitude, z_factor, combined, crs_override, run):
     from ..terraworkbench_core.terrain_analysis import hillshade_arrays
+    from ..terraworkbench_core.provenance import sidecar
+    from .processing_history import recording
 
     if task.isCanceled():
         return []
@@ -169,7 +200,11 @@ def calculate_shades(task, source, destination, stem, directions, altitude, z_fa
         }
         results.append(path)
         output_grid = replace(grid, metadata=metadata, projection=crs_override or grid.projection)
-        write_geotiff(str(path), encoded, output_grid, "Hillshade", grid.nodata, float32=True)
+        parameters = {"azimuths": list(azimuths), "altitude": altitude, "z_factor": factor, "combined": combined}
+        with recording("hillshade", "Hillshade", "terraworkbench:hillshade", parameters,
+                       [str(source)], folder=destination) as (operation, _):
+            write_geotiff(str(path), encoded, output_grid, "Hillshade", grid.nodata, float32=True,
+                          history_operation=operation)
 
     try:
         for index, (shading, factor) in enumerate(hillshade_arrays(
@@ -183,11 +218,14 @@ def calculate_shades(task, source, destination, stem, directions, altitude, z_fa
                 average += shading / len(directions)
             else:
                 write(shading, factor, [azimuth], f"az{azimuth:g}_alt{altitude:g}")
-            task.setProgress(100.0 * (index + 1) / len(directions))
+            progress = 100.0 * (index + 1) / len(directions)
+            task.setProgress(progress)
+            run.write("PROGRESS", f"{progress:g}%")
         if combined:
             write(average, factor, directions, "multi")
         return results
     except Exception:
         for path in results:
             path.unlink(missing_ok=True)
+            sidecar(path).unlink(missing_ok=True)
         raise

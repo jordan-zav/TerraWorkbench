@@ -1,5 +1,7 @@
 """Run with python-qgis-ltr.bat; no survey data or Oasis needed."""
 
+from qgis_smoke_fixtures import qgis_smoke_application
+
 import os
 import gc
 from pathlib import Path
@@ -24,7 +26,12 @@ from TerraWorkbench import i18n
 
 def main():
     app = QgsApplication([], False)
-    app.initQgis()
+    with qgis_smoke_application(app):
+        exercise()
+    print("PASS: qgis_basic_processing_smoke", flush=True)
+
+
+def exercise():
     Processing.initialize()
     provider = TerraWorkbenchProvider()
     QgsApplication.processingRegistry().addProvider(provider)
@@ -99,8 +106,7 @@ def main():
         context.temporaryLayerStore().removeAllMapLayers()
         del context
         gc.collect()
-    print("PASS: four gridders, smoothing -> AGC, NoData, metadata, georeferencing and stack registration")
-    # QGIS/Qt native teardown is owned by process exit, as in other smoke tests.
+    print("OK: four gridders, smoothing -> AGC, NoData, metadata, georeferencing and stack registration")
 
 
 if __name__ == "__main__":

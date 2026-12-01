@@ -10,6 +10,8 @@ Cartesian representation uses axis components. Spherical representation separate
 
 ## Solver controls
 
+For an isolated magnetic source with good survey coverage, MVI can locate the high-amplitude body while its voxel directions remain uncertain. MVI estimates total magnetisation, the sum of induced and remanent magnetisation. In the synthetic sphere, the amplitude-weighted direction of the recovered body was about 20° from the true vector with component regularisation and 33° with amplitude regularisation. Start with QGIS's component default, use measured data uncertainties, and compare cell sizes and mesh origins before interpreting directions. With independent geological constraints, test the spherical formulation or a model restricted to the source volume.
+
 Vector, amplitude and component regularisation impose different priors. The spherical scheme has a Cartesian stage and chart rules for zero amplitude/poles. An undefined polar azimuth is not a determined direction.
 
 Scaling SI amplitudes against radian angles affects the inner solve. Diagnostics distinguish raw and scaled CG residuals; satisfying one does not imply satisfying the other. Adaptive IRLS is the Core reference; frozen-weight strategies remain experimental diagnostics and may exhaust budgets.

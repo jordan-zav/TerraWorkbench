@@ -3,7 +3,7 @@
   "captured_date": "2026-11-17",
   "dataset": "Bundled synthetic samples, self-authored model and attributed BAS acquisition QC preview; per-image provenance distinguishes inputs.",
   "license": "Underlying Cottonwood information: Open Government Licence – Canada. Earlier synthetic CC0 and BAS OGL v3.0 inputs retain their recorded licenses.",
-  "scope": "Supplied 16 November 2026 interface evidence: QC flags and summaries (BAS and UAV), DWT, inversion viewer/review, source-depth and campaign layouts, MIRAGE. Workspace/reader and UAV compensation captures retain their earlier provenance. QGIS 3.44.12 Windows offscreen, isolated profiles; no desktop input. Hash regeneration establishes identity, not a new runtime capture or geological acceptance. Narrow-window and DPI acceptance is not certified. Native inversion 3D captures use the QGIS Qt3D final offscreen render target; no desktop capture. Inversion viewer/review/color/diagnostics and 3D were recaptured in QGIS Desktop Windows on 17 November 2026; other images retain their earlier provenance. historical images retained; updated filter forms and catalog validated separately by tests/qgis_magmap_smoke.py, without new screenshots. Source resealing records current implementation identity only. whole-window BAS database forms recaptured in EN/ES/PT through Qt menus in isolated QGIS 3.44.12; retained images keep their historical provenance. Release preparation reseals corrected smoke source identities; previous hashes are retained in release_120_source_reseal. No images were regenerated. Survey properties captured with BAS through the database menu in EN/ES/PT; complete isolated QGIS host plus dialog. New capture provenance is in docs/guides/images/provenance.json. Round 3 refreshed source hashes after isolated QGIS gridding validation. Property progress, full geometry, QC and gridding source identities were verified with isolated QGIS 3.44.12 tests. Existing capture images retain their original provenance. Filter stack labels were verified in EN/ES/PT using QGIS 3.44.12. Existing screenshots retain their capture provenance. Tilt sign and saved filter behavior were verified in isolated QGIS 3.44.12 in EN/ES/PT. Existing capture images retain their original provenance. The RTP + Tilt button was exercised in isolated QGIS 3.44.12. Existing screenshots retain their original provenance. The optional transverse-gradient mode was verified in QGIS 3.44.12 on both point and SurveyStore inputs. Existing capture images retain their original provenance. The three lineaments panels were recaptured with MIRAGE 1.4.1 in QGIS 3.44.12. Survey management and connected input behavior were exercised in QGIS 3.44.12 offscreen with an isolated profile. Historical guide screenshots retain their original capture provenance. The connected traverse-only PCHIP form and recipe were exercised in isolated QGIS 3.44.12; existing guide screenshots document the historical workflow. The EN/ES/PT filter audit updated the provider and its numerical domains. Current source identities follow the isolated QGIS verification. Existing pictures retain their historical capture provenance. The connected gravity workflow was validated and captured separately in its trilingual guide. Legacy image provenance remains at its original capture. The standalone Tilt forms and Kemess filter stack views were refreshed on 30 November 2026 in the three languages using QGIS 3.44.12 in isolated offscreen profiles. On 30 November 2026, the integrated reader was verified in an isolated QGIS 3.44.12 offscreen profile against the extracted ZIP and simulated image replies. Historical manual screenshots retain their original capture provenance.",
+  "scope": "Supplied 16 November 2026 interface evidence: QC flags and summaries (BAS and UAV), DWT, inversion viewer/review, source-depth and campaign layouts, MIRAGE. Workspace/reader and UAV compensation captures retain their earlier provenance. QGIS 3.44.12 Windows offscreen, isolated profiles; no desktop input. Hash regeneration establishes identity, not a new runtime capture or geological acceptance. Narrow-window and DPI acceptance is not certified. Native inversion 3D captures use the QGIS Qt3D final offscreen render target; no desktop capture. Inversion viewer/review/color/diagnostics and 3D were recaptured in QGIS Desktop Windows on 17 November 2026; other images retain their earlier provenance. historical images retained; updated filter forms and catalog validated separately by tests/qgis_magmap_smoke.py, without new screenshots. Source resealing records current implementation identity only. whole-window BAS database forms recaptured in EN/ES/PT through Qt menus in isolated QGIS 3.44.12; retained images keep their historical provenance. Release preparation reseals corrected smoke source identities; previous hashes are retained in release_120_source_reseal. No images were regenerated. Survey properties captured with BAS through the database menu in EN/ES/PT; complete isolated QGIS host plus dialog. New capture provenance is in docs/guides/images/provenance.json. Round 3 refreshed source hashes after isolated QGIS gridding validation. Property progress, full geometry, QC and gridding source identities were verified with isolated QGIS 3.44.12 tests. Existing capture images retain their original provenance. Filter stack labels were verified in EN/ES/PT using QGIS 3.44.12. Existing screenshots retain their capture provenance. Tilt sign and saved filter behavior were verified in isolated QGIS 3.44.12 in EN/ES/PT. Existing capture images retain their original provenance. The RTP + Tilt button was exercised in isolated QGIS 3.44.12. Existing screenshots retain their original provenance. The optional transverse-gradient mode was verified in QGIS 3.44.12 on both point and SurveyStore inputs. Existing capture images retain their original provenance. The three lineaments panels were recaptured with MIRAGE 1.4.1 in QGIS 3.44.12. Survey management and connected input behavior were exercised in QGIS 3.44.12 offscreen with an isolated profile. Historical guide screenshots retain their original capture provenance. The connected traverse-only PCHIP form and recipe were exercised in isolated QGIS 3.44.12; existing guide screenshots document the historical workflow. The EN/ES/PT filter audit updated the provider and its numerical domains. Current source identities follow the isolated QGIS verification. Existing pictures retain their historical capture provenance. The connected gravity workflow was validated and captured separately in its trilingual guide. Legacy image provenance remains at its original capture. The standalone Tilt forms and Kemess filter stack views were refreshed on 30 November 2026 in the three languages using QGIS 3.44.12 in isolated offscreen profiles. On 30 November 2026, the integrated reader was verified in an isolated QGIS 3.44.12 offscreen profile against the extracted ZIP and simulated image replies. Historical manual screenshots retain their original capture provenance. Layer naming changes update the source hashes while the existing images retain their capture provenance. The processing-history integration refreshes affected UI source identities. The existing images retain their original capture provenance. The connected gravity forms, tide synthesis and multibase residuals were captured in EN/ES/PT in isolated QGIS 3.44.12. The connected radiometry forms and job result were captured separately for the trilingual guide in isolated QGIS 3.44.12. On 1 December 2026, the connected magnetic guide RTP forms were refreshed in EN/ES/PT with QGIS 3.44.12 offscreen and isolated profiles. The BAS recipe group screenshot retains its historical capture.",
   "runtime": {
     "qgis": "3.44.12",
     "qt_platform": "windows for inversion captures; earlier retained images use their original platforms",
@@ -52,6 +52,11 @@
     "docs/guides/images/db-xyz-en.png": "3361dd005f59496d57f75f939a92ed85134b4a7552e9eb7c2660eb76dfa42e81",
     "docs/guides/images/db-xyz-es.png": "10298a5b84ed956a649aeef4d068b8580d50694695ff5183c830f4682aa69ec9",
     "docs/guides/images/db-xyz-pt.png": "ca82992820b8b6853616600563b94e21d124d6e39e2ef7849f18d6bc6625eac4",
+    "docs/guides/images/en-chain-groups.png": "7b25f4484a45af23e5044ad9b1de4da077fd1b027bd5dfb1a75fc910bd6823fd",
+    "docs/guides/images/en-step-filter.png": "f8174f1b0e1aa5cf304460c81c6bbebfc9eb7659be0ddaf8d98f8964465a46af",
+    "docs/guides/images/en-step-microlevel.png": "cd54a7fb82df0737b14d34eb619021d4c33d2f216177b004390e24f982b85eed",
+    "docs/guides/images/es-step-filter.png": "a3b74031787ca1559bbc889b7467e8c03163fcd2aaa6d020e4a7a16e73d31f2e",
+    "docs/guides/images/es-step-microlevel.png": "2992c6440ad619182bc3d4b2449421eb56976d1def73f351e8d80a29f69ee04f",
     "docs/guides/images/kemess-comparison-difference.png": "e9210f6380bca22189056ff0ae5dfe05852937ed698f0b778bf59e8be34065eb",
     "docs/guides/images/kemess-comparison-grid.png": "9b1258407960bb44bb905e5c372d5daf7f4bdf47da4a40b714e21f4da51c4bce",
     "docs/guides/images/kemess-comparison-level.png": "18521259446a75382bf2a21ea6e310269b0e2071ff76a6bb25b00b26adf0c2fd",
@@ -146,6 +151,8 @@
     "docs/guides/images/kemess-visual-pt-09-cgg-result.png": "3c0d0d1c71a12b6979ac889a8133019deebafabde1d4c3aa0b1376ce5450ba14",
     "docs/guides/images/kemess-visual-pt-10-mvi-result.png": "3b99f612814e7037f99b163eb6b5e0ffe745a982ac95b9fef2250a49ec00c73e",
     "docs/guides/images/kemess-visual-pt-10-mvi.png": "1ec04965e6e5b52b93aa6b6e710225591bec5541dc0feabca330228b54279787",
+    "docs/guides/images/pt-step-filter.png": "203dd08b7175206acf27470f5a0067a4adcbe58c45e3aaf607227086bb354d85",
+    "docs/guides/images/pt-step-microlevel.png": "15e62937de39c2eae388846925807d2b5e2ecdd8783422e8a2babef285373439",
     "docs/guides/images/survey-properties-en.png": "aa0a5c5301307d6f3b66fa03de33b101de567f16069a09a9dc2a34c343d8cde7",
     "docs/guides/images/survey-properties-es.png": "d600d7339c8d290afa1c55b602bcc97d7af799f79a6482c71e7560deda2b141b",
     "docs/guides/images/survey-properties-pt.png": "64a4db71657dbc2d8be19a5c55e698f84dc931bc40c324cc32ccc750e20ccf29",
@@ -168,6 +175,7 @@
     "docs/manuals/assets/en/lineamientos.png": "281bb32ebead577863201dc9132e81725e36615575e3297f3fe6cf72a4786ca9",
     "docs/manuals/assets/en/manual_completo.png": "bf91cfcc4bd6ad074e3527715b379c27b40a1d12100e202dee8675772b632277",
     "docs/manuals/assets/en/no_unicidad.png": "f319932e8088fa23022b4effc70bc38641ec5b73540eea5fe0865c74dcf6eac9",
+    "docs/manuals/assets/en/processing-history.png": "adc1e60b88d25bbe07221bd67138f3e6c74784201a15ce7f0215563dd19a4c4f",
     "docs/manuals/assets/en/qc_summary.png": "a17e46c93313e436bc9137d7b38bc8ae53c3eebe0fc6466d17a9f1ee21dc9b9b",
     "docs/manuals/assets/en/qc_uav.png": "8d6b044b1386dfb943751b86169757e73d564111f8c944a63f1de27dd6eac897",
     "docs/manuals/assets/en/qc_uav_summary.png": "2f3a6ea642583cd3c82a346397800e408acdf95421f6954f0940c688d2b5743d",
@@ -205,6 +213,7 @@
     "docs/manuals/assets/es/lineamientos.png": "a1d3385c60508f76e415071622246bbe2de708c1ebbc03b35535e4abd82f0a09",
     "docs/manuals/assets/es/manual_completo.png": "ea5887835fb4b9a9574c6bfd88a22b7d977c9eecaecea912f806adb6d49801b9",
     "docs/manuals/assets/es/no_unicidad.png": "14b910b9ba8910691fa3c5e7139c78acc32ac21dc14eeba403c974317d1f3d87",
+    "docs/manuals/assets/es/processing-history.png": "b382432d3d8ebbcd6bb8e8b4eab05eed70ee38902ecc08d870433551cea329e6",
     "docs/manuals/assets/es/qc_summary.png": "a4974ac7bcedabbeb320a60d831856cea26f30d8d44f113b620198727f78c9d4",
     "docs/manuals/assets/es/qc_uav.png": "8a2c06804a098ac998c51a417657f946d05d39c6d95365f8243f1fe5edf4f82b",
     "docs/manuals/assets/es/qc_uav_summary.png": "346cbc26124dc4c495869069fb51a38e0d6bce36a3a9eee50a952d0c5c11805d",
@@ -242,6 +251,7 @@
     "docs/manuals/assets/pt/lineamientos.png": "80c4a3e6bc8f5181ba66942571f426d77249453849708cee7558e826347dadc2",
     "docs/manuals/assets/pt/manual_completo.png": "c17c3a48d448a81da8e1153903220a294f049b814a8890c1cd060253ed223e3a",
     "docs/manuals/assets/pt/no_unicidad.png": "0772dfd786d9ef5329cb8c6accb3fcfa12478879743dcd930d74623c761ab6b0",
+    "docs/manuals/assets/pt/processing-history.png": "8ee2b6ed22b664e328d4c2533aa84c9f692da1d25adbc0d9f58d43cfda8a15dc",
     "docs/manuals/assets/pt/qc_summary.png": "e8efb9cb8ca6de23f091b01b8944c4c4c7a277e2c4cf2e0bd14fc991f29be25e",
     "docs/manuals/assets/pt/qc_uav.png": "da81cd89e25472fcad81ee8162d6f6a2ea95051ef796e5d067462cdab427839d",
     "docs/manuals/assets/pt/qc_uav_summary.png": "1ae1f0ffdce781cb631dddca32ad8d24d573b27c0344fdfd9252ae0d569fc1cc",
@@ -269,8 +279,10 @@
   "ui_sources_sha256_lf": {
     "algorithms/source_depth.py": "42b382d8d0b946a279debe76f68cf96d804d68a9aad5f84a27083df814646803",
     "qgis_plugin/campaign_layout.py": "fc572d8d58d1e64ed9041231430072f49e817bc8d8d6fe6d1a6a9aa5efb31d49",
-    "qgis_plugin/inversion_layers.py": "b82d2328925bd99a4f4e8d18e763681235b73305f65c0fb764022603f8bca263",
-    "qgis_plugin/inversion_scene.py": "2235cd6d860aa3fe6fa96d8691a36dcc2a61a9126b55a0eb4bb2d35aa2a75693",
+    "qgis_plugin/inversion_layers.py": "270ef170896880ea5c65ec387b46d012fbdd2b8126e6307c9d1115ecf65a5423",
+    "qgis_plugin/inversion_scene.py": "26f951847b3ec823ae8a57241ee8c4967a60c38be6853e553eeee30cb48f39e2",
+    "qgis_plugin/plugin.py": "41278bb9b764f37e7357e27400833580bc22ccee93ee9f9ecd0514e4242c765a",
+    "qgis_plugin/processing_history.py": "60cb9717b644e5eb97608ecd52b265aede617d2a9d09586977b570bae0da1273",
     "qgis_plugin/survey_compensation_layers.py": "d558dcfe3cdaf0457cbca6e80f17869f624b696c448c95bef8476b8f4f6b12ca",
     "scripts/capture_documentation.py": "d3c062422b671a84b5e647e5651fd89a2ebfcda4e03e0c3830b7c625b887691a",
     "scripts/capture_kemess.py": "cc32b8262f9898610638c3a1d6eb090aaaf1ee87f72d78ea09b5ae51fab31d51",
@@ -279,34 +291,36 @@
     "scripts/kemess_images.py": "a84be53b69fa24c2be337ea773a11e14db98a210d25821991465a85fb33a55ec",
     "terraworkbench_core/channel_operations.py": "45b84e39fd5c381442879251142cec0aadc62999490f5a98c7af15f34d88d14b",
     "terraworkbench_core/inversion_scene.py": "2e6e15d7550f45181f2e701a7ddbe11a3a5da9639970866ff1e0fdd2f669558b",
-    "tests/qgis_campaign_flow_smoke.py": "48e2dc73a5dbec6f2ef39267211dcec9c86573f13b91428ca44c49f906d0c693",
+    "tests/qgis_campaign_flow_smoke.py": "560c2e174b44d0407fe28d2b0128e938535accc763cbb9dbddcf1e3b8d186fff",
     "tests/qgis_channel_operations_smoke.py": "3e7e8e5cda9057f3f6955242ed67c51869111c2230b6fd2e34be7f61aeaab61a",
-    "tests/qgis_inversion_viewer_smoke.py": "3176891e67c3a3459bcb43f772e3c290cb0e0f6e5db90d36beda86796bc5adae",
-    "tests/qgis_lineaments_smoke.py": "b3f6450194ce227a633881e65ca5c24275f05ec68db86e528734c615ae2a36c1",
-    "tests/qgis_survey_compensation_smoke.py": "96b869989d1cf0447258d2587811e55916915a20d43fa460d1d381a368805a5e",
+    "tests/qgis_inversion_viewer_smoke.py": "2decece840c807bf176f0d9069359a88129b4ff7052ae906111d5e6fd8696a87",
+    "tests/qgis_lineaments_smoke.py": "e1a2222af7a3e994640257de98f17ada643c68618001102a84efbd5c3fff78d4",
+    "tests/qgis_survey_compensation_smoke.py": "e00528c759dff9ca344d93a55ad011f83019b9564c81d3b60e56e75c6cab3ca4",
     "ui/channel_histogram_dialog.py": "6f045fb16e14c5138ffb5bfc78fe69756b57a65a8fdb95cf7d0b843222e918fd",
     "ui/channel_operation_dialog.py": "0a3720b7be850cb188007de7001655ddf72fce854caed8d36967ef159faf0360",
-    "ui/database_structure_dialog.py": "8d9601ebd60b1827c41785b6f7529f88e543feb7521311c312743a8e6384692e",
+    "ui/database_structure_dialog.py": "5753ef901d5d19cae7ec97d2bef67be1659d1a2db9e80afb365d6cecc63f30e7",
     "ui/database_tools_dialog.py": "77fa3061f0aeea9e18814857b71ccf75b2e3e796b983539622233af2d9e23c8d",
     "ui/evidence_api.py": "f991d5745f95635f8634cc21d172a8fd592629bdf72d328bd24ff2d7e474f1cc",
     "ui/full_manual.py": "57f209a65a66cc16d6f4c8a44703690e0d0c7c2d16df5fab00e4bcec5ead6513",
-    "ui/i18n.py": "9b7a521419fa03fefe62c716e194ded55f8493f09814886ef392c63dc868e707",
-    "ui/inversion_3d.py": "1c98061ddc711ef26b97ac10dc96d5632a131bb677d5ac6e36089597ad46dbf9",
+    "ui/i18n.py": "ca295ca1e6a2828f1c940f593a8c61cef7b08b98d2053c5941d2e72d9ad06f79",
+    "ui/inversion_3d.py": "23a70d7ac2fff3c90068f2f0e5ab33cb34012407801f66bfef847c90a11a8179",
     "ui/inversion_review.py": "abbf677629026791674dedeb39a24c803474d59cf5cf3f9296a42f1e09ac4003",
-    "ui/inversion_viewer.py": "18b119b0454a11ba2964e749d76309c29838792e8e68bf88dc22ad2782525790",
+    "ui/inversion_viewer.py": "9094820793106ad302f415c97a3f054ef16afe5367b7567e21d52d244e83c98c",
     "ui/lineament_text.py": "13478e6eed4ea166acfb8aa91744b0e809c1f42d0877198186a1cd1c4bbfae0d",
-    "ui/lineaments_dialog.py": "d6f8399c7a7e26366f93d90c92aca54e0b25e4a298e39409984ec2d0d1f22e96",
+    "ui/lineaments_dialog.py": "787c5dd7029c3fc96a324f2272e6869929eb2e8eb8148fa3f8f72caa4e69b812",
     "ui/manual_image_network.py": "e3a13bb7490b4f659bcff2e5e5e3c1fd996f70915ba32d006f31f46d05e1359d",
     "ui/manual_images.py": "7e9e886f96c22e9b1a36c4bb92f695f3ee3b78f9a5de08efcd57edc2d4bfac31",
-    "ui/settings_dialog.py": "890c76d979d33e51ed85577afa5a8e89cd46b19413e7f58c3e7ecdd6aeb72d79",
+    "ui/processing_history_dialog.py": "a64b8754d522644f25c317b5d86a1a1876982d0e3285cd1539a4edeb5f0de8c1",
+    "ui/settings_dialog.py": "0a5176372a92eaa36093bcae79af434b0fafdd26c70a694bf836391296de2383",
     "ui/survey_compensation_dialog.py": "34b08e84345fd3c8d037683a9f371f6e5ec819df51fb42a4472bb5ef7fc0f440",
-    "ui/survey_job_dialog.py": "50fba5f6ee056bc126a6f185cbd681828dbcdce275fa8028ba505154fbca3c4f",
-    "ui/survey_profile_dock.py": "2d8b9052d12c8bd3a3d8c6051c1465d146ffb2aa8ab3c72ca2b4b7c9b3f52f13",
+    "ui/survey_job_dialog.py": "76f9b5822b0805251bcbb7c602c136b799b08aa0dafe7501f10353558bf23757",
+    "ui/survey_job_radiometry.py": "867aabce2eeacf61312fc384db743f1ae51bb58d074f6897682f61b730147236",
+    "ui/survey_profile_dock.py": "2efdabc8804679c5eb80782d69681692f33327a417cc810d30a0a31613b72d09",
     "ui/survey_properties_dialog.py": "61d777c928304e77b10aa34f03187917a8a2199089bb84bf5916941a7c8110da",
     "ui/survey_sheet.py": "fa50a536d2957015d9b81b44c36ae3c006a3a4e857019e13308d38db63515807",
-    "ui/survey_workspace_dialog.py": "810d49c16d6c744085b6776b36295ffdb822ad912527ad8d45680c45c85f8a89",
+    "ui/survey_workspace_dialog.py": "7e50397b1607b5dccba7785ee425d15229fc0a6ba8c316a2d3e0c330d1bbfb9c",
     "ui/text_import_dialog.py": "1fff98ea398c05226507495791483e4d1a9a807accf2f14d6a67cf2d84cda4a1",
-    "ui/workflow_dock.py": "df1ad100131abefe69e9404125a9ee72ed59c49e09da450cd593588857376bee"
+    "ui/workflow_dock.py": "ee66d83de379894e950292a4c6cbf30ec8ffb65c932d520b3a7968e50102031a"
   },
   "database_rows": 2304,
   "refresh_provenance": {
@@ -4609,5 +4623,43 @@
       "kemess-visual-pt-08-stack.png": "0eda6574ab8793711747705f1273adc1c275f6a0158ac744e00cc5e49a2bec8d",
       "kemess-visual-pt-08-stack-sw.png": "c20568628636008a99b87de69e54d5f67054a5cdf8036949eb78c0f12559a2dd"
     }
+  },
+  "processing_history_source_reseal": {
+    "qgis_plugin/inversion_layers.py": "b82d2328925bd99a4f4e8d18e763681235b73305f65c0fb764022603f8bca263",
+    "ui/inversion_viewer.py": "6f47f462c3a860f8f1e4546b339c672623ee3eb33ec5860c1b6afb7cf2383ed9",
+    "ui/settings_dialog.py": "890c76d979d33e51ed85577afa5a8e89cd46b19413e7f58c3e7ecdd6aeb72d79",
+    "ui/survey_profile_dock.py": "2d8b9052d12c8bd3a3d8c6051c1465d146ffb2aa8ab3c72ca2b4b7c9b3f52f13",
+    "ui/survey_workspace_dialog.py": "810d49c16d6c744085b6776b36295ffdb822ad912527ad8d45680c45c85f8a89",
+    "ui/workflow_dock.py": "d7500fc89fa199309847fd2edb00d9d2b79496841eec50148eb0d6a4666a8a77",
+    "tests/qgis_lineaments_smoke.py": "f19504d1f023fd5e8a9eaa770594b14fce57ddf099d14e858388f21bfdeb5eb1"
+  },
+  "processing_history_viewer": {
+    "capture": "QGIS 3.44.12, Qt offscreen, isolated profile, synthetic CSV to RTP and TDR",
+    "smoke": "tests/qgis_processing_history_smoke.py",
+    "images": [
+      "docs/manuals/assets/en/processing-history.png",
+      "docs/manuals/assets/es/processing-history.png",
+      "docs/manuals/assets/pt/processing-history.png"
+    ],
+    "previous_ui_sources_sha256_lf": {
+      "ui/inversion_viewer.py": "915412dca94c6e43c10598a804f2e9c6b93e68f72af812ad904a978407efaf06",
+      "ui/survey_job_dialog.py": "50fba5f6ee056bc126a6f185cbd681828dbcdce275fa8028ba505154fbca3c4f",
+      "ui/workflow_dock.py": "0bf0c6764b0788c193f7120714dca5946b1f0e254acc6a54f4e7e23fa90db007"
+    }
+  },
+  "connected_microleveling_defaults": {
+    "qgis": "3.44.12-Solothurn",
+    "method": "Real SurveyStepDialog captured with ui/evidence_api.py, Qt offscreen, isolated profile",
+    "survey": "BAS tutorial",
+    "traverse_spacing_m": 15594.208852474567,
+    "wavelengths_m": [
+      58500.0,
+      194950.0
+    ],
+    "assets": [
+      "docs/guides/images/en-step-microlevel.png",
+      "docs/guides/images/es-step-microlevel.png",
+      "docs/guides/images/pt-step-microlevel.png"
+    ]
   }
 }

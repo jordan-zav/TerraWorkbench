@@ -1,6 +1,7 @@
-"""Session-local task audit; actual worker states, not simulated percentages."""
+"""Workspace task states and durable local run logs."""
 
 from datetime import datetime, timezone
+from pathlib import Path
 import time
 
 from qgis.PyQt.QtCore import QTimer, pyqtSignal
@@ -22,6 +23,8 @@ class TaskHistoryWidget(QWidget):
         super().__init__(parent)
         self.tr = translate
         self.records = []
+        self.workspace = None
+        self.run = None
         self.active = None
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -53,6 +56,39 @@ class TaskHistoryWidget(QWidget):
         self.timer.setInterval(500)
         self.timer.timeout.connect(self.tick)
         self.retranslate()
+
+    def use_workspace(self, folder):
+        self.workspace = Path(folder) if folder else None
+        if self.active is not None:
+            return
+        self.records.clear()
+        self.tree.clear()
+        if self.workspace:
+            logs = sorted((self.workspace / "logs").glob("*_*.log"))[-100:]
+            for path in logs:
+                if path.name.endswith(".1.log"):
+                    continue
+                try:
+                    with path.open("rb") as stream:
+                        first = stream.readline().decode("utf-8", errors="replace").rstrip()
+                        rotated = path.with_suffix(".1.log")
+                        if " [START] " not in first and rotated.is_file():
+                            with rotated.open(encoding="utf-8", errors="replace") as previous:
+                                first = previous.readline().rstrip()
+                        stream.seek(max(0, path.stat().st_size - 4096))
+                        tail = stream.read().decode("utf-8", errors="replace").splitlines()
+                    title = first.split(" [START] ", 1)[1]
+                except (OSError, IndexError):
+                    continue
+                last = tail[-1] if tail else first
+                state = next((state for tag, state in (("END", "completed"), ("FAILED", "failed"),
+                                                      ("CANCELLED", "cancelled")) if f" [{tag}] " in last), "running")
+                item = QTreeWidgetItem([title, self._state_label(state), "—", "—"])
+                self.tree.addTopLevelItem(item)
+                self.records.append(dict(item=item, state=state, started=first.split()[0], message="", path=path))
+        if self.tree.topLevelItemCount():
+            self.tree.setCurrentItem(self.tree.topLevelItem(self.tree.topLevelItemCount() - 1))
+        self._update_summary()
 
     def retranslate(self):
         self.cancel.setText(
@@ -89,6 +125,9 @@ class TaskHistoryWidget(QWidget):
     def _update_summary(self):
         if self.active is not None:
             self.tick()
+        elif self.workspace is not None:
+            self.toggle.setText(self.tr("Tasks · workspace history ({n})", "Tareas · historial de la base ({n})",
+                                       "Tarefas · histórico do banco ({n})").format(n=len(self.records)))
         elif self.records:
             self.toggle.setText(
                 self.tr(
@@ -119,6 +158,11 @@ class TaskHistoryWidget(QWidget):
             "item": item,
             "rows": None,
         }
+        if self.workspace:
+            from ..terraworkbench_core.provenance import Run
+
+            self.run = Run(title, self.workspace)
+            record["path"] = self.run.path
         self.records.append(record)
         self.tree.addTopLevelItem(item)
         if len(self.records) > 100:
@@ -152,6 +196,11 @@ class TaskHistoryWidget(QWidget):
         record["finished"] = datetime.now(timezone.utc).isoformat()
         record["item"].setText(1, self._state_label(state))
         record["item"].setToolTip(0, record["message"])
+        if self.run:
+            self.run.write("INFO", record["message"])
+            status = "END" if state == "completed" else "CANCELLED" if state == "cancelled" else "FAILED"
+            self.run.write(status, state)
+            self.run = None
         self.active = None
         self.cancel.setEnabled(False)
         self._update_summary()
@@ -173,6 +222,11 @@ class TaskHistoryWidget(QWidget):
 
     def selected(self, item, previous=None):
         record = next((r for r in self.records if r["item"] is item), None)
-        self.message.setPlainText(
-            (record["started"] + "\n" + record["message"]) if record else ""
-        )
+        message = (record["started"] + "\n" + record["message"]) if record else ""
+        if record and record.get("path"):
+            try:
+                with record["path"].open(encoding="utf-8", errors="replace") as stream:
+                    message = stream.read(5 * 1024 * 1024)
+            except OSError:
+                pass
+        self.message.setPlainText(message)

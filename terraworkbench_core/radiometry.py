@@ -12,6 +12,42 @@ import numpy as np
 
 
 DEFAULT_DOSE_COEFFICIENTS = (13.078, 5.675, 2.494)
+IAEA_STRIPPING_GRADIENTS = (0.00049, 0.00065, 0.00069)
+
+
+def stp_clearance(height_m, temperature_c, pressure_kpa):
+    """Equivalent terrain clearance in metres at 0 C and 101.325 kPa (IAEA 5.13)."""
+    height, temperature, pressure = np.broadcast_arrays(
+        *[np.asarray(value, float) for value in (height_m, temperature_c, pressure_kpa)]
+    )
+    if np.any(height < 0) or np.any(temperature <= -273.15) or np.any(pressure <= 0):
+        raise ValueError("STP height requires nonnegative clearance, T > -273.15 C and P > 0 kPa.")
+    return height * (273.15 / (273.15 + temperature)) * (pressure / 101.325)
+
+
+def profile_hann(values, segments, points):
+    """Smooth contiguous finite segments with a normalized Hann window and reflected edges."""
+    values = np.asarray(values, float)
+    segments = np.asarray(segments)
+    if values.ndim != 1 or segments.shape != values.shape:
+        raise ValueError("Filtering requires one segment ID per sample.")
+    if int(points) != points or not 1 <= points <= 1001 or points % 2 == 0:
+        raise ValueError("Hann length must be an odd integer from 1 to 1001.")
+    if points == 1 or not values.size:
+        return values.copy()
+    from scipy.ndimage import convolve1d
+
+    weights = np.hanning(int(points))
+    weights /= weights.sum()
+    finite = np.isfinite(values)
+    boundaries = np.r_[0, np.flatnonzero(
+        (segments[1:] != segments[:-1]) | (finite[1:] != finite[:-1])
+    ) + 1, values.size]
+    filtered = values.copy()
+    for start, stop in zip(boundaries[:-1], boundaries[1:]):
+        if finite[start]:
+            filtered[start:stop] = convolve1d(values[start:stop], weights, mode="reflect")
+    return filtered
 
 
 def live_time_correction(count_rate, live_time_ms, sample_interval_ms=1000.):
@@ -178,10 +214,21 @@ def ternary_rgb(
 def dead_time_correction(count_rate, dead_time_seconds):
     """Apply the non-paralyzable detector dead-time correction."""
     observed = np.asarray(count_rate, dtype=np.float64)
-    denominator = 1.0 - float(dead_time_seconds) * observed
+    return observed * dead_time_factor(observed, dead_time_seconds)
+
+
+def dead_time_factor(total_rate, dead_time_seconds):
+    """Correction factor shared by all windows of the same detector."""
+    observed = np.asarray(total_rate, dtype=np.float64)
+    dead_time = float(dead_time_seconds)
+    if not np.isfinite(dead_time) or dead_time < 0:
+        raise ValueError("Dead time must be finite and nonnegative in seconds.")
+    if np.isinf(observed).any() or np.any(observed < 0):
+        raise ValueError("Detector total rate must be nonnegative, finite or NaN.")
+    denominator = 1.0 - dead_time * observed
     if np.any(np.isfinite(observed) & (denominator <= 0.0)):
         raise ValueError("dead time and count rate produce a non-positive denominator")
-    return observed / denominator
+    return 1.0 / denominator
 
 
 def background_correction(count_rate, aircraft=0.0, cosmic=0.0, radon=0.0):
@@ -221,9 +268,9 @@ def sensitivity_calibration(corrected_count_rate, sensitivity, offset=0.0):
 def spectral_unmix(observed_k, observed_u, observed_th, cross_talk):
     """Solve a user-supplied 3x3 window-response system for true channel rates."""
     matrix = np.asarray(cross_talk, dtype=np.float64)
-    if matrix.shape != (3, 3) or not np.all(np.isfinite(matrix)):
+    if matrix.shape[-2:] != (3, 3) or not np.all(np.isfinite(matrix)):
         raise ValueError("window response matrix must be finite and 3x3")
-    if np.linalg.cond(matrix) > 1e10:
+    if np.any(np.linalg.cond(matrix) > 1e10):
         raise ValueError("window response matrix is singular or ill-conditioned")
     k, u, th = np.broadcast_arrays(
         np.asarray(observed_k, dtype=np.float64),
@@ -233,8 +280,43 @@ def spectral_unmix(observed_k, observed_u, observed_th, cross_talk):
     flat = np.stack((k.ravel(), u.ravel(), th.ravel()))
     result = np.full_like(flat, np.nan)
     valid = np.all(np.isfinite(flat), axis=0)
-    result[:, valid] = np.linalg.solve(matrix, flat[:, valid])
+    if matrix.ndim == 2:
+        result[:, valid] = np.linalg.solve(matrix, flat[:, valid])
+    else:
+        matrices = np.broadcast_to(matrix, k.shape + (3, 3)).reshape(-1, 3, 3)
+        result[:, valid] = np.linalg.solve(matrices[valid], flat[:, valid].T[..., None])[..., 0].T
     return result.reshape((3,) + k.shape)
+
+
+def strip_airborne_windows(k, u, th, *, alpha, beta, gamma, a=0, b=0, g=0,
+                           height_m=0, gradients=IAEA_STRIPPING_GRADIENTS):
+    """Solve the airborne response in K/U/Th order (IAEA 5.11).
+
+    Alpha is Th into U, beta Th into K, gamma U into K. Reverse
+    terms a, b and g are U into Th, K into Th and K into U.
+    """
+    height = np.asarray(height_m, float)
+    if np.any(height < 0) or np.isinf(height).any():
+        raise ValueError("Stripping height must be nonnegative in metres.")
+    slope_a, slope_b, slope_g = gradients
+    matrix = np.zeros(height.shape + (3, 3))
+    h = np.where(np.isfinite(height), height, 0)
+    matrix[..., 0, :] = np.stack((np.ones_like(h), gamma + h * slope_g, beta + h * slope_b), axis=-1)
+    matrix[..., 1, 0], matrix[..., 1, 1], matrix[..., 1, 2] = g, 1, alpha + h * slope_a
+    matrix[..., 2, :] = (b, a, 1)
+    return spectral_unmix(np.where(np.isfinite(height), k, np.nan), u, th, matrix)
+
+
+def upward_radon_proxy(upward_u, downward_u, downward_th, *, a1, a2, au, ath, bu=0, bth=0):
+    """Return radon contribution in downward U cps from filtered windows.
+
+    Terms follow the upward-detector balance in DB413TR section 5.2.
+    Inputs have already been corrected for aircraft and cosmic background.
+    """
+    determinant = au - a1 - a2 * ath
+    if not np.isfinite(determinant) or abs(determinant) <= 1e-8 * max(1, abs(au)):
+        raise ValueError("Upward detector calibration cannot distinguish radon.")
+    return (upward_u - a1 * downward_u - a2 * (downward_th - bth) - bu) / determinant
 
 
 def channel_qc(values, expected_minimum=0.0):
@@ -308,8 +390,7 @@ def correct_survey_record(
     correction. Return the record and a flag for finite outputs.
     """
     if dead_time > 0.0:
-        corrected_total = dead_time_correction([total_count], dead_time)[0]
-        counts = np.asarray(raw) * (corrected_total / total_count)
+        counts = np.asarray(raw) * dead_time_factor(total_count, dead_time)
     else:
         counts = np.asarray(raw, dtype=np.float64)
     counts = np.asarray(

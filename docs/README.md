@@ -5,6 +5,7 @@
 | 1. Import a survey / Importar un levantamiento / Importar um levantamento | [Quick start](guides/en/quick_start.md) | [Inicio rápido](guides/es/quick_start.md) | [Início rápido](guides/pt/quick_start.md) |
 | 2. Follow a tutorial / Seguir un tutorial / Seguir um tutorial | [QGIS workflows](guides/en/README.md) | [Flujos QGIS](guides/es/README.md) | [Fluxos QGIS](guides/pt/README.md) |
 | Gravity workflow / Flujo gravimétrico / Fluxo gravimétrico | [Gravity](guides/en/gravity_workflow.md) | [Gravimetría](guides/es/gravity_workflow.md) | [Gravimetria](guides/pt/gravity_workflow.md) |
+| Airborne radiometry / Radiometría aérea / Radiometria aérea | [Radiometry](guides/en/radiometry_workflow.md) | [Radiometría](guides/es/radiometry_workflow.md) | [Radiometria](guides/pt/radiometry_workflow.md) |
 | 3. Look up a tool / Consultar una herramienta / Consultar uma ferramenta | [Tool reference](guides/en/tool_reference.md) | [Referencia](guides/es/tool_reference.md) | [Referência](guides/pt/tool_reference.md) |
 | 4. Read the complete manual / Leer el manual completo / Ler o manual completo | [Manual](manuals/en/README.md) | [Manual](manuals/es/README.md) | [Manual](manuals/pt/README.md) |
 

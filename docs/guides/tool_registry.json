@@ -110,6 +110,13 @@
         "domain": "SPATIAL / LOCAL WINDOW"
       },
       {
+        "key": "processing:CoastalBouguerAlgorithm",
+        "id": "terraworkbench:coastal_bouguer",
+        "name": "Marine and coastal Bouguer anomaly",
+        "catalog": false,
+        "group": "Survey data preparation"
+      },
+      {
         "key": "processing:CompleteBouguerAnomalyAlgorithm",
         "id": "terraworkbench:complete_bouguer_anomaly",
         "name": "08 Complete Bouguer anomaly — land",
@@ -738,6 +745,10 @@
     ],
     "actions": [
       {
+        "key": "menu:history_action",
+        "name": "View processing history"
+      },
+      {
         "key": "menu:inversion_viewer_action",
         "name": "Inversion viewer"
       },
@@ -880,6 +891,13 @@
         "catalog": true,
         "group": "Suavizado espacial",
         "domain": "ESPACIAL / VENTANA LOCAL"
+      },
+      {
+        "key": "processing:CoastalBouguerAlgorithm",
+        "id": "terraworkbench:coastal_bouguer",
+        "name": "Anomalía de Bouguer marina y costera",
+        "catalog": false,
+        "group": "Preparación de datos de levantamiento"
       },
       {
         "key": "processing:CompleteBouguerAnomalyAlgorithm",
@@ -1510,6 +1528,10 @@
     ],
     "actions": [
       {
+        "key": "menu:history_action",
+        "name": "Ver historial de procesamiento"
+      },
+      {
         "key": "menu:inversion_viewer_action",
         "name": "Visor de inversiones"
       },
@@ -1652,6 +1674,13 @@
         "catalog": true,
         "group": "Suavização espacial",
         "domain": "ESPACIAL / JANELA LOCAL"
+      },
+      {
+        "key": "processing:CoastalBouguerAlgorithm",
+        "id": "terraworkbench:coastal_bouguer",
+        "name": "Anomalia Bouguer marinha e costeira",
+        "catalog": false,
+        "group": "Preparação de dados de levantamento"
       },
       {
         "key": "processing:CompleteBouguerAnomalyAlgorithm",
@@ -2282,6 +2311,10 @@
     ],
     "actions": [
       {
+        "key": "menu:history_action",
+        "name": "Ver histórico de processamento"
+      },
+      {
         "key": "menu:inversion_viewer_action",
         "name": "Visualizador de inversões"
       },
@@ -2317,19 +2350,19 @@
   },
   "sources": {
     "algorithms/__init__.py": "c6e35cec74f590e859acebe9b470e4f4ea6f913758dfc2f4ac601cf936b5b13e",
-    "algorithms/base.py": "a168cf9229fbc2939bbddd19d8a122b0e89d061e6a5a0684ce3de7c3efd2b2c8",
+    "algorithms/base.py": "cd39a0b043a0391540564cb119c106434bef68cf4e6988a00ced91481a16f650",
     "algorithms/bouguer.py": "27c4d2084068b333a158907f515894aa7c4f6a97f250dc4fcf7ba96d87165678",
     "algorithms/campaign_layout.py": "b47aa5bc5c7ba47dd593a9d74e116b4509460d82f18db6f2a454dda700cbbc5c",
     "algorithms/directional_dwt.py": "f7de023db8ee54a90f5dee22f27f71619fcfda234c2a6a68d9b9f4ad5427e388",
     "algorithms/equivalent_sources.py": "b5eafff73bc7eae66ab1663d1f019d484f1712384218fd1a569ff1cb07ab6289",
     "algorithms/gravity_corrections.py": "d62dbe6a47ed355ce0bee1e21dcbbd9f85e11339114de132fa31ff7cfcc4c2d5",
     "algorithms/gravity_filters.py": "3251cac4623ee55f03f60cd77798af46161962a963fb15d4b1fd3268116b61d9",
-    "algorithms/inversion.py": "884857dd3aa794b06f1a88b6cff0329a77baf4c25c7da93b857fb64f3546ef08",
-    "algorithms/inversion_viewer.py": "81c1d771b5c64bba484dd09b19c8e2f8b74c3b5a43329f86f17eee1b29ba7120",
+    "algorithms/inversion.py": "b9b1b278bf9018ef68b4eb95ef2bf9e45e11604038f41d5657c4783c14a9f0a3",
+    "algorithms/inversion_viewer.py": "3038be96a38a7a67c1e6d47e46097cf862dc0aff9dc3abd2bcdfb59f4c951c68",
     "algorithms/line_leveling.py": "4e449edbb769b76fd411648a84b86ebd40ce45644d2f04f5f955b1e7c2d39cb5",
-    "algorithms/lineaments.py": "b7d4b28c5fb2480bf54e7b224417d5e4bef831f8f3103c8890060525fd1ec9e4",
+    "algorithms/lineaments.py": "4b288c8e34f6def875efb26b1beef66e7154aeaf9cce183597f7080293f93613",
     "algorithms/magnetic_filters.py": "bb1c7d6e76a71a8d9a6eb2ffe77fafc483f33a27cb2831417e0755c0a429d175",
-    "algorithms/magnetic_transforms.py": "3fa58b5d9d0c9bf65c2f9d543a3b9b25b7e65a51fdbcc5d63c5227dbf9f444aa",
+    "algorithms/magnetic_transforms.py": "f537e5eb7a2abdd8f25c4caa1f6c2760cb45c18bbee984c74a50684213cb904c",
     "algorithms/microleveling.py": "ee436cbbe0c4e1b730286b5eacd977f36987010094b78166f1ac015563174db4",
     "algorithms/preprocessing.py": "2f63a0a9418ea13f31e10d0ba6e859d6ad683afba1724d57d80ba115b7b6e359",
     "algorithms/radiometric_survey.py": "19fdbaedc9463abaec56528aabad11f7ae311c3816ddf39c48622560c8fc1cbe",
@@ -2338,19 +2371,21 @@
     "algorithms/source_depth.py": "cdd0bf5d8186cc84a456e02c8daff01d6d6d9ca1e3fec3084a821f7d9ef57442",
     "algorithms/spatial_filters.py": "bdface1fa3b0ca86f30de4d587ab5ce85cc2ffa8c62ee1d8d7421cf1dda57bbc",
     "algorithms/spectral_filters.py": "f22e9494851f685d00130d5879b93ef48e11c812231d54879a9a21cc2ce9f567",
-    "algorithms/survey_corrections.py": "bc7d2e0715030a724897b3a7e3359ff45df1bb6c1c5b47f300c05cac5319778a",
-    "algorithms/survey_gridding.py": "90ea68a4f6526fb5852a8deb8b369e642faf0bb376ea99447ea21b9335256185",
+    "algorithms/survey_corrections.py": "a58ca783827b99b4bb7458fa16c1f3ae01e18d40a54ab0d8592280076b345303",
+    "algorithms/survey_gridding.py": "98b8238c97b433c5f60c0fcdd98d783da9bee3b175b54e1f13bbccfb79ce1bb9",
     "algorithms/survey_job.py": "5d0ae874a6a93ed4a712269c2857a5806587ac0d19351ca3b09f9979911947ce",
     "algorithms/transforms.py": "767b95f9291501400de5dfae332a6f4cc573433f01ad225a4dd21fa5622509aa",
-    "qgis_plugin/plugin.py": "389f4f04cd64328793cbb8d12c7f3212213275d3e0db763d1079b7ecf4cd6451",
-    "qgis_plugin/provider.py": "e130fd5039d62e178a4ed460eb1112c73de478d9397bf5281ee0b5953722f22d",
+    "qgis_plugin/plugin.py": "a109be65273b70ec594827d8a1978df6c41be589359d4a3ac22db2bdd199f3e6",
+    "qgis_plugin/provider.py": "e6b52274b3c0d77046f7e8c1356b6160f69233e01b622472689de748bca96ccc",
     "terraworkbench_core/database_operations.py": "a79f2eb31557730cddd8d33f209422fbc83abb86bed6b1147dee844b546a49a6",
-    "terraworkbench_core/survey_jobs.py": "3bfa1db1d15943617dcf5c9b55a5f3d6e1aa2498bfe2bca9ac1eca2710d0d931",
-    "ui/database_structure_dialog.py": "9a10160b8640b6954435c99d7628924814462c03b5433a9aaa7b3364dfa4454b",
+    "terraworkbench_core/survey_job_radiometry.py": "6a062cf643387f93cb05b5505d3868bc9bbcf614bfaf1644419f89f96e9f20b3",
+    "terraworkbench_core/survey_jobs.py": "30de950328e1f14ad8baa5db73205a8279d3e3961d78c6cb45b4746e9725b0c1",
+    "ui/database_structure_dialog.py": "6633996576d0a28e5007aab90dc1ac5fb4276949c3d43cec93f13fd69a12ae9c",
     "ui/database_tools_dialog.py": "700fcdfb73860a0216637d97bd976b689c75744879c4194d11ddf249c5607d16",
     "ui/filter_search.py": "68fb292968e81d14ca13a546513c2d711f930792ce876c0eb9dfd353a71ddbea",
-    "ui/i18n.py": "4a7ca65159e63e6512c106197ec0a8839933189be3490fd3e3eef768fee1f0a1",
-    "ui/survey_job_dialog.py": "e0c637489fe32a11fa5a4b6c7c23631fe2a9babf440c272e1d125d9d66bd497e",
-    "ui/workflow_dock.py": "0e8954b2bd945ce37ef8704506385af025dc808be6a55e76213af10cf53cc6f6"
+    "ui/i18n.py": "e2f4ffa94966f3b99a527f5c585d64cb7ef04d1b9e4d716b751746d1a68f1376",
+    "ui/survey_job_dialog.py": "42f5eba4d182e9b79768a27dd49826cf381544ed68eab4e67764af091f24a4e3",
+    "ui/survey_job_radiometry.py": "b4e308a708661d2e36119f5e3529b72443068d3ca87ee1b030591e2b0fccb05e",
+    "ui/workflow_dock.py": "dd134714e1560adea467bd0590e18427ef514f6275902e6b822a8f7baf018992"
   }
 }

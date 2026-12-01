@@ -206,7 +206,7 @@ def set_terrain_opacity(layer, opacity):
     layer.trigger3DUpdate()
 
 
-def load_scene(record, model, group, *, opacity=.92, voxel_size=10.):
+def load_scene(record, model, group, *, opacity=.92, voxel_size=10., layer_names=None):
     from qgis.core import (
         Qgis, QgsProject, QgsVectorLayer, QgsSingleSymbolRenderer, QgsMarkerSymbol,
         QgsLineSymbol, QgsFillSymbol, QgsGraduatedSymbolRenderer, QgsRendererRange,
@@ -223,8 +223,12 @@ def load_scene(record, model, group, *, opacity=.92, voxel_size=10.):
     for name, _kind in record["layers"]:
         low, high, stops = scene_ramp(record, model, section=name == "section")
         edges = np.linspace(low, high, 33)
-        title = f'{inversion_scene_part_label(name)} · {inversion_property_label(record["property"])} ({record["units"]}) · Z ×{record["exaggeration"]:g}'
-        layer = QgsVectorLayer(record["path"]+f"|layername={name}_display", title, "ogr")
+        title = f'{inversion_scene_part_label(name)} · {inversion_property_label(record["property"])} ({record["units"]})'
+        layer = QgsVectorLayer(
+            record["path"] + f"|layername={name}_display",
+            (layer_names or {}).get(name, title),
+            "ogr",
+        )
         if not layer.isValid():
             raise ValueError("Cannot load scene layer")
         root = QgsRuleBased3DRenderer.Rule(None)

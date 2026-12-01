@@ -63,6 +63,8 @@ class PotentialFieldInversionBase(ProcessingAlgorithmBase):
     FIELD_DECLINATION = "FIELD_DECLINATION"
     DISK_SENSITIVITIES = "DISK_SENSITIVITIES"
     REGULARIZATION_NORM = "REGULARIZATION_NORM"
+    MVI_REGULARIZATION = "MVI_REGULARIZATION"
+    MVI_REGULARIZATION_MODES = ("componentwise", "amplitude")
     IRLS_ITERATIONS = "IRLS_ITERATIONS"
     REFERENCE_VALUE = "REFERENCE_VALUE"
     OUTPUT = "OUTPUT"
@@ -203,7 +205,14 @@ class PotentialFieldInversionBase(ProcessingAlgorithmBase):
                 maxValue=100,
             )
         )
-        if self.KIND != "mvi":
+        if self.KIND == "mvi":
+            self.addParameter(QgsProcessingParameterEnum(
+                self.MVI_REGULARIZATION,
+                self.tr("MVI regularization"),
+                options=[self.tr("By vector component"), self.tr("By amplitude")],
+                defaultValue=0,
+            ))
+        else:
             self.addParameter(QgsProcessingParameterNumber(
                 self.REGULARIZATION_NORM,
                 self.tr("Regularization norm p (2 = smooth; lower = compact)"),
@@ -427,6 +436,12 @@ class PotentialFieldInversionBase(ProcessingAlgorithmBase):
                 regularization_norm=self.parameterAsDouble(parameters, self.REGULARIZATION_NORM, context) if self.KIND != "mvi" else 2.0,
                 irls_iterations=self.parameterAsInt(parameters, self.IRLS_ITERATIONS, context) if self.KIND != "mvi" else 0,
                 reference_value=self.parameterAsDouble(parameters, self.REFERENCE_VALUE, context) if self.KIND != "mvi" else 0.0,
+                mvi_regularization=(
+                    self.MVI_REGULARIZATION_MODES[
+                        self.parameterAsEnum(parameters, self.MVI_REGULARIZATION, context)
+                    ]
+                    if self.KIND == "mvi" else "amplitude"
+                ),
             )
         except Exception as error:
             raise QgsProcessingException(f"SimPEG inversion failed: {error}") from error

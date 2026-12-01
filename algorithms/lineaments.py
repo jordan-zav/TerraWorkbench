@@ -59,6 +59,7 @@ class LineamentsAlgorithm(QgsProcessingAlgorithm):
             raster = str(Path(output).with_suffix('.anisotropy.tif'))
         try:
             execute(grid,output,raster=raster,cancelled=feedback.isCanceled,
+                    feedback=feedback,tool='terraworkbench:'+self.name(),
                     route=route,
                     method=method,preparation=self.preparations[self.parameterAsEnum(parameters,'PREPARE',context)],
                     threshold=threshold,

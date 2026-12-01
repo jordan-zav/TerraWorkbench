@@ -4,7 +4,11 @@
   "script": "tests/qgis_gravity_workflow_smoke.py",
   "sample": {
     "gravity_workflow.csv": "c70addd637bbef91f6764a2f5091bdf36f6b2f5ba874097a0b6ff6e05ea20c78",
-    "gravity_dem.tif": "310bb1ce68532ddb1926bf49c871324e2da5162ea3834b6d024779a77bdb8957"
+    "gravity_dem.tif": "310bb1ce68532ddb1926bf49c871324e2da5162ea3834b6d024779a77bdb8957",
+    "gravity_tide.csv": "e22f30c9d39a6618b9a708086e381173f125f1f1d8038f81b16ad31746a6299f",
+    "gravity_multibase.csv": "c4893e61b1e5ea5a208dde88dbe0ea39c7b99ed6707825ef42c9e03da0ee166e",
+    "gravity_coastal.csv": "adb20ada882f6eeb4e5854c47a85a3795995ad4800d93c86119bdde21667a62c",
+    "gravity_coastal_dem.tif": "dc18d9b4d72382ffe896a3a0f72dd212f6db776e09541adcff42a5a7f8ec6c6f"
   },
   "captures": [
     {
@@ -12,12 +16,35 @@
       "sha256": "b98b5e7559f3df0d8eb84387e0f3a3083fcecb430add5a3795de11d3a6fef01e"
     },
     {
+      "asset": "gravity-en-coastal-complete.png",
+      "sha256": "e718318854f46d0b7748389938fa0c64c78854041964ed449dae9dc78df1723d",
+      "refreshed_coastal_bouguer": {
+        "code_commit": "8ae3543d7c98a80d3fb9666512230624f9cfc536",
+        "script": "tests/qgis_gravity_workflow_smoke.py",
+        "options": "--bouguer-forms-only"
+      }
+    },
+    {
+      "asset": "gravity-en-coastal-processing.png",
+      "sha256": "a1e3bf220235c55a54bdade9d8b96890fd17a04bbdbce46fa47bed843dc6e202",
+      "refreshed_coastal_bouguer": {
+        "code_commit": "8ae3543d7c98a80d3fb9666512230624f9cfc536",
+        "script": "tests/qgis_gravity_workflow_smoke.py",
+        "options": "--bouguer-forms-only"
+      }
+    },
+    {
       "asset": "gravity-en-complete-result.png",
       "sha256": "779d87407d657e4d6d5b8684da535d071469b3261ae697be3723c177e0b8fdc7"
     },
     {
       "asset": "gravity-en-complete.png",
-      "sha256": "d1b7b5c7ccde3321c95faf02db63faa40824148e5a1eea481749382e1a06e8a1"
+      "sha256": "5a7ccd315e6c07fb876e4471bd3402cd316c55211790f6e73193b10fe4d39588",
+      "refreshed_coastal_bouguer": {
+        "code_commit": "8ae3543d7c98a80d3fb9666512230624f9cfc536",
+        "script": "tests/qgis_gravity_workflow_smoke.py",
+        "options": "--bouguer-forms-only"
+      }
     },
     {
       "asset": "gravity-en-continuation-result.png",
@@ -104,6 +131,24 @@
       "sha256": "f6a1ddb8d9f6d1b535e59ba318658b41be41dabdfa00bf8759e145ef6cf2841a"
     },
     {
+      "asset": "gravity-en-network-form.png",
+      "sha256": "8e567ad004ee0bacf55aeaccd31059ed226a29d6c86a2e749722a4d66e07436f",
+      "refreshed_2026_12_01": {
+        "code_commit": "a58ba85838dfe40ab50818b440d1c4c68e131bb4",
+        "script": "tests/qgis_gravity_workflow_smoke.py",
+        "options": "--correction-forms-only"
+      }
+    },
+    {
+      "asset": "gravity-en-network-result.png",
+      "sha256": "7e25ca940a64b6bf0dc175334c7bb8f23ccf6739839b68f1dccc450a08621089",
+      "refreshed_2026_12_01": {
+        "code_commit": "a58ba85838dfe40ab50818b440d1c4c68e131bb4",
+        "script": "tests/qgis_gravity_workflow_smoke.py",
+        "options": "--correction-forms-only"
+      }
+    },
+    {
       "asset": "gravity-en-normal-result.png",
       "sha256": "641eab1ac7abca36e4b4919f1ea2130656cce383d83bb468c5137f9338c581f0"
     },
@@ -117,7 +162,12 @@
     },
     {
       "asset": "gravity-en-record.png",
-      "sha256": "b103be203670c2ac65961da9f7c4b4c86acb9c8d18a31dc25fde1e48cbffc195"
+      "sha256": "36785ffbb9c0d8d8e96ec61968b6767c47653de3993603e889b0969c810fa8cf",
+      "refreshed_2026_12_01": {
+        "code_commit": "a58ba85838dfe40ab50818b440d1c4c68e131bb4",
+        "script": "tests/qgis_gravity_workflow_smoke.py",
+        "options": "--correction-forms-only"
+      }
     },
     {
       "asset": "gravity-en-residual-result.png",
@@ -137,11 +187,43 @@
     },
     {
       "asset": "gravity-en-simple.png",
-      "sha256": "1abefb69dc362ca0cc03b1a497261fb86512e8d2d90872cabc9bbfb08bd550c0"
+      "sha256": "a64df87e33b7e20c57b4f098d5245da0106b310d9d8920b31e67ab531cd19bb7",
+      "refreshed_coastal_bouguer": {
+        "code_commit": "8ae3543d7c98a80d3fb9666512230624f9cfc536",
+        "script": "tests/qgis_gravity_workflow_smoke.py",
+        "options": "--bouguer-forms-only"
+      }
+    },
+    {
+      "asset": "gravity-en-tide-form.png",
+      "sha256": "a8a111a4b4aa67d747e7f282f2457b39d11fb18b5e485ab4983dd50b22fdc10e",
+      "refreshed_2026_12_01": {
+        "code_commit": "a58ba85838dfe40ab50818b440d1c4c68e131bb4",
+        "script": "tests/qgis_gravity_workflow_smoke.py",
+        "options": "--correction-forms-only"
+      }
     },
     {
       "asset": "gravity-es-chain-result.png",
       "sha256": "afc60fc4a6e86c6b31ba61360467cbc88cfe890dae78cff35afa745d60e8b706"
+    },
+    {
+      "asset": "gravity-es-coastal-complete.png",
+      "sha256": "e1c98564b95aca9359442f6ea8fcab1f239fe7c91496b85f83dfb08983d94b05",
+      "refreshed_coastal_bouguer": {
+        "code_commit": "8ae3543d7c98a80d3fb9666512230624f9cfc536",
+        "script": "tests/qgis_gravity_workflow_smoke.py",
+        "options": "--bouguer-forms-only"
+      }
+    },
+    {
+      "asset": "gravity-es-coastal-processing.png",
+      "sha256": "d15ba223c009fe3e9866f5d49d9823bc0dc3858866e914fddcd4168759f7d16d",
+      "refreshed_coastal_bouguer": {
+        "code_commit": "8ae3543d7c98a80d3fb9666512230624f9cfc536",
+        "script": "tests/qgis_gravity_workflow_smoke.py",
+        "options": "--bouguer-forms-only"
+      }
     },
     {
       "asset": "gravity-es-complete-result.png",
@@ -149,7 +231,12 @@
     },
     {
       "asset": "gravity-es-complete.png",
-      "sha256": "ab07f37b18ffd74e61baa71510e312d7a264523aa02e388344738873880fd92a"
+      "sha256": "948f5667507144cc672752871f3466e633ff0d04ca432212a878786ae5a69801",
+      "refreshed_coastal_bouguer": {
+        "code_commit": "8ae3543d7c98a80d3fb9666512230624f9cfc536",
+        "script": "tests/qgis_gravity_workflow_smoke.py",
+        "options": "--bouguer-forms-only"
+      }
     },
     {
       "asset": "gravity-es-continuation-result.png",
@@ -236,6 +323,24 @@
       "sha256": "f0b88a7ab41d9aedaff047d13585d02b957c45d5413e1c7f83b9e8012c3d7514"
     },
     {
+      "asset": "gravity-es-network-form.png",
+      "sha256": "7764bfd09df9b99f6a571ce51f2bf25c127107d005ff3c5e103126c7e8940bef",
+      "refreshed_2026_12_01": {
+        "code_commit": "a58ba85838dfe40ab50818b440d1c4c68e131bb4",
+        "script": "tests/qgis_gravity_workflow_smoke.py",
+        "options": "--correction-forms-only"
+      }
+    },
+    {
+      "asset": "gravity-es-network-result.png",
+      "sha256": "912ab5bb2316026bf78c87228ce1b3a01fb1d6eaa174218a11735695b2519331",
+      "refreshed_2026_12_01": {
+        "code_commit": "a58ba85838dfe40ab50818b440d1c4c68e131bb4",
+        "script": "tests/qgis_gravity_workflow_smoke.py",
+        "options": "--correction-forms-only"
+      }
+    },
+    {
       "asset": "gravity-es-normal-result.png",
       "sha256": "cf7bd44d44d0063acc7c2b098d5c87c6ff82b7e8e1e9f5f478a3357ae5192e94"
     },
@@ -249,7 +354,12 @@
     },
     {
       "asset": "gravity-es-record.png",
-      "sha256": "c2178979db51f868c02fd5caab03afa7350d91e13a0e8e79ec44f133673f613f"
+      "sha256": "a9accc7c17c6984cbbde3347780e4482aee72fb6233ed3737fb1ea5b8fba93c7",
+      "refreshed_2026_12_01": {
+        "code_commit": "a58ba85838dfe40ab50818b440d1c4c68e131bb4",
+        "script": "tests/qgis_gravity_workflow_smoke.py",
+        "options": "--correction-forms-only"
+      }
     },
     {
       "asset": "gravity-es-residual-result.png",
@@ -269,11 +379,43 @@
     },
     {
       "asset": "gravity-es-simple.png",
-      "sha256": "45ba5477d0b3bd4097ff2ce83d78c3890b9bfe9d1474cde285e89836898074e9"
+      "sha256": "27dcae64ff0919e8247ebf13348d86b1fe49d3bec6e130e787218f3b7cb3cf4a",
+      "refreshed_coastal_bouguer": {
+        "code_commit": "8ae3543d7c98a80d3fb9666512230624f9cfc536",
+        "script": "tests/qgis_gravity_workflow_smoke.py",
+        "options": "--bouguer-forms-only"
+      }
+    },
+    {
+      "asset": "gravity-es-tide-form.png",
+      "sha256": "36471ddceb5b065966c8900a045eae28815d6af55e37acbcd02fd2e1c2219e75",
+      "refreshed_2026_12_01": {
+        "code_commit": "a58ba85838dfe40ab50818b440d1c4c68e131bb4",
+        "script": "tests/qgis_gravity_workflow_smoke.py",
+        "options": "--correction-forms-only"
+      }
     },
     {
       "asset": "gravity-pt-chain-result.png",
       "sha256": "9564c790437140db67c75003176a4ea6d8cc5c6c28730b9b0583dcd2cc0f2806"
+    },
+    {
+      "asset": "gravity-pt-coastal-complete.png",
+      "sha256": "3a0d84da8e55791f3dea0054049163d23dab05b5e19a93965babb2f4d4ba40c2",
+      "refreshed_coastal_bouguer": {
+        "code_commit": "8ae3543d7c98a80d3fb9666512230624f9cfc536",
+        "script": "tests/qgis_gravity_workflow_smoke.py",
+        "options": "--bouguer-forms-only"
+      }
+    },
+    {
+      "asset": "gravity-pt-coastal-processing.png",
+      "sha256": "a9c4045c5f33c90b96c895c64afa4b96aaae455f334885233ef1b76e03291e27",
+      "refreshed_coastal_bouguer": {
+        "code_commit": "8ae3543d7c98a80d3fb9666512230624f9cfc536",
+        "script": "tests/qgis_gravity_workflow_smoke.py",
+        "options": "--bouguer-forms-only"
+      }
     },
     {
       "asset": "gravity-pt-complete-result.png",
@@ -281,7 +423,12 @@
     },
     {
       "asset": "gravity-pt-complete.png",
-      "sha256": "c79303cadb86cb615865323ab0f438b47cd90893f05a63dc0fc34be11dabaae3"
+      "sha256": "2f7ea803426c9597d5f6883997478158b1fae5a04db87b957bfb725a73606d7d",
+      "refreshed_coastal_bouguer": {
+        "code_commit": "8ae3543d7c98a80d3fb9666512230624f9cfc536",
+        "script": "tests/qgis_gravity_workflow_smoke.py",
+        "options": "--bouguer-forms-only"
+      }
     },
     {
       "asset": "gravity-pt-continuation-result.png",
@@ -368,6 +515,24 @@
       "sha256": "3cedbb28345844ee247cd1f28bfd567840dc3657403540aaa70ae1bf1611a6cf"
     },
     {
+      "asset": "gravity-pt-network-form.png",
+      "sha256": "e7fc55040f28422c55d416cf89870f000fd678f0e0d5176f8b639ca915421300",
+      "refreshed_2026_12_01": {
+        "code_commit": "a58ba85838dfe40ab50818b440d1c4c68e131bb4",
+        "script": "tests/qgis_gravity_workflow_smoke.py",
+        "options": "--correction-forms-only"
+      }
+    },
+    {
+      "asset": "gravity-pt-network-result.png",
+      "sha256": "f16b8e2ee6dac609d4e4a38baeb0a9cc304d559e92abd2dbe32925568245b5fd",
+      "refreshed_2026_12_01": {
+        "code_commit": "a58ba85838dfe40ab50818b440d1c4c68e131bb4",
+        "script": "tests/qgis_gravity_workflow_smoke.py",
+        "options": "--correction-forms-only"
+      }
+    },
+    {
       "asset": "gravity-pt-normal-result.png",
       "sha256": "46838831310dafa601fb206cf9b446f51915614ada66f6ec88d75c48938a785b"
     },
@@ -381,7 +546,12 @@
     },
     {
       "asset": "gravity-pt-record.png",
-      "sha256": "a4597794c77990247058273e21db52a270279102e6f27aa8a685b18a1ba42f13"
+      "sha256": "e9d30092baa4d99a1d86e043c9980268eca7305ed216561ab7bd94ff550560e6",
+      "refreshed_2026_12_01": {
+        "code_commit": "a58ba85838dfe40ab50818b440d1c4c68e131bb4",
+        "script": "tests/qgis_gravity_workflow_smoke.py",
+        "options": "--correction-forms-only"
+      }
     },
     {
       "asset": "gravity-pt-residual-result.png",
@@ -401,7 +571,21 @@
     },
     {
       "asset": "gravity-pt-simple.png",
-      "sha256": "818cc9505beb972f9092edb23f1f54db9b323912929f145b6d602148e1c0eb18"
+      "sha256": "89bd355856782c2fa415ef6c128f476cc1d0165e3ed059f7491f1629e939097c",
+      "refreshed_coastal_bouguer": {
+        "code_commit": "8ae3543d7c98a80d3fb9666512230624f9cfc536",
+        "script": "tests/qgis_gravity_workflow_smoke.py",
+        "options": "--bouguer-forms-only"
+      }
+    },
+    {
+      "asset": "gravity-pt-tide-form.png",
+      "sha256": "84b791c3310006dddef1dca5ba2385bc3cda7d199b02a6d572953de315df1937",
+      "refreshed_2026_12_01": {
+        "code_commit": "a58ba85838dfe40ab50818b440d1c4c68e131bb4",
+        "script": "tests/qgis_gravity_workflow_smoke.py",
+        "options": "--correction-forms-only"
+      }
     }
   ]
 }

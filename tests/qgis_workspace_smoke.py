@@ -1,5 +1,7 @@
 """Headless workspace UI, worker and QGIS point-bridge integration test."""
 
+from qgis_smoke_fixtures import qgis_smoke_application
+
 import gc
 import os
 from pathlib import Path
@@ -22,7 +24,12 @@ from TerraWorkbench.ui.survey_workspace_dialog import SurveyWorkspaceDialog, KEY
 def main():
     QgsApplication.setPrefixPath(os.environ["QGIS_PREFIX_PATH"], True)
     app = QgsApplication([], False)
-    app.initQgis()
+    with qgis_smoke_application(app):
+        exercise(app)
+    print("PASS: qgis_workspace_smoke", flush=True)
+
+
+def exercise(app):
     if os.name == "nt":
         font = Path(os.environ.get("WINDIR", "")) / "Fonts" / "arial.ttf"
         if font.exists():
@@ -105,7 +112,7 @@ def main():
                 screenshot = Path(tempfile.gettempdir()) / f"tw_workspace_{lang}.png"
                 app.processEvents()
                 assert dialog.grab().save(str(screenshot))
-                print(f"PASS {lang}: workspace, two databases, worker, preview, filtered QGIS points; {screenshot}", flush=True)
+                print(f"OK {lang}: workspace, two databases, worker, preview, filtered QGIS points; {screenshot}", flush=True)
                 dialog.close()
                 sip.delete(dialog)
                 dialog = None

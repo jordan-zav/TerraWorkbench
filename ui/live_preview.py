@@ -357,6 +357,7 @@ class LivePreview(QObject):
         """Attach translated controls and view-change signals to their owning dock."""
         super().__init__(dock)
         self.dock, self.layer, self.worker = dock, None, None
+        self.layer_default_name = None
         self.latest = LatestRequest()
         self.cache = {}
         self.pending = False
@@ -460,7 +461,9 @@ class LivePreview(QObject):
             else text("Install GeoRamp", "Instalar GeoRamp")
         )
         if self.layer:
-            self.layer.setName(text("Preview", "Vista previa"))
+            if self.layer.name() == self.layer_default_name:
+                self.layer_default_name = text("Preview", "Vista previa", "Prévia")
+                self.layer.setName(self.layer_default_name)
             self.action.setText(self.colours.text())
 
     def visibility_changed(self, visible):
@@ -553,7 +556,8 @@ class LivePreview(QObject):
         self.path = "/vsimem/tw-live-" + uuid.uuid4().hex + ".tif"
         write_geotiff(self.path, grid.values, grid, "Live preview", grid.nodata)
         if self.layer is None:
-            self.layer = QgsRasterLayer(self.path, text("Preview", "Vista previa"))
+            self.layer_default_name = text("Preview", "Vista previa", "Prévia")
+            self.layer = QgsRasterLayer(self.path, self.layer_default_name)
             from ..qgis_plugin.georamp import apply_default_ramp
             steps = self.dock.steps()[: self.dock.step_list.currentRow() + 1]
             apply_default_ramp(self.layer, steps[-1].algorithm_id if steps else "")

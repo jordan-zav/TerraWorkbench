@@ -145,11 +145,23 @@ def main():
     pump(3.0)
     assert canvas.scene() is not None
     save("rendered")
-    if CASE == "window":
+    if CASE in {"window", "names"}:
         controls = canvas.tw_legend.controls
         controls.opacity.setValue(65)
+        layers[0].setName("Interpreted model Z ×1")
         controls.exaggeration.setValue(1.5)
         controls.update_exaggeration()
+        assert layers[0].name() == "Interpreted model Z ×1"
+        section_check = controls.visibility["section"]
+        section_check.setChecked(True)
+        controls.update_plane()
+        section = next(layer for layer in controls.layers
+                       if layer.customProperty("TerraWorkbench/scenePart") == "section")
+        section.setName("Interpreted 3D section")
+        controls.update_plane()
+        assert any(layer.name() == "Interpreted 3D section" for layer in controls.layers)
+        save("user-layer-name-preserved")
+    if CASE == "window":
         for axis in range(3):
             controls.plane.setCurrentIndex(axis)
             controls.position.setValue(350+100*axis)
@@ -173,7 +185,7 @@ def main():
         native=native_image_action(canvas)
         assert native is not None
         save("interactive-controls-completed")
-    if CASE == "window":
+    if CASE in {"window", "names"}:
         iface.closeMapCanvas3D("TW-lifecycle")
     elif CASE == "project":
         release_order = []

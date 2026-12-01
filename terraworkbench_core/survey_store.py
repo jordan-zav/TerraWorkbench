@@ -631,7 +631,7 @@ class SurveyStore:
                 )
             ]
 
-    def record_processing_result(self, database_id, recipe, outputs):
+    def record_processing_result(self, database_id, recipe, outputs, *, run_id=None, log=None):
         """Record a completed Processing run and its workspace-relative outputs."""
         if not outputs:
             raise ValueError("At least one workspace output is required.")
@@ -641,9 +641,10 @@ class SurveyStore:
         with self._connection() as db:
             if not db.execute("SELECT 1 FROM databases WHERE id=?", (database_id,)).fetchone():
                 raise ValueError("Unknown survey database.")
-            self._event(
-                db, database_id, "processing_result", {"recipe": recipe, "outputs": outputs}
-            )
+            details = {"recipe": recipe, "outputs": outputs}
+            if run_id:
+                details.update(run_id=run_id, log=log or "")
+            self._event(db, database_id, "processing_result", details)
 
     @staticmethod
     def _event(db, database_id, action, details):
@@ -727,6 +728,13 @@ class SurveyStore:
         folder = self._path("databases/" + database_id)
         folder.mkdir(parents=True)
         staging, target = folder / "original.partial", folder / "original.parquet"
+        if __package__:
+            from .provenance import Run, file_reference
+        else:
+            from provenance import Run, file_reference
+
+        run = Run("Import survey table", self.root)
+        run.write("INFO", str(source))
         rows = 0
         try:
             with ExitStack() as stack:
@@ -793,6 +801,7 @@ class SurveyStore:
                         progress(rows)
             if rows == 0:
                 raise ValueError("The input contains no observations.")
+            source_reference = file_reference(source)
             after = source.stat()
             if (before.st_size, before.st_mtime_ns) != (
                 after.st_size,
@@ -807,6 +816,10 @@ class SurveyStore:
                 "operation": "import",
                 "source": str(source),
                 "source_bytes": before.st_size,
+                "sha256": source_reference.get("sha256"),
+                "rows": rows,
+                "run_id": run.id,
+                "log": run.relative,
                 "source_mtime_ns": before.st_mtime_ns,
                 "csv_columns": "UTF-8 strings, numeric conversion on calculation",
             }
@@ -877,8 +890,10 @@ class SurveyStore:
                     (json.dumps(import_metadata), database_id),
                 )
                 self._event(db, database_id, "import", provenance)
+            run.write("END", f"{rows} rows")
             return database_id
-        except BaseException:
+        except BaseException as error:
+            run.write("FAILED", str(error))
             staging.unlink(missing_ok=True)
             target.unlink(missing_ok=True)
             folder.rmdir()

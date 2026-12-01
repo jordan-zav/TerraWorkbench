@@ -3,6 +3,26 @@ from pathlib import Path
 from qgis_plugin.geosoft_runtime import validate_geosoft_location
 
 
+def test_csv_channels_preserve_metadata_and_native_line():
+    from qgis_plugin.geosoft_bridge import csv_channel_names
+
+    assert csv_channel_names(["LINE", "GX_LINE", "MAG"]) == {
+        "LINE": "GX_LINE_2",
+        "GX_LINE": "GX_LINE",
+        "MAG": "MAG",
+    }
+
+
+def test_csv_coordinate_fields_use_the_outer_crs():
+    from qgis_plugin.geosoft_bridge import csv_coordinate_fields
+
+    channels = ["Easting", "Northing", "LONG", "LAT"]
+    assert csv_coordinate_fields(channels, 'PROJCS["UTM",GEOGCS["NAD83"]]') == (
+        "Easting", "Northing"
+    )
+    assert csv_coordinate_fields(channels, 'GEOGCS["NAD83"]') == ("LONG", "LAT")
+
+
 def test_validate_geosoft_desktop_application_folder(tmp_path):
     root = tmp_path / "Geosoft" / "Desktop Applications"
     (root / "bin").mkdir(parents=True)

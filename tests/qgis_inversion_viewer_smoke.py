@@ -4,6 +4,7 @@ Requires TW_VIEWER_SESSION and TW_VIEWER_ROOT. Frozen sources are opened only
 for reading; conversions and rasters are written to the isolated session.
 """
 
+# ruff: noqa: E402
 import hashlib
 import gc
 import importlib.util
@@ -17,7 +18,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import numpy as np
-from qgis_smoke_fixtures import inversion_inputs
+from qgis_smoke_fixtures import inversion_inputs, qgis_smoke_application
 
 ROOT = Path(os.environ["TW_VIEWER_ROOT"])
 SESSION = Path(os.environ["TW_VIEWER_SESSION"])
@@ -40,19 +41,14 @@ from qgis.core import (  # noqa: E402
 from qgis.gui import QgsMapCanvas, QgsMessageBar  # noqa: E402
 from osgeo import gdal  # noqa: E402
 
-app = QgsApplication([], False, str(SESSION / "qgis-profile"))
-app.initQgis()
-QFontDatabase.addApplicationFont(str(Path(os.environ["WINDIR"]) / "Fonts/arial.ttf"))
-app.setFont(QFont("Arial", 10))
-
-from TerraWorkbench.terraworkbench_core.inversion_viewer import inversion_review, load_inversion_result  # noqa: E402
-from TerraWorkbench.qgis_plugin.inversion_layers import write_section  # noqa: E402
-from TerraWorkbench.algorithms.inversion_viewer import LoadInversionResultAlgorithm  # noqa: E402
-from TerraWorkbench.ui.inversion_viewer import InversionViewerDock  # noqa: E402
-from TerraWorkbench.ui.i18n import set_language  # noqa: E402
-from TerraWorkbench.ui.inversion_review import coordinate_frame_label  # noqa: E402
-from TerraWorkbench.qgis_plugin.plugin import TerraWorkbenchPlugin  # noqa: E402
-from TerraWorkbench.qgis_plugin.qgis_compat import PROCESSING_NUMBER_DOUBLE  # noqa: E402
+from TerraWorkbench.terraworkbench_core.inversion_viewer import inversion_review, load_inversion_result
+from TerraWorkbench.qgis_plugin.inversion_layers import write_section
+from TerraWorkbench.algorithms.inversion_viewer import LoadInversionResultAlgorithm
+from TerraWorkbench.ui.inversion_viewer import InversionViewerDock
+from TerraWorkbench.ui.i18n import set_language
+from TerraWorkbench.ui.inversion_review import coordinate_frame_label
+from TerraWorkbench.qgis_plugin.plugin import TerraWorkbenchPlugin
+from TerraWorkbench.qgis_plugin.qgis_compat import PROCESSING_NUMBER_DOUBLE
 
 assert coordinate_frame_label(QgsCoordinateReferenceSystem("EPSG:3031").toWkt()) == "EPSG:3031"
 assert "Synthetic datum" in coordinate_frame_label('LOCAL_CS["Synthetic datum",LOCAL_DATUM["Synthetic datum",0],UNIT["metre",1]]')
@@ -103,9 +99,11 @@ def explore_controls(dock, folder):
     for index in range(5):
         dock.tabs.setCurrentIndex(index)
         app.processEvents()
+    dock.layers["xy"].setName("Interpreted depth slice")
     dock.next_depth.click()
     dock.previous_depth.click()
     wait_sections(dock)
+    assert dock.layers["xy"].name() == "Interpreted depth slice"
     dock.play.click()
     loop = QEventLoop()
     QTimer.singleShot(850,loop.quit)
@@ -312,7 +310,7 @@ def processing_review(output):
         records[alg.name()] = {key: review[key] for key in ("fits", "history", "target_met", "iteration_limit")}
     return records
 
-def main():
+def exercise():
     assert Qgis.QGIS_VERSION.startswith("3.44.12"), Qgis.QGIS_VERSION
     assert str(SESSION).casefold() in QgsApplication.qgisSettingsDirPath().casefold()
     # Explicit fictitious engineering CRS: synthetic coordinates are not a real site.
@@ -695,7 +693,16 @@ def main():
     host.canvas.setLayers([])
     host.window.close()
     (SESSION / "qgis-result.json").write_text(json.dumps({"qgis": Qgis.QGIS_VERSION, "profile": QgsApplication.qgisSettingsDirPath(), "offscreen": os.environ["QT_QPA_PLATFORM"], "frozen": results, "processing_reviews": processed, "dock_interactions": True, "guided_review": True, "residual_picking": True, "shared_variant_scale": True, "joint": True, "completion_offer": True, "unload": True}, indent=2))
-    print("PASS: frozen G/M/V exact sections, Float64 GeoTIFFs, CRS, Processing, dock, EN/ES/PT captures and unload", flush=True)
+
+
+def main():
+    global app
+    app = QgsApplication([], False, str(SESSION / "qgis-profile"))
+    with qgis_smoke_application(app):
+        QFontDatabase.addApplicationFont(str(Path(os.environ["WINDIR"]) / "Fonts/arial.ttf"))
+        app.setFont(QFont("Arial", 10))
+        exercise()
+    print("PASS: qgis_inversion_viewer_smoke", flush=True)
 
 
 if __name__ == "__main__":

@@ -4,6 +4,15 @@ from pathlib import Path
 
 import numpy as np
 
+from .gravity_corrections import (
+    CoastalBouguerError,
+    INVALID_BATHYMETRIC_COVERAGE, INVALID_BATHYMETRIC_SIGN, INVALID_COASTAL_CELL,
+    INVALID_MARINE_HEIGHT, MARINE_DATUM_REQUIRED, MARINE_WATER_DENSITY, MISMATCHED_BATHYMETRY, MISSING_MARINE_GROUND,
+)
+from .gravity_tide import DEFAULT_TIDE_FACTOR, longman_earth_tide
+
+NETWORK_OUTPUTS = ("residual", "residual_sigma", "station_std", "outlier")
+
 GRAVITY_STEPS = {
     "gravity_record": (("value",), ("value", "drift", "tide", "eotvos")),
     "gravity_normal": (("x", "y"), ("value",)),
@@ -25,11 +34,25 @@ GRAVITY_MAIN = {op: "value" for op in GRAVITY_STEPS if op not in (
 )}
 
 
+BOUGUER_STEPS = ("gravity_bouguer", "gravity_complete")
+
+
+def gravity_bouguer_roles(operation, parameters):
+    """Return required and optional roles for the selected reduction setting."""
+    roles = set(GRAVITY_STEPS[operation][0])
+    mode = parameters.get("bouguer_mode", "land")
+    if mode == "coastal":
+        return (roles - {"terrain_height"}) | {"water_depth"}, {"terrain_height"}
+    if mode != "land":
+        raise ValueError("Choose land or coastal Bouguer.")
+    return roles, set()
+
+
 def check_gravity_units(units):
     """Reject conflicting declared units. Blank legacy metadata remain reviewable."""
     expected = {
         "value": ("mgal",), "normal": ("mgal",), "tide": ("mgal",),
-        "height": ("m",), "terrain_height": ("m",), "time": ("s",),
+        "height": ("m",), "terrain_height": ("m",), "water_depth": ("m",), "time": ("s",), "reading_std": ("mgal",),
     }
     for role, choices in expected.items():
         unit = units.get(role, "").strip().casefold()
@@ -68,6 +91,94 @@ def _geodetic(a, parameters, *, metric=False):
     return crs, np.where(np.isfinite(lon), lon, np.nan), np.where(np.isfinite(lat), lat, np.nan)
 
 
+def gravity_record_roles(parameters):
+    """Describe the required and optional inputs for the selected correction modes."""
+    drift, tide = parameters.get("drift_mode", "none"), parameters.get("tide_mode", "field")
+    motion = parameters.get("eotvos_sign", 0)
+    required = {"value"}
+    optional = {"tide"} if tide == "field" else set()
+    if drift != "none" or motion or tide == "longman":
+        required.add("time")
+    if drift == "repeat":
+        required.add("base_repeat")
+    if drift == "network":
+        required.update(("station", "circuit"))
+        optional.add("reading_std")
+        if motion:
+            raise ValueError("Gravity network adjustment requires stationary readings with Eotvos off.")
+    if motion:
+        required.update(("x", "y", "line"))
+    if tide == "longman":
+        required.update(("x", "y", "height"))
+    return required, optional
+
+
+def _network_ids(values):
+    def identifier(value):
+        if value is None or (isinstance(value, (float, np.floating)) and not np.isfinite(value)):
+            return ""
+        if isinstance(value, (float, np.floating)) and value.is_integer():
+            return str(int(value))
+        return str(value).strip()
+
+    return np.asarray([identifier(value) for value in values], dtype=str)
+
+
+def _adjust_record(a, p, tide):
+    from .gravity_network import adjust_gravity_network
+
+    raw, time = a["value"], a["time"]
+    station, circuit = (_network_ids(a[role]) for role in ("station", "circuit"))
+    std = a.get("reading_std")
+    if std is None:
+        std = np.full_like(raw, float(p.get("reading_error", 0.01)))
+    valid = (station != "") & (circuit != "") & np.isfinite(raw - tide) & np.isfinite(time)
+    if np.any(~np.isfinite(std[valid]) | (std[valid] <= 0)):
+        raise ValueError("Gravity network requires positive finite reading errors in mGal.")
+    anchors = p.get("anchors_mgal")
+    if not isinstance(anchors, dict) or not anchors or any(
+        not isinstance(key, str) or isinstance(value, bool)
+        or not isinstance(value, (float, int)) or not np.isfinite(value) or value <= 0
+        for key, value in anchors.items()
+    ):
+        raise ValueError("Gravity network requires station IDs and positive known base gravity in mGal.")
+    threshold = float(p.get("outlier_sigma", 3))
+    if not np.isfinite(threshold) or threshold <= 0:
+        raise ValueError("Gravity network outlier threshold must be finite and positive.")
+    fit = adjust_gravity_network(
+        station[valid], circuit[valid], time[valid], (raw - tide)[valid],
+        std[valid], anchors_mgal=anchors,
+    )
+    station_index = np.searchsorted(fit["station_ids"], station[valid])
+    circuit_index = np.searchsorted(fit["instrument_ids"], circuit[valid])
+    normalized = (time[valid] - fit["time_origins_s"][circuit_index]) / fit["time_scales_s"][circuit_index]
+    coefficients = fit["drift_coefficients_mgal"]
+    offsets, slopes = coefficients[circuit_index].T
+    sigma = fit["standardized_residual"]
+    flagged = np.abs(sigma) >= threshold
+    out = {"tide": tide, "eotvos": np.zeros_like(raw)}
+    for key, values in (
+        ("value", fit["gravity_mgal"][station_index]),
+        ("drift", offsets + slopes * normalized),
+        ("residual", fit["residual_mgal"]),
+        ("residual_sigma", sigma),
+        ("station_std", fit["formal_std_mgal"][station_index]),
+        ("outlier", np.where(np.isfinite(sigma), flagged, np.nan)),
+    ):
+        out[key] = np.full_like(raw, np.nan)
+        out[key][valid] = values
+    return out, {
+        "anchors_mgal": anchors, "outlier_sigma": threshold, "flagged_rows": int(flagged.sum()),
+        "rows_without_residual_redundancy": int(np.count_nonzero(~np.isfinite(sigma))),
+        "stations": len(fit["station_ids"]), "degrees_of_freedom": fit["degrees_of_freedom"],
+        "chi_squared": fit["chi_squared"], "condition": fit["condition"],
+        "drift_mgal_per_hour": dict(zip(
+            fit["instrument_ids"].tolist(),
+            (3600 * coefficients[:, 1] / fit["time_scales_s"]).tolist(),
+        )),
+    }
+
+
 def _record(a, p, canceled):
     from pyproj import Proj
     from .survey_corrections import (
@@ -76,14 +187,35 @@ def _record(a, p, canceled):
     )
 
     raw = a["value"]
-    tide = a.get("tide", np.zeros_like(raw))
+    required, _ = gravity_record_roles(p)
+    if missing := required - a.keys():
+        raise ValueError("Missing gravity record inputs: " + ", ".join(sorted(missing)))
+    tide_mode = p.get("tide_mode", "field")
+    details = {"tide_mode": tide_mode, "tide_convention": "subtract observed downward contribution (mGal)"}
+    if tide_mode == "longman":
+        _, longitude, latitude = _geodetic(a, p)
+        factor = float(p.get("tide_factor", DEFAULT_TIDE_FACTOR))
+        tide = longman_earth_tide(
+            latitude, longitude, a["height"], p.get("tide_epoch"),
+            elapsed_seconds=a["time"], amplitude_factor=factor,
+        )
+        details.update(tide_model="Longman 1959", tide_factor=factor, tide_epoch=p["tide_epoch"])
+    elif tide_mode == "field":
+        tide = a.get("tide", np.zeros_like(raw))
+    elif tide_mode == "none":
+        tide = np.zeros_like(raw)
+    else:
+        raise ValueError("Unknown gravity tide mode.")
     sign = p.get("eotvos_sign", 0)
     if sign not in (-1, 0, 1):
         raise ValueError("Choose an explicit Eotvos sign.")
     mode = p.get("drift_mode", "none")
     drift, motion = np.zeros_like(raw), np.zeros_like(raw)
     stationary = np.zeros(raw.shape, dtype=bool)
-    details = {"drift_mode": mode, "eotvos_sign": sign, "tide": "subtract supplied mGal"}
+    details.update(drift_mode=mode, eotvos_sign=sign)
+    if mode == "network":
+        out, network = _adjust_record(a, p, tide)
+        return out, dict(details, network=network)
     if mode != "none" or sign:
         if "time" not in a or not np.isfinite(a["time"]).any():
             raise ValueError("Select acquisition time in seconds for drift or Eotvos.")
@@ -149,13 +281,19 @@ def execute_gravity(operation, a, p, canceled):
     """Apply a reviewed gravity step and describe its row-aligned mGal outputs."""
     from .gravity_corrections import (
         bouguer_plate_correction, complete_bouguer_anomaly_from_free_air,
-        curvature_correction, free_air_anomaly, free_air_correction, normal_gravity_grs80,
+        coastal_curvature_correction, coastal_surface_height, curvature_correction, free_air_anomaly, free_air_correction, normal_gravity_grs80,
     )
 
-    a = {k: np.asarray(v, dtype=float) if k != "line" else v for k, v in a.items()}
-    if any(np.isinf(v).any() for k, v in a.items() if k != "line"):
+    identifiers = {"line", "station", "circuit"}
+    a = {k: v if k in identifiers else np.asarray(v, dtype=float) for k, v in a.items()}
+    if any(np.isinf(v).any() for k, v in a.items() if k not in identifiers):
         raise ValueError("Gravity channels can contain blanks but must not contain infinities.")
     details = {}
+    if operation in BOUGUER_STEPS:
+        required, _ = gravity_bouguer_roles(operation, p)
+        missing = required - a.keys()
+        if missing:
+            raise ValueError("Missing step channel bindings: " + str(sorted(missing)))
     if operation == "gravity_record":
         out, details = _record(a, p, canceled)
     elif operation == "gravity_normal":
@@ -175,9 +313,10 @@ def execute_gravity(operation, a, p, canceled):
         }
         details.update(height_reference=_height_reference(p), gradient_mgal_per_m=gradient)
     else:
-        height = a["terrain_height"]
         if operation == "gravity_density":
             from .gravity_network import fit_bouguer_density
+
+            height = a["terrain_height"]
 
             if np.any(height < 0):
                 raise ValueError("The land density fit requires nonnegative terrain heights.")
@@ -191,16 +330,30 @@ def execute_gravity(operation, a, p, canceled):
             out = {"residual": residual}
             details = dict(fit, method="Parasnis slab regression with intercept", samples=int(valid.sum()))
         else:
-            density, water = float(p.get("density", 2670)), float(p.get("water_density", 1040))
+            coastal = p.get("bouguer_mode") == "coastal"
+            datum = _height_reference(p)
+            height = a.get("terrain_height")
+            if coastal:
+                if datum != "MSL":
+                    raise CoastalBouguerError(MARINE_DATUM_REQUIRED)
+                depth = a["water_depth"]
+                if height is None and np.any((depth == 0) & np.isfinite(a["value"])):
+                    raise CoastalBouguerError(MISSING_MARINE_GROUND)
+                height = coastal_surface_height(np.full_like(depth, np.nan) if height is None else height, depth)
+            density = float(p.get("density", 2670))
+            water = float(p.get("water_density", MARINE_WATER_DENSITY if coastal else 1040))
             if not np.isfinite([density, water]).all() or not density > water >= 0:
                 raise ValueError("Require crust > water >= 0 kg/m3.")
             slab = bouguer_plate_correction(height, density, water)
             out = {"value": a["value"] - slab, "slab": slab}
             details.update(density_kg_m3=density, water_density_kg_m3=water,
-                           height_reference=_height_reference(p))
+                           height_reference=datum, bouguer_mode="coastal" if coastal else "land")
+            if coastal:
+                details.update(water_depth_positive="down", rock_and_sensor_height_positive="up")
             if operation == "gravity_complete":
-                terrain, result = _station_terrain(a, p, density, water, canceled)
-                curvature = curvature_correction(height, density)
+                terrain, result = _station_terrain(a, p, height, density, water, canceled, coastal=coastal)
+                curvature = (coastal_curvature_correction(height, density, water) if coastal
+                             else curvature_correction(height, density))
                 out.update(
                     value=complete_bouguer_anomaly_from_free_air(
                         a["value"], slab, terrain, curvature
@@ -212,7 +365,7 @@ def execute_gravity(operation, a, p, canceled):
     from .gdb_archive import file_sha256
 
     modules = {
-        "gravity_record": ("survey_corrections",),
+        "gravity_record": ("survey_corrections", "gravity_tide", "gravity_network"),
         "gravity_density": ("gravity_network", "gravity_corrections"),
         "gravity_complete": ("gravity_corrections", "terrain_gravity"),
     }
@@ -224,7 +377,8 @@ def execute_gravity(operation, a, p, canceled):
     details["missing_rows"] = int(primary.size - details["finite_rows"])
     if not details["finite_rows"]:
         raise ValueError("This gravity step produced no finite rows; check input coverage and units.")
-    return out, dict.fromkeys(out, "mGal"), details
+    units = {key: "1" if key in ("residual_sigma", "outlier") else "mGal" for key in out}
+    return out, units, details
 
 
 def _height_reference(parameters):
@@ -234,12 +388,12 @@ def _height_reference(parameters):
     return datum
 
 
-def _station_terrain(a, p, density, water, canceled):
+def _station_terrain(a, p, relief, density, water, canceled, *, coastal):
     from pyproj import CRS
     from .survey_job_products import _read_support_raster, _sample
     from .terrain_gravity import terrain_correction_at_stations
 
-    if np.any(a["terrain_height"] < 0):
+    if not coastal and np.any(relief < 0):
         raise ValueError("Complete land Bouguer requires nonnegative terrain heights.")
     path = dem_source(p)
     crs = CRS.from_user_input(p["crs"])
@@ -249,24 +403,50 @@ def _station_terrain(a, p, density, water, canceled):
     dem_source(p)
     if not crs.equals(CRS.from_user_input(raster_crs)):
         raise ValueError("DEM and survey CRS must match; reproject the DEM first.")
-    surface = _sample(x, y, dem, a["x"], a["y"])
-    valid &= np.isfinite(surface) & np.isfinite(a["height"]) & np.isfinite(a["terrain_height"])
+    if coastal:
+        eligible = np.isfinite(a["value"]) & np.isfinite(relief) & np.isfinite(a["height"])
+        if np.any((relief < 0) & (a["height"] < 0)):
+            raise CoastalBouguerError(INVALID_MARINE_HEIGHT)
+        # The model is piecewise constant, so check the containing prism,
+        # including the half-cell fringe outside the grid of cell centres.
+        east, north = a["x"], a["y"]
+        dx, dy = x[1] - x[0], y[1] - y[0]
+        col = np.searchsorted(x + dx / 2, east, side="right")
+        row = np.searchsorted(y + dy / 2, north, side="right")
+        inside = valid & (east >= x[0] - dx / 2) & (north >= y[0] - dy / 2) & (col < x.size) & (row < y.size)
+        if np.any(eligible & ~inside) or not np.isfinite(dem).all():
+            raise CoastalBouguerError(INVALID_BATHYMETRIC_COVERAGE)
+        surface = np.full_like(relief, np.nan)
+        surface[inside] = dem[row[inside], col[inside]]
+        if np.any(eligible & (relief < 0) & (surface >= 0)):
+            raise CoastalBouguerError(INVALID_BATHYMETRIC_SIGN)
+        if np.any(eligible & (relief >= 0) & (surface < 0)):
+            raise CoastalBouguerError(INVALID_COASTAL_CELL)
+        valid = eligible & inside
+    else:
+        surface = _sample(x, y, dem, a["x"], a["y"])
+        valid &= np.isfinite(surface) & np.isfinite(a["height"]) & np.isfinite(relief)
     if not valid.any():
         raise ValueError("No gravity stations fall inside the DEM with valid heights.")
     tolerance = float(p.get("dem_height_tolerance", 10))
     if not np.isfinite(tolerance) or tolerance < 0:
         raise ValueError("DEM height tolerance must be nonnegative in metres.")
-    if np.any(np.abs(surface[valid] - a["terrain_height"][valid]) > tolerance):
+    if np.any(np.abs(surface[valid] - relief[valid]) > tolerance):
+        if coastal:
+            raise CoastalBouguerError(MISMATCHED_BATHYMETRY)
         raise ValueError("Station ground heights disagree with the DEM; check the vertical datum.")
     clearance = float(p.get("minimum_clearance", 0.1))
     if not np.isfinite(clearance) or clearance <= 0:
         raise ValueError("Minimum terrain clearance must be positive in metres.")
-    if np.any(a["height"][valid] < np.maximum(surface[valid], a["terrain_height"][valid]) - tolerance):
+    local_surface = np.maximum(surface[valid], relief[valid])
+    if coastal:
+        local_surface = np.maximum(local_surface, 0)
+    if np.any(a["height"][valid] < local_surface - tolerance):
         raise ValueError("Observation heights fall below the DEM; check the vertical datum.")
-    upward = np.maximum(a["height"][valid], np.maximum(surface[valid], a["terrain_height"][valid]) + clearance)
+    upward = np.maximum(a["height"][valid], local_surface + clearance)
     result = terrain_correction_at_stations(
         x, y, dem, density_crust=density, density_water=water, clearance_m=clearance,
-        stations=(a["x"][valid], a["y"][valid], upward, a["terrain_height"][valid]),
+        stations=(a["x"][valid], a["y"][valid], upward, relief[valid]),
         canceled=canceled,
     )
     terrain = np.full_like(a["height"], np.nan)

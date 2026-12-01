@@ -265,6 +265,11 @@ def capture_window(config):
 
     def prepare():
         try:
+            platform = QApplication.platformName()
+            if platform != config['platform']:
+                raise RuntimeError(f"Requested Qt platform {config['platform']}, got {platform}")
+            if platform == 'offscreen' and os.name == 'nt':
+                QApplication.setFont(QFont('Segoe UI', 9))
             for path in config['python_sites']:
                 site.addsitedir(path)
             from TerraWorkbench.ui.dependency_dialog import SETTINGS_KEY, PLUGIN_VERSION, dependency_status
@@ -355,8 +360,15 @@ def capture_window(config):
             if QApplication.activeModalWidget() is not None:
                 raise RuntimeError('Unexpected modal dialog during capture')
             message_bar = iface.messageBar()
+            # QGIS 3.44 on Windows parses the Qt platform arguments as input
+            # paths before Qt consumes them. Keep checking all other warnings.
+            platform_warnings = {
+                ('Invalid Data Source', f'{Path.cwd() / arg} is not a valid or recognized data source.')
+                for arg in config['platform_arguments']
+            }
             warnings = [(item.title(), item.text()) for item in message_bar.items()
-                        if item.level() != Qgis.MessageLevel.Info]
+                        if item.level() != Qgis.MessageLevel.Info
+                        and (item.title(), item.text()) not in platform_warnings]
             if warnings:
                 raise RuntimeError(f'Unexpected QGIS warnings during capture: {warnings}')
             message_bar.clearWidgets()
@@ -376,6 +388,8 @@ def capture_window(config):
                 'modal_dialog': False, 'hillshade_statistics': config['hillshade_statistics'],
                 'work_folder': dock.work_directory_button.text(),
                 'filter_steps': [step.algorithm_id for step in dock.steps()],
+                'filter_step_labels': [dock.step_list.item(i).text()
+                                       for i in range(dock.step_list.count())],
                 'dock_visible': dock.isVisible(), 'layers_visible': layer_panel.isVisible(),
                 'canvas_layers': [layer.name() for layer in canvas.layers()],
                 'canvas_extent_epsg_27700': canvas.extent().toString(),
@@ -449,8 +463,12 @@ def main():
     if image.exists():
         raise FileExistsError(image)
     status = args.run/'capture.json'
+    # The Windows desktop executable overrides QT_QPA_PLATFORM at startup.
+    platform_arguments = ['-platform', args.platform] if os.name == 'nt' and args.platform != 'windows' else []
     config = {
         'project': str(project), 'image': str(image), 'status': str(status),
+        'platform': args.platform,
+        'platform_arguments': platform_arguments,
         'preview': str(args.run/'github-900.png'),
         'python_sites': [str(path.resolve()) for path in args.python_site],
     }
@@ -458,12 +476,13 @@ def main():
                QT_AUTO_SCREEN_SCALE_FACTOR='0', QT_ENABLE_HIGHDPI_SCALING='0',
                QT_SCREEN_SCALE_FACTORS='1', QGIS_CUSTOM_CONFIG_PATH=str(profile),
                TW_HERO_CAPTURE_CONFIG=json.dumps(config), PYTHONDONTWRITEBYTECODE='1')
-    command = [str(args.qgis), '--nologo', '--noversioncheck', '--nocustomization',
+    command = [str(args.qgis), *platform_arguments,
+               '--nologo', '--noversioncheck', '--nocustomization',
                '--lang', 'en_US', '--profiles-path', str(profile),
                '--profile', 'Britain demo', '--code', str(Path(__file__).resolve())]
     print(f'Launching full QGIS on {args.platform}', flush=True)
     try:
-        subprocess.run(command, env=env, check=True)
+        subprocess.run(command, cwd=args.run, env=env, check=True)
     except subprocess.CalledProcessError as exc:
         raise RuntimeError(status.read_text(encoding='utf-8') if status.exists()
                            else 'QGIS startup did not complete') from exc

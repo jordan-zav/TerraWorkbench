@@ -55,6 +55,10 @@ Las correcciones por línea, superficie aplicada y producto final deben conserva
 
 Detalles en [interpolación](../../reference/methods/interpolation_methods.md), [pipeline básico](../../guides/basic_processing_migration.md), [fuentes equivalentes y métodos](../../research/core_expansion_implementation.md) y [extensiones de geostatística](../../validation/reports/2d_extensions.md).
 
+En un levantamiento sintético con líneas cada 200 m y celdas de 25 m, el par 750 × 2 500 m redujo el RMS de las franjas un 90,0 % y conservó entre el 91,7 % y el 98,4 % del pico verdadero de los blancos compactos de 300 a 1 200 m. El lineamiento a 4° del vuelo retuvo el 76,3 % de su pico. Los antiguos valores fijos de 100 × 1 000 m redujeron las franjas solo un 0,2 % para ese espaciamiento. Un blanco de 150 m situado entre vuelos llegó a la grilla de apoyo con el 34,2 % del pico verdadero, lo que muestra la dependencia del muestreo transversal.
+
+El trabajo conectado propone 3,75 veces el espaciado medido entre líneas de producción en sentido transversal y 12,5 veces en sentido longitudinal. Redondea a los 50 m más cercanos, con un mínimo de 50 m. Si falta el espaciado, propone 750 m transversales y 2 500 m longitudinales. Revisa estos valores iniciales con la geometría del levantamiento y el componente retirado.
+
 ## Implementación relacionada
 
 [line_processing](../../../terraworkbench_core/line_processing.py), [gridding_methods](../../../terraworkbench_core/gridding_methods.py), [survey_processing](../../../terraworkbench_core/survey_processing.py), [survey_grid_pipeline](../../../terraworkbench_core/survey_grid_pipeline.py), [equivalent_sources](../../../terraworkbench_core/equivalent_sources.py), [geostatistics](../../../terraworkbench_core/geostatistics.py)
@@ -78,3 +82,16 @@ Se selecciona la interpolación bidireccional de líneas de vuelo y **Gradiente 
 [Índice](README.md) · [Anterior](06_perfiles_qc.md) · [Siguiente](08_filtros_espaciales.md)
 
 Crear grilla del canal seleccionado abre un formulario con parámetros que cambian según el método, CRS proyectado, celda automática visible y exclusión de líneas de control; Avanzado abre Processing completo.
+
+
+## Historial de procesamiento y privacidad
+
+Abre TerraWorkbench → Ver historial de procesamiento desde el menú contextual de la capa. También puedes abrir el historial desde Bases de levantamientos, Pila de filtros y el visor de inversión. Selecciona un paso para ver las etiquetas, las opciones y las unidades de sus parámetros, junto con los avisos y el registro local. El resumen copiado, el informe exportado y Propiedades de capa → Información de QGIS también muestran los parámetros legibles. Activa **Mostrar nombres internos** para consultar los identificadores y valores registrados en el visor, el resumen y el informe. El JSON exportado siempre conserva los identificadores y valores registrados.
+
+![Historial de procesamiento con los parámetros legibles de TDR](../assets/es/processing-history.png)
+
+**Cargar como receta** añade los filtros compatibles en serie a la pila, en el orden registrado. Selecciona un ráster de entrada o usa el ráster de origen si sigue cargado en el proyecto. Revisa los avisos sobre filtros no disponibles o pasos que la pila no puede ejecutar. El botón se desactiva cuando el historial no contiene filtros.
+
+Los GeoTIFF conservan su historial al copiarlos. Conserva el archivo hermano .provenance.json cuando pases la grilla por software que pueda descartar sus metadatos. Puedes copiar el resumen y exportar JSON, Markdown o texto.
+
+Por defecto, el historial portátil guarda nombres de archivo y rutas relativas a la base. En Configuración → Procesamiento puedes habilitar las rutas completas para nuevas salidas. Los registros de texto pueden contener rutas completas. Permanecen en la carpeta logs de la base y puedes borrarlos desde la configuración.

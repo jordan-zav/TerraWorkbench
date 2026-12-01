@@ -306,10 +306,10 @@
       "file": "07_nivelacion_gridding.md",
       "versions": {
         "es": {
-          "sha256_lf": "0f44758cb2660ab737cb3905562fc35fcc6e8fd10b15b712a9a1a6aeb23bcdbf",
-          "words": 1239,
-          "sections": 9,
-          "images": 3,
+          "sha256_lf": "850b71f6cffa1717bc5f812706937f7b7dec3ce37f5b6688309d33a4e92679f4",
+          "words": 1672,
+          "sections": 10,
+          "images": 4,
           "table_rows": 10,
           "source_modules": [
             "equivalent_sources.py",
@@ -325,10 +325,10 @@
           ]
         },
         "en": {
-          "sha256_lf": "32b4394dd2e39c9186cc8bbf9c695f9b3da04412178c06a13a5338006f154d7a",
-          "words": 1043,
-          "sections": 9,
-          "images": 3,
+          "sha256_lf": "97695c89d61f416b80118415a12e956d19fb57b99aa4391b8743843d7acedf63",
+          "words": 1435,
+          "sections": 10,
+          "images": 4,
           "table_rows": 10,
           "source_modules": [
             "equivalent_sources.py",
@@ -344,10 +344,10 @@
           ]
         },
         "pt": {
-          "sha256_lf": "8718bf0e7b3ef8a0a14a3fac0ae8c05d4bff5009dbc80c73c75d87d7a41200e7",
-          "words": 1130,
-          "sections": 9,
-          "images": 3,
+          "sha256_lf": "45fc4412fc5d193b49bd1766282dcefe42171f8c95c979fcd6b7a0b8fe38f4b4",
+          "words": 1540,
+          "sections": 10,
+          "images": 4,
           "table_rows": 10,
           "source_modules": [
             "equivalent_sources.py",
@@ -368,9 +368,9 @@
       "file": "08_filtros_espaciales.md",
       "versions": {
         "es": {
-          "sha256_lf": "961a897b1cdfccd3e86d0a149dc1017e74941369a4f18e3f70b8feeefe3e7b7e",
-          "words": 617,
-          "sections": 6,
+          "sha256_lf": "7e1c52b080cb0573ea3b9b8629c77d89c31f8547472eea62994dac711617bda4",
+          "words": 735,
+          "sections": 7,
           "images": 2,
           "table_rows": 0,
           "source_modules": [
@@ -380,9 +380,9 @@
           "external_urls": []
         },
         "en": {
-          "sha256_lf": "ae41f9c4ed1193e87ab71d451fc5ea42b9db20dd82a1ba19f0cc01b5def3dcbd",
-          "words": 530,
-          "sections": 6,
+          "sha256_lf": "c842f0884e39d05845f7a5e8ac02af692f450957f948739c93ecd832209690a8",
+          "words": 640,
+          "sections": 7,
           "images": 2,
           "table_rows": 0,
           "source_modules": [
@@ -392,9 +392,9 @@
           "external_urls": []
         },
         "pt": {
-          "sha256_lf": "102734d8cd344d53641fe94ac612d98399a69291bfdbec058542848fc7848dfa",
-          "words": 553,
-          "sections": 6,
+          "sha256_lf": "a2b5836b2a85dcfad08643ee176907324ca6026fef8128423b18403dfea519fe",
+          "words": 672,
+          "sections": 7,
           "images": 2,
           "table_rows": 0,
           "source_modules": [
@@ -515,9 +515,9 @@
       "file": "11_gravimetria.md",
       "versions": {
         "es": {
-          "sha256_lf": "f2a0ddadc9917499f51164fdc7f142005e387dfa945b3679d2086f43ea025c26",
-          "words": 471,
-          "sections": 6,
+          "sha256_lf": "5e065076848acf0d93bfe6e9feb9a18e1324ddb73366d652ff95c7a0241439f6",
+          "words": 1061,
+          "sections": 8,
           "images": 1,
           "table_rows": 0,
           "source_modules": [
@@ -526,13 +526,15 @@
             "gravity_profiles.py"
           ],
           "external_urls": [
+            "https://doi.org/10.1029/JZ064i012p02351",
+            "https://publikationen.bibliothek.kit.edu/188396",
             "https://www.fatiando.org/boule/latest/user_guide/normal_gravity.html"
           ]
         },
         "en": {
-          "sha256_lf": "111336eaad7ed6527c1326e8e3127e62d1c81a080bcf1d41736800612b5732a4",
-          "words": 389,
-          "sections": 6,
+          "sha256_lf": "5270708257610ffb697c43daf1348fac8295fbae41e5d5281543f43033263eb8",
+          "words": 901,
+          "sections": 8,
           "images": 1,
           "table_rows": 0,
           "source_modules": [
@@ -541,13 +543,15 @@
             "gravity_profiles.py"
           ],
           "external_urls": [
+            "https://doi.org/10.1029/JZ064i012p02351",
+            "https://publikationen.bibliothek.kit.edu/188396",
             "https://www.fatiando.org/boule/latest/user_guide/normal_gravity.html"
           ]
         },
         "pt": {
-          "sha256_lf": "4e9908f387b34458a6f9019b47243c6e9c210c28230670060deea14bd7c0c7f5",
-          "words": 406,
-          "sections": 6,
+          "sha256_lf": "d6771fba9014371afb9835a64af3b35aa2e69de1c57bc815b1c39bfdffb4cf4b",
+          "words": 982,
+          "sections": 8,
           "images": 1,
           "table_rows": 0,
           "source_modules": [
@@ -556,6 +560,8 @@
             "gravity_profiles.py"
           ],
           "external_urls": [
+            "https://doi.org/10.1029/JZ064i012p02351",
+            "https://publikationen.bibliothek.kit.edu/188396",
             "https://www.fatiando.org/boule/latest/user_guide/normal_gravity.html"
           ]
         }
@@ -627,9 +633,9 @@
       "file": "13_radiometria.md",
       "versions": {
         "es": {
-          "sha256_lf": "e0aabafabeda452f48fb1e6ca70e85c097b2ed86243166fc8441d5423a8081b4",
-          "words": 447,
-          "sections": 5,
+          "sha256_lf": "ec77311b1980792cd96b166f96ebd8d93649d6e96c9223e6559ba9e645cdfffc",
+          "words": 521,
+          "sections": 6,
           "images": 1,
           "table_rows": 0,
           "source_modules": [
@@ -637,16 +643,17 @@
             "radiometric_radon.py",
             "radiometric_spectra.py",
             "radiometry.py",
-            "radon_corrections.py"
+            "radon_corrections.py",
+            "survey_job_radiometry.py"
           ],
           "external_urls": [
             "https://www-pub.iaea.org/MTCD/Publications/PDF/te_1363_web.pdf"
           ]
         },
         "en": {
-          "sha256_lf": "7b90731250524897b2260febf3fc49c3fb119d28de135132b7f97382146047ae",
-          "words": 390,
-          "sections": 5,
+          "sha256_lf": "c84e392087a1b59961079d561371b9e55bfc8c5c6dc795afb9782db0b4765ada",
+          "words": 460,
+          "sections": 6,
           "images": 1,
           "table_rows": 0,
           "source_modules": [
@@ -654,16 +661,17 @@
             "radiometric_radon.py",
             "radiometric_spectra.py",
             "radiometry.py",
-            "radon_corrections.py"
+            "radon_corrections.py",
+            "survey_job_radiometry.py"
           ],
           "external_urls": [
             "https://www-pub.iaea.org/MTCD/Publications/PDF/te_1363_web.pdf"
           ]
         },
         "pt": {
-          "sha256_lf": "91f317f2890610ee6b8ff75d86a5d2c2d99d96d161f6dbd48286f5aac06503b8",
-          "words": 406,
-          "sections": 5,
+          "sha256_lf": "1cc88a91ce5ff4d3620d2ed5198f7fdbf08b9a38aeef636bcd292e86ff63abcc",
+          "words": 481,
+          "sections": 6,
           "images": 1,
           "table_rows": 0,
           "source_modules": [
@@ -671,7 +679,8 @@
             "radiometric_radon.py",
             "radiometric_spectra.py",
             "radiometry.py",
-            "radon_corrections.py"
+            "radon_corrections.py",
+            "survey_job_radiometry.py"
           ],
           "external_urls": [
             "https://www-pub.iaea.org/MTCD/Publications/PDF/te_1363_web.pdf"
@@ -786,8 +795,8 @@
       "file": "16_mvi_conjunta.md",
       "versions": {
         "es": {
-          "sha256_lf": "ec7febc0624befb5edaf9fd50da6100775fce17f2bdc8f5ca21e6a21a8a1a04f",
-          "words": 633,
+          "sha256_lf": "d36536bc72b8458eb53f4033076801ed70ee775f83c003d1249d1fd8792bcd49",
+          "words": 743,
           "sections": 6,
           "images": 2,
           "table_rows": 10,
@@ -797,8 +806,8 @@
           "external_urls": []
         },
         "en": {
-          "sha256_lf": "c46acca57570f151146c02464172851042073bea66655bafc8e1b10d0eb5dacc",
-          "words": 536,
+          "sha256_lf": "b53b64d7c457fa7219a158362a32dabb8d95903b57ffd2160dbecd4a085d77c4",
+          "words": 629,
           "sections": 6,
           "images": 2,
           "table_rows": 10,
@@ -808,8 +817,8 @@
           "external_urls": []
         },
         "pt": {
-          "sha256_lf": "2840e3aa0bb73e0900de18438b0d5434159deeb5cf7480a39f3f7a2001669880",
-          "words": 572,
+          "sha256_lf": "3a2f38f0cedf5488a00c508e3b9b999375a9b8285ba63434b36ca56765be56c2",
+          "words": 683,
           "sections": 6,
           "images": 2,
           "table_rows": 10,

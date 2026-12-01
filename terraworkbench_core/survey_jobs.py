@@ -4,12 +4,18 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import re
-import uuid
 
 import numpy as np
 
 from .field_units import potential_field_unit
-from .survey_job_gravity import GRAVITY_FILTERS, GRAVITY_MAIN, GRAVITY_STEPS
+from .survey_job_gravity import (
+    BOUGUER_STEPS, GRAVITY_FILTERS, GRAVITY_MAIN, GRAVITY_STEPS, NETWORK_OUTPUTS,
+    gravity_bouguer_roles, gravity_record_roles,
+)
+from .survey_job_radiometry import (
+    PRODUCT_NAMES, RADIOMETRY_STEPS, SOURCE_NAMES, STAGE_SUFFIXES,
+    radiometry_outputs, required_radiometry_bindings,
+)
 
 OPERATIONS = (
     "compensation",
@@ -26,6 +32,7 @@ OPERATIONS = (
     "gravity_bouguer",
     "gravity_density",
     "gravity_complete",
+    *RADIOMETRY_STEPS,
     "level",
     "grid",
     "microlevel",
@@ -49,6 +56,7 @@ OUTPUT_CHANNELS = {
     ),
     "igrf": ("value", "main_field"),
     **{op: outputs for op, (_, outputs) in GRAVITY_STEPS.items()},
+    **{op: outputs for op, (_, _, outputs) in RADIOMETRY_STEPS.items()},
     "level": ("value", "correction"),
     "grid": ("value",),
     "microlevel": ("value", "removed"),
@@ -64,6 +72,7 @@ REQUIRED_CHANNELS = {
     "magnetic": ("value", "time", "line"),
     "igrf": ("value", "x", "y", "height"),
     **{op: inputs for op, (inputs, _) in GRAVITY_STEPS.items()},
+    **{op: inputs for op, (inputs, _, _) in RADIOMETRY_STEPS.items()},
     "level": ("value", "x", "y", "line", "control"),
     "grid": ("value", "x", "y"),
     "microlevel": ("value", "x", "y"),
@@ -90,9 +99,13 @@ def survey_job_channel_defaults(rows, detected, metadata, previous, operation):
         "value": ("observed_gravity", "gravity_observed", "absolute_gravity", "gravity", "gravity_mgal", "g_obs"),
         "normal": ("normal_gravity", "gravity_normal", "grs80"),
         "height": ("height_sea_level_m", "height_msl", "orthometric_height", "observation_height", "height", "elevation"),
+        "water_depth": ("water_depth", "water_depth_m", "bathymetric_depth"),
         "terrain_height": ("terrain_height", "ground_height", "height_sea_level_m", "height_msl", "orthometric_height", "height", "elevation"),
         "tide": ("tide_mgal", "gravity_tide", "tide"),
         "base_repeat": ("base_repeat", "base_mask", "gravity_base_mask", "is_base"),
+        "station": ("station_id", "station"),
+        "circuit": ("circuit_id", "circuit", "segment_id"),
+        "reading_std": ("reading_std_mgal",),
     }
     aliases = {role: roles.get(role) or next(
         (names[name] for name in candidates if name in names), None
@@ -160,12 +173,37 @@ def survey_job_channel_defaults(rows, detected, metadata, previous, operation):
             defaults["normal"] = f"@{step['id']}.value"
         elif not gravity and previous_operation in GRAVITY_MAIN and operation in ("level", "grid", "microlevel"):
             defaults["value"] = f"@{step['id']}.value"
+        elif not gravity and previous_operation == "rad_concentration" and operation in ("level", "grid"):
+            defaults["value"] = f"@{step['id']}.k"
         elif not gravity and previous_operation in magnetic_steps:
             defaults["value"] = f"@{step['id']}.{magnetic_steps[previous_operation]}"
         elif previous_operation == "clock" and operation != "clock":
             defaults["time"] = f"@{step['id']}.seconds"
         elif previous_operation == "segments":
             defaults["line"] = f"@{step['id']}.line"
+    if operation in RADIOMETRY_STEPS:
+        required, optional, _ = RADIOMETRY_STEPS[operation]
+        windows = {"k", "u", "th", "total", "cosmic", "upward", "live"}
+        for role in required + optional:
+            if role in SOURCE_NAMES and (operation in ("rad_qc", "rad_live") or role not in windows):
+                defaults[role] = next((names[n] for n in SOURCE_NAMES[role] if n in names), None)
+        if operation == "rad_height":
+            defaults["clearance"] = names.get("ralt_stp") or names.get("clearance_stp_m")
+        defaults["time"] = names.get("time_s") or names.get("time_seconds") or defaults["time"]
+        predecessor = {
+            "rad_live": "rad_qc", "rad_background": "rad_live", "rad_radon": "rad_background",
+            "rad_stripping": "rad_radon", "rad_height": "rad_stripping",
+            "rad_concentration": "rad_height", "rad_ratios": "rad_concentration",
+        }.get(operation)
+        for step in previous:
+            op = step["operation"]
+            outputs = (radiometry_outputs(op, step["channels"], step.get("parameters", {}))
+                       if op in RADIOMETRY_STEPS else ())
+            if op == predecessor:
+                for role in windows.intersection(required + optional):
+                    defaults[role] = f"@{step['id']}.{role}" if role in outputs else None
+            if op in ("rad_qc", "rad_live") and operation in ("rad_live", "rad_radon") and "radon" in outputs:
+                defaults["radon"] = f"@{step['id']}.radon"
     return defaults
 
 
@@ -225,6 +263,18 @@ def published_survey_grids(store, database, crs):
     return grids
 
 
+def survey_job_outputs(step):
+    """List the outputs actually available from a reviewed step."""
+    operation = step["operation"]
+    outputs = OUTPUT_CHANNELS[operation]
+    if operation == "gravity_record" and step.get("parameters", {}).get("drift_mode") == "network":
+        outputs += NETWORK_OUTPUTS
+    if operation in RADIOMETRY_STEPS:
+        available = radiometry_outputs(operation, step["channels"], step.get("parameters", {}))
+        outputs = tuple(key for key in outputs if key in available)
+    return outputs
+
+
 def validate_survey_job(plan):
     """Validate version pins, typed backward outputs and ordered artifact inputs."""
     if (
@@ -251,9 +301,14 @@ def validate_survey_job(plan):
             or not isinstance(step.get("parameters", {}), dict)
         ):
             raise ValueError("Unknown survey operation or invalid step parameters.")
-        missing = set(REQUIRED_CHANNELS.get(step["operation"], ())) - set(
-            step["channels"]
-        )
+        required = set(REQUIRED_CHANNELS.get(step["operation"], ()))
+        if step["operation"] == "gravity_record":
+            required, _ = gravity_record_roles(step.get("parameters", {}))
+        if step["operation"] in BOUGUER_STEPS:
+            required, _ = gravity_bouguer_roles(step["operation"], step.get("parameters", {}))
+        if step["operation"] in RADIOMETRY_STEPS:
+            required = required_radiometry_bindings(step["operation"], step.get("parameters", {}))
+        missing = required - step["channels"].keys()
         if (step["operation"] == "grid"
                 and step.get("parameters", {}).get("method") == "traverse_pchip"):
             missing |= {"line", "control"} - step["channels"].keys()
@@ -269,7 +324,7 @@ def validate_survey_job(plan):
                 if (
                     len(parts) != 2
                     or parts[0] not in ids
-                    or parts[1] not in OUTPUT_CHANNELS[ids[parts[0]]]
+                    or parts[1] not in survey_job_outputs(ids[parts[0]])
                 ):
                     raise ValueError(
                         "Only explicit backward channel references are supported."
@@ -281,7 +336,7 @@ def validate_survey_job(plan):
         published_grid = parameters.get("published_grid")
         if grid_step is not None and (
             grid_step not in ids
-            or ids[grid_step] not in ("grid", "microlevel", "filter")
+            or ids[grid_step]["operation"] not in ("grid", "microlevel", "filter")
         ):
             raise ValueError("Grid inputs must reference an earlier job step.")
         if published_grid is not None and (
@@ -295,7 +350,7 @@ def validate_survey_job(plan):
             raise ValueError("Choose a registered grid from the same survey database.")
         if step["operation"] in ("microlevel", "filter") and not (grid_step or published_grid):
             raise ValueError("No support grid is available. Add a grid step first.")
-        ids[key] = step["operation"]
+        ids[key] = step
     _json(plan)
     return plan
 
@@ -545,6 +600,10 @@ def _execute(operation, a, p, *, store, database, folder, completed, canceled,
     from .survey_calibration import validate_base_clock, true_heading
 
     details = {}
+    if operation in RADIOMETRY_STEPS:
+        from .survey_job_radiometry import execute_radiometry
+
+        return execute_radiometry(operation, a, p, canceled)
     if operation in GRAVITY_STEPS:
         from .survey_job_gravity import execute_gravity
 
@@ -798,6 +857,13 @@ def _readable_output_name(operation, key, bindings, parameters=None):
         else:
             product = str(options.get("product", "filter"))
         suffix = "tga" if product == "AS" or (parameters or {}).get("algorithm_id") == "terraworkbench:mag_as" else product.lower()
+    if operation in RADIOMETRY_STEPS:
+        base_role = key if key in bindings else "u" if key.startswith("u_") else "k"
+        source = bindings.get(base_role, "survey")
+        suffix = STAGE_SUFFIXES[operation]
+        if operation == "rad_ratios" or key not in bindings:
+            suffix = PRODUCT_NAMES.get(key, key)
+        return f"{source[:max(1, 59 - len(suffix))]}_{suffix}"
     if operation == "segments":
         return "line"
     source = bindings.get("value") or bindings.get("time") or "survey"
@@ -852,8 +918,10 @@ def _channel_display_rows(rows):
     return rows
 
 
-def run_survey_job(store, plan, *, canceled=None, progress=None, grid_filter_runner=None):
+def run_survey_job(store, plan, *, canceled=None, progress=None, grid_filter_runner=None, full_paths=False):
     """Run a reviewed chain into new channels; preserve partial/failed job records."""
+    from . import provenance as history
+
     validate_survey_job(plan)
     database = plan["database_id"]
     current_rows = {c["name"]: c for c in store.channels(database)}
@@ -867,7 +935,10 @@ def run_survey_job(store, plan, *, canceled=None, progress=None, grid_filter_run
             raise ValueError(
                 "Job input units or types changed; review the recipe again."
             )
-    run_id = uuid.uuid4().hex
+    run = history.Run("Survey job", store.root)
+    run_id = run.id
+    source_history = history.workspace_document(store, database, full_paths=full_paths)
+    lineage = {}
     folder = store.root / "results" / ("survey_job_" + run_id)
     folder.mkdir(parents=True, exist_ok=False)
     record = {
@@ -883,7 +954,7 @@ def run_survey_job(store, plan, *, canceled=None, progress=None, grid_filter_run
     output_stems = {}
 
     def save():
-        (folder / "job.json").write_text(_json(record), encoding="utf-8")
+        (folder / "job.json").write_text(_json(history.sanitize(record, full_paths=full_paths)), encoding="utf-8")
 
     save()
     try:
@@ -923,6 +994,12 @@ def run_survey_job(store, plan, *, canceled=None, progress=None, grid_filter_run
                 check_gravity_units({
                     role: rows_by_name[name]["unit"] for role, name in bindings.items()
                 })
+            if operation in RADIOMETRY_STEPS:
+                from .survey_job_radiometry import check_radiometry_units
+
+                check_radiometry_units(operation, {
+                    role: rows_by_name[name]["unit"] for role, name in bindings.items()
+                })
             if operation == "filter":
                 algorithm = parameters.get("algorithm_id", "").split(":")[-1]
                 product_id = LEGACY_MAG_PRODUCTS.get(algorithm, algorithm)
@@ -944,18 +1021,39 @@ def run_survey_job(store, plan, *, canceled=None, progress=None, grid_filter_run
                         previous_order = int(derivative[1] or 1) if derivative else 0
                         total_order = previous_order + order
                         parameters["unit"] = {0: "mGal", 1: "mGal/m"}.get(total_order, f"mGal/m{total_order}")
-            outputs, units, details = _execute(
-                operation,
-                arrays,
-                parameters,
-                store=store,
-                database=database,
-                folder=target,
-                completed=completed,
-                canceled=canceled,
-                grid_filter_runner=grid_filter_runner,
-                date_channel=bindings.get("date"),
+            run.write("INFO", f"{step['id']}: {operation}")
+            dependencies = [ref[1:].split(".", 1)[0] for ref in step["channels"].values()
+                            if ref.startswith("@")]
+            if parameters.get("grid_step"):
+                dependencies.append(parameters["grid_step"])
+            ancestors = {item["id"]: item for parent in dependencies for item in lineage[parent]}
+            kind = "grid" if operation == "grid" else "filter" if operation == "filter" else (
+                "inversion" if operation.startswith("invert") else "job")
+            timeline_step = history.step(
+                kind, operation.replace("_", " "), parameters.get("algorithm_id", "terraworkbench:survey_job"),
+                inputs=[{"name": name} for name in bindings.values()],
+                parameters=parameters.get("filter_parameters", parameters), **run.fields(),
             )
+            with history.job_scope(source_history, list(ancestors.values()), timeline_step, full_paths):
+                outputs, units, details = _execute(
+                    operation,
+                    arrays,
+                    parameters,
+                    store=store,
+                    database=database,
+                    folder=target,
+                    completed=completed,
+                    canceled=canceled,
+                    grid_filter_runner=grid_filter_runner,
+                    date_channel=bindings.get("date"),
+                )
+            lineage[step["id"]] = [*ancestors.values(), timeline_step]
+            if details.get("model"):
+                model_path = store._path(details["model"])
+                model_history = history.document({"name": model_path.name, "kind": "inversion"},
+                                                 lineage[step["id"]], parents=[source_history],
+                                                 full_paths=full_paths)
+                history.write_sidecar(model_path, model_history)
             if "value" in units:
                 details["unit"] = units["value"]
             for station in (
@@ -1011,6 +1109,8 @@ def run_survey_job(store, plan, *, canceled=None, progress=None, grid_filter_run
                 provenance={
                     "operation": "survey_job_step",
                     "job": run_id,
+                    "run_id": run_id,
+                    "log": run.relative,
                     "bindings": bindings,
                     "job_outputs": names,
                     "step": step,
@@ -1034,6 +1134,8 @@ def run_survey_job(store, plan, *, canceled=None, progress=None, grid_filter_run
             entry = {
                 "id": step["id"],
                 "operation": step["operation"],
+                "started": timeline_step["started"],
+                "finished": history.now(),
                 "channels": names,
                 "versions": published,
                 "details": details,
@@ -1047,9 +1149,11 @@ def run_survey_job(store, plan, *, canceled=None, progress=None, grid_filter_run
             database,
             {"algorithm": "terraworkbench:survey_job", "plan": plan},
             {"JOB": (folder / "job.json").relative_to(store.root).as_posix()},
+            run_id=run_id, log=run.relative,
         )
         if progress:
             progress(1.0, "complete")
+        run.write("END", "Survey job")
         return record, folder / "job.json"
     except BaseException as error:
         record.update(
@@ -1057,4 +1161,5 @@ def run_survey_job(store, plan, *, canceled=None, progress=None, grid_filter_run
             error=str(error),
         )
         save()
+        run.write("FAILED", str(error))
         raise

@@ -1,4 +1,6 @@
 """Real QGIS horizontal reprojection and localized coordinate panel smoke."""
+from qgis_smoke_fixtures import qgis_smoke_application
+
 import json
 import os
 from pathlib import Path
@@ -23,7 +25,12 @@ from TerraWorkbench.ui.survey_workspace_dialog import StoreWorker
 def main():
     QgsApplication.setPrefixPath(os.environ["QGIS_PREFIX_PATH"], True)
     app = QgsApplication([], False)
-    app.initQgis()
+    with qgis_smoke_application(app):
+        exercise(app)
+    print("PASS: qgis_coordinates_smoke", flush=True)
+
+
+def exercise(app):
     if os.name == "nt":
         QFontDatabase.addApplicationFont(str(Path(os.environ["WINDIR"]) / "Fonts" / "arial.ttf"))
     app.setFont(QFont("Arial", 10))
@@ -52,7 +59,7 @@ def main():
                 assert dialog.request["output_y"] == "Y_EPSG32718"
                 request = dialog.request
                 sip.delete(dialog)
-                print(f"PASS {lang}: coordinate selector and reprojection panel", flush=True)
+                print(f"OK {lang}: coordinate selector and reprojection panel", flush=True)
             results, errors = [], []
             worker = StoreWorker(coordinate_operation(store, database, request, QgsCoordinateTransformContext()))
             worker.completed.connect(results.append)
@@ -80,7 +87,7 @@ def main():
             back = next(store.batches(database, ["lon_back", "lat_back"])).to_pydict()
             assert abs(back["lon_back"][1] + 75) < 1e-8
             assert abs(back["lat_back"][1] + 10) < 1e-8
-            print("PASS UTM reference, round trip, nulls, active CRS and original preservation", flush=True)
+            print("OK UTM reference, round trip, nulls, active CRS and original preservation", flush=True)
     finally:
         if previous is None:
             settings.remove(LANGUAGE_KEY)

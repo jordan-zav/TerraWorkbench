@@ -24,7 +24,7 @@ def main():
     sys.path.insert(0, str(Path(os.environ["QGIS_PREFIX_PATH"]) / "python/plugins"))
     from qgis.core import (
         QgsApplication, QgsCoordinateReferenceSystem, QgsFeature, QgsGeometry,
-        QgsPointXY, QgsProcessingProvider, QgsProcessingParameterDefinition,
+        QgsPointXY, QgsProcessing, QgsProcessingProvider, QgsProcessingParameterDefinition,
         QgsProject, QgsVectorLayer,
     )
     from qgis.PyQt.QtCore import QCoreApplication, QPoint, QSettings, QTranslator
@@ -93,6 +93,38 @@ def main():
             time.sleep(.01)
         raise AssertionError("Timeout")
 
+    from test_kemess_grid_provenance import CRS, FINAL_CHANNEL, build_kemess_survey
+
+    store, database, _ = build_kemess_survey(evidence)
+    versions = {row["name"]: row["version_id"] for row in store.channels(database)}
+    descriptor = {
+        "workspace": str(store.root), "database": database, "crs": CRS,
+        "x": "east", "y": "north", "value": FINAL_CHANNEL, "line": "line", "filters": {},
+        "versions": {name: versions[name] for name in ("east", "north", "line", FINAL_CHANNEL)},
+    }
+    set_language("en")
+    configured = SurveyPointGriddingAlgorithm(descriptor)
+    configured.setProvider(provider)
+    configured.initAlgorithm()
+    workspace_dialog = ChannelGriddingDialog(configured)
+    workspace_dialog.setParameters({"METHOD": 0, "CELL_SIZE": 50., "TARGET_CRS": CRS})
+    workspace_dialog.show()
+    workspace_results = []
+    workspace_dialog.algorithmFinished.connect(
+        lambda ok, result: workspace_results.append((ok, result)),
+    )
+    workspace_dialog.runAlgorithm()
+    pump(lambda: bool(workspace_results))
+    ok, result = workspace_results[-1]
+    check(ok, "Kemess synthetic workspace gridding succeeds")
+    project = QgsProject.instance()
+    layer, = [layer for layer in project.mapLayers().values() if layer.source() == result["OUTPUT"]]
+    check(layer.name() == f"Grid {FINAL_CHANNEL} 50 m",
+          "Kemess derived grid name: " + layer.name())
+    check(project.layerTreeRoot().findLayer(layer.id()).name() == layer.name(),
+          "Kemess Layers panel uses the derived grid name")
+    workspace_dialog.close()
+
     for language in ("es", "en", "pt"):
         translator = QTranslator()
         translator.load(str(Path(os.environ["QGIS_PREFIX_PATH"]) / ("i18n/qgis_" + language + ".qm")))
@@ -149,13 +181,21 @@ def main():
             pump(lambda: d.advanced_dialog is None)
             check(d.runButton().isEnabled(), "advanced handoff restores simple runner")
             d.setParameters({"METHOD": 5, "LINE_SPACING_DIVISOR": 1})
+            panel.wrappers["OUTPUT"].setParameterValue(None, panel.processing_context)
             pump(lambda: panel.preview_size is not None)
+            output_definition = panel.createProcessingParameters()["OUTPUT"]
+            check(output_definition.sink.staticValue() == QgsProcessing.TEMPORARY_OUTPUT,
+                  "dialog requests a real temporary destination")
             check(abs(panel.preview_size - 4) < 1e-9, "line spacing/5 preview")
             results = []
             d.algorithmFinished.connect(lambda ok, result: results.append((ok, result)))
             d.runAlgorithm()
-            pump(lambda: bool(results))
-            check(results[-1][0], "cancellable Processing task succeeded")
+            try:
+                pump(lambda: bool(results) or d.feedback is None, seconds=20)
+                check(bool(results) and results[-1][0], "cancellable Processing task succeeded")
+            except AssertionError:
+                print(d.feedback.textLog() if d.feedback else d.messageBar().currentItem(), flush=True)
+                raise
             ds = gdal.Open(results[-1][1]["OUTPUT"])
             grid = ds.ReadAsArray()
             check(float(ds.GetMetadataItem("RANGRID_BLANKING")) == 40.0, "runs with the suggested blanking")
@@ -168,6 +208,15 @@ def main():
             rasters = [layer for layer in QgsProject.instance().mapLayers().values() if layer.source() == results[-1][1]["OUTPUT"]]
             check(len(rasters) == 1 and rasters[0].renderer().type() == "singlebandpseudocolor", "result loaded once with palette")
             check(rasters[0].name() == "Grilla z 4 m", "grid layer name includes channel and cell size")
+            # A file the user names keeps that name in the layer list and filter sources.
+            named = evidence / "MAG_final.tif"
+            d.setParameters({"OUTPUT": str(named)})
+            pump(lambda: panel.preview_size is not None)
+            results.clear()
+            d.runAlgorithm()
+            pump(lambda: bool(results))
+            named_layers = [layer for layer in QgsProject.instance().mapLayers().values() if Path(layer.source()) == named]
+            check(results[-1][0] and len(named_layers) == 1 and named_layers[0].name() == "MAG_final", "user-named grid keeps its file name")
             # Manual override and a real cancellation use the inherited task runner.
             d.setParameters({"METHOD": 0, "CELL_SIZE": .02, "OUTPUT": str(evidence / "cancelled.tif")})
             results.clear()
@@ -189,6 +238,25 @@ def main():
             results.clear()
             d.runAlgorithm()
             check(not results, "geographic output CRS rejected before task")
+
+            advanced = SurveyGriddingDialog(
+                QgsApplication.processingRegistry().createAlgorithmById("grid11:grid_survey_points")
+            )
+            advanced.show()
+            advanced_output = evidence / "MAG_advanced.tif"
+            advanced.setParameters({
+                "INPUT": points.id(), "VALUE_FIELD": "z", "TARGET_CRS": "EPSG:32718",
+                "CELL_SIZE": 10., "OUTPUT": str(advanced_output),
+            })
+            advanced_results = []
+            advanced.algorithmFinished.connect(lambda ok, result: advanced_results.append((ok, result)))
+            advanced.runAlgorithm()
+            pump(lambda: bool(advanced_results), seconds=20)
+            matching = [layer for layer in QgsProject.instance().mapLayers().values()
+                        if Path(layer.source()) == advanced_output]
+            check(advanced_results[-1][0] and len(matching) == 1 and matching[0].name() == "MAG_advanced",
+                  "advanced grid uses the explicit filename")
+            advanced.close()
         panel.stop_preview()
         pump(lambda: panel.preview_task is None)
         d.close()

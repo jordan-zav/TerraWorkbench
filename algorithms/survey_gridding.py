@@ -22,6 +22,7 @@ from qgis.core import (
     QgsProcessingParameterString,
     QgsProcessingParameterDefinition,
     QgsVariantUtils,
+    QgsUnitTypes,
     QgsWkbTypes,
     QgsProcessingException,
     QgsProcessingParameterCrs,
@@ -39,6 +40,8 @@ from ..qgis_plugin.qgis_compat import PROCESSING_NUMBER_DOUBLE, PROCESSING_NUMBE
 from ..ui.i18n import text, translate
 from ..qgis_plugin.metadata_utils import parse_survey_date, survey_date_channel
 from ..qgis_plugin.crs_utils import require_metre_projected_crs
+from ..qgis_plugin.processing_history import attach
+from ..terraworkbench_core.provenance import sidecar, workspace_document
 from ..terraworkbench_core.gridding_parameters import AUTOMATIC_BLANKING, BLANKING_PARAMETERS, METHOD_PARAMETERS
 from ..terraworkbench_core.survey_store import SurveyStore
 from ..compat.basic_processing import ThinPlateGridder
@@ -474,6 +477,11 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
             result = self._grid(parameters, context, feedback, staged)
             if result and not feedback.isCanceled():
                 os.replace(staged, output)
+                os.replace(sidecar(staged), sidecar(output))
+                if context.willLoadLayerOnCompletion(output):
+                    details = context.layerToLoadOnCompletionDetails(output)
+                    if self._uses_temporary_output(parameters, self.OUTPUT):
+                        details.name = result[self.OUTPUT]
                 feedback.setProgress(100)
                 return {self.OUTPUT: output}
         return {}
@@ -875,9 +883,19 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
             feedback.setProgress(20.0 + 79.0 * row_end / rows)
         band.SetDescription(f"Gridded {value_field}")
         band.FlushCache()
+        parents = [workspace_document(source.store, source.database)] if isinstance(source, SurveyStoreGridSource) else []
+        blocks = (band.ReadAsArray(0, start, columns, min(block_rows, rows - start))
+                  for start in range(0, rows, block_rows))
+        attach(dataset, output, blocks, parents=parents)
         dataset.FlushCache()
         dataset = None
-        return {self.OUTPUT: output}
+        units = QgsUnitTypes.toAbbreviatedString(target_crs.mapUnits())
+        label = text(
+            "Grid {channel} {size:g} {units}",
+            "Grilla {channel} {size:g} {units}",
+            "Grade {channel} {size:g} {units}",
+        ).format(channel=value_field, size=cell_size, units=units).rstrip()
+        return {self.OUTPUT: label}
 
     @staticmethod
     def collect_observations(source, value_field, line_field, transform, dummy, excluded, feedback,

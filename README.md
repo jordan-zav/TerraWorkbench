@@ -31,9 +31,9 @@ GeoRamp is a QGIS plugin by the same author and is recommended for color ramps. 
 
 TerraWorkbench is an open-source QGIS environment for managing geophysical surveys, processing their data and running inversions. Its Python engine, <code>terraworkbench_core</code>, also runs without QGIS; some workflows still require QGIS/GDAL adapters or optional scientific dependencies.
 
-[![Real QGIS window with the shaded magnetic anomaly map of Great Britain in the classic geophysical palette, automatic survey layers and the TerraWorkbench filter stack with a work folder and THDR example](docs/assets/readme-hero.png)](docs/assets/readme-hero.png)
+[![Real QGIS window with the shaded magnetic anomaly map of Great Britain in the classic geophysical palette, automatic survey layers and the TerraWorkbench filter stack with a work folder and the THDR — Total horizontal derivative filter](docs/assets/readme-hero.png)](docs/assets/readme-hero.png)
 
-Great Britain, 1 km local thin-plate spline (TPS) grid → total horizontal derivative (nT/m). Data from [Uieda (2022)](https://doi.org/10.5281/zenodo.5879260) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), including British Geological Survey materials © UKRI 2021 under the [Open Government Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Coastline by [Natural Earth](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-coastline/). [Map styled with GeoRamp](https://github.com/jordan-zav/GeoRamp). [Generator](docs/assets/generate_readme_hero.py) · [Parameters and hashes](docs/assets/readme-hero-record.json).
+Great Britain, 1 km local thin-plate spline (TPS) grid → THDR — Total horizontal derivative (nT/m). Data from [Uieda (2022)](https://doi.org/10.5281/zenodo.5879260) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), including British Geological Survey materials © UKRI 2021 under the [Open Government Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Coastline by [Natural Earth](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-coastline/). [Map styled with GeoRamp](https://github.com/jordan-zav/GeoRamp). [Generator](docs/assets/generate_readme_hero.py) · [Parameters and hashes](docs/assets/readme-hero-record.json).
 
 ## Key features
 

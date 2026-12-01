@@ -13,11 +13,15 @@ radiometry ofrece ratios seguros, tasa de dosis terrestre, factor F, ternarios y
 1. Identificar integración temporal, tiempo vivo y estado de correcciones previas.
 2. Aplicar el modelo de tiempo muerto o tiempo vivo correspondiente, sin doble corrección.
 3. Estimar y retirar fondos de instrumento, cósmico y radón con calibración apropiada.
-4. Aplicar corrección de altura respecto a una referencia justificada.
-5. Resolver mezcla de ventanas o espectros con matriz de respuesta calibrada.
+4. Resolver mezcla de ventanas o espectros con matriz de respuesta calibrada.
+5. Aplicar corrección de altura respecto a una referencia justificada.
 6. Convertir a concentraciones y propagar incertidumbre bajo los supuestos declarados.
 
 Para un detector no paralizable, la corrección de tiempo muerto tiene la forma n = m/(1 − τm). La fórmula falla cuando el denominador no es positivo. live_time_correction es otra operación: requiere tiempo vivo medido y tasas normalizadas al intervalo. No combinar ambas por rutina.
+
+## Trabajo aéreo conectado
+
+Usa un trabajo conectado para la reducción ordenada de ventanas gamma aéreas. La receta vincula QC de canales, tiempo vivo o muerto, fondos de aeronave y cósmico, radón atmosférico, separación Compton, atenuación STP, concentraciones, dosis, razones, nivelación y grilla. Introduce los coeficientes de calibración del levantamiento y revisa las unidades de salida. La misma receta revisada se ejecuta desde la base y desde Processing. [Radiometría aérea conectada en QGIS](../../guides/es/radiometry_workflow.md).
 
 ## Espectros y covarianza
 
@@ -35,7 +39,7 @@ Lecturas: [IAEA-TECDOC-1363](https://www-pub.iaea.org/MTCD/Publications/PDF/te_1
 
 ## Implementación relacionada
 
-[radiometry](../../../terraworkbench_core/radiometry.py), [radiometric_calibration](../../../terraworkbench_core/radiometric_calibration.py), [radiometric_spectra](../../../terraworkbench_core/radiometric_spectra.py), [radiometric_radon](../../../terraworkbench_core/radiometric_radon.py), [radon_corrections](../../../terraworkbench_core/radon_corrections.py)
+[radiometry](../../../terraworkbench_core/radiometry.py), [survey_job_radiometry](../../../terraworkbench_core/survey_job_radiometry.py), [radiometric_calibration](../../../terraworkbench_core/radiometric_calibration.py), [radiometric_spectra](../../../terraworkbench_core/radiometric_spectra.py), [radiometric_radon](../../../terraworkbench_core/radiometric_radon.py), [radon_corrections](../../../terraworkbench_core/radon_corrections.py)
 
 ![Formulario de calidad radiométrica con el potasio sintético de entrada, el mínimo esperado y la salida JSON.](../assets/es/release120-radiometry.png)
 

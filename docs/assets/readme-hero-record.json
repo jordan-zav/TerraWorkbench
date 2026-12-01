@@ -1,14 +1,14 @@
 {
   "qgis": "3.44.12-Solothurn",
   "terraworkbench": {
-    "source_commit": "be0efd141c375e8f43a33f9ad643cd081c659308",
-    "version": "1.0.1",
+    "source_commit": "025b6101299c8a3feec16a4cef2a286c0a2767d7",
+    "version": "1.2.0",
     "source_code_sha256": {
-      "terraworkbench_core/basic_processing.py": "617b9569ea297923ab709e2b23d22c5c9d87bc60ce6dd2ff5da713bf507ba534",
-      "terraworkbench_core/filter_recipes.py": "234e264d38af239cab1dd2369eaeb84457d1b5b3aafa7fcec7def63e7856a9b9",
-      "algorithms/magnetic_filters.py": "c33365c84ae877953a066f20201793506826e50f08ce2a48ed441560b1e632af",
-      "ui/workflow_dock.py": "2099aee160a229be70be315aca07f5c776e3dfb84030de227daffcba9bbd7152",
-      "qgis_plugin/plugin.py": "884536d41559852c56967ed3806cc2563325815e151f11d444d0ad89ebb5a1cf"
+      "terraworkbench_core/basic_processing.py": "8f7d86901490f0ddcdb25665b1c8d53d710a15d3e38a61293d73054cfcbdb34f",
+      "terraworkbench_core/filter_recipes.py": "726787663aa7c93b774c06bc757cf912a30c43955dc95a8103bff1867104a9be",
+      "algorithms/magnetic_filters.py": "f33ffbd21b5fc31afee8a8b3129acf86417df7d0f1ee4a6a549cbfe166f1b148",
+      "ui/workflow_dock.py": "bf2f748923dc9bd66b4be2ca62b5ee68082fb3c15f8966245689274d94e075ef",
+      "qgis_plugin/plugin.py": "31ebc95cf74483d2c49ea594a5a441a0e2b4a95a08deb716474fae7f3b84b639"
     }
   },
   "survey": {
@@ -52,6 +52,13 @@
       721
     ],
     "survey_map": {
+      "source_row_field": null,
+      "input_versions": {
+        "easting": "6137cb4e425f4529a62e482877f151ff",
+        "line_and_segment": "f59ffb8e089445ed838110d20a524640",
+        "northing": "352bd19f00644f52b1b30ffc602215d4",
+        "year": "68167bef0c174fd1b2faf502ccf2515f"
+      },
       "has_line_channel": true,
       "line_channel": "line_and_segment",
       "samples": 541508,
@@ -2179,7 +2186,7 @@
     }
   },
   "filter": {
-    "algorithm": "terraworkbench:mag_thdr",
+    "algorithm": "terraworkbench:total_horizontal_derivative",
     "recipes": {
       "recipe_version": 2,
       "operation": "sequential_filter_proposals",
@@ -2210,13 +2217,13 @@
       "vertical_derivative_sign": "+radial (positive down)",
       "composite_derivative_method": "finite_difference",
       "composite_preparation": "reflect",
-      "horizontal_fft_convention": "oasis",
-      "method_revision": "archie-filters-4: independent Burg composite preparation; explicit Oasis/standard standalone DY Nyquist convention; positive-down vertical; central composite derivatives",
+      "horizontal_fft_convention": "classic",
+      "method_revision": "archie-filters-4: independent Burg composite preparation; explicit classic/standard standalone DY Nyquist convention; positive-down vertical; central composite derivatives",
       "agc_definition": "global supported-core RMS divided by reflect square-window local RMS; gain capped; units retained",
       "local_filters_definition": "LP: reflect Gaussian sigma metres, truncate 4 sigma; HP: input minus LP; MEDIAN: odd square median; STD/VAR: odd square population moments; workspace nearest-filled before filtering",
       "limitations": [
-        "RTP discards FFT DC and caps gain; angles measured from grid north.",
-        "AGC is a native RMS normalization, not certified Oasis method 0 equivalence.",
+        "RTP preserves the supported mean in published stages by default; subsequent stages use the zero-DC FFT workspace.",
+        "AGC normalizes by local RMS.",
         "Sequential filtering of angles is allowed and changes physical units accordingly.",
         "Workspace filling and padding influence boundaries; no synthetic coverage published."
       ]
@@ -2228,14 +2235,14 @@
     "palette": "classic",
     "parameters": "TerraWorkbench defaults; automatic z factor and percentile stretch"
   },
-  "generator_sha256": "35eefda58bf883055c9d94da42fef4c8656a4a28db0c1a176d2dbfce17006103",
+  "generator_sha256": "d938f1f5b7f64de894bae2b794c5601489ca1bdd59fd653c3ce773c4356daa94",
   "project_files": {
-    "Britain aeromagnetic survey.qgz": "f6f2b3c52eb47ad795234fcb4702967b1c4f2c85a0f9e7950660e3ca8529b94e",
+    "Britain aeromagnetic survey.qgz": "9dfbf9fd59ac3e86ddb243c66967544d9907008561675d30d4745ce107d74af8",
     "britain_anomaly.tif": "e517c3bdefc26f5a3bdf78ee9999d15e281736841027605bb280100c0e5eb1e3",
     "britain_thdr.tif": "86722aebdcac5ee44fa2f84da2c0327ef3ae9e0cc7c082a8106821437d1aa277",
     "britain_tps_input.tif": "91edccaaabeb75343aa4a0fcfbba0b452c7b050a50489911634d89c9c8706c3c",
     "ne_10m_coastline.zip": "bfa04cdbcbef07ef90dfca1dabb48062eca29900a113df0f389303e255484017",
-    "survey_context.gpkg": "1d349c19edd6a18b38a0b2584d18a064fff36a721fc12081371c538220cf0b9e"
+    "survey_context.gpkg": "22cf058dce3b346b19e96133e885859871222f441a9d59a9163024d3fc09e98e"
   },
   "startup_proj_grid": {
     "name": "uk_os_OSTN15_NTv2_OSGBtoETRS.tif",
@@ -2243,9 +2250,9 @@
   },
   "capture": {
     "name": "readme-hero.png",
-    "sha256": "2c2c3de4bee5280e1b76589fd64b4f26151c8b8ef7b98657dd9a04407d6d18bd",
+    "sha256": "faf795d4e0dea4d3f43b68269ee285554396b3f16eeee0f7db7ac3b87e895ff8",
     "qt_scale_factor": 1,
-    "platform": "windows",
+    "platform": "offscreen",
     "logical_size": [
       1920,
       1080
@@ -2264,7 +2271,10 @@
     ],
     "work_folder": "Work folder: Britain workspace",
     "filter_steps": [
-      "terraworkbench:mag_thdr"
+      "terraworkbench:total_horizontal_derivative"
+    ],
+    "filter_step_labels": [
+      "Derivatives and edge enhancement — THDR — Total horizontal derivative"
     ],
     "dock_visible": true,
     "layers_visible": true,
@@ -2274,8 +2284,8 @@
       "Total-field anomaly (nT) (hillshade effect)",
       "Total-field anomaly (nT)"
     ],
-    "canvas_extent_epsg_27700": "-339475.0795334040885791,-100000.0000000000000000 : 989475.0795334040885791,1200000.0000000000000000"
+    "canvas_extent_epsg_27700": "-343690.0958466454176232,-100000.0000000000000000 : 993690.0958466454176232,1200000.0000000000000000"
   },
-  "preview_sha256": "b9ab5a703bd0cc56a452b7e42938893eb718d9fbe1b231d183e6a3e48d38c84d",
-  "build_generator_sha256": "989042b3e2af30e46cb4f25c9fb6be5ee32c1c4559058f36a2065352925f443a"
+  "preview_sha256": "7e790dfa9da27f4086a65fa98845ba612185c2f5561d430c7183bd6b233dcba2",
+  "build_generator_sha256": "d938f1f5b7f64de894bae2b794c5601489ca1bdd59fd653c3ce773c4356daa94"
 }

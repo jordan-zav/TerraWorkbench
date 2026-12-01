@@ -317,7 +317,7 @@
     ],
     "bytes": 14920,
     "sha256": "7b25f4484a45af23e5044ad9b1de4da077fd1b027bd5dfb1a75fc910bd6823fd",
-    "source_context": "Trilingual tutorial capture",
+    "source_context": "Historical BAS magnetic recipe, shared by the three guides. Two runs illustrate the numbered group suffix and the historical layer names.",
     "operations": [
       {
         "operation": "lossless_png_optimization",
@@ -908,32 +908,66 @@
   },
   {
     "asset": "en-step-filter.png",
-    "source_file": "e2e/en-step-filter.png",
-    "source_sha256": "f2ef17aa5d217e50dc80f2e26455dd38bc92806d9cc5fc91c657c02611cad512",
+    "source_file": "png-final/en-step-filter.png",
+    "source_sha256": "f8174f1b0e1aa5cf304460c81c6bbebfc9eb7659be0ddaf8d98f8964465a46af",
     "certification": "OK VISUAL; REVISADA INDIVIDUALMENTE",
     "locale": "en",
     "crop_pixels": [
       0,
       0,
-      1320,
-      520
+      1120,
+      760
     ],
     "size": [
-      1320,
-      520
+      1120,
+      760
     ],
-    "bytes": 11194,
-    "sha256": "e6e969b4469e68be74803084647fad0452d4120d7391d24d723d44d2515e5329",
-    "source_context": "Trilingual tutorial capture",
-    "operations": [
-      {
-        "operation": "lossless_png_optimization",
-        "previous_bytes": 17862,
-        "previous_sha256": "992a1c7522fa37ae81d9d7e875ef908850054e87f4dbb715de2c98ca2eed866e",
-        "bytes": 11194,
-        "sha256": "e6e969b4469e68be74803084647fad0452d4120d7391d24d723d44d2515e5329"
-      }
-    ]
+    "bytes": 71530,
+    "sha256": "f8174f1b0e1aa5cf304460c81c6bbebfc9eb7659be0ddaf8d98f8964465a46af",
+    "source_context": "Connected survey job, magnetic guide step 6; synthetic survey, unified stabilized RTP in manual mode.",
+    "capture": {
+      "captured_date": "2026-12-01",
+      "qgis": "3.44.12-Solothurn",
+      "qt_platform": "offscreen",
+      "settings": "isolated per locale",
+      "source_commit": "8434904615e7d4c6c347de75b79ed9de7f904ba4",
+      "generator": "ui/evidence_api.py:capture_widget",
+      "driver_sha256": "a53de817e35ceeea4bb6d5fed665ab011610b561b8ce3ee1f6b61e6f0385c907",
+      "dataset": "sample_data/synthetic/synthetic_survey_points.csv",
+      "dataset_sha256": "6445980af8231f8467f9efa7dedc6dddbfdc1ce4625dc4a84de7b56296afeb58",
+      "algorithm_id": "terraworkbench:reduction_to_pole_igrf",
+      "support_grid": "step5",
+      "field_mode": "manual"
+    },
+    "previous_capture": {
+      "asset": "en-step-filter.png",
+      "source_file": "e2e/en-step-filter.png",
+      "source_sha256": "f2ef17aa5d217e50dc80f2e26455dd38bc92806d9cc5fc91c657c02611cad512",
+      "certification": "OK VISUAL; REVISADA INDIVIDUALMENTE",
+      "locale": "en",
+      "crop_pixels": [
+        0,
+        0,
+        1320,
+        520
+      ],
+      "size": [
+        1320,
+        520
+      ],
+      "bytes": 11194,
+      "sha256": "e6e969b4469e68be74803084647fad0452d4120d7391d24d723d44d2515e5329",
+      "source_context": "Trilingual tutorial capture",
+      "operations": [
+        {
+          "operation": "lossless_png_optimization",
+          "previous_bytes": 17862,
+          "previous_sha256": "992a1c7522fa37ae81d9d7e875ef908850054e87f4dbb715de2c98ca2eed866e",
+          "bytes": 11194,
+          "sha256": "e6e969b4469e68be74803084647fad0452d4120d7391d24d723d44d2515e5329"
+        }
+      ]
+    }
   },
   {
     "asset": "en-step-igrf.png",
@@ -1024,9 +1058,9 @@
   },
   {
     "asset": "en-step-microlevel.png",
-    "source_file": "e2e/en-step-microlevel.png",
-    "source_sha256": "06ce3f23994cc8de8ce526365c695756e1b6a0e62135e85d4f52f24ee449abf9",
-    "certification": "OK VISUAL; REVISADA INDIVIDUALMENTE",
+    "source_file": "raw/en-step-microlevel.png",
+    "source_sha256": "a2c364b1fd2950efe0bd951c493b5567e337f25b9d4a1ce2b36b58788f654c6b",
+    "certification": "Visual review in QGIS 3.44.12, offscreen, isolated profile",
     "locale": "en",
     "crop_pixels": [
       0,
@@ -1038,18 +1072,19 @@
       1320,
       520
     ],
-    "bytes": 13051,
-    "sha256": "2b836e538f131d332cebb64f3a38c889fe2b5264014c36d15a170a3cd3738446",
-    "source_context": "Trilingual tutorial capture",
+    "bytes": 32041,
+    "sha256": "cd54a7fb82df0737b14d34eb619021d4c33d2f216177b004390e24f982b85eed",
+    "source_context": "BAS connected survey job, observation @step3.value and support step5. Measured traverse spacing 15594.208852 m, default wavelengths 58500 and 194950 m. Real SurveyStepDialog rendered with ui/evidence_api.py.",
     "operations": [
       {
         "operation": "lossless_png_optimization",
-        "previous_bytes": 21104,
-        "previous_sha256": "0bf70ada1786f382b9a46e10c76204a7debe4b427cb5f0edcaeffa9f09a72f77",
-        "bytes": 13051,
-        "sha256": "2b836e538f131d332cebb64f3a38c889fe2b5264014c36d15a170a3cd3738446"
+        "previous_bytes": 33123,
+        "previous_sha256": "a2c364b1fd2950efe0bd951c493b5567e337f25b9d4a1ce2b36b58788f654c6b",
+        "bytes": 32041,
+        "sha256": "cd54a7fb82df0737b14d34eb619021d4c33d2f216177b004390e24f982b85eed"
       }
-    ]
+    ],
+    "source_revision": "9ad1f30a2d3ee263e5920799264386583c130b29"
   },
   {
     "asset": "en-step-qc.png",
@@ -1677,32 +1712,66 @@
   },
   {
     "asset": "es-step-filter.png",
-    "source_file": "e2e/es-step-filter.png",
-    "source_sha256": "549a6b6d279de95613b0f0671b175b1e1e93b362afe7cbc014c1dc96ab9e18cd",
+    "source_file": "png-final/es-step-filter.png",
+    "source_sha256": "a3b74031787ca1559bbc889b7467e8c03163fcd2aaa6d020e4a7a16e73d31f2e",
     "certification": "OK VISUAL; REVISADA INDIVIDUALMENTE",
     "locale": "es",
     "crop_pixels": [
       0,
       0,
-      1320,
-      520
+      1120,
+      760
     ],
     "size": [
-      1320,
-      520
+      1120,
+      760
     ],
-    "bytes": 11542,
-    "sha256": "8f328c50a7afeccc37a9e49388562250a591291b524e1f39906e83f71a687c2a",
-    "source_context": "Trilingual tutorial capture",
-    "operations": [
-      {
-        "operation": "lossless_png_optimization",
-        "previous_bytes": 18171,
-        "previous_sha256": "301395bd8dd6946fd2a9df1835c8ea078f2e39fa8ac1612f6e3481b80d38d291",
-        "bytes": 11542,
-        "sha256": "8f328c50a7afeccc37a9e49388562250a591291b524e1f39906e83f71a687c2a"
-      }
-    ]
+    "bytes": 73884,
+    "sha256": "a3b74031787ca1559bbc889b7467e8c03163fcd2aaa6d020e4a7a16e73d31f2e",
+    "source_context": "Connected survey job, magnetic guide step 6; synthetic survey, unified stabilized RTP in manual mode.",
+    "capture": {
+      "captured_date": "2026-12-01",
+      "qgis": "3.44.12-Solothurn",
+      "qt_platform": "offscreen",
+      "settings": "isolated per locale",
+      "source_commit": "8434904615e7d4c6c347de75b79ed9de7f904ba4",
+      "generator": "ui/evidence_api.py:capture_widget",
+      "driver_sha256": "a53de817e35ceeea4bb6d5fed665ab011610b561b8ce3ee1f6b61e6f0385c907",
+      "dataset": "sample_data/synthetic/synthetic_survey_points.csv",
+      "dataset_sha256": "6445980af8231f8467f9efa7dedc6dddbfdc1ce4625dc4a84de7b56296afeb58",
+      "algorithm_id": "terraworkbench:reduction_to_pole_igrf",
+      "support_grid": "step5",
+      "field_mode": "manual"
+    },
+    "previous_capture": {
+      "asset": "es-step-filter.png",
+      "source_file": "e2e/es-step-filter.png",
+      "source_sha256": "549a6b6d279de95613b0f0671b175b1e1e93b362afe7cbc014c1dc96ab9e18cd",
+      "certification": "OK VISUAL; REVISADA INDIVIDUALMENTE",
+      "locale": "es",
+      "crop_pixels": [
+        0,
+        0,
+        1320,
+        520
+      ],
+      "size": [
+        1320,
+        520
+      ],
+      "bytes": 11542,
+      "sha256": "8f328c50a7afeccc37a9e49388562250a591291b524e1f39906e83f71a687c2a",
+      "source_context": "Trilingual tutorial capture",
+      "operations": [
+        {
+          "operation": "lossless_png_optimization",
+          "previous_bytes": 18171,
+          "previous_sha256": "301395bd8dd6946fd2a9df1835c8ea078f2e39fa8ac1612f6e3481b80d38d291",
+          "bytes": 11542,
+          "sha256": "8f328c50a7afeccc37a9e49388562250a591291b524e1f39906e83f71a687c2a"
+        }
+      ]
+    }
   },
   {
     "asset": "es-step-igrf.png",
@@ -1793,9 +1862,9 @@
   },
   {
     "asset": "es-step-microlevel.png",
-    "source_file": "e2e/es-step-microlevel.png",
-    "source_sha256": "f83e4c46ac0e4cbd358a7fa112017158aa1bfc3851625d7a6f303567869ae04c",
-    "certification": "OK VISUAL; REVISADA INDIVIDUALMENTE",
+    "source_file": "raw/es-step-microlevel.png",
+    "source_sha256": "ddf70bf1757f1a9cc3d480ab434c4ad9b11f1772196a65c684b94d6af3aa0bd6",
+    "certification": "Visual review in QGIS 3.44.12, offscreen, isolated profile",
     "locale": "es",
     "crop_pixels": [
       0,
@@ -1807,18 +1876,19 @@
       1320,
       520
     ],
-    "bytes": 13111,
-    "sha256": "b4493506007a91257c3f0b10f704d7491be335d8e98554d3c9082933689d80a3",
-    "source_context": "Trilingual tutorial capture",
+    "bytes": 31629,
+    "sha256": "2992c6440ad619182bc3d4b2449421eb56976d1def73f351e8d80a29f69ee04f",
+    "source_context": "BAS connected survey job, observation @step3.value and support step5. Measured traverse spacing 15594.208852 m, default wavelengths 58500 and 194950 m. Real SurveyStepDialog rendered with ui/evidence_api.py.",
     "operations": [
       {
         "operation": "lossless_png_optimization",
-        "previous_bytes": 21131,
-        "previous_sha256": "eb4ccd8d0feb7c94b6f29aa98f5dd9c350f522052f30b1894c07c4175e036878",
-        "bytes": 13111,
-        "sha256": "b4493506007a91257c3f0b10f704d7491be335d8e98554d3c9082933689d80a3"
+        "previous_bytes": 32654,
+        "previous_sha256": "ddf70bf1757f1a9cc3d480ab434c4ad9b11f1772196a65c684b94d6af3aa0bd6",
+        "bytes": 31629,
+        "sha256": "2992c6440ad619182bc3d4b2449421eb56976d1def73f351e8d80a29f69ee04f"
       }
-    ]
+    ],
+    "source_revision": "9ad1f30a2d3ee263e5920799264386583c130b29"
   },
   {
     "asset": "es-step-qc.png",
@@ -2446,32 +2516,66 @@
   },
   {
     "asset": "pt-step-filter.png",
-    "source_file": "e2e/pt-step-filter.png",
-    "source_sha256": "64d8073c0fa1aaa2168e8cde2cabf2d40b4c997181e9eec942261c8131a9f0b1",
+    "source_file": "png-final/pt-step-filter.png",
+    "source_sha256": "203dd08b7175206acf27470f5a0067a4adcbe58c45e3aaf607227086bb354d85",
     "certification": "OK VISUAL; REVISADA INDIVIDUALMENTE",
     "locale": "pt",
     "crop_pixels": [
       0,
       0,
-      1320,
-      520
+      1120,
+      760
     ],
     "size": [
-      1320,
-      520
+      1120,
+      760
     ],
-    "bytes": 11532,
-    "sha256": "dfe6b462d06db5b73620553f89ebddbb4c262c81884f8563468d8d89dec22900",
-    "source_context": "Trilingual tutorial capture",
-    "operations": [
-      {
-        "operation": "lossless_png_optimization",
-        "previous_bytes": 18143,
-        "previous_sha256": "ae0e6f9b81c7574667f903b61244d805e8c5628ce7289146f4bf71e5578afacc",
-        "bytes": 11532,
-        "sha256": "dfe6b462d06db5b73620553f89ebddbb4c262c81884f8563468d8d89dec22900"
-      }
-    ]
+    "bytes": 72551,
+    "sha256": "203dd08b7175206acf27470f5a0067a4adcbe58c45e3aaf607227086bb354d85",
+    "source_context": "Connected survey job, magnetic guide step 6; synthetic survey, unified stabilized RTP in manual mode.",
+    "capture": {
+      "captured_date": "2026-12-01",
+      "qgis": "3.44.12-Solothurn",
+      "qt_platform": "offscreen",
+      "settings": "isolated per locale",
+      "source_commit": "8434904615e7d4c6c347de75b79ed9de7f904ba4",
+      "generator": "ui/evidence_api.py:capture_widget",
+      "driver_sha256": "a53de817e35ceeea4bb6d5fed665ab011610b561b8ce3ee1f6b61e6f0385c907",
+      "dataset": "sample_data/synthetic/synthetic_survey_points.csv",
+      "dataset_sha256": "6445980af8231f8467f9efa7dedc6dddbfdc1ce4625dc4a84de7b56296afeb58",
+      "algorithm_id": "terraworkbench:reduction_to_pole_igrf",
+      "support_grid": "step5",
+      "field_mode": "manual"
+    },
+    "previous_capture": {
+      "asset": "pt-step-filter.png",
+      "source_file": "e2e/pt-step-filter.png",
+      "source_sha256": "64d8073c0fa1aaa2168e8cde2cabf2d40b4c997181e9eec942261c8131a9f0b1",
+      "certification": "OK VISUAL; REVISADA INDIVIDUALMENTE",
+      "locale": "pt",
+      "crop_pixels": [
+        0,
+        0,
+        1320,
+        520
+      ],
+      "size": [
+        1320,
+        520
+      ],
+      "bytes": 11532,
+      "sha256": "dfe6b462d06db5b73620553f89ebddbb4c262c81884f8563468d8d89dec22900",
+      "source_context": "Trilingual tutorial capture",
+      "operations": [
+        {
+          "operation": "lossless_png_optimization",
+          "previous_bytes": 18143,
+          "previous_sha256": "ae0e6f9b81c7574667f903b61244d805e8c5628ce7289146f4bf71e5578afacc",
+          "bytes": 11532,
+          "sha256": "dfe6b462d06db5b73620553f89ebddbb4c262c81884f8563468d8d89dec22900"
+        }
+      ]
+    }
   },
   {
     "asset": "pt-step-igrf.png",
@@ -2562,9 +2666,9 @@
   },
   {
     "asset": "pt-step-microlevel.png",
-    "source_file": "e2e/pt-step-microlevel.png",
-    "source_sha256": "79f4d1d70ffc69fa301f64a5b712df0db1eb6f12430213586e68cb2b96c3a4ce",
-    "certification": "OK VISUAL; REVISADA INDIVIDUALMENTE",
+    "source_file": "raw/pt-step-microlevel.png",
+    "source_sha256": "b2f6d8a17a548a958a16e7df91412ae469b4d6a591738fccdfa244f37f810145",
+    "certification": "Visual review in QGIS 3.44.12, offscreen, isolated profile",
     "locale": "pt",
     "crop_pixels": [
       0,
@@ -2576,18 +2680,19 @@
       1320,
       520
     ],
-    "bytes": 13322,
-    "sha256": "f1879fb2177a4b1b1ebb03b8e549840e89bedcf173fd496df6735d12aaafb144",
-    "source_context": "Trilingual tutorial capture",
+    "bytes": 31657,
+    "sha256": "15e62937de39c2eae388846925807d2b5e2ecdd8783422e8a2babef285373439",
+    "source_context": "BAS connected survey job, observation @step3.value and support step5. Measured traverse spacing 15594.208852 m, default wavelengths 58500 and 194950 m. Real SurveyStepDialog rendered with ui/evidence_api.py.",
     "operations": [
       {
         "operation": "lossless_png_optimization",
-        "previous_bytes": 21262,
-        "previous_sha256": "1b79daab5b3bf16f287341b51f0ee742374ca10d7cc3021577a070b49fb5b841",
-        "bytes": 13322,
-        "sha256": "f1879fb2177a4b1b1ebb03b8e549840e89bedcf173fd496df6735d12aaafb144"
+        "previous_bytes": 32699,
+        "previous_sha256": "b2f6d8a17a548a958a16e7df91412ae469b4d6a591738fccdfa244f37f810145",
+        "bytes": 31657,
+        "sha256": "15e62937de39c2eae388846925807d2b5e2ecdd8783422e8a2babef285373439"
       }
-    ]
+    ],
+    "source_revision": "9ad1f30a2d3ee263e5920799264386583c130b29"
   },
   {
     "asset": "pt-step-qc.png",

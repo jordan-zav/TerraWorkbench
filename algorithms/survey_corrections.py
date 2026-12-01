@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import math
+from pathlib import Path
 
 import numpy as np
 from qgis.core import (
@@ -18,18 +20,29 @@ from qgis.core import (
     QgsProcessingParameterFeatureSink,
     QgsProcessingParameterFeatureSource,
     QgsProcessingParameterField,
+    QgsProcessingParameterRasterLayer,
     QgsProcessingParameterNumber,
+    QgsProcessingParameterString,
     QgsUnitTypes,
+    QgsProcessingUtils,
 )
 
 from .base import ProcessingAlgorithmBase
 
 from ..ui.i18n import translate
+from ..ui.processing_labels import filter_result_name, layer_filter_lineage, store_filter_lineage
+from ..qgis_plugin.dependencies import import_harmonica
+from ..qgis_plugin.processing_history import VECTOR_HISTORY, vector_history
 from ..qgis_plugin.crs_utils import grid_convergence_degrees
 from ..qgis_plugin.qgis_compat import FIELD_TYPE_BOOL, FIELD_TYPE_DOUBLE, PROCESSING_NUMBER_DOUBLE, PROCESSING_NUMBER_INTEGER
+from ..terraworkbench_core.gravity_corrections import MARINE_WATER_DENSITY
+from ..terraworkbench_core.survey_job_gravity import dem_source, execute_gravity
+from ..terraworkbench_core.gravity_tide import (
+    DEFAULT_TIDE_FACTOR, TideClockError, longman_earth_tide, tide_epoch_utc,
+)
 from ..terraworkbench_core.survey_corrections import (
     magnetic_line_corrections, gravity_record_correction, gravity_line_terms,
-    survey_drift_reference,
+    linear_drift, survey_drift_reference,
 )
 
 
@@ -303,6 +316,10 @@ class MagneticSurveyCorrectionAlgorithm(SurveyCorrectionBase):
 
 class GravitySurveyCorrectionAlgorithm(SurveyCorrectionBase):
     TIDE_FIELD = "TIDE_FIELD"
+    TIDE_MODE = "TIDE_MODE"
+    TIDE_EPOCH = "TIDE_EPOCH"
+    TIDE_HEIGHT = "TIDE_HEIGHT"
+    TIDE_FACTOR = "TIDE_FACTOR"
     DRIFT_RATE = "DRIFT_RATE"
     EOTVOS_MODE = "EOTVOS_MODE"
 
@@ -316,9 +333,25 @@ class GravitySurveyCorrectionAlgorithm(SurveyCorrectionBase):
         del config
         self.add_survey_parameters("Observed moving-platform gravity (mGal)")
         self.addParameter(QgsProcessingParameterField(
-            self.TIDE_FIELD, self.tr("Precomputed Earth/ocean tide field (mGal, optional)"),
+            self.TIDE_FIELD, self.tr("Supplied tide contribution (mGal, subtracted)"),
             parentLayerParameterName=self.INPUT, type=QgsProcessingParameterField.Numeric,
             optional=True,
+        ))
+        self.addParameter(QgsProcessingParameterEnum(
+            self.TIDE_MODE, self.tr("Tide source"),
+            options=[self.tr("Supplied channel"), self.tr("Solid Earth · Longman 1959"), self.tr("Off")],
+            defaultValue=0,
+        ))
+        self.addParameter(QgsProcessingParameterString(
+            self.TIDE_EPOCH, self.tr("Time at 0 s (ISO 8601 with UTC offset, for Longman)"), optional=True,
+        ))
+        self.addParameter(QgsProcessingParameterField(
+            self.TIDE_HEIGHT, self.tr("Observation height above sea level (m, for Longman)"),
+            parentLayerParameterName=self.INPUT, type=QgsProcessingParameterField.Numeric, optional=True,
+        ))
+        self.addParameter(QgsProcessingParameterNumber(
+            self.TIDE_FACTOR, self.tr("Gravimetric amplitude factor (for Longman)"),
+            type=PROCESSING_NUMBER_DOUBLE, minValue=0.000001, defaultValue=DEFAULT_TIDE_FACTOR,
         ))
         self.addParameter(QgsProcessingParameterNumber(
             self.DRIFT_RATE, self.tr("Instrument drift rate (mGal/hour; subtracted)"),
@@ -348,6 +381,19 @@ class GravitySurveyCorrectionAlgorithm(SurveyCorrectionBase):
         time_field = self.parameterAsString(parameters, self.TIME_FIELD, context)
         line_field = self.parameterAsString(parameters, self.LINE_FIELD, context)
         tide_field = self.parameterAsString(parameters, self.TIDE_FIELD, context)
+        tide_mode = self.parameterAsEnum(parameters, self.TIDE_MODE, context)
+        if tide_mode == 1:
+            try:
+                epoch = tide_epoch_utc(self.parameterAsString(parameters, self.TIDE_EPOCH, context))
+            except TideClockError as error:
+                message = self.tr("Enter the tide clock origin in ISO 8601 with Z or an explicit UTC offset.")
+                feedback.pushWarning(message)
+                raise QgsProcessingException(message) from error
+            height_field = self.parameterAsString(parameters, self.TIDE_HEIGHT, context)
+            if not height_field:
+                raise QgsProcessingException(self.tr("Select observation height in metres for Longman tide."))
+            factor = self.parameterAsDouble(parameters, self.TIDE_FACTOR, context)
+            feedback.pushInfo(f"Longman 1959 · UTC {epoch.isoformat()} · factor {factor:g}")
         features, groups = _line_rows(source, line_field, time_field, value_field)
         drift_rate = self.parameterAsDouble(parameters, self.DRIFT_RATE, context)
         mode = self.parameterAsInt(parameters, self.EOTVOS_MODE, context)
@@ -359,32 +405,47 @@ class GravitySurveyCorrectionAlgorithm(SurveyCorrectionBase):
         corrections = {}
         feature_by_id = {feature.id(): feature for feature in features}
         all_times = [row[0] for rows in groups.values() for row in rows]
+        if not all_times:
+            raise QgsProcessingException(self.tr("No gravity observations have valid readings, time and coordinates."))
         drift_reference = survey_drift_reference(all_times)
-        center = source.sourceExtent().center()
-        try:
-            convergence = grid_convergence_degrees(
-                source.sourceCrs().toWkt(), center.x(), center.y()
-            )
-        except ValueError as error:
-            raise QgsProcessingException(str(error)) from error
+        convergence = 0.0
+        if eotvos_sign:
+            center = source.sourceExtent().center()
+            try:
+                convergence = grid_convergence_degrees(
+                    source.sourceCrs().toWkt(), center.x(), center.y()
+                )
+            except ValueError as error:
+                raise QgsProcessingException(str(error)) from error
         for rows in groups.values():
             rows.sort(key=lambda row: row[0])
             time, ids, east, north, observed = map(np.asarray, zip(*rows))
             east = east.astype(float) * unit_factor
             north = north.astype(float) * unit_factor
-            latitude = []
-            for row in rows:
-                point = to_geographic.transform(float(row[2]), float(row[3]))
-                latitude.append(point.y())
-            eotvos, drift = gravity_line_terms(
-                time, east, north, latitude, drift_rate, drift_reference, convergence
-            )
-            for index, feature_id in enumerate(ids.astype(int)):
-                feature = feature_by_id[feature_id]
-                tide = _number(feature, tide_field) if tide_field else 0.0
-                corrections[feature_id] = gravity_record_correction(
-                    observed[index], drift[index], tide, eotvos[index], eotvos_sign
+            points = [to_geographic.transform(float(row[2]), float(row[3])) for row in rows]
+            latitude = [point.y() for point in points]
+            if tide_mode == 1:
+                heights = [_number(feature_by_id[int(fid)], height_field) for fid in ids]
+                tides = longman_earth_tide(
+                    latitude, [point.x() for point in points], heights, epoch,
+                    elapsed_seconds=time, amplitude_factor=factor,
                 )
+            elif tide_mode == 0 and tide_field:
+                tides = [_number(feature_by_id[int(fid)], tide_field) for fid in ids]
+            else:
+                tides = np.zeros_like(time)
+            if eotvos_sign:
+                eotvos, drift = gravity_line_terms(
+                    time, east, north, latitude, drift_rate, drift_reference, convergence
+                )
+            else:
+                eotvos = np.zeros_like(time)
+                drift = linear_drift(time, drift_rate, drift_reference)
+            terms = gravity_record_correction(observed, drift, tides, eotvos, eotvos_sign)
+            for feature_id, (*values, valid) in zip(ids.astype(int), zip(*terms)):
+                corrections[feature_id] = tuple(
+                    float(value) if np.isfinite(value) else None for value in values
+                ) + (bool(valid),)
         feedback.pushInfo(
             f"Drift uses one survey-wide reference time ({drift_reference:g}); "
             f"velocities use true east/north ({convergence:.6f} degrees grid convergence)."
@@ -415,4 +476,155 @@ class GravitySurveyCorrectionAlgorithm(SurveyCorrectionBase):
         return {self.OUTPUT: sink_id}
 
     def shortHelpString(self):
-        return self.tr("Corrects ordered moving-platform gravity observations before gridding. Linear instrument drift and an optional externally modelled tide field are subtracted. Eötvös acceleration is calculated from projected trajectory, numeric time and latitude; its add/subtract convention is explicit because meter reductions differ. This does not synthesize Earth, ocean or atmospheric tide models.")
+        return self.tr("Corrects ordered gravity observations before gridding. The algorithm subtracts linear drift and the supplied or Longman 1959 solid-Earth tide contribution in mGal. For Longman, use numeric seconds from an explicitly zoned ISO 8601 origin and observation height above sea level. Choose the Eötvös sign used by the equipment, or turn it off for stationary readings.")
+
+
+class CoastalBouguerAlgorithm(SurveyCorrectionBase):
+    """Reduce row-aligned coastal stations using the connected gravity core."""
+
+    METHOD = "METHOD"
+    DEPTH = "WATER_DEPTH"
+    GROUND = "GROUND_HEIGHT"
+    HEIGHT = "SENSOR_HEIGHT"
+    DEM = "DEM"
+    ROCK = "DENSITY_CRUST"
+    WATER = "DENSITY_WATER"
+    TOLERANCE = "DEM_TOLERANCE"
+    CLEARANCE = "MINIMUM_CLEARANCE"
+
+    def name(self):
+        return "coastal_bouguer"
+
+    def displayName(self):
+        return self.tr("Marine and coastal Bouguer anomaly")
+
+    def initAlgorithm(self, config=None):
+        self.addParameter(QgsProcessingParameterFeatureSource(
+            self.INPUT, self.tr("Coastal station point layer"), [QgsProcessing.TypeVectorPoint],
+        ))
+        self.addParameter(QgsProcessingParameterEnum(
+            self.METHOD, self.tr("Bouguer reduction"),
+            options=[self.tr("Simple Bouguer"), self.tr("Complete Bouguer from DEM")],
+            defaultValue=0,
+        ))
+        for key, label, optional in (
+            (self.VALUE_FIELD, "Free-air anomaly (mGal)", False),
+            (self.DEPTH, "Water depth (m, positive down)", False),
+            (self.GROUND, "Dry ground height above mean sea level (m)", True),
+            (self.HEIGHT, "Sensor height above mean sea level (m; complete)", True),
+        ):
+            self.addParameter(QgsProcessingParameterField(
+                key, self.tr(label), parentLayerParameterName=self.INPUT,
+                type=QgsProcessingParameterField.Numeric, optional=optional,
+            ))
+        self.addParameter(QgsProcessingParameterRasterLayer(
+            self.DEM, self.tr("Combined land and seabed DEM (m; band 1; complete)"), optional=True,
+        ))
+        for key, label, default, minimum in (
+            (self.ROCK, "Rock density (kg/m³)", 2670.0, 1.0),
+            (self.WATER, "Water density (kg/m³)", MARINE_WATER_DENSITY, 0.0),
+            (self.TOLERANCE, "DEM/station height tolerance (m)", 10.0, 0.0),
+            (self.CLEARANCE, "Minimum prism clearance (m)", 0.1, 0.001),
+        ):
+            self.addParameter(QgsProcessingParameterNumber(
+                key, self.tr(label), type=PROCESSING_NUMBER_DOUBLE,
+                defaultValue=default, minValue=minimum,
+            ))
+        self.addParameter(QgsProcessingParameterFeatureSink(self.OUTPUT, self.tr("Bouguer stations")))
+
+    def processAlgorithm(self, parameters, context, feedback):
+        source = self.parameterAsSource(parameters, self.INPUT, context)
+        if source is None:
+            raise QgsProcessingException(self.invalidSourceError(parameters, self.INPUT))
+        complete = self.parameterAsEnum(parameters, self.METHOD, context) == 1
+        field_keys = {"value": self.VALUE_FIELD, "water_depth": self.DEPTH}
+        if self.parameterAsString(parameters, self.GROUND, context):
+            field_keys["terrain_height"] = self.GROUND
+        model = {
+            "bouguer_mode": "coastal",
+            "density": self.parameterAsDouble(parameters, self.ROCK, context),
+            "water_density": self.parameterAsDouble(parameters, self.WATER, context),
+        }
+        if complete:
+            dem = self.parameterAsRasterLayer(parameters, self.DEM, context)
+            height = self.parameterAsString(parameters, self.HEIGHT, context)
+            if not height or dem is None or not Path(dem.source()).is_file():
+                raise ValueError(self.tr("Complete coastal Bouguer requires a sensor height field and a local combined DEM."))
+            field_keys["height"] = self.HEIGHT
+            model.update(
+                dem=dem.source(), crs=source.sourceCrs().toWkt(),
+                dem_height_tolerance=self.parameterAsDouble(parameters, self.TOLERANCE, context),
+                minimum_clearance=self.parameterAsDouble(parameters, self.CLEARANCE, context),
+            )
+            dem_source(model, pin=True)
+        fields = {role: self.parameterAsString(parameters, key, context) for role, key in field_keys.items()}
+        data = {role: [] for role in fields}
+        if complete:
+            data.update(x=[], y=[])
+        features = []
+        for feature in source.getFeatures():
+            if feedback.isCanceled():
+                raise InterruptedError("Gravity correction canceled")
+            features.append(QgsFeature(feature))
+            for role, field in fields.items():
+                data[role].append(_number(feature, field))
+            if complete:
+                geometry = feature.geometry()
+                point = geometry.asPoint() if not geometry.isEmpty() and not geometry.isMultipart() else None
+                data["x"].append(point.x() if point is not None else None)
+                data["y"].append(point.y() if point is not None else None)
+        import_harmonica()
+        values, _, details = execute_gravity(
+            "gravity_complete" if complete else "gravity_bouguer", data, model, feedback.isCanceled,
+        )
+        output_names = {"value": "tw_cba" if complete else "tw_sba", "slab": "tw_slab",
+                        "terrain": "tw_terrain", "curvature": "tw_curv"}
+        output_fields = self.output_fields(source, [(output_names[key], FIELD_TYPE_DOUBLE) for key in values])
+        sink, destination = self.parameterAsSink(
+            parameters, self.OUTPUT, context, output_fields, source.wkbType(), source.sourceCrs(),
+        )
+        if sink is None:
+            raise QgsProcessingException(self.invalidSinkError(parameters, self.OUTPUT))
+        for feature, row in zip(features, zip(*values.values())):
+            if feedback.isCanceled():
+                raise InterruptedError("Gravity correction canceled")
+            output = QgsFeature(output_fields)
+            output.setGeometry(feature.geometry())
+            output.setAttributes(feature.attributes() + [float(v) if np.isfinite(v) else None for v in row])
+            if not sink.addFeature(output, QgsFeatureSink.FastInsert):
+                raise QgsProcessingException(self.tr("Could not write a Bouguer station."))
+        sink.finalize()
+
+        layer = self.parameterAsVectorLayer(parameters, self.INPUT, context)
+        label = "CBA" if complete else "SBA"
+        generated, self._lineage = filter_result_name(
+            layer.name() if layer is not None else source.sourceName(), [{"algorithm": self.id(), "label": label, "parameters": {self.METHOD: int(complete)}}],
+            layer_filter_lineage(layer) if layer is not None else None,
+        )
+        self._destination = destination
+        self._history = vector_history(destination, generated, layer, details)
+        if context.willLoadLayerOnCompletion(destination):
+            self.configure_raster_destination(parameters, self.OUTPUT, context, destination)
+            if self._uses_temporary_output(parameters, self.OUTPUT):
+                context.layerToLoadOnCompletionDetails(destination).name = generated
+        if details["missing_rows"]:
+            feedback.pushWarning(self.tr("Some stations have missing inputs. Their Bouguer anomaly is blank."))
+        return {self.OUTPUT: destination}
+
+    def postProcessAlgorithm(self, context, feedback):
+        if not feedback.isCanceled() and getattr(self, "_destination", None):
+            layer = QgsProcessingUtils.mapLayerFromString(self._destination, context, False)
+            if layer is not None and context.temporaryLayerStore().mapLayer(layer.id()) is not None:
+                store_filter_lineage(layer, self._lineage)
+                if self._history:
+                    layer.setCustomProperty(VECTOR_HISTORY, json.dumps(self._history, ensure_ascii=False))
+        self._destination = None
+        return {}
+
+    def shortHelpString(self):
+        return self.tr(
+            "Reduces free-air anomaly at water and dry stations. Use positive-down depth in metres, zero on land, "
+            "and heights above mean sea level. Complete mode requires sensor height and a local combined DEM in "
+            "the same projected metre CRS. Bed elevations are negative. Rock and water default to 2670 and "
+            "1030 kg/m³. Inspect the finite DEM extent and adjust density for fresh water."
+        )

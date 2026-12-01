@@ -32,7 +32,7 @@ def run_catalog_grid(grid, x, y, crs, algorithm_id, parameters, folder, canceled
         raise InterruptedError("Catalog filter canceled")
     source = folder / "catalog-input"
     source.mkdir()
-    _save_grid(source, x, y, grid, crs, np.ones(1, dtype=bool), folder)
+    _save_grid(source, x, y, grid, crs, np.ones(1, dtype=bool), folder, include_step=False)
     layer = QgsRasterLayer(str(source / "grid.tif"), "Recipe grid", "gdal")
     context = QgsProcessingContext()
 
@@ -57,4 +57,7 @@ def run_catalog_grid(grid, x, y, crs, algorithm_id, parameters, folder, canceled
 def run_survey_job(store, plan, *, canceled=None, progress=None):
     """Host adapter; the numerical job engine remains independent of QGIS."""
     from ..terraworkbench_core.survey_jobs import run_survey_job as run
-    return run(store, plan, canceled=canceled, progress=progress, grid_filter_runner=run_catalog_grid)
+    from .processing_history import full_paths
+
+    return run(store, plan, canceled=canceled, progress=progress, grid_filter_runner=run_catalog_grid,
+               full_paths=full_paths())

@@ -449,6 +449,11 @@ OPERATION_TITLES = {
         "Tensor gravimétrico de prismas",
         "Tensor gravimétrico de prismas",
     ),
+    "gravity.earth_tide": (
+        "Solid-Earth tide · Longman 1959",
+        "Marea terrestre · Longman 1959",
+        "Maré terrestre · Longman 1959",
+    ),
     "gravity.network_adjustment": (
         "Gravity network adjustment",
         "Ajuste de red gravimétrica",
@@ -742,6 +747,11 @@ OPERATION_NOTES = {
         "Geometry remains fixed. Signed density contrasts and optional offset use known reading errors; covariance is conditional on the supplied geometry and noise.",
         "La geometría permanece fija. Los contrastes de densidad con signo y el desplazamiento opcional usan errores conocidos; la covarianza depende de la geometría y del ruido indicados.",
         "A geometria permanece fixa. Os contrastes de densidade com sinal e o deslocamento opcional usam erros conhecidos; a covariância depende da geometria e do ruído indicados.",
+    ),
+    "gravity.earth_tide": (
+        "Subtract the returned downward tide in mGal. Use east-positive longitude, height above sea level and ISO 8601 clock origin with an explicit offset.",
+        "Resta la marea devuelta, positiva hacia abajo y en mGal. Usa longitud positiva al este, altura sobre el nivel del mar y origen ISO 8601 con desfase explícito.",
+        "Subtraia a maré retornada, positiva para baixo e em mGal. Use longitude positiva para leste, altura acima do nível do mar e origem ISO 8601 com deslocamento explícito.",
     ),
     "gravity.network_adjustment": (
         "References are exact unless anchor standard deviations are supplied for every reference. Independent uncertain references propagate shared datum covariance.",

@@ -11,6 +11,11 @@ import os
 from pathlib import Path
 import tempfile
 
+if __package__ == "qgis_plugin":
+    from terraworkbench_core.provenance import sanitize, sidecar
+else:
+    from ..terraworkbench_core.provenance import sanitize, sidecar
+
 
 def publish_outputs(destinations, writer, *, cancelled=None):
     paths = [Path(path).resolve() for path in destinations]
@@ -21,7 +26,7 @@ def publish_outputs(destinations, writer, *, cancelled=None):
             raise FileExistsError(path)
         path.parent.mkdir(parents=True, exist_ok=True)
     journal = paths[0].with_suffix(".tw-transaction.json")
-    state = {"status": "writing", "outputs": [str(p) for p in paths]}
+    state = {"status": "writing", "outputs": [p.name for p in paths]}
     # Reserve once; never replace an earlier operation or its recovery journal.
     with journal.open("x", encoding="utf-8") as stream:
         json.dump(state, stream)
@@ -45,13 +50,18 @@ def publish_outputs(destinations, writer, *, cancelled=None):
                 # Staging on the destination volume avoids cross-device copies.
                 os.link(temporary, path)
                 published.append(path)
+                history = sidecar(temporary)
+                if temporary.suffix.lower() in (".tif", ".tiff") and history.is_file():
+                    history_path = sidecar(path)
+                    os.link(history, history_path)
+                    published.append(history_path)
             check()
             state["status"] = "complete"
             journal.write_text(json.dumps(state, indent=2), encoding="utf-8")
     except BaseException as error:
         for path in reversed(published):
             path.unlink()
-        state.update(status="cancelled" if isinstance(error, InterruptedError) else "failed", cause=f"{type(error).__name__}: {error}")
+        state.update(status="cancelled" if isinstance(error, InterruptedError) else "failed", cause=sanitize(f"{type(error).__name__}: {error}"))
         # Retain the original exception even if the full disk also rejects the journal.
         try:
             journal.write_text(json.dumps(state, indent=2), encoding="utf-8")

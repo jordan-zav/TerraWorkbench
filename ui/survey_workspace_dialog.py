@@ -1135,6 +1135,7 @@ class SurveyWorkspaceDialog(QDialog):
         self.store = SurveyStore(path, create=create)
         QSettings().setValue(KEY_WORKSPACE, str(self.store.root))
         self._set_result(self.path_label, str(self.store.root))
+        self.tasks.use_workspace(self.store.root)
         self.refresh()
 
     def select_database(self, path, database_id):
@@ -3741,9 +3742,12 @@ class SurveyWorkspaceDialog(QDialog):
                                 default=str,
                             )),
                         }
-                        store.record_processing_result(
-                            database, recipe, published,
-                        )
+                        from ..qgis_plugin.processing_history import read_raster_history
+
+                        history = read_raster_history(store._path(published["OUTPUT"])) if "OUTPUT" in published else None
+                        last = history["steps"][-1] if history and history["steps"] else {}
+                        store.record_processing_result(database, recipe, published,
+                                                       run_id=last.get("run_id"), log=last.get("log"))
                         channel_outputs = {
                             "crossover_line_leveling": ("CORRECTED", "tw_corrected"),
                             "remove_igrf_main_field": ("OUTPUT", "tw_mag_anom"),
@@ -3778,66 +3782,50 @@ class SurveyWorkspaceDialog(QDialog):
 
     def history(self):
         selection = self.require_selection(channels=False, single=True)
-        if selection:
-            rows = self.store.history(selection[0][0])
-            dialog = QMessageBox(self)
-            dialog.setWindowTitle(tr("History", "Historial", "Histórico"))
-            dialog.setText(
-                tr(
-                    "Operations recorded: ",
-                    "Operaciones registradas: ",
-                    "Operações registradas: ",
-                )
-                + str(len(rows))
-            )
-            dialog.setDetailedText(json.dumps(rows, ensure_ascii=False, indent=2))
-            models = {}
-            for row in rows:
-                if row["action"] != "processing_result":
-                    continue
-                entry = json.loads(row["details"])
-                for output in entry.get("outputs", {}).values():
-                    if str(output).endswith("/job.json"):
-                        manifest = self.store._path(output)
-                        job = json.loads(manifest.read_text(encoding="utf-8"))
-                        for step in job.get("steps", []):
-                            model = step.get("details", {}).get("model")
-                            if model:
-                                candidate = self.store._path(model)
-                                if candidate.is_file():
-                                    models[
-                                        f"{row['id']} · {step['id']} · {row['created']}"
-                                    ] = candidate
+        if not selection:
+            return None
+        from ..qgis_plugin.processing_history import full_paths
+        from ..terraworkbench_core.provenance import workspace_document
+        from .processing_history_dialog import ProcessingHistoryDialog
+
+        database = selection[0][0]
+        value = workspace_document(self.store, database, full_paths=full_paths(), include_results=True)
+        models = self._recorded_inversions(database)
+        dialog = ProcessingHistoryDialog(value, self.store.root, self,
+                                         inversion_callback=(lambda: self._open_recorded_inversion(models))
+                                         if models and self.iface is not None else None)
+        dialog.show()
+        return dialog
+
+    def _recorded_inversions(self, database):
+        models = {}
+        for row in self.store.history(database):
+            if row["action"] != "processing_result":
+                continue
+            entry = json.loads(row["details"])
+            for output in entry.get("outputs", {}).values():
+                candidate = self.store._path(output)
+                if candidate.name == "job.json":
+                    try:
+                        job = json.loads(candidate.read_text(encoding="utf-8"))
+                    except (OSError, ValueError):
                         continue
-                    path = self.store.root / output / "inversion_model.npz"
-                    if path.is_file():
-                        models[
-                            f"{row['id']} · {entry['recipe']['algorithm']} · {row['created']}"
-                        ] = path
-            opener = self.inversionRequested
-            if models and self.iface is not None:
-                dialog.setStandardButtons(
-                    qt_enum(QMessageBox, "StandardButton", "Close")
-                )
-                button = dialog.addButton(
-                    tr("Open inversion…", "Abrir inversión…", "Abrir inversão…"),
-                    qt_enum(QMessageBox, "ButtonRole", "ActionRole"),
-                )
-                dialog.exec()
-                if dialog.clickedButton() is button:
-                    model, selected = QInputDialog.getItem(
-                        self,
-                        dialog.windowTitle(),
-                        tr(
-                            "Published inversion",
-                            "Inversión publicada",
-                            "Inversão publicada",
-                        ),
-                        list(reversed(models)),
-                        0,
-                        False,
-                    )
-                    if selected:
-                        opener.emit(str(models[model]))
-                return
-            dialog.exec()
+                    for item in job.get("steps", []):
+                        model = item.get("details", {}).get("model")
+                        if model:
+                            path = self.store._path(model)
+                            if path.is_file():
+                                models[f"{row['id']} · {item['id']} · {row['created']}"] = path
+                elif candidate.is_dir():
+                    for path in candidate.glob("*inversion_model.npz"):
+                        models[f"{row['id']} · {path.stem} · {row['created']}"] = path
+        return models
+
+    def _open_recorded_inversion(self, models):
+        model, selected = QInputDialog.getItem(
+            self, tr("History", "Historial", "Histórico"),
+            tr("Published inversion", "Inversión publicada", "Inversão publicada"),
+            list(reversed(models)), 0, False,
+        )
+        if selected:
+            self.inversionRequested.emit(str(models[model]))

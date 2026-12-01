@@ -36,6 +36,12 @@ UNITS = {
 
 # Complete phrases, not automatic word-by-word machine translation.
 BASE_LABELS = {
+    "latitude_deg": ("Geodetic latitude (°)", "Latitud geodésica (°)", "Latitude geodésica (°)"),
+    "longitude_deg": ("East-positive longitude (°)", "Longitud positiva al este (°)", "Longitude positiva para leste (°)"),
+    "height_m": ("Height above sea level (m)", "Altura sobre el nivel del mar (m)", "Altura acima do nível do mar (m)"),
+    "epoch": ("Clock origin (ISO 8601 with offset)", "Origen del reloj (ISO 8601 con desfase)", "Origem do relógio (ISO 8601 com deslocamento)"),
+    "elapsed_seconds": ("Elapsed time (s)", "Tiempo transcurrido (s)", "Tempo decorrido (s)"),
+    "amplitude_factor": ("Gravimetric amplitude factor", "Factor gravimétrico de amplitud", "Fator gravimétrico de amplitude"),
     "cell_xy": ("Horizontal cell size (m)", "Tamaño horizontal de celda (m)", "Tamanho horizontal da célula (m)"),
     "cell_z": ("Vertical cell size (m)", "Tamaño vertical de celda (m)", "Tamanho vertical da célula (m)"),
     "padding": ("Padding cells per side", "Celdas de extensión por lado", "Células de extensão por lado"),
@@ -1742,7 +1748,9 @@ def field_kind(operation_id, parameter):
         return "choice"
     if name == "text":
         return "text"
-    if name in ("date", "source_crs", "target_crs"):
+    if operation_id == "gravity.earth_tide" and name == "elapsed_seconds":
+        return "json"
+    if name in ("date", "source_crs", "target_crs", "epoch"):
         return "string"
     if name in (
         "background",

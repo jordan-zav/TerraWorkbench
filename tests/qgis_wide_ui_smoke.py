@@ -1,5 +1,7 @@
 """Real-QGIS catalogue/forms and session task-history checks, no engine runs."""
 
+from qgis_smoke_fixtures import qgis_smoke_application
+
 import os
 from pathlib import Path
 import sys
@@ -28,9 +30,14 @@ from TerraWorkbench.ui.survey_workspace_dialog import StoreWorker
 def main():
     prefix = os.environ["QGIS_PREFIX_PATH"]
     sys.path.insert(0, str(Path(prefix) / "python" / "plugins"))
+    QgsApplication.setPrefixPath(prefix, True)
     app = QgsApplication([], False)
-    app.setPrefixPath(prefix, True)
-    app.initQgis()
+    with qgis_smoke_application(app):
+        exercise(app)
+    print("PASS: qgis_wide_ui_smoke", flush=True)
+
+
+def exercise(app):
     if os.name == "nt":
         QFontDatabase.addApplicationFont(
             str(Path(os.environ["WINDIR"]) / "Fonts" / "arial.ttf")
@@ -77,7 +84,9 @@ def main():
             core_keys = [
                 key for key, (kind, _) in centre.entries.items() if kind == "core"
             ]
-            assert len(qgis_keys) == len(provider.algorithms())
+            assert set(qgis_keys) == {
+                alg.id() for alg in provider.algorithms() if not hasattr(alg, "legacy_id")
+            }
             assert len(core_keys) >= 73
             items = {
                 centre.tree.topLevelItem(i)
@@ -241,7 +250,7 @@ def main():
                 console.close()
                 sip.delete(console)
             print(
-                f"PASS {lang}: {len(qgis_keys)} QGIS forms, {len(core_keys)} documented Core APIs, actual form construction, search, cancellation and failure history; {shot}",
+                f"OK {lang}: {len(qgis_keys)} QGIS forms, {len(core_keys)} documented Core APIs, actual form construction, search, cancellation and failure history; {shot}",
                 flush=True,
             )
     finally:
@@ -249,7 +258,6 @@ def main():
             settings.remove(LANGUAGE_KEY)
         else:
             settings.setValue(LANGUAGE_KEY, previous)
-        QgsApplication.processingRegistry().removeProvider(provider)
 
 
 if __name__ == "__main__":

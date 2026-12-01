@@ -14,6 +14,67 @@ GRS80_EQUATOR_GRAVITY = 9.7803267715  # m/s2
 GRS80_K = 0.00193185138639
 GRS80_ECCENTRICITY_SQUARED = 0.00669438002290
 MGAL_PER_MS2 = 100000.0
+MARINE_WATER_DENSITY = 1030.0
+
+NEGATIVE_WATER_DEPTH = "Water depth must be nonnegative in metres (positive down). Check for inverted bathymetry."
+INVALID_MARINE_HEIGHT = "Marine sensor heights must be nonnegative in metres above mean sea level."
+MARINE_DATUM_REQUIRED = "Marine Bouguer requires heights relative to mean sea level."
+MISSING_MARINE_GROUND = "Supply the dry ground height in metres for stations with zero water depth."
+INVALID_MARINE_GROUND = "At zero water depth, ground height must be nonnegative in metres."
+INVALID_BATHYMETRIC_COVERAGE = "The combined DEM must cover every usable station, including the submerged bed."
+INVALID_BATHYMETRIC_SIGN = "The DEM must contain negative bed elevations at submerged stations. Check coverage and bathymetry sign."
+INVALID_COASTAL_CELL = "The DEM must contain nonnegative elevations at dry stations. Check the coastline and vertical datum."
+MISMATCHED_BATHYMETRY = "Station depth or ground height disagrees with the combined DEM. Check metres and the vertical datum."
+
+
+class CoastalBouguerError(ValueError):
+    """An actionable coastal depth, height, datum or coverage error."""
+
+
+def coastal_surface_height(ground_height_m, water_depth_m):
+    """Return signed relief about MSL from positive-down depth and dry ground height.
+
+    A zero depth selects the dry/coastline height. At positive depths the
+    ground channel may be blank; the bed is at minus the water depth.
+    Unknown depth stays missing. Both inputs must be row-aligned in metres.
+    """
+    ground, depth = (np.asarray(item, dtype=float) for item in (ground_height_m, water_depth_m))
+    if ground.shape != depth.shape or np.isinf(ground).any() or np.isinf(depth).any():
+        raise ValueError("Gravity channels must have matching shapes and no infinities.")
+    if np.any(depth < 0):
+        raise CoastalBouguerError(NEGATIVE_WATER_DEPTH)
+    if np.any((depth == 0) & (ground < 0)):
+        raise CoastalBouguerError(INVALID_MARINE_GROUND)
+    return np.where(depth == 0, ground, -depth)
+
+
+def marine_bouguer_plate_correction(
+    water_depth_m, density_crust=2670.0, density_water=MARINE_WATER_DENSITY,
+):
+    """Signed water-minus-rock plate effect in mGal; subtract it from FAA.
+
+    Positive-down gravity and positive-down water depth in metres. The
+    additive replacement correction is +2 pi G (rock-water) depth.
+    """
+    crust, water = float(density_crust), float(density_water)
+    if not np.isfinite([crust, water]).all() or not crust > water >= 0:
+        raise ValueError("Require crust > water >= 0 kg/m3.")
+    depth = np.asarray(water_depth_m, dtype=float)
+    return bouguer_plate_correction(coastal_surface_height(np.zeros_like(depth), depth), crust, water)
+
+
+def coastal_curvature_correction(surface_height_m, density_crust=2670.0, density_water=MARINE_WATER_DENSITY):
+    """Signed local Bullard B for dry relief or a submerged water deficit.
+
+    Uses the terrestrial polynomial on thickness and scales linearly by
+    the signed density contrast. The result is subtracted from FAA along
+    with the prism effect. This is a local cap approximation.
+    """
+    surface = np.asarray(surface_height_m, dtype=float)
+    return np.where(
+        surface < 0, curvature_correction(-surface, density_water - density_crust),
+        curvature_correction(surface, density_crust),
+    )
 
 
 def bouguer_plate_correction(elevation, density_crust=2670.0, density_water=1040.0):

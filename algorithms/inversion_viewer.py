@@ -62,7 +62,7 @@ class LoadInversionResultAlgorithm(ProcessingAlgorithmBase):
                 section = model.section(property, plane, coordinate,
                                         depth=self.parameterAsDouble(parameters, "DEPTH", context) if plane == "xy" else None,
                                         resolution=self.parameterAsDouble(parameters, "RESOLUTION", context) or None)
-                self._layers.append(write_section(section, output / f"{plane}.tif", limits=limits))
+                self._layers.append(write_section(section, output / f"{plane}.tif", limits=limits, model_path=path))
             self._result_name = Path(path).parent.name
             return {"OUTPUT": str(output)}
         except (ValueError, OSError, KeyError) as error:

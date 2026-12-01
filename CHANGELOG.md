@@ -1,6 +1,13 @@
 # Changelog
 
-## 1.2.0 — 2026-11-28
+## 1.2.0 — 2026-12-01
+
+- Connected gamma-ray spectrometry workflow (QC, live time, aircraft/cosmic/radon backgrounds, stripping, height, concentrations and dose, ratios, levelling and gridding) following IAEA-TECDOC-1363.
+- Gravity: computed Earth tide (Longman 1959, within 4.6 µGal of ETERNA/HW95), multi-base network adjustment with residuals, and coastal/marine complete Bouguer.
+- Portable processing history embedded in every GeoTIFF, inherited from the source table to the last filter, with a localized viewer, logs per run and recipe reload.
+- Magnetic vector inversion now regularizes components separately by default; direction recovery matches SimPEG.
+- Microleveling wavelengths follow the measured line spacing; layer names keep the user's name and list every applied filter; smoother close-up hillshade.
+- Validated from line data against public NRCan surveys (Hydraulic, Toodoggone River); fixes to GDB line channels, coordinates and crossover rejection.
 
 - Updated the optional MIRAGE engine to 1.4.1.
 - Added read-only survey properties with import metadata, coverage, channel inventory and JSON/CSV export (EN/ES/PT).

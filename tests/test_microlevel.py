@@ -1,6 +1,6 @@
 import numpy as np
 
-from terraworkbench_core.microlevel import microlevel_grid
+from terraworkbench_core.microlevel import microlevel_grid, suggest_microlevel_wavelengths
 
 
 def test_microlevel_removes_line_corrugation_without_changing_mean():
@@ -30,3 +30,12 @@ def test_stripe_rms_keeps_grid_units_and_selects_azimuth_and_wavelength():
     field[40:55, 90:110] = np.nan
     assert np.isclose(stripe_rms(field, 50, 50, 0), 6 / np.sqrt(2), atol=0.25)
     assert stripe_rms(field, 50, 50, 90) > 13
+
+
+def test_suggested_wavelengths_scale_with_line_spacing():
+    assert suggest_microlevel_wavelengths(200.0) == (750.0, 2500.0)
+    assert suggest_microlevel_wavelengths(100.0) == (400.0, 1250.0)
+    assert suggest_microlevel_wavelengths(40.0) == (150.0, 500.0)
+    assert suggest_microlevel_wavelengths(5.0) == (50.0, 50.0)
+    for unknown in (None, 0.0, -5.0, float("nan"), "x"):
+        assert suggest_microlevel_wavelengths(unknown) == (750.0, 2500.0)

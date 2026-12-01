@@ -30,7 +30,9 @@ def adjust_gravity_network(
     are errors. Formal covariance assumes independent absolute reading errors;
     Anchors are exact unless anchor_std_mgal supplies a positive standard
     deviation per anchor; then anchor observations enter the GLS system and
-    their uncertainty propagates to all station and drift estimates. Anchor
+    their uncertainty propagates to all station and drift estimates. Reading
+    residuals are standardized with their leverage-adjusted formal errors;
+    exactly determined readings have NaN standardized residuals. Anchor
     errors are independent of each other and of instrument readings. Correlated
     reference/instrument errors require an explicitly different noise model.
     """
@@ -85,10 +87,12 @@ def adjust_gravity_network(
     if n_model < 1 or (len(times) + n_prior) * n_model + 4 * n_model**2 > max_elements:
         raise ValueError("Dense gravity adjustment budget exceeded")
     design = np.zeros((len(times), n_model))
-    target = readings.copy()
+    datum = float(next(iter(anchors_mgal.values())))
+    reading_origin = readings[0]
+    target = readings - reading_origin
     for row, station in enumerate(stations):
         if station in anchors_mgal and not soft_anchors:
-            target[row] -= anchors_mgal[station]
+            target[row] -= anchors_mgal[station] - datum
         else:
             design[row, columns[station]] = 1
     origins, scales = [], []
@@ -115,23 +119,28 @@ def adjust_gravity_network(
         anchor_error = np.array([anchor_std_mgal[s] for s in anchor_order])
         anchor_values = np.array([anchors_mgal[s] for s in anchor_order])
         weighted = np.vstack([weighted, prior / anchor_error[:, None]])
-        weighted_target = np.r_[weighted_target, anchor_values / anchor_error]
-    parameters, _, rank, singular = np.linalg.lstsq(
+        weighted_target = np.r_[weighted_target, (anchor_values - datum) / anchor_error]
+    parameters, _, rank, _ = np.linalg.lstsq(
         weighted, weighted_target, rcond=None
     )
     if rank != n_model:
         raise ValueError(
             "Rank-deficient gravity network: check ties, repeated anchors and drift order"
         )
-    dof = len(weighted_target) - rank
-    _, _, vh = np.linalg.svd(weighted, full_matrices=False)
+    dof = len(weighted_target) - int(rank)
+    u, singular, vh = np.linalg.svd(weighted, full_matrices=False)
     covariance = (vh.T / singular**2) @ vh
     residual = target - design @ parameters
+    redundancy = np.maximum(0, 1 - np.sum(u[:len(times)]**2, axis=1))
+    residual_std = std * np.sqrt(redundancy)
+    standardized = np.divide(
+        residual, residual_std, out=np.full_like(residual, np.nan), where=redundancy > 1e-12,
+    )
     gravity = np.array(
         [
             anchors_mgal[s]
             if s in anchors_mgal and not soft_anchors
-            else parameters[columns[s]]
+            else parameters[columns[s]] + datum
             for s in unique_station
         ]
     )
@@ -144,7 +153,7 @@ def adjust_gravity_network(
         ]
     )
     anchor_residual = (
-        anchor_values - prior @ parameters
+        anchor_values - datum - prior @ parameters
         if soft_anchors
         else np.zeros(len(anchor_order))
     )
@@ -152,18 +161,19 @@ def adjust_gravity_network(
     chi_anchors = (
         float(np.sum((anchor_residual / anchor_error) ** 2)) if soft_anchors else 0.0
     )
+    drift_coefficients = parameters[len(unknown):].reshape(-1, drift_degree + 1).copy()
+    drift_coefficients[:, 0] += reading_origin - datum
     return {
         "station_ids": unique_station,
         "gravity_mgal": gravity,
         "formal_std_mgal": gravity_std,
         "instrument_ids": unique_instrument,
         "drift_degree": drift_degree,
-        "drift_coefficients_mgal": parameters[len(unknown) :].reshape(
-            -1, drift_degree + 1
-        ),
+        "drift_coefficients_mgal": drift_coefficients,
         "time_origins_s": np.array(origins),
         "time_scales_s": np.array(scales),
         "residual_mgal": residual,
+        "standardized_residual": standardized,
         "chi_squared": chi_readings + chi_anchors,
         "chi_squared_readings": chi_readings,
         "chi_squared_anchors": chi_anchors,

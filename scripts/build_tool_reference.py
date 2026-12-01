@@ -24,7 +24,8 @@ def registry_sources():
         ROOT / p for p in ("qgis_plugin/provider.py", "qgis_plugin/plugin.py",
                           "ui/workflow_dock.py", "ui/i18n.py", "ui/filter_search.py",
                           "ui/database_tools_dialog.py", "ui/database_structure_dialog.py",
-                          "ui/survey_job_dialog.py", "terraworkbench_core/survey_jobs.py",
+                          "ui/survey_job_dialog.py", "ui/survey_job_radiometry.py",
+                          "terraworkbench_core/survey_jobs.py", "terraworkbench_core/survey_job_radiometry.py",
                           "terraworkbench_core/database_operations.py")]
     def digest(path):
         parsed = ast.parse(path.read_text(encoding="utf-8"))
@@ -59,12 +60,22 @@ def registered_tools():
             for item in node.iter.elts:
                 if isinstance(item, ast.Name):
                     names.add("processing:" + item.id)
+    menu_arguments = {"addPluginToRasterMenu": 1, "addCustomActionForLayerType": 0}
     for node in ast.walk(tree("qgis_plugin/plugin.py")):
-        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "addPluginToRasterMenu":
-            names.add("menu:" + node.args[1].attr)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in menu_arguments:
+            names.add("menu:" + node.args[menu_arguments[node.func.attr]].attr)
     for node in tree("terraworkbench_core/survey_jobs.py").body:
         if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "OPERATIONS" for t in node.targets):
-            names.update("recipe:" + name for name in ast.literal_eval(node.value))
+            rad_steps = next(
+                entry.value for entry in tree("terraworkbench_core/survey_job_radiometry.py").body
+                if isinstance(entry, ast.Assign)
+                and any(isinstance(t, ast.Name) and t.id == "RADIOMETRY_STEPS" for t in entry.targets)
+            )
+            for entry in node.value.elts:
+                if isinstance(entry, ast.Starred) and entry.value.id == "RADIOMETRY_STEPS":
+                    names.update("recipe:" + ast.literal_eval(key) for key in rad_steps.keys)
+                else:
+                    names.add("recipe:" + ast.literal_eval(entry))
     for node in ast.walk(tree("terraworkbench_core/database_operations.py")):
         if isinstance(node, ast.Compare) and isinstance(node.left, ast.Name) and node.left.id == "operation":
             for other in node.comparators:

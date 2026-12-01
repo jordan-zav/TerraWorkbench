@@ -205,12 +205,12 @@ class LineamentsDialog(QDialog):
                 if preview:
                     self.show_preview(result,grid)
                 else:
-                    vector = QgsVectorLayer(destination+'|layername=lineaments',label('title'),'ogr')
+                    vector = QgsVectorLayer(destination + '|layername=lineaments', Path(destination).stem, 'ogr')
                     if vector.isValid():
                         from ..qgis_plugin.lineaments import style_lineaments
                         style_lineaments(vector)
                         QgsProject.instance().addMapLayer(vector)
-                    response = QgsRasterLayer(raster,label('raster'))
+                    response = QgsRasterLayer(raster, Path(raster).stem)
                     if response.isValid():
                         QgsProject.instance().addMapLayer(response)
             task = QgsTask.fromFunction(label('title'),work,on_finished=finished)

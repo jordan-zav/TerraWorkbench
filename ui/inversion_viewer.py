@@ -182,8 +182,9 @@ class ResidualMapTool(QgsMapToolIdentify):
 class InversionViewerDock(QDockWidget):
     """Open saved results, select properties and explore exact cell sections."""
 
-    def __init__(self, iface, parent=None):
+    def __init__(self, iface, parent=None, *, recipe_callback=None):
         super().__init__(translate("Inversion viewer"), parent)
+        self.recipe_callback = recipe_callback
         from .quantities import quantity_help
         self.setToolTip(quantity_help())
         self.scene_dialogs = []
@@ -242,6 +243,12 @@ class InversionViewerDock(QDockWidget):
         self.result_label = QLabel(translate("No result loaded"))
         self.result_label.setWordWrap(True)
         layout.addWidget(self.result_label)
+        from .processing_history_dialog import history_label
+
+        self.history_button = QPushButton(history_label())
+        self.history_button.setEnabled(False)
+        self.history_button.clicked.connect(self.show_processing_history)
+        layout.addWidget(self.history_button)
         self.three_d = QPushButton(translate("View in 3D"))
         self.three_d.setEnabled(False)
         for button in (self.three_d, self.review_button, self.compare_button):
@@ -533,6 +540,7 @@ class InversionViewerDock(QDockWidget):
             self.color_states.clear()
             self.observations.setChecked(False)
             self.model, self.path, self.folder, self.review = model, path, folder, review
+            self.history_button.setEnabled(True)
             # Persist from the first render, even before the project has a name.
             # Moving the result folder together with a relative-path QGIS project
             # preserves these sources without QGIS temporary files.
@@ -755,6 +763,19 @@ class InversionViewerDock(QDockWidget):
         self.map_marker.hide()
         self.section_marker.hide()
 
+    def show_processing_history(self):
+        from ..qgis_plugin.processing_history import layer_history, read_raster_history
+        from .processing_history_dialog import ProcessingHistoryDialog
+
+        layer = self.layers.get("xy")
+        value = layer_history(layer) if layer else read_raster_history(self.path)
+        folder = Path(layer.source()).parent if layer else Path(self.path).parent
+        layer_id = layer.id() if layer else None
+        recipe = (lambda history: self.recipe_callback(history, layer_id)) if self.recipe_callback else None
+        dialog = ProcessingHistoryDialog(value, folder, self, recipe_callback=recipe)
+        dialog.show()
+        return dialog
+
     def export_horizontal(self, path=None):
         if "xy" not in self.sections:
             return
@@ -764,7 +785,7 @@ class InversionViewerDock(QDockWidget):
             return
         try:
             section, _, _ = self.sections["xy"]
-            layer = write_section(section, path)
+            layer = write_section(section, path, model_path=self.path)
             layer.setRenderer(self.layers["xy"].renderer().clone())
             layer.saveNamedStyle(str(Path(path).with_suffix(".qml")))
             QgsProject.instance().addMapLayer(layer)
@@ -843,6 +864,7 @@ class InversionViewerDock(QDockWidget):
         generation = self.section_generation.get(plane, 0) + 1
         self.section_generation[plane] = generation
         model = self.model
+        model_path = self.path
         property = self.property.currentData()
         coordinate = {"xy": self.level.value(), "xz": self.y.value(), "yz": self.x.value(), "line": None}[plane]
         options = {"polyline": polyline, "resolution": self.resolution.value() or None}
@@ -855,7 +877,7 @@ class InversionViewerDock(QDockWidget):
             section = model.section(property, plane, coordinate, **options)
             if task.isCanceled():
                 return None
-            write_section_data(section, output)
+            write_section_data(section, output, model_path=model_path)
             if task.isCanceled():
                 Path(output).unlink(missing_ok=True)
                 return None
@@ -875,17 +897,23 @@ class InversionViewerDock(QDockWidget):
                     from .host_errors import host_error
                     self.status.setText(host_error(error))
                 return
+            from qgis.PyQt import sip
+
+            previous = self.layers.get(plane)
+            if previous is not None and sip.isdeleted(previous):
+                previous = None
+            name = (previous.name() if previous is not None
+                    and previous.customProperty("TerraWorkbench/property") == property else None)
             try:
                 state = self.color_state(property)
                 resolved = state.limits
-                layer = load_section(section, output, limits=resolved)
+                layer = load_section(section, output, name=name, limits=resolved)
                 style_section(layer, state=state)
             except (ValueError,OSError) as failure:
                 self.status.setText(host_error(failure))
                 return
             add_section(layer, self.group)
             layer.setCustomProperty("TerraWorkbench/sourceModel", str(self.path))
-            previous = self.layers.get(plane)
             self.layers[plane] = layer
             self.sections[plane] = (section, coordinate, polyline)
             layer.rendererChanged.connect(self.refresh_palette)
@@ -1011,6 +1039,7 @@ class InversionViewerDock(QDockWidget):
             previous, self.comparison_task = self.comparison_task, None
             cancel_task(previous)
         model = self.model
+        model_path = self.path
         key = self.property.currentData()
         z = self.level.value()
         if self.mode.currentIndex() == 0:
@@ -1034,10 +1063,10 @@ class InversionViewerDock(QDockWidget):
                 key, np.concatenate([current.properties[key] for current in (model, other)]),
                 logarithmic=selected_state.logarithmic)
             state = selected_state.with_limits(limits)
-            for section, output in zip(sections, paths):
+            for section, output, source in zip(sections, paths, (model_path, path)):
                 if task.isCanceled():
                     return None
-                write_section_data(section, output)
+                write_section_data(section, output, model_path=source)
             return other, sections, state, paths, inversion_review(other, Path(path).parent), z, key
         def finished(error, prepared=None):
             if self.comparison_task is not task or task.isCanceled() or self.model is not model or error or prepared is None:
@@ -1086,8 +1115,9 @@ class InversionViewerDock(QDockWidget):
                 key, np.concatenate([current.properties[key] for current in (self.model, other)]),
                 logarithmic=selected_state.logarithmic)
             state = selected_state.with_limits(limits)
-            layers = [write_section(section, unique_section_path(self.output, "compare"), limits=state.limits)
-                      for section in sections]
+            layers = [write_section(section, unique_section_path(self.output, "compare"), limits=state.limits,
+                                    model_path=source)
+                      for section, source in zip(sections, (self.path, path))]
         for layer in layers:
             style_section(layer, state=state)
         extent = QgsRectangle(layers[0].extent())

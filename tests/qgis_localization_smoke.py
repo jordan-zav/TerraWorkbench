@@ -197,8 +197,7 @@ def main():
             QgsApplication.processingRegistry().removeProvider(provider)
             app.exitQgis()
         return
-    root = Path(tempfile.gettempdir()) / "localization"
-    root.mkdir()
+    root = Path(tempfile.mkdtemp(prefix="localization-"))
     dock = None
     leaks = {}
     try:
@@ -301,6 +300,7 @@ def main():
                 for key, value in translated.items()
                 if locale != "en"
                 and value == english[key]
+                and not (key.endswith(":title") and value == "TDR — Tilt")
                 and len(re.findall(r"[A-Za-z]{3,}", value)) >= 2
             }
             neutral = {

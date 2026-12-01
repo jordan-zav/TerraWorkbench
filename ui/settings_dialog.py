@@ -17,6 +17,7 @@ from qgis.PyQt.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
+    QMessageBox,
     QPushButton,
     QSpinBox,
     QTabWidget,
@@ -143,6 +144,11 @@ class SettingsDialog(QDialog):
         output_form.addRow(self.keep_intermediate)
         self.add_final_result = QCheckBox()
         output_form.addRow(self.add_final_result)
+        self.history_full_paths = QCheckBox()
+        output_form.addRow(self.history_full_paths)
+        self.clear_history_logs = QPushButton()
+        self.clear_history_logs.clicked.connect(self.clear_workspace_history_logs)
+        output_form.addRow(self.clear_history_logs)
         layout.addWidget(output_group)
         note = QLabel()
         note.setObjectName("processingNote")
@@ -152,6 +158,33 @@ class SettingsDialog(QDialog):
         self.output_group = output_group
         self.processing_note = note
         self.tabs.addTab(self.processing_tab, "Processing")
+
+    def clear_workspace_history_logs(self):
+        import re
+        from .survey_workspace_dialog import KEY_WORKSPACE
+
+        selected = QSettings().value(KEY_WORKSPACE, "", type=str)
+        if not selected:
+            return
+        folder = Path(selected).resolve() / "logs"
+        if folder.is_symlink() or folder.resolve() != folder:
+            return
+        files = [path for path in folder.glob("*.log") if path.is_file() and not path.is_symlink()
+                 and re.fullmatch(r"\d{8}T\d{6}_[a-f0-9]{32}(?:\.1)?\.log", path.name)]
+        if not files:
+            return
+        reply = QMessageBox.question(self, self.windowTitle(), text(
+            "Delete {count} local processing logs from {folder}?",
+            "¿Borrar {count} registros locales de procesamiento de {folder}?",
+            "Excluir {count} registros locais de processamento de {folder}?",
+        ).format(count=len(files), folder=folder))
+        if reply == QMessageBox.StandardButton.Yes:
+            for path in files:
+                try:
+                    path.unlink(missing_ok=True)
+                except OSError as error:
+                    QMessageBox.warning(self, self.windowTitle(), str(error))
+                    break
 
     def _build_integrations_tab(self):
         self.integrations_tab = QWidget()
@@ -259,6 +292,9 @@ class SettingsDialog(QDialog):
             self.geosoft_location.setText(selected)
 
     def load(self):
+        from ..qgis_plugin.processing_history import full_paths
+
+        self.history_full_paths.setChecked(full_paths())
         index = self.language_combo.findData(language_preference())
         self.language_combo.setCurrentIndex(max(0, index))
         self.output_directory.setText(
@@ -299,11 +335,15 @@ class SettingsDialog(QDialog):
         self.open_inspector.setChecked(True)
         self.confirm_clear.setChecked(True)
         self.add_final_result.setChecked(True)
+        self.history_full_paths.setChecked(False)
         self.scientific_tooltips.setChecked(True)
         self.geosoft_location.clear()
         self.local_data_location.clear()
 
     def save(self):
+        from ..qgis_plugin.processing_history import set_full_paths
+
+        set_full_paths(self.history_full_paths.isChecked())
         set_language(self.language_combo.currentData())
         self._settings.setValue(KEY_OUTPUT, self.output_directory.text().strip())
         self._settings.setValue(KEY_KEEP, self.keep_intermediate.isChecked())
@@ -354,6 +394,11 @@ class SettingsDialog(QDialog):
         self.band_label.setText(text("Input band", "Banda de entrada"))
         self.output_browse.setText(text("Browse…", "Examinar…"))
         self.keep_intermediate.setText(text("Keep intermediate rasters when an output folder is used", "Conservar rásteres intermedios al usar una carpeta de salida"))
+        self.history_full_paths.setText(text("Include full paths in processing history",
+                                             "Incluir rutas completas en el historial de procesamiento",
+                                             "Incluir caminhos completos no histórico de processamento"))
+        self.clear_history_logs.setText(text("Clear workspace processing logs…", "Borrar registros de la base…",
+                                              "Limpar registros do banco…"))
         self.add_final_result.setText(text("Add the final result to the QGIS project", "Añadir el resultado final al proyecto QGIS"))
         self.processing_note.setText(text("Scientific parameters remain explicit in every filter. These preferences control workflow behavior, not geophysical assumptions.", "Los parámetros científicos permanecen explícitos en cada filtro. Estas preferencias controlan el flujo, no los supuestos geofísicos."))
         self.geosoft_group.setTitle(text("Geosoft GeoDatabase reader", "Lector de GeoDatabase Geosoft"))

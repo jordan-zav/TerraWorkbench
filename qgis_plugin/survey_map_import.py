@@ -32,9 +32,13 @@ def import_geosoft_observations(store, path, name, manifest, canceled=None, prog
     )
     with Path(path).open(encoding="utf-8-sig", newline="") as stream:
         fields = next(csv.reader(stream))
+    renamed = manifest.get("csv_channel_names", {})
+    units = {renamed.get(row["name"], row["name"]): (row.get("unit") or "").strip()
+             for row in manifest.get("channels", [])}
     options = TextImportOptions(
         columns=[
-            ColumnSpec(field, "text" if field in {"SOURCE_FORMAT", "LINE"} else "float")
+            ColumnSpec(field, "text" if field in {"SOURCE_FORMAT", "LINE"} else "float",
+                       unit=units.get(field, ""))
             for field in fields
         ],
         null_values=("", "nan", "NaN", "inf", "-inf"),

@@ -6,6 +6,8 @@ Baixe o [CSV sintético](../../../sample_data/synthetic/gravity_workflow.csv) e 
 
 Abra **Raster → TerraWorkbench → Bancos de levantamento**, crie um projeto e escolha **Banco de dados → Importar → Texto, CSV, XYZ ou TSV**. Depois, abra **Ferramentas → Trabalho conectado do levantamento**. Marque a caixa de revisão e selecione **OK** em cada formulário. Em seguida, selecione **Executar cadeia revisada**. As capturas usam etapas nomeadas. Em um trabalho novo, escolha o resultado correspondente na lista de etapas anteriores, que pode mostrar IDs como step1. O trabalho registra versões imutáveis dos canais e adiciona as grades como camadas do QGIS.
 
+As capturas mostram a interface usada no exemplo. Siga os nomes de controles e camadas indicados no texto.
+
 ## 1. Importar o CSV
 
 ![Importar o CSV](../images/gravity-pt-import.png)
@@ -18,11 +20,11 @@ Abra **Raster → TerraWorkbench → Bancos de levantamento**, crie um projeto e
 
 ![Resultado · Importar o CSV](../images/gravity-pt-import-result.png)
 
-**Tudo certo se** A tabela tem 56 linhas, com 54 amostras móveis e duas repetições de base.
+A tabela tem 56 linhas, com 54 amostras móveis e duas repetições de base.
 
-**Se observar isto, confira** Se aparecer uma única coluna, confira a vírgula. Se o mapa estiver deslocado, confira X/Y e o SRC.
+Se aparecer uma única coluna, confira a vírgula. Se o mapa estiver deslocado, confira X/Y e o SRC.
 
-## 2. Corrigir leitura, deriva, maré e Eötvös
+## 2. Gravímetro, deriva, maré e Eötvös
 
 ![Corrigir leitura, deriva, maré e Eötvös](../images/gravity-pt-record.png)
 
@@ -35,11 +37,31 @@ Abra **Raster → TerraWorkbench → Bancos de levantamento**, crie um projeto e
 
 ![Resultado · Corrigir leitura, deriva, maré e Eötvös](../images/gravity-pt-record-result.png)
 
-**Tudo certo se** As duas leituras de base ficam em 978020 mGal. A deriva vai de 0,0 a 1,2 mGal, a maré de 0,10 a 0,16 mGal e Eötvös chega a 374,37 mGal.
+As duas leituras de base ficam em 978020 mGal. A deriva vai de 0,0 a 1,2 mGal, a maré de 0,10 a 0,16 mGal e Eötvös chega a 374,37 mGal.
 
-**Se observar isto, confira** Se houver linhas vazias, confira a cobertura de base e a ordem temporal por linha. Use o sinal do equipamento. Forneça a maré como termo a subtrair e desative Eötvös em levantamentos estacionários.
+Se houver linhas vazias, confira a cobertura de base e a ordem temporal por linha. Use o sinal do equipamento. Forneça a maré como termo a subtrair e desative Eötvös em levantamentos estacionários.
 
-## 3. Calcular a gravidade normal
+### Sintetizar a maré terrestre
+
+Importe o [exemplo de 10 leituras sem canal de maré](../../../sample_data/synthetic/gravity_tide.csv) em EPSG:32631. Escolha **Terra sólida · Longman 1959** na mesma etapa do gravímetro. Selecione **time** (segundos), informe **2026-01-01T12:00:00Z** como hora a 0 s e use **observation_height** (metros acima do nível médio do mar). A origem exige Z ou um deslocamento UTC numérico. Mantenha o fator gravimétrico de 1,16. Escolha **Repetições em base fixa**, selecione **base_repeat**, informe 978020 mGal e desative Eötvös.
+
+![Opções de Longman](../images/gravity-pt-tide-form.png)
+
+O canal de maré contém a contribuição para a gravidade dirigida para baixo em mGal. A etapa a subtrai de cada leitura antes de estimar a deriva. As duas repetições retornam 978020 mGal e as outras oito linhas abrangem 978020,05–978020,40 mGal. Em Processing, **Correção de gravidade móvel** oferece a mesma fonte de maré e os mesmos campos. Para este exemplo use 0,12 mGal/h e desative Eötvös. Longman modela a maré lunissolar da Terra sólida.
+
+A comparação horária a 0°, 30°, 50° e 70° N durante 30 dias em janeiro de 2024 deu diferença absoluta máxima de 4,59 µGal e RMS por local de 1,03–1,38 µGal frente ao ETERNA PREDICT 3.4 com HW95. As duas previsões usaram o mesmo fator de 1,16 para a maré lunissolar da Terra sólida. Longman é uma opção inicial adequada à precisão típica de exploração de 10–50 µGal. Se a correção admitir erro de poucos µGal, forneça um canal de maré de um modelo adequado ao local e considere a carga oceânica quando pertinente. [Wenzel (1996), ETERNA](https://publikationen.bibliothek.kit.edu/188396).
+
+### Ajustar dois circuitos com bases fixas
+
+Importe a [rede de 17 leituras](../../../sample_data/synthetic/gravity_multibase.csv) em EPSG:32631. Importe **station_id** e **circuit_id** como texto. Na etapa do gravímetro, desative a maré para estes dados e escolha **Rede multibase · linear por circuito**. Selecione **time**, **station_id**, **circuit_id** e **reading_std_mgal**. Informe **{"A": 978020, "B": 978022}** para as bases fixas. Os pesos são 1/σ². O erro constante de 0,01 mGal se aplica quando você deixa o canal de erro vazio. O limiar inicial é de 3 erros padrão do resíduo ajustados por alavancagem.
+
+![Opções da rede multibase](../images/gravity-pt-network-form.png)
+
+A gravidade ajustada em R1 e R2 é 978021,25 e 978019,75 mGal. As derivas são +0,36 e −0,18 mGal/h. A tabela mostra primeiro a leitura 11, com resíduo de +0,16 mGal. As marcas preservam as leituras no ajuste para revisão. A base guarda todos os resíduos, marcas e erros formais por estação. Use o canal de gravidade ajustada para a redução ao ar livre.
+
+![Tabela de resíduos da rede multibase](../images/gravity-pt-network-result.png)
+
+## 3. Gravidade normal (GRS80)
 
 ![Calcular a gravidade normal](../images/gravity-pt-normal.png)
 
@@ -50,11 +72,11 @@ Abra **Raster → TerraWorkbench → Bancos de levantamento**, crie um projeto e
 
 ![Resultado · Calcular a gravidade normal](../images/gravity-pt-normal-result.png)
 
-**Tudo certo se** Há 56 valores próximos de 978033,97 mGal.
+Há 56 valores próximos de 978033,97 mGal.
 
-**Se observar isto, confira** Se faltarem valores ou houver grande diferença, confira o SRC e os eixos.
+Se faltarem valores ou houver grande diferença, confira o SRC e os eixos.
 
-## 4. Calcular a anomalia ar livre
+## 4. Anomalia gravimétrica ar livre
 
 ![Calcular a anomalia ar livre](../images/gravity-pt-faa.png)
 
@@ -66,11 +88,11 @@ Abra **Raster → TerraWorkbench → Bancos de levantamento**, crie um projeto e
 
 ![Resultado · Calcular a anomalia ar livre](../images/gravity-pt-faa-result.png)
 
-**Tudo certo se** A anomalia abrange 21,04–26,45 mGal. O termo de altitude abrange 37,34–55,24 mGal.
+A anomalia abrange 21,04–26,45 mGal. O termo de altitude abrange 37,34–55,24 mGal.
 
-**Se observar isto, confira** Se a etapa rejeitar a gravidade absoluta, veja se a entrada é relativa. Vincule-a primeiro a uma base absoluta. Use a altitude do sensor no datum declarado.
+Se a etapa rejeitar a gravidade absoluta, veja se a entrada é relativa. Vincule-a primeiro a uma base absoluta. Use a altitude do sensor no datum declarado.
 
-## 5. Verificar uma densidade de teste
+## 5. Estimar densidade Bouguer
 
 ![Verificar uma densidade de teste](../images/gravity-pt-density.png)
 
@@ -81,13 +103,13 @@ Abra **Raster → TerraWorkbench → Bancos de levantamento**, crie um projeto e
 
 ![Resultado · Verificar uma densidade de teste](../images/gravity-pt-density-result.png)
 
-**Tudo certo se** O trabalho mostra 2011,8 ± 304,1 kg/m³ e publica 56 resíduos. As reduções usam 2450 kg/m³, que é a densidade da placa sintética.
+O trabalho mostra 2011,8 ± 304,1 kg/m³ e publica 56 resíduos. As reduções usam 2450 kg/m³, que é a densidade da placa sintética.
 
-**Se observar isto, confira** Se a estimativa for instável, use uma faixa maior de altitudes e confira os desníveis entre linhas e a geologia correlacionada com o relevo. O ajuste Parasnis inclui intercepto e informa incerteza condicional.
+Se a estimativa for instável, use uma faixa maior de altitudes e confira os desníveis entre linhas e a geologia correlacionada com o relevo. O ajuste Parasnis inclui intercepto e informa incerteza condicional.
 
 ![Resumo do trabalho](../images/gravity-pt-chain-result.png)
 
-## 6. Calcular Bouguer simples
+## 6. Anomalia Bouguer simples
 
 ![Calcular Bouguer simples](../images/gravity-pt-simple.png)
 
@@ -99,11 +121,11 @@ Abra **Raster → TerraWorkbench → Bancos de levantamento**, crie um projeto e
 
 ![Resultado · Calcular Bouguer simples](../images/gravity-pt-simple-result.png)
 
-**Tudo certo se** O termo de placa abrange 12,33–16,85 mGal e a anomalia 6,56–11,05 mGal.
+O termo de placa abrange 12,33–16,85 mGal e a anomalia 6,56–11,05 mGal.
 
-**Se observar isto, confira** Se o termo de placa for muito pequeno, confira a densidade em kg/m³. Use a altitude do terreno para a placa.
+Se o termo de placa for muito pequeno, confira a densidade em kg/m³. Use a altitude do terreno para a placa.
 
-## 7. Calcular Bouguer completa terrestre com um MDE
+## 7. Bouguer completa com MDE
 
 ![Calcular Bouguer completa terrestre com um MDE](../images/gravity-pt-complete.png)
 
@@ -116,11 +138,32 @@ Abra **Raster → TerraWorkbench → Bancos de levantamento**, crie um projeto e
 
 ![Resultado · Calcular Bouguer completa terrestre com um MDE](../images/gravity-pt-complete-result.png)
 
-**Tudo certo se** O terreno contribui com 3,40–6,05 mGal, Bullard B com 0,16–0,21 mGal e Bouguer completa abrange 10,29–15,77 mGal.
+O terreno contribui com 3,40–6,05 mGal, Bullard B com 0,16–0,21 mGal e Bouguer completa abrange 10,29–15,77 mGal.
 
-**Se observar isto, confira** Se faltar cobertura, confira o MDE orientado ao norte, com o mesmo SRC em metros e datum vertical, sem NoData. Use até 10000 células e confira quanto terreno ao redor o raster representa.
+Se faltar cobertura, confira o MDE orientado ao norte, com o mesmo SRC em metros e datum vertical, sem NoData. Use até 10000 células e confira quanto terreno ao redor o raster representa.
 
-## 8. Nivelar com controles revisados
+## Bouguer marinha e costeira
+
+Importe o [CSV da bacia costeira](../../../sample_data/synthetic/gravity_coastal.csv) em EPSG:32631 com x, y e line como papéis de geometria. Abra o [MDE combinado de terra e fundo](../../../sample_data/synthetic/gravity_coastal_dem.tif) no QGIS. Os dois arquivos são CC0. O exemplo tem oito leituras de barco e duas leituras repetidas em terra.
+
+| Etapa | Ajustes |
+| --- | --- |
+| Gravímetro | gravity_mgal, time em segundos, x/y e line. Some Eötvös. Use os ajustes padrão de deriva e maré com esses canais. |
+| Gravidade normal e ar livre | Derive GRS80 a partir do SRC da estação. Use o canal corrigido, observation_height acima do nível médio do mar e 0,3086 mGal/m. |
+| Bouguer simples e completa | Escolha **Marinho e costeiro (água e terra)** e use a mesma saída de ar livre nas duas etapas. Vincule water_depth e ground_height. Use 2670 kg/m³ para rocha e 1030 kg/m³ para água. |
+| Bouguer completa | Vincule também observation_height e x/y. Selecione gravity_coastal_dem.tif, banda 1. Use a tolerância MDE/estação padrão de 10 m e a altura mínima de 0,1 m. |
+
+![Formulário conectado de Bouguer completa costeira](../images/gravity-pt-coastal-complete.png)
+
+A profundidade é positiva para baixo em metros, com zero em terra. Use ground_height em metros acima do nível médio do mar em terra. Sobre a água, esse canal pode ficar vazio. Em um levantamento só sobre água, o campo é opcional. Use a altitude do sensor acima do nível médio do mar para ar livre e para os prismas, inclusive no barco. O MDE contém cotas negativas para o fundo. Use um MDE completo, orientado ao norte, no SRC das estações em metros e com até 10.000 células. Cubra a área submersa com as cotas do fundo e revise a extensão ao redor das estações. Ajuste a densidade da água à salinidade local quando necessário.
+
+Eötvös é aproximadamente +73,30 mGal para leste e −72,52 mGal para oeste a 5 m/s, com zero no ponto terrestre repetido. A anomalia completa recupera 7,25 mGal em todas as estações. O efeito negativo da placa sobre água aumenta a anomalia simples ao ser subtraído. O termo de terreno pode ter ambos os sinais. O exemplo usa uma aproximação local de Bullard B e o MDE finito fornecido.
+
+Escolha **Anomalia Bouguer marinha e costeira** no Processing para reduzir uma camada de pontos com um campo de ar livre. Para o exemplo selecione **free_air_anomaly**. O modo completo usa também **observation_height** e o MDE combinado. As saídas temporárias usam o nome da camada seguido de SBA ou CBA. Para repetir a cadeia instrumental e de redução, salve a receita revisada e execute **Trabalho conectado do levantamento** no Processing.
+
+![Bouguer marinha e costeira no Processing](../images/gravity-pt-coastal-processing.png)
+
+## 8. Nivelar com controles aceitos
 
 ![Nivelar com controles revisados](../images/gravity-pt-level.png)
 
@@ -132,11 +175,11 @@ Abra **Raster → TerraWorkbench → Bancos de levantamento**, crie um projeto e
 
 ![Resultado · Nivelar com controles revisados](../images/gravity-pt-level-result.png)
 
-**Tudo certo se** Em nove cruzamentos, o RMS cai de cerca de 2,00 mGal para menos de 0,01 mGal. As 54 linhas móveis recebem correções relativas.
+Em nove cruzamentos, o RMS cai de cerca de 2,00 mGal para menos de 0,01 mGal. As 54 linhas móveis recebem correções relativas.
 
-**Se observar isto, confira** Se o trabalho indicar falta de cruzamentos, confira a máscara de linhas de controle e as interseções reais. Leituras isoladas da base ficam sem nivelamento.
+Se o trabalho indicar falta de cruzamentos, confira a máscara de linhas de controle e as interseções reais. Leituras isoladas da base ficam sem nivelamento.
 
-## 9. Interpolar a anomalia nivelada
+## 9. Interpolar todo o levantamento
 
 ![Interpolar a anomalia nivelada](../images/gravity-pt-grid.png)
 
@@ -148,11 +191,15 @@ Abra **Raster → TerraWorkbench → Bancos de levantamento**, crie um projeto e
 
 ![Resultado · Interpolar a anomalia nivelada](../images/gravity-pt-grid-result.png)
 
-**Tudo certo se** A grade usa 54 observações em mGal, com pixels de 25 m e áreas vazias fora do suporte.
+A grade usa 54 observações em mGal, com pixels de 25 m e áreas vazias fora do suporte.
 
-**Se observar isto, confira** Se quase tudo ficar vazio ou preenchido, compare as linhas válidas, a célula e o raio com o espaçamento das linhas.
+Se quase tudo ficar vazio ou preenchido, compare as linhas válidas, a célula e o raio com o espaçamento das linhas.
 
-## 10. Micronivelar faixas direcionais
+## 10. Micronivelamento direcional
+
+O trabalho conectado sugere 3,75 vezes o espaçamento medido entre linhas de produção na transversal e 12,5 vezes na longitudinal. Arredonda aos 50 m mais próximos, com mínimo de 50 m. Sem espaçamento medido, sugere 750 m na transversal e 2 500 m na longitudinal. Confira esses valores iniciais com a geometria do levantamento e a componente removida.
+
+A tabela indica os comprimentos de onda explícitos do exemplo de 56 leituras.
 
 ![Micronivelar faixas direcionais](../images/gravity-pt-micro.png)
 
@@ -164,11 +211,13 @@ Abra **Raster → TerraWorkbench → Bancos de levantamento**, crie um projeto e
 
 ![Resultado · Micronivelar faixas direcionais](../images/gravity-pt-micro-result.png)
 
-**Tudo certo se** A componente removida tem magnitude inferior a 0,06 mGal nas linhas do levantamento.
+A componente removida tem magnitude inferior a 0,06 mGal nas linhas do levantamento.
 
-**Se observar isto, confira** Se aparecerem anomalias coerentes na componente removida, confira o azimute e os comprimentos de onda. Revise a componente antes de usar esta etapa opcional em linhas aéreas ou marinhas.
+Se aparecerem anomalias coerentes na componente removida, confira o azimute e os comprimentos de onda. Revise a componente antes de usar esta etapa opcional em linhas aéreas ou marinhas.
 
-## 11. Extrair o regional gaussiano
+## 11. Regional — Passa-baixas gaussiano
+
+Use **Filtro de grade (magnetometria ou gravimetria)** para cada filtro conectado e selecione o operador indicado em **Produto da grade**.
 
 ![Extrair o regional gaussiano](../images/gravity-pt-filter.png)
 
@@ -179,11 +228,11 @@ Abra **Raster → TerraWorkbench → Bancos de levantamento**, crie um projeto e
 
 ![Resultado · Extrair o regional gaussiano](../images/gravity-pt-filter-result.png)
 
-**Tudo certo se** O regional amostrado nas linhas do levantamento abrange cerca de 11,44–13,72 mGal.
+O regional amostrado nas linhas do levantamento abrange cerca de 11,44–13,72 mGal.
 
-**Se observar isto, confira** Se a grade perder quase toda a variação espacial, compare o comprimento de onda com a extensão e a resolução.
+Se a grade perder quase toda a variação espacial, compare o comprimento de onda com a extensão e a resolução.
 
-## 12. Extrair o residual gravimétrico
+## 12. Residual — Campo menos continuação ascendente
 
 ![Extrair o residual gravimétrico](../images/gravity-pt-residual.png)
 
@@ -194,11 +243,11 @@ Abra **Raster → TerraWorkbench → Bancos de levantamento**, crie um projeto e
 
 ![Resultado · Extrair o residual gravimétrico](../images/gravity-pt-residual-result.png)
 
-**Tudo certo se** O residual amostrado abrange cerca de −0,79 a 1,65 mGal.
+O residual amostrado abrange cerca de −0,79 a 1,65 mGal.
 
-**Se observar isto, confira** Se precisar reconstruir a entrada com duas saídas, use a grade de continuação à mesma altura. Este residual subtrai a continuação ascendente.
+Se precisar reconstruir a entrada com duas saídas, use a grade de continuação à mesma altura. Este residual subtrai a continuação ascendente.
 
-## 13. Continuar para cima
+## 13. UC — Continuação ascendente
 
 ![Continuar para cima](../images/gravity-pt-continuation.png)
 
@@ -209,11 +258,11 @@ Abra **Raster → TerraWorkbench → Bancos de levantamento**, crie um projeto e
 
 ![Resultado · Continuar para cima](../images/gravity-pt-continuation-result.png)
 
-**Tudo certo se** O campo continuado amostrado abrange cerca de 12,04–13,22 mGal.
+O campo continuado amostrado abrange cerca de 12,04–13,22 mGal.
 
-**Se observar isto, confira** Se o resultado quase não mudar, compare a altura com a célula de 25 m e o comprimento de onda da anomalia.
+Se o resultado quase não mudar, compare a altura com a célula de 25 m e o comprimento de onda da anomalia.
 
-## 14. Calcular a primeira derivada vertical
+## 14. 1VD — Primeira derivada vertical
 
 ![Calcular a primeira derivada vertical](../images/gravity-pt-derivative.png)
 
@@ -224,13 +273,15 @@ Abra **Raster → TerraWorkbench → Bancos de levantamento**, crie um projeto e
 
 ![Resultado · Calcular a primeira derivada vertical](../images/gravity-pt-derivative-result.png)
 
-**Tudo certo se** A derivada amostrada abrange cerca de −0,111 a 0,069 mGal/m, com a mesma geometria de grade.
+A derivada amostrada abrange cerca de −0,111 a 0,069 mGal/m, com a mesma geometria de grade.
 
-**Se observar isto, confira** Se as bordas dominarem, revise o suporte, as lacunas e o ruído de onda curta antes de interpretar a derivada.
+Se as bordas dominarem, revise o suporte, as lacunas e o ruído de onda curta antes de interpretar a derivada.
 
 ## Continuar na Pilha de filtros
 
-Selecione a grade de anomalia publicada como entrada raster da **Pilha de filtros**. Escolha um filtro gravimétrico, confira seu comprimento de onda ou altura em metros e inspecione o resultado antes de salvar. Para obter regional, residual, continuação e derivada da mesma grade em uma receita, selecione explicitamente a mesma grade de apoio em cada produto.
+Selecione a anomalia publicada como raster de entrada na **Pilha de filtros**. Cada filtro da pilha usa o resultado anterior. Para obter quatro produtos independentes, execute cada filtro separadamente a partir do mesmo raster de entrada. Em um trabalho conectado, escolha a mesma etapa de grade micronivelada como apoio de cada filtro.
+
+A Pilha de filtros nomeia os produtos **base > filtro > filtro** com os nomes curtos dos operadores na ordem de execução. Uma grade chamada RMI, por exemplo, gera **RMI > RTP > TDR**. Ao renomear uma grade intermediária, esse nome vira a base dos filtros seguintes. Abra **TerraWorkbench → Ver histórico de processamento** no menu da camada raster para conferir entradas, parâmetros e avisos.
 
 ## Exemplo público com gravidade absoluta
 

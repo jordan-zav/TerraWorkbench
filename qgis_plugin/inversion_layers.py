@@ -80,13 +80,13 @@ def style_section(layer, limits=None, *, ramp=None, logarithmic=False, opacity=1
     layer.triggerRepaint()
 
 
-def write_section(section, output, name=None, limits=None):
+def write_section(section, output, name=None, limits=None, *, model_path=None):
     """Write lossless Float64 GeoTIFF, preserving NaN NoData and section CRS."""
-    write_section_data(section, output)
+    write_section_data(section, output, model_path=model_path)
     return load_section(section, output, name, limits)
 
 
-def write_section_data(section, output):
+def write_section_data(section, output, *, model_path=None):
     """Worker-safe GDAL I/O: no Qt object is constructed or accessed."""
     output = Path(output)
     if output.exists():
@@ -111,6 +111,13 @@ def write_section_data(section, output):
     band.SetUnitType(section.units)
     band.SetDescription(section.property)
     band.WriteArray(section.values)
+    from .processing_history import attach, recording
+
+    sources = [str(model_path)] if model_path else []
+    parameters = {"plane": section.plane, "property": section.property, "transform": section.transform}
+    with recording("inversion", "Inversion section", "terraworkbench:inversion_section",
+                   parameters, sources) as (operation, _):
+        attach(dataset, output, [section.values], operation=operation)
     dataset.FlushCache()
     dataset = None
     return str(output)
@@ -131,6 +138,9 @@ def load_section(section, output, name=None, limits=None):
     layer.setCustomProperty("TerraWorkbench/units", section.units)
     layer.setCustomProperty("TerraWorkbench/property", section.property)
     style_section(layer, limits)
+    from .processing_history import apply_layer_history
+
+    apply_layer_history(layer)
     layer.saveNamedStyle(str(output.with_suffix(".qml")))
     return layer
 

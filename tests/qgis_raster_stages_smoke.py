@@ -1,5 +1,7 @@
 """Native stage maps, bounded samples and conservative comparison checks."""
 
+from qgis_smoke_fixtures import qgis_smoke_application
+
 import os
 from pathlib import Path
 import sys
@@ -46,7 +48,12 @@ def main():
     gdal.UseExceptions()
     QgsApplication.setPrefixPath(os.environ["QGIS_PREFIX_PATH"], True)
     app = QgsApplication([], False)
-    app.initQgis()
+    with qgis_smoke_application(app):
+        exercise(app)
+    print("PASS: qgis_raster_stages_smoke", flush=True)
+
+
+def exercise(app):
     if os.name == "nt":
         QFontDatabase.addApplicationFont(
             str(Path(os.environ["WINDIR"]) / "Fonts" / "arial.ttf")
@@ -118,7 +125,7 @@ def main():
                 dialog.close()
                 sip.delete(dialog)
                 print(
-                    f"PASS {lang}: native A/B maps, shared scale, paired NoData statistics, geometry/unit refusal and bounded 512-cell previews",
+                    f"OK {lang}: native A/B maps, shared scale, paired NoData statistics, geometry/unit refusal and bounded 512-cell previews",
                     flush=True,
                 )
             assert originals == [

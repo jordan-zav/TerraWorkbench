@@ -31,9 +31,9 @@ GeoRamp é um plugin do QGIS do mesmo autor e é recomendado para rampas de core
 
 TerraWorkbench é um ambiente aberto no QGIS para gerenciar levantamentos geofísicos, processar seus dados e executar inversões. Seu motor Python, <code>terraworkbench_core</code>, também funciona sem QGIS; alguns fluxos ainda exigem adaptadores QGIS/GDAL ou dependências científicas opcionais.
 
-[![Janela real do QGIS com o mapa de anomalia magnética da Grã-Bretanha, sombreamento e paleta geofísica clássica, camadas automáticas do levantamento e a pilha de filtros do TerraWorkbench com pasta de trabalho e exemplo THDR](docs/assets/readme-hero.png)](docs/assets/readme-hero.png)
+[![Janela real do QGIS com o mapa de anomalia magnética da Grã-Bretanha, sombreamento e paleta geofísica clássica, camadas automáticas do levantamento e a pilha de filtros do TerraWorkbench com pasta de trabalho e filtro THDR — Derivada horizontal total](docs/assets/readme-hero.png)](docs/assets/readme-hero.png)
 
-Grã-Bretanha, grade local por spline de placa fina (TPS) de 1 km → derivada horizontal total (nT/m). Dados de [Uieda (2022)](https://doi.org/10.5281/zenodo.5879260) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), com materiais do British Geological Survey © UKRI 2021 sob a [Open Government Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Costa de [Natural Earth](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-coastline/). [Simbologia com GeoRamp](https://github.com/jordan-zav/GeoRamp). [Gerador](docs/assets/generate_readme_hero.py) · [Parâmetros e hashes](docs/assets/readme-hero-record.json).
+Grã-Bretanha, grade local por spline de placa fina (TPS) de 1 km → THDR — Derivada horizontal total (nT/m). Dados de [Uieda (2022)](https://doi.org/10.5281/zenodo.5879260) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), com materiais do British Geological Survey © UKRI 2021 sob a [Open Government Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Costa de [Natural Earth](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-coastline/). [Simbologia com GeoRamp](https://github.com/jordan-zav/GeoRamp). [Gerador](docs/assets/generate_readme_hero.py) · [Parâmetros e hashes](docs/assets/readme-hero-record.json).
 
 
 ## Recursos principais

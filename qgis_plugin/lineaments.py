@@ -6,7 +6,9 @@ import numpy as np
 from qgis.core import QgsProcessingException, QgsUnitTypes
 
 from ..terraworkbench_core import lineaments
+from ..terraworkbench_core.provenance import sanitize
 from ..ui.lineament_text import label
+from .processing_history import attach, read_raster_history, recording
 from .raster_io import read_raster
 
 
@@ -41,7 +43,8 @@ def read_source(source, *, window=None, cancelled=None):
     if not np.isfinite(values).all() or (nodata is not None and np.any(values == nodata)):
         raise ValueError("MIRAGE requires a finite north-up metric square-pixel grid within the cell limit.")
     grid = RasterGrid(values, (gt[0] + col * gt[1], gt[1], 0, gt[3] + row * gt[5], 0, gt[5]),
-                      dataset.GetProjection(), nodata, dataset.GetMetadata() or {}, source)
+                      dataset.GetProjection(), nodata, dataset.GetMetadata() or {}, source,
+                      provenance=read_raster_history(source, dataset) if window is None else None)
     dataset = None
     if cancelled and cancelled():
         raise InterruptedError('MIRAGE processing cancelled.')
@@ -71,7 +74,19 @@ def read_input(layer):
     return grid
 
 
-def execute(grid, destination, *, raster=None, preview=False, cancelled=None, **parameters):
+def execute(grid, destination, *, raster=None, preview=False, cancelled=None,
+            feedback=None, tool="terraworkbench:mirage_extract", **parameters):
+    if destination is None:
+        return _execute(grid, destination, raster, preview, cancelled, parameters)
+    sources = [grid.source_path] if grid.source_path else []
+    folder = Path(destination).parent if raster is None else None
+    with recording("filter", label("title"), tool, parameters, sources,
+                   folder=folder, feedback=feedback) as (operation, adapter):
+        return _execute(grid, destination, raster, preview, cancelled, parameters,
+                        operation=operation, feedback=adapter)
+
+
+def _execute(grid, destination, raster, preview, cancelled, parameters, *, operation=None, feedback=None):
     engine()
     gt = grid.geotransform
     transform = (gt[1],gt[2],gt[0],gt[4],gt[5],gt[3])
@@ -90,6 +105,23 @@ def execute(grid, destination, *, raster=None, preview=False, cancelled=None, **
                           transform=transform, crs=grid.projection)
         from .output_transaction import publish_outputs
         paths = [destination, sidecar] + ([Path(raster)] if raster else [])
+
+        operation.run.write("INFO", f"MIRAGE {provenance['version']}")
+        if feedback is not None:
+            feedback.pushInfo(label("installed").format(version=provenance["version"]))
+
+        def stored_raster_rows(dataset):
+            for index in range(1, dataset.RasterCount + 1):
+                band = dataset.GetRasterBand(index)
+                for row in range(0, dataset.RasterYSize, 256):
+                    if cancelled and cancelled():
+                        raise InterruptedError('MIRAGE processing cancelled.')
+                    rows = min(256, dataset.RasterYSize - row)
+                    values = band.ReadAsArray(0, row, dataset.RasterXSize, rows)
+                    if values is None:
+                        raise OSError('Unreadable staged MIRAGE raster block.')
+                    yield values
+
         def writer(staged):
             from hashlib import sha256
             from osgeo import gdal
@@ -101,14 +133,11 @@ def execute(grid, destination, *, raster=None, preview=False, cancelled=None, **
                 raise OSError('Incomplete staged MIRAGE vector output.')
             vector = None
             if raster:
-                dataset = gdal.Open(str(staged[2]), gdal.GA_ReadOnly)
+                dataset = gdal.Open(str(staged[2]), gdal.GA_Update)
                 if dataset is None or (dataset.RasterYSize, dataset.RasterXSize) != result.strength.shape:
                     raise OSError('Incomplete staged MIRAGE raster output.')
-                for row in range(0, dataset.RasterYSize, 256):
-                    if cancelled and cancelled():
-                        raise InterruptedError('MIRAGE processing cancelled.')
-                    if dataset.ReadRaster(0, row, dataset.RasterXSize, min(256, dataset.RasterYSize-row)) is None:
-                        raise OSError('Unreadable staged MIRAGE raster block.')
+                attach(dataset, staged[2], stored_raster_rows(dataset), grid=grid, operation=operation)
+                dataset.FlushCache()
                 dataset = None
             fingerprints = []
             for temporary, final in [(staged[0], paths[0])] + ([(staged[2], paths[2])] if raster else []):
@@ -121,7 +150,8 @@ def execute(grid, destination, *, raster=None, preview=False, cancelled=None, **
                 fingerprints.append(dict(file=final.name, bytes=temporary.stat().st_size, sha256=digest.hexdigest()))
             provenance['output_files'] = fingerprints
             with staged[1].open('x', encoding='utf-8') as handle:
-                json.dump(provenance, handle, ensure_ascii=False, indent=2)
+                json.dump(sanitize(provenance, full_paths=operation.full_paths),
+                          handle, ensure_ascii=False, indent=2)
         publish_outputs(paths, writer, cancelled=cancelled)
     return result, provenance
 

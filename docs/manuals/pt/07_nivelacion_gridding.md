@@ -55,6 +55,10 @@ Preservar separadamente correções por linha, superfície aplicada e produto fi
 
 Detalhes: [interpolação](../../reference/methods/interpolation_methods.md), [pipeline básico](../../guides/basic_processing_migration.md), [fontes equivalentes e métodos](../../research/core_expansion_implementation.md) e [extensões geoestatísticas](../../validation/reports/2d_extensions.md).
 
+Em um levantamento sintético com espaçamento de 200 m entre linhas e células de 25 m, o par 750 × 2 500 m reduziu o RMS das faixas em 90,0% e preservou de 91,7% a 98,4% do pico verdadeiro dos alvos compactos de 300 a 1 200 m. O lineamento a 4° da direção do voo reteve 76,3% do pico. Os antigos valores fixos de 100 × 1 000 m reduziram as faixas em apenas 0,2% nesse espaçamento. Um alvo de 150 m entre linhas de voo chegou à grade de apoio com 34,2% do pico verdadeiro, o que evidencia o efeito da amostragem transversal.
+
+O trabalho conectado sugere 3,75 vezes o espaçamento medido entre linhas de produção na transversal e 12,5 vezes na longitudinal. Arredonda aos 50 m mais próximos, com mínimo de 50 m. Sem espaçamento medido, sugere 750 m na transversal e 2 500 m na longitudinal. Confira esses valores iniciais com a geometria do levantamento e a componente removida.
+
 ## Implementação relacionada
 
 [line_processing](../../../terraworkbench_core/line_processing.py), [gridding_methods](../../../terraworkbench_core/gridding_methods.py), [survey_processing](../../../terraworkbench_core/survey_processing.py), [survey_grid_pipeline](../../../terraworkbench_core/survey_grid_pipeline.py), [equivalent_sources](../../../terraworkbench_core/equivalent_sources.py), [geostatistics](../../../terraworkbench_core/geostatistics.py)
@@ -78,3 +82,16 @@ Seleciona-se a interpolação bidirecional de linhas de voo e **Gradiente transv
 [Índice](README.md) · [Anterior](06_perfiles_qc.md) · [Próximo](08_filtros_espaciales.md)
 
 Gerar grade do canal selecionado abre um formulário cujos parâmetros mudam conforme o método, com SRC projetado, célula automática visível e exclusão de linhas de controle; Avançado abre o Processing completo.
+
+
+## Histórico de processamento e privacidade
+
+Abra TerraWorkbench → Ver histórico de processamento no menu da camada. O histórico também está disponível em Bancos de levantamentos, Pilha de filtros e no visualizador de inversão. Selecione uma etapa para ver os rótulos, as opções e as unidades dos parâmetros, junto com os avisos e o registro local. O resumo copiado, o relatório exportado e Propriedades da camada → Informação no QGIS também mostram parâmetros legíveis. Marque **Mostrar nomes internos** para consultar os identificadores e valores registrados no visualizador, no resumo e no relatório. O JSON exportado sempre conserva os identificadores e valores registrados.
+
+![Histórico de processamento com os parâmetros legíveis do TDR](../assets/pt/processing-history.png)
+
+**Carregar como receita** adiciona os filtros compatíveis em série à pilha na ordem registrada. Selecione um raster de entrada ou use o raster de origem se ele ainda estiver carregado no projeto. Revise os avisos sobre filtros indisponíveis ou etapas que a pilha não consegue executar. O botão fica desativado quando o histórico não contém filtros.
+
+Os GeoTIFFs conservam o histórico quando são copiados. Guarde o arquivo .provenance.json junto à grade ao passar por programas que possam eliminar metadados. Você pode copiar o resumo ou exportar JSON, Markdown e texto.
+
+Por padrão, o histórico portátil guarda nomes de arquivos e caminhos relativos ao banco. Nas configurações de processamento é possível habilitar caminhos completos para novas saídas. Os registros locais podem conter caminhos completos. Eles ficam na pasta logs do banco e podem ser limpos nas configurações.

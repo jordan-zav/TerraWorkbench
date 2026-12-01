@@ -185,6 +185,7 @@ def main():
         QgsApplication.processingRegistry().addProvider(provider)
 
         algorithm_ids = {algorithm.id() for algorithm in provider.algorithms()}
+        expected_stack_count = 55
         expected = {
             "terraworkbench:apparent_susceptibility",
             "terraworkbench:decorrugation",
@@ -260,8 +261,8 @@ def main():
             raise AssertionError(
                 f"Missing algorithms: {sorted(expected - algorithm_ids)}"
             )
-        if len(algorithm_ids) != 111:
-            raise AssertionError(f"Expected 111 algorithms, found {len(algorithm_ids)}")
+        if len(algorithm_ids) != 120:
+            raise AssertionError(f"Expected 120 algorithms, found {len(algorithm_ids)}")
 
         with tempfile.TemporaryDirectory(
             prefix="terraworkbench_", ignore_cleanup_errors=True
@@ -1126,7 +1127,7 @@ def main():
                     if not result.get("OUTPUT"):
                         raise AssertionError(f"No output from {stack_algorithm.id()}")
                     exercised_stack_algorithms += 1
-                if exercised_stack_algorithms != 69:
+                if exercised_stack_algorithms != expected_stack_count:
                     raise AssertionError(
                         "Not every Filter Stack-compatible algorithm was executed"
                     )
@@ -1247,7 +1248,7 @@ def main():
                     if spectrum_plot.grab().isNull():
                         raise AssertionError("Spectrum preview did not render")
                     spectrum_plot.deleteLater()
-                    if len(available_algorithms()) != 69:
+                    if len(available_algorithms()) != expected_stack_count:
                         raise AssertionError(
                             "Filter Stack is missing registered algorithms"
                         )
@@ -1601,7 +1602,7 @@ def main():
             )
             if (
                 plugin.filter_stack_dock.settings_button.text() != "Configuración…"
-                or "Primera derivada" not in magnetic_dx.displayName()
+                or "Derivada al este" not in magnetic_dx.displayName()
                 or "Jordan Zavaleta (GisGeo Dev)"
                 not in plugin.filter_stack_dock.settings_dialog.about_label.text()
                 or "jordanzav@gisgeo.dev"
@@ -1628,7 +1629,7 @@ def main():
             plugin.filter_stack_dock.preferences_changed()
             if (
                 plugin.filter_stack_dock.settings_button.text() != "Configurações…"
-                or "Primeira derivada"
+                or "Derivada para leste"
                 not in QgsApplication.processingRegistry()
                 .algorithmById("terraworkbench:mag_dx")
                 .displayName()
@@ -1640,7 +1641,7 @@ def main():
             plugin.filter_stack_dock.preferences_changed()
             if (
                 plugin.filter_stack_dock.settings_button.text() != "Settings…"
-                or "First horizontal derivative"
+                or "Easting derivative"
                 not in QgsApplication.processingRegistry()
                 .algorithmById("terraworkbench:mag_dx")
                 .displayName()

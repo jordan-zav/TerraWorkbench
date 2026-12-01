@@ -6,6 +6,8 @@ Partir de geometría, reloj, calibración y líneas de control revisados. Los va
 
 El CSV de puntos sintéticos incluido carece de reloj de adquisición, fecha y controles aceptados. Para ejecutar la cadena completa se requiere un levantamiento con esos datos.
 
+Las capturas muestran la interfaz usada en el ejemplo. Sigue los nombres de controles y capas de este texto.
+
 1. Elegir Herramientas > Trabajo conectado del levantamiento… y escribir un nombre de receta. Usar Añadir paso… y comprobar canales de entrada y referencias a pasos anteriores.
 
    ![1. Procesamiento magnético con una receta](../images/es-recipe.png)
@@ -22,17 +24,21 @@ El CSV de puntos sintéticos incluido carece de reloj de adquisición, fecha y c
 
    ![4. Procesamiento magnético con una receta](../images/es-step-level.png)
 
-5. Añadir una grilla del levantamiento completo y después Micronivelación direccional. Seleccionar Paso de grilla de entrada y comprobar azimut y longitudes de onda con el espaciado del levantamiento.
+5. Añade **Interpolar todo el levantamiento** y después **Micronivelación direccional**. Selecciona el **Grilla de apoyo** y revisa el azimut de las líneas. El trabajo conectado propone 3,75 veces el espaciado medido entre líneas de producción en sentido transversal y 12,5 veces en sentido longitudinal. Redondea a los 50 m más cercanos, con un mínimo de 50 m. Si falta el espaciado, propone 750 m transversales y 2 500 m longitudinales. Revisa estos valores iniciales con la geometría del levantamiento y el componente retirado.
 
    ![5. Procesamiento magnético con una receta](../images/es-step-microlevel.png)
 
-6. Añadir Filtro magnético de grilla y elegir Producto de grilla. Para RTP, comprobar inclinación y declinación desde el norte de cuadrícula; comparar señal retirada y bordes.
+6. Añade **Filtro de grilla (magnetometría o gravimetría)** y elige **RTP — Reducción al polo (IGRF-14 / manual, estabilizada)** en **Producto de grilla**. Para RTP manual, fija el modo de campo en 0 e introduce la inclinación (positiva hacia abajo) y la declinación (en sentido horario desde el norte geográfico). Evalúa la señal y los efectos de borde.
 
    ![6. Procesamiento magnético con una receta](../images/es-step-filter.png)
 
 7. Pulsar Guardar receta y Ejecutar cadena revisada. En Capas, comprobar los nombres de canales y el sufijo que distingue los grupos al repetir la receta.
 
    ![7. Procesamiento magnético con una receta](../images/en-chain-groups.png)
+
+   *Captura histórica de dos ejecuciones de la misma receta magnética BAS. El segundo grupo muestra el sufijo (2). Los nombres de capa corresponden a la receta anterior.*
+
+La Pila de filtros nombra los productos **base > filtro > filtro** con los nombres cortos de los operadores en orden de ejecución. Por ejemplo, una grilla llamada RMI produce **RMI > RTP > TDR**. Si renombras una grilla intermedia, ese nombre pasa a ser la base de los filtros siguientes. Abre **TerraWorkbench → Ver historial de procesamiento** en el menú de la capa ráster para revisar entradas, parámetros y advertencias.
 
 [← Índice de flujos](README.md) · [Manual](../../manuals/es/README.md)
 

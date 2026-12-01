@@ -6,6 +6,8 @@ Start with reviewed geometry, clock, calibration and accepted control lines. The
 
 The bundled synthetic point CSV has no acquisition clock, survey date or accepted tie controls. Use a survey with those inputs to run the complete chain.
 
+The screenshots show the interface used for the example. Follow the control names and layer names in this text.
+
 1. Choose Tools > Connected survey job… and enter a recipe name. Use Add step… to build the chain, checking input channels and previous-step references.
 
    ![1. Magnetic processing with a saved recipe](../images/en-recipe.png)
@@ -22,17 +24,21 @@ The bundled synthetic point CSV has no acquisition clock, survey date or accepte
 
    ![4. Magnetic processing with a saved recipe](../images/en-step-level.png)
 
-5. Add a full-survey grid, then Directional microleveling. Select its Input grid step and check line azimuth and across/along wavelengths against the survey spacing.
+5. Add **Grid the full survey**, then **Directional microleveling**. Select its **Support grid** and review the flight-line azimuth. The connected job starts at 3.75 times the measured traverse spacing across the lines and 12.5 times along them, rounded to the nearest 50 m with a 50 m minimum. Without a measured spacing, it starts at 750 m across and 2,500 m along. Review these starting values against the survey geometry and the removed component.
 
    ![5. Magnetic processing with a saved recipe](../images/en-step-microlevel.png)
 
-6. Add Magnetic grid filter and choose Grid product. For RTP, check field inclination and grid-north declination; compare removed signal and edge effects.
+6. Add **Grid filter (magnetics or gravity)** and select **RTP — Reduction to the pole (IGRF-14 / manual, stabilized)** from **Grid product**. For manual RTP, set the field mode to 0 and enter the inclination (positive down) and declination (clockwise from geographic north). Review signal and edge effects.
 
    ![6. Magnetic processing with a saved recipe](../images/en-step-filter.png)
 
 7. Click Save recipe, then Run reviewed chain. In Layers, check the channel-based names and the distinct group suffix when repeating the same recipe.
 
    ![7. Magnetic processing with a saved recipe](../images/en-chain-groups.png)
+
+   *Historical screenshot of two runs of the same BAS magnetic recipe. The second group shows the suffix (2). Layer names reflect the earlier recipe.*
+
+The Filter Stack names products **base > filter > filter**, using short operator names in execution order. For example, a grid named RMI produces **RMI > RTP > TDR**. Renaming an intermediate grid makes that name the base for the next filters. Open **TerraWorkbench → View processing history** from the raster layer menu to check inputs, parameters and warnings.
 
 [← Workflow index](README.md) · [Manual](../../manuals/en/README.md)
 

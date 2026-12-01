@@ -6,7 +6,7 @@ Follow the numbered stages. Quality checks may require returning to acquisition 
 
 ![Tool reference by workflow stage](../images/workflow_stages.svg)
 
-134 registered tools; 55 are also available in Filter Stack. Each filter has one entry with both access paths.
+144 registered tools; 55 are also available in Filter Stack. Each filter has one entry with both access paths.
 
 ## 1. Import and organize
 
@@ -316,6 +316,18 @@ Opens the Profiles panel. Use Pick on map inside the panel to inspect a line at 
 | When to use | After publishing workspace survey layers, select a line or a nearby observation to inspect channel changes before line QC decisions. |
 | Risk or common error | Only layers linked to a survey workspace supply the required database context; this action does not sample an arbitrary drawn raster transect. |
 
+### Radiometry channel QC
+
+Flags invalid spectral windows, live time and auxiliary observations.
+
+| Field | Details |
+|---|---|
+| Location | Tools > Connected survey job… > Radiometry channel QC |
+| Inputs | Raw K, U and Th rates, optional cosmic, upward, total and radon channels, and live time in ms. |
+| Outputs | Aligned windows and QC bitmask. |
+| When to use | Review airborne gamma inputs before applying corrections. |
+| Risk or common error | Bind only channels that apply to the acquisition. Inapplicable blanks can remove valid rows. |
+
 ### Repeat-line QC and median offset correction
 
 Compares repeated survey lines by nearest-reference matches inside a user-defined distance. The line with most valid samples in each repeat group is the reference.
@@ -557,6 +569,18 @@ Solves the supplied 3×3 window-response system to remove K/U/Th spectral cross-
 | When to use | After dead-time and background correction, strip overlapping windows before height and sensitivity conversion. |
 | Risk or common error | An ill-conditioned or wrongly ordered response matrix amplifies noise and mixes elemental channels. |
 
+### Aircraft and cosmic background
+
+Subtracts the calibrated aircraft intercept and cosmic-window response.
+
+| Field | Details |
+|---|---|
+| Location | Tools > Connected survey job… > Aircraft and cosmic background |
+| Inputs | Live-time-corrected windows, cosmic monitor and each detector offset and slope. |
+| Outputs | Elemental and selected total and upward rates after background removal. |
+| When to use | Run before isolating the atmospheric radon response. |
+| Risk or common error | Keep lines in acquisition order and set an appropriate clock gap for the Hann filter. |
+
 ### Apply UAV sensor models
 
 Applies accepted immutable UAV compensation models separately to each sensor/date group and records the removed platform contribution.
@@ -568,6 +592,18 @@ Applies accepted immutable UAV compensation models separately to each sensor/dat
 | Outputs | Compensated field and removed-interference channels (nT), with model provenance. |
 | When to use | After sensor/date mapping and independent model calibration, compensate aircraft interference before gradient calculation or leveling. |
 | Risk or common error | A model calibrated for one sensor/date is not transferable by name alone; unsupported groups must not inherit another sensor’s coefficients. |
+
+### Atmospheric radon
+
+Removes the atmospheric radon contribution estimated in the downward U window.
+
+| Field | Details |
+|---|---|
+| Location | Tools > Connected survey job… > Atmospheric radon |
+| Inputs | Background-corrected rates and a supplied proxy or a calibrated upward U window with ground leakage terms. |
+| Outputs | Radon-subtracted rates and the downward U radon proxy in cps. |
+| When to use | Apply before solving Compton overlap between windows. |
+| Risk or common error | Choose filter lengths and constants for the detector and review output residuals. |
 
 ### Base, lag and heading
 
@@ -594,17 +630,41 @@ Calculates the gravitational effect of topography using the infinite Bouguer pla
 | When to use | After free-air reduction, compute the slab term before simple Bouguer subtraction. |
 | Risk or common error | The infinite-slab approximation ignores local relief; density and land/water height convention control the sign and magnitude. |
 
-### Complete land Bouguer from DEM
+### Complete Bouguer from DEM
 
-Combines the plate, finite-prism terrain term and Bullard B curvature at terrestrial stations.
+Combines the signed slab, finite-prism terrain term and Bullard B at land and coastal stations.
 
 | Field | Details |
 |---|---|
-| Location | Tools > Connected survey job… > Complete land Bouguer from DEM |
-| Inputs | Free-air channel, projected stations and heights, local north-up DEM, density in kg/m³. |
+| Location | Tools > Connected survey job… > Complete Bouguer from DEM |
+| Inputs | Free-air channel, projected stations and heights, local north-up DEM, density in kg/m³. Coastal mode uses positive-down depth and includes seabed elevations in the DEM. |
 | Outputs | Complete anomaly, slab, terrain and curvature in mGal, with DEM SHA-256. |
-| When to use | Use when the DEM covers the land stations and relevant surrounding relief. |
+| When to use | Reduce marine and dry stations in a coastal survey. |
 | Risk or common error | Finite DEM extent and a vertical datum mismatch can bias the result. |
+
+### Compton stripping
+
+Solves the calibrated K/U/Th response matrix with optional height gradients.
+
+| Field | Details |
+|---|---|
+| Location | Tools > Connected survey job… > Compton stripping |
+| Inputs | Background-corrected windows, pad coefficients and optional terrain clearance. |
+| Outputs | Separated K, U and Th rates in cps. |
+| When to use | Run before exponential attenuation and concentration conversion. |
+| Risk or common error | Check coefficient direction and conditioning. Height gradients use units per metre. |
+
+### Concentrations and absorbed dose rate
+
+Converts corrected counts to apparent concentrations and absorbed dose rates.
+
+| Field | Details |
+|---|---|
+| Location | Tools > Connected survey job… > Concentrations and absorbed dose rate |
+| Inputs | Corrected window rates at the calibration reference and detector sensitivities. |
+| Outputs | K in %, eU and eTh in ppm and absorbed dose rates in nGy/h. |
+| When to use | Reduce corrected cps before ratio or grid construction. |
+| Risk or common error | Enter sensitivities for the detector at the same reference height. |
 
 ### Estimate Bouguer density
 
@@ -632,15 +692,27 @@ Subtracts normal gravity and adds the linear height correction referenced to the
 
 ### Gravity meter, drift, tide and Eötvös
 
-Subtracts instrument drift and the supplied tide, then applies the signed Eötvös term.
+Subtracts supplied or Longman 1959 tide and corrects instrument drift. Fits an anchored multibase network for stationary circuits or applies signed Eötvös on moving lines.
 
 | Field | Details |
 |---|---|
 | Location | Tools > Connected survey job… > Gravity meter, drift, tide and Eötvös |
-| Inputs | Calibrated readings in mGal, acquisition seconds, optional base repeats or known drift rate, projected lines for moving surveys. |
-| Outputs | Corrected gravity and three correction channels in mGal. |
+| Inputs | Calibrated readings and seconds. Select the tide source and drift mode. A network uses stations, circuits, fixed base values and reading errors. |
+| Outputs | Corrected gravity and correction channels, plus residuals, outlier flags and station standard errors for a network. |
 | When to use | Prepare the meter observations before free-air reduction. |
-| Risk or common error | Repeats must bracket the survey. Verify the instrument convention and match the absolute datum. |
+| Risk or common error | Single-base repeats bracket the survey. A multibase solution requires enough repeated stations and times to determine all slopes. |
+
+### Live time / dead time
+
+Normalizes all selected rates to live acquisition time.
+
+| Field | Details |
+|---|---|
+| Location | Tools > Connected survey job… > Live time / dead time |
+| Inputs | Interval-normalized window rates and measured live time, or detector total rate and dead time in seconds. |
+| Outputs | Live-time-corrected rates in cps. |
+| When to use | Run before estimating instrumental and atmospheric backgrounds. |
+| Risk or common error | Use one correction model and check the detector total-rate convention. |
 
 ### Magnetic anomaly — remove IGRF-14 main field
 
@@ -666,17 +738,29 @@ Corrects ordered magnetic lines before crossover leveling and gridding. A signed
 | When to use | After flight/base QC and lag estimation, correct magnetic acquisition effects before crossover leveling. |
 | Risk or common error | Signed lag samples time plus lag, whereas the lag estimator reports corrected time as time minus lag; base correction requires overlapping clocks. |
 
+### Marine and coastal Bouguer anomaly
+
+Reduces station free-air anomaly to simple or complete coastal Bouguer.
+
+| Field | Details |
+|---|---|
+| Location | Processing > TerraWorkbench > Survey data preparation > Marine and coastal Bouguer anomaly |
+| Inputs | Free-air anomaly, water depth positive down, dry ground height and densities. Complete mode adds sensor height and a combined DEM. |
+| Outputs | Station points with anomaly and signed corrections in mGal. |
+| When to use | Reduce marine and dry stations in a coastal survey. |
+| Risk or common error | Check mean sea level, bathymetry sign and coverage of the finite DEM. |
+
 ### Moving gravity correction — drift, tide field and Eötvös
 
-Corrects ordered moving-platform gravity observations before gridding. Linear instrument drift and an optional externally modelled tide field are subtracted.
+Subtracts linear instrument drift and the supplied or Longman 1959 solid-Earth tide, then applies the selected Eötvös term.
 
 | Field | Details |
 |---|---|
 | Location | Processing > TerraWorkbench > Survey data preparation > Moving gravity correction — drift, tide field and Eötvös |
-| Inputs | Ordered gravity points (mGal), time (s), line IDs, optional tide field (mGal), drift (mGal/hour), Eötvös convention. |
+| Inputs | Ordered points (mGal and seconds), line IDs, tide source, drift rate and Eötvös sign. Longman uses a zoned ISO 8601 clock origin, observation height and amplitude factor. |
 | Outputs | Points with corrected mobile gravity and correction diagnostics (mGal). |
-| When to use | After navigation/time QC, remove mobile-gravity drift, external tides and the selected Eötvös term before gravity reductions and gridding. |
-| Risk or common error | The tide field must be modelled externally; Eötvös sign convention and velocity errors can dominate the corrected channel. |
+| When to use | After position and time checks, correct instrumental and tidal terms before gravity reduction and gridding. |
+| Risk or common error | The tide contribution has the same downward sign as observed gravity. Review the time offset and Eötvös convention. |
 
 ### Normal gravity (GRS80)
 
@@ -689,6 +773,18 @@ Calculates the Somigliana normal field on the GRS80 ellipsoid using geodetic lat
 | Outputs | Normal gravity channel in mGal. |
 | When to use | Prepare the reference field before reducing absolute gravity. |
 | Risk or common error | A wrong CRS produces a latitude-dependent bias. |
+
+### Radioelement ratios
+
+Computes eU/eTh, eU/K and eTh/K using local denominators or accumulated samples.
+
+| Field | Details |
+|---|---|
+| Location | Tools > Connected survey job… > Radioelement ratios |
+| Inputs | Calibrated K, eU and eTh, thresholds and line identifiers for accumulation. |
+| Outputs | Three ratio channels and an optional window sample count. |
+| When to use | Compare radioelement proportions where concentration support is sufficient. |
+| Risk or common error | Low denominators or gaps reduce support. Review which ratio thresholds passed. |
 
 ### Radiometric despike — local median/MAD
 
@@ -727,6 +823,18 @@ Evaluates IGRF by survey date at each valid row position/height and subtracts ma
 | When to use | After clock/date and altitude review, form the magnetic anomaly before recipe leveling and gridding. |
 | Risk or common error | A fixed date can misrepresent multi-date surveys; the recipe’s height reference must match IGRF input assumptions. |
 
+### STP height and attenuation
+
+Uses equivalent STP clearance for exponential normalization to the calibration reference.
+
+| Field | Details |
+|---|---|
+| Location | Tools > Connected survey job… > STP height and attenuation |
+| Inputs | Separated rates, terrain clearance, optional °C and kPa, and per-window attenuation magnitudes. |
+| Outputs | Standardized rates and the STP clearance in metres. |
+| When to use | Apply before sensitivity calibration. |
+| Risk or common error | Use terrain clearance and respect the height range and terrain assumptions of the calibration. |
+
 ### Simple Bouguer anomaly
 
 Subtracts the infinite-plate attraction from the free-air anomaly.
@@ -734,7 +842,7 @@ Subtracts the infinite-plate attraction from the free-air anomaly.
 | Field | Details |
 |---|---|
 | Location | Tools > Connected survey job… > Simple Bouguer anomaly |
-| Inputs | Free-air anomaly, ground height in m, and rock/water densities in kg/m³. |
+| Inputs | Free-air anomaly, ground height in m, and rock/water densities in kg/m³. Coastal mode also uses positive-down water depth in metres. |
 | Outputs | Simple Bouguer anomaly and plate term in mGal. |
 | When to use | Review the density-dependent reduction before optional terrain modeling. |
 | Risk or common error | Strong local relief can dominate an infinite-plate reduction. |
@@ -1455,6 +1563,18 @@ Applies radial 1/k spectral weighting, with the zero mode suppressed, to form th
 | When to use | After derivative QC, integrate a vertical-gradient grid before checking consistency with the measured field. |
 | Risk or common error | The 1/k convention reverses the sign of an upward-positive derivative. Negate that derivative before integrating if the original polarity is required. The zero mode is unrecoverable. |
 
+### View processing history
+
+Opens the product timeline with inherited steps, parameters, input and output references, and local log messages.
+
+| Field | Details |
+|---|---|
+| Location | Raster layer context menu > TerraWorkbench > View processing history |
+| Inputs | A raster layer with embedded history, a companion JSON file or a recorded filter chain. |
+| Outputs | On-screen timeline and optional JSON, Markdown or text export. |
+| When to use | Before sharing a derived raster, inspect its ancestry and export the processing summary. |
+| Risk or common error | The local log can include full paths. Export the portable history when sharing processing details. |
+
 ## 7. Interpretation: lineaments, signal and source depth
 
 ![Interpretation: lineaments, signal and source depth](../images/en-stage-07.png)
@@ -1609,7 +1729,7 @@ Fits a bounded 3D susceptibility model to induced magnetic observations with Sim
 
 ### 3D magnetic vector inversion — MVI (SimPEG)
 
-Fits a bounded 3D magnetization vector model to vector magnetic observations with SimPEG integral kernels on a TensorMesh or adaptive TreeMesh.
+Fits a bounded 3D total magnetization vector model to total-field magnetic anomalies with SimPEG integral kernels on a TensorMesh or adaptive TreeMesh. Component regularization is the default. Select amplitude regularization to reproduce the previous Processing recipe.
 
 | Field | Details |
 |---|---|

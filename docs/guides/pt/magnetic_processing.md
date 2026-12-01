@@ -6,6 +6,8 @@ Partir de geometria, relógio, calibração e linhas de controle revisados. Os v
 
 O CSV de pontos sintéticos incluído não contém relógio de aquisição, data nem controles aceitos. A cadeia completa exige um levantamento com esses dados.
 
+As capturas mostram a interface usada no exemplo. Siga os nomes de controles e camadas indicados no texto.
+
 1. Escolher Ferramentas > Trabalho conectado do levantamento… e informar um nome de receita. Usar Adicionar etapa… e conferir canais de entrada e referências às etapas anteriores.
 
    ![1. Processamento magnético com uma receita](../images/pt-recipe.png)
@@ -22,17 +24,21 @@ O CSV de pontos sintéticos incluído não contém relógio de aquisição, data
 
    ![4. Processamento magnético com uma receita](../images/pt-step-level.png)
 
-5. Adicionar uma grade do levantamento completo e depois Micronivelamento direcional. Selecionar Etapa de grade de entrada e conferir azimute e comprimentos de onda com o espaçamento do levantamento.
+5. Adicione **Interpolar todo o levantamento** e depois **Micronivelamento direcional**. Selecione a **Grade de apoio** e confira o azimute das linhas. O trabalho conectado sugere 3,75 vezes o espaçamento medido entre linhas de produção na transversal e 12,5 vezes na longitudinal. Arredonda aos 50 m mais próximos, com mínimo de 50 m. Sem espaçamento medido, sugere 750 m na transversal e 2 500 m na longitudinal. Confira esses valores iniciais com a geometria do levantamento e a componente removida.
 
    ![5. Processamento magnético com uma receita](../images/pt-step-microlevel.png)
 
-6. Adicionar Filtro magnético de grade e escolher Produto da grade. Para RTP, conferir inclinação e declinação a partir do norte da quadrícula; comparar o sinal removido e as bordas.
+6. Adicione **Filtro de grade (magnetometria ou gravimetria)** e selecione **RTP — Redução ao polo (IGRF-14 / manual, estabilizada)** em **Produto da grade**. Para RTP manual, defina o modo de campo como 0 e informe a inclinação (positiva para baixo) e a declinação (no sentido horário a partir do norte geográfico). Revise o sinal e os efeitos de borda.
 
    ![6. Processamento magnético com uma receita](../images/pt-step-filter.png)
 
 7. Clicar em Salvar receita e Executar cadeia revisada. Em Camadas, conferir os nomes dos canais e o sufixo que distingue os grupos ao repetir a receita.
 
    ![7. Processamento magnético com uma receita](../images/en-chain-groups.png)
+
+   *Captura histórica de duas execuções da mesma receita magnética BAS. O segundo grupo mostra o sufixo (2). Os nomes das camadas correspondem à receita anterior.*
+
+A Pilha de filtros nomeia os produtos **base > filtro > filtro** com os nomes curtos dos operadores na ordem de execução. Uma grade chamada RMI, por exemplo, gera **RMI > RTP > TDR**. Ao renomear uma grade intermediária, esse nome vira a base dos filtros seguintes. Abra **TerraWorkbench → Ver histórico de processamento** no menu da camada raster para conferir entradas, parâmetros e avisos.
 
 [← Índice de fluxos](README.md) · [Manual](../../manuals/pt/README.md)
 

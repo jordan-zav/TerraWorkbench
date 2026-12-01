@@ -771,29 +771,29 @@
       "en": {
         "name": "Moving gravity correction — drift, tide field and Eötvös",
         "path": "Processing > TerraWorkbench > Survey data preparation > Moving gravity correction — drift, tide field and Eötvös",
-        "description": "Corrects ordered moving-platform gravity observations before gridding. Linear instrument drift and an optional externally modelled tide field are subtracted.",
-        "inputs": "Ordered gravity points (mGal), time (s), line IDs, optional tide field (mGal), drift (mGal/hour), Eötvös convention.",
+        "description": "Subtracts linear instrument drift and the supplied or Longman 1959 solid-Earth tide, then applies the selected Eötvös term.",
+        "inputs": "Ordered points (mGal and seconds), line IDs, tide source, drift rate and Eötvös sign. Longman uses a zoned ISO 8601 clock origin, observation height and amplitude factor.",
         "outputs": "Points with corrected mobile gravity and correction diagnostics (mGal).",
-        "when": "After navigation/time QC, remove mobile-gravity drift, external tides and the selected Eötvös term before gravity reductions and gridding.",
-        "risk": "The tide field must be modelled externally; Eötvös sign convention and velocity errors can dominate the corrected channel."
+        "when": "After position and time checks, correct instrumental and tidal terms before gravity reduction and gridding.",
+        "risk": "The tide contribution has the same downward sign as observed gravity. Review the time offset and Eötvös convention."
       },
       "es": {
         "name": "Corrección de gravedad móvil — deriva, campo de marea y Eötvös",
         "path": "Processing > TerraWorkbench > Preparación de datos de levantamiento > Corrección de gravedad móvil — deriva, campo de marea y Eötvös",
-        "description": "Corrige observaciones gravimétricas ordenadas de una plataforma móvil antes de interpolar. Se restan la deriva instrumental lineal y un campo opcional de marea modelado externamente.",
-        "inputs": "Puntos ordenados de gravedad (mGal), tiempo (s), líneas, marea opcional (mGal), deriva (mGal/hora), convención Eötvös.",
+        "description": "Resta deriva lineal y marea suministrada o terrestre Longman 1959 y aplica el término Eötvös elegido.",
+        "inputs": "Puntos ordenados (mGal y segundos), líneas, fuente de marea, tasa de deriva y signo Eötvös. Longman usa un origen ISO 8601 con zona, altura de observación y factor de amplitud.",
         "outputs": "Puntos con gravedad móvil corregida y diagnósticos de corrección (mGal).",
-        "when": "Tras revisar navegación y tiempos, retirar deriva, marea externa y el término Eötvös elegido antes de reducir gravedad y grillar.",
-        "risk": "La marea debe modelarse externamente; la convención de signo Eötvös y errores de velocidad pueden dominar el canal corregido."
+        "when": "Tras revisar posición y tiempo, corrige los términos instrumentales y de marea antes de reducir e interpolar gravedad.",
+        "risk": "La contribución de marea comparte el signo hacia abajo de la gravedad observada. Revisa el desfase horario y la convención Eötvös."
       },
       "pt": {
         "name": "Correção de gravidade móvel — deriva, campo de maré e Eötvös",
         "path": "Processing > TerraWorkbench > Preparação de dados de levantamento > Correção de gravidade móvel — deriva, campo de maré e Eötvös",
-        "description": "Corrige observações gravimétricas ordenadas de uma plataforma móvel antes da interpolação. A deriva instrumental linear e um campo opcional de maré modelado externamente são subtraídos.",
-        "inputs": "Pontos ordenados de gravidade (mGal), tempo (s), linhas, maré opcional (mGal), deriva (mGal/hora), convenção Eötvös.",
+        "description": "Subtrai a deriva linear e a maré fornecida ou terrestre Longman 1959 e aplica o termo Eötvös escolhido.",
+        "inputs": "Pontos ordenados (mGal e segundos), linhas, fonte de maré, taxa de deriva e sinal Eötvös. Longman usa origem ISO 8601 com fuso, altura da observação e fator de amplitude.",
         "outputs": "Pontos com gravidade móvel corrigida e diagnósticos de correção (mGal).",
-        "when": "Após revisar navegação e tempos, remover deriva, maré externa e o termo Eötvös escolhido antes de reduzir gravidade e interpolar.",
-        "risk": "A maré deve ser modelada externamente; a convenção de sinal Eötvös e erros de velocidade podem dominar o canal corrigido."
+        "when": "Após revisar posição e tempo, corrija os termos instrumentais e de maré antes de reduzir e interpolar a gravidade.",
+        "risk": "A contribuição de maré segue o sinal para baixo da gravidade observada. Revise o deslocamento UTC e a convenção Eötvös."
       }
     },
     "processing:CosineRolloffHighPassAlgorithm": {
@@ -2235,7 +2235,7 @@
       "en": {
         "name": "3D magnetic vector inversion — MVI (SimPEG)",
         "path": "Processing > TerraWorkbench > 3D potential-field inversion > 3D magnetic vector inversion — MVI (SimPEG)",
-        "description": "Fits a bounded 3D magnetization vector model to vector magnetic observations with SimPEG integral kernels on a TensorMesh or adaptive TreeMesh.",
+        "description": "Fits a bounded 3D total magnetization vector model to total-field magnetic anomalies with SimPEG integral kernels on a TensorMesh or adaptive TreeMesh. Component regularization is the default. Select amplitude regularization to reproduce the previous Processing recipe.",
         "inputs": "Observation points: field and standard deviation (nT), receiver/topographic elevations (m); mesh cells/depth (m), bounds and inducing field intensity (nT), directions (degrees) and inversion settings.",
         "outputs": "Directory: vector model in effective susceptibility SI and explicitly labelled magnetization fields (A/m), VTK/NPZ, QC and residual CSV (nT).",
         "when": "After correction and source-depth assessment, test a magnetization vector model against observed data before inspecting sections and residuals.",
@@ -2244,7 +2244,7 @@
       "es": {
         "name": "Inversión vectorial magnética 3D — MVI (SimPEG)",
         "path": "Processing > TerraWorkbench > Inversión 3D de campos potenciales > Inversión vectorial magnética 3D — MVI (SimPEG)",
-        "description": "Ajusta un modelo 3D acotado de vector de magnetización a observaciones mediante kernels integrales SimPEG en TensorMesh o TreeMesh adaptativa.",
+        "description": "Ajusta un modelo 3D acotado de magnetización total a anomalías del campo total mediante kernels integrales SimPEG en TensorMesh o TreeMesh adaptativa. La regularización por componentes es la predeterminada. Elige la regularización por amplitud para reproducir la receta anterior de Processing.",
         "inputs": "Puntos de observación: campo y desviación estándar (nT), cotas de receptor/topografía (m); celdas/profundidad de malla (m), límites y intensidad inductora (nT), direcciones (grados) y ajustes de inversión.",
         "outputs": "Carpeta: modelo vectorial en susceptibilidad efectiva SI y campos de magnetización rotulados explícitamente (A/m), VTK/NPZ, QC y CSV residual (nT).",
         "when": "Tras corregir y evaluar profundidades de fuentes, probar un modelo de vector de magnetización frente a los datos antes de revisar secciones y residuos.",
@@ -2253,7 +2253,7 @@
       "pt": {
         "name": "Inversão vetorial magnética 3D — MVI (SimPEG)",
         "path": "Processing > TerraWorkbench > Inversão 3D de campos potenciais > Inversão vetorial magnética 3D — MVI (SimPEG)",
-        "description": "Ajusta um modelo 3D limitado de vetor de magnetização às observações por kernels integrais SimPEG em TensorMesh ou TreeMesh adaptativa.",
+        "description": "Ajusta um modelo 3D limitado de magnetização total às anomalias do campo total com kernels integrais SimPEG em TensorMesh ou TreeMesh adaptativa. A regularização por componentes é o padrão. Selecione a regularização por amplitude para reproduzir a receita anterior do Processamento.",
         "inputs": "Pontos de observação: campo e desvio padrão (nT), cotas do receptor/topografia (m); células/profundidade da malha (m), limites e intensidade indutora (nT), direções (graus) e ajustes da inversão.",
         "outputs": "Pasta: modelo vetorial em suscetibilidade efetiva SI e campos de magnetização rotulados explicitamente (A/m), VTK/NPZ, QC e CSV residual (nT).",
         "when": "Após corrigir e avaliar profundidades de fontes, testar um modelo de vetor de magnetização com os dados antes de revisar seções e resíduos.",
@@ -4290,6 +4290,36 @@
         "risk": "A ordem importa: AGC antes de transformações quantitativas perde amplitudes e derivadas repetidas amplificam ruído."
       }
     },
+    "menu:history_action": {
+      "stage": 6,
+      "en": {
+        "name": "View processing history",
+        "path": "Raster layer context menu > TerraWorkbench > View processing history",
+        "description": "Opens the product timeline with inherited steps, parameters, input and output references, and local log messages.",
+        "inputs": "A raster layer with embedded history, a companion JSON file or a recorded filter chain.",
+        "outputs": "On-screen timeline and optional JSON, Markdown or text export.",
+        "when": "Before sharing a derived raster, inspect its ancestry and export the processing summary.",
+        "risk": "The local log can include full paths. Export the portable history when sharing processing details."
+      },
+      "es": {
+        "name": "Ver historial de procesamiento",
+        "path": "Menú contextual del ráster > TerraWorkbench > Ver historial de procesamiento",
+        "description": "Abre la secuencia del producto con pasos heredados, parámetros, referencias de entrada y salida y mensajes del registro local.",
+        "inputs": "Capa ráster con historial embebido, JSON hermano o cadena de filtros registrada.",
+        "outputs": "Secuencia en pantalla y exportación opcional a JSON, Markdown o texto.",
+        "when": "Antes de compartir un ráster derivado, revisa su ascendencia y exporta el resumen de procesamiento.",
+        "risk": "El registro local puede contener rutas completas. Exporta el historial portátil al compartir detalles de procesamiento."
+      },
+      "pt": {
+        "name": "Ver histórico de processamento",
+        "path": "Menu de contexto do raster > TerraWorkbench > Ver histórico de processamento",
+        "description": "Abre a sequência do produto com etapas herdadas, parâmetros, referências de entrada e saída e mensagens do registro local.",
+        "inputs": "Camada raster com histórico incorporado, JSON associado ou cadeia de filtros registrada.",
+        "outputs": "Sequência na tela e exportação opcional em JSON, Markdown ou texto.",
+        "when": "Antes de compartilhar um raster derivado, revise sua origem e exporte o resumo de processamento.",
+        "risk": "O registro local pode conter caminhos completos. Exporte o histórico portátil para compartilhar detalhes do processamento."
+      }
+    },
     "menu:knowledge_action": {
       "stage": 1,
       "en": {
@@ -4865,29 +4895,29 @@
       "en": {
         "name": "Gravity meter, drift, tide and Eötvös",
         "path": "Tools > Connected survey job… > Gravity meter, drift, tide and Eötvös",
-        "description": "Subtracts instrument drift and the supplied tide, then applies the signed Eötvös term.",
-        "inputs": "Calibrated readings in mGal, acquisition seconds, optional base repeats or known drift rate, projected lines for moving surveys.",
-        "outputs": "Corrected gravity and three correction channels in mGal.",
+        "description": "Subtracts supplied or Longman 1959 tide and corrects instrument drift. Fits an anchored multibase network for stationary circuits or applies signed Eötvös on moving lines.",
+        "inputs": "Calibrated readings and seconds. Select the tide source and drift mode. A network uses stations, circuits, fixed base values and reading errors.",
+        "outputs": "Corrected gravity and correction channels, plus residuals, outlier flags and station standard errors for a network.",
         "when": "Prepare the meter observations before free-air reduction.",
-        "risk": "Repeats must bracket the survey. Verify the instrument convention and match the absolute datum."
+        "risk": "Single-base repeats bracket the survey. A multibase solution requires enough repeated stations and times to determine all slopes."
       },
       "es": {
         "name": "Gravímetro, deriva, marea y Eötvös",
         "path": "Herramientas > Trabajo conectado del levantamiento… > Gravímetro, deriva, marea y Eötvös",
-        "description": "Resta deriva instrumental y marea suministrada y aplica el término de Eötvös con el signo elegido.",
-        "inputs": "Lecturas calibradas en mGal, tiempo en segundos, repeticiones de base o tasa opcionales y líneas proyectadas para recorridos móviles.",
-        "outputs": "Gravedad corregida y tres canales de corrección en mGal.",
+        "description": "Resta marea suministrada o Longman 1959 y corrige deriva. Ajusta una red multibase anclada para circuitos estacionarios o aplica Eötvös con signo en líneas móviles.",
+        "inputs": "Lecturas calibradas y segundos. Elige fuente de marea y modo de deriva. La red usa estaciones, circuitos, bases fijas y errores de lectura.",
+        "outputs": "Gravedad corregida y canales de corrección, más residuos, marcas de atípicos y errores estándar de estación para una red.",
         "when": "Preparar las observaciones antes de reducir a aire libre.",
-        "risk": "Las repeticiones deben abarcar la adquisición. Verifica signo y datum absoluto."
+        "risk": "Las repeticiones de una base abarcan el levantamiento. La red multibase requiere suficientes repeticiones y tiempos para determinar cada pendiente."
       },
       "pt": {
         "name": "Gravímetro, deriva, maré e Eötvös",
         "path": "Ferramentas > Trabalho conectado do levantamento… > Gravímetro, deriva, maré e Eötvös",
-        "description": "Subtrai a deriva instrumental e a maré fornecida e aplica o termo de Eötvös com o sinal escolhido.",
-        "inputs": "Leituras calibradas em mGal, tempo em segundos, repetições de base ou taxa opcionais e linhas projetadas para percursos móveis.",
-        "outputs": "Gravidade corrigida e três canais de correção em mGal.",
+        "description": "Subtrai maré fornecida ou Longman 1959 e corrige a deriva. Ajusta uma rede multibase ancorada para circuitos estacionários ou aplica Eötvös com sinal em linhas móveis.",
+        "inputs": "Leituras calibradas e segundos. Escolha a fonte de maré e o modo de deriva. A rede usa estações, circuitos, bases fixas e erros de leitura.",
+        "outputs": "Gravidade corrigida e canais de correção, além de resíduos, marcas de valores atípicos e erros padrão por estação para uma rede.",
         "when": "Preparar as observações antes de reduzir ao ar livre.",
-        "risk": "As repetições devem abranger a aquisição. Confira o sinal e o datum absoluto."
+        "risk": "As repetições de uma base abrangem o levantamento. A rede multibase exige repetições e tempos suficientes para determinar cada inclinação."
       }
     },
     "recipe:gravity_normal": {
@@ -4956,7 +4986,7 @@
         "name": "Simple Bouguer anomaly",
         "path": "Tools > Connected survey job… > Simple Bouguer anomaly",
         "description": "Subtracts the infinite-plate attraction from the free-air anomaly.",
-        "inputs": "Free-air anomaly, ground height in m, and rock/water densities in kg/m³.",
+        "inputs": "Free-air anomaly, ground height in m, and rock/water densities in kg/m³. Coastal mode also uses positive-down water depth in metres.",
         "outputs": "Simple Bouguer anomaly and plate term in mGal.",
         "when": "Review the density-dependent reduction before optional terrain modeling.",
         "risk": "Strong local relief can dominate an infinite-plate reduction."
@@ -4965,7 +4995,7 @@
         "name": "Anomalía de Bouguer simple",
         "path": "Herramientas > Trabajo conectado del levantamiento… > Anomalía de Bouguer simple",
         "description": "Resta la atracción de la lámina infinita de la anomalía de aire libre.",
-        "inputs": "Anomalía de aire libre, altura del terreno en m y densidades de roca/agua en kg/m³.",
+        "inputs": "Anomalía de aire libre, altura del terreno en m y densidades de roca/agua en kg/m³. El modo costero también usa profundidad de agua positiva hacia abajo en metros.",
         "outputs": "Anomalía simple y término de lámina en mGal.",
         "when": "Revisar la reducción por densidad antes del modelado de terreno opcional.",
         "risk": "El relieve local fuerte puede dominar la reducción de lámina infinita."
@@ -4974,7 +5004,7 @@
         "name": "Anomalia Bouguer simples",
         "path": "Ferramentas > Trabalho conectado do levantamento… > Anomalia Bouguer simples",
         "description": "Subtrai a atração da placa infinita da anomalia ar livre.",
-        "inputs": "Anomalia ar livre, altitude do terreno em m e densidades de rocha/água em kg/m³.",
+        "inputs": "Anomalia ar livre, altitude do terreno em m e densidades de rocha/água em kg/m³. O modo costeiro também usa profundidade da água positiva para baixo em metros.",
         "outputs": "Anomalia simples e termo de placa em mGal.",
         "when": "Revisar a redução por densidade antes da modelagem opcional do terreno.",
         "risk": "Relevo local acentuado pode dominar a redução de placa infinita."
@@ -5013,30 +5043,30 @@
     "recipe:gravity_complete": {
       "stage": 3,
       "en": {
-        "name": "Complete land Bouguer from DEM",
-        "path": "Tools > Connected survey job… > Complete land Bouguer from DEM",
-        "description": "Combines the plate, finite-prism terrain term and Bullard B curvature at terrestrial stations.",
-        "inputs": "Free-air channel, projected stations and heights, local north-up DEM, density in kg/m³.",
+        "name": "Complete Bouguer from DEM",
+        "path": "Tools > Connected survey job… > Complete Bouguer from DEM",
+        "description": "Combines the signed slab, finite-prism terrain term and Bullard B at land and coastal stations.",
+        "inputs": "Free-air channel, projected stations and heights, local north-up DEM, density in kg/m³. Coastal mode uses positive-down depth and includes seabed elevations in the DEM.",
         "outputs": "Complete anomaly, slab, terrain and curvature in mGal, with DEM SHA-256.",
-        "when": "Use when the DEM covers the land stations and relevant surrounding relief.",
+        "when": "Reduce marine and dry stations in a coastal survey.",
         "risk": "Finite DEM extent and a vertical datum mismatch can bias the result."
       },
       "es": {
-        "name": "Bouguer completa terrestre con MDE",
-        "path": "Herramientas > Trabajo conectado del levantamiento… > Bouguer completa terrestre con MDE",
-        "description": "Combina lámina, término de terreno por prismas finitos y curvatura Bullard B en estaciones terrestres.",
-        "inputs": "Canal de aire libre, estaciones y alturas, MDE local orientado al norte, densidad en kg/m³.",
+        "name": "Bouguer completa con MDE",
+        "path": "Herramientas > Trabajo conectado del levantamiento… > Bouguer completa con MDE",
+        "description": "Combina lámina con signo, terreno por prismas finitos y Bullard B en estaciones terrestres y costeras.",
+        "inputs": "Canal de aire libre, estaciones y alturas, MDE local orientado al norte, densidad en kg/m³. El modo costero usa profundidad positiva hacia abajo y cotas de fondo en el MDE.",
         "outputs": "Anomalía completa, lámina, terreno y curvatura en mGal, con SHA-256 del MDE.",
-        "when": "Usar cuando el MDE cubre estaciones terrestres y el relieve circundante relevante.",
+        "when": "Reducir estaciones sobre agua y tierra en un levantamiento costero.",
         "risk": "La extensión finita y un datum vertical inconsistente pueden sesgar el resultado."
       },
       "pt": {
-        "name": "Bouguer completa terrestre com MDE",
-        "path": "Ferramentas > Trabalho conectado do levantamento… > Bouguer completa terrestre com MDE",
-        "description": "Combina placa, termo de terreno por prismas finitos e curvatura Bullard B em estações terrestres.",
-        "inputs": "Canal ar livre, estações e altitudes, MDE local orientado ao norte e densidade em kg/m³.",
+        "name": "Bouguer completa com MDE",
+        "path": "Ferramentas > Trabalho conectado do levantamento… > Bouguer completa com MDE",
+        "description": "Combina placa com sinal, terreno por prismas finitos e Bullard B em estações terrestres e costeiras.",
+        "inputs": "Canal ar livre, estações e altitudes, MDE local orientado ao norte e densidade em kg/m³. O modo costeiro usa profundidade positiva para baixo e cotas do fundo no MDE.",
         "outputs": "Anomalia completa, placa, terreno e curvatura em mGal, com SHA-256 do MDE.",
-        "when": "Usar quando o MDE cobre as estações terrestres e o relevo relevante ao redor.",
+        "when": "Reduzir estações sobre água e terra em um levantamento costeiro.",
         "risk": "A extensão finita e um datum vertical inconsistente podem enviesar o resultado."
       }
     },
@@ -5340,6 +5370,277 @@
         "outputs": "GeoTIFF de RTP e Tilt alinhados às células originais. O Tilt é expresso em graus.",
         "when": "Abre-se um modelo salvo que já usa o algoritmo combinado.",
         "risk": "Um raster já recortado limita a margem. O Butterworth atenua feições de comprimento de onda curto."
+      }
+    },
+    "processing:CoastalBouguerAlgorithm": {
+      "stage": 3,
+      "filter_stack": false,
+      "en": {
+        "name": "Marine and coastal Bouguer anomaly",
+        "path": "Processing > TerraWorkbench > Survey data preparation > Marine and coastal Bouguer anomaly",
+        "description": "Reduces station free-air anomaly to simple or complete coastal Bouguer.",
+        "inputs": "Free-air anomaly, water depth positive down, dry ground height and densities. Complete mode adds sensor height and a combined DEM.",
+        "outputs": "Station points with anomaly and signed corrections in mGal.",
+        "when": "Reduce marine and dry stations in a coastal survey.",
+        "risk": "Check mean sea level, bathymetry sign and coverage of the finite DEM."
+      },
+      "es": {
+        "name": "Anomalía de Bouguer marina y costera",
+        "path": "Processing > TerraWorkbench > Preparación de levantamientos > Anomalía de Bouguer marina y costera",
+        "description": "Reduce la anomalía de aire libre de estación a Bouguer costera simple o completa.",
+        "inputs": "Anomalía de aire libre, profundidad positiva hacia abajo, altura de terreno y densidades. El modo completo añade altura del sensor y MDE combinado.",
+        "outputs": "Puntos de estación con anomalía y términos con signo en mGal.",
+        "when": "Reducir estaciones sobre agua y tierra en un levantamiento costero.",
+        "risk": "Revisa el nivel medio del mar, el signo de batimetría y la cobertura del MDE finito."
+      },
+      "pt": {
+        "name": "Anomalia Bouguer marinha e costeira",
+        "path": "Processing > TerraWorkbench > Preparação de levantamentos > Anomalia Bouguer marinha e costeira",
+        "description": "Reduz a anomalia ar livre de estação a Bouguer costeira simples ou completa.",
+        "inputs": "Anomalia ar livre, profundidade positiva para baixo, altitude do terreno e densidades. O modo completo acrescenta altitude do sensor e MDE combinado.",
+        "outputs": "Pontos de estação com anomalia e termos com sinal em mGal.",
+        "when": "Reduzir estações sobre água e terra em um levantamento costeiro.",
+        "risk": "Revise o nível médio do mar, o sinal da batimetria e a cobertura do MDE finito."
+      }
+    },
+    "recipe:rad_qc": {
+      "stage": 2,
+      "en": {
+        "name": "Radiometry channel QC",
+        "path": "Tools > Connected survey job… > Radiometry channel QC",
+        "description": "Flags invalid spectral windows, live time and auxiliary observations.",
+        "inputs": "Raw K, U and Th rates, optional cosmic, upward, total and radon channels, and live time in ms.",
+        "outputs": "Aligned windows and QC bitmask.",
+        "when": "Review airborne gamma inputs before applying corrections.",
+        "risk": "Bind only channels that apply to the acquisition. Inapplicable blanks can remove valid rows."
+      },
+      "es": {
+        "name": "QC de canales radiométricos",
+        "path": "Herramientas > Trabajo conectado del levantamiento… > QC de canales radiométricos",
+        "description": "Marca ventanas espectrales, tiempo vivo y observaciones auxiliares inválidos.",
+        "inputs": "K, U y Th crudos y canales opcionales cósmico, ascendente, total, radón y tiempo vivo en ms.",
+        "outputs": "Ventanas alineadas y máscara de bits QC.",
+        "when": "Revisa las entradas gamma aéreas antes de corregirlas.",
+        "risk": "Vincula los canales pertinentes a la adquisición. Los blancos de canales ajenos pueden excluir filas válidas."
+      },
+      "pt": {
+        "name": "QC de canais radiométricos",
+        "path": "Ferramentas > Trabalho conectado do levantamento… > QC de canais radiométricos",
+        "description": "Sinaliza janelas espectrais, tempo vivo e observações auxiliares inválidos.",
+        "inputs": "K, U e Th brutos e canais opcionais cósmico, ascendente, total, radônio e tempo vivo em ms.",
+        "outputs": "Janelas alinhadas e máscara de bits QC.",
+        "when": "Revise as entradas gama aéreas antes das correções.",
+        "risk": "Vincule os canais pertinentes à aquisição. Campos vazios em canais alheios podem excluir linhas válidas."
+      }
+    },
+    "recipe:rad_live": {
+      "stage": 3,
+      "en": {
+        "name": "Live time / dead time",
+        "path": "Tools > Connected survey job… > Live time / dead time",
+        "description": "Normalizes all selected rates to live acquisition time.",
+        "inputs": "Interval-normalized window rates and measured live time, or detector total rate and dead time in seconds.",
+        "outputs": "Live-time-corrected rates in cps.",
+        "when": "Run before estimating instrumental and atmospheric backgrounds.",
+        "risk": "Use one correction model and check the detector total-rate convention."
+      },
+      "es": {
+        "name": "Tiempo vivo / tiempo muerto",
+        "path": "Herramientas > Trabajo conectado del levantamiento… > Tiempo vivo / tiempo muerto",
+        "description": "Normaliza las tasas seleccionadas al tiempo vivo de adquisición.",
+        "inputs": "Tasas normalizadas al intervalo y tiempo vivo medido, o tasa total del detector y tiempo muerto en segundos.",
+        "outputs": "Tasas corregidas por tiempo vivo en cps.",
+        "when": "Ejecuta antes de estimar fondos instrumentales y atmosféricos.",
+        "risk": "Usa un modelo de corrección y comprueba la convención de tasa total del detector."
+      },
+      "pt": {
+        "name": "Tempo vivo / tempo morto",
+        "path": "Ferramentas > Trabalho conectado do levantamento… > Tempo vivo / tempo morto",
+        "description": "Normaliza as taxas selecionadas pelo tempo vivo de aquisição.",
+        "inputs": "Taxas normalizadas pelo intervalo e tempo vivo medido, ou taxa total do detector e tempo morto em segundos.",
+        "outputs": "Taxas corrigidas pelo tempo vivo em cps.",
+        "when": "Execute antes de estimar fundos instrumentais e atmosféricos.",
+        "risk": "Use um modelo de correção e confira a convenção da taxa total do detector."
+      }
+    },
+    "recipe:rad_background": {
+      "stage": 3,
+      "en": {
+        "name": "Aircraft and cosmic background",
+        "path": "Tools > Connected survey job… > Aircraft and cosmic background",
+        "description": "Subtracts the calibrated aircraft intercept and cosmic-window response.",
+        "inputs": "Live-time-corrected windows, cosmic monitor and each detector offset and slope.",
+        "outputs": "Elemental and selected total and upward rates after background removal.",
+        "when": "Run before isolating the atmospheric radon response.",
+        "risk": "Keep lines in acquisition order and set an appropriate clock gap for the Hann filter."
+      },
+      "es": {
+        "name": "Fondo de aeronave y cósmico",
+        "path": "Herramientas > Trabajo conectado del levantamiento… > Fondo de aeronave y cósmico",
+        "description": "Resta el intercepto de aeronave y la respuesta calibrada a la ventana cósmica.",
+        "inputs": "Ventanas corregidas por tiempo vivo, monitor cósmico y fondos y pendientes de cada canal.",
+        "outputs": "Tasas elementales, de conteo total y ascendentes con fondo retirado según selección.",
+        "when": "Ejecuta antes de aislar la respuesta al radón atmosférico.",
+        "risk": "Conserva el orden de adquisición de las líneas y fija un salto de reloj adecuado para Hann."
+      },
+      "pt": {
+        "name": "Fundo da aeronave e cósmico",
+        "path": "Ferramentas > Trabalho conectado do levantamento… > Fundo da aeronave e cósmico",
+        "description": "Subtrai o intercepto da aeronave e a resposta calibrada à janela cósmica.",
+        "inputs": "Janelas corrigidas pelo tempo vivo, monitor cósmico e fundos e inclinações por canal.",
+        "outputs": "Taxas elementares, totais e ascendentes após remoção de fundo conforme seleção.",
+        "when": "Execute antes de isolar a resposta ao radônio atmosférico.",
+        "risk": "Mantenha as linhas na ordem de aquisição e defina uma lacuna de relógio adequada para Hann."
+      }
+    },
+    "recipe:rad_radon": {
+      "stage": 3,
+      "en": {
+        "name": "Atmospheric radon",
+        "path": "Tools > Connected survey job… > Atmospheric radon",
+        "description": "Removes the atmospheric radon contribution estimated in the downward U window.",
+        "inputs": "Background-corrected rates and a supplied proxy or a calibrated upward U window with ground leakage terms.",
+        "outputs": "Radon-subtracted rates and the downward U radon proxy in cps.",
+        "when": "Apply before solving Compton overlap between windows.",
+        "risk": "Choose filter lengths and constants for the detector and review output residuals."
+      },
+      "es": {
+        "name": "Radón atmosférico",
+        "path": "Herramientas > Trabajo conectado del levantamiento… > Radón atmosférico",
+        "description": "Retira el aporte atmosférico de radón estimado en la ventana U descendente.",
+        "inputs": "Tasas con fondo corregido y proxy suministrado o ventana U ascendente calibrada con términos de contribución del terreno.",
+        "outputs": "Tasas sin aporte de radón y proxy de radón en U descendente en cps.",
+        "when": "Aplica antes de resolver el solapamiento Compton entre ventanas.",
+        "risk": "Elige longitudes de filtro y constantes del detector y revisa los residuos."
+      },
+      "pt": {
+        "name": "Radônio atmosférico",
+        "path": "Ferramentas > Trabalho conectado do levantamento… > Radônio atmosférico",
+        "description": "Retira a contribuição atmosférica de radônio estimada na janela U descendente.",
+        "inputs": "Taxas com fundo corrigido e proxy fornecido ou janela U ascendente calibrada com termos de contribuição do terreno.",
+        "outputs": "Taxas com radônio subtraído e proxy de radônio no U descendente em cps.",
+        "when": "Aplique antes de resolver a sobreposição Compton entre janelas.",
+        "risk": "Escolha comprimentos de filtro e constantes do detector e confira os resíduos."
+      }
+    },
+    "recipe:rad_stripping": {
+      "stage": 3,
+      "en": {
+        "name": "Compton stripping",
+        "path": "Tools > Connected survey job… > Compton stripping",
+        "description": "Solves the calibrated K/U/Th response matrix with optional height gradients.",
+        "inputs": "Background-corrected windows, pad coefficients and optional terrain clearance.",
+        "outputs": "Separated K, U and Th rates in cps.",
+        "when": "Run before exponential attenuation and concentration conversion.",
+        "risk": "Check coefficient direction and conditioning. Height gradients use units per metre."
+      },
+      "es": {
+        "name": "Separación Compton",
+        "path": "Herramientas > Trabajo conectado del levantamiento… > Separación Compton",
+        "description": "Resuelve la matriz calibrada de respuesta K/U/Th con gradientes de altura opcionales.",
+        "inputs": "Ventanas con fondo corregido, coeficientes de plataformas de calibración y despeje sobre terreno opcional.",
+        "outputs": "Tasas separadas de K, U y Th en cps.",
+        "when": "Ejecuta antes de la atenuación exponencial y conversión a concentración.",
+        "risk": "Verifica el sentido de los coeficientes y su condicionamiento. Los gradientes se expresan por metro."
+      },
+      "pt": {
+        "name": "Separação Compton",
+        "path": "Ferramentas > Trabalho conectado do levantamento… > Separação Compton",
+        "description": "Resolve a matriz calibrada de resposta K/U/Th com gradientes de altura opcionais.",
+        "inputs": "Janelas com fundo corrigido, coeficientes de plataformas de calibração e altura sobre terreno opcional.",
+        "outputs": "Taxas separadas de K, U e Th em cps.",
+        "when": "Execute antes da atenuação exponencial e conversão em concentração.",
+        "risk": "Confira o sentido dos coeficientes e seu condicionamento. Os gradientes são expressos por metro."
+      }
+    },
+    "recipe:rad_height": {
+      "stage": 3,
+      "en": {
+        "name": "STP height and attenuation",
+        "path": "Tools > Connected survey job… > STP height and attenuation",
+        "description": "Uses equivalent STP clearance for exponential normalization to the calibration reference.",
+        "inputs": "Separated rates, terrain clearance, optional °C and kPa, and per-window attenuation magnitudes.",
+        "outputs": "Standardized rates and the STP clearance in metres.",
+        "when": "Apply before sensitivity calibration.",
+        "risk": "Use terrain clearance and respect the height range and terrain assumptions of the calibration."
+      },
+      "es": {
+        "name": "Altura STP y atenuación",
+        "path": "Herramientas > Trabajo conectado del levantamiento… > Altura STP y atenuación",
+        "description": "Usa despeje STP equivalente para normalizar exponencialmente a la referencia calibrada.",
+        "inputs": "Tasas separadas, despeje, °C y kPa opcionales y magnitudes de atenuación de cada ventana.",
+        "outputs": "Tasas normalizadas y despeje STP en metros.",
+        "when": "Aplica antes de calibrar con sensibilidades.",
+        "risk": "Usa despeje sobre el terreno y respeta el rango de alturas y supuestos topográficos de la calibración."
+      },
+      "pt": {
+        "name": "Altura STP e atenuação",
+        "path": "Ferramentas > Trabalho conectado do levantamento… > Altura STP e atenuação",
+        "description": "Usa altura STP equivalente para normalizar exponencialmente à referência calibrada.",
+        "inputs": "Taxas separadas, altura sobre terreno, °C e kPa opcionais e magnitudes de atenuação por janela.",
+        "outputs": "Taxas normalizadas e altura STP em metros.",
+        "when": "Aplique antes de calibrar por sensibilidades.",
+        "risk": "Use altura sobre o terreno e respeite a faixa de alturas e as hipóteses topográficas da calibração."
+      }
+    },
+    "recipe:rad_concentration": {
+      "stage": 3,
+      "en": {
+        "name": "Concentrations and absorbed dose rate",
+        "path": "Tools > Connected survey job… > Concentrations and absorbed dose rate",
+        "description": "Converts corrected counts to apparent concentrations and absorbed dose rates.",
+        "inputs": "Corrected window rates at the calibration reference and detector sensitivities.",
+        "outputs": "K in %, eU and eTh in ppm and absorbed dose rates in nGy/h.",
+        "when": "Reduce corrected cps before ratio or grid construction.",
+        "risk": "Enter sensitivities for the detector at the same reference height."
+      },
+      "es": {
+        "name": "Concentraciones y tasa de dosis absorbida",
+        "path": "Herramientas > Trabajo conectado del levantamiento… > Concentraciones y tasa de dosis absorbida",
+        "description": "Convierte cuentas corregidas a concentraciones aparentes y tasas de dosis absorbida.",
+        "inputs": "Tasas corregidas a la referencia de calibración y sensibilidades del detector.",
+        "outputs": "K en %, eU y eTh en ppm y dosis absorbida en nGy/h.",
+        "when": "Reduce las tasas corregidas antes de calcular razones o grillas.",
+        "risk": "Introduce sensibilidades para el detector a la misma altura de referencia."
+      },
+      "pt": {
+        "name": "Concentrações e taxa de dose absorvida",
+        "path": "Ferramentas > Trabalho conectado do levantamento… > Concentrações e taxa de dose absorvida",
+        "description": "Converte contagens corrigidas em concentrações aparentes e taxas de dose absorvida.",
+        "inputs": "Taxas corrigidas à referência de calibração e sensibilidades do detector.",
+        "outputs": "K em %, eU e eTh em ppm e dose absorvida em nGy/h.",
+        "when": "Reduza as taxas corrigidas antes de calcular razões ou grades.",
+        "risk": "Informe sensibilidades para o detector na mesma altura de referência."
+      }
+    },
+    "recipe:rad_ratios": {
+      "stage": 3,
+      "en": {
+        "name": "Radioelement ratios",
+        "path": "Tools > Connected survey job… > Radioelement ratios",
+        "description": "Computes eU/eTh, eU/K and eTh/K using local denominators or accumulated samples.",
+        "inputs": "Calibrated K, eU and eTh, thresholds and line identifiers for accumulation.",
+        "outputs": "Three ratio channels and an optional window sample count.",
+        "when": "Compare radioelement proportions where concentration support is sufficient.",
+        "risk": "Low denominators or gaps reduce support. Review which ratio thresholds passed."
+      },
+      "es": {
+        "name": "Razones de radioelementos",
+        "path": "Herramientas > Trabajo conectado del levantamiento… > Razones de radioelementos",
+        "description": "Calcula eU/eTh, eU/K y eTh/K con denominadores locales o muestras acumuladas.",
+        "inputs": "K, eU y eTh calibrados, umbrales y líneas para acumular.",
+        "outputs": "Tres canales de razones y cantidad de muestras de ventana opcional.",
+        "when": "Compara proporciones de radioelementos con soporte suficiente.",
+        "risk": "Los denominadores bajos o huecos reducen el soporte. Revisa qué umbrales se alcanzaron."
+      },
+      "pt": {
+        "name": "Razões de radioelementos",
+        "path": "Ferramentas > Trabalho conectado do levantamento… > Razões de radioelementos",
+        "description": "Calcula eU/eTh, eU/K e eTh/K com denominadores locais ou amostras acumuladas.",
+        "inputs": "K, eU e eTh calibrados, limiares e linhas para acumulação.",
+        "outputs": "Três canais de razões e contagem opcional de amostras na janela.",
+        "when": "Compare proporções de radioelementos com suporte suficiente.",
+        "risk": "Denominadores baixos ou lacunas reduzem o suporte. Confira quais limiares foram atingidos."
       }
     }
   }

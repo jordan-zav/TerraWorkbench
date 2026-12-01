@@ -7,6 +7,7 @@ import html
 import json
 import hashlib
 import inspect
+import os
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -71,6 +72,7 @@ from qgis.PyQt.QtWidgets import (
 )
 from qgis.core import (
     QgsApplication,
+    QgsLayerTreeLayer,
     QgsProcessing,
     QgsProcessingContext,
     QgsProcessingException,
@@ -86,7 +88,6 @@ from qgis.core import (
     QgsRasterLayer,
     QgsRectangle,
     QgsSettings,
-    QgsUnitTypes,
     QgsVectorLayer,
 )
 
@@ -139,6 +140,9 @@ from ..qgis_plugin.geosoft_runtime import (
     GeosoftRuntime,
     find_geosoft_runtime,
 )
+from .processing_labels import (
+    filter_result_name, layer_filter_lineage, short_operator_name, store_filter_lineage,
+)
 from .filter_search import filter_search_index, matches_filter, search_words
 from .i18n import language, text, translate
 from .settings_dialog import (
@@ -172,9 +176,6 @@ _DERIVATIVE_FILTERS = frozenset({
     "fft_derivative_easting", "fft_derivative_northing", "fft_derivative_upward",
     "fft_directional_derivative",
 })
-_CONTINUATION_FILTERS = {
-    "upward_continuation", "mag_upward_continuation", "grav_upward_continuation",
-}
 
 _KNOWLEDGE_REPOSITORIES = (
     (
@@ -433,6 +434,61 @@ def algorithm_defaults(algorithm):
     return defaults
 
 
+@dataclass
+class HistoryRecipe:
+    steps: list[PipelineStep]
+    skipped: list[str]
+    source: str
+    band: int
+    extent: str
+
+
+def history_recipe(value, registry=None):
+    """Project recorded serial filters onto the Filter Stack's recipe format."""
+    from ..qgis_plugin.processing_history import parameter_value
+
+    registry = registry if registry is not None else QgsApplication.processingRegistry()
+    steps, skipped = [], []
+    source, previous_output, extent, band = "", "", "", 1
+    for item in value["steps"]:
+        if item["kind"] != "filter":
+            outputs = item.get("outputs", [])
+            inputs = item.get("inputs", []) if item["kind"] == "external" else []
+            if outputs or inputs:
+                previous_output = (outputs or inputs)[0].get("name", "")
+            continue
+        tool = item.get("tool", "")
+        algorithm = registry.algorithmById(tool) if tool.startswith(PLUGIN_PREFIX) else None
+        if (
+            algorithm is None
+            or re.match(r"^p\d+/", item["id"])
+            or item.get("state") == "failed"
+            or not isinstance(algorithm.parameterDefinition("INPUT"), QgsProcessingParameterRasterLayer)
+        ):
+            skipped.append(tool or item["title"])
+            continue
+        try:
+            defaults = algorithm_defaults(algorithm)
+        except ValueError:
+            skipped.append(tool)
+            continue
+        raw = {key: parameter_value(param)[0] for key, param in item["parameters"].items()}
+        if not steps:
+            inputs = item.get("inputs", [])
+            source = raw.get("INPUT") or (inputs[0].get("name", "") if inputs else previous_output)
+            recorded_band = raw.get("BAND")
+            if isinstance(recorded_band, int) and not isinstance(recorded_band, bool) and recorded_band >= 1:
+                band = recorded_band
+        parameters = {key: raw[key] for key in defaults if key in raw}
+        steps.append(PipelineStep(algorithm.id(), saved_filter_parameters(tool, parameters)))
+        if raw.get("combined_fft") and isinstance(raw.get("extent"), str):
+            corners = raw["extent"].replace(":", ",").split(",")
+            if len(corners) == 4:
+                xmin, ymin, xmax, ymax = (corner.strip() for corner in corners)
+                extent = f"{xmin}, {xmax}, {ymin}, {ymax}"
+    return HistoryRecipe(steps, list(dict.fromkeys(skipped)), source, band, extent)
+
+
 def algorithm_domain(algorithm):
     """Return the declared numerical domain shown to geophysical users."""
     return getattr(algorithm, "processing_domain", "GRID / UNSPECIFIED")
@@ -442,27 +498,6 @@ def _is_derivative(step):
     return step.algorithm_id.removeprefix(PLUGIN_PREFIX) in _DERIVATIVE_FILTERS
 
 
-def _stack_step_label(layer, step, algorithm):
-    name = step.algorithm_id.removeprefix(PLUGIN_PREFIX)
-    if name in {"total_gradient_amplitude", "mag_as", "grav_tga"}:
-        return "TGA/AS"
-    if name in _CONTINUATION_FILTERS:
-        height = step.parameters.get("HEIGHT")
-        if height in (None, ""):
-            height = algorithm.parameterDefinition("HEIGHT").defaultValue()
-        units = QgsUnitTypes.toAbbreviatedString(layer.crs().mapUnits())
-        return f"UC {float(height):g} {units}".rstrip()
-    if name == "reduction_to_pole_igrf":
-        mode = step.parameters.get("FIELD_MODE")
-        if mode in (None, ""):
-            mode = algorithm.parameterDefinition("FIELD_MODE").defaultValue()
-        return "RTP IGRF" if int(mode) == 1 else "RTP manual"
-    if name == "reduction_to_pole":
-        return "RTP Harmonica"
-    label = re.sub(r"^(?:\d+\s+)?(?:\[[^]]+\]\s*)+", "", algorithm.displayName())
-    return label.split(" — ", 1)[0]
-
-
 def _safe_output_stem(index, algorithm):
     name = "mag_tga" if algorithm.name() == "mag_as" else algorithm.name()
     stem = re.sub(r"[^0-9A-Za-z_-]+", "_", name).strip("_")
@@ -470,6 +505,29 @@ def _safe_output_stem(index, algorithm):
 
 
 def run_filter_stack(
+    input_raster, band, steps, *, context=None, feedback=None, output_directory=None,
+    keep_intermediate=False, final_extent=None,
+):
+    """Run a recorded filter stack through the existing numerical entry points."""
+    from ..qgis_plugin.processing_history import raster_source, recording
+
+    source = raster_source(input_raster, context)
+    with recording(
+        "filter", "Filter stack", "terraworkbench:filter_stack",
+        {"band": band, "operators": [step.algorithm_id for step in steps]},
+        [source] if source else [], folder=output_directory or QgsProcessingUtils.tempFolder(),
+        feedback=feedback or QgsProcessingFeedback(),
+    ) as (_, recorded):
+        if source:
+            recorded.pushInfo("Source: " + source)
+        return _run_filter_stack(
+            input_raster, band, steps, context=context, feedback=recorded,
+            output_directory=output_directory, keep_intermediate=keep_intermediate,
+            final_extent=final_extent,
+        )
+
+
+def _run_filter_stack(
     input_raster,
     band,
     steps,
@@ -602,7 +660,10 @@ def _run_combined_spectral_stack(
     )
     if not source_layer.isValid():
         raise QgsProcessingException("The FFT stack input raster is not valid.")
+    from ..qgis_plugin.processing_history import copy_logs, parent_history, recording
+
     source_grid = read_raster(source_layer, int(band))
+    history = [] if temporary_prefix else [source_grid.provenance or parent_history(source_grid.source_path)]
     grid, crop = source_grid, (slice(0, source_grid.values.shape[0]), slice(0, source_grid.values.shape[1]))
     if final_extent is not None:
         try:
@@ -672,14 +733,23 @@ def _run_combined_spectral_stack(
                     f"{_safe_output_stem(index, algorithm)}.tif"
                 )
             )
-        write_geotiff(
-            str(destination),
-            values[crop],
-            stage_grid,
-            f"Combined FFT stack through {algorithm.displayName()}",
-            output_nodata=float("nan"),
-            unit=stage_grid.unit if terminal_tilt else None,
-        )
+        description = f"Combined FFT stack through {algorithm.displayName()}"
+        unit = stage_grid.unit if terminal_tilt else None
+        if temporary_prefix:
+            write_geotiff(str(destination), values[crop], stage_grid, description, float("nan"), unit=unit)
+        else:
+            source = outputs[-1] if outputs else source_grid.source_path
+            parameters = {**step.parameters, "INPUT": source, "BAND": int(band), "combined_fft": True}
+            if final_extent is not None:
+                parameters["extent"] = final_extent.toString()
+            previous = history[0]["product"]["name"] if index > 1 else source_layer.name()
+            name = previous + " > " + short_operator_name(algorithm.displayName())
+            with recording("filter", algorithm.displayName(), step.algorithm_id, parameters) as (stage, _):
+                if index == 1 and stage.run.path is not None:
+                    copy_logs(source, stage.run.path.parent.parent / Path(destination).name, history[0])
+                write_geotiff(str(destination), values[crop], stage_grid, description, float("nan"),
+                              unit=unit, history_operation=stage, history_parents=history, product_name=name)
+                history = [stage.result]
         outputs.append(str(destination))
         feedback.setProgress(100.0 * index / last_index)
     return outputs[-1], outputs
@@ -1192,6 +1262,9 @@ class FilterStackDock(QDockWidget):
         self.band_spin.setValue(1)
         source_layout.addRow("Layer", self.layer_combo)
         source_layout.addRow("Band", self.band_spin)
+        self.history_button = QPushButton()
+        self.history_button.clicked.connect(self.show_processing_history)
+        source_layout.addRow(self.history_button)
         layout.addWidget(self.source_group)
 
         workflow_heading = QHBoxLayout()
@@ -1616,6 +1689,7 @@ class FilterStackDock(QDockWidget):
         ))
         self.derivative_warning.setVisible(repeated)
         self.run_button.setEnabled(count > 0 and self.layer_combo.count() > 0)
+        self.history_button.setEnabled(self.layer_combo.count() > 0)
         self.save_button.setEnabled(count > 0)
         self.clear_button.setEnabled(count > 0)
         self.duplicate_button.setEnabled(selected >= 0)
@@ -1687,6 +1761,9 @@ class FilterStackDock(QDockWidget):
         self.source_group.setTitle(text("Input raster", "Ráster de entrada"))
         source_form = self.source_group.layout()
         source_form.labelForField(self.layer_combo).setText(text("Layer", "Capa"))
+        from .processing_history_dialog import history_label
+
+        self.history_button.setText(history_label())
         source_form.labelForField(self.band_spin).setText(text("Band", "Banda"))
         self.algorithm_button.setText(text("Choose filter…", "Elegir filtro…"))
         self.add_button.setText(text("Add filter", "Añadir filtro"))
@@ -1923,6 +2000,7 @@ class FilterStackDock(QDockWidget):
         self._project_work_directory = project_work_directory(project)
         project.layersAdded.connect(self.refresh_layers)
         project.layersRemoved.connect(self.refresh_layers)
+        project.layerTreeRoot().nameChanged.connect(self._layer_renamed)
         project.writeProject.connect(self.warn_temporary_imports)
         project.readProject.connect(self._work_project_changed)
         project.cleared.connect(self._work_project_changed)
@@ -1942,6 +2020,7 @@ class FilterStackDock(QDockWidget):
             except (TypeError, RuntimeError):
                 pass
         for signal, slot in (
+            (project.layerTreeRoot().nameChanged, self._layer_renamed),
             (project.writeProject, self.warn_temporary_imports),
             (project.readProject, self._work_project_changed),
             (project.cleared, self._work_project_changed),
@@ -1984,6 +2063,14 @@ class FilterStackDock(QDockWidget):
         else:
             for column, button in enumerate(buttons):
                 self.quick_tools.addWidget(button, 0, column, align)
+
+    def _layer_renamed(self, node, _name=None):
+        """Keep the source list in step with names edited after a layer was added."""
+        if not isinstance(node, QgsLayerTreeLayer):
+            return
+        index = self.layer_combo.findData(node.layerId())
+        if index >= 0:
+            self.layer_combo.setItemText(index, node.name())
 
     def refresh_layers(self, *_args):
         selected_id = self.layer_combo.currentData()
@@ -3065,7 +3152,10 @@ class FilterStackDock(QDockWidget):
         except (OSError, ValueError, json.JSONDecodeError):
             return 0
         loaded = 0
-        for key, suffix in (("channels_csv", "channels"), ("lines_csv", "lines")):
+        for key, suffix in (
+            ("channels_csv", text("channels", "canales", "canais")),
+            ("lines_csv", text("lines", "líneas", "linhas")),
+        ):
             path = manifest.get(key)
             if not path or not Path(path).is_file():
                 continue
@@ -3195,7 +3285,7 @@ class FilterStackDock(QDockWidget):
         for name, description in subdatasets:
             label = f"[Raster] {description or name}"
             choices.append(label)
-            targets[label] = ("raster", name)
+            targets[label] = ("raster", (name, description or name))
         if not choices:
             QMessageBox.warning(
                 self,
@@ -3218,7 +3308,8 @@ class FilterStackDock(QDockWidget):
             return
         kind, value = targets[selected]
         if kind == "raster":
-            self._finish_import(source, value)
+            dataset, label = value
+            self._finish_import(source, dataset, layer_name=label)
             return
         names = vector_layers if kind == "all_vectors" else [value]
         from functools import partial
@@ -3375,7 +3466,7 @@ class FilterStackDock(QDockWidget):
                 return
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(directory)))
 
-    def _finish_import(self, source, subdataset=None, temporary=False):
+    def _finish_import(self, source, subdataset=None, temporary=False, *, layer_name=None):
         path = Path(source)
         QApplication.setOverrideCursor(qt_enum(Qt, "CursorShape", "WaitCursor"))
         try:
@@ -3390,7 +3481,7 @@ class FilterStackDock(QDockWidget):
             if not native:
                 destination = batch / f"{path.stem}.tif"
                 imported, _metadata = import_survey_grid(source, destination, subdataset=subdataset)
-            layer = QgsRasterLayer(imported, path.stem)
+            layer = QgsRasterLayer(imported, layer_name or path.stem)
             if not layer.isValid():
                 raise QgsProcessingException("The imported GeoTIFF is not a valid QGIS raster.")
             if not native and temporary_root is not None:
@@ -3424,7 +3515,7 @@ class FilterStackDock(QDockWidget):
                 path = Path(destination)
                 if path.suffix.casefold() not in {".tif", ".tiff"}:
                     path = path.with_suffix(".tif")
-            copy_imported_raster(layer, path)
+            copy_imported_raster(layer, path, use_filename=directory is None)
             self.refresh_layers()
             self.layer_combo.setCurrentIndex(self.layer_combo.findData(layer.id()))
         except (OSError, ValueError) as error:
@@ -3597,6 +3688,9 @@ class FilterStackDock(QDockWidget):
             )
             return
 
+        self._load_recipe_steps(steps, extent)
+
+    def _load_recipe_steps(self, steps, extent=""):
         self.step_list.clear()
         self.final_extent_edit.setText(extent)
         for step in steps:
@@ -3604,6 +3698,86 @@ class FilterStackDock(QDockWidget):
             self._set_item_step(item, step)
             self.step_list.addItem(item)
         self.step_list.setCurrentRow(0)
+
+    def show_processing_history(self):
+        from .processing_history_dialog import show_layer_history
+
+        layer = self._selected_raster()
+        layer_id = layer.id() if layer is not None else None
+        return show_layer_history(layer, self, recipe_callback=lambda value: self.load_history_recipe(
+            value, history_layer_id=layer_id, selected_layer=self._selected_raster(),
+        ))
+
+    def load_history_recipe(self, value, *, history_layer_id=None, selected_layer=None):
+        from ..qgis_plugin.processing_history import raster_source
+        from ..terraworkbench_core.provenance import basename
+
+        recipe = history_recipe(value)
+        warnings = []
+        if recipe.skipped:
+            warnings.append(text(
+                "Unavailable or unsupported filters: {filters}.",
+                "Filtros no disponibles o incompatibles: {filters}.",
+                "Filtros indisponíveis ou incompatíveis: {filters}.",
+            ).format(filters=", ".join(recipe.skipped)))
+        if not recipe.steps:
+            warnings.append(text(
+                "No reusable serial filter steps.", "No hay pasos de filtro en serie reutilizables.",
+                "Não há etapas de filtro em série reutilizáveis.",
+            ))
+            QMessageBox.warning(self, "TerraWorkbench", "\n".join(warnings))
+            return
+
+        if selected_layer is None and history_layer_id is None:
+            selected_layer = self._selected_raster()
+        selected_id = selected_layer.id() if isinstance(selected_layer, QgsRasterLayer) and selected_layer.isValid() else None
+        index = self.layer_combo.findData(selected_id) if selected_id and selected_id != history_layer_id else -1
+        source = recipe.source
+        if index < 0 and isinstance(source, str) and source:
+            exact, by_name = [], []
+            for candidate in range(self.layer_combo.count()):
+                layer_id = self.layer_combo.itemData(candidate)
+                layer = QgsProject.instance().mapLayer(layer_id)
+                if layer_id == history_layer_id or layer is None:
+                    continue
+                path = raster_source(layer)
+                if source == layer_id or (path and os.path.normcase(path) == os.path.normcase(source)):
+                    exact.append(candidate)
+                if (path and not Path(source).is_absolute()
+                        and os.path.normcase(basename(path)) == os.path.normcase(basename(source))):
+                    by_name.append(candidate)
+            matches = exact or by_name
+            if len(matches) == 1:
+                index = matches[0]
+        if index < 0:
+            warnings.append(text(
+                "The source raster could not be identified. Select an input raster and load the recipe again.",
+                "No se pudo identificar el ráster de origen. Selecciona un ráster de entrada y vuelve a cargar la receta.",
+                "Não foi possível identificar o raster de origem. Selecione um raster de entrada e carregue a receita novamente.",
+            ))
+            QMessageBox.warning(self, "TerraWorkbench", "\n".join(warnings))
+            return
+        layer = QgsProject.instance().mapLayer(self.layer_combo.itemData(index))
+        if recipe.band > layer.bandCount():
+            warnings.append(text(
+                "The selected raster has no band {band}.",
+                "El ráster seleccionado no tiene la banda {band}.",
+                "O raster selecionado não tem a banda {band}.",
+            ).format(band=recipe.band))
+            QMessageBox.warning(self, "TerraWorkbench", "\n".join(warnings))
+            return
+        try:
+            self._parse_extent(recipe.extent)
+        except ValueError as error:
+            QMessageBox.warning(self, "TerraWorkbench", "\n".join([*warnings, str(error)]))
+            return
+        self.layer_combo.setCurrentIndex(index)
+        self.band_spin.setValue(recipe.band)
+        self._load_recipe_steps(recipe.steps, recipe.extent)
+        self.show()
+        self.raise_()
+        if warnings:
+            QMessageBox.warning(self, "TerraWorkbench", "\n".join(warnings))
 
     def _selected_raster(self):
         layer_id = self.layer_combo.currentData()
@@ -3796,6 +3970,15 @@ class FilterStackDock(QDockWidget):
                 run_folder = Path(output_directory) / ("run_" + uuid.uuid4().hex)
                 run_folder.mkdir(parents=True, exist_ok=False)
                 output_directory = str(run_folder)
+            source_name = layer.name()
+            previous_lineage = layer_filter_lineage(layer)
+            named_steps = []
+            for step in steps:
+                algorithm = self._algorithm(step.algorithm_id)
+                if algorithm is None:
+                    raise QgsProcessingException(f"Algorithm is not available: {step.algorithm_id}")
+                named_steps.append({**step.to_dict(), "label": short_operator_name(algorithm.displayName())})
+            result_name, lineage = filter_result_name(source_name, named_steps, previous_lineage)
             final_output, outputs = run_filter_stack(
                 layer,
                 self.band_spin.value(),
@@ -3809,13 +3992,13 @@ class FilterStackDock(QDockWidget):
                 return
             self.last_stages = [
                 {
-                    "label": "Input · " + layer.name(),
+                    "label": text("Input", "Entrada", "Entrada") + " · " + source_name,
                     "path": layer.source(),
                     "band": self.band_spin.value(),
                 }
             ] + [
                 {
-                    "label": f"{index + 1} · {step.algorithm_id}",
+                    "label": f"{index + 1} · {named_steps[index]['label']}",
                     "path": str(path),
                     "band": 1,
                     "algorithm": step.algorithm_id,
@@ -3851,7 +4034,8 @@ class FilterStackDock(QDockWidget):
                 "format": PIPELINE_FORMAT_VERSION,
                 "steps": [step.to_dict() for step in steps],
                 "final_extent": self.final_extent_edit.text().strip(),
-                "source": source_identity,
+                "source": {**source_identity, "name": source_name},
+                "filter_lineage": lineage,
                 "stages": self.last_stages,
                 "implementations": implementations,
                 "finished_utc": datetime.now(timezone.utc).isoformat(),
@@ -3861,16 +4045,17 @@ class FilterStackDock(QDockWidget):
             recipe_path = Path(final_output).parent / (
                 "recipe_" + uuid.uuid4().hex + ".json"
             )
+            from ..qgis_plugin.processing_history import full_paths
+            from ..terraworkbench_core.provenance import sanitize
+
             recipe_path.write_text(
-                json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
+                json.dumps(sanitize(manifest, full_paths=full_paths()), ensure_ascii=False, indent=2),
+                encoding="utf-8",
             )
             self.last_recipe = str(recipe_path)
             self.review_stages_button.setToolTip(self.last_recipe)
-            labels = [
-                _stack_step_label(layer, step, self._algorithm(step.algorithm_id))
-                for step in steps
-            ]
-            result_layer = QgsRasterLayer(str(final_output), " > ".join([layer.name(), *labels]))
+            result_layer = QgsRasterLayer(str(final_output), result_name)
+            store_filter_lineage(result_layer, lineage)
             result_layer.setCustomProperty(
                 STACK_DERIVED, bool(layer.customProperty(STACK_DERIVED, False))
                 or any(_is_derivative(step) for step in steps),

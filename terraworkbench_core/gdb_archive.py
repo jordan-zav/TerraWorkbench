@@ -468,6 +468,10 @@ def _archive_geometry(manifest):
 
 
 def _register(store, manifest, path, schema, report):
+    from .provenance import Run
+
+    run = Run("Register GDB archive", store.root)
+    run.write("INFO", str(manifest["provenance"].get("source_path", path)))
     database_id = uuid.uuid4().hex
     fields = {c["name"]: c["archive_field"] for c in manifest["channels"]}
     x, y, crs = _archive_geometry(manifest)
@@ -599,7 +603,8 @@ def _register(store, manifest, path, schema, report):
                 for a in manifest["alignment"]
             ],
         )
-        store._event(db, database_id, "gdb_open_archive", report)
+        store._event(db, database_id, "gdb_open_archive", dict(report, run_id=run.id, log=run.relative))
+    run.write("END", f"{report['samples']} rows")
     return database_id
 
 

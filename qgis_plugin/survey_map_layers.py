@@ -55,6 +55,12 @@ def qgis_overview_boundary(_lines, samples, plan, factor, *, canceled=None):
     return SimpleNamespace(wkb=bytes(coverage.asWkb()), method="convex_hull_overview")
 
 
+BOUNDARY_EXTERIOR_EXPRESSION = (
+    "collect_geometries(array_foreach(generate_series(1, num_geometries($geometry)), "
+    "exterior_ring(geometry_n($geometry, @element))))"
+)
+
+
 def qgis_boundary(lines, samples, plan, factor, *, canceled=None):
     """Consolidated coverage using the same plan and ring filters as Core."""
     from types import SimpleNamespace
@@ -271,6 +277,7 @@ def write_qc_source_geopackage(store, database_id, channels, names, filters, ver
         raise
     layer = dataset = None
     staging.replace(target)
+    _write_survey_source_history(store, database_id, target)
     if progress:
         progress("100%")
     return target, ("samples",), {
@@ -419,7 +426,15 @@ def write_survey_geopackage(store, database_id, survey, canceled=None, progress=
         raise
     dataset = None
     staging.replace(target)
+    _write_survey_source_history(store, database_id, target)
     return target, tuple(keys), {**survey.summary, "sample_fields": sample_fields}
+
+
+def _write_survey_source_history(store, database, target):
+    from ..terraworkbench_core.provenance import workspace_document, write_sidecar
+    from .processing_history import full_paths
+
+    write_sidecar(target, workspace_document(store, database, full_paths=full_paths()))
 
 
 def _survey_line_symbol(key):
@@ -515,10 +530,20 @@ def publish_processing_channel(store, database, relative, row_key, field, versio
     if not np.isfinite(values).any():
         raise ValueError("Processing output has no finite correction to publish.")
     name = f"{field}_{path.parent.name.rsplit('_', 1)[-1][:12]}"
-    store.publish_channels(
-        database, {name: values}, units={name: "nT"}, inputs=versions, canceled=canceled,
-        provenance={"operation": recipe["algorithm"], "processing": recipe, "artifact": relative},
-    )
+    from ..terraworkbench_core.provenance import Run
+
+    run = Run("Publish processing channel", store.root)
+    run.write("INFO", str(path))
+    try:
+        store.publish_channels(
+            database, {name: values}, units={name: "nT"}, inputs=versions, canceled=canceled,
+            provenance={"operation": recipe["algorithm"], "processing": recipe, "artifact": relative,
+                        "run_id": run.id, "log": run.relative},
+        )
+    except BaseException as error:
+        run.write("FAILED", str(error))
+        raise
+    run.write("END", name)
 
 
 def add_survey_map(
@@ -528,11 +553,13 @@ def add_survey_map(
     from qgis.core import (
         Qgis,
         QgsFillSymbol,
+        QgsGeometryGeneratorSymbolLayer,
+        QgsLineSymbol,
         QgsMarkerSymbol,
         QgsPalLayerSettings,
         QgsTextBufferSettings,
         QgsTextFormat,
-        QgsSimpleFillSymbolLayer,
+        QgsSimpleLineSymbolLayer,
         QgsShapeburstFillSymbolLayer,
         QgsVectorLayer,
         QgsVectorLayerSimpleLabeling,
@@ -554,13 +581,29 @@ def add_survey_map(
         "samples": ("Samples", "Muestras", "Amostras"),
     }
     locale = {"en": 0, "es": 1, "pt": 2}.get(language(), 0)
+    root = project.layerTreeRoot()
+    identity = f"{Path(store.root).resolve().as_posix()}:{database_id}"
+    previous_groups = [group for group in root.findGroups()
+                       if replace_existing and group.customProperty(SURVEY_PROPERTY) == identity]
+    previous_names = {}
+    for previous in previous_groups:
+        for node in previous.findLayers():
+            layer = node.layer()
+            if (layer is not None and layer.customProperty(SURVEY_PROPERTY) == database_id
+                    and layer.customProperty(WORKSPACE_PROPERTY) == str(store.root)):
+                key = layer.source().partition("|layername=")[2].split("|", 1)[0]
+                generated = layer.customProperty("TerraWorkbench/surveyGeneratedName")
+                if key in names and layer.name() not in ((generated,) if generated is not None else names[key]):
+                    previous_names.setdefault(key, layer.name())
+
     layers = {}
     for key in keys:
-        layer = QgsVectorLayer(f"{path}|layername={key}", names[key][locale], "ogr")
+        layer = QgsVectorLayer(f"{path}|layername={key}", previous_names.get(key, names[key][locale]), "ogr")
         if not layer.isValid():
             raise ValueError(f"QGIS could not open survey layer {key}.")
         layer.setCustomProperty(SURVEY_PROPERTY, database_id)
         layer.setCustomProperty(WORKSPACE_PROPERTY, str(store.root))
+        layer.setCustomProperty("TerraWorkbench/surveyGeneratedName", names[key][locale])
         layer.setCustomProperty(
             "TerraWorkbench/sourceRowField",
             summary.get("sample_fields", {}).get(summary.get("source_row_field"), ""),
@@ -618,26 +661,21 @@ def add_survey_map(
             glow.setDistanceUnit(qt_enum(Qgis, "RenderUnit", "Millimeters"))
             glow.setIgnoreRings(True)
             boundary = QgsFillSymbol([glow])
-            boundary.appendSymbolLayer(
-                QgsSimpleFillSymbolLayer.create(
-                    {
-                        "style": "no",
-                        "outline_color": "#ffffff",
-                        "outline_width": "1.8",
-                        "joinstyle": "round",
-                    }
-                )
-            )
-            boundary.appendSymbolLayer(
-                QgsSimpleFillSymbolLayer.create(
-                    {
-                        "style": "no",
-                        "outline_color": "#00838f",
-                        "outline_width": "0.95",
-                        "joinstyle": "round",
-                    }
-                )
-            )
+            # Outline only the exterior ring of each coverage part: coverage gaps stay
+            # visible as unshaded map, without a heavy contour around every hole.
+            outline = QgsGeometryGeneratorSymbolLayer.create({
+                "geometryModifier": BOUNDARY_EXTERIOR_EXPRESSION,
+                "SymbolType": "Line",
+            })
+            outline.setSubSymbol(QgsLineSymbol([
+                QgsSimpleLineSymbolLayer.create({
+                    "line_color": "#ffffff", "line_width": "1.8", "joinstyle": "round",
+                }),
+                QgsSimpleLineSymbolLayer.create({
+                    "line_color": "#00838f", "line_width": "0.95", "joinstyle": "round",
+                }),
+            ]))
+            boundary.appendSymbolLayer(outline)
             layer.renderer().setSymbol(boundary)
         else:
             layer.renderer().setSymbol(
@@ -654,8 +692,6 @@ def add_survey_map(
             layer.setMinimumScale(50000)
         layers[key] = layer
 
-    root = project.layerTreeRoot()
-    identity = f"{Path(store.root).resolve().as_posix()}:{database_id}"
     group = root.insertGroup(0, name)
     if replace_existing:
         group.setCustomProperty(SURVEY_PROPERTY, identity)
@@ -664,23 +700,17 @@ def add_survey_map(
         node = group.addLayer(layer)
         node.setExpanded(False)
         node.setItemVisibilityChecked(key != "samples")
-    if replace_existing:
-        for previous in root.findGroups():
-            if (
-                previous != group
-                and previous.customProperty(SURVEY_PROPERTY) == identity
-            ):
-                owned = []
-                for node in previous.findLayers():
-                    layer = node.layer()
-                    if (layer.customProperty(SURVEY_PROPERTY) == database_id
-                            and layer.customProperty(WORKSPACE_PROPERTY) == str(store.root)):
-                        owned.append(node.layerId())
-                    else:
-                        # QGIS may insert processing results into the active group.
-                        # Rebuilding navigation must preserve those independent products.
-                        root.addChildNode(node.clone())
-                project.removeMapLayers(owned)
-                if previous.parent() is not None:
-                    previous.parent().removeChildNode(previous)
+    for previous in previous_groups:
+        owned = []
+        for node in previous.findLayers():
+            layer = node.layer()
+            if (layer is not None and layer.customProperty(SURVEY_PROPERTY) == database_id
+                    and layer.customProperty(WORKSPACE_PROPERTY) == str(store.root)):
+                owned.append(node.layerId())
+            else:
+                # QGIS can insert other processing results into the active group.
+                root.addChildNode(node.clone())
+        project.removeMapLayers(owned)
+        if previous.parent() is not None:
+            previous.parent().removeChildNode(previous)
     return layers

@@ -16,6 +16,7 @@ PRIVATE_RECORDS = {
 
 DEVELOPMENT_FILES = {
     "scripts/validate_hydraulic_backend.py", "scripts/validate_hydraulic_connected.py",
+    "scripts/validate_hydraulic_radiometry.py",
     "scripts/private_tellus.py", "scripts/paper_campaign.py", "scripts/paper_artifacts.py",
     "scripts/capture_paper_environment.py", "tests/test_paper_campaign.py",
     "docs/development/PROCESSING_CORE_OWNERSHIP.md",

@@ -107,11 +107,13 @@ def mark_temporary_import(layer, suffix, root=None):
     layer.setCustomProperty(TEMP_IMPORT_ROOT, str(root))
 
 
-def repoint_import(layer, destination):
+def repoint_import(layer, destination, *, use_filename=False):
     previous_source, previous_name = layer.source(), layer.name()
     provider = layer.providerType()
     base = layer.customProperty(TEMP_IMPORT_NAME)
-    name = base if previous_name == layer.customProperty(TEMP_IMPORT_LABEL) else previous_name
+    name = previous_name
+    if name == layer.customProperty(TEMP_IMPORT_LABEL):
+        name = Path(destination).stem if use_filename else base
     source = str(destination)
     if provider == "delimitedtext":
         url = QUrl.fromLocalFile(source)
@@ -127,16 +129,30 @@ def repoint_import(layer, destination):
     layer.removeCustomProperty(TEMP_IMPORT_ROOT)
 
 
-def copy_imported_raster(layer, destination):
+def copy_imported_raster(layer, destination, *, use_filename=True):
     source = import_layer_path(layer)
     destination = Path(destination)
     if source.resolve() == destination.resolve() or _in_processing_temp(destination, [layer]):
         raise ValueError("Choose a GeoTIFF outside the QGIS temporary import folder.")
+    from .processing_history import copy_logs, full_paths, read_raster_history
+    from ..terraworkbench_core.provenance import sanitize, write_gdal_history
+
     shutil.copy2(source, destination)
     sidecar = source.with_suffix(source.suffix + ".aux.xml")
     if sidecar.is_file():
         shutil.copy2(sidecar, destination.with_suffix(destination.suffix + ".aux.xml"))
-    repoint_import(layer, destination)
+    dataset = gdal.Open(str(destination), gdal.GA_Update)
+    if dataset is None:
+        raise QgsProcessingException(f"Could not open the copied GeoTIFF: {destination}")
+    history = read_raster_history(source)
+    if history:
+        include_paths = full_paths()
+        write_gdal_history(dataset, destination, sanitize(history, full_paths=include_paths), full_paths=include_paths)
+        copy_logs(source, destination, history)
+    else:
+        _grid_history(dataset, destination, source, format="GTiff")
+    dataset = None
+    repoint_import(layer, destination, use_filename=use_filename)
 
 
 def _in_processing_temp(path, layers):
@@ -288,13 +304,22 @@ def import_geosoft_grd(source, output):
     dataset.SetMetadata({key: str(value) for key, value in metadata.items()})
     nodata = -3.4028234663852886e38
     band = dataset.GetRasterBand(1)
-    band.WriteArray(np.where(np.isfinite(values), values, nodata))
+    stored = np.where(np.isfinite(values), values, nodata)
+    band.WriteArray(stored)
     band.SetNoDataValue(nodata)
     band.SetDescription(metadata.get("TITLE", source.stem))
     band.FlushCache()
+    _grid_history(dataset, output, source, [stored], format=metadata["SOURCE_FORMAT"])
     dataset.FlushCache()
     dataset = None
     return str(output), metadata
+
+
+def _grid_history(dataset, output, source, arrays=None, **parameters):
+    from .processing_history import attach, recording
+
+    with recording("import_grid", "Import grid", "terraworkbench:import_grid", parameters, [str(source)]) as (operation, _):
+        attach(dataset, output, arrays, operation=operation)
 
 
 def list_raster_subdatasets(source):
@@ -413,8 +438,10 @@ def import_delimited_grid(source, output):
     )
     dataset.SetMetadata({key: str(value) for key, value in metadata.items()})
     band = dataset.GetRasterBand(1)
-    band.WriteArray(np.where(np.isfinite(values), values, nodata))
+    stored = np.where(np.isfinite(values), values, nodata)
+    band.WriteArray(stored)
     band.SetNoDataValue(nodata)
+    _grid_history(dataset, output, source, [stored], format=metadata["SOURCE_FORMAT"])
     dataset.FlushCache()
     dataset = None
     return str(output), metadata
@@ -472,6 +499,7 @@ def import_survey_grid(source, output, subdataset=None):
         raise QgsProcessingException("GDAL failed while converting the selected grid.")
     translated.SetMetadataItem("IMPORTER", "TerraWorkbench/GDAL")
     translated.SetMetadataItem("SOURCE_FILE", source.name)
+    _grid_history(translated, output, source, subdataset=subdataset)
     translated.FlushCache()
     translated = None
     return str(output), {"SOURCE_FORMAT": "GDAL", "SOURCE_FILE": source.name}

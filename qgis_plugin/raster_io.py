@@ -9,6 +9,7 @@ from osgeo import gdal
 from qgis.core import QgsProcessingException
 
 from .dependencies import import_xarray
+from .processing_history import attach, layer_history, read_raster_history
 from ..terraworkbench_core.spectral import nearest_fill_workspace
 from ..ui.i18n import text
 
@@ -24,6 +25,7 @@ class RasterGrid:
     metadata: dict
     source_path: str
     unit: str = ""
+    provenance: Optional[dict] = None
 
 
 @dataclass
@@ -48,7 +50,10 @@ def _physical_source(layer):
 
 def read_raster(layer, band_number):
     """Read one raster band as float64 using the GDAL bundled with QGIS."""
-    return read_raster_source(_physical_source(layer), band_number)
+    grid = read_raster_source(_physical_source(layer), band_number)
+    if grid.provenance is None and layer.customProperty("TerraWorkbench/filterLineage", ""):
+        grid.provenance = layer_history(layer)
+    return grid
 
 
 def read_raster_source(source, band_number):
@@ -72,6 +77,7 @@ def read_raster_source(source, band_number):
         metadata=dataset.GetMetadata() or {},
         source_path=source,
         unit=band.GetUnitType() or dataset.GetMetadataItem("TW_UNIT") or "",
+        provenance=read_raster_history(source, dataset),
     )
     dataset = None
     return grid
@@ -201,7 +207,8 @@ def restore_raster_order(values, orientation):
     return restored
 
 
-def write_geotiff(output_path, values, grid, description, output_nodata=None, *, float32=False, unit=None):
+def write_geotiff(output_path, values, grid, description, output_nodata=None, *, float32=False, unit=None,
+                  history_operation=None, history_parents=(), history_steps=(), product_name=None):
     """Write a georeferenced floating-point GeoTIFF.
 
     TW_PREVIEW metadata selects uncompressed Float32 temporary storage to avoid
@@ -228,12 +235,15 @@ def write_geotiff(output_path, values, grid, description, output_nodata=None, *,
     dataset.SetProjection(grid.projection)
     dataset.SetMetadata(grid.metadata)
     band = dataset.GetRasterBand(1)
-    band.WriteArray(np.asarray(values, dtype=np.float32 if float32 else np.float64))
+    stored = np.asarray(values, dtype=np.float32 if float32 else np.float64)
+    band.WriteArray(stored)
     band.SetDescription(description)
     if unit is not None:
         band.SetUnitType(unit)
     if output_nodata is not None:
         band.SetNoDataValue(float(output_nodata))
+    attach(dataset, output_path, [stored], grid=grid, operation=history_operation,
+           parents=history_parents, steps=history_steps, name=product_name)
     band.FlushCache()
     dataset.FlushCache()
     dataset = None
@@ -264,18 +274,19 @@ def write_multiband_geotiff(
     dataset.SetGeoTransform(grid.geotransform)
     dataset.SetProjection(grid.projection)
     dataset.SetMetadata(grid.metadata)
+    stored = []
     for index, (values, description) in enumerate(zip(arrays, descriptions), start=1):
         band = dataset.GetRasterBand(index)
         output_values = np.asarray(values).copy()
         if output_nodata is not None:
             output_values[~np.isfinite(output_values)] = output_nodata
-        band.WriteArray(
-            np.asarray(output_values, dtype=np.uint8 if byte else np.float64)
-        )
+        stored.append(np.asarray(output_values, dtype=np.uint8 if byte else np.float64))
+        band.WriteArray(stored[-1])
         band.SetDescription(str(description))
         if output_nodata is not None:
             band.SetNoDataValue(float(output_nodata))
         band.FlushCache()
+    attach(dataset, output_path, stored, grid=grid)
     dataset.FlushCache()
     dataset = None
     return output_path

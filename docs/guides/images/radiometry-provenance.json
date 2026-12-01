@@ -1,0 +1,175 @@
+{
+  "host": "QGIS 3.44.12-Solothurn, Windows, offscreen isolated profile",
+  "code_commit": "b43eb094e00e314aa53159974f234637a371820a",
+  "script": "tests/qgis_radiometry_workflow_smoke.py",
+  "sample": {
+    "radiometry_workflow.csv": "980e90d44c9d54dad165081ddc9347ab6f94cdc09fc7af669ae9e914edc8ae38"
+  },
+  "captures": [
+    {
+      "asset": "radiometry-en-background.png",
+      "language": "en",
+      "sha256": "15a859f37fd34e4f1e2bd1d2e68f0035a911af4432356aa3f0e36cf55f5bc8f6"
+    },
+    {
+      "asset": "radiometry-en-concentration.png",
+      "language": "en",
+      "sha256": "40054f6a799d10ed0fc8f35972f387c1b79f90fb4410b6a40003956ea141c8fd"
+    },
+    {
+      "asset": "radiometry-en-grid.png",
+      "language": "en",
+      "sha256": "8c5092145e5a5369b3d44ea3dbf258d95765e541a0faea51f543b6f70ae40a59"
+    },
+    {
+      "asset": "radiometry-en-height.png",
+      "language": "en",
+      "sha256": "e55b3d9d5c995d4080fe3df860192d64431864c9bc6229fefaab2127bc018ac9"
+    },
+    {
+      "asset": "radiometry-en-level.png",
+      "language": "en",
+      "sha256": "e19cc69e055207b078935080aa0f327affb91975d40d46fd5bd17787b1afa081"
+    },
+    {
+      "asset": "radiometry-en-live.png",
+      "language": "en",
+      "sha256": "a46c05c9ce416345387e6ad4c9dec3a56b22d4e195150a5fcc525c88d56c3d94"
+    },
+    {
+      "asset": "radiometry-en-qc.png",
+      "language": "en",
+      "sha256": "4a74576bec0639bb7bc4143d15cd229728d03e555cdcd8eb97a85aa0177d0751"
+    },
+    {
+      "asset": "radiometry-en-radon.png",
+      "language": "en",
+      "sha256": "3eaf6d28db5fb627de10499e6e4e216fb86389da855cefa5e50502a5b7b67736"
+    },
+    {
+      "asset": "radiometry-en-ratios.png",
+      "language": "en",
+      "sha256": "e3dd3ec8a25a53832f5230b4349ee3699d97a7cc48d21e8dba62346b4505366c"
+    },
+    {
+      "asset": "radiometry-en-result.png",
+      "language": "en",
+      "sha256": "f88046cf505cf005dab938b28e170cdd56cf8c38a6fc4767e0ce4a2935fe2df8"
+    },
+    {
+      "asset": "radiometry-en-stripping.png",
+      "language": "en",
+      "sha256": "a364e0e82921dc154956dca9988ed94d32c4b00b4ab2c27588fee0d3244094d9"
+    },
+    {
+      "asset": "radiometry-es-background.png",
+      "language": "es",
+      "sha256": "3c07f6d8f0141481a85068c181e8ffccea508cb90503d7b8a9ce4a16b20fa4c8"
+    },
+    {
+      "asset": "radiometry-es-concentration.png",
+      "language": "es",
+      "sha256": "bb9579623b9870aabc82159133213031c9c67686918ad04436d7b5a0f554038d"
+    },
+    {
+      "asset": "radiometry-es-grid.png",
+      "language": "es",
+      "sha256": "6ac04fa064ea763e28687ab3604d66fa64a80627ad2bb4e10d847d17055d63ee"
+    },
+    {
+      "asset": "radiometry-es-height.png",
+      "language": "es",
+      "sha256": "398de1bda0720d126685fc002f41a1359622e02800e2864c5fcdac2a83c274ee"
+    },
+    {
+      "asset": "radiometry-es-level.png",
+      "language": "es",
+      "sha256": "e853655dc523ae9171d4d188ece4abf2e8913eb15fde24296abbf50a5f28868f"
+    },
+    {
+      "asset": "radiometry-es-live.png",
+      "language": "es",
+      "sha256": "27e8017861037cf777fa04eb2b12595a2824d5dffd1eb08c39a0a744245f6d53"
+    },
+    {
+      "asset": "radiometry-es-qc.png",
+      "language": "es",
+      "sha256": "e01fe37476ff910606f90e7d8986a68c7c789c3c9f6e40ee542ffcccbbfe7a92"
+    },
+    {
+      "asset": "radiometry-es-radon.png",
+      "language": "es",
+      "sha256": "73a8934fd9ba12be8d95ea425c430da9789f869650831938fe208fd04fdf3355"
+    },
+    {
+      "asset": "radiometry-es-ratios.png",
+      "language": "es",
+      "sha256": "32036bb9e37557cd1a87031a06d7547cdc59a1093f907955721349249764eca0"
+    },
+    {
+      "asset": "radiometry-es-result.png",
+      "language": "es",
+      "sha256": "9d008d282e11bbd3a69b28e9bc8d622436f6106cec35bdc53f8d2d6a71230a5e"
+    },
+    {
+      "asset": "radiometry-es-stripping.png",
+      "language": "es",
+      "sha256": "369e147f5447416ddfa410f479cb11cc08a5e24021fd2e3a690385a0694cf046"
+    },
+    {
+      "asset": "radiometry-pt-background.png",
+      "language": "pt",
+      "sha256": "da18910571d5f71643b15513ce0ecf746350090fb377a28ee4c92cfa5764033c"
+    },
+    {
+      "asset": "radiometry-pt-concentration.png",
+      "language": "pt",
+      "sha256": "1c2ed965fb410e7f44e1bae07596e8b1caa74966cbf97bc92072fd7815ea5af2"
+    },
+    {
+      "asset": "radiometry-pt-grid.png",
+      "language": "pt",
+      "sha256": "9f3d4eb4f36208039d1dff81043b3892644a4255459a3d56b0ae71c9cf4502e1"
+    },
+    {
+      "asset": "radiometry-pt-height.png",
+      "language": "pt",
+      "sha256": "6410acd4356cd887ef69e82dda00d409bac808638e376d475797940cc2f65de2"
+    },
+    {
+      "asset": "radiometry-pt-level.png",
+      "language": "pt",
+      "sha256": "46795914c708960a9057c68e92774e3b94d07295e114f1c49c6f4a86443afcde"
+    },
+    {
+      "asset": "radiometry-pt-live.png",
+      "language": "pt",
+      "sha256": "9bf189c1443597a1c418f1a5b136a8a06c7ec3088b3413cfc660aae59f40c573"
+    },
+    {
+      "asset": "radiometry-pt-qc.png",
+      "language": "pt",
+      "sha256": "ffecd1e4f8f06199dca69f42bd67700fe3b39f32a78e0fe145f74b7d2ad8692b"
+    },
+    {
+      "asset": "radiometry-pt-radon.png",
+      "language": "pt",
+      "sha256": "0cdaeda7b27a0406f557d3d18eafe1a726cc1ee4a2af31a0e6c08a7ea65cd5fe"
+    },
+    {
+      "asset": "radiometry-pt-ratios.png",
+      "language": "pt",
+      "sha256": "d64061b36a2b27979012dcc2e29be0c5b35fc7b15c61a0873fe30be22af60885"
+    },
+    {
+      "asset": "radiometry-pt-result.png",
+      "language": "pt",
+      "sha256": "c85782c76b51d7f3907b72411767b2942458d1c3b6fbefd6aa6fd1ec60451e5c"
+    },
+    {
+      "asset": "radiometry-pt-stripping.png",
+      "language": "pt",
+      "sha256": "21d0ed958eeb47576acee4dc752f8c9d9d0c6f71ce3d6eb241da9d56502064d0"
+    }
+  ]
+}

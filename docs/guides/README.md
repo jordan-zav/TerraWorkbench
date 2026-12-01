@@ -29,6 +29,8 @@ The 1.2.0 [release notes](../releases/1.2.0.md) and [package guide](../manuals/e
 
 Connected gravity / Gravimetría conectada / Gravimetria conectada · [English](en/gravity_workflow.md) · [Español](es/gravity_workflow.md) · [Português](pt/gravity_workflow.md). The QGIS ZIP includes the instructions and sample inputs. The repository and web guides carry the trilingual gravity screenshots and the Kemess comparison panels.
 
+Connected airborne radiometry / Radiometría aérea conectada / Radiometria aérea conectada · [English](en/radiometry_workflow.md) · [Español](es/radiometry_workflow.md) · [Português](pt/radiometry_workflow.md) · [Capture provenance](images/radiometry-provenance.json).
+
 Search III / Kemess — [English](en/search_iii_kemess.md) · [Español](es/search_iii_kemess.md) · [Português](pt/search_iii_kemess.md) · [Dataset](../datasets/search_phase_iii.md).
 
 Tool reference by workflow stage: [English](en/tool_reference.md) · [Español](es/tool_reference.md) · [Português](pt/tool_reference.md). [Nine-stage workflow diagram](images/workflow_stages.svg).

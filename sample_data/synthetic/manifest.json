@@ -9,6 +9,22 @@
   ],
   "nodata": -99999.0,
   "files": {
+    "radiometry_workflow.csv": {
+      "quantity": "raw airborne gamma windows with independent concentration targets",
+      "crs": "EPSG:32631",
+      "rows": 84,
+      "sample_interval_ms": 1000,
+      "license": "CC0-1.0"
+    },
+    "gravity_tide.csv": {
+      "quantity": "land gravity with solid-Earth tide and linear drift",
+      "crs": "EPSG:32631",
+      "time_at_zero_seconds_utc": "2026-01-01T12:00:00Z"
+    },
+    "gravity_multibase.csv": {
+      "quantity": "relative gravity from two circuits with fixed bases A and B",
+      "crs": "EPSG:32631"
+    },
     "synthetic_magnetic_anomaly.tif": {
       "quantity": "magnetic anomaly",
       "units": "nT"
@@ -43,6 +59,25 @@
         "gravity_mgal",
         "height_m"
       ]
+    },
+    "gravity_coastal.csv": {
+      "quantity": "observed gravity with ship motion, free-air anomaly and station depths",
+      "crs": "EPSG:32631",
+      "vertical_datum": "mean sea level",
+      "water_depth_positive": "down",
+      "complete_bouguer_mgal": 7.25
+    },
+    "gravity_coastal_dem.tif": {
+      "quantity": "dry ground and submerged bed elevations",
+      "crs": "EPSG:32631",
+      "vertical_datum": "mean sea level",
+      "units": "m",
+      "elevation_positive": "up",
+      "dimensions": [
+        8,
+        6
+      ],
+      "cell_size_m": 100
     }
   },
   "warning": "Synthetic educational data. Do not use for geological decisions."

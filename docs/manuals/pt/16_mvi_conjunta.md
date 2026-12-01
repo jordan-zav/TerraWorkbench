@@ -10,6 +10,8 @@ A representação cartesiana usa componentes por eixo. A esférica separa amplit
 
 ## Controles do solver
 
+Para uma fonte magnética isolada e com boa cobertura, a MVI pode localizar o corpo de alta amplitude, com incerteza nas direções dos seus voxels. A MVI estima a magnetização total, que soma a magnetização induzida e a remanente. Na esfera sintética, a direção ponderada pela amplitude do corpo recuperado ficou a cerca de 20° do vetor verdadeiro com regularização por componentes e a 33° com regularização por amplitude. Comece com a opção por componentes do QGIS, use incertezas de medição e compare tamanhos de célula e origens da malha antes de interpretar as direções. Com restrições geológicas independentes, teste a formulação esférica ou um modelo limitado ao volume da fonte.
+
 Regularização vetorial, de amplitude ou por componentes impõe priors distintos. O esquema esférico possui etapa cartesiana e regras de carta para amplitude zero/polos. Azimute indefinido em um polo não é direção determinada.
 
 Escalar amplitude SI e ângulos em radianos afeta o solve interno. Diagnósticos distinguem resíduos CG brutos e escalados; satisfazer um não implica satisfazer o outro. IRLS adaptativo é a referência do Core; estratégias com pesos congelados permanecem diagnósticos experimentais e podem esgotar orçamentos.
