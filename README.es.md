@@ -301,10 +301,10 @@ El gestor integrado lee esos archivos, instala solo con aprobación explícita e
 
 ### Core con pip
 
-La distribución independiente se llama terraworkbench y conserva el import terraworkbench_core. Se instala desde PyPI en un entorno aislado. Desde una copia del repositorio o el archivo de código fuente del release se usa python -m pip install .
+La distribución independiente se llama terraworkbench y conserva el import terraworkbench_core. Aún no está en PyPI; se instala en un entorno aislado desde el archivo de código fuente del release, o con python -m pip install . desde una copia del repositorio.
 
-    python -m pip install terraworkbench
-    python -m pip install "terraworkbench[all]"
+    python -m pip install "terraworkbench @ https://github.com/jordan-zav/TerraWorkbench/archive/refs/tags/v1.2.0.zip"
+    python -m pip install "terraworkbench[all] @ https://github.com/jordan-zav/TerraWorkbench/archive/refs/tags/v1.2.0.zip"
     terraworkbench info
     python -m terraworkbench_core --help
 
@@ -373,7 +373,7 @@ TerraWorkbench usa [GPL-3.0-or-later](LICENSE). Las bibliotecas de terceros cons
 
 ## Estado del proyecto
 
-La versión **1.2.0** es el release vigente; plugin y distribución independiente usan 1.2.0. La distribución independiente se publica en PyPI como terraworkbench. Los métodos experimentales conservan sus límites. El DOI de versión 1.2.0 no está asignado; [CITATION.cff](CITATION.cff) conserva el DOI de concepto. Las pruebas y capturas no certifican recuperación geológica. Sigue siendo necesaria la revisión científica independiente de las novedades.
+La versión **1.2.0** es el release vigente; plugin y distribución independiente usan 1.2.0. La distribución independiente se instala desde el archivo de código fuente del release; la publicación en PyPI está pendiente. Los métodos experimentales conservan sus límites. El DOI de la versión 1.2.0 es [10.5281/zenodo.24729233](https://doi.org/10.5281/zenodo.24729233); [CITATION.cff](CITATION.cff) conserva el DOI de concepto. Las pruebas y capturas no certifican recuperación geológica. Sigue siendo necesaria la revisión científica independiente de las novedades.
 
 La [campaña pública de procesamiento](docs/validation/reports/public_processing_benchmark.md) registra entradas fijadas y referencias numéricas independientes; los [informes de inversión](docs/validation/README.md) distinguen ejecución, convergencia y recuperación. Las comprobaciones históricas de QGIS 3.44, Processing/Filter Stack y estructura ZIP son evidencia de sus revisiones registradas.
 

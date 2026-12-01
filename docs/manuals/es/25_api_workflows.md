@@ -47,7 +47,7 @@ Ver [workflows](../../guides/core_workflows.md), [ejemplo artificial de capa](..
 
 La distribución terraworkbench 1.2.0 instala el import terraworkbench_core y las entradas equivalentes terraworkbench y python -m terraworkbench_core. No instala QGIS, Qt ni el plugin. Los comandos lo instalan desde PyPI en un entorno aislado; desde una copia del repositorio se usa python -m pip install . Requiere Python >=3.10, NumPy >=1.23,<3 y SciPy >=1.12,<2. SciPy 1.8 no está soportado. SimPEG y MIRAGE exigen Python >=3.11; en 3.10 los marcadores excluyen los motores, sin habilitar inversión.
 
-    python -m pip install terraworkbench
+    python -m pip install "terraworkbench @ https://github.com/jordan-zav/TerraWorkbench/archive/refs/tags/v1.2.0.zip"
     python -m pip install "terraworkbench[storage,tables,coordinates,kml,export,inversion,lineaments]"
     python -m pip install "terraworkbench[all]"
 

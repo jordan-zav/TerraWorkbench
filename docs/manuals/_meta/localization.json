@@ -47,31 +47,37 @@
       "file": "02_instalacion.md",
       "versions": {
         "es": {
-          "sha256_lf": "95046ea4da264832fb9a8fffeeb233a61b53706abdfd5b538c2b6587099b0191",
-          "words": 859,
+          "sha256_lf": "f4b745908d8788524240d5232046d126092e7cc2dae0b287260cc5828f723494",
+          "words": 879,
           "sections": 8,
           "images": 0,
           "table_rows": 11,
           "source_modules": [],
-          "external_urls": []
+          "external_urls": [
+            "https://github.com/jordan-zav/TerraWorkbench/archive/refs/tags/v1.2.0.zip\""
+          ]
         },
         "en": {
-          "sha256_lf": "62566dfe9b155fade154d1fdf78937c7e2bee672be98c8ec86b4c77d334aadab",
-          "words": 790,
+          "sha256_lf": "b3fdcf5f2400c7eb2ea82041cdb262e54dc5bb305a8a682c455036931d1536b6",
+          "words": 799,
           "sections": 8,
           "images": 0,
           "table_rows": 11,
           "source_modules": [],
-          "external_urls": []
+          "external_urls": [
+            "https://github.com/jordan-zav/TerraWorkbench/archive/refs/tags/v1.2.0.zip\""
+          ]
         },
         "pt": {
-          "sha256_lf": "52bd874cef886160a4b6e70a8640291c1392b0210bd131e2624b74f9d380bbf9",
-          "words": 824,
+          "sha256_lf": "091ef00042138e40d7953d320398211c369bce22a3e8bbb5a71f8ab244ee4862",
+          "words": 840,
           "sections": 8,
           "images": 0,
           "table_rows": 11,
           "source_modules": [],
-          "external_urls": []
+          "external_urls": [
+            "https://github.com/jordan-zav/TerraWorkbench/archive/refs/tags/v1.2.0.zip\""
+          ]
         }
       }
     },
@@ -1212,8 +1218,8 @@
       "file": "25_api_workflows.md",
       "versions": {
         "es": {
-          "sha256_lf": "ee78915f8f3714f7df0d50de1b452db0997064b108b6302d7969fba67411746c",
-          "words": 1559,
+          "sha256_lf": "6b5ac1cc2fff9b2eea48d98fb99812a386661115f745d202753be4d363bd0a94",
+          "words": 1561,
           "sections": 10,
           "images": 0,
           "table_rows": 38,
@@ -1222,11 +1228,13 @@
             "operation_workflows.py",
             "operations.py"
           ],
-          "external_urls": []
+          "external_urls": [
+            "https://github.com/jordan-zav/TerraWorkbench/archive/refs/tags/v1.2.0.zip\""
+          ]
         },
         "en": {
-          "sha256_lf": "a7df9b8eb8ca06d6a842ebbf31e6c224ce6bcd1340311e8edcab91681f9d443c",
-          "words": 1485,
+          "sha256_lf": "100b6597420327c87b06012eb4b54ca96736a8e3278bc4197fa1b5fae9a270a3",
+          "words": 1490,
           "sections": 10,
           "images": 0,
           "table_rows": 38,
@@ -1235,11 +1243,13 @@
             "operation_workflows.py",
             "operations.py"
           ],
-          "external_urls": []
+          "external_urls": [
+            "https://github.com/jordan-zav/TerraWorkbench/archive/refs/tags/v1.2.0.zip\""
+          ]
         },
         "pt": {
-          "sha256_lf": "4722e831aa82254479c1c2caab889377817455009f7e1f96c3dd25885acb3b84",
-          "words": 1462,
+          "sha256_lf": "1186f6269fc142c65b0cb6add224c380ee7332998851100b477675d1167a629e",
+          "words": 1464,
           "sections": 10,
           "images": 0,
           "table_rows": 38,
@@ -1248,7 +1258,9 @@
             "operation_workflows.py",
             "operations.py"
           ],
-          "external_urls": []
+          "external_urls": [
+            "https://github.com/jordan-zav/TerraWorkbench/archive/refs/tags/v1.2.0.zip\""
+          ]
         }
       }
     },

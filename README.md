@@ -298,10 +298,10 @@ The embedded dependency manager reads those files, installs only with explicit a
 
 ### Core with pip
 
-The standalone distribution is terraworkbench; its import remains terraworkbench_core. Install it from PyPI in an isolated environment. From a checkout or the release source archive, use python -m pip install . instead.
+The standalone distribution is terraworkbench; its import remains terraworkbench_core. It is not yet on PyPI; install it in an isolated environment from the release source archive, or use python -m pip install . from a checkout.
 
-    python -m pip install terraworkbench
-    python -m pip install "terraworkbench[all]"
+    python -m pip install "terraworkbench @ https://github.com/jordan-zav/TerraWorkbench/archive/refs/tags/v1.2.0.zip"
+    python -m pip install "terraworkbench[all] @ https://github.com/jordan-zav/TerraWorkbench/archive/refs/tags/v1.2.0.zip"
     terraworkbench info
     python -m terraworkbench_core --help
 
@@ -376,7 +376,7 @@ Mark Jessell's QGIS plugins [GRD_Loader](https://github.com/Loop3D/grd_loader) (
 
 ## Project status
 
-Version **1.2.0** is the current release; both plugin and standalone distribution use 1.2.0. The standalone distribution is published on PyPI as terraworkbench. Experimental methods retain their documented limits. The 1.2.0 version DOI is unassigned; [CITATION.cff](CITATION.cff) keeps the concept DOI. Software tests and screenshots do not certify geological recovery. Independent scientific review of the new workflows remains necessary.
+Version **1.2.0** is the current release; both plugin and standalone distribution use 1.2.0. The standalone distribution installs from the release source archive; PyPI publication is pending. Experimental methods retain their documented limits. The 1.2.0 version DOI is [10.5281/zenodo.24729233](https://doi.org/10.5281/zenodo.24729233); [CITATION.cff](CITATION.cff) keeps the concept DOI. Software tests and screenshots do not certify geological recovery. Independent scientific review of the new workflows remains necessary.
 
 The [public processing campaign](docs/validation/reports/public_processing_benchmark.md) records pinned inputs and independent numerical references; the [inversion reports](docs/validation/README.md) distinguish execution, convergence and model recovery. Historical QGIS 3.44 smoke checks, Processing/Filter Stack runs and ZIP validation are evidence for their recorded revisions.
 

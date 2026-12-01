@@ -301,10 +301,10 @@ O gerenciador integrado lê esses arquivos, instala somente com aprovação expl
 
 ### Core com pip
 
-A distribuição independente chama-se terraworkbench e mantém o import terraworkbench_core. Instale a partir do PyPI em ambiente isolado. A partir de uma cópia do repositório ou do arquivo de código-fonte do release, use python -m pip install .
+A distribuição independente chama-se terraworkbench e mantém o import terraworkbench_core. Ainda não está no PyPI; instale em ambiente isolado a partir do arquivo de código-fonte do release, ou use python -m pip install . a partir de uma cópia do repositório.
 
-    python -m pip install terraworkbench
-    python -m pip install "terraworkbench[all]"
+    python -m pip install "terraworkbench @ https://github.com/jordan-zav/TerraWorkbench/archive/refs/tags/v1.2.0.zip"
+    python -m pip install "terraworkbench[all] @ https://github.com/jordan-zav/TerraWorkbench/archive/refs/tags/v1.2.0.zip"
     terraworkbench info
     python -m terraworkbench_core --help
 
@@ -373,7 +373,7 @@ TerraWorkbench usa [GPL-3.0-or-later](LICENSE). Bibliotecas de terceiros mantêm
 
 ## Estado do projeto
 
-A versão **1.2.0** é o release vigente; plugin e distribuição independente usam 1.2.0. A distribuição independente é publicada no PyPI como terraworkbench. Métodos experimentais mantêm seus limites. O DOI de versão 1.2.0 não está atribuído; [CITATION.cff](CITATION.cff) mantém o DOI de conceito. Testes e capturas não certificam recuperação geológica. A revisão científica independente das novidades continua necessária.
+A versão **1.2.0** é o release vigente; plugin e distribuição independente usam 1.2.0. A distribuição independente é instalada a partir do arquivo de código-fonte do release; a publicação no PyPI está pendente. Métodos experimentais mantêm seus limites. O DOI da versão 1.2.0 é [10.5281/zenodo.24729233](https://doi.org/10.5281/zenodo.24729233); [CITATION.cff](CITATION.cff) mantém o DOI de conceito. Testes e capturas não certificam recuperação geológica. A revisão científica independente das novidades continua necessária.
 
 A [campanha pública de processamento](docs/validation/reports/public_processing_benchmark.md) registra entradas fixadas e referências numéricas independentes; os [relatórios de inversão](docs/validation/README.md) distinguem execução, convergência e recuperação. Verificações históricas QGIS 3.44, Processing/Filter Stack e estrutura ZIP são evidência de suas revisões registradas.
 

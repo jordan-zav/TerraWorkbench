@@ -13,4 +13,4 @@ url: "https://github.com/jordan-zav/TerraWorkbench"
 repository-code: "https://github.com/jordan-zav/TerraWorkbench"
 doi: "10.5281/zenodo.24119093"
 
-# Version-specific DOI will be added after publication; the DOI above is the concept DOI.
+# Version 1.2.0 DOI: 10.5281/zenodo.24729233. The doi field above is the concept DOI for all versions.
