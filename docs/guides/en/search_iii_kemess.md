@@ -20,13 +20,16 @@ The survey project keeps the observations, channels and processing history. Unde
 | Format, separator, decimal | Delimited, comma, dot |
 | Header / first data line | 1 / 2 |
 | X, Y, line | **x_nad83_9n**, **y_nad83_9n**, **line** |
+| Line type | **Integer** |
 | Date, time | **date_iso**, **fiducial** in s |
 | CRS and map | **EPSG:26909**, **Create survey map after import** |
 
 ![Survey map with flight and tie lines](../images/kemess-visual-en-01-survey.png)
 
 
-The database shows **562,355 rows** and the map contains **162 flight lines** and **17 tie lines**. If the map places the data outside Kemess, check the projected CRS. A duplicate name means the existing Kemess database can be reopened, or a second import needs a name unused by active and archived databases.
+**You are on track if…** The database shows **562,355 rows** and the map contains **162 flight lines** and **17 tie lines**. The turquoise outline marks the outer survey boundary.
+
+**If you see this, check…** If the map places the data outside Kemess, check the projected CRS. A duplicate name means the existing Kemess database can be reopened, or a second import needs a name unused by active and archived databases.
 
 ## 2. Flight QC
 
@@ -102,15 +105,17 @@ The operator activates **Tie lines** in the QGIS Layers panel and selects all 17
 | --- | --- |
 | X, Y, line | **x_nad83_9n**, **y_nad83_9n**, **line** |
 | Value and controls | **ave_diu_igrf** and the newly saved mask |
-| Rejection sigma | **4.5** |
-| Adjacent flight-line weight | **4** |
+| Robust rejection sigma | **4.5** |
+| Weight on offset differences between adjacent flight lines | **4** |
 
 ![Leveling with adjacent-line weight 4](../images/kemess-visual-en-05-level.png)
 
 ![Tie-line misties after leveling](../images/kemess-visual-en-05-misties.png)
 
 
-**Tie-line misties** opens with **1,061 of 1,082** accepted crossovers and an RMS change from **17.62 to 12.88 nT**. This window marks the end of leveling. The historical zero-weight run gives **12.49 nT**, the **17.6 → 12.5 nT** checkpoint from the earlier guide. If the mask cannot be saved or the run differs, check that the selection comes from **Tie lines** and the value channel holds the IGRF residual.
+**You are on track if…** **Tie-line misties** opens with **1,061 of 1,082** accepted crossovers and an RMS change from **17.62 to 12.88 nT**. This window marks the end of leveling. The historical zero-weight run gives **12.49 nT**, the **17.6 → 12.5 nT** checkpoint from the earlier guide. The **Accepted crossovers** summary counts accepted rows. Use the **Accepted** column to inspect rejected crossings.
+
+**If you see this, check…** If the mask cannot be saved or the run differs, check that the selection comes from **Tie lines** and the value channel holds the IGRF residual.
 
 ![Before and after leveling against CGG RMI. The bottom row shows the SW window.](../images/kemess-comparison-level.png)
 
@@ -120,6 +125,10 @@ The operator activates **Tie lines** in the QGIS Layers panel and selects all 17
 The operator adds **Grid the full survey** and **Directional microleveling** to the same connected job. The support grid estimates the component aligned with the flight direction.
 
 ![Traverse-only bidirectional PCHIP support](../images/kemess-visual-en-06-support.png)
+
+![Initial wavelengths suggested from the measured spacing](../images/kemess-visual-en-06-micro-defaults.png)
+
+On the full Kemess crop the form starts at **900 × 3,050 m**. Enter **55° / 750 / 2,500 m** to reproduce the comparison recipe.
 
 ![Directional microleveling with the support grid selected](../images/kemess-visual-en-06-micro.png)
 
@@ -135,7 +144,7 @@ The operator adds **Grid the full survey** and **Directional microleveling** to 
 ![Leveled and microleveled observations and removed component on flight line 10403](../images/kemess-visual-en-06-micro-result.png)
 
 
-The removed component shows narrow bands parallel to the flights. Its RMS is **13.25 nT** across the crop, with the middle 96 % between **−29.40 and +29.02 nT**. The SW RMS is **4.08 nT**. If **Support grid** is blank, add the support grid in the same job or select a published grid from the same database and CRS. For this exercise, enter **55° / 750 / 2,500 m** explicitly. The leveling correction channel stores line offsets. Both steps use the leveled field.
+The removed component shows narrow bands parallel to the flights. Its RMS is **13.25 nT** across the crop, with the middle 96 % between **−29.40 and +29.02 nT**. The SW RMS is **4.08 nT**. If **Support grid** is blank, add the support grid in the same job or select a published grid from the same database and CRS. The leveling correction channel stores line offsets. Both steps use the leveled field.
 
 In a synthetic survey with 200 m line spacing and 25 m cells, the 750 × 2,500 m settings reduced stripe RMS by 90.0 % and retained 91.7 % to 98.4 % of the true peak of compact targets 300 to 1,200 m wide. The lineament at 4° to the flight direction retained 76.3 % of its peak. The former fixed 100 × 1,000 m values reduced stripes by only 0.2 % at that spacing. A 150 m target midway between flight lines reached the support grid with 34.2 % of its true peak, illustrating the effect of across-line sampling.
 
@@ -159,19 +168,22 @@ The operator selects **ave_diu_igrf_lev_mlev** in the database and opens **Tools
 | Cross-line method, gradient source | **Measured transverse gradient, 25 % blend**, **transgrad** |
 | CRS, cell size | **EPSG:26909**, **50 m** |
 | Blanking / line gap / sample gap | **500 / 500 / 100 m** |
+| Output file | **Kemess RMI.tif** |
 | Exclude control-line IDs | **19130, 19144, 19150, 19153, 19160, 19163, 19170, 19173, 19180, 19183, 19190, 19200, 19210, 19220, 19231, 19242, 19252** |
 
 ![Final 50 m RMI](../images/kemess-visual-en-07-grid-result.png)
 
 
-The raster shows **50 m** cells and field values in **nT**, with NoData gaps where flights provide no support. If the form proposes automatic values, check the cell size and blanking distance. An extract without **transgrad** can use PCHIP, with the resulting departure from this exercise recorded.
+**You are on track if…** The raster shows **50 m** cells and field values in **nT**, with NoData gaps where flights provide no support.
+
+**If you see this, check…** If the form proposes automatic values, check the cell size and blanking distance. An extract without **transgrad** can use PCHIP, with the resulting departure from this exercise recorded.
 
 ![PCHIP, the 25 % gradient blend and CGG MAGge_RMI](../images/kemess-comparison-grid.png)
 
 
 ## 8. Apply RTP and Tilt as separate filters
 
-The operator chooses the 50 m RMI in the **TerraWorkbench filter stack**, adds **RTP — Reduction to the pole (IGRF-14 / manual, stabilized)**, then **TDR — Tilt**, and opens **Parameters** for each filter.
+Select **Kemess RMI** in the **TerraWorkbench Filter Stack**. The catalog lists each operator once. Add **RTP — Reduction to the pole (IGRF-14 / manual, stabilized)**, then **TDR — Tilt**. Open **Parameters** for each filter.
 
 ![Filter stack with RTP followed by Tilt](../images/kemess-visual-en-08-stack.png)
 
@@ -200,6 +212,10 @@ The CGG report (GBCR2018-02, page 17) states an RTP with declination **18° E** 
 
 ![Tilt in degrees with its own color scale](../images/kemess-visual-en-08-tilt-result.png)
 
+Open the intermediate RTP GeoTIFF from the run folder, select the layer and turn on **Hillshade**. Zoom in to inspect the transitions with smooth shading.
+
+![Zoom into the RTP with visual hillshade](../images/kemess-visual-en-08-rtp-zoom.png)
+
 
 RTP spans **−889.39 to 6,562.54 nT** and Tilt spans **−89.97° to +89.80°**, with visible transitions. If Tilt looks binary, calculate the symbology limits from the Tilt raster or use a fixed **−90° to +90°** scale. An inverted pattern relative to CGG calls for **Positive downward**. The former combined Processing algorithm is deprecated and remains available to saved models.
 
@@ -208,7 +224,7 @@ RTP spans **−889.39 to 6,562.54 nT** and Tilt spans **−89.97° to +89.80°**
 ![Historical Tilt, walkthrough Tilt and CGG Tilt on the same scale](../images/kemess-comparison-tilt.png)
 
 
-The Filter Stack names products **base > filter > filter**, using short operator names in execution order. For example, a grid named RMI produces **RMI > RTP > TDR**. Renaming an intermediate grid makes that name the base for the next filters. Open **TerraWorkbench → View processing history** from the raster layer menu to check inputs, parameters and warnings. On the final TDR layer, the history lists the CSV, survey database, gridding, RTP and Tilt.
+The stack keeps the grid name and appends every operator in execution order. The outputs in this exercise are **Kemess RMI > RTP** and **Kemess RMI > RTP > TDR**. Renaming an intermediate grid makes its new name the base for later filters.
 
 ## 9. Compare with CGG
 
@@ -260,3 +276,13 @@ This optional exercise compares the observed residual with the prediction of a f
 The window contains **14,993 rows** and the run uses **13,947 finite flight observations**. The residual RMS is **211.47 nT** after two iterations, above the target misfit. Use microleveled flight points and absolute elevation. The connected form uses a flat reference surface. The Search III notebook's DEM example uses 96 observations and has a residual RMS of **199.8 nT**.
 
 For TGA, the operator starts a separate stack from the matching RMI or RTP grid. **MAGge_RMI_ASIG** is TGA on the enhanced RMI, in nT/m.
+
+## 11. Open the Tilt processing history
+
+Select **Kemess RMI > RTP > TDR** in the Filter Stack and click **View processing history**. The same action is available from **TerraWorkbench** in the raster layer menu.
+
+![Tilt processing history with the filter parameters selected](../images/kemess-visual-en-11-history.png)
+
+**You are on track if…** The list includes the CSV, the survey database, gridding, RTP and Tilt. Select Tilt to see its parameters.
+
+**If you see this, check…** If the list has fewer steps, check the selected raster name and whether it was generated in step 8.

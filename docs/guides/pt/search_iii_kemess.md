@@ -20,13 +20,16 @@ O projeto guarda as observações, os canais e o histórico. Em **Bancos de leva
 | Formato, separador, decimal | Delimitado, vírgula, ponto |
 | Cabeçalho / primeira linha de dados | 1 / 2 |
 | X, Y, linha | **x_nad83_9n**, **y_nad83_9n**, **line** |
+| Tipo da linha | **Inteiro** |
 | Data, tempo | **date_iso**, **fiducial** em s |
 | SRC e mapa | **EPSG:26909** e **Criar mapa do levantamento ao importar** |
 
 ![Mapa com linhas de voo e de controle](../images/kemess-visual-pt-01-survey.png)
 
 
-O banco mostra uma tabela com **562 355 registros** e um mapa com **162 linhas de voo** e **17 linhas de controle**. Confira o SRC quando os dados aparecem fora da área. Se o nome já estiver em uso, abre-se o banco Kemess existente. Uma segunda importação requer um nome livre, inclusive entre os bancos arquivados.
+**Você está no caminho certo se…** O banco mostra uma tabela com **562 355 registros** e um mapa com **162 linhas de voo** e **17 linhas de controle**. O contorno turquesa marca o limite externo do levantamento.
+
+**Se vir isto, confira…** Confira o SRC quando os dados aparecem fora da área. Se o nome já estiver em uso, abre-se o banco Kemess existente. Uma segunda importação requer um nome livre, inclusive entre os bancos arquivados.
 
 ## 2. QC de voo
 
@@ -102,15 +105,17 @@ No painel de camadas do QGIS, ativa-se **Linhas de controle** (**Tie lines**) e 
 | --- | --- |
 | X, Y, linha | **x_nad83_9n**, **y_nad83_9n**, **line** |
 | Valor e controle | **ave_diu_igrf** e a máscara salva |
-| Sigma de rejeição | **4,5** |
-| Peso entre voos adjacentes | **4** |
+| Sigma de rejeição robusta | **4,5** |
+| Peso das diferenças de ajuste entre linhas de voo adjacentes | **4** |
 
 ![Nivelamento com peso 4](../images/kemess-visual-pt-05-level.png)
 
 ![Resultado em Tie-line misties](../images/kemess-visual-pt-05-misties.png)
 
 
-O trabalho abre a janela **Misties de linhas de controle**, com **1 061 de 1 082** cruzamentos aceitos e RMS de **17,62 a 12,88 nT**. A janela indica que o nivelamento terminou. Com peso zero, o ajuste histórico obtém **12,49 nT**, o controle de **17,6 → 12,5 nT** do roteiro anterior. Confira a seleção na camada de controle e o residual de IGRF no campo de valor.
+**Você está no caminho certo se…** O trabalho abre a janela **Misties de linhas de controle**, com **1 061 de 1 082** cruzamentos aceitos e RMS de **17,62 a 12,88 nT**. A janela indica que o nivelamento terminou. Com peso zero, o ajuste histórico obtém **12,49 nT**, o controle de **17,6 → 12,5 nT** do roteiro anterior. O resumo **Cruzamentos aceitos** conta os cruzamentos admitidos. A coluna **Aceito** permite conferir os rejeitados.
+
+**Se vir isto, confira…** Confira a seleção na camada de controle e o residual de IGRF no campo de valor.
 
 ![Antes e depois do nivelamento com o RMI da CGG. A linha inferior mostra a janela SW.](../images/kemess-comparison-level.png)
 
@@ -120,6 +125,10 @@ O trabalho abre a janela **Misties de linhas de controle**, com **1 061 de 1 082
 No mesmo trabalho conectado, acrescentam-se **Interpolar todo o levantamento** e **Micronivelamento direcional**. A grade de apoio estima o componente alinhado ao voo.
 
 ![Apoio PCHIP bidirecional apenas com voos](../images/kemess-visual-pt-06-support.png)
+
+![Comprimentos de onda iniciais a partir do espaçamento medido](../images/kemess-visual-pt-06-micro-defaults.png)
+
+No recorte completo de Kemess, o formulário sugere **900 × 3 050 m**. Informe **55° / 750 / 2 500 m** para reproduzir a receita de comparação.
 
 ![Micronivelamento com a grade de apoio selecionada](../images/kemess-visual-pt-06-micro.png)
 
@@ -135,7 +144,7 @@ No mesmo trabalho conectado, acrescentam-se **Interpolar todo o levantamento** e
 ![Canais nivelado, micronivelado e componente removido na linha 10403](../images/kemess-visual-pt-06-micro-result.png)
 
 
-A componente removida mostra faixas estreitas paralelas aos voos. No recorte, o RMS é **13,25 nT** e os 96 % centrais vão de **−29,40 a +29,02 nT**. No SW, o RMS é **4,08 nT**. Confira a grade de apoio caso o seletor esteja vazio. Inclui-se a etapa na mesma cadeia ou escolhe-se uma grade publicada para o mesmo banco e SRC. Para este exercício, informam-se explicitamente **55° / 750 / 2 500 m**. O canal de correção do nivelamento guarda os ajustes por linha. Nesta etapa, usa-se o campo nivelado.
+A componente removida mostra faixas estreitas paralelas aos voos. No recorte, o RMS é **13,25 nT** e os 96 % centrais vão de **−29,40 a +29,02 nT**. No SW, o RMS é **4,08 nT**. Confira a grade de apoio caso o seletor esteja vazio. Inclui-se a etapa na mesma cadeia ou escolhe-se uma grade publicada para o mesmo banco e SRC. O canal de correção do nivelamento guarda os ajustes por linha. Nesta etapa, usa-se o campo nivelado.
 
 Em um levantamento sintético com espaçamento de 200 m entre linhas e células de 25 m, o par 750 × 2 500 m reduziu o RMS das faixas em 90,0 % e preservou de 91,7 % a 98,4 % do pico verdadeiro dos alvos compactos de 300 a 1 200 m. O lineamento a 4° da direção do voo reteve 76,3 % do pico. Os antigos valores fixos de 100 × 1 000 m reduziram as faixas em apenas 0,2 % nesse espaçamento. Um alvo de 150 m entre linhas de voo chegou à grade de apoio com 34,2 % do pico verdadeiro, o que evidencia o efeito da amostragem transversal.
 
@@ -148,7 +157,7 @@ O trabalho conectado sugere 3,75 vezes o espaçamento medido entre linhas de pro
 
 ## 7. Interpolar todo o levantamento
 
-Seleciona-se **ave_diu_igrf_lev_mlev** no banco e abre-se **Ferramentas > Criar grade do canal selecionado**. O gradiente transversal medido contribui para a interpolação entre linhas.
+Seleciona-se **ave_diu_igrf_lev_mlev** no banco e abre-se **Ferramentas > Gerar grade do canal selecionado**. O gradiente transversal medido contribui para a interpolação entre linhas.
 
 ![Formulário da grade final](../images/kemess-visual-pt-07-grid.png)
 
@@ -159,6 +168,7 @@ Seleciona-se **ave_diu_igrf_lev_mlev** no banco e abre-se **Ferramentas > Criar 
 | Interpolação transversal, gradiente | **Gradiente transversal medido, mistura de 25 %**, **transgrad** |
 | SRC, célula | **EPSG:26909**, **50 m** |
 | Distância de corte / lacuna entre linhas / lacuna entre amostras | **500 / 500 / 100 m** |
+| Arquivo de saída | **Kemess RMI.tif** |
 | Excluir controles | **19130, 19144, 19150, 19153, 19160, 19163, 19170, 19173, 19180, 19183, 19190, 19200, 19210, 19220, 19231, 19242, 19252** |
 
 ![RMI final de 50 m](../images/kemess-visual-pt-07-grid-result.png)
@@ -171,7 +181,7 @@ O trabalho gera uma grade de **50 m** em **nT** com falhas de cobertura em NoDat
 
 ## 8. Aplicar RTP e Tilt em filtros separados
 
-Na **Pilha de filtros TerraWorkbench**, seleciona-se o RMI de 50 m. Adiciona-se **RTP — Redução ao polo (IGRF-14 / manual, estabilizada)**, depois **TDR — Tilt**. Em **Parâmetros**, ajusta-se cada filtro.
+Selecione **Kemess RMI** na **Pilha de filtros TerraWorkbench**. O catálogo lista cada operador uma vez. Adicione **RTP — Redução ao polo (IGRF-14 / manual, estabilizada)** e depois **TDR — Tilt**. Abra **Parâmetros** para cada filtro.
 
 ![Pilha com RTP seguido de Tilt](../images/kemess-visual-pt-08-stack.png)
 
@@ -200,6 +210,10 @@ O relatório da CGG (GBCR2018-02, página 17) declara um RTP com declinação **
 
 ![Tilt em graus com escala própria](../images/kemess-visual-pt-08-tilt-result.png)
 
+Abra o GeoTIFF intermediário de RTP na pasta da execução, selecione a camada e ative **Sombreamento**. Amplie o mapa para conferir as transições com sombreamento suave.
+
+![Aproximação do RTP com sombreamento visual](../images/kemess-visual-pt-08-rtp-zoom.png)
+
 
 O RTP vai de **−889,39 a 6 562,54 nT** e Tilt de **−89,97° a +89,80°**, com transições visíveis. Confira a simbologia se o mapa parecer binário. Calculam-se os limites do próprio Tilt ou fixa-se a escala de **−90° a +90°**. Para um padrão invertido em relação à CGG, seleciona-se **Positivo para baixo**. O algoritmo combinado do Processamento está obsoleto e continua disponível para modelos salvos.
 
@@ -208,7 +222,7 @@ O RTP vai de **−889,39 a 6 562,54 nT** e Tilt de **−89,97° a +89,80°**, co
 ![Tilt histórico, Tilt do roteiro e Tilt da CGG com a mesma escala](../images/kemess-comparison-tilt.png)
 
 
-A Pilha de filtros nomeia os produtos **base > filtro > filtro** com os nomes curtos dos operadores na ordem de execução. Uma grade chamada RMI, por exemplo, gera **RMI > RTP > TDR**. Ao renomear uma grade intermediária, esse nome vira a base dos filtros seguintes. Abra **TerraWorkbench → Ver histórico de processamento** no menu da camada raster para conferir entradas, parâmetros e avisos. Na camada TDR final, o histórico mostra o CSV, o banco de levantamentos, a interpolação, RTP e Tilt.
+A pilha mantém o nome da grade e acrescenta todos os operadores na ordem de execução. Os produtos do exercício são **Kemess RMI > RTP** e **Kemess RMI > RTP > TDR**. Ao renomear uma grade intermediária, o novo nome se torna a base para os próximos filtros.
 
 ## 9. Comparar com a referência da CGG
 
@@ -260,3 +274,13 @@ O exercício opcional compara o residual observado com a previsão de uma invers
 A janela mostra **14 993 registros** e uma inversão com **13 947 observações finitas de voo**. Após duas iterações, o RMS residual é **211,47 nT** e o ajuste desejado fica por atingir. Confira se a entrada inclui uma grade ou linhas de controle, ou se a cota equivale à altura livre. Selecione pontos de voo micronivelados com altitude absoluta. O formulário conectado usa uma superfície de referência plana. O notebook de Search III mostra uma variante com MDE, 96 observações e RMS residual de **199,8 nT**.
 
 A TGA usa uma pilha separada a partir do RMI ou RTP correspondente à referência. **MAGge_RMI_ASIG** representa a TGA do residual melhorado, em nT/m.
+
+## 11. Abrir o histórico de processamento do Tilt
+
+Selecione **Kemess RMI > RTP > TDR** na Pilha de filtros e clique em **Ver histórico de processamento**. A mesma ação está em **TerraWorkbench** no menu da camada raster.
+
+![Histórico de processamento do Tilt com os parâmetros do filtro selecionados](../images/kemess-visual-pt-11-history.png)
+
+**Você está no caminho certo se…** A lista inclui o CSV, o banco de levantamentos, a interpolação, RTP e Tilt. Selecione Tilt para ver seus parâmetros.
+
+**Se vir isto, confira…** Se aparecerem menos etapas, confira o nome do raster selecionado e se ele foi gerado na etapa 8.

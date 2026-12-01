@@ -1,5 +1,9 @@
 # 13. Gamma radiometry, spectra and radon
 
+> **In development** · Full toolset available. Validation with a real survey is in progress.
+>
+> Comparison with published Hydraulic products gave K r = 0.95, eTh r = 0.84 and eU r = 0.66. End-to-end validation is pending, and the Hydraulic filtering recipe remains unpublished.
+
 [English](../en/13_radiometria.md) · [Español](../es/13_radiometria.md) · [Português](../pt/13_radiometria.md)
 
 ## Products versus observations
@@ -21,7 +25,7 @@ For a non-paralysable detector, dead-time correction is n = m/(1 − τm). It fa
 
 ## Connected airborne work
 
-Use a connected survey job for the ordered reduction of airborne gamma windows. The recipe links channel QC, live or dead time, aircraft and cosmic backgrounds, atmospheric radon, Compton stripping, attenuation at STP, concentrations, dose, ratios, levelling and gridding. Enter the survey's calibrated coefficients and review the output units. The same reviewed recipe runs from the survey database and Processing. [Connected airborne radiometry in QGIS](../../guides/en/radiometry_workflow.md).
+Use a connected survey job for the ordered reduction of airborne gamma windows. The recipe links channel QC, live or dead time, aircraft and cosmic backgrounds, atmospheric radon, Compton stripping, attenuation at STP, concentrations, dose, ratios, levelling and gridding. Enter the survey's calibrated coefficients and review the output units. The same reviewed recipe runs from the survey database and Processing. [Connected airborne radiometry in QGIS (in development)](../../guides/en/radiometry_workflow.md).
 
 ## Spectra and covariance
 

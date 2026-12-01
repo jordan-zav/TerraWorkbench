@@ -1,5 +1,9 @@
 # Radiometría aérea conectada en QGIS
 
+> **En desarrollo** · Herramientas completas. Validación con un levantamiento real en curso.
+>
+> El cotejo con los productos publicados de Hydraulic dio K r = 0,95, eTh r = 0,84 y eU r = 0,66. Queda pendiente la validación de principio a fin y la receta de filtrado de Hydraulic sigue sin publicarse.
+
 [English](../en/radiometry_workflow.md) · [Español](../es/radiometry_workflow.md) · [Português](../pt/radiometry_workflow.md)
 
 Prepara un trabajo revisado que pasa de ventanas gamma aéreas a concentraciones, tasa de dosis, razones y una grilla de potasio. El trabajo publica versiones alineadas de los canales y registra entradas, parámetros e historial de procesamiento. Los formularios se capturaron con datos didácticos CC0 en QGIS 3.44.12.

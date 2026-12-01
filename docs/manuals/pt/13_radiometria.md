@@ -1,5 +1,9 @@
 # 13. Radiometria gama, espectros e radônio
 
+> **Em desenvolvimento** · Ferramentas completas. Validação com um levantamento real em andamento.
+>
+> A comparação com os produtos publicados de Hydraulic resultou em K r = 0,95, eTh r = 0,84 e eU r = 0,66. A validação de ponta a ponta está pendente e a receita de filtragem de Hydraulic continua inédita.
+
 [English](../en/13_radiometria.md) · [Español](../es/13_radiometria.md) · [Português](../pt/13_radiometria.md)
 
 ## Produtos e observações
@@ -21,7 +25,7 @@ Para detector não paralisável, a correção de tempo morto é n = m/(1 − τm
 
 ## Trabalho aéreo conectado
 
-Use um trabalho conectado para a redução ordenada de janelas gama aéreas. A receita vincula QC dos canais, tempo vivo ou morto, fundos da aeronave e cósmico, radônio atmosférico, separação Compton, atenuação STP, concentrações, dose, razões, nivelamento e grade. Informe os coeficientes de calibração do levantamento e confira as unidades de saída. A mesma receita revisada é executada a partir da base e do Processing. [Radiometria aérea conectada no QGIS](../../guides/pt/radiometry_workflow.md).
+Use um trabalho conectado para a redução ordenada de janelas gama aéreas. A receita vincula QC dos canais, tempo vivo ou morto, fundos da aeronave e cósmico, radônio atmosférico, separação Compton, atenuação STP, concentrações, dose, razões, nivelamento e grade. Informe os coeficientes de calibração do levantamento e confira as unidades de saída. A mesma receita revisada é executada a partir da base e do Processing. [Radiometria aérea conectada no QGIS (em desenvolvimento)](../../guides/pt/radiometry_workflow.md).
 
 ## Espectros e covariância
 

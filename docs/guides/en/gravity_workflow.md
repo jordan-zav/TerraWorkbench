@@ -1,5 +1,9 @@
 # Connected gravity in QGIS
 
+> **In development** · Full toolset available. Validation with a real survey is in progress.
+>
+> Checks cover analytical formulas, synthetic data, Harmonica, a published gravity network and an already reduced compilation. Validation from field readings through the final anomaly grid is pending.
+
 [English](../en/gravity_workflow.md) · [Español](../es/gravity_workflow.md) · [Português](../pt/gravity_workflow.md)
 
 Download the bundled [synthetic CSV](../../../sample_data/synthetic/gravity_workflow.csv) and [DEM](../../../sample_data/synthetic/gravity_dem.tif). These CC0 examples use 56 simulated readings, a local projected CRS and a known base. Screenshots use QGIS 3.44.12. For a survey with absolute, already corrected gravity, start its reduction at normal gravity. The final section gives a small public example.

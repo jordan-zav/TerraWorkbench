@@ -521,8 +521,8 @@
       "file": "11_gravimetria.md",
       "versions": {
         "es": {
-          "sha256_lf": "5e065076848acf0d93bfe6e9feb9a18e1324ddb73366d652ff95c7a0241439f6",
-          "words": 1061,
+          "sha256_lf": "8688229c5654cf13dc3639ac6c1ab137635e84f285c466a1a261f74941e0ca33",
+          "words": 1111,
           "sections": 8,
           "images": 1,
           "table_rows": 0,
@@ -538,8 +538,8 @@
           ]
         },
         "en": {
-          "sha256_lf": "5270708257610ffb697c43daf1348fac8295fbae41e5d5281543f43033263eb8",
-          "words": 901,
+          "sha256_lf": "eb25e92d1cff2f2d5b9939fe666165fc532d0e774a59bc6dad8e5973281fb1d2",
+          "words": 949,
           "sections": 8,
           "images": 1,
           "table_rows": 0,
@@ -555,8 +555,8 @@
           ]
         },
         "pt": {
-          "sha256_lf": "d6771fba9014371afb9835a64af3b35aa2e69de1c57bc815b1c39bfdffb4cf4b",
-          "words": 982,
+          "sha256_lf": "17843f059056b8c8d25413c6bf467ae59bf093ae2b8fc7e97a92995d2b0209cd",
+          "words": 1031,
           "sections": 8,
           "images": 1,
           "table_rows": 0,
@@ -639,8 +639,8 @@
       "file": "13_radiometria.md",
       "versions": {
         "es": {
-          "sha256_lf": "ec77311b1980792cd96b166f96ebd8d93649d6e96c9223e6559ba9e645cdfffc",
-          "words": 521,
+          "sha256_lf": "d7e99eb0e817a7a96e7e5c24a7909ec8ef0250bece46f33680cfb30e284d0b11",
+          "words": 578,
           "sections": 6,
           "images": 1,
           "table_rows": 0,
@@ -657,8 +657,8 @@
           ]
         },
         "en": {
-          "sha256_lf": "c84e392087a1b59961079d561371b9e55bfc8c5c6dc795afb9782db0b4765ada",
-          "words": 460,
+          "sha256_lf": "9d11efae276a9ceafc6c293e0afb732c4f7ce58c38715dd94186b475f771b9c9",
+          "words": 509,
           "sections": 6,
           "images": 1,
           "table_rows": 0,
@@ -675,8 +675,8 @@
           ]
         },
         "pt": {
-          "sha256_lf": "1cc88a91ce5ff4d3620d2ed5198f7fdbf08b9a38aeef636bcd292e86ff63abcc",
-          "words": 481,
+          "sha256_lf": "43aaf79169c49da42b9ab30ad7437f4574c9a6bf581e54d3b4fcf304f3093590",
+          "words": 538,
           "sections": 6,
           "images": 1,
           "table_rows": 0,
@@ -1306,8 +1306,8 @@
       "file": "27_tutoriales.md",
       "versions": {
         "es": {
-          "sha256_lf": "7b7ef62cf5e6380ab0f4a5fe911b2f883b33887ec635d1d554a28eae8a329bab",
-          "words": 1830,
+          "sha256_lf": "4da46389bfea92f8e79814b369633afe034bf16495f5482993f25a42f69e461f",
+          "words": 1832,
           "sections": 8,
           "images": 2,
           "table_rows": 0,
@@ -1315,8 +1315,8 @@
           "external_urls": []
         },
         "en": {
-          "sha256_lf": "d48cf3e2e1971294a1058d7e5cd0c15197467f7fbc095653ff1479ddc392f11e",
-          "words": 1819,
+          "sha256_lf": "fe91858751d1dcbb8910fac6306ece323f141556d0ecdde52146aa4aea18c8a4",
+          "words": 1821,
           "sections": 8,
           "images": 2,
           "table_rows": 0,
@@ -1324,8 +1324,8 @@
           "external_urls": []
         },
         "pt": {
-          "sha256_lf": "f7a9e930f869ddcf37bec2f0636e5c50ed968a0d271e2a625ad82b3e428830df",
-          "words": 1652,
+          "sha256_lf": "9ebecb9068dcb254153d3443f1311db7c1b9e99951a6945c4adcddf3e62cebf7",
+          "words": 1654,
           "sections": 8,
           "images": 2,
           "table_rows": 0,

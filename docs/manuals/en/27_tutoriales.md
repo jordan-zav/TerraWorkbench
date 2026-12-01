@@ -18,7 +18,7 @@ From the repository, with Core and required extras installed:
 
 Each destination must be new to preserve previous runs. Choose resource paths suitable for your machine. Do not copy another user's literal folder name or overwrite their existing workspace.
 
-The [visual gravity tutorial](../../guides/en/gravity_workflow.md) walks through the connected job from calibrated CSV readings to a filtered grid and includes numerical checkpoints.
+The [visual gravity tutorial (in development)](../../guides/en/gravity_workflow.md) walks through the connected job from calibrated CSV readings to a filtered grid and includes numerical checkpoints.
 
 ## Tutorial A. A database and channels
 

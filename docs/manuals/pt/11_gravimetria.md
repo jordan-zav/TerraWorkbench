@@ -1,5 +1,9 @@
 # 11. Gravimetria terrestre, redes e modelos 2D
 
+> **Em desenvolvimento** · Ferramentas completas. Validação com um levantamento real em andamento.
+>
+> As verificações abrangem fórmulas analíticas, dados sintéticos, Harmonica, uma rede gravimétrica publicada e uma compilação já reduzida. Falta validar o fluxo das leituras de campo à grade final de anomalia.
+
 [English](../en/11_gravimetria.md) · [Español](../es/11_gravimetria.md) · [Português](../pt/11_gravimetria.md)
 
 ## Da leitura instrumental à anomalia
@@ -30,7 +34,7 @@ A etapa do gravímetro subtrai a contribuição fornecida ou sintetizada em mGal
 
 A comparação horária a 0°, 30°, 50° e 70° N durante 30 dias em janeiro de 2024 deu diferença absoluta máxima de 4,59 µGal e RMS por local de 1,03–1,38 µGal frente ao ETERNA PREDICT 3.4 com HW95. As duas previsões usaram o mesmo fator de 1,16 para a maré lunissolar da Terra sólida. Longman é uma opção inicial adequada à precisão típica de exploração de 10–50 µGal. Se a correção admitir erro de poucos µGal, forneça um canal de maré de um modelo adequado ao local e considere a carga oceânica quando pertinente. [Wenzel (1996), ETERNA](https://publikationen.bibliothek.kit.edu/188396).
 
-A opção multibase estima a gravidade da estação junto com um intercepto e uma deriva linear por circuito. Selecione pelo menos uma base absoluta exata e repita estações suficientes em tempos distintos para determinar a rede. Os erros padrão da leitura definem os pesos de variância inversa. O resíduo é a observação menos a predição após retirar a maré. A marca usa o resíduo dividido pelo erro padrão ajustado por alavancagem e o erro formal por estação assume erros de leitura independentes. Uma base exata tem erro formal zero. A base de levantamento publica os valores ajustados e todos os diagnósticos por leitura. A receita registra as entradas e os parâmetros de correção. [Exemplos de gravimetria conectada](../../guides/pt/gravity_workflow.md).
+A opção multibase estima a gravidade da estação junto com um intercepto e uma deriva linear por circuito. Selecione pelo menos uma base absoluta exata e repita estações suficientes em tempos distintos para determinar a rede. Os erros padrão da leitura definem os pesos de variância inversa. O resíduo é a observação menos a predição após retirar a maré. A marca usa o resíduo dividido pelo erro padrão ajustado por alavancagem e o erro formal por estação assume erros de leitura independentes. Uma base exata tem erro formal zero. A base de levantamento publica os valores ajustados e todos os diagnósticos por leitura. A receita registra as entradas e os parâmetros de correção. [Exemplos de gravimetria conectada (em desenvolvimento)](../../guides/pt/gravity_workflow.md).
 
 ## Bouguer marinha e costeira
 
@@ -38,7 +42,7 @@ O modelo costeiro usa o nível médio do mar como plano zero e a profundidade da
 
 O modelo completo usa um MDE orientado ao norte, com cotas positivas para cima para terreno e fundo. A rocha acima de zero contribui com densidade ρrocha. O fundo submerso contribui com um déficit de densidade ρágua − ρrocha entre o fundo e zero. Ambos os componentes afetam todas as estações, inclusive as terrestres próximas da costa. Com P como efeito com sinal dos prismas e T = A − P, a anomalia completa é FAA − A + T − B = FAA − P − B. Bullard B aplica o polinômio terrestre à espessura local e o escala pela densidade com sinal de cada meio. É uma aproximação local de curvatura. Avalie a sensibilidade à extensão finita e à resolução do MDE.
 
-Use as densidades padrão de 2670 kg/m³ para rocha e 1030 kg/m³ para água no modo costeiro. O plano de referência representa a superfície da água. Lagos elevados exigem um modelo que represente sua superfície de água separadamente. Revise o sinal da batimetria, as unidades em metros e a cobertura do fundo submerso. [Exemplo conectado de bacia costeira](../../guides/pt/gravity_workflow.md#bouguer-marinha-e-costeira).
+Use as densidades padrão de 2670 kg/m³ para rocha e 1030 kg/m³ para água no modo costeiro. O plano de referência representa a superfície da água. Lagos elevados exigem um modelo que represente sua superfície de água separadamente. Revise o sinal da batimetria, as unidades em metros e a cobertura do fundo submerso. [Exemplo conectado de bacia costeira (em desenvolvimento)](../../guides/pt/gravity_workflow.md#bouguer-marinha-e-costeira).
 
 ## Perfis poligonais
 

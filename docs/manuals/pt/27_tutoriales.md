@@ -18,7 +18,7 @@ No repositório, com Core e extras necessários instalados:
 
 Cada destino precisa ser novo para preservar execuções anteriores. Escolher caminhos apropriados à máquina. Não copiar literalmente a pasta de outro usuário nem sobrescrever seu workspace.
 
-O [tutorial visual de gravimetria](../../guides/pt/gravity_workflow.md) percorre o trabalho conectado das leituras calibradas em CSV à grade filtrada, com verificações numéricas.
+O [tutorial visual de gravimetria (em desenvolvimento)](../../guides/pt/gravity_workflow.md) percorre o trabalho conectado das leituras calibradas em CSV à grade filtrada, com verificações numéricas.
 
 ## Tutorial A. Base e canais
 

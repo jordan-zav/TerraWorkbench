@@ -245,6 +245,8 @@ def analyze(args):
         report["ranges"][key] = [float(np.nanmin(values)), float(np.nanmax(values))]
     (args.work / "metrics.json").write_text(json.dumps(report, ensure_ascii=False, indent=2),
                                             encoding="utf-8")
+    if args.metrics_only:
+        return
     np.savez_compressed(args.work / "kemess-grid.npz", x=gx, y=gy, rmi=rmi)
     output = args.output
     maps(output / "kemess-comparison-level.png", gx, gy,
@@ -276,6 +278,7 @@ def main():
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--selected", choices=["750x2500", "850x2000", "900x2500"], default="750x2500")
+    parser.add_argument("--metrics-only", action="store_true", help="Compare numbers without rendering figures")
     args = parser.parse_args()
     for directory in args.work, args.output:
         directory.mkdir(parents=True, exist_ok=True)

@@ -1,5 +1,9 @@
 # Gravimetria conectada no QGIS
 
+> **Em desenvolvimento** · Ferramentas completas. Validação com um levantamento real em andamento.
+>
+> As verificações abrangem fórmulas analíticas, dados sintéticos, Harmonica, uma rede gravimétrica publicada e uma compilação já reduzida. Falta validar o fluxo das leituras de campo à grade final de anomalia.
+
 [English](../en/gravity_workflow.md) · [Español](../es/gravity_workflow.md) · [Português](../pt/gravity_workflow.md)
 
 Baixe o [CSV sintético](../../../sample_data/synthetic/gravity_workflow.csv) e o [MDE](../../../sample_data/synthetic/gravity_dem.tif). Os exemplos CC0 usam 56 leituras simuladas, um SRC projetado local e uma base conhecida. As capturas usam QGIS 3.44.12. Se o levantamento já tiver gravidade absoluta corrigida, comece a redução na gravidade normal. Ao final há um exemplo público pequeno.

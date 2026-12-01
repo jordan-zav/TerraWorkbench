@@ -1,5 +1,9 @@
 # Connected airborne radiometry in QGIS
 
+> **In development** · Full toolset available. Validation with a real survey is in progress.
+>
+> Comparison with published Hydraulic products gave K r = 0.95, eTh r = 0.84 and eU r = 0.66. End-to-end validation is pending, and the Hydraulic filtering recipe remains unpublished.
+
 [English](../en/radiometry_workflow.md) · [Español](../es/radiometry_workflow.md) · [Português](../pt/radiometry_workflow.md)
 
 Build a reviewed survey job from airborne gamma windows to concentrations, absorbed dose rate, ratios and a potassium grid. The job publishes aligned channel versions and records the inputs, parameters and processing history. Each form below was captured with the CC0 teaching data in QGIS 3.44.12.

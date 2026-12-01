@@ -1,5 +1,9 @@
 # 11. Gravimetría terrestre, redes y modelos 2D
 
+> **En desarrollo** · Herramientas completas. Validación con un levantamiento real en curso.
+>
+> Las comprobaciones cubren fórmulas analíticas, datos sintéticos, Harmonica, una red gravimétrica publicada y una compilación ya reducida. Queda pendiente validar desde las lecturas de campo hasta la grilla final de anomalía.
+
 [English](../en/11_gravimetria.md) · [Español](../es/11_gravimetria.md) · [Português](../pt/11_gravimetria.md)
 
 ## De la lectura instrumental a una anomalía
@@ -30,7 +34,7 @@ El paso del gravímetro resta la contribución suministrada o sintetizada en mGa
 
 La comparación horaria a 0°, 30°, 50° y 70° N durante 30 días de enero de 2024 dio una diferencia absoluta máxima de 4,59 µGal y un RMS por sitio de 1,03–1,38 µGal frente a ETERNA PREDICT 3.4 con HW95. Ambas predicciones usaron el mismo factor de 1,16 para la marea lunisolar de la Tierra sólida. Longman es adecuado como opción inicial para la precisión típica de exploración de 10–50 µGal. Si el presupuesto de error de la corrección es de pocos µGal, suministra un canal de marea de un modelo adecuado al sitio e incluye la carga oceánica cuando corresponda. [Wenzel (1996), ETERNA](https://publikationen.bibliothek.kit.edu/188396).
 
-La opción multibase estima la gravedad de estación junto con un intercepto y una deriva lineal por circuito. Selecciona al menos una base absoluta exacta y repite suficientes estaciones en tiempos distintos para determinar la red. Los errores estándar de lectura fijan los pesos de varianza inversa. El residuo es la observación menos la predicción una vez retirada la marea. La marca usa el residuo dividido por su error estándar ajustado por apalancamiento y el error formal por estación supone errores de lectura independientes. Una base exacta tiene error formal cero. La base de levantamiento publica los valores ajustados y todos los diagnósticos por lectura. La receta registra las entradas y los parámetros de corrección. [Ejemplos de gravimetría conectada](../../guides/es/gravity_workflow.md).
+La opción multibase estima la gravedad de estación junto con un intercepto y una deriva lineal por circuito. Selecciona al menos una base absoluta exacta y repite suficientes estaciones en tiempos distintos para determinar la red. Los errores estándar de lectura fijan los pesos de varianza inversa. El residuo es la observación menos la predicción una vez retirada la marea. La marca usa el residuo dividido por su error estándar ajustado por apalancamiento y el error formal por estación supone errores de lectura independientes. Una base exacta tiene error formal cero. La base de levantamiento publica los valores ajustados y todos los diagnósticos por lectura. La receta registra las entradas y los parámetros de corrección. [Ejemplos de gravimetría conectada (en desarrollo)](../../guides/es/gravity_workflow.md).
 
 ## Bouguer marina y costera
 
@@ -38,7 +42,7 @@ El modelo costero usa el nivel medio del mar como plano cero y una profundidad d
 
 El modelo completo usa un MDE orientado al norte, con alturas positivas hacia arriba para terreno y fondo. La roca sobre cero contribuye con densidad ρroca. El fondo sumergido contribuye con un déficit de densidad ρagua − ρroca entre el fondo y cero. Ambos componentes afectan a todas las estaciones, incluidas las de tierra cerca de la costa. Con P como efecto firmado de prismas y T = A − P, la anomalía completa es FAA − A + T − B = FAA − P − B. Bullard B aplica el polinomio terrestre al espesor local y lo escala por la densidad con signo de cada medio. Es una aproximación de curvatura local. Evalúa la sensibilidad a la extensión finita y resolución del MDE.
 
-Usa las densidades iniciales de 2670 kg/m³ para roca y 1030 kg/m³ para agua en modo costero. El plano de referencia representa la superficie del agua. Los lagos elevados requieren un modelo que represente su superficie de agua por separado. Revisa el signo de batimetría, las unidades en metros y la cobertura del fondo sumergido. [Ejemplo conectado de cuenca costera](../../guides/es/gravity_workflow.md#bouguer-marina-y-costera).
+Usa las densidades iniciales de 2670 kg/m³ para roca y 1030 kg/m³ para agua en modo costero. El plano de referencia representa la superficie del agua. Los lagos elevados requieren un modelo que represente su superficie de agua por separado. Revisa el signo de batimetría, las unidades en metros y la cobertura del fondo sumergido. [Ejemplo conectado de cuenca costera (en desarrollo)](../../guides/es/gravity_workflow.md#bouguer-marina-y-costera).
 
 ## Perfiles poligonales
 

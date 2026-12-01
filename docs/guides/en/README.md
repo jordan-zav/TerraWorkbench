@@ -15,8 +15,8 @@ Scope: these are interface tutorials, not scientific or field validation. Review
 
   [Geoscience BC download page](https://www.geosciencebc.com/projects/2017-sea02/) · [Which ZIP to download and how to prepare the Kemess CSV](../../datasets/search_phase_iii.md#download-and-prepare-kemess)
 
-- [Connected gravity in QGIS](gravity_workflow.md)
-- [Connected airborne radiometry in QGIS](radiometry_workflow.md)
+- [Connected gravity in QGIS (in development)](gravity_workflow.md)
+- [Connected airborne radiometry in QGIS (in development)](radiometry_workflow.md)
 
 ![TerraWorkbench workflow](../images/workflow.svg)
 

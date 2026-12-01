@@ -8,6 +8,7 @@ from pathlib import Path
 import sys
 from types import SimpleNamespace
 from tempfile import mkdtemp
+from unittest.mock import patch
 
 
 def main():
@@ -40,7 +41,7 @@ def main():
     from qgis.PyQt.QtCore import QLibraryInfo, QSettings, QTranslator
     from qgis.PyQt.QtGui import QColor, QFont, QFontDatabase
     from qgis.PyQt.QtWidgets import (
-        QFileDialog, QHBoxLayout, QLabel, QTableWidgetItem, QVBoxLayout, QWidget,
+        QFileDialog, QHBoxLayout, QLabel, QMessageBox, QTableWidgetItem, QVBoxLayout, QWidget,
     )
     from qgis.core import (
         Qgis, QgsApplication, QgsCoordinateReferenceSystem, QgsProject, QgsRasterLayer,
@@ -80,6 +81,8 @@ def main():
     from TerraWorkbench.ui.workflow_dock import FilterStackDock, PipelineStep, run_filter_stack
     from TerraWorkbench.qgis_plugin.survey_map_layers import add_survey_map
     from TerraWorkbench.qgis_plugin.georamp import apply_default_ramp
+    from TerraWorkbench.qgis_plugin.hillshade import ShadeStyle, apply_effect, visual_statistics
+    from TerraWorkbench.qgis_plugin.processing_history import layer_history
     from TerraWorkbench.qgis_plugin.data_import import import_survey_grid
     from TerraWorkbench.terraworkbench_core.survey_jobs import create_survey_job, run_survey_job
     from TerraWorkbench.terraworkbench_core.survey_store import SurveyStore
@@ -100,7 +103,7 @@ def main():
     controls = (19130, 19144, 19150, 19153, 19160, 19163, 19170, 19173, 19180, 19183,
                 19190, 19200, 19210, 19220, 19231, 19242, 19252)
     map_stems = {"01-survey", "05-select-controls", "07-grid-result", "08-rtp-result",
-                 "08-tilt-result", "09-cgg-result"}
+                 "08-tilt-result", "08-rtp-zoom", "09-cgg-result"}
 
     def capture(widget, stem, width=920, height=620, *, close=True):
         if not args.tilt_forms_only or stem in {"08-stack", "08-stack-sw"}:
@@ -149,6 +152,8 @@ def main():
         name = wizard.channels.item(index, 0).text()
         if name in roles:
             combo(wizard.channels.cellWidget(index, 2), roles[name])
+        if name == "line":
+            combo(wizard.channels.cellWidget(index, 1), "integer")
         if name == "fiducial":
             wizard.channels.setItem(index, 3, QTableWidgetItem("s"))
     wizard.refresh_preview()
@@ -182,10 +187,11 @@ def main():
     layers = add_survey_map(project, store, database, "Kemess", package)
     flight, tie = layers["flight_lines"], layers["tie_lines"]
     assert tie.featureCount() == 17, tie.featureCount()
+    boundary = layers["survey_boundary"]
     bounds = QgsRectangle(flight.extent())
     bounds.scale(1.08)
-    capture(map_widget([tie, flight],
-                       [flight.name() + " · 162", tie.name() + " · 17", "562 355 · EPSG:26909"],
+    capture(map_widget([tie, flight, boundary],
+                       [flight.name() + " · 162", tie.name() + " · 17", boundary.name(), "562 355 · EPSG:26909"],
                        bounds), "01-survey", 940, 650)
 
     owner = QWidget()
@@ -194,11 +200,13 @@ def main():
     owner.refresh_channels = lambda: None
     nav = {"x": "x_nad83_9n", "y": "y_nad83_9n", "line": "line"}
 
-    def step(operation, label, previous, channels, parameters, stem):
+    def step(operation, label, previous, channels, parameters, stem, *, initial_stem=None):
         form = SurveyStepDialog(owner, operation, previous)
         for key, value in channels.items():
             if key in form.fields:
                 combo(form.fields[key], value)
+        if initial_stem:
+            capture(form, initial_stem, 940, 810, close=False)
         for key, value in parameters.items():
             editor = form.parameters[key]
             if hasattr(editor, "setValue"):
@@ -255,7 +263,7 @@ def main():
     tie.selectAll()
     ids = sorted(int(float(feature["line_id"])) for feature in tie.selectedFeatures())
     assert ids == list(controls), ids
-    capture(map_widget([tie, flight], [tie.name() + " · 17", ", ".join(map(str, ids))],
+    capture(map_widget([tie, flight, boundary], [tie.name() + " · 17", ", ".join(map(str, ids))],
                        bounds), "05-select-controls", 940, 650)
     calibration = SurveyCalibrationDialog(owner, database)
     combo(calibration.fields["line"], "line")
@@ -282,8 +290,9 @@ def main():
                    {"method": "traverse_pchip", "cell_size": 50, "blanking_distance": 500,
                     "max_line_gap": 500, "max_sample_gap": 100}, "06-support")
     micro = step("microlevel", "Microlevel", [support], {**nav, "value": lev},
-                 {"grid_step": "PCHIP", "line_azimuth": 55, "across_wavelength": args.across,
-                  "along_wavelength": 2500}, "06-micro")
+                 {"grid_step": "PCHIP", "line_azimuth": 55, "across_wavelength": args.across, "along_wavelength": 2500},
+                 "06-micro", initial_stem="06-micro-defaults")
+    print("Microlevel recipe:", micro, flush=True)
     if "micro" not in state:
         record, _ = run_survey_job(store, create_survey_job(store, database, [support, micro]))
         state["micro"] = record["steps"][1]
@@ -293,7 +302,7 @@ def main():
     captures(["line", lev, mlev, removed], "06-micro-result",
              filter_channel="line", filter_values=("10403",))
 
-    target = args.work / "Kemess_RMI.tif"
+    target = args.work / "Kemess RMI.tif"
     process = SurveyPointGriddingAlgorithm({
         "workspace": str(store.root), "database": database, **nav, "value": mlev,
         "crs": crs.authid(), "transverse_gradient": "transgrad", "filters": {},
@@ -314,11 +323,11 @@ def main():
         print("Run final QGIS geoprocessing grid", flush=True)
         processing.run(process, {**gridding, "OUTPUT": str(target)})
 
-    rmi = QgsRasterLayer(str(target), "Kemess · RMI")
+    rmi = QgsRasterLayer(str(target), target.stem)
     assert rmi.isValid()
     project.addMapLayer(rmi)
     apply_default_ramp(rmi)
-    capture(map_widget([rmi], ["RMI · 50 m · nT", "EPSG:26909"], rmi.extent()),
+    capture(map_widget([rmi], [rmi.name(), "50 m · nT · EPSG:26909"], rmi.extent()),
             "07-grid-result", 940, 650)
     rtp_id, tilt_id = "terraworkbench:reduction_to_pole_igrf", "terraworkbench:tilt"
     field = {"FIELD_MODE": 0, "INCLINATION": 75.15, "DECLINATION": 19.11}
@@ -345,17 +354,28 @@ def main():
     capture(dock, "08-stack", 780, 760, close=False)
     dock.final_extent_edit.setText("633620,642620,6307977,6316977")
     capture(dock, "08-stack-sw", 780, 760, close=False)
-    dock.close()
     if args.tilt_forms_only:
+        dock.close()
         return
+    dock.final_extent_edit.clear()
+    dock.output_directory.setText(str(profile / "stack-full"))
+    with (patch.object(QMessageBox, "information", return_value=QMessageBox.Ok),
+          patch.object(QMessageBox, "critical", side_effect=lambda *a: print(a[-1], flush=True))):
+        dock.run_stack()
+    tilt_layer = project.mapLayersByName("Kemess RMI > RTP > TDR")[0]
+    stack_outputs = [stage["path"] for stage in dock.last_stages[1:]]
     report = {}
     for cutoff in (0, 250):
         for name, extent in (("full", None), ("SW", QgsRectangle(633620, 6307977, 642620, 6316977))):
             short = f"{cutoff}-{name}"
             destination = profile / ("stack-" + short)
             run_steps = [rtp, PipelineStep(tilt_id, {**tilt.parameters, "LOWPASS": cutoff})]
-            _, outputs = run_filter_stack(rmi, 1, run_steps, output_directory=destination,
-                                          keep_intermediate=True, final_extent=extent)
+            destination.mkdir()
+            if short == "0-full":
+                outputs = stack_outputs
+            else:
+                _, outputs = run_filter_stack(rmi, 1, run_steps, output_directory=destination,
+                                              keep_intermediate=True, final_extent=extent)
             joint = processing.run("terraworkbench:rtp_tilt", {
                 "INPUT": rmi, **field, "TILT_HORIZONTAL_METHOD": 1, "TILT_LOWPASS": cutoff,
                 **({"FINAL_EXTENT": "633620,642620,6307977,6316977 [EPSG:26909]"} if extent else {}),
@@ -370,15 +390,21 @@ def main():
                 report[short][key] = {"max_error": float(np.nanmax(np.abs(a - b))),
                                       "range": [float(np.nanmin(a)), float(np.nanmax(a))]}
     (args.work / ("spectral-" + args.language + ".json")).write_text(json.dumps(report, indent=2))
-    for stem, name, alg in (("rtp", "01_reduction_to_pole_igrf.tif", rtp_id),
-                            ("tilt", "02_tilt.tif", tilt_id)):
-        layer = QgsRasterLayer(str(profile / "stack-0-full" / name), stem.upper())
-        apply_default_ramp(layer, alg)
+    rtp_layer = QgsRasterLayer(stack_outputs[0], "Kemess RMI > RTP")
+    apply_default_ramp(rtp_layer, rtp_id)
+    for stem, layer, unit in (("rtp", rtp_layer, "nT"), ("tilt", tilt_layer, "°")):
         shading = layer.renderer()
         if stem == "tilt":
             assert abs(shading.classificationMin()) <= 90 and abs(shading.classificationMax()) <= 90
-        capture(map_widget([layer], [stem.upper() + (" · °" if stem == "tilt" else " · nT"),
-                                     "EPSG:26909"], layer.extent()), "08-" + stem + "-result", 940, 650)
+        capture(map_widget([layer], [layer.name(), unit, "EPSG:26909"], layer.extent()),
+                "08-" + stem + "-result", 940, 650)
+
+    shade = QgsRasterLayer(stack_outputs[0], "Hillshade")
+    apply_effect(rtp_layer, shade, ShadeStyle(), visual_statistics(rtp_layer))
+    zoom = QgsRectangle(636100, 6322450, 637450, 6323400)
+    shade_label = text("Visual hillshade", "Sombreado visual", "Sombreamento visual")
+    capture(map_widget([shade, rtp_layer], [rtp_layer.name(), shade_label, "EPSG:26909"], zoom),
+            "08-rtp-zoom", 940, 650)
 
     filename, = args.grids.glob("Search_III_50m_MAGge_RMI_2017_HeliMAG_UTM09n.*")
     # Open the regular Qt chooser offscreen with its local navigation hidden.
@@ -430,6 +456,19 @@ def main():
             state["mvi"] = record["steps"][0]
             checkpoint()
         captures(["line", "rmi_flights", *state["mvi"]["channels"].values()], "10-mvi-result")
+
+    combo(dock.layer_combo, tilt_layer.id())
+    history = layer_history(tilt_layer)
+    steps = history["steps"]
+    print("Tilt history:", [(entry["kind"], entry["tool"]) for entry in steps], flush=True)
+    assert {"source", "database"} <= {entry["kind"] for entry in steps}
+    assert [entry["tool"] for entry in steps[-3:]] == [
+        "terraworkbench:grid_survey_points", rtp_id, tilt_id,
+    ]
+    capture(dock.show_processing_history(), "11-history", 1280, 650)
+    dock.close()
+    project.clear()
+    print("Kemess capture complete:", args.language, flush=True)
 
 
 if __name__ == "__main__":
