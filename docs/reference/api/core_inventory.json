@@ -590,18 +590,18 @@
     {
       "module": "cli",
       "chapter": "25_api_workflows.md",
-      "source_sha256": "afbd377db4455b8072eac7a40d9d614285b60a462604277e884a2903c1d6aa85",
+      "source_sha256": "b5ba8356908be64855c854852cc0fd7cbd8bbbb68b1337c21d0e5c8de14ed5f1",
       "description": "Headless JSON CLI. Exit: 0 success, 2 input, 3 dependency, 4 I/O,\n5 execution failure, 130 cancellation. Diagnostics go to stderr.\n\nRun/validate accept a core workflow (steps), a versioned survey job (--workspace),\nor registered operation parameters (--operation). Grid evaluates explicit query\naxes in metres; no domain, cell size or CRS is inferred.",
       "summary": "Headless JSON CLI. Exit: 0 success, 2 input, 3 dependency, 4 I/O, 5 execution failure, 130 cancellation. Diagnostics go to stderr.",
       "definitions": [
         {
           "name": "main",
-          "line": 131,
+          "line": 169,
           "signature": "main(argv: list[str] | None=None)",
-          "description": "Return a process exit code; stdout contains one JSON document per request.",
+          "description": "Return a process exit code and emit JSON for subcommand requests.",
           "description_origin": "source_docstring",
           "fields": [],
-          "summary": "Return a process exit code; stdout contains one JSON document per request."
+          "summary": "Return a process exit code and emit JSON for subcommand requests."
         }
       ],
       "operations": []

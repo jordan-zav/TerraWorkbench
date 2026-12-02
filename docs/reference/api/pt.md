@@ -732,7 +732,7 @@ axes in metres; no domain, cell size or CRS is inferred.
 
     main(argv: list[str] | None=None)
 
-Return a process exit code; stdout contains one JSON document per request.
+Return a process exit code and emit JSON for subcommand requests.
 
 
 ## compact_magnetics
