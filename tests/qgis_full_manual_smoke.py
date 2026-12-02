@@ -10,7 +10,10 @@ import sys
 import tempfile
 from unittest.mock import patch
 
-from manual_network_fixture import raw_docs_base
+try:
+    from tests.manual_network_fixture import raw_docs_base
+except ModuleNotFoundError:
+    from manual_network_fixture import raw_docs_base
 
 SOURCE = Path(__file__).resolve().parents[1]
 ROOT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parents[1]

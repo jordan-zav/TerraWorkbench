@@ -2,7 +2,10 @@
 
 import pytest
 
-from manual_network_fixture import raw_docs_base
+try:
+    from tests.manual_network_fixture import raw_docs_base
+except ModuleNotFoundError:
+    from manual_network_fixture import raw_docs_base
 from ui import _paths
 from ui.manual_images import ImageCache, figure_placeholder
 

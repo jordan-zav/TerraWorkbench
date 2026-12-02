@@ -611,6 +611,7 @@ tests/data/regularization_profiles/uniform_l1_active.npz
 tests/data/regularization_profiles/uniform_l2.npz
 tests/data/regularization_profiles/uniform_mixed_active.npz
 tests/fixtures/core_r2_inversion.json
+tests/manual_network_fixture.py
 tests/qgis_basic_processing_smoke.py
 tests/qgis_campaign_flow_smoke.py
 tests/qgis_channel_filters_smoke.py
