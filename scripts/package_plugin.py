@@ -290,7 +290,7 @@ def runtime_document(relative: str) -> bool:
         and path.suffix == ".md"
         or path.parts[:3] == ("docs", "manuals", "assets") and path.suffix == ".svg"
         or path.parts[:2] == ("docs", "guides")
-        and path.suffix in (".md", ".txt", ".json")
+        and path.suffix in (".md", ".txt")
     )
 
 

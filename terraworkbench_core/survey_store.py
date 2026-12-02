@@ -58,13 +58,17 @@ def available_name(base, used):
 
 
 def _check_name(db, table, name, *, database=None, exclude=None):
-    query = f"SELECT id FROM {table} WHERE name=?"
-    args = (name,)
-    if database is not None:
-        query += " AND database_id=?"
-        args += (database,)
+    if table == "databases":
+        query, args = "SELECT id FROM databases WHERE name=?", (name,)
+    elif table == "channels":
+        if database is None:
+            query, args = "SELECT id FROM channels WHERE name=?", (name,)
+        else:
+            query, args = "SELECT id FROM channels WHERE name=? AND database_id=?", (name, database)
+    else:
+        raise ValueError(f"Unknown catalogue table: {table}")
     if any(row[0] != exclude for row in db.execute(query, args)):
-        kind = "database" if database is None else "channel"
+        kind = "database" if table == "databases" else "channel"
         raise ValueError(f"This {kind} name is already in use (including archived entries).")
 
 
@@ -385,14 +389,9 @@ class SurveyStore:
                     raise ValueError("Unknown database")
                 metadata = json.loads(row[0])
                 args = (database_id,)
-                channels = "SELECT id FROM channels WHERE database_id=?"
-                if channel is None:
-                    if not metadata.get("archived"):
-                        raise ValueError("Archive the database before permanently deleting it.")
-                else:
-                    channels += " AND name=?"
-                    args += (channel,)
-                    item = db.execute(channels, args).fetchone()
+                if channel is not None:
+                    item = db.execute("SELECT id FROM channels WHERE database_id=? AND name=?",
+                                      (database_id, channel)).fetchone()
                     if item is None or item[0] not in metadata.get("archived_channels", ()):
                         raise ValueError("Archive the channel before permanently deleting it.")
                     channel_id = item[0]
@@ -401,20 +400,30 @@ class SurveyStore:
                         raise ValueError("Channel has an assigned role; assign a replacement first")
                     metadata["archived_channels"].remove(channel_id)
                     metadata.get("channel_formats", {}).pop(channel_id, None)
-                selected = f"channel_id IN ({channels})"
-                paths = {row[0] for row in db.execute(f"SELECT DISTINCT path FROM versions WHERE {selected}", args)}
-                fields = {row[0] for row in db.execute(
-                    f"""SELECT DISTINCT field FROM versions WHERE {selected}
-                    AND json_extract(provenance, '$.operation')='gdb_open_archive'""", args)}
-                if channel is not None:
+                    channel_args = (channel_id,)
+                    paths = {row[0] for row in db.execute(
+                        "SELECT DISTINCT path FROM versions WHERE channel_id=?", channel_args)}
+                    fields = {row[0] for row in db.execute(
+                        """SELECT DISTINCT field FROM versions WHERE channel_id=?
+                        AND json_extract(provenance, '$.operation')='gdb_open_archive'""", channel_args)}
                     removed = [dict(version, name=channel, database_id=database_id) for version in db.execute(
-                        f"""SELECT v.id, v.number, v.provenance, v.created, c.unit
-                        FROM versions v JOIN channels c ON c.id=v.channel_id WHERE {selected}""", args)]
+                        """SELECT v.id, v.number, v.provenance, v.created, c.unit
+                        FROM versions v JOIN channels c ON c.id=v.channel_id WHERE v.channel_id=?""",
+                        channel_args)]
+                    db.execute("DELETE FROM versions WHERE channel_id=?", channel_args)
+                    db.execute("DELETE FROM channels WHERE id=?", channel_args)
                 else:
+                    if not metadata.get("archived"):
+                        raise ValueError("Archive the database before permanently deleting it.")
+                    paths = {row[0] for row in db.execute(
+                        """SELECT DISTINCT path FROM versions WHERE channel_id IN
+                        (SELECT id FROM channels WHERE database_id=?)""", args)}
                     paths.update(self._database_result_paths(db, database_id))
-                db.execute(f"DELETE FROM versions WHERE {selected}", args)
-                db.execute(f"DELETE FROM channels WHERE id IN ({channels})", args)
-                self._delete_gdb_rows(db, database_id, None if channel is None else fields)
+                    fields = None
+                    db.execute("""DELETE FROM versions WHERE channel_id IN
+                        (SELECT id FROM channels WHERE database_id=?)""", args)
+                    db.execute("DELETE FROM channels WHERE database_id=?", args)
+                self._delete_gdb_rows(db, database_id, fields)
                 if channel is None:
                     db.execute("DELETE FROM events WHERE database_id=?", args)
                     db.execute("DELETE FROM databases WHERE id=?", args)
@@ -422,7 +431,7 @@ class SurveyStore:
                     db.execute("UPDATE databases SET metadata=? WHERE id=?", (json.dumps(metadata), database_id))
                     db.execute(
                         """DELETE FROM events WHERE database_id=? AND action IN ('archive', 'restore')
-                        AND json_extract(details, '$.channel')=?""", args,
+                        AND json_extract(details, '$.channel')=?""", (database_id, channel),
                     )
                     self._event(db, database_id, "delete_archived_channel", {"versions": removed})
                 exclusive = [
@@ -491,20 +500,31 @@ class SurveyStore:
     def _delete_gdb_rows(db, database_id, fields):
         """Attached archives predate foreign keys to the survey catalogue."""
         tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-        for table in ("gdb_archives", "gdb_channels", "gdb_lines", "gdb_channel_lines"):
-            if table not in tables:
-                continue
-            if fields is None:
-                db.execute(f"DELETE FROM {table} WHERE database_id=?", (database_id,))
-            elif table in ("gdb_channels", "gdb_channel_lines"):
-                # Native names are the channel names in the archive manifest.
-                column = "name" if table == "gdb_channels" else "channel"
-                manifest = db.execute("SELECT metadata_json FROM gdb_archives WHERE database_id=?", (database_id,)).fetchone()
-                if manifest:
-                    names = [entry["name"] for entry in json.loads(manifest[0])["channels"]
-                             if entry["archive_field"] in fields]
-                    db.executemany(f"DELETE FROM {table} WHERE database_id=? AND {column}=?",
-                                   ((database_id, name) for name in names))
+        if fields is None:
+            queries = {
+                "gdb_archives": "DELETE FROM gdb_archives WHERE database_id=?",
+                "gdb_channels": "DELETE FROM gdb_channels WHERE database_id=?",
+                "gdb_lines": "DELETE FROM gdb_lines WHERE database_id=?",
+                "gdb_channel_lines": "DELETE FROM gdb_channel_lines WHERE database_id=?",
+            }
+            for table, query in queries.items():
+                if table in tables:
+                    db.execute(query, (database_id,))
+            return
+        if not fields or "gdb_archives" not in tables:
+            return
+        manifest = db.execute("SELECT metadata_json FROM gdb_archives WHERE database_id=?",
+                              (database_id,)).fetchone()
+        if manifest:
+            channels = [(database_id, entry["name"]) for entry in json.loads(manifest[0])["channels"]
+                        if entry["archive_field"] in fields]
+            queries = {
+                "gdb_channels": "DELETE FROM gdb_channels WHERE database_id=? AND name=?",
+                "gdb_channel_lines": "DELETE FROM gdb_channel_lines WHERE database_id=? AND channel=?",
+            }
+            for table, query in queries.items():
+                if table in tables:
+                    db.executemany(query, channels)
 
     def archive(self, database_id, channel=None, *, archived=True):
         """Reversible catalogue removal; source files and all versions are retained."""

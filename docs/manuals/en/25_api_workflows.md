@@ -45,9 +45,9 @@ See [workflows](../../guides/core_workflows.md), [artificial layer recipe](../..
 
 ## Installed package, stable API and command line
 
-The distribution terraworkbench 1.2.0 installs the import terraworkbench_core and two equivalent command entries: terraworkbench and python -m terraworkbench_core. It does not install QGIS, Qt or the plugin. The commands below install it from the release source archive in an isolated environment; from a checkout, use python -m pip install . instead. Base requirements are Python >=3.10, NumPy >=1.23,<3 and SciPy >=1.12,<2. SciPy 1.8 is unsupported. SimPEG and MIRAGE require Python >=3.11; on 3.10 the extra markers exclude those engines rather than making inversion available.
+The distribution terraworkbench 1.2.0 installs the import terraworkbench_core and two equivalent command entries: terraworkbench and python -m terraworkbench_core. It does not install QGIS, Qt or the plugin. Install from PyPI in an isolated Python environment. From a source checkout, use python -m pip install . Base requirements are Python >=3.10, NumPy >=1.23,<3 and SciPy >=1.12,<2. SciPy 1.8 is unsupported. SimPEG and MIRAGE require Python >=3.11; on 3.10 the extra markers exclude those engines rather than making inversion available.
 
-    python -m pip install "terraworkbench @ https://github.com/jordan-zav/TerraWorkbench/archive/refs/tags/v1.2.0.zip"
+    python -m pip install terraworkbench
     python -m pip install "terraworkbench[storage,tables,coordinates,kml,export,inversion,lineaments]"
     python -m pip install "terraworkbench[all]"
 
@@ -157,7 +157,7 @@ Import options use columns as a list of ColumnSpec objects, for example [{"name"
 
 Success emits one JSON document on stdout and exit 0; --help emits text. Progress, warnings and diagnostics use stderr. Failure leaves stdout without result JSON and writes an error diagnostic containing error, message and exit_code to stderr, possibly after library warnings. The whole stderr stream need not be one JSON object. Codes are 2 invalid arguments/input, 3 optional dependency, 4 I/O, 5 execution, 130 cancellation. Non-finite grid cells are JSON null. The historical python -m terraworkbench_core.inversion entry remains. Inversion requires a new output folder; source data are not overwritten.
 
-Jobs pin versions and permit references only to earlier steps. Connected jobs cover magnetics (including susceptibility/MVI) and gravity reduction, leveling and gridding. Radiometry uses individual tools. Output budgets are not a bound on total solver memory. Lower RMS is neither field calibration acceptance nor geological recovery.
+Jobs pin versions and permit references only to earlier steps. Connected jobs cover magnetics (including susceptibility and MVI), gravity (including reduction, leveling and gridding) and [gamma-ray spectrometry](../../guides/en/radiometry_workflow.md) (IAEA-TECDOC-1363). Output budgets are not a bound on total solver memory. Lower RMS is neither field calibration acceptance nor geological recovery.
 
 ---
 

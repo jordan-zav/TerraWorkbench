@@ -64,8 +64,10 @@ def forbidden_path(relative):
         or parts[:2] == ("docs", "development")
         or parts[0] == "reproducibility"
         or parts[:2] == ("sample_data", "nrcan")
-        or parts[:2] == (".github", "workflows")
-        and relative != ".github/workflows/public-ci.yml"
+        or (parts[:2] == (".github", "workflows") and relative not in {
+            ".github/workflows/public-ci.yml",
+            ".github/workflows/publish-core.yml",
+        })
         or relative in PRIVATE_RECORDS
         or relative in DEVELOPMENT_FILES
         or relative in ("assets/branding/logo.psd", "assets/branding/logo.jpg")

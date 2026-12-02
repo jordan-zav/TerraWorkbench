@@ -6846,13 +6846,13 @@
     {
       "module": "survey_properties",
       "chapter": "05_bases_canales.md",
-      "source_sha256": "af772d0c67e8cd23e3c526bf8572e550e4e876b7030fae46b651e062ad46e631",
+      "source_sha256": "e629983c4853d2bc88c8ac64cf0e9b8ff11b20630ce3093015e391a48800fe79",
       "description": "Read-only survey inventory, cached by catalogue snapshot; no Qt imports.",
       "summary": "Read-only survey inventory, cached by catalogue snapshot; no Qt imports.",
       "definitions": [
         {
           "name": "survey_properties",
-          "line": 304,
+          "line": 331,
           "signature": "survey_properties(store, database, *, line_channel_id=None, canceled=None, progress=None, complete=True, stage=None)",
           "description": "Summarize current visible channels and full survey, ignoring view filters.\n\nMetric geometry follows the map's gap, ordering and coverage conventions.\nMissing geometry leaves numerical metrics unavailable, never in degrees.\nOnly safe scalar provenance is exposed; paths and input IDs are excluded.",
           "description_origin": "source_docstring",
@@ -6861,7 +6861,7 @@
         },
         {
           "name": "estimate_survey_area",
-          "line": 530,
+          "line": 558,
           "signature": "estimate_survey_area(store, database, *, line_channel_id=None, canceled=None)",
           "description": "Sum approximate flight strips without the expensive polygon dissolve.",
           "description_origin": "source_docstring",
@@ -6870,7 +6870,7 @@
         },
         {
           "name": "channels_csv",
-          "line": 568,
+          "line": 596,
           "signature": "channels_csv(summary)",
           "description": "Portable UTF-8 CSV payload with JSON display-format settings.",
           "description_origin": "source_docstring",
@@ -6902,7 +6902,7 @@
     {
       "module": "survey_store",
       "chapter": "05_bases_canales.md",
-      "source_sha256": "7539427d353305f8f2cfc281392a2e756b96b0f88d7d97474b15af5c135b04ea",
+      "source_sha256": "3658b172cd009ecbfdb988462efd89afca79ffd1c1ef40db97d70c7598485e5b",
       "description": "Standalone versioned, column-selective storage (SQLite catalogue + Parquet).\n\nNo QGIS imports. Original files are read-only inputs; published Parquet files\nare immutable. Catalogue transactions expose complete files only. A crash\nbefore publication can leave an unreferenced file, never a partial channel.",
       "summary": "Standalone versioned, column-selective storage (SQLite catalogue + Parquet).",
       "definitions": [
@@ -6917,7 +6917,7 @@
         },
         {
           "name": "Formula",
-          "line": 105,
+          "line": 109,
           "signature": "class Formula",
           "description": "Small arithmetic language with channel references, conditions and nulls.\n\nParses an allowlisted AST; never uses Python eval or executes user code.",
           "description_origin": "source_docstring",
@@ -6926,7 +6926,7 @@
         },
         {
           "name": "Formula.__init__",
-          "line": 126,
+          "line": 130,
           "signature": "Formula.__init__(self, expression)",
           "description": "Parse and validate the restricted channel arithmetic language. Identify dependencies and reject unsupported operations without Python eval.",
           "description_origin": "authored_manual_note",
@@ -6935,7 +6935,7 @@
         },
         {
           "name": "Formula.calculate",
-          "line": 186,
+          "line": 190,
           "signature": "Formula.calculate(self, arrays)",
           "description": "Evaluate the validated tree on named channel arrays. The caller owns row alignment/units; calculation does not sort or join rows.",
           "description_origin": "authored_manual_note",
@@ -6944,7 +6944,7 @@
         },
         {
           "name": "SurveyStore",
-          "line": 215,
+          "line": 219,
           "signature": "class SurveyStore",
           "description": "SQLite-catalogue/Parquet-version store with selective reads. Keep catalogue and data coherent; public calls use database/channel identifiers, not arbitrary catalogue paths.",
           "description_origin": "authored_manual_note",
@@ -6953,7 +6953,7 @@
         },
         {
           "name": "SurveyStore.__init__",
-          "line": 216,
+          "line": 220,
           "signature": "SurveyStore.__init__(self, root, create=False)",
           "description": "Open an existing workspace or create one with create true. Creation validates the destination and avoids treating an old data folder as a new database.",
           "description_origin": "authored_manual_note",
@@ -6962,7 +6962,7 @@
         },
         {
           "name": "SurveyStore.databases",
-          "line": 272,
+          "line": 276,
           "signature": "SurveyStore.databases(self, include_archived=False)",
           "description": "List registered databases and catalogue metadata without loading all channel values.",
           "description_origin": "authored_manual_note",
@@ -6971,7 +6971,7 @@
         },
         {
           "name": "SurveyStore.channels",
-          "line": 279,
+          "line": 283,
           "signature": "SurveyStore.channels(self, database_id, include_archived=False)",
           "description": "Read channels and current versions. Use version_id to freeze reviewed input; names alone do not identify immutable content.",
           "description_origin": "authored_manual_note",
@@ -6980,7 +6980,7 @@
         },
         {
           "name": "SurveyStore.rename_database",
-          "line": 298,
+          "line": 302,
           "signature": "SurveyStore.rename_database(self, database_id, name)",
           "description": "Rename the catalogue entry, retaining immutable source paths.",
           "description_origin": "source_docstring",
@@ -6989,7 +6989,7 @@
         },
         {
           "name": "SurveyStore.duplicate_database",
-          "line": 310,
+          "line": 314,
           "signature": "SurveyStore.duplicate_database(self, database_id, name)",
           "description": "Independent catalogue and version history sharing immutable Parquet files.",
           "description_origin": "source_docstring",
@@ -6998,7 +6998,7 @@
         },
         {
           "name": "SurveyStore.delete_archived_database",
-          "line": 345,
+          "line": 349,
           "signature": "SurveyStore.delete_archived_database(self, database_id)",
           "description": "Permanently remove an archived database and its exclusively held versions.",
           "description_origin": "source_docstring",
@@ -7007,7 +7007,7 @@
         },
         {
           "name": "SurveyStore.delete_archived_channel",
-          "line": 349,
+          "line": 353,
           "signature": "SurveyStore.delete_archived_channel(self, database_id, channel)",
           "description": "Remove an archived channel, retaining any shared Parquet file intact.",
           "description_origin": "source_docstring",
@@ -7016,7 +7016,7 @@
         },
         {
           "name": "SurveyStore.archive",
-          "line": 509,
+          "line": 529,
           "signature": "SurveyStore.archive(self, database_id, channel=None, *, archived=True)",
           "description": "Reversible catalogue removal; source files and all versions are retained.",
           "description_origin": "source_docstring",
@@ -7025,7 +7025,7 @@
         },
         {
           "name": "SurveyStore.set_line_type",
-          "line": 536,
+          "line": 556,
           "signature": "SurveyStore.set_line_type(self, database_id, line, kind)",
           "description": "Record an explicit line classification without changing observations.",
           "description_origin": "source_docstring",
@@ -7034,7 +7034,7 @@
         },
         {
           "name": "SurveyStore.history",
-          "line": 624,
+          "line": 644,
           "signature": "SurveyStore.history(self, database_id)",
           "description": "Read database event history. It complements lineage and is not independent evidence of scientific correctness.",
           "description_origin": "authored_manual_note",
@@ -7043,7 +7043,7 @@
         },
         {
           "name": "SurveyStore.record_processing_result",
-          "line": 634,
+          "line": 654,
           "signature": "SurveyStore.record_processing_result(self, database_id, recipe, outputs, *, run_id=None, log=None)",
           "description": "Record a completed Processing run and its workspace-relative outputs.",
           "description_origin": "source_docstring",
@@ -7052,7 +7052,7 @@
         },
         {
           "name": "SurveyStore.channel_pipeline",
-          "line": 656,
+          "line": 676,
           "signature": "SurveyStore.channel_pipeline(self, database_id, channel, limit=200)",
           "description": "Resolve immutable version ancestry, including formulas and aliases.\n\nLabels use current channel names; edges use exact historical version IDs.\nPermanently deleted inputs retain their textual lineage.",
           "description_origin": "source_docstring",
@@ -7061,7 +7061,7 @@
         },
         {
           "name": "SurveyStore.import_file",
-          "line": 701,
+          "line": 721,
           "signature": "SurveyStore.import_file(self, source, name=None, delimiter=',', metadata=None, canceled=None, progress=None, text_options=None)",
           "description": "Import a new database in batches using reviewed text options where supplied. Preserve originals and publish complete data/catalogue; check counts and units afterwards.",
           "description_origin": "authored_manual_note",
@@ -7070,7 +7070,7 @@
         },
         {
           "name": "SurveyStore.batches",
-          "line": 953,
+          "line": 973,
           "signature": "SurveyStore.batches(self, database_id, names, batch_size=BATCH_SIZE, filters=None, canceled=None, *, row_key=None, expected_versions=None, scanned=None)",
           "description": "Only selected columns plus filter columns are read. Row order is stable.\n\nThe optional scanned callback receives the cumulative unfiltered row count.\nFilters are membership tests, e.g. {'line': ['L1', 'L2']}. They scan\ntheir selected columns; this is not yet a spatial or line index.",
           "description_origin": "source_docstring",
@@ -7079,7 +7079,7 @@
         },
         {
           "name": "SurveyStore.publish_channels",
-          "line": 988,
+          "line": 1008,
           "signature": "SurveyStore.publish_channels(self, database_id, values, *, units, inputs, provenance, max_bytes=256 * 1024 ** 2, canceled=None)",
           "description": "Atomically publish row-aligned numerical outputs and exact input versions.\n\ninputs maps channel names to the versions actually used by the caller.\nNew outputs cannot replace any channel. NaN is stored as null; infinities\nare errors. Publication checks versions again under the catalogue lock.",
           "description_origin": "source_docstring",
@@ -7088,7 +7088,7 @@
         },
         {
           "name": "SurveyStore.derive",
-          "line": 1148,
+          "line": 1168,
           "signature": "SurveyStore.derive(self, database_id, output_name, expression, unit='', canceled=None, progress=None, *, expected_versions=None, reused_from=None, new_channel_only=False)",
           "description": "Calculate a formula as a derived version with unit/dependencies. expected_versions checks reviewed inputs; new_channel_only can require a new name.",
           "description_origin": "authored_manual_note",
@@ -7097,7 +7097,7 @@
         },
         {
           "name": "SurveyStore.filter_channel",
-          "line": 1259,
+          "line": 1279,
           "signature": "SurveyStore.filter_channel(self, database_id, channel, output_name, options, canceled=None, progress=None, *, expected_versions=None, reused_from=None)",
           "description": "Filter one channel into a new immutable channel, with full provenance.",
           "description_origin": "source_docstring",
@@ -7106,7 +7106,7 @@
         },
         {
           "name": "SurveyStore.correct_magnetic",
-          "line": 1382,
+          "line": 1402,
           "signature": "SurveyStore.correct_magnetic(self, database_id, value, time_channel, track, sensor, options, prefix='mag', time_scale=1.0, azimuth=None, base_time=None, base_value=None, base_reference=None, canceled=None)",
           "description": "Atomically publish magnetic correction terms with version provenance.\n\ntime_scale converts the survey time channel to seconds. Base arrays must\nalready be seconds on the same clock. Bounded to three million rows.",
           "description_origin": "source_docstring",
@@ -7115,7 +7115,7 @@
         },
         {
           "name": "SurveyStore.level_lines",
-          "line": 1504,
+          "line": 1524,
           "signature": "SurveyStore.level_lines(self, database_id, value_channel, line_channel, crossovers, correction_name, corrected_name, outlier_sigma=4.5, canceled=None, progress=None)",
           "description": "Solve crossover constants and atomically publish correction/value channels.\n\nCrossovers are explicit (traverse, tie, residual) observations supplied by\nthe crossover backend. Their hash, constants, QC and input version IDs\nare saved; original channels and active coordinates are untouched.",
           "description_origin": "source_docstring",
@@ -7124,7 +7124,7 @@
         },
         {
           "name": "SurveyStore.magnetic_grid_pipeline",
-          "line": 1636,
+          "line": 1656,
           "signature": "SurveyStore.magnetic_grid_pipeline(self, database_id, template_path, x, y, line, correction, options, sample_step_cells=4.0, sigma_cells=2.0, input_precision='float64', canceled=None)",
           "description": "Database correction channels -> template -> versioned magnetic products.\n\nGDAL is loaded only on demand; no GUI is constructed or accessed.",
           "description_origin": "source_docstring",
@@ -7133,7 +7133,7 @@
         },
         {
           "name": "SurveyStore.rename_channel",
-          "line": 1673,
+          "line": 1693,
           "signature": "SurveyStore.rename_channel(self, database_id, old, new, unit=None)",
           "description": "Change channel name and optional unit label. Metadata relabelling does not numerically convert values; physical conversion must be an explicit transformation.",
           "description_origin": "authored_manual_note",
@@ -7142,7 +7142,7 @@
         },
         {
           "name": "SurveyStore.duplicate_channel",
-          "line": 1692,
+          "line": 1712,
           "signature": "SurveyStore.duplicate_channel(self, database_id, source_name, output_name)",
           "description": "Zero-copy alias of one immutable version; future versions are independent.",
           "description_origin": "source_docstring",
@@ -7151,7 +7151,7 @@
         },
         {
           "name": "SurveyStore.configure_geometry",
-          "line": 1722,
+          "line": 1742,
           "signature": "SurveyStore.configure_geometry(self, database_id, x, y, crs, *, line=None)",
           "description": "Associate X/Y channels and CRS definition with the catalogue, without reprojection or elevation transformation.",
           "description_origin": "authored_manual_note",
@@ -7160,7 +7160,7 @@
         },
         {
           "name": "SurveyStore.reproject_coordinates",
-          "line": 1746,
+          "line": 1766,
           "signature": "SurveyStore.reproject_coordinates(self, database_id, x, y, source_crs, target_crs, output_x, output_y, transform, unit='', details=None, canceled=None, progress=None)",
           "description": "Publish a transformed XY pair and active geometry in one transaction.\n\ntransform receives finite NumPy XY arrays and returns two arrays. Null\npairs remain null; malformed/nonfinite coordinates abort the operation.\nThe caller supplies and validates the CRS engine, not this storage layer.",
           "description_origin": "source_docstring",
@@ -7169,7 +7169,7 @@
         },
         {
           "name": "SurveyStore.export_csv",
-          "line": 1875,
+          "line": 1895,
           "signature": "SurveyStore.export_csv(self, database_id, names, destination, filters=None, canceled=None, progress=None)",
           "description": "Batch-export chosen columns to a new destination with optional row filters. Preserve recipe/CRS/units separately if the CSV consumer cannot retain them.",
           "description_origin": "authored_manual_note",
@@ -7182,7 +7182,7 @@
     {
       "module": "survey_text_import",
       "chapter": "04_importacion.md",
-      "source_sha256": "428e3a3635810bb5acf830be165e80735a512dd8e381ca3a5d2a3d1ac81f6c60",
+      "source_sha256": "4e124dcbd77a92721d657b38c1a9ad4a7950ceb0c8378e7af75f5e142cae13d7",
       "description": "Standalone bounded survey text inspection and reproducible parsing.\n\nDetection is heuristic. Physical line numbers are one-based, header 0 means\nno header. The same parser serves preview and the full streaming import.",
       "summary": "Standalone bounded survey text inspection and reproducible parsing.",
       "definitions": [

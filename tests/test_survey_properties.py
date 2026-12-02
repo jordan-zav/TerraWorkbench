@@ -122,25 +122,27 @@ def test_cancellation(tmp_path):
         survey_properties(store, db, canceled=lambda: True)
 
 
+def _wait_in_boundary_worker(paths, request_path, error_log_path):
+    import time
+    from pathlib import Path
+
+    Path(request_path).with_suffix('.started').touch()
+    time.sleep(30)
+
+
 def test_cancel_terminates_the_active_boundary_worker(tmp_path, monkeypatch):
+    import time
     from terraworkbench_core import survey_properties as properties
     from terraworkbench_core.survey_map import BoundaryPlan
 
-    popen = properties.subprocess.Popen
-    started = []
-
-    def slow_boundary(args, **kwargs):
-        args = list(args)
-        args[3] = 'import time; time.sleep(30)'
-        worker = popen(args, **kwargs)
-        started.append(worker)
-        return worker
-
-    monkeypatch.setattr(properties.subprocess, 'Popen', slow_boundary)
+    monkeypatch.setattr(properties, '_boundary_process_entry', _wait_in_boundary_worker)
+    started = tmp_path / 'boundary.started'
     plan = BoundaryPlan(None, (), 0, 0, 0, 1, 5)
+    before = time.monotonic()
     with pytest.raises(InterruptedError):
-        properties._interruptible_boundary(tmp_path, plan, 1, [], lambda: bool(started))
-    assert started[0].poll() is not None
+        properties._interruptible_boundary(tmp_path, plan, 1, [], started.exists)
+    assert started.exists()
+    assert time.monotonic() - before < 15
     assert not (tmp_path / 'boundary.wkb').exists()
 
 

@@ -2,8 +2,21 @@
 
 import pytest
 
+from manual_network_fixture import raw_docs_base
 from ui import _paths
 from ui.manual_images import ImageCache, figure_placeholder
+
+
+@pytest.mark.parametrize("ref", ["main", "v1.2.0", "v1.3.0"])
+def test_simulated_network_matches_the_packaged_documentation_ref(monkeypatch, ref):
+    docs_url = f"https://github.com/jordan-zav/TerraWorkbench/blob/{ref}/"
+    monkeypatch.setattr(_paths, "PUBLIC_DOCS_BASE_URL", docs_url)
+    image = "docs/guides/images/figure.png"
+
+    fixture_url = raw_docs_base(docs_url) + "guides/images/figure.png"
+
+    assert fixture_url == _paths.public_inline_image_url(image, {image})
+    assert fixture_url == f"https://raw.githubusercontent.com/jordan-zav/TerraWorkbench/{ref}/{image}"
 
 
 def test_inline_image_url_uses_manifest_and_public_ref(monkeypatch):

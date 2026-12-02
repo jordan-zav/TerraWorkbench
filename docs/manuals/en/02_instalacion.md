@@ -12,9 +12,9 @@ The Core declares Python 3.10 or later and requires NumPy and SciPy. The inversi
 
 ## Standalone installation
 
-In a dedicated Python environment, from the release source archive (PyPI publication is pending). From a checkout, use python -m pip install . instead.
+Install from PyPI in a dedicated Python environment. From a source checkout, use python -m pip install .
 
-    python -m pip install "terraworkbench @ https://github.com/jordan-zav/TerraWorkbench/archive/refs/tags/v1.2.0.zip"
+    python -m pip install terraworkbench
     python -m pip install "terraworkbench[storage,coordinates,geomagnetism]"
 
 For inversion, use the inversion extra with a compatible Python. These commands explain installation; they should not be run indiscriminately against QGIS Python in an attempt to repair native libraries.

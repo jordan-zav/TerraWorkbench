@@ -1,5 +1,6 @@
 .gitattributes
 .github/workflows/public-ci.yml
+.github/workflows/publish-core.yml
 .gitignore
 CHANGELOG.es.md
 CHANGELOG.md
@@ -459,6 +460,7 @@ scripts/check_core_install.py
 scripts/check_documentation.py
 scripts/check_localization.py
 scripts/check_manual.py
+scripts/check_qgis_portal_scan.py
 scripts/convert_gdb_archive.py
 scripts/diagnose_mvi.py
 scripts/diagnose_mvi_large_subspace.py

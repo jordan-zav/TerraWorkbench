@@ -47,7 +47,7 @@ Ver [workflows](../../guides/core_workflows.md), [ejemplo artificial de capa](..
 
 La distribución terraworkbench 1.2.0 instala el import terraworkbench_core y las entradas equivalentes terraworkbench y python -m terraworkbench_core. No instala QGIS, Qt ni el plugin. Los comandos lo instalan desde PyPI en un entorno aislado; desde una copia del repositorio se usa python -m pip install . Requiere Python >=3.10, NumPy >=1.23,<3 y SciPy >=1.12,<2. SciPy 1.8 no está soportado. SimPEG y MIRAGE exigen Python >=3.11; en 3.10 los marcadores excluyen los motores, sin habilitar inversión.
 
-    python -m pip install "terraworkbench @ https://github.com/jordan-zav/TerraWorkbench/archive/refs/tags/v1.2.0.zip"
+    python -m pip install terraworkbench
     python -m pip install "terraworkbench[storage,tables,coordinates,kml,export,inversion,lineaments]"
     python -m pip install "terraworkbench[all]"
 
@@ -157,7 +157,7 @@ Las opciones de importación usan columns como lista de ColumnSpec: [{"name":"ti
 
 El éxito emite un JSON en stdout y código 0; --help emite texto. Progreso, avisos y diagnóstico usan stderr. El fallo deja stdout sin JSON de resultado y emite error, message y exit_code en stderr, posiblemente después de avisos de bibliotecas. No se presupone que todo stderr sea un único JSON. Códigos: 2 argumentos/entradas, 3 dependencia opcional, 4 I/O, 5 ejecución, 130 cancelación. Las celdas no finitas son null JSON. Se conserva python -m terraworkbench_core.inversion. La inversión requiere carpeta nueva y no sobrescribe originales.
 
-Los trabajos fijan versiones y solo referencian pasos anteriores. Los trabajos conectados cubren magnetometría (incluidas susceptibilidad y MVI), reducción y nivelación gravimétricas e interpolación de grillas. Radiometría usa herramientas individuales. Los presupuestos de salida no acotan toda la memoria del solver. Menor RMS no acepta una calibración de campo ni demuestra recuperación geológica.
+Los trabajos fijan versiones y solo referencian pasos anteriores. Los trabajos conectados cubren magnetometría (incluidas susceptibilidad y MVI), gravimetría (incluidas reducción, nivelación e interpolación de grillas) y [espectrometría gamma](../../guides/es/radiometry_workflow.md) (IAEA-TECDOC-1363). Los presupuestos de salida no acotan toda la memoria del solver. Menor RMS no acepta una calibración de campo ni demuestra recuperación geológica.
 
 ---
 

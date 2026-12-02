@@ -13,27 +13,110 @@ authors = [{name = "Jordan Zavaleta"}]
 readme = {content-type = "text/markdown", text = """
 # TerraWorkbench scientific core
 
-QGIS-independent geophysical processing, survey workspaces, reproducible jobs,
-potential-field inversion and review. Distribution: terraworkbench; Python import:
-terraworkbench_core. Version 1.2.0 aligns with the plugin release.
+**terraworkbench 1.2.0** is a headless Python package for geophysical survey processing,
+reproducible jobs, gridding and potential-field inversion. Install the distribution
+as `terraworkbench` and import it as `terraworkbench_core`. The stable Python interface
+is `terraworkbench_core.api`. The terraworkbench command reads JSON recipes and emits
+JSON results. Both interfaces run without QGIS or Qt.
 
-Install with pip install terraworkbench, or terraworkbench[all] for portable optional
-engines. Python 3.10 supports the base core; inversion and lineaments require 3.11+.
-Native GDAL export is a separate extra and requires a matching system GDAL library.
-Use terraworkbench info and python -m terraworkbench_core --help to discover the CLI.
-The stable facade is terraworkbench_core.api; individual implementation modules
-remain available but do not carry the facade's compatibility guarantee.
+## Installation
 
-API additions are compatible within 1.x. Removals and incompatible signature changes
-require a major version and at least one minor release with DeprecationWarning.
-ValueError/TypeError indicate invalid inputs, ImportError missing optional engines,
-OSError storage failures, InterruptedError cancellation and RuntimeError solver failure.
-Units are explicit in parameter names and recipes: metres, seconds, nT, mGal,
-susceptibility SI and density contrast g/cm3 unless explicitly labelled otherwise.
-An inversion data fit does not establish geological recovery.
+~~~sh
+python -m pip install terraworkbench
+python -m pip install "terraworkbench[storage,tables,coordinates,harmonica,inversion,lineaments]"
+python -m pip install "terraworkbench[all]"
+~~~
 
-Source, issues and user guides: https://github.com/jordan-zav/TerraWorkbench
-Licensed GPL-3.0-or-later; see the included LICENSE.
+Use an isolated Python environment. The base core supports Python >=3.10.
+Use Python >=3.11 for the inversion and lineaments engines. The native-export
+extra is installed separately and requires a matching system GDAL library.
+
+## Capability Extras
+
+| Extra | Capability |
+| --- | --- |
+| storage | Parquet channels for versioned survey workspaces |
+| tables | DataFrame and tabular processing support |
+| coordinates | Coordinate reference systems and transformations |
+| survey-map | Spatial survey queries and map data |
+| harmonica | Harmonica potential-field modelling and prism responses |
+| geomagnetism | IGRF geomagnetic field calculations |
+| inversion | SimPEG gravity, susceptibility and magnetic vector inversion |
+| lineaments | MIRAGE lineament extraction |
+| wavelets | Wavelet transforms through PyWavelets |
+| export | Raster and vector export through Rasterio and Fiona |
+| all | All extras except native-export |
+
+## Python API Quickstart
+
+Install with the storage extra to run this example. It imports a synthetic CSV,
+applies a reference correction as a versioned job, then grids the resulting channel.
+
+~~~python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import numpy as np
+from terraworkbench_core import api
+
+axis = [0.0, 100.0, 200.0]  # metres in a local Cartesian grid
+with TemporaryDirectory() as directory:
+    root = Path(directory)
+    source = root / "survey.csv"
+    source.write_text(
+        "x,y,raw,reference\\n" + "".join(
+            f"{x},{y},{100 + (x + y) / 100},2\\n" for y in axis for x in axis
+        ),
+        encoding="utf-8",
+    )
+    store = api.SurveyStore(root / "workspace", create=True)
+    options = api.TextImportOptions(columns=[
+        api.ColumnSpec("x", "float", unit="m"),
+        api.ColumnSpec("y", "float", unit="m"),
+        api.ColumnSpec("raw", "float", unit="nT"),
+        api.ColumnSpec("reference", "float", unit="nT"),
+    ])
+    survey = store.import_file(source, text_options=options)
+    job = api.create_survey_job(store, survey, [{
+        "id": "correct",
+        "operation": "formula",
+        "channels": {"value": "raw", "reference": "reference"},
+        "parameters": {"expression": "c('value') - c('reference')", "unit": "nT"},
+    }])
+    result, _ = api.run_survey_job(store, job)
+    channel = result["steps"][0]["channels"]["value"]
+    data = api.read_channels(store, survey, ["x", "y", channel])
+    xy = np.column_stack((data["x"], data["y"]))
+    grid = api.MinimumCurvatureGridder(xy, data[channel], 100.0).grid(axis, axis)
+    print(grid)
+    print([operation["id"] for operation in api.list_operations()][:5])
+~~~
+
+## Headless JSON CLI
+
+Run `terraworkbench --help` or `python -m terraworkbench_core --help` for arguments.
+Successful commands write JSON to stdout and diagnostics go to stderr.
+
+| Command | Purpose |
+| --- | --- |
+| terraworkbench info | Show the version, supported API and operation catalogue |
+| terraworkbench import | Import text into a survey workspace using JSON column options |
+| terraworkbench validate | Check a workflow, survey job or operation parameters |
+| terraworkbench run | Execute a workflow, survey job or registered operation |
+| terraworkbench grid | Evaluate minimum-curvature gridding on explicit axes |
+| terraworkbench invert | Run a gravity, susceptibility or magnetic vector inversion |
+
+Exit codes are **0** for success, **2** for invalid input, **3** for a missing
+dependency, **4** for an I/O failure, **5** for an execution failure and **130**
+for cancellation.
+
+## Documentation, Examples & Citation
+
+- [Chapter 25 – Python API, jobs and reproducible workflows](https://github.com/jordan-zav/TerraWorkbench/blob/main/docs/manuals/en/25_api_workflows.md)
+- API reference in [English](https://github.com/jordan-zav/TerraWorkbench/blob/main/docs/reference/api/en.md), [Spanish](https://github.com/jordan-zav/TerraWorkbench/blob/main/docs/reference/api/es.md) and [Portuguese](https://github.com/jordan-zav/TerraWorkbench/blob/main/docs/reference/api/pt.md)
+- [Standalone scripts](https://github.com/jordan-zav/TerraWorkbench/tree/main/examples/manual/api/) and [notebooks](https://github.com/jordan-zav/TerraWorkbench/tree/main/notebooks/)
+- Cite version 1.2.0 via [Zenodo DOI 10.5281/zenodo.24729233](https://doi.org/10.5281/zenodo.24729233)
+- License [GPL-3.0-or-later](https://github.com/jordan-zav/TerraWorkbench/blob/main/LICENSE)
 """}
 classifiers = [
   "Development Status :: 4 - Beta",
@@ -93,10 +176,14 @@ line-length = 88
 # Archived replay packages are frozen evidence and are not linted or edited.
 # Private editorial capture requires environment/QGIS initialization before imports.
 # Preserve its execution ordering; it is excluded from public source and plugin.
-extend-exclude = ["reproducibility", "**/capture_esi_hires.py"]
+extend-exclude = ["reproducibility", "**/esi-figures/**", "**/capture_esi_hires.py"]
 
 [tool.ruff.lint]
 # Keep the CI contract explicit so Ruff default-rule changes do not create
 # platform-dependent failures. Import sorting is handled separately when the
 # plugin-wide import layout is normalized.
 select = ["E4", "E7", "E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+# The QGIS smoke tests skip before host imports and then set the plugin path.
+"tests/test_survey_qgis_actions.py" = ["E402"]

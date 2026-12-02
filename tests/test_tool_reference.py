@@ -54,9 +54,11 @@ def test_guides_and_manual_resolve_local_links():
     manifest = set(read_manifest(ROOT))
     guides = ROOT / "docs/guides"
     assert set(guides.rglob("*.md")) <= packaged
-    assert set(guides.rglob("*.json")) <= packaged
+    guide_metadata = set(guides.rglob("*.json"))
+    assert guide_metadata.isdisjoint(packaged)
+    assert {path.relative_to(ROOT).as_posix() for path in guide_metadata} <= manifest
     assert not any(
-        guides in path.parents and path.suffix not in {".md", ".json", ".txt"}
+        guides in path.parents and path.suffix not in {".md", ".txt"}
         for path in packaged
     )
     for folder in (ROOT / "docs/guides", ROOT / "docs/manuals"):

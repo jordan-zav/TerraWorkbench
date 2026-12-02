@@ -373,13 +373,13 @@ def arrow_batches(path, options, batch_size=65536, canceled=None):
     def batch(numbers, rows):
         arrays = []
         try:
-            for field, tokens in zip(schema, zip(*rows)):
+            for column_field, tokens in zip(schema, zip(*rows)):
                 _cancel(canceled)
                 values = pa.array(tokens, type=pa.string())
                 if len(nulls):
                     values = pc.if_else(pc.is_in(values, value_set=nulls), None, values)
-                if not pa.types.is_string(field.type):
-                    floating = pa.types.is_floating(field.type)
+                if not pa.types.is_string(column_field.type):
+                    floating = pa.types.is_floating(column_field.type)
                     if floating:
                         if not options.trim or options.mode == "geosoft":
                             values = pc.utf8_trim_whitespace(values)
@@ -395,7 +395,7 @@ def arrow_batches(path, options, batch_size=65536, canceled=None):
                         pc, values, pattern, tokens if unchanged else None, raw_nulls
                     ):
                         raise ValueError
-                    values = pc.cast(values, field.type)
+                    values = pc.cast(values, column_field.type)
                     if floating and pc.any(pc.invert(pc.is_finite(values))).as_py():
                         raise ValueError
                 arrays.append(values)
@@ -600,7 +600,8 @@ def suggest_columns(path, options):
             and (role == "time" or not any(re.fullmatch(r"[+-]?0\d+", v) for v in values))
         ):
             try:
-                numeric = [_number(v, options.decimal) for v in values]
+                for value in values:
+                    _number(value, options.decimal)
                 kind = (
                     "integer"
                     if all(
@@ -615,7 +616,6 @@ def suggest_columns(path, options):
                     and kind == "float"
                 ):
                     kind = "text"
-                del numeric
             except ValueError:
                 pass
         result.append(

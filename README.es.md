@@ -40,7 +40,7 @@ Gran Bretaña, grilla local por spline de placa delgada (TPS) de 1 km → THDR �
 
 ### Bases de levantamientos
 
-Los levantamientos se organizan desde **Raster → TerraWorkbench → Survey databases…**: catálogo SQLite, canales Parquet inmutables, versiones de canales y linaje exacto de versiones de entrada. El workspace importa texto revisado o Parquet plano, lee canales seleccionados, calcula derivados, exporta CSV y crea capas de puntos QGIS. Los originales permanecen intactos. La edición de perfiles publica versiones derivadas; la tabla paginada es una vista previa y no sobrescribe celdas originales. Los canales originales son inmutables. Los trabajos conectados cubren magnetometría y gravimetría, con reducción, nivelación, interpolación y filtros gravimétricos. Radiometría usa herramientas individuales. La 1.3.0 es el objetivo anunciado para worms multialtura conectados en 3D, flujos conectados de radiometría, procesamiento fuera de memoria, QGIS 4 y Android; quedan fuera de la 1.2.0.
+Los levantamientos se organizan desde **Raster → TerraWorkbench → Survey databases…**: catálogo SQLite, canales Parquet inmutables, versiones de canales y linaje exacto de versiones de entrada. El workspace importa texto revisado o Parquet plano, lee canales seleccionados, calcula derivados, exporta CSV y crea capas de puntos QGIS. Los originales permanecen intactos. La edición de perfiles publica versiones derivadas; la tabla paginada es una vista previa y no sobrescribe celdas originales. Los canales originales son inmutables. Los trabajos conectados cubren magnetometría (incluidas susceptibilidad y MVI), gravimetría (incluidas reducción, nivelación, interpolación y filtros) y espectrometría gamma (IAEA-TECDOC-1363). La 1.3.0 es el objetivo anunciado para worms multialtura conectados en 3D, procesamiento fuera de memoria, QGIS 4 y Android.
 
 ### Procesamiento
 
@@ -301,10 +301,10 @@ El gestor integrado lee esos archivos, instala solo con aprobación explícita e
 
 ### Core con pip
 
-La distribución independiente se llama terraworkbench y conserva el import terraworkbench_core. Aún no está en PyPI; se instala en un entorno aislado desde el archivo de código fuente del release, o con python -m pip install . desde una copia del repositorio.
+La distribución independiente se llama terraworkbench y conserva el import terraworkbench_core. Instálala desde PyPI en un entorno Python aislado. Desde un clon del repositorio, usa python -m pip install .
 
-    python -m pip install "terraworkbench @ https://github.com/jordan-zav/TerraWorkbench/archive/refs/tags/v1.2.0.zip"
-    python -m pip install "terraworkbench[all] @ https://github.com/jordan-zav/TerraWorkbench/archive/refs/tags/v1.2.0.zip"
+    python -m pip install terraworkbench
+    python -m pip install "terraworkbench[all]"
     terraworkbench info
     python -m terraworkbench_core --help
 
@@ -373,7 +373,7 @@ TerraWorkbench usa [GPL-3.0-or-later](LICENSE). Las bibliotecas de terceros cons
 
 ## Estado del proyecto
 
-La versión **1.2.0** es el release vigente; plugin y distribución independiente usan 1.2.0. La distribución independiente se instala desde el archivo de código fuente del release; la publicación en PyPI está pendiente. Los métodos experimentales conservan sus límites. El DOI de la versión 1.2.0 es [10.5281/zenodo.24729233](https://doi.org/10.5281/zenodo.24729233); [CITATION.cff](CITATION.cff) conserva el DOI de concepto. Las pruebas y capturas no certifican recuperación geológica. Sigue siendo necesaria la revisión científica independiente de las novedades.
+La versión **1.2.0** es el release vigente; plugin y distribución independiente usan 1.2.0. La distribución independiente se instala desde PyPI. Los métodos experimentales conservan sus límites. El DOI de la versión 1.2.0 es [10.5281/zenodo.24729233](https://doi.org/10.5281/zenodo.24729233); [CITATION.cff](CITATION.cff) conserva el DOI de concepto. Las pruebas y capturas no certifican recuperación geológica. Sigue siendo necesaria la revisión científica independiente de las novedades.
 
 La [campaña pública de procesamiento](docs/validation/reports/public_processing_benchmark.md) registra entradas fijadas y referencias numéricas independientes; los [informes de inversión](docs/validation/README.md) distinguen ejecución, convergencia y recuperación. Las comprobaciones históricas de QGIS 3.44, Processing/Filter Stack y estructura ZIP son evidencia de sus revisiones registradas.
 
@@ -391,7 +391,7 @@ Oasis montaj, Geosoft y Seequent son marcas de sus respectivos titulares. TerraW
 
 El plugin declara QGIS 3.44–3.99; solo se ha probado QGIS 3.44.12 en Windows. GeoRamp es un editor de colores QGIS opcional; las rampas integradas funcionan sin él. Las dependencias científicas se diagnostican en el perfil activo preservando Python/Qt/GDAL del anfitrión. Instalar el paquete independiente no instala el plugin ni QGIS.
 
-La edición de perfiles publica versiones derivadas; la tabla paginada es una vista previa y no sobrescribe celdas originales. Los canales originales son inmutables. Los trabajos conectados cubren magnetometría y gravimetría, con reducción, nivelación, interpolación y filtros gravimétricos. Radiometría usa herramientas individuales. La 1.3.0 es el objetivo anunciado para worms multialtura conectados en 3D, flujos conectados de radiometría, procesamiento fuera de memoria, QGIS 4 y Android; quedan fuera de la 1.2.0.
+La edición de perfiles publica versiones derivadas; la tabla paginada es una vista previa y no sobrescribe celdas originales. Los canales originales son inmutables. Los trabajos conectados cubren magnetometría (incluidas susceptibilidad y MVI), gravimetría (incluidas reducción, nivelación, interpolación y filtros) y espectrometría gamma (IAEA-TECDOC-1363). La 1.3.0 es el objetivo anunciado para worms multialtura conectados en 3D, procesamiento fuera de memoria, QGIS 4 y Android.
 
 
 ## Guias ilustradas de flujo

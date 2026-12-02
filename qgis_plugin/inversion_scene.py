@@ -419,12 +419,12 @@ def omit_saved_inversion_views(_document):
     """
     from qgis.core import QgsProject
     from qgis.PyQt.QtXml import QDomDocument
-    import xml.etree.ElementTree as ET
     manager = QgsProject.instance().viewsManager()
     document = QDomDocument()
     document.appendChild(manager.writeXml(document))
-    for view in ET.fromstring(document.toString()).iter("view"):
-        name = view.get("name", "")
+    views = document.elementsByTagName("view")
+    for idx in range(views.count()):
+        name = views.at(idx).toElement().attribute("name", "")
         if name.startswith("TerraWorkbench-"):
             manager.remove3DView(name)
 

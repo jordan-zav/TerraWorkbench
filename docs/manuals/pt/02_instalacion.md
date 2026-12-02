@@ -12,9 +12,9 @@ O Core declara Python 3.10 ou posterior e exige NumPy e SciPy. Os extras de inve
 
 ## Instalação independente
 
-Em ambiente Python dedicado, a partir do arquivo de código-fonte do release (a publicação no PyPI está pendente). A partir de uma cópia do repositório, use python -m pip install .
+Instale a partir do PyPI em um ambiente Python isolado. Em um clone do repositório, use python -m pip install .
 
-    python -m pip install "terraworkbench @ https://github.com/jordan-zav/TerraWorkbench/archive/refs/tags/v1.2.0.zip"
+    python -m pip install terraworkbench
     python -m pip install "terraworkbench[storage,coordinates,geomagnetism]"
 
 Para inversão, usar o extra inversion com Python compatível. Os comandos explicam a instalação; não devem ser aplicados indiscriminadamente ao Python do QGIS para tentar reparar bibliotecas nativas.
@@ -60,7 +60,7 @@ O gestor realiza diagnóstico funcional além da descoberta de nomes de pacotes.
 
 ## Pacote instalado, API estável e linha de comando
 
-A distribuição terraworkbench 1.2.0 instala o import terraworkbench_core e as entradas equivalentes terraworkbench e python -m terraworkbench_core. Não instala QGIS, Qt nem plugin. Os comandos instalam a partir do arquivo de código-fonte do release; numa cópia do repositório usa-se python -m pip install . em ambiente isolado. Exige Python >=3.10, NumPy >=1.23,<3 e SciPy >=1.12,<2. SciPy 1.8 não é suportado. SimPEG e MIRAGE exigem Python >=3.11; em 3.10 os marcadores excluem motores, sem habilitar inversão.
+A distribuição terraworkbench 1.2.0 instala o import terraworkbench_core e as entradas equivalentes terraworkbench e python -m terraworkbench_core. Não instala QGIS, Qt nem plugin. Os comandos instalam a partir do PyPI; numa cópia do repositório usa-se python -m pip install . em ambiente isolado. Exige Python >=3.10, NumPy >=1.23,<3 e SciPy >=1.12,<2. SciPy 1.8 não é suportado. SimPEG e MIRAGE exigem Python >=3.11; em 3.10 os marcadores excluem motores, sem habilitar inversão.
 
 [Extras por capacidade](25_api_workflows.md)
 

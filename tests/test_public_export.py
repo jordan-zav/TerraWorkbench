@@ -23,6 +23,9 @@ def test_plugin_keeps_runtime_index_and_public_export_keeps_provenance(tmp_path)
     excluded = {p for p in manifest if p.startswith("docs/") and p not in included}
     assert excluded
     assert "docs/manuals/_meta/coverage.json" in included
+    guide_metadata = {p for p in manifest if p.startswith("docs/guides/") and p.endswith("provenance.json")}
+    assert guide_metadata
+    assert guide_metadata | {"docs/guides/tool_registry.json"} <= excluded
     assert all(p not in included for p in excluded)
     files, _ = export(tmp_path / "public")
     assert excluded <= set(files)

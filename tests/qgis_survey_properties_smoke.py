@@ -18,7 +18,7 @@ from unittest.mock import patch
 from qgis.core import QgsApplication, QgsProject
 from qgis.PyQt.QtCore import QTimer, QThreadPool
 from qgis.utils import iface
-from qgis_smoke_fixtures import bas_properties_csv
+from qgis_smoke_fixtures import bas_properties_csv, wait_in_boundary_worker
 
 SESSION = Path(os.environ['TW_PROPERTIES_SESSION'])
 
@@ -52,6 +52,31 @@ def main():
     assert Qgis.QGIS_VERSION.startswith('3.44.12')
     assert Path(QgsApplication.qgisSettingsDirPath()).resolve().is_relative_to(SESSION)
     checks = []
+
+    from TerraWorkbench.terraworkbench_core import survey_properties as properties
+    from TerraWorkbench.terraworkbench_core.survey_map import BoundaryPlan
+    from importlib import import_module
+
+    worker_root = SESSION / 'boundary-cancel'
+    worker_root.mkdir()
+    worker_started = worker_root / 'boundary.started'
+    before = time.monotonic()
+    with patch.object(import_module('terraworkbench_core.survey_properties'),
+                      '_boundary_process_entry', wait_in_boundary_worker):
+        try:
+            properties._interruptible_boundary(
+                worker_root, BoundaryPlan(None, (), 0, 0, 0, 1, 5), 1, [], worker_started.exists,
+            )
+        except InterruptedError:
+            assert time.monotonic() - before < 15
+        else:
+            raise AssertionError('Expected to cancel the active boundary worker')
+    child = json.loads(worker_started.read_text(encoding='utf8'))
+    assert Path(child['executable']).resolve() == properties._boundary_python().resolve(), child
+    assert Path(child['executable']).resolve() != Path(sys.executable).resolve(), child
+    assert not child['console'], child
+    assert not (worker_root / 'boundary.wkb').exists()
+    checks.append(f"Active boundary worker cancelled in QGIS Desktop: {child['executable']}")
 
     def watchdog():
         widgets = [{'class': type(w).__name__, 'title': w.windowTitle(),

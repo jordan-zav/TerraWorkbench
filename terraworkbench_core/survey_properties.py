@@ -5,13 +5,16 @@ from dataclasses import asdict, replace
 import copy
 import csv
 from hashlib import sha256
+from importlib import import_module
 import io
 import json
+import multiprocessing
+from multiprocessing import spawn
 from pathlib import Path, PureWindowsPath
-import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from threading import RLock
+import traceback
 from types import SimpleNamespace
 
 import numpy as np
@@ -24,6 +27,7 @@ from .survey_map import (
 
 _CACHE = OrderedDict()
 _LOCK = RLock()
+_BOUNDARY_SPAWN_LOCK = RLock()
 _DETAIL_THRESHOLD = 500_000
 
 
@@ -46,43 +50,67 @@ def _boundary_worker(request_path):
     (root / 'boundary.wkb').write_bytes(boundary.wkb)
 
 
-def _interruptible_boundary(root, plan, factor, counts, canceled):
-    """Keep the indivisible GEOS calls in a child owned by this task."""
+def _boundary_process_entry(paths, request_path, error_log_path):
+    sys.path[:0] = paths
+    try:
+        _boundary_worker(request_path)
+    except Exception:
+        Path(error_log_path).write_text(traceback.format_exc(), encoding='utf8')
+        raise SystemExit(1)
+
+
+def _boundary_python():
     python = Path(sys.executable)
     if not python.name.lower().startswith('python'):
         prefix = Path(sys.base_prefix)
-        candidates = (prefix / 'python.exe', prefix / 'bin' / f'python{sys.version_info.major}.{sys.version_info.minor}')
+        # The windowless CPython launcher keeps a QGIS Desktop task in the background.
+        candidates = (prefix / 'pythonw.exe', prefix / 'python.exe',
+                      prefix / 'bin' / f'python{sys.version_info.major}.{sys.version_info.minor}')
         python = next((path for path in candidates if path.is_file()), None)
         if python is None:
             raise RuntimeError('Could not locate a Python interpreter for cancellable survey geometry.')
+    return python
+
+
+def _interruptible_boundary(root, plan, factor, counts, canceled):
+    """Keep the indivisible GEOS calls in a child owned by this task."""
     request = root / 'boundary.json'
+    error_log = root / 'boundary-error.log'
     request.write_text(json.dumps(dict(plan=asdict(plan), factor=factor, counts=counts)), encoding='utf8')
-    # Host-managed dependencies may be outside the fresh interpreter's search path.
-    paths = [str(Path(__file__).resolve().parents[1]), *[p for p in sys.path if isinstance(p, str) and p]]
-    bootstrap = ('import json, sys; sys.path[:0] = json.loads(sys.argv[1]); '
-                 'from terraworkbench_core.survey_properties import _boundary_worker; '
-                 '_boundary_worker(sys.argv[2])')
-    with (root / 'boundary-error.log').open('w+b') as errors:
-        with subprocess.Popen([str(python), '-B', '-c', bootstrap, json.dumps(paths), str(request)],
-                              stdout=subprocess.DEVNULL, stderr=errors,
-                              creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0)) as worker:
-            try:
-                while True:
-                    if canceled():
-                        raise InterruptedError('Survey properties cancelled')
-                    try:
-                        status = worker.wait(timeout=.15)
-                        break
-                    except subprocess.TimeoutExpired:
-                        continue
-            finally:
-                if worker.poll() is None:
-                    worker.kill()
-                    worker.wait()
-        if status:
-            errors.seek(0)
-            detail = errors.read().decode('utf8', errors='replace').strip().splitlines()
-            raise RuntimeError(detail[-1] if detail else f'Survey boundary process exited with status {status}.')
+    context = multiprocessing.get_context('spawn')
+    python = _boundary_python()
+    package_root = str(Path(__file__).resolve().parents[1])
+    # Spawn must import the target before calling it. The host can load the
+    # plugin under a dynamic package name from an arbitrary folder.
+    with _BOUNDARY_SPAWN_LOCK:
+        previous_executable = spawn.get_executable()
+        sys.path.insert(0, package_root)
+        try:
+            if python != Path(sys.executable):
+                context.set_executable(str(python))
+            entry = import_module('terraworkbench_core.survey_properties')._boundary_process_entry
+            paths = [p for p in sys.path if isinstance(p, str) and p]
+            worker = context.Process(target=entry, args=(paths, str(request), str(error_log)))
+            worker.start()
+        finally:
+            context.set_executable(previous_executable)
+            sys.path.remove(package_root)
+    try:
+        while True:
+            if canceled():
+                raise InterruptedError('Survey properties cancelled')
+            worker.join(timeout=.15)
+            status = worker.exitcode
+            if status is not None:
+                break
+    finally:
+        if worker.is_alive():
+            worker.kill()
+            worker.join()
+        worker.close()
+    if status:
+        detail = error_log.read_text(encoding='utf8').strip().splitlines() if error_log.exists() else []
+        raise RuntimeError(detail[-1] if detail else f'Survey boundary process exited with status {status}.')
     return (root / 'boundary.wkb').read_bytes()
 
 
@@ -291,8 +319,7 @@ def _complete_geometry(store, database, nav, metadata, rows, canceled, progress,
             progress(95)
         if canceled is not None:
             if not plan.spacing_m:
-                projected_samples = samples()
-                del projected_samples
+                samples()
             boundary_wkb = _interruptible_boundary(root, plan, factor,
                                                    [segment.count for segment in segments], canceled)
         else:
@@ -470,13 +497,14 @@ def survey_properties(store, database, *, line_channel_id=None, canceled=None, p
         if nav.line:
             result['content'].update({kind: list(line_types.values()).count(kind) for kind in ('traverse', 'tie', 'other')})
     elif has_geometry and paired_coordinates:
-        boundary_builder = None
         if not include_boundary:
             def boundary_builder(*_):
                 return None
         elif stage == 'detailed' and canceled is not None:
             from functools import partial
             boundary_builder = partial(_cancellable_map_boundary, canceled=canceled, progress=progress)
+        else:
+            boundary_builder = None
         survey = build_survey_map(
             store, database, channels=nav, canceled=canceled,
             boundary_builder=boundary_builder,

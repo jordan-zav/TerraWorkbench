@@ -286,13 +286,16 @@ def result_group(name, project=None, *, source=None, iface=None):
                                        if {layer.id() for layer in canvas.mapSettings().layers()}.intersection(owned)]
                 if hasattr(project, "viewsManager"):
                     from qgis.PyQt.QtXml import QDomDocument
-                    import xml.etree.ElementTree as ET
                     manager = project.viewsManager()
                     document = QDomDocument()
                     document.appendChild(manager.writeXml(document))
-                    for view in ET.fromstring(document.toString()).iter("view"):
-                        title = view.get("name", "")
-                        references = {item.get("id") for item in view.iter("layer")}
+                    views = document.elementsByTagName("view")
+                    for idx in range(views.count()):
+                        view = views.at(idx).toElement()
+                        title = view.attribute("name", "")
+                        layers_nodes = view.elementsByTagName("layer")
+                        references = {layers_nodes.at(j).toElement().attribute("id", "")
+                                      for j in range(layers_nodes.count())} - {""}
                         if title.startswith("TerraWorkbench-") and references.intersection(owned):
                             if iface is not None:
                                 iface.closeMapCanvas3D(title)

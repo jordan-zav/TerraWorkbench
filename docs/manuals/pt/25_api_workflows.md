@@ -47,7 +47,7 @@ Ver [workflows](../../guides/core_workflows.md), [receita artificial de camada](
 
 A distribuição terraworkbench 1.2.0 instala o import terraworkbench_core e as entradas equivalentes terraworkbench e python -m terraworkbench_core. Não instala QGIS, Qt nem plugin. Os comandos instalam a partir do PyPI em ambiente isolado; a partir de uma cópia do repositório, use python -m pip install . Exige Python >=3.10, NumPy >=1.23,<3 e SciPy >=1.12,<2. SciPy 1.8 não é suportado. SimPEG e MIRAGE exigem Python >=3.11; em 3.10 os marcadores excluem motores, sem habilitar inversão.
 
-    python -m pip install "terraworkbench @ https://github.com/jordan-zav/TerraWorkbench/archive/refs/tags/v1.2.0.zip"
+    python -m pip install terraworkbench
     python -m pip install "terraworkbench[storage,tables,coordinates,kml,export,inversion,lineaments]"
     python -m pip install "terraworkbench[all]"
 
@@ -157,7 +157,7 @@ Opções de importação usam columns como lista de ColumnSpec: [{"name":"time",
 
 Sucesso emite um JSON em stdout e código 0; --help emite texto. Progresso, avisos e diagnóstico usam stderr. Falha deixa stdout sem JSON de resultado e emite error, message e exit_code em stderr, possivelmente após avisos de bibliotecas. Não se presume que todo stderr seja um único JSON. Códigos: 2 argumentos/entradas, 3 dependência opcional, 4 I/O, 5 execução, 130 cancelamento. Células não finitas são null JSON. Mantém-se python -m terraworkbench_core.inversion. Inversão exige pasta nova e não sobrescreve originais.
 
-Trabalhos fixam versões e só referenciam passos anteriores. Os trabalhos conectados cobrem magnetometria (incluindo suscetibilidade e MVI), redução e nivelamento gravimétricos e interpolação de grades. Radiometria usa ferramentas individuais. Orçamentos de saída não limitam toda a memória do solver. Menor RMS não aceita calibração de campo nem demonstra recuperação geológica.
+Trabalhos fixam versões e só referenciam passos anteriores. Os trabalhos conectados cobrem magnetometria (incluindo suscetibilidade e MVI), gravimetria (incluindo redução, nivelamento e interpolação de grades) e [espectrometria gama](../../guides/pt/radiometry_workflow.md) (IAEA-TECDOC-1363). Orçamentos de saída não limitam toda a memória do solver. Menor RMS não aceita calibração de campo nem demonstra recuperação geológica.
 
 ---
 

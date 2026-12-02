@@ -288,8 +288,8 @@
   "ui_sources_sha256_lf": {
     "algorithms/source_depth.py": "42b382d8d0b946a279debe76f68cf96d804d68a9aad5f84a27083df814646803",
     "qgis_plugin/campaign_layout.py": "fc572d8d58d1e64ed9041231430072f49e817bc8d8d6fe6d1a6a9aa5efb31d49",
-    "qgis_plugin/inversion_layers.py": "270ef170896880ea5c65ec387b46d012fbdd2b8126e6307c9d1115ecf65a5423",
-    "qgis_plugin/inversion_scene.py": "26f951847b3ec823ae8a57241ee8c4967a60c38be6853e553eeee30cb48f39e2",
+    "qgis_plugin/inversion_layers.py": "7fc8e286be59b86e04bbe018fe98f8397649b509ceb6b16880084f8be7b1ae13",
+    "qgis_plugin/inversion_scene.py": "fad1220d776a137adb3221caba76b676f72596019f3685d0f0398406eba73f12",
     "qgis_plugin/plugin.py": "41278bb9b764f37e7357e27400833580bc22ccee93ee9f9ecd0514e4242c765a",
     "qgis_plugin/processing_history.py": "60cb9717b644e5eb97608ecd52b265aede617d2a9d09586977b570bae0da1273",
     "qgis_plugin/survey_compensation_layers.py": "d558dcfe3cdaf0457cbca6e80f17869f624b696c448c95bef8476b8f4f6b12ca",

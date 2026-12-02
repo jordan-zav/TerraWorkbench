@@ -39,7 +39,7 @@ Great Britain, 1 km local thin-plate spline (TPS) grid → THDR — Total horizo
 
 ### Survey databases
 
-Surveys are organized through **Raster → TerraWorkbench → Survey databases…**: a SQLite catalogue, immutable Parquet channels, channel versions and exact input-version lineage. The workspace imports reviewed text or flat Parquet, reads selected channels, calculates derived channels, exports CSV and creates QGIS point layers. Original source files remain unchanged. Profile editing publishes derived channel versions; the paginated table is a preview and does not overwrite source cells. Original channels remain immutable. Connected jobs cover magnetics and gravity, including gravity reduction, leveling, gridding and gravity filters. Radiometry uses individual tools. Version 1.3.0 is the announced target for connected 3D multiheight worms, connected radiometry workflows, out-of-core processing, QGIS 4 and Android; these are outside 1.2.0.
+Surveys are organized through **Raster → TerraWorkbench → Survey databases…**: a SQLite catalogue, immutable Parquet channels, channel versions and exact input-version lineage. The workspace imports reviewed text or flat Parquet, reads selected channels, calculates derived channels, exports CSV and creates QGIS point layers. Original source files remain unchanged. Profile editing publishes derived channel versions; the paginated table is a preview and does not overwrite source cells. Original channels remain immutable. Connected jobs cover magnetics (including susceptibility and MVI), gravity (including reduction, leveling, gridding and filters) and gamma-ray spectrometry (IAEA-TECDOC-1363). Version 1.3.0 is the announced target for connected 3D multiheight worms, out-of-core processing, QGIS 4 and Android.
 
 ### Processing
 
@@ -298,10 +298,10 @@ The embedded dependency manager reads those files, installs only with explicit a
 
 ### Core with pip
 
-The standalone distribution is terraworkbench; its import remains terraworkbench_core. It is not yet on PyPI; install it in an isolated environment from the release source archive, or use python -m pip install . from a checkout.
+The standalone distribution is terraworkbench; its import remains terraworkbench_core. Install it from PyPI in an isolated Python environment. From a source checkout, use python -m pip install .
 
-    python -m pip install "terraworkbench @ https://github.com/jordan-zav/TerraWorkbench/archive/refs/tags/v1.2.0.zip"
-    python -m pip install "terraworkbench[all] @ https://github.com/jordan-zav/TerraWorkbench/archive/refs/tags/v1.2.0.zip"
+    python -m pip install terraworkbench
+    python -m pip install "terraworkbench[all]"
     terraworkbench info
     python -m terraworkbench_core --help
 
@@ -376,7 +376,7 @@ Mark Jessell's QGIS plugins [GRD_Loader](https://github.com/Loop3D/grd_loader) (
 
 ## Project status
 
-Version **1.2.0** is the current release; both plugin and standalone distribution use 1.2.0. The standalone distribution installs from the release source archive; PyPI publication is pending. Experimental methods retain their documented limits. The 1.2.0 version DOI is [10.5281/zenodo.24729233](https://doi.org/10.5281/zenodo.24729233); [CITATION.cff](CITATION.cff) keeps the concept DOI. Software tests and screenshots do not certify geological recovery. Independent scientific review of the new workflows remains necessary.
+Version **1.2.0** is the current release; both plugin and standalone distribution use 1.2.0. Install the standalone distribution from PyPI. Experimental methods retain their documented limits. The 1.2.0 version DOI is [10.5281/zenodo.24729233](https://doi.org/10.5281/zenodo.24729233); [CITATION.cff](CITATION.cff) keeps the concept DOI. Software tests and screenshots do not certify geological recovery. Independent scientific review of the new workflows remains necessary.
 
 The [public processing campaign](docs/validation/reports/public_processing_benchmark.md) records pinned inputs and independent numerical references; the [inversion reports](docs/validation/README.md) distinguish execution, convergence and model recovery. Historical QGIS 3.44 smoke checks, Processing/Filter Stack runs and ZIP validation are evidence for their recorded revisions.
 
@@ -394,7 +394,7 @@ Oasis montaj, Geosoft and Seequent are trademarks of their respective owners. Te
 
 The plugin declares QGIS 3.44–3.99; only QGIS 3.44.12 on Windows has been tested. GeoRamp is an optional QGIS colour editor; built-in ramps work without it. External scientific dependencies are diagnosed in the active QGIS profile, preserving host Python/Qt/GDAL packages. Installing the standalone package does not install the plugin or QGIS.
 
-Profile editing publishes derived channel versions; the paginated table is a preview and does not overwrite source cells. Original channels remain immutable. Connected jobs cover magnetics and gravity, including gravity reduction, leveling, gridding and gravity filters. Radiometry uses individual tools. Version 1.3.0 is the announced target for connected 3D multiheight worms, connected radiometry workflows, out-of-core processing, QGIS 4 and Android; these are outside 1.2.0.
+Profile editing publishes derived channel versions; the paginated table is a preview and does not overwrite source cells. Original channels remain immutable. Connected jobs cover magnetics (including susceptibility and MVI), gravity (including reduction, leveling, gridding and filters) and gamma-ray spectrometry (IAEA-TECDOC-1363). Version 1.3.0 is the announced target for connected 3D multiheight worms, out-of-core processing, QGIS 4 and Android.
 
 
 ## Illustrated workflow guides

@@ -10,6 +10,8 @@ import sys
 import tempfile
 from unittest.mock import patch
 
+from manual_network_fixture import raw_docs_base
+
 SOURCE = Path(__file__).resolve().parents[1]
 ROOT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location(
@@ -72,20 +74,26 @@ class SimulatedNetwork(QNetworkAccessManager):
     def __init__(self):
         super().__init__()
         self.responses = {}
-        self.urls = []
+        self.requests = []
 
     def get(self, request):
         url = request.url().toString()
-        assert url.startswith("https://raw.githubusercontent.com/jordan-zav/TerraWorkbench/main/docs/")
-        assert request.attribute(QNetworkRequest.RedirectPolicyAttribute) == QNetworkRequest.ManualRedirectPolicy
-        for setting in (
+        self.requests.append(QNetworkRequest(request))
+        return SimulatedReply(request, self.responses.get(url, b""), self)
+
+    def check_requests(self, base_url):
+        # Assert from the Python smoke, where failures can report normally.
+        manual_settings = (
             QNetworkRequest.CookieLoadControlAttribute,
             QNetworkRequest.CookieSaveControlAttribute,
             QNetworkRequest.AuthenticationReuseAttribute,
-        ):
-            assert request.attribute(setting) == QNetworkRequest.Manual
-        self.urls.append(url)
-        return SimulatedReply(request, self.responses.get(url, b""), self)
+        )
+        for request in self.requests:
+            url = request.url().toString()
+            assert url.startswith(base_url), (url, base_url)
+            assert request.attribute(QNetworkRequest.RedirectPolicyAttribute) == QNetworkRequest.ManualRedirectPolicy
+            for setting in manual_settings:
+                assert request.attribute(setting) == QNetworkRequest.Manual
 
 
 def check_packaged_document_navigation(reader):
@@ -234,7 +242,7 @@ def check_packaged_guides(reader, network, folder):
             reader.load_document(packaged_guides / relative)
             assert reader.current_path == packaged_guides / relative
             assert reader.browser.toPlainText().strip(), relative
-        reader.load_document(packaged_guides / "images/provenance.json")
+        reader.load_document(ROOT / "docs/manuals/_meta/coverage.json")
         assert json.loads(reader.browser.toPlainText())
         opened.assert_not_called()
     print(f"All {len(expected)} Markdown guides opened from the ZIP")
@@ -245,13 +253,12 @@ def check_packaged_guides(reader, network, folder):
     guide = "../../guides/en/gravity_workflow.md"
     assert guide in browser.toHtml()
     assert "offline" in reader.note.text()
-    image = "docs/guides/images/gravity-en-import.png"
-    manual_image = "docs/manuals/assets/en/release120-gravity.png"
-    ref = PUBLIC_DOCS_BASE_URL.rstrip("/").rsplit("/", 1)[1]
-    raw = f"https://raw.githubusercontent.com/jordan-zav/TerraWorkbench/{ref}/"
+    image = "guides/images/gravity-en-import.png"
+    manual_image = "manuals/assets/en/release120-gravity.png"
+    raw = raw_docs_base(PUBLIC_DOCS_BASE_URL)
     for relative in (image, manual_image):
-        assert not (ROOT / relative).exists()
-        network.responses[raw + relative] = (SOURCE / relative).read_bytes()
+        assert not (ROOT / "docs" / relative).exists()
+        network.responses[raw + relative] = (SOURCE / "docs" / relative).read_bytes()
 
     reader.resize(1000, 900)
     reader.show()
@@ -261,17 +268,18 @@ def check_packaged_guides(reader, network, folder):
     assert reader.current_path == packaged_guides / "en/gravity_workflow.md"
     assert "Import the CSV · View online" in browser.toPlainText()
     drain(browser)
+    network.check_requests(raw)
     assert_inline_image(browser, raw + image)
     capture = Path(os.environ.get("TW_MANUAL_CAPTURE_DIR", folder))
     assert reader.grab().save(str(capture / "guia-imagen-en-linea.png"))
 
     network.responses.clear()
-    before = len(network.urls)
+    before = len(network.requests)
     reader.set_chapter_id("27")
     reader.open_link(QUrl(guide))
     drain(browser)
     assert_inline_image(browser, raw + image)
-    assert raw + image not in network.urls[before:]
+    assert all(request.url().toString() != raw + image for request in network.requests[before:])
     assert profile_image_cache().path.is_relative_to(folder)
     settings = SettingsDialog()
     settings.clear_manual_cache.click()
@@ -293,17 +301,18 @@ def check_packaged_guides(reader, network, folder):
     with patch.object(full_manual.QDesktopServices, "openUrl") as opened:
         browser.anchorClicked.emit(QUrl(anchors[0].anchorHref()))
         assert opened.call_args.args[0].toString() == raw + image
-    network.responses[raw + manual_image] = (SOURCE / manual_image).read_bytes()
+    network.responses[raw + manual_image] = (SOURCE / "docs" / manual_image).read_bytes()
     reader.set_chapter_id("11")
     drain(browser)
     assert_inline_image(browser, raw + manual_image)
 
-    before = len(network.urls)
+    before = len(network.requests)
     browser.set_document(reader.current_path, "![External](https://example.invalid/remote.png)",
                          reader.public_files, reader.locale)
     drain(browser)
     assert browser.toPlainText().strip() == "External"
-    assert len(network.urls) == before
+    assert len(network.requests) == before
+    network.check_requests(raw)
     print("Simulated network, inline guide and manual figures, cache hit, settings clear and offline card passed")
 
 

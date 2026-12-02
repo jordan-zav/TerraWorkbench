@@ -12,6 +12,20 @@ from pathlib import Path
 import numpy as np
 
 
+def wait_in_boundary_worker(paths, request_path, error_log_path):
+    import ctypes
+    import time
+
+    started = Path(request_path).with_suffix(".started")
+    temporary = started.with_suffix(".tmp")
+    temporary.write_text(json.dumps({
+        "executable": sys.executable,
+        "console": bool(ctypes.windll.kernel32.GetConsoleWindow()) if os.name == "nt" else False,
+    }), encoding="utf8")
+    temporary.replace(started)
+    time.sleep(30)
+
+
 @contextmanager
 def qgis_smoke_application(app):
     """Own the lifetime of a standalone smoke's initialized QGIS host."""

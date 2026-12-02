@@ -12,9 +12,9 @@ El Core declara Python 3.10 o posterior y requiere NumPy y SciPy. Los extras de 
 
 ## Instalación independiente
 
-En un entorno Python dedicado, desde el archivo de código fuente del release (la publicación en PyPI está pendiente). Desde una copia del repositorio se usa python -m pip install .
+Instala desde PyPI en un entorno Python aislado. Desde un clon del repositorio, usa python -m pip install .
 
-    python -m pip install "terraworkbench @ https://github.com/jordan-zav/TerraWorkbench/archive/refs/tags/v1.2.0.zip"
+    python -m pip install terraworkbench
     python -m pip install "terraworkbench[storage,coordinates,geomagnetism]"
 
 Para inversión se usa el extra inversion en un Python compatible. Estos comandos explican el mecanismo de instalación; no se deben ejecutar sobre el Python de QGIS para intentar reparar indiscriminadamente sus bibliotecas nativas.
@@ -60,7 +60,7 @@ El gestor realiza diagnóstico funcional, además de descubrir nombres de paquet
 
 ## Paquete instalado, API estable y línea de comandos
 
-La distribución terraworkbench 1.2.0 instala el import terraworkbench_core y las entradas equivalentes terraworkbench y python -m terraworkbench_core. No instala QGIS, Qt ni el plugin. Los comandos instalan desde el archivo de código fuente del release; desde una copia del repositorio se usa python -m pip install . en un entorno aislado. Requiere Python >=3.10, NumPy >=1.23,<3 y SciPy >=1.12,<2. SciPy 1.8 no está soportado. SimPEG y MIRAGE exigen Python >=3.11; en 3.10 los marcadores excluyen los motores, sin habilitar inversión.
+La distribución terraworkbench 1.2.0 instala el import terraworkbench_core y las entradas equivalentes terraworkbench y python -m terraworkbench_core. No instala QGIS, Qt ni el plugin. Los comandos instalan desde PyPI; desde una copia del repositorio se usa python -m pip install . en un entorno aislado. Requiere Python >=3.10, NumPy >=1.23,<3 y SciPy >=1.12,<2. SciPy 1.8 no está soportado. SimPEG y MIRAGE exigen Python >=3.11; en 3.10 los marcadores excluyen los motores, sin habilitar inversión.
 
 [Extras por capacidad](25_api_workflows.md)
 
