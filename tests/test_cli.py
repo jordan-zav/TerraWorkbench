@@ -1,10 +1,16 @@
 """The CLI is a machine-readable process boundary, including failures."""
 import json
+import re
 import subprocess
 import sys
 
 import numpy as np
 import pytest
+from terraworkbench_core import __version__, api
+
+
+COMMANDS = ("info", "import", "validate", "run", "grid", "invert")
+TOPICS = "Magnetics | Gravity | Radiometrics | 3D Inversion"
 
 
 def call(*args):
@@ -12,13 +18,61 @@ def call(*args):
                           text=True, capture_output=True)
 
 
-def test_info_and_missing_arguments():
+@pytest.mark.parametrize("encoding", ["utf-8", "cp1252", "cp850"])
+def test_welcome_banner(monkeypatch, encoding):
+    monkeypatch.setenv("PYTHONIOENCODING", encoding)
+    result = call()
+    assert result.returncode == 0 and result.stderr == ""
+    assert result.stdout.splitlines()[0] == f"TerraWorkbench {__version__} -- {TOPICS}"
+    assert result.stdout.isascii()
+    assert "from terraworkbench_core import api" in result.stdout
+    assert re.search(
+        r"^Engines:  NumPy/SciPy \[ok\]  PyArrow \[(ok|-)\]  Harmonica \[(ok|-)\]"
+        r"  SimPEG \[(ok|-)\]  MIRAGE \[(ok|-)\]$",
+        result.stdout, re.MULTILINE,
+    )
+    assert tuple(re.findall(r"^  terraworkbench (\w+) +\S", result.stdout, re.MULTILINE)) == COMMANDS
+
+
+@pytest.mark.parametrize("flag", ["--version", "-V"])
+def test_version(flag):
+    result = call(flag)
+    assert result.returncode == 0 and result.stderr == ""
+    assert result.stdout == f"terraworkbench {__version__}\n"
+
+
+def test_help():
+    result = call("--help")
+    assert result.returncode == 0 and result.stderr == ""
+    assert TOPICS in result.stdout
+    assert "--version" in result.stdout
+    for command in COMMANDS:
+        assert re.search(rf"^    {command} +\S", result.stdout, re.MULTILINE)
+
+
+def test_info():
     result = call("info")
-    assert result.returncode == 0
-    assert json.loads(result.stdout)["distribution"] == "terraworkbench"
-    result = call("run")
+    assert result.returncode == 0 and result.stderr == ""
+    assert json.loads(result.stdout) == {
+        "distribution": "terraworkbench",
+        "version": __version__,
+        "api": api.__all__,
+        "operations": api.list_operations(),
+    }
+
+
+@pytest.mark.parametrize(("command", "message"), [
+    ("run", "the following arguments are required: recipe"),
+    ("invert", "the following arguments are required: --kind, --input, --recipe, --output"),
+    ("unknown", "argument command: invalid choice: 'unknown' "
+     "(choose from 'info', 'import', 'run', 'validate', 'grid', 'invert')"),
+])
+def test_invalid_command_arguments(command, message):
+    result = call(command)
     assert result.returncode == 2 and result.stdout == ""
-    assert json.loads(result.stderr)["exit_code"] == 2
+    assert json.loads(result.stderr) == {
+        "error": "ValueError", "message": message, "exit_code": 2,
+    }
 
 
 @pytest.mark.parametrize("text", ['{"steps":[]}', '{"steps":[],"steps":[]}', '{"a":NaN}'])
@@ -61,7 +115,6 @@ def test_import_workspace(tmp_path):
     result = call("import", source, "--workspace", tmp_path / "workspace", "--options", options)
     assert result.returncode == 0, result.stderr
     record = json.loads(result.stdout)
-    from terraworkbench_core import api
     store = api.SurveyStore(record["workspace"])
     np.testing.assert_array_equal(api.read_channels(store, record["database_id"], ["value"])["value"], [2, 4])
 

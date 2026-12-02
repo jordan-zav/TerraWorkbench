@@ -9,12 +9,47 @@ from __future__ import annotations
 
 import argparse
 from contextlib import redirect_stdout
+from importlib.util import find_spec
 import json
 from pathlib import Path
 import sys
 from typing import Any
 
 from . import __version__, api
+
+_TOPICS = "Magnetics | Gravity | Radiometrics | 3D Inversion"
+_COMMAND_HELP = {
+    "info": "Version, API surface & operation catalogue (JSON)",
+    "import": "Import CSV / Geosoft XYZ into a survey workspace",
+    "validate": "Validate a workflow, survey job or operation recipe",
+    "run": "Execute a workflow, survey job or core operation",
+    "grid": "Minimum-curvature gridding on explicit axes (m)",
+    "invert": "3D SimPEG inversion (gravity | susceptibility | mvi)",
+}
+
+
+def _print_banner():
+    engines = (
+        ("NumPy/SciPy", ("numpy", "scipy")),
+        ("PyArrow", ("pyarrow",)),
+        ("Harmonica", ("harmonica",)),
+        ("SimPEG", ("simpeg",)),
+        ("MIRAGE", ("mirage",)),
+    )
+    statuses = []
+    for label, modules in engines:
+        available = all(find_spec(module) is not None for module in modules)
+        status = "ok" if available else "-"
+        statuses.append(f"{label} [{status}]")
+
+    print(f"TerraWorkbench {__version__} -- {_TOPICS}")
+    print("Headless geophysical processing & workspaces (Python: import terraworkbench_core)")
+    print("\nEngines:  " + "  ".join(statuses))
+    print("\nCommands:")
+    for name, help_text in _COMMAND_HELP.items():
+        print(f"  terraworkbench {name:8}   {help_text}")
+    print("\nQuickstart:  from terraworkbench_core import api")
+    print("Docs:        https://github.com/jordan-zav/TerraWorkbench")
 
 
 class _Parser(argparse.ArgumentParser):
@@ -23,23 +58,26 @@ class _Parser(argparse.ArgumentParser):
 
 
 def _parser():
-    parser = _Parser(description=__doc__)
+    parser = _Parser(description=f"{_TOPICS}\n\n{__doc__}",
+                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("-V", "--version", action="version",
+                        version=f"terraworkbench {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("info")
-    importer = commands.add_parser("import", help="Import text into a workspace")
+    commands.add_parser("info", help=_COMMAND_HELP["info"])
+    importer = commands.add_parser("import", help=_COMMAND_HELP["import"])
     importer.add_argument("input")
     importer.add_argument("--workspace", required=True)
     importer.add_argument("--options", required=True, help="TextImportOptions JSON")
     for name in ("run", "validate"):
-        command = commands.add_parser(name)
+        command = commands.add_parser(name, help=_COMMAND_HELP[name])
         command.add_argument("recipe")
         command.add_argument("--workspace")
         command.add_argument("--operation")
         command.add_argument("--output")
         command.add_argument("--input", help="Optional NPZ for $array references")
-    grid = commands.add_parser("grid", help="Evaluate existing core gridder")
+    grid = commands.add_parser("grid", help=_COMMAND_HELP["grid"])
     grid.add_argument("recipe", help="coordinates, values, x_axis, y_axis, cell_size, options")
-    invert = commands.add_parser("invert", help="Potential-field inversion")
+    invert = commands.add_parser("invert", help=_COMMAND_HELP["invert"])
     invert.add_argument("--kind", required=True, choices=("gravity", "susceptibility", "mvi"))
     invert.add_argument("--input", required=True)
     invert.add_argument("--recipe", required=True)
@@ -129,8 +167,13 @@ def _jsonable(value: Any) -> Any:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Return a process exit code; stdout contains one JSON document per request."""
+    """Return a process exit code and emit JSON for subcommand requests."""
+    if argv is None:
+        argv = sys.argv[1:]
     try:
+        if not argv:
+            _print_banner()
+            return 0
         args = _parser().parse_args(argv)
         with redirect_stdout(sys.stderr):
             result = _execute(args)
