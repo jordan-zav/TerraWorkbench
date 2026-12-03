@@ -9,7 +9,7 @@
     {
       "module": "__init__",
       "chapter": "01_inicio.md",
-      "source_sha256": "0c747133c8f3c5087155cd40c74bfbb48951e1437d97da83c357c043b63e4854",
+      "source_sha256": "c022ac854f881ccc375a7af8dc29299e8b78243c4b81e7337f6e9062de2ebeee",
       "description": "Shared scientific kernels, with no QGIS/Qt dependency.\n\nImport individual modules to avoid loading optional scientific libraries.",
       "summary": "Shared scientific kernels, with no QGIS/Qt dependency.",
       "definitions": [],

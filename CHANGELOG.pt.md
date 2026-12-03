@@ -1,8 +1,12 @@
 # Histórico de alterações
 
-## 1.3.0 — Candidato, não publicado
+## 1.3.1 — 2026-12-03
 
-Candidato local: melhorias de gravimetria/radiometria e fluxos de levantamento no QGIS, capacidades compartilhadas Core/Python/CLI e Desktop independente. Os pacotes QGIS, Core e Desktop usam a versão 1.3.0 para validação local. As [notas do candidato 1.3.0](docs/releases/1.3.0.pt.md) detalham estado, evidências e limites e substituem a antiga redação de metas para 1.3.0 abaixo.
+Os nomes dos capítulos correspondem ao idioma. O leitor do QGIS segue os caminhos novos e resolve os links locais anteriores. Os tutoriais de campo colocam o download, o arquivo de entrada e a primeira operação no início. Hydraulic e Toodoggone usam o visualizador da NRCan/Seequent.
+
+## 1.3.0 — 2026-12-03
+
+Consulte as [notas da 1.3.0](docs/releases/1.3.0.pt.md).
 
 ## 1.2.0 — 2026-12-01
 

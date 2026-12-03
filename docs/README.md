@@ -77,6 +77,6 @@ The version 1.1.0 inversion replay (distributed separately from this release) pr
 
 ## Release notes
 
-[TerraWorkbench 1.3.0](releases/1.3.0.en.md) · [TerraWorkbench 1.2.0](releases/1.2.0.md).
+[TerraWorkbench 1.3.1](releases/1.3.1.en.md) · [TerraWorkbench 1.3.0](releases/1.3.0.en.md) · [TerraWorkbench 1.2.0](releases/1.2.0.md).
 
 Potential structure / Estructura de potenciales / Estrutura de potenciais: [English](guides/en/potential_structure.md) · [Español](guides/es/potential_structure.md) · [Português](guides/pt/potential_structure.md).

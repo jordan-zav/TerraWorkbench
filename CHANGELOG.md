@@ -1,8 +1,12 @@
 # Changelog
 
-## 1.3.0 — Candidate, unreleased
+## 1.3.1 — 2026-12-03
 
-Local candidate: QGIS gravity/radiometry and survey workflow improvements, shared Core/Python/CLI capabilities and independent Desktop. The QGIS, Core and Desktop packages use version 1.3.0 for local validation. See the [1.3.0 candidate notes](docs/releases/1.3.0.en.md) for status, evidence and limits; they supersede the historical 1.3.0 roadmap wording below.
+Manual chapter paths now match the language. The QGIS reader follows the new routes and resolves previous local links. Field tutorials put the download, exact input and first operation at the beginning. Hydraulic and Toodoggone use the NRCan/Seequent viewer.
+
+## 1.3.0 — 2026-12-03
+
+See the [1.3.0 release notes](docs/releases/1.3.0.en.md).
 
 ## 1.2.0 — 2026-12-01
 

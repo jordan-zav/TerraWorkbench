@@ -11,7 +11,7 @@ Use Python 3.10 ou posterior e os wheels Core e Desktop construídos juntos a pa
 ~~~powershell
 python -m venv desktop-env
 .\desktop-env\Scripts\Activate.ps1
-python -m pip install "./local-dist/terraworkbench-1.3.0-py3-none-any.whl" "./local-dist/terraworkbench_desktop-1.3.0-py3-none-any.whl[io]"
+python -m pip install "./local-dist/terraworkbench-1.3.1-py3-none-any.whl" "./local-dist/terraworkbench_desktop-1.3.1-py3-none-any.whl[io]"
 python -m pip check
 terraworkbench-desktop --check
 terraworkbench-desktop --lang pt --theme dark

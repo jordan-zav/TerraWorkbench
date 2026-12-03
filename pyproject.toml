@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "terraworkbench"
-version = "1.3.0"
+version = "1.3.1"
 description = "QGIS-independent scientific kernels for TerraWorkbench"
 requires-python = ">=3.10"
 license = "GPL-3.0-or-later"
@@ -13,7 +13,7 @@ authors = [{name = "Jordan Zavaleta"}]
 readme = {content-type = "text/markdown", text = """
 # TerraWorkbench scientific core
 
-**terraworkbench 1.3.0** is a headless Python package for geophysical survey processing,
+**terraworkbench 1.3.1** is a headless Python package for geophysical survey processing,
 reproducible jobs, gridding and potential-field inversion. Install the distribution
 as `terraworkbench` and import it as `terraworkbench_core`. The stable Python interface
 is `terraworkbench_core.api`. The terraworkbench command reads JSON recipes and emits

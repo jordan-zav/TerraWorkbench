@@ -2,8 +2,7 @@
 
 [English](INSTALL.md) · [Español](INSTALL.es.md) · [Português](INSTALL.pt.md)
 
-Standalone Qt6 interface using the QGIS-independent TerraWorkbench Core. This is
-a local development package, version 1.3.0; it does not announce a public release.
+Standalone Qt6 interface using the QGIS-independent TerraWorkbench Core. Install version 1.3.1 from the [coordinated GitHub release](https://github.com/jordan-zav/TerraWorkbench/releases/tag/v1.3.1).
 Python 3.10 or newer is required; Python 3.11 or newer is needed for the optional
 inversion and lineaments engines. QGIS is not required.
 

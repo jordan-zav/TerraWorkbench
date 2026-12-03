@@ -4,7 +4,7 @@
 
 Esta compilación local de desarrollo requiere Python >=3.10 y funciona sin QGIS.
 Usa Python >=3.11 para inversión y lineamientos opcionales.
-Instala ambos wheels 1.3.0 construidos desde la misma revisión.
+Instala ambos wheels 1.3.1 construidos desde la misma revisión.
 Por ahora usa los archivos locales de tu compilación o entrega de pruebas.
 
 Desde la raíz del repositorio:
@@ -20,7 +20,7 @@ Activa desktop-env (PowerShell: .\desktop-env\Scripts\Activate.ps1; POSIX:
 source desktop-env/bin/activate) e instala los wheels locales:
 
 ~~~sh
-python -m pip install --find-links local-dist terraworkbench==1.3.0 "terraworkbench-desktop[io]==1.3.0"
+python -m pip install --find-links local-dist terraworkbench==1.3.1 "terraworkbench-desktop[io]==1.3.1"
 python -m pip check
 terraworkbench-desktop --check
 tw-desktop --version
@@ -41,7 +41,7 @@ anuncian una publicación en PyPI.
 | all | io, physics y 3d; no solicita el extra GDAL nativo |
 
 Añade capacidades con el extra correspondiente y el mismo directorio de wheels,
-por ejemplo terraworkbench-desktop[all]==1.3.0. --check comprueba si se encuentran
+por ejemplo terraworkbench-desktop[all]==1.3.1. --check comprueba si se encuentran
 los módulos; no ejecuta los motores científicos. Ambos comandos y python -m
 terraworkbench_desktop admiten --help, --version, --check, --lang en/es/pt,
 --theme dark/light, --workspace RUTA y --raster RUTA.

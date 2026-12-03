@@ -4,7 +4,7 @@ from pathlib import Path
 from urllib.parse import quote, urlsplit
 
 PLUGIN_ROOT = Path(__file__).resolve().parents[1]
-PUBLIC_DOCS_BASE_URL = "https://github.com/jordan-zav/TerraWorkbench/blob/v1.3.0/"
+PUBLIC_DOCS_BASE_URL = "https://github.com/jordan-zav/TerraWorkbench/blob/v1.3.1/"
 IMAGE_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".svg", ".gif", ".webp"})
 INLINE_IMAGE_SUFFIXES = frozenset({".png", ".jpg", ".jpeg"})
 
