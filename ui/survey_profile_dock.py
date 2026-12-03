@@ -4,6 +4,7 @@ import numpy as np
 from qgis.PyQt.QtCore import Qt, pyqtSignal
 from qgis.PyQt.QtGui import QColor
 from qgis.PyQt.QtWidgets import (
+    QCheckBox,
     QComboBox,
     QDockWidget,
     QHBoxLayout,
@@ -26,12 +27,13 @@ from qgis.gui import QgsVertexMarker
 
 from ..qgis_plugin.qgis_compat import qt_enum
 from ..terraworkbench_core.profile_distance import along_profile_distance
-from ..terraworkbench_core.survey_map import _line_label, survey_map_channels
+from ..terraworkbench_core.survey_map import _line_label, _station_mode, survey_map_channels
 from ..terraworkbench_core.survey_profile_edits import (
     ProfileEdits,
     publish_profile_edits,
 )
 from .profile_canvas import ProfileCanvas
+from .survey_profile_widget import _comparison_modes, _initial_scale
 from .survey_sheet import background, line_spans, tr
 
 CHECKED = qt_enum(Qt, "CheckState", "Checked")
@@ -85,6 +87,25 @@ class SurveyProfileDock(QDockWidget):
                 ("Pick on map", "Elegir en mapa", "Escolher no mapa"),
                 self.mapPickRequested.emit,
             )
+
+        comparison = QHBoxLayout()
+        layout.addLayout(comparison)
+        self.compare = QCheckBox()
+        self._labels.append((self.compare.setText, ("Compare A/B", "Comparar A/B", "Comparar A/B")))
+        self.scale = QComboBox()
+        for mode in _comparison_modes():
+            self.scale.addItem("", mode)
+        self._pair = ()
+        comparison.addWidget(self.compare)
+        comparison.addWidget(self.scale)
+        comparison.addStretch(1)
+        self._button(comparison, ("2D GRAV–MAG…", "GRAV–MAG 2D…", "GRAV–MAG 2D…"), self.open_forward_model)
+        self.comparison_note = QLabel()
+        self.comparison_note.setWordWrap(True)
+        layout.addWidget(self.comparison_note)
+        self.readout = QLabel()
+        self.readout.setWordWrap(True)
+        layout.addWidget(self.readout)
 
         middle = QHBoxLayout()
         layout.addLayout(middle, 1)
@@ -145,6 +166,9 @@ class SurveyProfileDock(QDockWidget):
         self.channels.currentItemChanged.connect(self._activate)
         self.plot.selected.connect(self.update_statistics)
         self.plot.hovered.connect(self.mark_map)
+        self.plot.hovered.connect(self._cursor_values)
+        self.compare.toggled.connect(lambda: self.redraw(reset=True))
+        self.scale.currentIndexChanged.connect(lambda: self.redraw())
         self.plot.navigate.connect(self.navigate)
         self.plot.channelClicked.connect(self._select_channel)
         self.visibilityChanged.connect(self._visibility)
@@ -183,6 +207,8 @@ class SurveyProfileDock(QDockWidget):
             setter(tr(*labels))
         for index in range(self.axis.count()):
             self.axis.setItemText(index, self._axis_caption(self.axis.itemData(index)))
+        for index, label in enumerate(_comparison_modes().values()):
+            self.scale.setItemText(index, label)
         self.redraw()
 
     @staticmethod
@@ -210,17 +236,9 @@ class SurveyProfileDock(QDockWidget):
         roles, metadata = survey_map_channels(store, database)
         field = field or roles.line
         self.show()
-        if not field:
-            self.status.setText(
-                tr(
-                    "Choose a line channel.",
-                    "Elige un canal de línea.",
-                    "Escolha um canal de linha.",
-                )
-            )
-            return
+        station_mode = _station_mode(field, (row["name"] for row in store.channels(database)))
         snapshots = {row["name"]: row for row in store._sheet_channels(database)}
-        context = (store.root, database, field, roles, snapshots[field]["version_id"])
+        context = (store.root, database, field, roles, snapshots[field]["version_id"] if field else None, station_mode)
         self._map_point = point
         if context == self.context and snapshots == self._snapshots and self._lines:
             if channels:
@@ -229,6 +247,8 @@ class SurveyProfileDock(QDockWidget):
             return
         self.context = context
         self.store, self.database, self.roles = store, database, roles
+        self.station_mode = station_mode
+        self._pair = ()
         self.history_button.setEnabled(True)
         self._snapshots = snapshots
         self._lines, self._data = {}, {}
@@ -236,16 +256,20 @@ class SurveyProfileDock(QDockWidget):
         self._fill_channels(channels)
         self.axis.blockSignals(True)
         self.axis.clear()
-        keys = ["fiducial"] if roles.fiducial else []
+        keys = ["fiducial"] if roles.fiducial and not station_mode else []
         if roles.x and roles.y and roles.crs:
             keys.append("distance")
-        for key in [*keys, "sample"]:
+        for key in (["sample", *keys] if station_mode else [*keys, "sample"]):
             self.axis.addItem(self._axis_caption(key), key)
         self.axis.blockSignals(False)
         self.status.setText(tr("Reading lines…", "Leyendo líneas…", "Lendo linhas…"))
         self.redraw(reset=True)
         key = self._generation, line
-        if indexed is not None:
+        if not field:
+            rows = next(row["rows"] for row in store.databases() if row["id"] == database)
+            caption = tr("All stations", "Todas las estaciones", "Todas as estações")
+            self._index_ready(key, {caption: ([(0, rows)], [rows], None)}, None)
+        elif indexed is not None:
             self._index_ready(key, indexed, None)
         else:
             background(
@@ -256,7 +280,7 @@ class SurveyProfileDock(QDockWidget):
                     field,
                     roles.line_type,
                     metadata,
-                    None,
+                    lambda: False,
                 ),
                 self._index_ready,
             )
@@ -359,6 +383,7 @@ class SurveyProfileDock(QDockWidget):
         self._generation += 1
         self._data = {}
         self._preview = None
+        self.readout.clear()
         self._visibility(False)
         self.redraw(reset=True)
         self.status.setText(
@@ -379,6 +404,26 @@ class SurveyProfileDock(QDockWidget):
             return np.asarray(positions), arrays, axes, names
 
         background(self._generation, read, self._line_ready)
+
+    def open_forward_model(self):
+        from qgis.PyQt import QtWidgets, QtGui, QtCore
+        from .potential_forward_editor import choose_profile, create_editor
+        from .i18n import language
+        from ..terraworkbench_core import potential_forward
+        try:
+            if "distance" not in self._axes:
+                raise ValueError(tr("A metric profile distance is required", "Se requiere distancia métrica del perfil",
+                                    "É necessária distância métrica do perfil"))
+            arrays = {name: model.values for name, model in self._data.items()}
+            units = {name: self._snapshots[name]["unit"] for name in arrays}
+            recipe = choose_profile(QtWidgets, potential_forward, self._axes["distance"], arrays, units,
+                                    self, language(), str(self.roles.crs))
+            if recipe is not None:
+                self._forward_editor = create_editor(QtWidgets, QtGui, QtCore, potential_forward,
+                                                     self, language(), recipe)
+                self._forward_editor.show()
+        except (ValueError, KeyError, AttributeError, TypeError) as error:
+            self.status.setText(str(error))
 
     def _key(self, name, line):
         fields = dict.fromkeys(
@@ -432,7 +477,13 @@ class SurveyProfileDock(QDockWidget):
         for name, model in self._data.items():
             unit = self._snapshots[name]["unit"]
             series[name] = (f"{name} ({unit})" if unit else name, model.values)
-        if self._fourth and active in self._data:
+        can_compare = len(series) == 2
+        self.compare.setEnabled(can_compare)
+        comparison = self._comparison_series(series) if can_compare and self.compare.isChecked() else None
+        self.scale.setEnabled(bool(comparison))
+        if not comparison:
+            self.comparison_note.clear()
+        if self._fourth and active in self._data and not comparison:
             caption = tr("Fourth difference", "Cuarta diferencia", "Quarta diferença")
             series[""] = (caption, self._data[active].fourth_difference())
         key = self.axis.currentData()
@@ -440,12 +491,64 @@ class SurveyProfileDock(QDockWidget):
         preview = (
             self._preview[0] if self._preview is not None else np.empty(0, dtype=int)
         )
+        breaks = np.r_[False, np.diff(self._positions) != 1] if len(axis) else None
         self.plot.set_data(
-            axis, series, self.axis.currentText(), active, preview, reset=reset
+            axis, series, self.axis.currentText(), active, preview, reset=reset,
+            comparison=comparison, station_mode=getattr(self, "station_mode", False), breaks=breaks,
         )
         self.apply.setVisible(self._preview is not None)
         self.save.setEnabled(active in self._data and not self._saving)
         self.update_statistics()
+
+    def _comparison_series(self, series):
+        names = tuple(series)
+        units = tuple((self._snapshots[name]["unit"] or "").strip() for name in names)
+        if names != self._pair:
+            self._pair = names
+            mode = _initial_scale([series[name][1] for name in names], units)
+            self.scale.blockSignals(True)
+            self.scale.setCurrentIndex(self.scale.findData(mode))
+            self.scale.blockSignals(False)
+        mode = self.scale.currentData()
+        notes = []
+        if not any(units):
+            notes.append(tr("Both channels have undeclared units.",
+                            "Los dos canales tienen unidades sin declarar.",
+                            "Os dois canais têm unidades não declaradas."))
+        elif units[0] != units[1]:
+            notes.append(tr("Units differ or are missing. Paired difference is unavailable.",
+                            "Las unidades difieren o faltan. La diferencia pareada no está disponible.",
+                            "As unidades diferem ou estão ausentes. A diferença pareada está indisponível."))
+        else:
+            a, b = (series[name][1] for name in names)
+            paired = np.isfinite(a) & np.isfinite(b)
+            if paired.any():
+                delta = a[paired] - b[paired]
+                notes.append(tr(
+                    "{n} paired · Raw A − B mean {mean:.7g} {unit} · RMS {rms:.7g} {unit}",
+                    "{n} pares · Media A − B original {mean:.7g} {unit} · RMS {rms:.7g} {unit}",
+                    "{n} pares · Média A − B original {mean:.7g} {unit} · RMS {rms:.7g} {unit}",
+                ).format(n=delta.size, mean=delta.mean(), rms=np.sqrt(np.mean(delta**2)), unit=units[0]))
+        self.comparison_note.setText(" ".join(notes))
+        for index, name in enumerate(names):
+            label, values = series[name]
+            finite = np.isfinite(values)
+            if mode == "centered" and finite.any():
+                values = values - values[finite].mean()
+            series[name] = (f"{'AB'[index]} · {label}", values)
+        return mode
+
+    def _cursor_values(self, sample):
+        values = []
+        for name, model in self._data.items():
+            value = model.values[sample]
+            if np.isfinite(value):
+                unit = self._snapshots[name]["unit"]
+                values.append(f"{name}: {value:.9g} {unit}".strip())
+        row = self._positions[sample] + 1
+        self.readout.setText(tr("Source row {n}", "Fila de origen {n}", "Linha de origem {n}").format(n=row)
+                             + (" · " + " · ".join(values) if values else ""))
+
 
     def update_statistics(self, *_):
         """Summarize the selected full-resolution samples."""

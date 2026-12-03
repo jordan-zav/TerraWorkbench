@@ -197,3 +197,19 @@ def test_distance_rejects_missing_crs_or_conflicting_axis():
             distance_columns=["x", "y"],
             source_crs="EPSG:32618",
         )
+
+
+def test_interleaved_profile_keeps_markers_and_full_statistics():
+    values = [float(row) if row % 10 == 0 else None for row in range(10000)]
+    result = read_survey_profile(
+        Store({"rad": values, "line": ["a"] * 5000 + ["b"] * 5000}, 117),
+        "db", "rad", group="line", max_points=250,
+    )
+    assert result["valid_rows"] == 1000
+    assert result["excluded_rows"] == 9000
+    assert result["display_points"] <= 250
+    assert result["mean"] == pytest.approx(4995)
+    assert len(result["segments"]) == 2
+    for segment in result["segments"]:
+        assert segment["markers"]
+        np.testing.assert_array_equal(segment["x"], segment["y"] + 1)

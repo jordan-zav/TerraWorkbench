@@ -8,6 +8,10 @@ Automatic detection suggests encoding, separator, header row, first data row and
 
 Survey import uses survey_text_import. The historical text_import module provides a different, pandas-based table API; do not interchange their options or assume their outputs are SurveyStore objects. The API reference retains both signatures.
 
+On inspection and when you choose **Suggest channels**, the wizard proposes units for recognized numeric headers, such as mGal for g_obs, cps for R_POT, % for F_POT and ppm for F_URA. Review the suggestion count and edit the unit cells before importing. Re-running suggestions preserves nonempty unit cells. Verify the CRS independently.
+
+![Suggested units for numeric headers](../assets/en/survey-import-units.png)
+
 ## Text workflow
 
 1. Preserve the original and record size, date and hash.

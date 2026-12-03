@@ -16,8 +16,10 @@ from qgis.PyQt.QtWidgets import (
     QLabel,
     QPlainTextEdit,
     QPushButton,
+    QScrollArea,
     QTextBrowser,
     QVBoxLayout,
+    QWidget,
     QMessageBox,
     QCheckBox,
 )
@@ -403,15 +405,22 @@ class DependencyDialog(QDialog):
             )
         )
         self.cleanup_completed = False
-        self.setMinimumSize(720, 540)
-        self.resize(760, 580)
+        available = self.screen().availableGeometry()
+        self.resize(min(760, available.width() - 24), min(580, available.height() - 55))
 
-        layout = QVBoxLayout(self)
+        frame = QVBoxLayout(self)
+        scroll = QScrollArea(self)
+        scroll.setWidgetResizable(True)
+        content = QWidget()
+        scroll.setWidget(content)
+        frame.addWidget(scroll, 1)
+        layout = QVBoxLayout(content)
         self.heading = QLabel()
         self.heading.setStyleSheet("font-size: 15px; font-weight: 600; margin: 4px;")
         layout.addWidget(self.heading)
 
         self.browser = QTextBrowser(self)
+        self.browser.setMinimumHeight(140)
         self.browser.setOpenExternalLinks(True)
         layout.addWidget(self.browser, 1)
 
@@ -445,7 +454,6 @@ class DependencyDialog(QDialog):
             self.inversion_button,
             self.folder_button,
             self.upstream_button,
-            self.close_button,
         )):
             buttons.addWidget(button, index // 3, index % 3)
         for column in range(3):
@@ -478,6 +486,7 @@ class DependencyDialog(QDialog):
         self.cleanup_button.setAutoDefault(False)
         self.cleanup_button.clicked.connect(self.cleanup)
         layout.addWidget(self.cleanup_button)
+        frame.addWidget(self.close_button)
         self.retranslate()
         self.refresh()
 
@@ -579,35 +588,24 @@ class DependencyDialog(QDialog):
         self.inversion_button.setEnabled(
             inversion_supported() and bool(inversion_missing)
         )
-        self.note.setText(
-            text(
-                "Missing or conflicting dependencies remain.",
-                "Quedan dependencias faltantes o en conflicto.",
-            )
-            if missing
-            else text(
+        notes = [
+            text("Missing or conflicting dependencies remain. Repair the core dependencies before running the affected 2D workflows.",
+                 "Quedan dependencias faltantes o en conflicto. Repara las dependencias del núcleo antes de ejecutar los flujos 2D afectados.",
+                 "Ainda existem dependências ausentes ou conflitantes. Repare as dependências do núcleo antes de executar os fluxos 2D afetados.")
+            if missing else text(
                 "All core scientific requirements are satisfied. Restart QGIS after any repair.",
                 "Todos los requisitos científicos del núcleo están satisfechos. Reinicie QGIS después de cualquier reparación.",
             )
-        )
+        ]
         if inversion_missing:
-            self.note.setText(
-                self.note.text()
-                + "\n"
-                + text(
-                    "The optional 3D inversion stack is not installed; all 2D workflows remain ready.",
-                    "La pila opcional de inversión 3D no está instalada; todos los flujos 2D siguen disponibles.",
-                )
-            )
+            notes.append(text("The optional 3D inversion stack is incomplete.",
+                              "La pila opcional de inversión 3D está incompleta.",
+                              "A pilha opcional de inversão 3D está incompleta."))
         if not inversion_supported():
-            self.note.setText(
-                self.note.text()
-                + "\n"
-                + text(
-                    "3D inversion requires QGIS with Python 3.11 or newer; the 2D tools remain available.",
-                    "La inversión 3D requiere QGIS con Python 3.11 o posterior; las herramientas 2D siguen disponibles.",
-                )
-            )
+            notes.append(text("3D inversion requires QGIS with Python 3.11 or newer.",
+                              "La inversión 3D requiere QGIS con Python 3.11 o posterior.",
+                              "A inversão 3D requer QGIS com Python 3.11 ou posterior."))
+        self.note.setText("\n".join(notes))
 
     def install_missing(self):
         """Install what is missing and close once every core requirement is met."""

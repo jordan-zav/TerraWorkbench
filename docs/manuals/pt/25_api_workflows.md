@@ -89,7 +89,7 @@ ValueError/TypeError indicam entradas inválidas; ImportError indica motores aus
 
 ## Exemplo API autocontido
 
-Os [scripts independentes do manual e dos guias](../../../examples/manual/api/README.md) usam os dados incluídos com o pacote instalado. Para arquivos de texto, inspect_text devolve um dicionário de sugestões de formato. Construa TextImportOptions com entradas ColumnSpec explícitas antes de passá-las a SurveyStore.import_file. Uma etapa conectada com ID de algoritmo do catálogo QGIS exige um grid_filter_runner do hospedeiro. Receitas independentes podem usar um produto de grade do núcleo ou chamar apply_proposals.
+Os [scripts independentes do manual e dos guias](../../../examples/manual/api/README.pt.md) usam os dados incluídos com o pacote instalado. Para arquivos de texto, inspect_text devolve um dicionário de sugestões de formato. Construa TextImportOptions com entradas ColumnSpec explícitas antes de passá-las a SurveyStore.import_file. Uma etapa conectada com ID de algoritmo do catálogo QGIS exige um grid_filter_runner do hospedeiro. Receitas independentes podem usar um produto de grade do núcleo ou chamar apply_proposals.
 
 Com storage instalado, o bloco completo executa numa pasta nova sem QGIS nem dados externos. Importa 30 amostras artificiais, publica raw menos reference como canal nT versionado, verifica valores 98–127, escreve grade com eixos completos e executa pequeno workflow registrado. A referência aritmética é sintética e não calibra base física. O procedimento BAS real aparece no capítulo 27.
 
@@ -158,6 +158,8 @@ Opções de importação usam columns como lista de ColumnSpec: [{"name":"time",
 Sucesso emite um JSON em stdout e código 0; --help emite texto. Progresso, avisos e diagnóstico usam stderr. Falha deixa stdout sem JSON de resultado e emite error, message e exit_code em stderr, possivelmente após avisos de bibliotecas. Não se presume que todo stderr seja um único JSON. Códigos: 2 argumentos/entradas, 3 dependência opcional, 4 I/O, 5 execução, 130 cancelamento. Células não finitas são null JSON. Mantém-se python -m terraworkbench_core.inversion. Inversão exige pasta nova e não sobrescreve originais.
 
 Trabalhos fixam versões e só referenciam passos anteriores. Os trabalhos conectados cobrem magnetometria (incluindo suscetibilidade e MVI), gravimetria (incluindo redução, nivelamento e interpolação de grades) e [espectrometria gama](../../guides/pt/radiometry_workflow.md) (IAEA-TECDOC-1363). Orçamentos de saída não limitam toda a memória do solver. Menor RMS não aceita calibração de campo nem demonstra recuperação geológica.
+
+Para trabalhar sem QGIS com terraworkbench do PyPI, use uma vers?o com os recursos conectados de terreno, rede e radiometria e o extra all. Comece pelo [notebook de gravimetria terrestre](../../../notebooks/08_gravity_network_bouguer_inversion.ipynb) e seu [script de API gravim?trica](../../../examples/manual/api/guide_gravity_workflow.py), ou pelo [notebook de radiometria a?rea](../../../notebooks/09_radiometry_iaea_ternary.ipynb) e seu [script de API radiom?trica](../../../examples/manual/api/guide_radiometry_workflow.py). Os scripts usam os dados sint?ticos inclu?dos e gravam summary.json. Os notebooks geram suas entradas e aceitam dados de campo opcionais.
 
 ---
 

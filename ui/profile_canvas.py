@@ -25,6 +25,11 @@ class ProfileCanvas(QWidget):
         self.setFocusPolicy(qt_enum(Qt, "FocusPolicy", "StrongFocus"))
         self.axis = np.empty(0)
         self.series = {}
+        self.comparison = None
+        self.station_mode = False
+        self.breaks = np.empty(0, dtype=bool)
+        self._hover_rows = np.empty(0, dtype=int)
+        self._hover_axis = np.empty(0)
         self.preview = np.empty(0, dtype=int)
         self.active = ""
         self.axis_label = ""
@@ -34,10 +39,15 @@ class ProfileCanvas(QWidget):
         self._image = None
         self._view = None
 
-    def set_data(self, axis, series, label, active, preview, *, reset=False):
+    def set_data(
+        self, axis, series, label, active, preview, *, reset=False,
+        comparison=None, station_mode=False, breaks=None,
+    ):
         """Install full-resolution samples and invalidate the render cache."""
         self.axis, self.series, self.axis_label = axis, series, label
         self.active, self.preview = active, preview
+        self.comparison, self.station_mode = comparison, station_mode
+        self.breaks = np.zeros(len(axis), dtype=bool) if breaks is None else breaks
         if reset:
             valid = np.flatnonzero(np.isfinite(axis))
             order = np.argsort(axis[valid], kind="stable")
@@ -49,6 +59,11 @@ class ProfileCanvas(QWidget):
             else:
                 self._view = None
             self.selection = self.cursor = None
+        if self._view is not None and active in series:
+            self._hover_rows = self._ordered[np.isfinite(series[active][1][self._ordered])]
+        else:
+            self._hover_rows = np.empty(0, dtype=int)
+        self._hover_axis = self.axis[self._hover_rows]
         self._invalidate()
 
     def _invalidate(self):
@@ -56,25 +71,27 @@ class ProfileCanvas(QWidget):
         self.update()
 
     def _plot(self):
-        return QRectF(95, 4, max(1, self.width() - 132), max(1, self.height() - 43))
+        right = 100 if self.comparison == "dual" else 37
+        return QRectF(95, 4, max(1, self.width() - 95 - right), max(1, self.height() - 43))
 
     def _pixel(self, x):
         low, high = self._view
         plot = self._plot()
         return plot.left() + (x - low) / (high - low) * plot.width()
 
-    def _sample(self, point):
+    def _sample(self, point, *, valid_only=False):
         low, high = self._view
         plot = self._plot()
         x = low + (point.x() - plot.left()) / plot.width() * (high - low)
-        right = int(np.clip(np.searchsorted(self._sorted, x), 0, len(self._sorted) - 1))
+        if valid_only and self._hover_rows.size:
+            ordered = self._hover_rows
+            sorted_axis = self._hover_axis
+        else:
+            ordered, sorted_axis = self._ordered, self._sorted
+        right = min(int(np.searchsorted(sorted_axis, x)), len(ordered) - 1)
         left = max(0, right - 1)
-        index = (
-            left
-            if abs(x - self._sorted[left]) <= abs(x - self._sorted[right])
-            else right
-        )
-        return int(self._ordered[index])
+        index = left if abs(x - sorted_axis[left]) <= abs(x - sorted_axis[right]) else right
+        return int(ordered[index])
 
     def _render(self):
         self._image = QPixmap(self.size())
@@ -84,11 +101,24 @@ class ProfileCanvas(QWidget):
             return
         painter = QPainter(self._image)
         plot = self._plot()
-        height = plot.height() / len(self.series)
-        for index, (key, (label, values)) in enumerate(self.series.items()):
-            top = plot.top() + index * height
-            box = QRectF(plot.left(), top + 20, plot.width(), max(1, height - 24))
-            self._draw_series(painter, box, key, label, values)
+        if self.comparison:
+            box = QRectF(plot.left(), plot.top() + 24, plot.width(), max(1, plot.height() - 28))
+            limits = None
+            if self.comparison != "dual":
+                ranges = [self._visible_limits(values) for _, values in self.series.values()]
+                ranges = [bounds for bounds in ranges if bounds is not None]
+                if ranges:
+                    limits = min(bounds[0] for bounds in ranges), max(bounds[1] for bounds in ranges)
+            for index, (key, (label, values)) in enumerate(self.series.items()):
+                color = QColor("#296eb2" if index == 0 else "#b55b12")
+                self._draw_series(painter, box, key, label, values, color, limits, index)
+        else:
+            height = plot.height() / len(self.series)
+            for index, (key, (label, values)) in enumerate(self.series.items()):
+                top = plot.top() + index * height
+                box = QRectF(plot.left(), top + 20, plot.width(), max(1, height - 24))
+                color = palette.highlight().color() if key == self.active else QColor("#268273")
+                self._draw_series(painter, box, key, label, values, color)
         painter.setPen(palette.text().color())
         for value, label in profile_ticks(*self._view, intervals=5):
             x = self._pixel(value)
@@ -101,27 +131,46 @@ class ProfileCanvas(QWidget):
         )
         painter.end()
 
-    def _draw_series(self, painter, box, key, label, values):
-        palette = self.palette()
-        color = palette.highlight().color() if key == self.active else QColor("#268273")
-        painter.setPen(color)
-        painter.drawText(QPointF(box.left(), box.top() - 4), label)
-        painter.drawRect(box)
+    def _visible_limits(self, values):
         low, high = self._view
-        valid = np.isfinite(values) & np.isfinite(self.axis)
-        visible = valid & (self.axis >= low) & (self.axis <= high)
-        if not visible.any():
+        visible = np.isfinite(values) & (self.axis >= low) & (self.axis <= high)
+        if visible.any():
+            return values[visible].min(), values[visible].max()
+        return None
+
+    def _draw_series(self, painter, box, key, label, values, color, limits=None, index=0):
+        painter.setPen(color)
+        right = index == 1 and self.comparison == "dual"
+        if self.comparison:
+            half = box.width() / 2
+            title = QRectF(box.left() + index * half, box.top() - 24, half - 5, 22)
+            text = painter.fontMetrics().elidedText(label, qt_enum(Qt, "TextElideMode", "ElideRight"), int(title.width()))
+            painter.drawText(title, 0x82 if index else 0x81, text)
+        else:
+            painter.drawText(QPointF(box.left(), box.top() - 4), label)
+        if not index:
+            painter.setPen(self.palette().mid().color())
+            painter.drawRect(box)
+        painter.setPen(color)
+        low, high = self._view
+        bounds = limits or self._visible_limits(values)
+        if bounds is None:
             return
-        bottom, top = values[visible].min(), values[visible].max()
+        bottom, top = bounds
         if bottom == top:
             bottom, top = bottom - 1, top + 1
         intervals = min(4, max(1, int(box.height() / 24)))
-        for value, tick in profile_ticks(bottom, top, intervals):
-            y = box.bottom() - (value - bottom) / (top - bottom) * box.height()
-            painter.drawLine(QPointF(box.left(), y), QPointF(box.left() + 4, y))
-            painter.drawText(QRectF(0, y - 7, box.left() - 6, 14), 0x82, tick)
+        if not index or right:
+            edge = box.right() if right else box.left()
+            for value, tick in profile_ticks(bottom, top, intervals):
+                y = box.bottom() - (value - bottom) / (top - bottom) * box.height()
+                painter.drawLine(QPointF(edge, y), QPointF(edge + (-4 if right else 4), y))
+                rect = (QRectF(edge + 6, y - 7, self.width() - edge - 6, 14)
+                        if right else QRectF(0, y - 7, edge - 6, 14))
+                painter.drawText(rect, 0x81 if right else 0x82, tick)
+        visible = np.isfinite(values) & (self.axis >= low) & (self.axis <= high)
         painter.save()
-        painter.setClipRect(box)
+        painter.setClipRect(box.adjusted(-2, -2, 2, 2))
         rows = np.flatnonzero(visible)
         x = box.left() + (self.axis[rows] - low) / (high - low) * box.width()
         y = box.bottom() - (values[rows] - bottom) / (top - bottom) * box.height()
@@ -139,13 +188,21 @@ class ProfileCanvas(QWidget):
             ):
                 painter.drawLine(QPointF(px, lo), QPointF(px, max(lo + 0.5, hi)))
         else:
-            cuts = np.flatnonzero(np.diff(rows) != 1) + 1
-            for segment in np.split(np.arange(rows.size), cuts):
-                points = QPolygonF([QPointF(x[i], y[i]) for i in segment])
-                if len(points) == 1:
-                    painter.drawEllipse(points[0], 2, 2)
-                else:
-                    painter.drawPolyline(points)
+            cuts = np.flatnonzero(
+                (np.diff(rows) != 1) | self.breaks[rows[1:]] | (np.diff(x) < 0)
+            ) + 1
+            points = QPolygonF([QPointF(px, py) for px, py in zip(x, y)])
+            if self.station_mode:
+                painter.setPen(QPen(color, 5, cap=qt_enum(Qt, "PenCapStyle", "RoundCap")))
+                painter.drawPoints(points)
+            else:
+                for segment in np.split(np.arange(rows.size), cuts):
+                    if len(segment) == 1:
+                        painter.setPen(QPen(color, 5, cap=qt_enum(Qt, "PenCapStyle", "RoundCap")))
+                        painter.drawPoint(points[int(segment[0])])
+                    elif len(segment):
+                        painter.setPen(QPen(color, 1.15))
+                        painter.drawPolyline(QPolygonF([points[int(i)] for i in segment]))
         if key == self.active and self.preview.size:
             candidates = self.preview[visible[self.preview]]
             painter.setPen(QPen(QColor("#d26d22"), 1.5))
@@ -212,9 +269,8 @@ class ProfileCanvas(QWidget):
                 / self._plot().height()
                 * len(self.series)
             )
-            self.channelClicked.emit(
-                list(self.series)[min(index, len(self.series) - 1)]
-            )
+            if not self.comparison:
+                self.channelClicked.emit(list(self.series)[min(index, len(self.series) - 1)])
             sample = self._sample(point)
             self.setFocus()
             self._drag = ("select", sample)
@@ -235,7 +291,7 @@ class ProfileCanvas(QWidget):
             self._view = low - shift, high - shift
             self._invalidate()
         elif self._plot().contains(point):
-            row = self._sample(point)
+            row = self._sample(point, valid_only=self._drag is None)
             if self._drag:
                 self._select(self._drag[1], row)
             self.cursor = row

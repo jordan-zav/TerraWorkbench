@@ -25,6 +25,7 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from .survey_sheet import tr
+from .i18n import CONNECTED_GRAVITY_LABELS as GRAVITY_LABELS
 from . import survey_job_radiometry as radiometry_ui
 from ..qgis_plugin.qgis_compat import qt_enum
 from ..terraworkbench_core.geomagnetism import SurveyCalendarDateError
@@ -37,6 +38,7 @@ from ..terraworkbench_core.gravity_corrections import CoastalBouguerError, MARIN
 from .host_errors import host_error
 from ..terraworkbench_core.survey_job_gravity import (
     BOUGUER_STEPS, GRAVITY_STEPS, NETWORK_OUTPUTS, gravity_bouguer_roles, gravity_record_roles,
+    _gravity_channel_defaults, _gravity_height_reference,
 )
 from ..terraworkbench_core.survey_job_radiometry import (
     RADIOMETRY_STEPS, required_radiometry_bindings,
@@ -169,6 +171,7 @@ ROLES = {
         "Canal de agrupación por vuelo",
         "Canal de agrupamento por voo",
     ),
+    "flight": ("Flight channel (optional)", "Canal de vuelo (opcional)", "Canal de voo (opcional)"),
     "line": (
         "Navigation line channel",
         "Canal de línea de navegación",
@@ -197,6 +200,8 @@ ROLES = {
     "station": ("Station ID", "ID de estación", "ID da estação"),
     "circuit": ("Circuit or drift segment ID", "ID de circuito o tramo de deriva", "ID do circuito ou trecho de deriva"),
     "reading_std": ("Reading standard error (mGal)", "Error estándar de lectura (mGal)", "Erro padrão da leitura (mGal)"),
+    "flight_height": GRAVITY_LABELS["flight_height"],
+    "geoid_height": GRAVITY_LABELS["geoid_height"],
     "azimuth": (
         "Azimuth channel (optional)",
         "Canal de azimut (opcional)",
@@ -212,7 +217,7 @@ INPUTS = {
     **{op: roles for op, (roles, _) in GRAVITY_STEPS.items()},
     **{op: req + opt for op, (req, opt, _) in RADIOMETRY_STEPS.items()},
     "gravity_record": ("value", "tide", "time", "base_repeat", "x", "y", "line", "height",
-                       "station", "circuit", "reading_std"),
+                       "station", "circuit", "reading_std", "flight_height", "geoid_height"),
     "compensation": ("value", "bx", "by", "bz", "time", "sensor", "date"),
     "sensor_gradient": ("value", "sensor", "date", "time", "x", "y", "height"),
     "formula": ("value", "reference", "base"),
@@ -222,7 +227,7 @@ INPUTS = {
     "magnetic": ("value", "time", "line", "sensor", "date", "azimuth", "x", "y"),
     "igrf": ("value", "x", "y", "height", "date"),
     "level": ("value", "x", "y", "line", "control"),
-    "grid": ("value", "x", "y", "sensor", "line", "control"),
+    "grid": ("value", "x", "y", "sensor", "line", "control", "time", "flight"),
     "microlevel": ("value", "x", "y"),
     "filter": ("x", "y"),
     "inversion": ("value", "x", "y", "height"),
@@ -239,6 +244,8 @@ def job_error(error):
             "Data inválida {value!r} em {channel}. Use AAAA-MM-DD ou AAAAMMDD (AAAA/MM/DD também é aceito).",
         ).format(channel=channel, value=error.value)
     message = str(error)
+    if message in radiometry_ui.HEIGHT_ERRORS:
+        return radiometry_ui.height_error(message)
     if isinstance(error, CoastalBouguerError) or message.startswith("Gravity input "):
         return host_error(error)
     if isinstance(error, TideClockError):
@@ -331,6 +338,10 @@ class SurveyStepDialog(QDialog):
             names += [f"@{step['id']}.{key}" for key in survey_job_outputs(step)]
         detected, metadata = survey_map_channels(owner.store, owner.database) if owner is not None else (None, {})
         preferred = survey_job_channel_defaults(rows, detected, metadata, previous, operation) if detected else {}
+        if operation in GRAVITY_STEPS or operation in ("level", "grid"):
+            preferred = _gravity_channel_defaults(rows, operation, preferred)
+        if operation in RADIOMETRY_STEPS:
+            radiometry_ui.channel_defaults(rows, previous, operation, preferred)
         if operation == "qc" and detected:
             preferred["time"] = qc_seconds_channel(detected, rows)
             preferred["clearance"] = next((
@@ -343,7 +354,9 @@ class SurveyStepDialog(QDialog):
         roles = INPUTS[operation] + (("water_depth",) if operation in BOUGUER_STEPS else ())
         for role in roles:
             combo = self.fields[role] = QComboBox()
-            optional = role in ("date", "sensor", "azimuth", "group", "clearance") or (
+            optional = role in ("date", "sensor", "azimuth", "group", "clearance", "flight") or (
+                operation == "grid" and role in ("line", "time")
+            ) or (
                 role == "base" and operation == "formula"
             )
             if optional or ((gravity or radiometry) and role not in REQUIRED_CHANNELS[operation]):
@@ -392,7 +405,7 @@ class SurveyStepDialog(QDialog):
         if gravity:
             self.gravity_form()
         elif radiometry:
-            radiometry_ui.form(self)
+            radiometry_ui.form(self, rows)
         elif operation == "formula":
             self.choice(
                 "template",
@@ -731,6 +744,7 @@ class SurveyStepDialog(QDialog):
             self.choice(
                 "method", ("Support interpolation", "Interpolación de apoyo", "Interpolação de apoio"),
                 [("idw", ("IDW", "IDW", "IDW")),
+                 ("minimum_curvature", GRAVITY_LABELS["minimum_curvature"]),
                  ("traverse_pchip", ("Bidirectional PCHIP on traverses",
                                     "PCHIP bidireccional solo con vuelos",
                                     "PCHIP bidirecional nas linhas de voo"))],
@@ -761,7 +775,18 @@ class SurveyStepDialog(QDialog):
             ):
                 self.number(key, labels, value)
                 self.parameters[key].setMinimum(0)
+            self.number("tension", GRAVITY_LABELS["tension"], 0)
+            self.parameters["tension"].setRange(0, 1)
+            self.number("max_iterations", GRAVITY_LABELS["max_iterations"], 100)
+            self.parameters["max_iterations"].setDecimals(0)
+            self.parameters["max_iterations"].setMinimum(1)
+            self.choice("convex_hull", GRAVITY_LABELS["convex_hull"], [
+                (False, ("No", "No", "Não")), (True, ("Yes", "Sí", "Sim")),
+            ])
+            radiometry_ui.ternary_form(self, rows, previous)
+            radiometry_ui.grid_form(self)
             self.parameters["method"].currentIndexChanged.connect(self.refresh_grid_fields)
+            self.parameters["pre_grid_smooth"].currentIndexChanged.connect(self.refresh_grid_fields)
             self.refresh_grid_fields()
         if operation in ("filter", "microlevel"):
             grid_steps = {s["id"]: s for s in previous if s["operation"] in ("grid", "microlevel", "filter")}
@@ -1070,29 +1095,37 @@ class SurveyStepDialog(QDialog):
                 (1, ("Add term", "Sumar término", "Somar termo")),
                 (-1, ("Subtract term", "Restar término", "Subtrair termo")),
             ])
+            for key, options in (
+                ("eotvos_model", ("spherical", "harlan_airborne")),
+                ("eotvos_velocity_source", ("geographic", "projected")),
+                ("flight_height_reference", ("ellipsoid", "MSL")),
+            ):
+                self.choice(key, GRAVITY_LABELS[key], [(value, GRAVITY_LABELS[value]) for value in options])
+            self.choice("eotvos_ellipsoid", GRAVITY_LABELS["eotvos_ellipsoid"], [
+                (name, (name,) * 3) for name in ("WGS84", "GRS80")
+            ])
             self.note((
                 "Supply the tide term to subtract, or synthesize it using seconds since the zoned time and observation height above sea level. For a network, use stationary readings and a unique ID for each independent drift circuit.",
                 "Suministra la marea que se resta o sintetízala con segundos desde la hora con zona y altura de observación sobre el nivel del mar. Para una red, usa lecturas estacionarias y un ID por circuito de deriva independiente.",
                 "Forneça a maré a subtrair ou sintetize-a usando segundos desde a hora com fuso e altura de observação acima do nível do mar. Para uma rede, use leituras estacionárias e um ID por circuito de deriva independente.",
             ))
-            for key in ("tide_mode", "drift_mode", "eotvos_sign"):
+            for key in ("tide_mode", "drift_mode", "eotvos_sign", "eotvos_model", "flight_height_reference"):
                 self.parameters[key].currentIndexChanged.connect(self.refresh_gravity_fields)
             self.refresh_gravity_fields()
         elif op == "gravity_normal":
             self.note(("GRS80 uses geodetic latitude derived from the survey CRS.",
                        "GRS80 usa latitud geodésica derivada del SRC del levantamiento.",
                        "GRS80 usa latitude geodésica derivada do SRC do levantamento."))
-        if op in ("gravity_free_air", "gravity_bouguer", "gravity_complete"):
+        if op in ("gravity_free_air", *BOUGUER_STEPS):
             self.choice("height_reference", ("Vertical datum", "Datum vertical", "Datum vertical"), [
-                ("MSL", ("Mean sea level", "Nivel medio del mar", "Nível médio do mar")),
-                ("ellipsoid", ("Ellipsoid", "Elipsoide", "Elipsoide")),
+                ("MSL", GRAVITY_LABELS["orthometric"]),
+                ("ellipsoid", GRAVITY_LABELS["geometric"]),
             ])
         if op == "gravity_free_air":
             self.number("vertical_gradient", ("Free-air gradient (mGal/m)", "Gradiente de aire libre (mGal/m)",
                                               "Gradiente ar livre (mGal/m)"), 0.3086)
-            self.note(("Use absolute gravity and absolute observation height in metres.",
-                       "Usa gravedad absoluta y altura absoluta de observación en metros.",
-                       "Use gravidade absoluta e altura absoluta de observação em metros."))
+            self.note(GRAVITY_LABELS["free_air_height"])
+            self.fields["height"].setToolTip(tr(*GRAVITY_LABELS["free_air_height"]))
         if op in BOUGUER_STEPS:
             self.choice("bouguer_mode", ("Reduction setting", "Medio de reducción", "Ambiente da redução"), [
                 ("land", ("Land", "Terrestre", "Terrestre")),
@@ -1116,6 +1149,10 @@ class SurveyStepDialog(QDialog):
                 "Revise a densidade estimada e a incerteza condicional após executar. Geologia correlacionada ao relevo pode enviesar o ajuste da placa.",
             ))
         if op == "gravity_complete":
+            self.choice("terrain_mode", GRAVITY_LABELS["terrain_mode"], [
+                (key, GRAVITY_LABELS[key]) for key in ("station_relative", "finite_mass")
+            ])
+            self.refresh_bouguer_fields()
             self.text_field("dem", ("Local DEM raster", "Ráster MDE local", "Raster MDE local"))
             browse = QPushButton(tr("Browse DEM…", "Buscar MDE…", "Procurar MDE…"))
 
@@ -1131,10 +1168,46 @@ class SurveyStepDialog(QDialog):
             self.number("minimum_clearance", ("Minimum prism clearance (m)", "Despeje mínimo sobre prismas (m)",
                                               "Altura mínima acima dos prismas (m)"), 0.1)
             self.note((
-                "Use band 1 of a complete north-up DEM in the same projected metre CRS and vertical datum. Crop or resample to at most 10,000 cells. Check the finite DEM extent and station coverage.",
-                "Usa la banda 1 de un MDE completo orientado al norte, con el mismo SRC proyectado en metros y datum vertical. Recorta o remuestrea a 10 000 celdas como máximo. Revisa extensión y cobertura.",
-                "Use a banda 1 de um MDE completo orientado ao norte, com o mesmo SRC projetado em metros e datum vertical. Recorte ou reamostre até 10.000 células. Revise extensão e cobertura.",
+                "Use band 1 of a complete north-up DEM in the same projected metre CRS and vertical datum. Crop or resample to at most 250,000 cells. Check the finite DEM extent and station coverage.",
+                "Usa la banda 1 de un MDE completo orientado al norte, con el mismo SRC proyectado en metros y datum vertical. Recorta o remuestrea a 250 000 celdas como máximo. Revisa extensión y cobertura.",
+                "Use a banda 1 de um MDE completo orientado ao norte, com o mesmo SRC projetado em metros e datum vertical. Recorte ou reamostre até 250.000 células. Revise extensão e cobertura.",
             ))
+        if op in ("gravity_free_air", *BOUGUER_STEPS):
+            self.height_reference_hint("height_reference", ("height", "terrain_height"))
+        elif op == "gravity_record":
+            self.height_reference_hint("flight_height_reference", ("flight_height",))
+
+    def height_reference_hint(self, parameter, roles):
+        datum = self.parameters[parameter]
+        fields = [self.fields[role] for role in roles if role in self.fields]
+        warning = QLabel()
+        warning.setWordWrap(True)
+        self.form.addRow(warning)
+        labels = {"MSL": "orthometric", "ellipsoid": "geometric"}
+
+        def refresh():
+            selected = datum.currentData()
+            messages = []
+            if self.operation == "gravity_free_air" and selected == "ellipsoid":
+                messages.append(tr(*GRAVITY_LABELS["linear_ellipsoid"]))
+            for field in fields:
+                channel = field.currentData() or ""
+                inferred = _gravity_height_reference(channel) or _gravity_height_reference(field.currentText())
+                if inferred and inferred != selected and not field.isHidden():
+                    messages.append(tr(*GRAVITY_LABELS["height_mismatch"]).format(
+                        channel=field.currentText(), inferred=tr(*GRAVITY_LABELS[labels[inferred]]),
+                        selected=tr(*GRAVITY_LABELS[labels[selected]]),
+                    ))
+            warning.setText("\n".join(messages))
+            warning.setVisible(bool(messages))
+
+        datum.currentIndexChanged.connect(refresh)
+        for field in fields:
+            field.currentIndexChanged.connect(refresh)
+        if self.operation == "gravity_record":
+            for key in ("eotvos_sign", "eotvos_model"):
+                self.parameters[key].currentIndexChanged.connect(refresh)
+        refresh()
 
     def number(self, key, labels, value):
         widget = QDoubleSpinBox()
@@ -1182,6 +1255,11 @@ class SurveyStepDialog(QDialog):
         if coastal:
             datum.setCurrentIndex(datum.findData("MSL"))
         datum.setEnabled(not coastal)
+        terrain = self.parameters.get("terrain_mode")
+        if terrain is not None:
+            if coastal:
+                terrain.setCurrentIndex(terrain.findData("finite_mass"))
+            terrain.setEnabled(not coastal)
         density = self.parameters["water_density"]
         if density.value() == (1040 if coastal else MARINE_WATER_DENSITY):
             density.setValue(MARINE_WATER_DENSITY if coastal else 1040)
@@ -1193,14 +1271,21 @@ class SurveyStepDialog(QDialog):
         if mode == "network":
             sign.setCurrentIndex(0)
         sign.setEnabled(mode != "network")
+        model = self.parameters["eotvos_model"].currentData()
+        flight_datum = self.parameters["flight_height_reference"].currentData()
+        airborne = bool(sign.currentData()) and model == "harlan_airborne"
         required, optional = gravity_record_roles({"drift_mode": mode, "tide_mode": tide,
-                                                  "eotvos_sign": sign.currentData()})
+                                                  "eotvos_sign": sign.currentData(), "eotvos_model": model,
+                                                  "flight_height_reference": flight_datum})
         visible_fields = {key: key in required | optional for key in self.fields}
         visible_parameters = {
             "tide_epoch": tide == "longman", "tide_factor": tide == "longman",
             "drift_rate": mode == "rate", "base_gravity": mode == "repeat",
             "anchors_mgal": mode == "network", "reading_error": mode == "network",
             "outlier_sigma": mode == "network",
+            "eotvos_model": bool(sign.currentData()),
+            "eotvos_velocity_source": airborne, "eotvos_ellipsoid": airborne,
+            "flight_height_reference": airborne,
         }
         for key, visible in (visible_fields | visible_parameters).items():
             widget = self.fields[key] if key in self.fields else self.parameters[key]
@@ -1208,12 +1293,18 @@ class SurveyStepDialog(QDialog):
             self.form.labelForField(widget).setVisible(visible)
 
     def refresh_grid_fields(self):
-        use_pchip = self.parameters["method"].currentData() == "traverse_pchip"
+        method = self.parameters["method"].currentData()
+        use_pchip = method == "traverse_pchip"
+        use_curvature = method == "minimum_curvature"
+        smooth = self.parameters["pre_grid_smooth"].currentData() != "none"
         for key, visible in (
-            ("line", use_pchip), ("control", use_pchip),
-            ("blanking_distance", use_pchip), ("max_line_gap", use_pchip),
-            ("max_sample_gap", use_pchip), ("search_radius", not use_pchip),
-            ("neighbours", not use_pchip),
+            ("line", use_pchip or smooth), ("control", use_pchip),
+            ("time", smooth), ("flight", smooth),
+            *((key, smooth) for key in radiometry_ui.SMOOTH_PARAMETERS),
+            ("blanking_distance", use_pchip or use_curvature), ("max_line_gap", use_pchip),
+            ("max_sample_gap", use_pchip), ("search_radius", method == "idw"),
+            ("neighbours", method == "idw"), ("tension", use_curvature),
+            ("max_iterations", use_curvature), ("convex_hull", use_curvature),
         ):
             widget = self.fields[key] if key in self.fields else self.parameters[key]
             widget.setVisible(visible)
@@ -1406,6 +1497,10 @@ class SurveyStepDialog(QDialog):
                 if p["tide_mode"] != "longman":
                     p.pop("tide_epoch")
                     p.pop("tide_factor")
+                if not p["eotvos_sign"] or p["eotvos_model"] == "spherical":
+                    for option in ("eotvos_model", "eotvos_velocity_source", "eotvos_ellipsoid",
+                                   "flight_height_reference"):
+                        p.pop(option)
             missing = required - channels.keys()
             if missing:
                 raise ValueError(tr("Choose channels for", "Elige los canales para", "Escolha canais para") +
@@ -1418,6 +1513,18 @@ class SurveyStepDialog(QDialog):
                 "Introduce sensibilidades de calibración positivas para K, eU y eTh.",
                 "Informe sensibilidades de calibração positivas para K, eU e eTh.",
             ))
+        if op == "rad_ratios":
+            p["method"] = p.pop("mode")
+            for threshold in radiometry_ui.RATIO_THRESHOLDS:
+                if p[threshold] == -1:
+                    p.pop(threshold)
+                elif p[threshold] < 0:
+                    raise ValueError(tr("Enter nonnegative thresholds.", "Introduce umbrales no negativos.",
+                                        "Informe limiares não negativos."))
+        if op == "rad_height" and p["mode"] == "stp" and (
+            ("pressure" in channels) == ("pressure_hpa" in channels)
+        ):
+            raise ValueError(radiometry_ui.height_error("Choose exactly one pressure channel, in kPa or hPa."))
         if op in RADIOMETRY_STEPS:
             missing = required_radiometry_bindings(op, p) - channels.keys()
             if missing:
@@ -1482,6 +1589,26 @@ class SurveyStepDialog(QDialog):
         if isinstance(p.get("grid_step"), dict):
             p["published_grid"] = p.pop("grid_step")
         if op == "grid":
+            radiometry_ui.ternary_parameters(channels, p)
+            smooth = p["pre_grid_smooth"] != "none"
+            if smooth:
+                if not {"line", "time"} <= channels.keys() or p["smooth_samples"] % 2 != 1:
+                    raise ValueError(tr(
+                        "Choose a line, acquisition time in seconds and an odd filter width.",
+                        "Elige línea, tiempo de adquisición en segundos y un ancho de filtro impar.",
+                        "Selecione linha, tempo de aquisição em segundos e uma largura ímpar de filtro.",
+                    ))
+            else:
+                p.pop("pre_grid_smooth")
+                for option in radiometry_ui.SMOOTH_PARAMETERS:
+                    p.pop(option)
+                for role in ("time", "flight"):
+                    channels.pop(role, None)
+            if p["method"] == "minimum_curvature":
+                p["max_iterations"] = int(p["max_iterations"])
+            else:
+                for option in ("tension", "max_iterations", "convex_hull"):
+                    p.pop(option)
             if p["method"] == "traverse_pchip":
                 if not {"line", "control"} <= channels.keys():
                     raise ValueError(tr(
@@ -1492,11 +1619,21 @@ class SurveyStepDialog(QDialog):
                 p.pop("search_radius")
                 p.pop("neighbours")
             else:
-                p.pop("method")
-                p["neighbours"] = int(p["neighbours"])
-                for role in ("line", "control"):
-                    channels.pop(role, None)
-                for option in ("blanking_distance", "max_line_gap", "max_sample_gap"):
+                if p["method"] == "minimum_curvature":
+                    if p.get("ternary_stretch") and p["blanking_distance"] <= 0:
+                        raise ValueError(tr("Enter positive blanking distance in metres.",
+                                            "Introduce una distancia de máscara positiva en metros.",
+                                            "Informe uma distância de máscara positiva em metros."))
+                    p.pop("search_radius")
+                    p.pop("neighbours")
+                else:
+                    p.pop("method")
+                    p["neighbours"] = int(p["neighbours"])
+                    p.pop("blanking_distance")
+                channels.pop("control", None)
+                if not smooth:
+                    channels.pop("line", None)
+                for option in ("max_line_gap", "max_sample_gap"):
                     p.pop(option)
         if op == "filter" and p["product"] in self.catalog_algorithms:
             from ..qgis_plugin.qgis_compat import processing_parameter_is_optional, PROCESSING_NUMBER_INTEGER
@@ -1560,9 +1697,14 @@ class SurveyStepDialog(QDialog):
 def history_parameter_labels(operation):
     """Read the job form's labels and choices without opening a workspace."""
     operation = operation.replace(" ", "_")
+    ternary = operation == "Radioelement_ternary_RGB"
+    if ternary:
+        operation = "grid"
     if operation not in LABELS:
         return {}
     form = SurveyStepDialog(None, operation, [])
+    if ternary:
+        form.parameters["ternary_stretch"].setCurrentIndex(1)
     try:
         result = {}
         for key, widget in form.parameters.items():
@@ -1666,6 +1808,12 @@ class SurveyJobDialog(QDialog):
         )
         load.clicked.connect(self.load_recipe)
         recipes.addWidget(load)
+        load_raster = QPushButton(tr(
+            "Load ternary GeoTIFF recipe…", "Cargar receta de GeoTIFF ternario…",
+            "Carregar receita de GeoTIFF ternário…",
+        ))
+        load_raster.clicked.connect(self.load_ternary_recipe)
+        recipes.addWidget(load_raster)
         layout.addLayout(recipes)
         self.status = QLabel()
         self.status.setWordWrap(True)
@@ -1681,15 +1829,22 @@ class SurveyJobDialog(QDialog):
         channels = [step["channels"][key] for key in NETWORK_OUTPUTS]
         data = read_channels(self.store, self.database, channels)
         columns = [data[name] for name in channels]
-        rows = sorted(range(len(columns[0])), key=lambda row: columns[-1][row] == 1, reverse=True)[:200]
+        outlier, leverage = columns[3:5]
+        rows = sorted(
+            range(len(outlier)),
+            key=lambda row: (outlier[row] == 1, leverage[row] >= 1 - 1e-12),
+            reverse=True,
+        )[:200]
         table = self.network_table
-        table.setColumnCount(5)
+        table.setColumnCount(1 + len(NETWORK_OUTPUTS))
         table.setHorizontalHeaderLabels([
             tr("Row", "Fila", "Linha"),
             tr("Residual (mGal)", "Residuo (mGal)", "Resíduo (mGal)"),
             tr("Residual (σ)", "Residuo (σ)", "Resíduo (σ)"),
             tr("Station error (mGal)", "Error de estación (mGal)", "Erro da estação (mGal)"),
             tr("Outlier flag", "Marca de atípico", "Sinal de valor atípico"),
+            tr("Leverage", "Apalancamiento", "Alavancagem"),
+            tr("Station readings", "Lecturas de la estación", "Leituras da estação"),
         ])
         table.setRowCount(len(rows))
         for index, row in enumerate(rows):
@@ -1699,11 +1854,32 @@ class SurveyJobDialog(QDialog):
                 table.setItem(index, column, QTableWidgetItem(f"{value:.5g}" if value == value else ""))
         table.resizeColumnsToContents()
         table.setToolTip(tr(
-            "Latest network step. Up to 200 rows, flagged readings first. Full columns are in the workspace.",
-            "Último paso de red. Hasta 200 filas con las marcadas primero. Los canales completos están en la base.",
-            "Última etapa de rede. Até 200 linhas, com as sinalizadas primeiro. Os canais completos estão na base.",
+            "Up to 200 rows from the latest network, flagged readings and rows without redundancy first. Leverage near 1 means the reading has no independent residual check.",
+            "Hasta 200 filas de la última red, primero las marcadas y las que carecen de redundancia. Con apalancamiento cercano a 1, no hay control independiente del residuo.",
+            "Até 200 linhas da última rede, com prioridade para as sinalizadas e sem redundância. Alavancagem próxima de 1 indica que não há controle independente do resíduo.",
         ))
         table.show()
+
+    def gravity_grid_title(self, step, plan, group_name, fallback):
+        """Describe the physical stage when a map derives from a gravity job output."""
+        by_id = {item["id"]: item for item in plan["steps"]}
+        source = by_id[step["id"]]
+        while source["operation"] in ("grid", "level", "microlevel", "filter"):
+            ref = source["channels"].get("value", "")
+            parent = ref[1:].split(".", 1)[0] if ref.startswith("@") else source["parameters"].get("grid_step")
+            if parent not in by_id:
+                return fallback
+            source = by_id[parent]
+        operation = source["operation"]
+        if operation not in ("gravity_free_air", *BOUGUER_STEPS):
+            return fallback
+        stage = tr(*LABELS[operation])
+        if operation in BOUGUER_STEPS:
+            density = float(source["parameters"].get("density", 2670))
+            stage += f" ({density / 1000:g} g/cm³)"
+        if step["operation"] != "grid":
+            stage += f" · {fallback}"
+        return f"{group_name} · {stage}"
 
     def refresh_recipes(self):
         self.recipes.clear()
@@ -1723,7 +1899,8 @@ class SurveyJobDialog(QDialog):
             for j, text in enumerate(
                 (
                     step["id"],
-                    tr(*LABELS[step["operation"]]),
+                    tr(*(radiometry_ui.TERNARY if step.get("parameters", {}).get("ternary_stretch")
+                         else LABELS[step["operation"]])),
                     "; ".join(k + " = " + labels.get(v, v) for k, v in step["channels"].items()),
                 )
             ):
@@ -1793,6 +1970,32 @@ class SurveyJobDialog(QDialog):
             self.update_steps()
             self.recipe_name.setText(self.plan.get("label", ""))
 
+    def load_ternary_recipe(self):
+        path, _ = QFileDialog.getOpenFileName(self, tr(*radiometry_ui.TERNARY), "", "GeoTIFF (*.tif *.tiff)")
+        if not path:
+            return
+        try:
+            self.load_ternary_plan(path)
+        except (OSError, ValueError, RuntimeError, KeyError, TypeError) as error:
+            self.status.setText(str(error))
+
+    def load_ternary_plan(self, path):
+        from ..qgis_plugin.processing_history import read_raster_history
+        from ..terraworkbench_core.survey_job_radiometry import ternary_recipe_from_history
+
+        plan = ternary_recipe_from_history(read_raster_history(path))
+        if plan["database_id"] != self.database:
+            raise ValueError(tr(
+                "Open the survey database used to create this ternary.",
+                "Abre la base de levantamiento que generó este ternario.",
+                "Abra o banco do levantamento que gerou este ternário.",
+            ))
+        self.plan = plan
+        self.steps = json.loads(json.dumps(plan["steps"]))
+        self.recipe_name.setText(plan.get("label", ""))
+        self.update_steps()
+        self.status.setText(tr("Ternary recipe loaded", "Receta ternaria cargada", "Receita ternária carregada"))
+
     def run(self):
         try:
             plan = json.loads(json.dumps(self.reviewed_plan()))
@@ -1826,10 +2029,18 @@ class SurveyJobDialog(QDialog):
                 details = step["details"]
                 if "network" in details:
                     self.show_network_residuals(step)
-                    gravity_summary.append(
-                        tr("Flagged gravity readings", "Lecturas de gravedad marcadas",
-                           "Leituras de gravidade sinalizadas") + f" · {details['network']['flagged_rows']}"
-                    )
+                    network = details["network"]
+                    single = len(network["single_reading_stations"])
+                    gravity_summary.append(tr(
+                        "{circuits} circuits · {anchored_bases} fixed bases · {degrees_of_freedom} degrees of freedom · weighted RMS {residual_rms_weighted_mgal:.4g} mGal",
+                        "{circuits} circuitos · {anchored_bases} bases fijas · {degrees_of_freedom} grados de libertad · RMS ponderado {residual_rms_weighted_mgal:.4g} mGal",
+                        "{circuits} circuitos · {anchored_bases} bases fixas · {degrees_of_freedom} graus de liberdade · RMS ponderado {residual_rms_weighted_mgal:.4g} mGal",
+                    ).format(**network))
+                    gravity_summary.append(tr(
+                        "{single} single-reading stations · {rows_without_residual_redundancy} readings without redundancy · {flagged_rows} possible outliers (|r/σ| > {outlier_sigma:g})",
+                        "{single} estaciones con una lectura · {rows_without_residual_redundancy} lecturas sin redundancia · {flagged_rows} posibles atípicos (|r/σ| > {outlier_sigma:g})",
+                        "{single} estações com uma leitura · {rows_without_residual_redundancy} leituras sem redundância · {flagged_rows} possíveis valores atípicos (|r/σ| > {outlier_sigma:g})",
+                    ).format(single=single, **network))
                 if step["operation"] == "gravity_density":
                     density = details["density_kg_m3"]
                     uncertainty = details["conditional_density_std_kg_m3"]
@@ -1862,12 +2073,18 @@ class SurveyJobDialog(QDialog):
                         comparison_layers(self.store, self.database, plan, step, record)
                     except Exception as error:
                         self.status.setText(job_error(error))
-                if step["details"].get("raster"):
+                ternary = step["details"].get("ternary_raster")
+                raster_path = ternary or step["details"].get("raster")
+                if raster_path:
                     raster = QgsRasterLayer(
-                        str(self.store.root / step["details"]["raster"]),
-                        step["channels"].get("value", step["operation"])
+                        str(self.store.root / raster_path),
+                        tr(*radiometry_ui.TERNARY) if ternary else self.gravity_grid_title(
+                            step, plan, group_name, step["channels"].get("value", step["operation"])
+                        ),
                     )
                     if raster.isValid():
+                        if ternary:
+                            radiometry_ui.style_ternary(raster)
                         if group is None:
                             root = project.layerTreeRoot()
                             group = root.addGroup(unique_chain_group_name(root, group_name))

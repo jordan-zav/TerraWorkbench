@@ -46,6 +46,7 @@ def _terrain_correction(
     block_size=256,
     canceled=None,
     stations=None,
+    terrain_mode="finite_mass",
 ):
     """Return plate minus finite DEM attraction in mGal, on the DEM grid.
 
@@ -57,7 +58,15 @@ def _terrain_correction(
     metres. With stations, return a one-dimensional correction at those points.
     Observation blocks reduce temporary work and allow cancellation; total
     computation remains O(cells squared), not an adaptive far-field solver.
+    For land stations, station_relative returns attraction of a flat prism
+    reaching the station's slab height minus attraction of the actual DEM,
+    both over the same footprint and evaluated at the same observation height.
+    For a ground station this is the classical relief correction within the DEM.
     """
+    if terrain_mode not in ("finite_mass", "station_relative"):
+        raise ValueError("Unknown terrain prism mode.")
+    if terrain_mode == "station_relative" and stations is None:
+        raise ValueError("Station-relative terrain requires explicit stations.")
     for value, name in (
         (max_cells, "Maximum cells"),
         (max_interactions, "Maximum interactions"),
@@ -139,16 +148,37 @@ def _terrain_correction(
     plate = np.asarray(
         harmonica.bouguer_correction(slab_height, density_crust=crust, density_water=water)
     )
+    reference = plate
+    if terrain_mode == "station_relative":
+        if np.any(slab_height < 0):
+            raise ValueError("Station-relative terrain requires nonnegative land slab heights.")
+        dx, dy = x[1] - x[0], y[1] - y[0]
+        bounds = (x[0] - dx / 2, x[-1] + dx / 2, y[0] - dy / 2, y[-1] + dy / 2)
+        reference = np.empty_like(plate)
+        for i, height in enumerate(slab_height):
+            if i % block_size == 0 and canceled is not None and canceled():
+                raise cancellation_error("Terrain correction canceled")
+            reference[i] = harmonica.prism_gravity(
+                (east[i:i + 1], north[i:i + 1], upward[i:i + 1]),
+                [(*bounds, 0, height)], [crust], field="g_z", parallel=False,
+            )[0]
+    terrain = reference - effect
+    if terrain_mode == "station_relative" and np.all(z == z.flat[0]):
+        terrain[slab_height == z.flat[0]] = 0
     if not np.isfinite(effect).all() or not np.isfinite(plate).all():
         raise ValueError("Terrain engine returned nonfinite attraction")
     return dict(
         engine="harmonica",
         engine_version=version("harmonica"),
-        terrain_mgal=plate - effect,
+        terrain_mgal=terrain,
         plate_mgal=plate,
         prism_effect_mgal=effect,
+        reference_effect_mgal=reference,
         recipe=dict(
             method="finite-dem-prisms",
+            terrain_mode=terrain_mode,
+            equation=("finite flat reference minus finite DEM attraction"
+                      if terrain_mode == "station_relative" else "infinite plate minus finite DEM attraction"),
             axes="east,north,up",
             gravity_positive="down",
             units="mGal",

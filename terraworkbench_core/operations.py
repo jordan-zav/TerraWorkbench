@@ -20,6 +20,12 @@ import scipy
 
 # id: module, function, domain, related backlog candidate, optional extra.
 _OPERATIONS = {
+    "potential.profile_forward": (
+        "potential_forward", "forward_profile", "space", "POT-2D", None,
+    ),
+    "magnetic.polygon_forward": (
+        "potential_forward", "polygon_magnetic_2d", "space", "POT-2D", None,
+    ),
     "gravity.polygon_forward": (
         "gravity_profiles",
         "polygon_gravity_2d",
@@ -199,6 +205,7 @@ _OPERATIONS = {
     ),
     "depth.spi_profile": ("source_depth", "spi_profile", "distance", "POT-07", None),
     "depth.interpret_grid": ("source_depth", "interpret_grid", "space", "POT-07", None),
+    "structure.connect_worms": ("worms", "connect_worms", "space", "POT-07", "coordinates"),
     "sp.pde_forward": (
         "self_potential_pde",
         "sp_pde_forward",

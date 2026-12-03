@@ -1,6 +1,8 @@
 """Row-aligned gravity steps for the connected survey recipe."""
 
 from pathlib import Path
+import json
+import re
 
 import numpy as np
 
@@ -11,7 +13,7 @@ from .gravity_corrections import (
 )
 from .gravity_tide import DEFAULT_TIDE_FACTOR, longman_earth_tide
 
-NETWORK_OUTPUTS = ("residual", "residual_sigma", "station_std", "outlier")
+NETWORK_OUTPUTS = ("residual", "residual_sigma", "station_std", "outlier", "leverage", "station_readings")
 
 GRAVITY_STEPS = {
     "gravity_record": (("value",), ("value", "drift", "tide", "eotvos")),
@@ -37,6 +39,85 @@ GRAVITY_MAIN = {op: "value" for op in GRAVITY_STEPS if op not in (
 BOUGUER_STEPS = ("gravity_bouguer", "gravity_complete")
 
 
+def _gravity_height_reference(channel):
+    """Infer a height reference from an unambiguous channel name for UI review."""
+    tokens = set(re.findall(r"[a-z0-9]+", channel.casefold()))
+    if tokens.intersection(("gps", "ell", "ellip", "ellipsoid", "ellipsoidal", "wgs84")) or any(
+        key.startswith("gpsz") for key in tokens
+    ):
+        return "ellipsoid"
+    if tokens.intersection(("msl", "mslz", "orthometric", "navd88")):
+        return "MSL"
+    return None
+
+
+def _gravity_channel_defaults(rows, operation, defaults):
+    """Suggest gravity channels without treating derived corrections as observations."""
+    def select(aliases, unit="", *, numeric=True):
+        candidates = {}
+        for row in rows:
+            declared = row.get("unit", "").strip().casefold()
+            if (unit and declared and declared != unit) or (numeric and row.get("data_type") in ("text", "string")):
+                continue
+            for label in (row["name"], row.get("display_name") or row["name"]):
+                key = re.sub(r"[^a-z0-9]+", "_", label.casefold()).strip("_")
+                candidates.setdefault(key, row["name"])
+        return next((candidates[key] for key in aliases if key in candidates), None)
+
+    absolute = ("observed_gravity", "gravity_observed", "absolute_gravity", "g_obs",
+                "observed_gravity_mgal", "gravity_field", "gravity_mgal", "gravity", "grav", "published_gravity_mgal")
+    reading = ("meter_at_mark_mgal", "reading_mgal", "reading", "meter_reading", "grav_reading", "raw_gravity")
+    faa = ("free_air_anomaly", "free_air_anomaly_mgal", "faa", "faa_mgal", "published_faa_mgal", "grvfral100",
+           "grvfra100", "grvfra", "grvfa")
+    cba = ("complete_bouguer_anomaly", "complete_bouguer", "cba", "cba_mgal", "published_cba_mgal",
+           "grvbgl100", "grvbg")
+    orthometric = ("mslz", "ground_m", "height_sea_level_m", "height_msl", "orthometric_height",
+                   "height_orthometric", "elevation_msl", "navd88")
+    ellipsoid = ("gpsz", "gpsznad83", "ellipsoid_m", "height_ellipsoidal", "ellipsoidal_height",
+                 "height_geometric_m", "gps_height", "h_ell")
+    observation = ("observation_height", "sensor_height", "height", "elevation")
+    ground = ("terrain_height", "ground_height", "ground_m", "land_height")
+
+    if operation in GRAVITY_STEPS:
+        value = {
+            "gravity_record": reading + absolute,
+            "gravity_free_air": absolute,
+            "gravity_bouguer": faa, "gravity_complete": faa, "gravity_density": faa,
+        }.get(operation, ())
+        current = defaults.get("value")
+        published = any(row["name"] == current and json.loads(row.get("provenance") or "{}")
+                        .get("step", {}).get("operation") in GRAVITY_STEPS for row in rows)
+        if not str(current or "").startswith("@") and not published:
+            defaults["value"] = select(value, "mgal") or defaults.get("value")
+        defaults.update({
+            "height": select(("observation_height", "sensor_height") + orthometric + observation, "m")
+            or (defaults.get("height") if _gravity_height_reference(defaults.get("height") or "") != "ellipsoid" else None),
+            "terrain_height": select(ground + orthometric + ("elevation", "height"), "m"),
+            "flight_height": select(ellipsoid + orthometric + ("flight_height",), "m"),
+            "geoid_height": select(("geoid_height", "geoid_undulation", "geoid_m"), "m"),
+            "water_depth": select(("water_depth", "water_depth_m", "bathymetric_depth", "bathymetry"), "m"),
+            "tide": select(("tide_mgal", "gravity_tide", "tide", "tide_correction", "earth_tide_mgal",
+                            "published_tide_down_mgal"), "mgal"),
+            "station": select(("station_id", "station", "station_number", "station_no"), numeric=False),
+            "circuit": select(("circuit_id", "circuit", "drift_circuit", "segment_id"), numeric=False),
+            "base_repeat": select(("base_repeat", "base_mask", "gravity_base_mask", "is_base")),
+            "reading_std": select(("reading_std_mgal", "weight_error_mgal", "reading_std", "reading_error_mgal"), "mgal"),
+        })
+        if operation == "gravity_record" and not str(defaults.get("time") or "").startswith("@"):
+            clock = select(("time_s", "time_seconds", "time_gps_seconds", "second", "seconds", "time"), "s")
+            defaults["time"] = clock or defaults.get("time")
+    elif operation in ("grid", "level"):
+        current = defaults.get("value")
+        if not current or current == select(absolute, "mgal"):
+            defaults["value"] = select(cba + faa + absolute, "mgal")
+        selected = defaults.get("value")
+        if selected and (selected == select(cba + faa + absolute, "mgal") or any(
+            row["name"] == selected and row.get("unit", "").casefold() == "mgal" for row in rows
+        )):
+            defaults["control"] = select(("control_mask", "tie_mask", "is_control", "is_tie"))
+    return defaults
+
+
 def gravity_bouguer_roles(operation, parameters):
     """Return required and optional roles for the selected reduction setting."""
     roles = set(GRAVITY_STEPS[operation][0])
@@ -53,6 +134,7 @@ def check_gravity_units(units):
     expected = {
         "value": ("mgal",), "normal": ("mgal",), "tide": ("mgal",),
         "height": ("m",), "terrain_height": ("m",), "water_depth": ("m",), "time": ("s",), "reading_std": ("mgal",),
+        "flight_height": ("m",), "geoid_height": ("m",),
     }
     for role, choices in expected.items():
         unit = units.get(role, "").strip().casefold()
@@ -108,6 +190,16 @@ def gravity_record_roles(parameters):
             raise ValueError("Gravity network adjustment requires stationary readings with Eotvos off.")
     if motion:
         required.update(("x", "y", "line"))
+        model = parameters.get("eotvos_model", "spherical")
+        if model not in ("spherical", "harlan_airborne"):
+            raise ValueError("Choose a spherical or Harlan airborne Eotvos model.")
+        if model == "harlan_airborne":
+            required.add("flight_height")
+            datum = parameters.get("flight_height_reference", "ellipsoid")
+            if datum not in ("ellipsoid", "MSL"):
+                raise ValueError("Declare MSL or ellipsoid flight height.")
+            if datum == "MSL":
+                optional.add("geoid_height")
     if tide == "longman":
         required.update(("x", "y", "height"))
     return required, optional
@@ -150,12 +242,13 @@ def _adjust_record(a, p, tide):
         std[valid], anchors_mgal=anchors,
     )
     station_index = np.searchsorted(fit["station_ids"], station[valid])
+    station_reads = np.bincount(station_index, minlength=len(fit["station_ids"]))
     circuit_index = np.searchsorted(fit["instrument_ids"], circuit[valid])
     normalized = (time[valid] - fit["time_origins_s"][circuit_index]) / fit["time_scales_s"][circuit_index]
     coefficients = fit["drift_coefficients_mgal"]
     offsets, slopes = coefficients[circuit_index].T
     sigma = fit["standardized_residual"]
-    flagged = np.abs(sigma) >= threshold
+    flagged = np.abs(sigma) > threshold
     out = {"tide": tide, "eotvos": np.zeros_like(raw)}
     for key, values in (
         ("value", fit["gravity_mgal"][station_index]),
@@ -164,13 +257,21 @@ def _adjust_record(a, p, tide):
         ("residual_sigma", sigma),
         ("station_std", fit["formal_std_mgal"][station_index]),
         ("outlier", np.where(np.isfinite(sigma), flagged, np.nan)),
+        ("leverage", fit["leverage"]),
+        ("station_readings", station_reads[station_index]),
     ):
         out[key] = np.full_like(raw, np.nan)
         out[key][valid] = values
     return out, {
         "anchors_mgal": anchors, "outlier_sigma": threshold, "flagged_rows": int(flagged.sum()),
         "rows_without_residual_redundancy": int(np.count_nonzero(~np.isfinite(sigma))),
+        "circuits": len(fit["instrument_ids"]), "anchored_bases": len(fit["anchor_order"]),
+        "single_reading_stations": fit["station_ids"][station_reads == 1].tolist(),
+        "residual_rms_weighted_mgal": float(np.sqrt(np.average(
+            fit["residual_mgal"] ** 2, weights=(std[valid].min() / std[valid]) ** 2,
+        ))),
         "stations": len(fit["station_ids"]), "degrees_of_freedom": fit["degrees_of_freedom"],
+        "solver": fit["solver"],
         "chi_squared": fit["chi_squared"], "condition": fit["condition"],
         "drift_mgal_per_hour": dict(zip(
             fit["instrument_ids"].tolist(),
@@ -180,9 +281,8 @@ def _adjust_record(a, p, tide):
 
 
 def _record(a, p, canceled):
-    from pyproj import Proj
     from .survey_corrections import (
-        gravity_line_terms, gravity_record_correction, interpolate_base_variation,
+        gravity_record_correction, interpolate_base_variation,
         linear_drift, survey_drift_reference,
     )
 
@@ -248,33 +348,81 @@ def _record(a, p, canceled):
     elif mode != "none":
         raise ValueError("Unknown instrument drift model.")
     if sign:
-        if not {"x", "y", "line", "time"} <= a.keys():
-            raise ValueError("Select projected coordinates and ordered lines for Eotvos.")
-        crs, lon, lat = _geodetic(a, p, metric=True)
-        # PROJ reports the geodetic azimuth of grid north. The velocity
-        # helper takes the inverse rotation angle.
-        convergence = -Proj(crs).get_factors(lon, lat).meridian_convergence
-        motion[:] = np.nan
-        line = np.asarray(a["line"], object)
-        valid = np.isfinite(time) & np.isfinite(convergence) & ~stationary
-        motion[stationary] = 0
-        valid &= np.array([v is not None and str(v) not in ("", "nan") for v in line])
-        # Break at invalid rows, line boundaries and non-increasing time.
-        boundaries = np.r_[0, np.flatnonzero(
-            (line[1:] != line[:-1]) | ~valid[1:] | ~valid[:-1] | (np.diff(time) <= 0)
-        ) + 1, len(time)]
-        for start, stop in zip(boundaries[:-1], boundaries[1:]):
-            if canceled and canceled():
-                raise InterruptedError("Gravity correction canceled")
-            if stop - start >= 2 and valid[start]:
-                rows = slice(start, stop)
-                motion[rows], _ = gravity_line_terms(
-                    time[rows], a["x"][rows], a["y"][rows], lat[rows],
-                    0, reference, convergence[rows],
-                )
-        details["velocity_frame"] = "true east/north directions from convergence; speeds from projected metres"
+        motion, motion_details = _record_eotvos(a, p, stationary, canceled)
+        details.update(motion_details)
     _, _, _, corrected, _ = gravity_record_correction(raw, drift, tide, motion, sign)
     return dict(value=corrected, drift=drift, tide=tide, eotvos=motion), details
+
+
+def _record_eotvos(a, p, stationary, canceled):
+    from pyproj import Proj, Transformer
+
+    from .survey_corrections import (
+        eotvos_correction, geodesic_line_velocity, rotate_grid_velocity_to_true, segment_velocity,
+    )
+
+    model = p.get("eotvos_model", "spherical")
+    airborne = model == "harlan_airborne"
+    ellipsoid = p.get("eotvos_ellipsoid", "WGS84")
+    source = p.get("eotvos_velocity_source", "geographic") if airborne else "projected"
+    if source not in ("geographic", "projected"):
+        raise ValueError("Choose geographic chords or projected Eotvos velocities.")
+    if airborne and ellipsoid not in ("WGS84", "GRS80"):
+        raise ValueError("Choose WGS84 or GRS80 for airborne Eotvos.")
+    projected = source == "projected"
+    crs, lon, lat = _geodetic(a, p, metric=projected)
+    details = {"eotvos_model": model, "eotvos_velocity_source": source}
+    time, line = a["time"], np.asarray(a["line"], object)
+    valid = np.isfinite(time) & np.isfinite(lon) & np.isfinite(lat) & ~stationary
+    height, scale = np.zeros_like(time), np.ones_like(time)
+    if airborne:
+        datum = p.get("flight_height_reference", "ellipsoid")
+        height = a["flight_height"]
+        geoid = datum == "MSL" and "geoid_height" in a
+        if geoid:
+            height = height + a["geoid_height"]
+        valid &= np.isfinite(height)
+        details.update(
+            eotvos_ellipsoid=ellipsoid, flight_height_reference=datum,
+            geoid_height_applied=geoid, approximate_ellipsoidal_height=datum == "MSL" and not geoid,
+        )
+    if projected:
+        proj_lon, proj_lat = (Transformer.from_crs(crs, crs.geodetic_crs, always_xy=True)
+                              .transform(a["x"], a["y"])) if airborne else (lon, lat)
+        factors = Proj(crs).get_factors(proj_lon, proj_lat)
+        convergence = -factors.meridian_convergence
+        valid &= np.isfinite(convergence)
+        if airborne:
+            scale = factors.meridional_scale
+            valid &= np.isfinite(scale) & (scale > 0)
+            if np.any(valid & (np.abs(factors.angular_distortion) > 1e-4)):
+                raise ValueError("Use a conformal projected CRS or geographic velocities for airborne Eotvos.")
+    details["velocity_frame"] = (
+        "true east/north at flight height" if airborne else
+        "true east/north directions from convergence; speeds from projected metres"
+    )
+    motion = np.full_like(time, np.nan)
+    motion[stationary] = 0
+    valid &= np.array([v is not None and str(v) not in ("", "nan") for v in line])
+    boundaries = np.r_[0, np.flatnonzero(
+        (line[1:] != line[:-1]) | ~valid[1:] | ~valid[:-1] | (np.diff(time) <= 0)
+    ) + 1, len(time)]
+    for start, stop in zip(boundaries[:-1], boundaries[1:]):
+        if canceled and canceled():
+            raise InterruptedError("Gravity correction canceled")
+        if stop - start < 2 or not valid[start]:
+            continue
+        rows = slice(start, stop)
+        if projected:
+            u, v = segment_velocity(a["x"][rows], a["y"][rows], time[rows])
+            east, north = rotate_grid_velocity_to_true(u / scale[rows], v / scale[rows], convergence[rows])
+        else:
+            east, north = geodesic_line_velocity(lon[rows], lat[rows], time[rows], ellipsoid=ellipsoid)
+        motion[rows] = eotvos_correction(
+            lat[rows], east, north, model=model, height_m=height[rows],
+            ellipsoid=ellipsoid, velocity_at_height=False,
+        )
+    return motion, details
 
 
 def execute_gravity(operation, a, p, canceled):
@@ -377,7 +525,8 @@ def execute_gravity(operation, a, p, canceled):
     details["missing_rows"] = int(primary.size - details["finite_rows"])
     if not details["finite_rows"]:
         raise ValueError("This gravity step produced no finite rows; check input coverage and units.")
-    units = {key: "1" if key in ("residual_sigma", "outlier") else "mGal" for key in out}
+    units = {key: "1" if key in ("residual_sigma", "outlier", "leverage", "station_readings")
+             else "mGal" for key in out}
     return out, units, details
 
 
@@ -399,7 +548,11 @@ def _station_terrain(a, p, relief, density, water, canceled, *, coastal):
     crs = CRS.from_user_input(p["crs"])
     if not crs.is_projected or any(axis.unit_conversion_factor != 1 for axis in crs.axis_info[:2]):
         raise ValueError("Use a projected survey CRS in metres.")
-    x, y, dem, raster_crs, valid = _read_support_raster(path, a, max_cells=10_000)
+    mode = p.get("terrain_mode", "finite_mass")
+    if coastal and mode != "finite_mass":
+        raise ValueError("Coastal Bouguer requires the finite-mass terrain mode.")
+    max_cells = 250_000
+    x, y, dem, raster_crs, valid = _read_support_raster(path, a, max_cells=max_cells)
     dem_source(p)
     if not crs.equals(CRS.from_user_input(raster_crs)):
         raise ValueError("DEM and survey CRS must match; reproject the DEM first.")
@@ -447,7 +600,8 @@ def _station_terrain(a, p, relief, density, water, canceled, *, coastal):
     result = terrain_correction_at_stations(
         x, y, dem, density_crust=density, density_water=water, clearance_m=clearance,
         stations=(a["x"][valid], a["y"][valid], upward, relief[valid]),
-        canceled=canceled,
+        canceled=canceled, terrain_mode=mode, max_cells=max_cells,
+        max_interactions=250_000_000, block_size=min(256, 4_000_000 // dem.size),
     )
     terrain = np.full_like(a["height"], np.nan)
     terrain[valid] = result["terrain_mgal"]

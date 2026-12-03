@@ -83,8 +83,10 @@ def test_no_line_channel_and_single_sample(tmp_path):
     assert not result.summary["has_line_channel"]
     assert result.summary["invalid_samples"] == 1
     assert not result.segments and result.samples["value"].to_pylist() == ["8"]
-    assert result.boundary.area > 0
-    assert result.summary["boundary_method"] == "concave_hull"
+    assert result.boundary.is_empty
+    assert result.summary["station_count"] == 1
+    assert result.summary["station_area_km2"] == 0
+    assert result.summary["boundary_method"] == "station_convex_hull"
     assert result.summary["boundary_closing_m"] == 0
 
 
@@ -248,3 +250,22 @@ def test_overview_reduces_vertices_and_preserves_navigation_endpoints(tmp_path):
     for segment, expected in zip(result.segments, (200000, 201000)):
         np.testing.assert_array_equal(segment.xy[[0, -1], 1], [expected, expected + 500])
     assert store.databases()[0]["rows"] == len(rows)
+
+
+def test_ground_circuits_preserve_observations_without_flight_tracks(tmp_path):
+    store, database = survey(
+        tmp_path, ("x", "y", "station_id", "line"),
+        [(0, 0, "A", "L1"), (2000, 0, "B", "L1"), (0, 1000, "C", "L1"),
+         (0, 0, "A", "L2"), ("", "", "D", "L2")],
+    )
+    result = build_survey_map(store, database)
+    assert not result.segments
+    assert result.summary["station_count"] == 3
+    assert result.summary["samples"] == 4
+    assert result.summary["station_area_km2"] == pytest.approx(1.0)
+    assert result.samples["line"].to_pylist() == ["L1", "L1", "L1", "L2"]
+    from terraworkbench_core.survey_properties import estimate_survey_area
+
+    estimate = estimate_survey_area(store, database)
+    assert estimate["vertices"] == 4
+    assert estimate["area_km2"] == pytest.approx(1.0)

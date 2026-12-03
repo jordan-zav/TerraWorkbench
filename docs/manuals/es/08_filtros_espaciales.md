@@ -42,7 +42,7 @@ El mosaico debe resolver explícitamente superposición, precedencia, lattice, C
 
 Medir rango, media, dispersión, fracción finita y amplitud retirada. Comparar perfiles que crucen rasgos a varias orientaciones. Si el filtro cambia unidades o normaliza amplitudes, indicarlo en el canal y en la leyenda. Separar una imagen para exploración de la señal usada en modelado.
 
-Para parámetros exactos consultar la [referencia de API](../../reference/api/es.md), el [catálogo del proveedor](../../reference/catalogues/qgis.md) y [las advertencias del manual práctico](../../handbook/handbook_es.md).
+Para parámetros exactos consultar la [referencia de API](../../reference/api/es.md), el [catálogo del proveedor](../../reference/catalogues/qgis_es.md) y [las advertencias del manual práctico](../../handbook/handbook_es.md).
 
 ## Implementación relacionada
 

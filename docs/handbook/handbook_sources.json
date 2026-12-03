@@ -78,8 +78,16 @@
       "title": "Boule normal gravity",
       "url": "https://www.fatiando.org/boule/latest/user_guide/normal_gravity.html"
     },
+    "longman": {
+      "title": "Longman (1959), Journal of Geophysical Research: lunar and solar tidal acceleration",
+      "url": "https://doi.org/10.1029/JZ064i012p02351"
+    },
+    "harlan": {
+      "title": "Harlan (1968), Journal of Geophysical Research: Eötvös corrections for airborne gravimetry",
+      "url": "https://doi.org/10.1029/JB073i014p04675"
+    },
     "iaea": {
-      "title": "IAEA-TECDOC-1363",
+      "title": "IAEA-TECDOC-1363 (2003): radioelement mapping with gamma-ray spectrometry",
       "url": "https://www-pub.iaea.org/MTCD/Publications/PDF/te_1363_web.pdf"
     },
     "simpeg": {

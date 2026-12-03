@@ -1,8 +1,6 @@
 # 13. Gamma radiometry, spectra and radon
 
-> **In development** · Full toolset available. Validation with a real survey is in progress.
->
-> Comparison with published Hydraulic products gave K r = 0.95, eTh r = 0.84 and eU r = 0.66. End-to-end validation is pending, and the Hydraulic filtering recipe remains unpublished.
+> **Validated with airborne surveys** · The connected IAEA-TECDOC-1363 window workflow was tested on Hydraulic. In-line K, eU and eTh gave r > 0.994 with the supplied radon proxy and the 110 m narrative recipe. The Tellus A9 comparison validates gridding from released concentrations against the official 50 m grids (K/eU/eTh r = 0.9903/0.9979/0.9924). Upward-detector radon requires aircraft-specific calibration. NASVD on 256/1024-channel spectra is a separate spectral workflow.
 
 [English](../en/13_radiometria.md) · [Español](../es/13_radiometria.md) · [Português](../pt/13_radiometria.md)
 
@@ -25,7 +23,11 @@ For a non-paralysable detector, dead-time correction is n = m/(1 − τm). It fa
 
 ## Connected airborne work
 
-Use a connected survey job for the ordered reduction of airborne gamma windows. The recipe links channel QC, live or dead time, aircraft and cosmic backgrounds, atmospheric radon, Compton stripping, attenuation at STP, concentrations, dose, ratios, levelling and gridding. Enter the survey's calibrated coefficients and review the output units. The same reviewed recipe runs from the survey database and Processing. [Connected airborne radiometry in QGIS (in development)](../../guides/en/radiometry_workflow.md).
+Use a connected survey job for the ordered reduction of airborne gamma windows. The recipe links channel QC, live or dead time, aircraft and cosmic backgrounds, atmospheric radon, Compton stripping, attenuation at STP, concentrations, dose, ratios, levelling and gridding. Enter the survey's calibrated coefficients and review the output units. The same reviewed recipe runs from the survey database and Processing. [Connected airborne radiometry in QGIS](../../guides/en/radiometry_workflow.md).
+
+The height step accepts effective STP in metres, radar clearance plus temperature and pressure in kPa/hPa, or radar clearance plus temperature and ISA pressure altitude. Height correction outputs cps, concentration outputs % and ppm, dose is in nGy/h, and the ratios use 1 or ppm/%. Apply explicit per-element thresholds before point ratios or accumulation. Hann or Savitzky–Golay along flight lines can reduce aliasing before interpolation (IAEA §§7.3, 7.5). The connected grid can blend K, eTh and eU as red, green and blue using P2–P98, equalization or fixed physical limits. The RGBA GeoTIFF embeds the complete ancestry and the pinned recipe. Its alpha band follows common support.
+
+![K, eTh and eU ternary grid with along-line smoothing and minimum curvature](../assets/en/connected-radiometry-ternary.png)
 
 ## Spectra and covariance
 

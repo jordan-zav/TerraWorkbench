@@ -470,13 +470,21 @@ def grid_fft_derivatives(field, spacing, *, padding_cells=(16, 16)):
 
 
 def interpret_grid(method, x, y, elevation, field, *, derivative_grids=None,
-                    direction="x", padding_cells=(16, 16), canceled=None, **options):
+                    direction="x", padding_cells=(16, 16), canceled=None,
+                    robustness_runs=None, horizontal_tolerance=100., vertical_tolerance=100.,
+                    minimum_runs=2, **options):
     """Grid facade: Euler 3-D or explicit x/y profile Werner and 2-D SPI.
 
     SPI here processes parallel profiles assuming locally 2-D sources normal to
     the chosen profile direction. It is not automatic strike tracking or a full
     3-D source-depth solution. Only use FFT derivatives on level observations.
     """
+    if robustness_runs is not None:
+        from .depth_robustness import robust_depth_grid
+        return robust_depth_grid(method, x, y, elevation, field, runs=robustness_runs,
+            horizontal_tolerance=horizontal_tolerance, vertical_tolerance=vertical_tolerance,
+            minimum_runs=minimum_runs, derivative_grids=derivative_grids,
+            direction=direction, padding_cells=padding_cells, canceled=canceled, **options)
     x, y, field = np.asarray(x, float), np.asarray(y, float), np.asarray(field, float)
     if x.ndim != 1 or y.ndim != 1 or min(len(x), len(y)) < 2 or field.shape != (len(y), len(x)):
         raise ValueError("Grid requires 1-D x/y coordinates and a matching (y,x) field.")

@@ -24,7 +24,7 @@ if TEST_DEPENDENCY_PATH:
         sys.path.insert(0, TEST_DEPENDENCY_PATH)
 
 
-def create_test_raster(path, *, matched=False):
+def create_test_raster(path, *, matched=False, minimum=-100.0):
     import numpy as np
     from osgeo import gdal, osr
 
@@ -36,7 +36,7 @@ def create_test_raster(path, *, matched=False):
     spatial_reference.ImportFromEPSG(32718)
     dataset.SetProjection(spatial_reference.ExportToWkt())
     dataset.SetMetadataItem("SURVEY_START", "2025-01-01")
-    values = np.linspace(-100.0, 500.0, 64, dtype=np.float64).reshape(8, 8)
+    values = np.linspace(minimum, 500.0, 64, dtype=np.float64).reshape(8, 8)
     if matched:
         rng = np.random.default_rng(1970)
         k = 2*np.pi*np.fft.fftfreq(size, 100.)
@@ -223,6 +223,7 @@ def main():
             "terraworkbench:simple_bouguer_anomaly",
             "terraworkbench:terrain_correction_prisms",
             "terraworkbench:complete_bouguer_anomaly",
+            "terraworkbench:coastal_bouguer",
             "terraworkbench:airy_isostatic_moho",
             "terraworkbench:airy_isostatic_anomaly",
             "terraworkbench:airy_isostatic_anomaly_fft",
@@ -261,8 +262,8 @@ def main():
             raise AssertionError(
                 f"Missing algorithms: {sorted(expected - algorithm_ids)}"
             )
-        if len(algorithm_ids) != 120:
-            raise AssertionError(f"Expected 120 algorithms, found {len(algorithm_ids)}")
+        if len(algorithm_ids) != 121:
+            raise AssertionError(f"Expected 121 algorithms, found {len(algorithm_ids)}")
 
         with tempfile.TemporaryDirectory(
             prefix="terraworkbench_", ignore_cleanup_errors=True
@@ -945,7 +946,10 @@ def main():
                 ternary_dataset = gdal.Open(str(radiometric_ternary_path))
                 if (
                     not radiometric_dose_path.exists()
-                    or ternary_dataset.RasterCount != 3
+                    or ternary_dataset is None
+                    or ternary_dataset.RasterCount != 4
+                    or ternary_dataset.GetRasterBand(4).GetColorInterpretation()
+                    != gdal.GCI_AlphaBand
                 ):
                     raise AssertionError("Radiometric Processing outputs are invalid")
                 ternary_dataset = None
@@ -1110,16 +1114,25 @@ def main():
                 matched_path = temporary_path / "matched-input.tif"
                 create_test_raster(matched_path, matched=True)
                 matched_layer = QgsRasterLayer(str(matched_path), "Two equivalent layers")
+                counts_path = temporary_path / "detector-counts.tif"
+                create_test_raster(counts_path, minimum=0.0)
+                counts_layer = QgsRasterLayer(str(counts_path), "Detector counts")
                 exercised_stack_algorithms = 0
                 for stack_algorithm in available_algorithms():
                     defaults = algorithm_defaults(stack_algorithm)
-                    if stack_algorithm.name() == "reduction_to_pole":
+                    name = stack_algorithm.name()
+                    input_layer = layer
+                    if name == "matched_filter":
+                        input_layer = matched_layer
+                    elif name.startswith("radiometry_"):
+                        input_layer = counts_layer
+                    if name == "reduction_to_pole":
                         defaults["INCLINATION"] = -20.0
                     result = processing.run(
                         stack_algorithm.id(),
                         {
                             **defaults,
-                            "INPUT": matched_layer if stack_algorithm.name() == "matched_filter" else layer,
+                            "INPUT": input_layer,
                             "BAND": 1,
                             "OUTPUT": QgsProcessing.TEMPORARY_OUTPUT,
                         },
@@ -1129,7 +1142,8 @@ def main():
                     exercised_stack_algorithms += 1
                 if exercised_stack_algorithms != expected_stack_count:
                     raise AssertionError(
-                        "Not every Filter Stack-compatible algorithm was executed"
+                        f"Expected {expected_stack_count} Filter Stack-compatible algorithms, "
+                        f"executed {exercised_stack_algorithms}"
                     )
                 print(
                     f"OK: executed {exercised_stack_algorithms} stack-compatible algorithms",

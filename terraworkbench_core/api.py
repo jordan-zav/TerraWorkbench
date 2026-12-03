@@ -6,6 +6,7 @@ parameters may be added in minor versions; removal or incompatible changes need
 a major version and a DeprecationWarning in at least one prior minor release.
 Implementation modules and private identifiers have no such guarantee.
 
+SurveyStore.append_file adds observations to an existing workspace database.
 Arrays use NumPy array-like inputs; workspace paths accept pathlib.Path or str.
 Units belong to individual contracts: metres/seconds, nT, mGal, SI susceptibility,
 density contrast g/cm3, and angles in degrees unless explicitly named otherwise.
@@ -22,6 +23,9 @@ from importlib import import_module
 from typing import Any
 
 _EXPORTS = {
+    "polygon_magnetic_2d": ("potential_forward", "polygon_magnetic_2d"),
+    "forward_profile": ("potential_forward", "forward_profile"),
+    "export_forward_profile": ("potential_forward", "export_forward_profile"),
     "SurveyStore": ("survey_store", "SurveyStore"),
     "ColumnSpec": ("survey_text_import", "ColumnSpec"),
     "TextImportOptions": ("survey_text_import", "TextImportOptions"),
@@ -42,6 +46,8 @@ _EXPORTS = {
     "BidirectionalGridder": ("gridding_methods", "BidirectionalGridder"),
     "SincGridder": ("gridding_methods", "SincGridder"),
     "apply_proposals": ("filter_recipes", "apply_proposals"),
+    "connect_worms": ("worms", "connect_worms"),
+    "robust_depth_grid": ("depth_robustness", "robust_depth_grid"),
     "euler_profile": ("source_depth", "euler_profile"),
     "werner_profile": ("source_depth", "werner_profile"),
     "spi_profile": ("source_depth", "spi_profile"),
@@ -59,6 +65,12 @@ _EXPORTS = {
     "section_quads": ("inversion_viewer", "section_quads"),
     "fit_diagnostics": ("inversion_viewer", "fit_diagnostics"),
     "load_fit_diagnostics": ("inversion_viewer", "load_fit_diagnostics"),
+    "transect_fit": ("inversion_viewer", "transect_fit"),
+    "compare_transect": ("inversion_viewer", "compare_transect"),
+    "recorded_support": ("inversion_viewer", "recorded_support"),
+    "save_transect_support": ("inversion_viewer", "save_transect_support"),
+    "require_metric_crs": ("inversion_viewer", "require_metric_crs"),
+    "property_color_limits": ("inversion_viewer", "property_color_limits"),
     "extract_lineaments": ("lineaments", "extract"),
     "MirageUnavailable": ("lineaments", "MirageUnavailable"),
     "create_survey_job": ("survey_jobs", "create_survey_job"),

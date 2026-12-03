@@ -2,7 +2,7 @@
 
 [English](../en/search_iii_kemess.md) · [Español](../es/search_iii_kemess.md) · [Índice de fluxos](README.md)
 
-O roteiro parte das observações magnéticas de Kemess e chega à grade, ao RTP e ao Tilt. As telas foram capturadas no QGIS 3.44.12 com perfil isolado. A comparação usa produtos da CGG do projeto Search Phase III, da Geoscience BC. [Dados, relatório e download](../../datasets/search_phase_iii.md#download-and-prepare-kemess) · [Preparação do CSV](../../../scripts/prepare_kemess.py)
+O roteiro parte das observações magnéticas de Kemess e chega à grade, ao RTP e ao Tilt. As telas foram capturadas no QGIS 3.44.12 com perfil isolado. A comparação usa produtos da CGG do projeto Search Phase III, da Geoscience BC. [Dados, relatório e download](../../datasets/search_phase_iii.pt.md#download-and-prepare-kemess) · [Preparação do CSV](../../../scripts/prepare_kemess.py)
 
 Em cada formulário do trabalho conectado, marca-se a revisão e clica-se em **OK** para adicionar a etapa. O trabalho roda da janela principal. QC, IGRF e nivelamento são publicados antes do trabalho seguinte. A grade de apoio e o micronivelamento rodam juntos na etapa 6.
 

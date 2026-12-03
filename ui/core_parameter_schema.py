@@ -36,6 +36,20 @@ UNITS = {
 
 # Complete phrases, not automatic word-by-word machine translation.
 BASE_LABELS = {
+    "crs": ("Coordinate reference system", "Sistema de referencia de coordenadas", "Sistema de referência de coordenadas"),
+    "robustness_runs": ("Robustness run overrides (JSON)", "Corridas de robustez (JSON)", "Execuções de robustez (JSON)"),
+    "horizontal_tolerance": ("Grouping horizontal tolerance (m)", "Tolerancia horizontal de agrupación (m)", "Tolerância horizontal de agrupamento (m)"),
+    "vertical_tolerance": ("Grouping vertical tolerance (m)", "Tolerancia vertical de agrupación (m)", "Tolerância vertical de agrupamento (m)"),
+    "runs": ("Supporting runs", "Corridas de soporte", "Execuções de suporte"),
+    "lines": ("Line records by height", "Registros de líneas por altura", "Registros de linhas por altura"),
+    "height_frame": ("Height reference frame", "Marco de altura", "Referencial de altura"),
+    "height_unit": ("Height unit", "Unidad de altura", "Unidade de altura"),
+    "field_kind": ("GRAV or MAG field", "Campo GRAV o MAG", "Campo GRAV ou MAG"),
+    "distance_tolerance": ("Distance tolerance (m)", "Tolerancia de distancia (m)", "Tolerância de distância (m)"),
+    "sampling_step": ("Line sampling step (m)", "Paso de muestreo de línea (m)", "Passo de amostragem da linha (m)"),
+    "overlap": ("Reciprocal overlap fraction", "Fracción de solape recíproco", "Fração de sobreposição recíproca"),
+    "angle": ("Direction difference (degrees)", "Diferencia de dirección (grados)", "Diferença de direção (graus)"),
+    "continuation_heights": ("All continuation heights (m)", "Todas las alturas de continuación (m)", "Todas as alturas de continuação (m)"),
     "latitude_deg": ("Geodetic latitude (°)", "Latitud geodésica (°)", "Latitude geodésica (°)"),
     "longitude_deg": ("East-positive longitude (°)", "Longitud positiva al este (°)", "Longitude positiva para leste (°)"),
     "height_m": ("Height above sea level (m)", "Altura sobre el nivel del mar (m)", "Altura acima do nível do mar (m)"),

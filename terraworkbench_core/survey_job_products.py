@@ -5,6 +5,12 @@ import numpy as np
 from .gdb_archive import file_sha256
 from . import provenance
 
+MINIMUM_CURVATURE_DEFAULTS = {
+    "tension": 0.0, "max_iterations": 100, "blanking_distance": 0.0,
+    "convex_hull": False, "max_nodes": 250_000,
+}
+
+
 def _save_grid(folder, x, y, values, crs, valid_rows, workspace, *, unit="", include_step=True):
     path = folder / "grid.npz"
     np.savez_compressed(path, x=x, y=y, values=values, valid_rows=valid_rows)
@@ -299,13 +305,22 @@ def execute_product(operation, a, p, *, folder, completed, canceled, workspace, 
             details,
         )
     if operation == "grid":
-        from .gridding_methods import BidirectionalGridder, DistanceGridder
+        from .gridding_methods import BidirectionalGridder, DistanceGridder, MinimumCurvatureGridder
 
         x, y, value = (np.asarray(a[k], float) for k in ("x", "y", "value"))
         valid = np.isfinite(x) & np.isfinite(y) & np.isfinite(value)
+        channels = {"value": value}
+        if p.get("ternary_stretch"):
+            if not {"u", "th"} <= a.keys():
+                raise ValueError("Bind K (%), eTh (ppm) and eU (ppm) for the ternary.")
+            if p.get("unit") and p["unit"].strip() != "%":
+                raise ValueError("The ternary K grid requires potassium concentration in %.")
+            for key in ("u", "th"):
+                channels[key] = np.asarray(a[key], float)
+                valid &= np.isfinite(channels[key])
         method = p.get("method", "idw")
-        if method not in ("idw", "traverse_pchip"):
-            raise ValueError("Choose IDW or traverse-only bidirectional PCHIP.")
+        if method not in ("idw", "traverse_pchip", "minimum_curvature"):
+            raise ValueError("Choose IDW, minimum curvature or traverse-only bidirectional PCHIP.")
         if p.get("sensor_filter"):
             if "sensor" not in a:
                 raise ValueError("Select a sensor channel before filtering the grid by sensor.")
@@ -320,6 +335,8 @@ def execute_product(operation, a, p, *, folder, completed, canceled, workspace, 
             valid &= (control == 0) & has_line & ~np.isin(lines, lines[control == 1])
             if len(set(lines[valid])) < 2:
                 raise ValueError("Traverse PCHIP needs at least two flight lines with finite observations.")
+        from .survey_job_radiometry import pre_grid_smooth
+
         if valid.sum() < 3:
             raise ValueError("Gridding needs at least three finite observations.")
         cell = float(p["cell_size"])
@@ -334,14 +351,43 @@ def execute_product(operation, a, p, *, folder, completed, canceled, workspace, 
             )
         gx, gy = (low[i] + np.arange(shape[i]) * cell for i in (0, 1))
         points = np.column_stack((x[valid], y[valid]))
+        solver_diagnostics = []
         if method == "traverse_pchip":
             limits = {"blanking_distance": float(p.get("blanking_distance", 500)),
                       "max_line_gap": float(p.get("max_line_gap", 500)),
                       "max_sample_gap": float(p.get("max_sample_gap", 100))}
-            grid = BidirectionalGridder(
-                points, value[valid], lines[valid], cross_method="pchip", **limits,
-            ).grid(gx, gy, canceled=canceled)
+            def interpolate(values):
+                return BidirectionalGridder(
+                    points, values, lines[valid], cross_method="pchip", **limits,
+                ).grid(gx, gy, canceled=canceled)
+
             interpolation = "bidirectional PCHIP on traverses; reviewed controls excluded"
+        elif method == "minimum_curvature":
+            options = {**MINIMUM_CURVATURE_DEFAULTS, **p}
+            if p.get("ternary_stretch"):
+                radius = float(p.get("blanking_distance", 500))
+                if not np.isfinite(radius) or radius <= 0:
+                    raise ValueError("The ternary needs a finite positive blanking distance in metres.")
+                options["blanking_distance"] = radius
+            solver_options = {key: options[key] for key in ("tension", "max_iterations", "blanking_distance")}
+            if type(solver_options["max_iterations"]) is not int:
+                raise ValueError("Minimum curvature requires a positive integer iteration limit.")
+            boundary = None
+            if options["convex_hull"]:
+                from shapely.geometry import MultiPoint
+
+                boundary = MultiPoint(points).convex_hull
+
+            def interpolate(values):
+                solver = MinimumCurvatureGridder(points, values, cell, **solver_options)
+                surface = solver.grid(gx, gy, canceled=canceled, boundary=boundary)
+                solver_diagnostics.append(solver.metadata)
+                return surface
+
+            limits = {"convex_hull": boundary is not None}
+            if p.get("ternary_stretch"):
+                limits["blanking_distance"] = options["blanking_distance"]
+            interpolation = "Core multilevel minimum curvature"
         else:
             xx, yy = np.meshgrid(gx, gy)
             radius = float(p["search_radius"])
@@ -358,19 +404,27 @@ def execute_product(operation, a, p, *, folder, completed, canceled, workspace, 
                 raise ValueError(
                     "IDW needs 1-64 integer neighbours and a positive finite power."
                 )
-            grid = (
-                DistanceGridder(points, value[valid])
-                .evaluate(
-                    np.column_stack((xx.ravel(), yy.ravel())),
-                    k=min(neighbours, len(points)),
-                    query_radius=radius,
-                    power=power,
-                    nodata=np.nan,
-                )
-                .reshape(xx.shape)
-            )
+            targets = np.column_stack((xx.ravel(), yy.ravel()))
+
+            def interpolate(values):
+                return DistanceGridder(points, values).evaluate(
+                    targets, k=min(neighbours, len(points)), query_radius=radius,
+                    power=power, nodata=np.nan,
+                ).reshape(xx.shape)
+
             limits = {"search_radius": radius}
             interpolation = "existing Core IDW; full finite survey; no spatial clipping"
+        grids = {}
+        for key, observations in channels.items():
+            if canceled and canceled():
+                raise InterruptedError("Survey gridding canceled.")
+            filtered, smoothing = pre_grid_smooth(
+                {**a, "x": x, "y": y, "value": observations}, p, valid, canceled,
+            )
+            grids[key] = interpolate(filtered[valid])
+        grid = grids["value"]
+        if solver_diagnostics:
+            limits["minimum_curvature"] = solver_diagnostics[0]
         if not np.isfinite(grid).any():
             raise ValueError("No finite grid support; review radius and cell size.")
         details = _save_grid(folder, gx, gy, grid, crs.to_wkt(), valid, workspace, unit=p.get("unit", ""))
@@ -382,6 +436,21 @@ def execute_product(operation, a, p, *, folder, completed, canceled, workspace, 
             sensor_filter=p.get("sensor_filter") or None,
             **limits,
         )
+        if smoothing:
+            details["pre_grid_smooth"] = smoothing
+        if p.get("ternary_stretch"):
+            from .survey_job_radiometry import grid_ternary
+
+            rgb = folder / "ternary_rgb.tif"
+            transform = (gx[0] - cell / 2, cell, 0, gy[-1] + cell / 2, 0, -cell)
+            diagnostics = dict(zip(grids, solver_diagnostics))
+            details["ternary_valid_cells"] = grid_ternary(
+                rgb, grids, transform, crs.to_wkt(), p, diagnostics,
+            )
+            details["ternary_raster"] = rgb.relative_to(workspace).as_posix()
+            details["ternary_sha256"] = file_sha256(rgb)
+            if diagnostics:
+                details["ternary_solvers"] = diagnostics
         output = _sample(gx, gy, grid, x, y)
         output[~valid] = np.nan
         return {"value": output}, {"value": p.get("unit", "nT")}, details

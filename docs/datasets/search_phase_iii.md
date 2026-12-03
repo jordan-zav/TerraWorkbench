@@ -1,5 +1,7 @@
 # Search Phase III / Fase III / Fase III
 
+[English](search_phase_iii.md) · [Español](search_phase_iii.es.md) · [Português](search_phase_iii.pt.md)
+
 | English | Español | Português |
 | --- | --- | --- |
 | Candidate for training and tutorials using an airborne magnetic survey. | Candidato para entrenamiento y tutoriales con un levantamiento magnético aerotransportado. | Candidato a treinamento e tutoriais com levantamento magnético aerotransportado. |

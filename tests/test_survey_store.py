@@ -232,3 +232,116 @@ def test_invalid_math_becomes_null(survey):
     assert values(store, database, ["invalid"]) == {"invalid": [None, None, None]}
     provenance = json.loads(next(c for c in store.channels(database) if c["name"] == "invalid")["provenance"])
     assert provenance["inputs"]["mag"]
+
+
+def test_append_file_preserves_versions_and_fills_missing_channels(survey, tmp_path):
+    from terraworkbench_core.api import SurveyStore as PublicStore
+
+    store, database, _ = survey
+    before = store.channels(database)
+    original = store.root / before[0]["path"]
+    contents = original.read_bytes()
+    source = tmp_path / "next.csv"
+    source.write_text("x,line,y\n13,003,24\n14,004,25\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="Missing"):
+        PublicStore(store.root).append_file(database, source)
+    result = PublicStore(store.root).append_file(database, source, allow_missing_channels=True)
+    assert original.read_bytes() == contents
+    assert result["rows_before"] == 3 and result["rows_added"] == 2
+    assert result["previous_versions"] == {c["name"]: c["version_id"] for c in before}
+    after = store.channels(database)
+    assert result["new_versions"] == {c["name"]: c["version_id"] for c in after}
+    assert all(c["number"] == 2 for c in after)
+    assert values(store, database, ["line", "mag"]) == {
+        "line": ["001", "002", "001", "003", "004"],
+        "mag": ["100", "110", None, None, None],
+    }
+    assert store.databases()[0]["rows"] == 5
+    assert [e["action"] for e in store.history(database)] == ["import", "append_file"]
+
+
+def test_append_parquet_validation_cancellation_and_atomicity(tmp_path, monkeypatch):
+    from terraworkbench_core.api import ColumnSpec, TextImportOptions
+
+    store = SurveyStore(tmp_path / "project", create=True)
+    csv_source = tmp_path / "origin.csv"
+    csv_source.write_text("line,Z\n1,10.5\n", encoding="utf-8")
+    database = store.import_file(csv_source, text_options=TextImportOptions(columns=[
+        ColumnSpec("line", "integer"), ColumnSpec("Z", "float", unit="m"),
+    ]))
+    prior = store.channels(database)
+    folder = store.root / "databases" / database
+    files = set(folder.iterdir())
+    source = tmp_path / "second.parquet"
+
+    def write(z, unit):
+        table = pa.table({"Z": pa.array(z), "line": pa.array([2], type=pa.int32())})
+        pq.write_table(table.cast(pa.schema([
+            pa.field("Z", table["Z"].type, metadata={b"unit": unit}), table.schema.field("line"),
+        ])), source)
+
+    write(["20"], b"m")
+    with pytest.raises(ValueError, match="Incompatible type"):
+        store.append_file(database, source)
+    write([20.0], b"ft")
+    with pytest.raises(ValueError, match="Incompatible unit"):
+        store.append_file(database, source)
+    write([20.0], b"m")
+    seen = []
+    with pytest.raises(InterruptedError):
+        store.append_file(database, source, canceled=lambda: bool(seen), progress=seen.append)
+    assert seen == [1]
+
+    def fail(*args):
+        raise RuntimeError("simulated write failure")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(store, "_event", fail)
+        with pytest.raises(RuntimeError, match="simulated"):
+            store.append_file(database, source)
+    assert store.channels(database) == prior
+    assert store.databases()[0]["rows"] == 1
+    assert set(folder.iterdir()) == files
+    assert [e["action"] for e in store.history(database)] == ["import"]
+    store.append_file(database, source)
+    assert values(store, database, ["line", "Z"]) == {"line": [1, 2], "Z": [10.5, 20.0]}
+    store.archive(database)
+    with pytest.raises(ValueError, match="active"):
+        store.append_file(database, source)
+
+
+def test_append_invalidates_concurrent_row_aligned_calculation(survey, tmp_path):
+    store, database, _ = survey
+    source = tmp_path / "next.csv"
+    source.write_text("line,x,y,mag,base\n003,13,24,130,7\n", encoding="utf-8")
+
+    def progress(rows):
+        assert rows == 3
+        store.append_file(database, source)
+
+    with pytest.raises(ValueError, match="row count changed"):
+        store.derive(database, "corrected", "c('mag') - c('base')", progress=progress)
+    assert store.databases()[0]["rows"] == 4
+    assert "corrected" not in {c["name"] for c in store.channels(database)}
+    assert values(store, database, ["mag"]) == {"mag": ["100", "110", None, "130"]}
+
+
+
+def test_append_detects_competing_append_before_publication(survey, tmp_path):
+    store, database, _ = survey
+    source = tmp_path / "outer.csv"
+    competing = tmp_path / "inner.csv"
+    header = "line,x,y,mag,base\n"
+    source.write_text(header + "003,13,24,130,7\n", encoding="utf-8")
+    competing.write_text(header + "004,14,25,140,6\n", encoding="utf-8")
+
+    def progress(rows):
+        assert rows == 1
+        SurveyStore(store.root).append_file(database, competing)
+
+    with pytest.raises(ValueError, match="destination changed"):
+        store.append_file(database, source, progress=progress)
+    assert store.databases()[0]["rows"] == 4
+    assert [e["action"] for e in store.history(database)] == ["import", "append_file"]
+    assert values(store, database, ["line"]) == {"line": ["001", "002", "001", "004"]}
+    assert not list((store.root / "databases" / database).glob("*.partial"))

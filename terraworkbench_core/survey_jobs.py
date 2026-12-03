@@ -312,6 +312,8 @@ def validate_survey_job(plan):
         if (step["operation"] == "grid"
                 and step.get("parameters", {}).get("method") == "traverse_pchip"):
             missing |= {"line", "control"} - step["channels"].keys()
+        if step["operation"] == "grid" and step.get("parameters", {}).get("pre_grid_smooth", "none") != "none":
+            missing |= {"line", "time"} - step["channels"].keys()
         if missing:
             raise ValueError("Missing step channel bindings: " + str(sorted(missing)))
         for channel in step["channels"].values():
@@ -416,11 +418,22 @@ def create_survey_job(store, database, steps):
 
 def read_channels(store, database, names):
     """Read named workspace channels in original row order without host imports."""
+    return _read_channels(store, database, names)
+
+
+def _read_channels(store, database, names, group_channels=()):
     import pyarrow as pa
 
     names = list(dict.fromkeys(names))
     table = pa.Table.from_batches(list(store.batches(database, names)))
-    return {name: table[name].to_numpy(zero_copy_only=False) for name in names}
+    # Arrow's NumPy conversion coerces integer channels with nulls to float.
+    # Keep exact group IDs when a value could exceed float64 integer precision.
+    return {
+        name: np.asarray(column.to_pylist(), dtype=object)
+        if name in group_channels and column.null_count and pa.types.is_integer(column.type)
+        else column.to_numpy(zero_copy_only=False)
+        for name, column in zip(names, table.columns)
+    }
 
 
 def prepare_job_base(store, specification):
@@ -979,15 +992,35 @@ def run_survey_job(store, plan, *, canceled=None, progress=None, grid_filter_run
                     raise ValueError(
                         "A reviewed source version changed during this job."
                     )
-            arrays = read_channels(store, database, bindings.values())
+            parameters = dict(step.get("parameters", {}))
+            operation = step["operation"]
+            groups = ()
+            if operation == "grid" and parameters.get("pre_grid_smooth", "none") != "none":
+                groups = {bindings[key] for key in ("line", "sensor", "flight") if key in bindings}
+            arrays = _read_channels(store, database, bindings.values(), groups)
             arrays = {alias: arrays[name] for alias, name in bindings.items()}
             target = folder / step["id"]
             target.mkdir(exist_ok=False)
-            parameters = dict(step.get("parameters", {}))
-            operation = step["operation"]
+            if operation == "grid" and parameters.get("method") == "minimum_curvature":
+                from .survey_job_products import MINIMUM_CURVATURE_DEFAULTS
+
+                defaults = dict(MINIMUM_CURVATURE_DEFAULTS)
+                if parameters.get("ternary_stretch"):
+                    defaults["blanking_distance"] = 500.0
+                parameters = {**defaults, **parameters}
             observation_unit = rows_by_name[bindings["value"]]["unit"] if "value" in bindings else ""
             if operation in ("grid", "level", "microlevel") and observation_unit:
                 parameters.setdefault("unit", observation_unit)
+            if operation == "grid" and parameters.get("pre_grid_smooth", "none") != "none":
+                from .survey_job_radiometry import check_radiometry_units
+
+                check_radiometry_units("grid", {"time": rows_by_name[bindings["time"]]["unit"]})
+                parameters.setdefault("smooth_samples", 5)
+                parameters.setdefault("smooth_gap_seconds", 2)
+                parameters.setdefault("smooth_gap_m", 150)
+                parameters["smooth_edge_mode"] = "reflect"
+                if parameters["pre_grid_smooth"] == "savitzky_golay":
+                    parameters["smooth_polynomial_order"] = 2
             if operation in GRAVITY_STEPS:
                 from .survey_job_gravity import check_gravity_units
 

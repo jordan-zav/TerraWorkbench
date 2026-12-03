@@ -116,3 +116,118 @@ def test_connected_synthetic_round_trip_and_history(tmp_path):
     assert by_step["level"]["details"]["crossovers"] == 12
     assert by_step["grid"]["details"]["unit"] == "%"
     assert "raw_k" in [row["name"] for row in store.channels(database)]
+
+
+@pytest.mark.parametrize("method", ["hann", "moving_average", "savitzky_golay"])
+def test_pre_grid_smoothing_separates_line_clock_spacing_and_nulls(method):
+    from terraworkbench_core.survey_job_radiometry import pre_grid_smooth
+
+    a = dict(value=np.array([1, 1, 20, 20, 300, 300, 400, 400, 500, 500, np.nan, 800, 800]),
+             x=np.array([0, 1, 2, 3, 4, 5, 240, 241, 242, 243, 244, 245, 246]),
+             y=np.zeros(13), line=np.array([1, 1] + [2] * 11),
+             time=np.array([0, 1, 2, 3, 10, 11, 12, 13, 1, 2, 3, 4, 5]))
+    valid = np.isfinite(a["value"])
+    got, details = pre_grid_smooth(a, {"pre_grid_smooth": method}, valid)
+    np.testing.assert_allclose(got, a["value"])
+    assert details["samples"] == 5 and details["method"] == method
+    with pytest.raises(ValueError, match="odd integer"):
+        pre_grid_smooth(a, {"pre_grid_smooth": method, "smooth_samples": 4}, valid)
+
+
+def test_ratios_explicit_sample_thresholds_and_legacy_mode():
+    a = dict(k=[1, 1, .5, 1, 1], u=[2, 0.5, 2, 2, 2], th=[4, 4, 4, 1, 4],
+             line=[1] * 5, time=np.arange(5))
+    thresholds = dict(min_k_pct=1, min_eu_ppm=.5, min_eth_ppm=1)
+    got, _, _ = execute_radiometry("rad_ratios", a, dict(method="point", **thresholds))
+    np.testing.assert_allclose(got["u_th"], [.5, np.nan, .5, np.nan, .5])
+    np.testing.assert_allclose(got["u_k"], [2, np.nan, np.nan, 2, 2])
+    np.testing.assert_allclose(got["th_k"], [4, 4, np.nan, np.nan, 4])
+    options = dict(sum_k=1, sum_u=1, sum_th=1, **thresholds)
+    acc, _, _ = execute_radiometry("rad_ratios", a, dict(method="accumulated", **options))
+    legacy, _, _ = execute_radiometry("rad_ratios", a, dict(mode="accumulated", **options))
+    np.testing.assert_allclose(acc["u_th"], [.5, np.nan, np.nan, np.nan, .5])
+    np.testing.assert_array_equal(legacy["sample_count"], [1, 0, 0, 0, 1])
+    sentinel, _, details = execute_radiometry("rad_ratios", a, dict(invalid_value=-999, **thresholds))
+    np.testing.assert_allclose(sentinel["u_th"], [.5, -999, .5, -999, .5])
+    assert details["invalid_value"] == -999
+
+
+def test_isa_and_measured_pressure_match_identical_stp_height():
+    from terraworkbench_core.radiometry import isa_pressure_kpa
+
+    base = dict(k=[10, 10, 10], u=[20, 20, 20], th=[30, 30, 30], clearance=[80, 160, 100])
+    altitude = [0, 1000, np.nan]
+    temperature = [0, 15, 20]
+    pressure = isa_pressure_kpa(altitude)
+    np.testing.assert_allclose(pressure, [101.325, 89.87456, np.nan], atol=0.0001)
+    effective = stp_clearance(base["clearance"], temperature, pressure)
+    recipes = [
+        ("effective", dict(base, clearance=effective)),
+        ("precomputed_stp", dict(base, clearance=effective)),
+        ("stp", dict(base, temperature=temperature, pressure=pressure)),
+        ("stp", dict(base, temperature=temperature, pressure_hpa=pressure * 10)),
+        ("barometric", dict(base, temperature=temperature, barometric_altitude=altitude)),
+    ]
+    for mode, arrays in recipes:
+        result, units, _ = execute_radiometry("rad_height", arrays, dict(mode=mode, mu_k=0.01, reference_m=80))
+        np.testing.assert_allclose(result["clearance"], effective)
+        np.testing.assert_allclose(result["k"], 10 * np.exp(0.01 * (effective - 80)))
+        assert units["clearance"] == "m" and units["k"] == "cps"
+    check_radiometry_units("rad_height", {"pressure_hpa": "hPa"})
+    with pytest.raises(ValueError, match="exactly one"):
+        execute_radiometry("rad_height", dict(base, temperature=temperature), {"mode": "stp"})
+
+
+@pytest.mark.parametrize("curvature", [False, True])
+def test_connected_rgba_embeds_pinned_recipe_and_all_branches(tmp_path, curvature):
+    import shutil
+
+    rasterio = pytest.importorskip("rasterio")
+    from terraworkbench_core import provenance
+    from terraworkbench_core.survey_job_radiometry import ternary_recipe_from_history
+
+    store = SurveyStore(tmp_path / "survey", create=True)
+    database = import_example(store, SOURCE, survey_text_import)
+    chain = steps()
+    chain.append(dict(
+        id="ternary", operation="grid",
+        channels=dict(value="@level.value", u="@concentration.u", th="@concentration.th", x="x", y="y"),
+        parameters=dict(chain[-1]["parameters"], ternary_stretch="physical", ternary_limits=[[0, 5], [0, 20], [0, 8]]),
+    ))
+    if curvature:
+        chain[-1]["channels"].update(line="line", time="time_s")
+        chain[-1]["parameters"].update(
+            method="minimum_curvature", pre_grid_smooth="hann", blanking_distance=100,
+            tension=0.25, max_iterations=25, convex_hull=True,
+        )
+    plan = create_survey_job(store, database, chain)
+    record, _ = run_survey_job(store, plan)
+    product = record["steps"][-1]["details"]
+    if curvature:
+        assert product["convex_hull"]
+        assert product["pre_grid_smooth"]["method"] == "hann"
+        assert set(product["ternary_solvers"]) == {"value", "th", "u"}
+        for solver in product["ternary_solvers"].values():
+            assert solver["tension"] == 0.25
+            assert solver["max_iterations"] == 25
+    detached = tmp_path / "detached.tif"
+    shutil.copyfile(store.root / product["ternary_raster"], detached)
+    with rasterio.open(detached) as rgb:
+        assert rgb.crs.to_epsg() == 32631
+        assert [band.name for band in rgb.colorinterp] == ["red", "green", "blue", "alpha"]
+        assert rgb.nodatavals == (None,) * 4
+        assert product["ternary_valid_cells"] == np.count_nonzero(rgb.read(4))
+        pixels = rgb.read()
+        tags = rgb.tags(ns=provenance.DOMAIN)
+        history = provenance.decode(tags["TW_PROVENANCE"], tags["TW_PROVENANCE_ENCODING"])
+    assert {"import", "rad concentration", "level", "Radioelement ternary RGB"} <= {
+        item["title"] for item in history["steps"]
+    }
+    replay = ternary_recipe_from_history(history)
+    assert replay["steps"][-1] == plan["steps"][-1]
+    assert "ratios" not in {step["id"] for step in replay["steps"]}
+    repeated, _ = run_survey_job(store, replay)
+    repeated_product = repeated["steps"][-1]["details"]
+    assert repeated_product["ternary_valid_cells"] == product["ternary_valid_cells"]
+    with rasterio.open(store.root / repeated_product["ternary_raster"]) as rgb:
+        np.testing.assert_array_equal(rgb.read(), pixels)

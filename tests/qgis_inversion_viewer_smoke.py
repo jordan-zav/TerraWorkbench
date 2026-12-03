@@ -82,7 +82,7 @@ def settle(canvas):
 def explore_controls(dock, folder):
     """Exercise public controls and check their persisted products, not just signals."""
     folder.mkdir(exist_ok=True)
-    assert dock.tabs.count() == 5 and not dock.cancel_button.isVisible()
+    assert dock.tabs.count() == 6 and not dock.cancel_button.isVisible()
     assert not dock.canvas.flags() & Qgis.MapCanvasFlag.ShowMainAnnotationLayer
     assert dock.vertical_preview.dataProvider().crs() == dock.canvas.mapSettings().destinationCrs()
     assert dock.vertical_preview.customProperty("TerraWorkbench/displayOnlySectionFrame")
@@ -96,7 +96,7 @@ def explore_controls(dock, folder):
         QTimer.singleShot(60,loop.quit)
         loop.exec_()
         assert dock.load_task is None and not dock.cancel_button.isVisible()
-    for index in range(5):
+    for index in range(6):
         dock.tabs.setCurrentIndex(index)
         app.processEvents()
     dock.layers["xy"].setName("Interpreted depth slice")

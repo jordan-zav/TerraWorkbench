@@ -8,6 +8,8 @@ Terrain modelling requires a DEM, resolution, extent, mask, vertical datum and d
 
 terrain_correction_prisms computes its defined slab-minus-finite-DEM-attraction term with explicit units and limits. terrain_gravity_adaptive computes DEM-contrast attraction at stations using nearby prisms and far-field approximations. Do not exchange their outputs because names look similar: determine whether an output is attraction, correction or a component of complete reduction.
 
+For new connected land jobs, select **Station plane** to compute TC_Ω as the flat reference attraction minus DEM attraction over the same footprint. The complete anomaly is FAA − slab + TC_Ω − Bullard B. The connected limit is 250,000 DEM cells and 250 million station–cell interactions. Coastal mixed land–water terrain uses the mean-sea-level reference and an explicit water-density contrast.
+
 ## Cost and tolerance
 
 The historical finite method may require quadratic work in cell count. Receiver blocks reduce temporaries but not physical interactions. The adaptive method permits controlled approximation; assess tolerance, near radius, mask and boundary effects at test stations.

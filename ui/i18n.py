@@ -11,6 +11,66 @@ LANGUAGE_KEY = f"{SETTINGS_ROOT}/languagePreference"
 AUTOMATIC_LANGUAGE = "auto"
 SUPPORTED_LANGUAGES = frozenset(("en", "es", "pt"))
 
+CONNECTED_GRAVITY_LABELS = {
+    "minimum_curvature": ("Minimum curvature", "Mínima curvatura", "Mínima curvatura"),
+    "tension": ("Tension", "Tensión", "Tensão"),
+    "max_iterations": ("Maximum iterations", "Máximo de iteraciones", "Máximo de iterações"),
+    "convex_hull": ("Limit to convex hull", "Limitar a la envolvente convexa", "Limitar ao fecho convexo"),
+    "eotvos_model": ("Eötvös model", "Modelo de Eötvös", "Modelo de Eötvös"),
+    "spherical": ("Spherical", "Esférico", "Esférico"),
+    "harlan_airborne": ("Airborne ellipsoidal · Harlan (1968)", "Aéreo elipsoidal · Harlan (1968)",
+                        "Aerotransportado elipsoidal · Harlan (1968)"),
+    "eotvos_ellipsoid": ("Reference ellipsoid", "Elipsoide de referencia", "Elipsoide de referência"),
+    "eotvos_velocity_source": ("Velocity from coordinates", "Velocidad a partir de coordenadas",
+                               "Velocidade a partir de coordenadas"),
+    "geographic": ("Geodesic chords", "Cuerdas geodésicas", "Cordas geodésicas"),
+    "projected": ("Projected · convergence and scale", "Proyectadas · convergencia y escala",
+                  "Projetadas · convergência e escala"),
+    "flight_height": ("Flight height (m)", "Altura de vuelo (m)", "Altitude de voo (m)"),
+    "flight_height_reference": ("Flight height reference", "Referencia de altura de vuelo",
+                                "Referência da altitude de voo"),
+    "geoid_height": ("Geoid undulation (m, optional)", "Ondulación geoidal (m, opcional)",
+                     "Ondulação geoidal (m, opcional)"),
+    "ellipsoid": ("Ellipsoid", "Elipsoide", "Elipsoide"),
+    "MSL": ("Mean sea level", "Nivel medio del mar", "Nível médio do mar"),
+    "terrain_mode": ("Terrain prism reference", "Referencia de prismas de terreno",
+                     "Referência dos prismas de terreno"),
+    "station_relative": ("Station plane", "Plano de la estación", "Plano da estação"),
+    "finite_mass": ("Datum plane · legacy", "Plano del datum · histórico", "Plano do datum · legado"),
+    "orthometric": ("Orthometric (MSL / NAVD88)", "Ortométrica (MSL / NAVD88)", "Ortométrica (MSL / NAVD88)"),
+    "geometric": ("Ellipsoidal (GPS / WGS84)", "Elipsoidal (GPS / WGS84)", "Elipsoidal (GPS / WGS84)"),
+    "free_air_height": (
+        "For classical free-air reduction, use absolute gravity and orthometric observation height in metres (e.g. MSLZ). Gravity disturbance evaluated at the observation uses geometric ellipsoidal height h (e.g. GPSZ).",
+        "Para aire libre clásico, usa gravedad absoluta y altura ortométrica de observación en metros (p. ej. MSLZ). La perturbación gravimétrica evaluada en la observación usa altura geométrica elipsoidal h (p. ej. GPSZ).",
+        "Para ar livre clássico, use gravidade absoluta e altura ortométrica de observação em metros (p. ex. MSLZ). O distúrbio gravimétrico avaliado na observação usa altura geométrica elipsoidal h (p. ex. GPSZ).",
+    ),
+    "height_mismatch": (
+        "Check vertical reference: {channel} suggests {inferred}, while this step declares {selected}.",
+        "Revisa la referencia vertical: {channel} sugiere {inferred}, pero el paso declara {selected}.",
+        "Confira a referência vertical: {channel} sugere {inferred}, mas a etapa declara {selected}.",
+    ),
+    "linear_ellipsoid": (
+        "This is a linear free-air reduction using ellipsoidal heights. For a gravity disturbance, evaluate normal gravity at the observation height.",
+        "Esta es una reducción lineal de aire libre con alturas elipsoidales. Para obtener una perturbación gravimétrica, evalúa la gravedad normal a la altura de observación.",
+        "Esta é uma redução linear de ar livre com alturas elipsoidais. Para obter o distúrbio gravimétrico, avalie a gravidade normal na altura da observação.",
+    ),
+}
+
+
+APPEND_DATABASE_ACTION = (
+    "Append to current database…", "Anexar a la base actual…", "Anexar à base atual…",
+)
+PRE_GRID_FILTER_LABEL = (
+    "Along-line filter before gridding", "Filtro en línea antes de grillar",
+    "Filtro ao longo da linha antes de interpolar",
+)
+PRE_GRID_FILTER_OPTIONS = (
+    ("none", ("None", "Ninguno", "Nenhum")),
+    ("hann", ("Hann", "Hann", "Hann")),
+    ("moving_average", ("Moving average", "Media móvil", "Média móvel")),
+    ("savitzky_golay", ("Savitzky–Golay", "Savitzky–Golay", "Savitzky–Golay")),
+)
+
 
 def language_preference():
     """Return the explicit choice, or automatic for new and legacy settings."""
@@ -329,6 +389,11 @@ _ES = {
     "Minimum absolute denominator": "Denominador absoluto mínimo",
     "Lower stretch percentile": "Percentil inferior del estiramiento",
     "Upper stretch percentile": "Percentil superior del estiramiento",
+    "Colour stretch": "Realce de color",
+    "Percentile": "Percentil",
+    "Histogram equalization": "Ecualización de histograma",
+    "Physical limits": "Límites físicos",
+    "Physical limits: K min,max, eTh min,max, eU min,max": "Límites físicos: K mín,máx, eTh mín,máx, eU mín,máx",
     "Normalize channel proportions": "Normalizar proporciones de canales",
     "K dose coefficient": "Coeficiente de dosis de K",
     "eU dose coefficient": "Coeficiente de dosis de eU",
@@ -879,6 +944,11 @@ _PT_EXACT = {
     "Minimum absolute denominator": "Denominador absoluto mínimo",
     "Lower stretch percentile": "Percentil inferior do contraste",
     "Upper stretch percentile": "Percentil superior do contraste",
+    "Colour stretch": "Realce de cor",
+    "Percentile": "Percentil",
+    "Histogram equalization": "Equalização de histograma",
+    "Physical limits": "Limites físicos",
+    "Physical limits: K min,max, eTh min,max, eU min,max": "Limites físicos: K mín,máx, eTh mín,máx, eU mín,máx",
     "Normalize channel proportions": "Normalizar proporções dos canais",
     "K dose coefficient": "Coeficiente de dose de K",
     "eU dose coefficient": "Coeficiente de dose de eU",
@@ -2430,3 +2500,24 @@ _PT_EXACT.update({
     'H=1-B_HP(k) C(delta), where C=cos(pi delta/(2 w))^2 inside angular half-width w about the flight-line normal and zero outside. Azimuth is clockwise from grid north. Use to suppress short-wavelength acquisition stripes parallel to flight lines. Inspect the removed component: parallel geological features may also be lost.': 'H=1-B_HP(k) C(delta), com C=cos(pi delta/(2 w))^2 dentro da semilargura angular w em torno da normal ao voo e zero fora. Azimute horário desde o norte da grade. Suprime faixas de aquisição de comprimento de onda curto paralelas ao voo. Revise a componente removida: feições geológicas paralelas também podem ser perdidas.',
     'P_j=A_j exp(-2 k h_j); H_j=P_j/(P_shallow+P_deep). Positive layer powers are fitted to the radial spectrum. Zero depths request linear log-power fits to its high/low thirds; inspect those statistical depths before interpretation. Use for regional/residual separation of independent source ensembles. Overlapping spectra and correlated geology prevent exact separation. Spector and Grant (1970), doi:10.1190/1.1440092; Syberg (1972), doi:10.1111/j.1365-2478.1972.tb00619.x.': 'P_j=A_j exp(-2 k h_j); H_j=P_j/(P_rasa+P_profunda). Ajusta potências positivas ao espectro radial. Profundidades zero solicitam ajustes lineares do logaritmo da potência nos terços alto e baixo; revise estas profundidades estatísticas antes de interpretar. Separa regional e residual de conjuntos independentes. Sobreposição espectral e geologia correlacionada impedem separação exata. Spector e Grant (1970), doi:10.1190/1.1440092; Syberg (1972), doi:10.1111/j.1365-2478.1972.tb00619.x.',
 })
+
+# Gravity reduction datum labels and help.
+for _source, _es, _pt in (
+    ("Orthometric elevation raster (m above mean sea level)",
+     "Ráster de elevación ortométrica (m sobre el nivel medio del mar)",
+     "Raster de elevação ortométrica (m acima do nível médio do mar)"),
+    ("Observation elevation raster (m, same vertical datum as regional model)",
+     "Ráster de altura de observación (m, mismo datum vertical que el modelo regional)",
+     "Raster de altitude de observação (m, mesmo datum vertical do modelo regional)"),
+    ("A valid elevation raster is required. Check the vertical datum.",
+     "Se requiere un ráster de elevación válido. Comprueba el datum vertical.",
+     "É necessário um raster de elevação válido. Confira o datum vertical."),
+    ("Calculates FAC = vertical_gradient × orthometric height for classical free-air reduction. Input height is metres above the vertical datum and output is mGal; the default gradient is 0.3086 mGal/m.",
+     "Para aire libre clásico, calcula CAA = gradiente_vertical × altura ortométrica. Usa metros sobre el datum vertical. La salida está en mGal y el gradiente predeterminado es 0,3086 mGal/m.",
+     "Para ar livre clássico, calcula CAL = gradiente_vertical × altitude ortométrica. Use metros acima do datum vertical. A saída é em mGal e o gradiente padrão é 0,3086 mGal/m."),
+    ("Calculates the gravitational effect of topography using the infinite Bouguer plate approximation implemented by Harmonica. Input heights must be elevations in metres relative to the declared reduction datum; output units are mGal.",
+     "Calcula el efecto gravimétrico de la topografía con la losa de Bouguer infinita de Harmonica. Usa cotas en metros referidas al datum de reducción. La salida está en mGal.",
+     "Calcula o efeito gravimétrico do relevo com a placa infinita de Bouguer do Harmonica. Use cotas em metros referidas ao datum de redução. A saída é em mGal."),
+):
+    _ES[_source] = _es
+    _PT_EXACT[_source] = _pt

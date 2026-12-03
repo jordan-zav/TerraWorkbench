@@ -8,6 +8,10 @@ A detecção automática sugere codificação, separador, linha de cabeçalho, i
 
 A importação de levantamentos utiliza survey_text_import. O módulo histórico text_import oferece outra API de tabelas baseada em pandas; não intercambiar suas opções nem supor resultados SurveyStore. A referência de API preserva ambas as assinaturas.
 
+Na inspeção e ao escolher **Sugerir canais**, o assistente propõe unidades para cabeçalhos numéricos reconhecidos, como mGal para g_obs, cps para R_POT, % para F_POT e ppm para F_URA. Revise a contagem de sugestões e edite as células antes de importar. Repetir a sugestão preserva as células de unidade preenchidas. Verifique o SRC separadamente.
+
+![Unidades sugeridas para cabeçalhos numéricos](../assets/pt/survey-import-units.png)
+
 ## Procedimento com texto
 
 1. Preservar o original e registrar tamanho, data e hash.

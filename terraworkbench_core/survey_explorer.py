@@ -130,7 +130,11 @@ def _envelope(y, budget):
 
 
 def compare_survey_profiles(store, database_id, primary, secondary, **options):
-    """Row-aligned A/B and B-A previews, never interpolation or unit conversion."""
+    """Preview row-aligned channels on independent axes when units differ.
+
+    Compute the legacy B-A series and its RMS only when unit declarations
+    match. Empty paired differences signal incompatible units.
+    """
     import pyarrow as pa
     import pyarrow.compute as pc
 
@@ -140,16 +144,22 @@ def compare_survey_profiles(store, database_id, primary, secondary, **options):
     difference_name = "@difference"
     while difference_name in before:
         difference_name += "_"
-    unit = before[primary]["unit"].strip()
-    if unit != before[secondary]["unit"].strip():
-        raise ValueError(
-            "Comparison requires identical explicitly declared units; no automatic conversion"
-        )
+    unit_a, unit_b = ((before[name]["unit"] or "").strip() for name in (primary, secondary))
+    compatible = unit_a == unit_b
     options = dict(options)
     options["max_points"] = min(options.get("max_points", 6000), 3000)
     first = read_survey_profile(store, database_id, primary, **options)
     second = read_survey_profile(store, database_id, secondary, **options)
-    dependencies = set()
+    for key, unit, profile in (("A", unit_a, first), ("B", unit_b, second)):
+        for segment in profile["segments"]:
+            segment.update(comparison_axis=key, comparison_unit=unit,
+                           comparison_mean=profile["mean"], comparison_channel=profile["channel"])
+    dependencies = {primary, secondary}
+    dependencies.update(
+        name for name in (options.get(key) for key in ("axis", "group", "sensor"))
+        if name
+    )
+    dependencies.update(options.get("distance_columns") or ())
 
     class DifferenceReader:
         def batches(self, database, columns, **kwargs):
@@ -179,9 +189,19 @@ def compare_survey_profiles(store, database_id, primary, secondary, **options):
             finally:
                 batches.close()
 
-    difference = read_survey_profile(
-        DifferenceReader(), database_id, difference_name, **options
-    )
+    if compatible:
+        difference = read_survey_profile(
+            DifferenceReader(), database_id, difference_name, **options
+        )
+        if difference["valid_rows"]:
+            difference["rms"] = float(np.hypot(difference["mean"], difference["std"]))
+    else:
+        difference = {
+            **first, "channel": difference_name, "segments": [], "display_points": 0,
+            "valid_rows": 0, "excluded_rows": first["rows"], "reduced": False,
+            "minimum": None, "maximum": None, "mean": None, "std": None,
+            "incompatible_units": True,
+        }
     dependencies.update((options.get("filters") or {}).keys())
     after = {row["name"]: row for row in store.channels(database_id)}
     if any(
@@ -197,8 +217,9 @@ def compare_survey_profiles(store, database_id, primary, secondary, **options):
         "primary": first,
         "secondary": second,
         "difference": difference,
-        "unit": unit,
-        "units_undeclared": not bool(unit),
+        "unit": unit_a if compatible else "",
+        "units_undeclared": not (unit_a or unit_b),
+        "units_compatible": compatible,
         "inputs": {name: before[name]["version_id"] for name in dependencies},
     }
 
@@ -226,7 +247,9 @@ def read_survey_profile(
     silently discarded. Default x is one-based selected-sample ordinal, NOT original row ID
     or distance. No sorting/interpolation or physical coordinate conversion.
     Nulls, group changes and nonincreasing explicit axes split display paths.
-    Reappearing groups do not join. Reject selections exceeding explicit budgets.
+    When value gaps would exceed the segment budget, show the original valid
+    values as markers within each navigation run. Reappearing groups do not join.
+    Navigation runs and valid display points remain subject to explicit budgets.
     """
     for value, name, minimum in (
         (max_samples, "max_samples", 1),
@@ -281,7 +304,7 @@ def read_survey_profile(
                 )
             except (pa.ArrowInvalid, pa.ArrowNotImplementedError) as error:
                 raise ValueError("Profile channel and axis must be numeric") from error
-            valid = np.isfinite(x) & np.isfinite(y)
+            valid = np.isfinite(x)
             if distance_columns:
                 x = (
                     batch.column(distance_columns[0])
@@ -326,10 +349,6 @@ def read_survey_profile(
                         for name, values in zip(groups, labels)
                     )
                     spans.append([count + int(first), count + int(stop), label])
-                    if len(spans) > max_segments:
-                        raise ValueError(
-                            "Too many profile discontinuities; narrow the transect/sensor selection"
-                        )
             xs.append(x)
             ys.append(y)
             count += len(batch)
@@ -343,18 +362,39 @@ def read_survey_profile(
     _check(cancel)
     x = np.concatenate(xs) if xs else np.empty(0)
     y = np.concatenate(ys) if ys else np.empty(0)
+    tracks = []
+    run_count = 0
+    for first, stop, label in spans:
+        _check(cancel)
+        rows = np.flatnonzero(np.isfinite(y[first:stop])) + first
+        if rows.size:
+            cuts = np.flatnonzero(np.diff(rows) != 1) + 1
+            run_count += len(cuts) + 1
+            tracks.append((first, stop, label, rows, cuts))
+            if len(tracks) > max_segments:
+                raise ValueError(
+                    "Too many profile discontinuities; narrow the transect/sensor selection"
+                )
+    # A marker display preserves the observed samples without creating
+    # thousands of disconnected paths or connecting across missing data.
+    markers = run_count > max_segments
+    display = []
     if distance_columns:
         from .profile_distance import along_profile_distance
 
         coordinate_y = np.concatenate(distance_y) if distance_y else np.empty(0)
-        distance_x = np.full(x.shape, np.nan)
-        for first, stop, _ in spans:
-            _check(cancel)
-            distance_x[first:stop] = along_profile_distance(
-                x[first:stop], coordinate_y[first:stop], source_crs
-            )
-        x = distance_x
-    lengths = np.array([stop - first for first, stop, _ in spans], dtype=int)
+    for first, stop, label, rows, cuts in tracks:
+        _check(cancel)
+        for indexes in (rows,) if markers else np.split(rows, cuts):
+            if not distance_columns:
+                abscissa = x[indexes]
+            elif markers:
+                along = along_profile_distance(x[first:stop], coordinate_y[first:stop], source_crs)
+                abscissa = along[indexes - first]
+            else:
+                abscissa = along_profile_distance(x[indexes], coordinate_y[indexes], source_crs)
+            display.append((abscissa, y[indexes], label))
+    lengths = np.array([len(values) for _, values, _ in display], dtype=int)
     valid_count = int(lengths.sum())
     minimum = np.minimum(lengths, 2)
     if minimum.sum() > max_points:
@@ -362,18 +402,15 @@ def read_survey_profile(
             "Too many profile segments for the display budget; narrow the selection"
         )
     remaining = max_points - int(minimum.sum())
-    budgets = minimum + (np.floor(remaining * lengths / max(1, valid_count))).astype(
-        int
-    )
+    budgets = minimum + (np.floor(remaining * lengths / max(1, valid_count))).astype(int)
     segments = []
     valid_values = []
-    for (first, stop, label), budget in zip(spans, budgets):
+    for (abscissa, values, label), budget in zip(display, budgets):
         _check(cancel)
-        values = y[first:stop]
         valid_values.append(values)
         selected = _envelope(values, int(budget))
         segments.append(
-            {"x": x[first:stop][selected], "y": values[selected], "label": label}
+            {"x": abscissa[selected], "y": values[selected], "label": label, "markers": markers}
         )
     valid_y = np.concatenate(valid_values) if valid_values else np.empty(0)
     shown = sum(len(segment["x"]) for segment in segments)

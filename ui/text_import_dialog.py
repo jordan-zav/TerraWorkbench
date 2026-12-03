@@ -1,6 +1,8 @@
 """Explicit text import review: format, physical lines, typed channels, preview."""
 
 import json
+import re
+from dataclasses import replace
 from pathlib import Path
 
 from qgis.PyQt.QtWidgets import (
@@ -43,6 +45,28 @@ from ..compat.text_import import (
 
 def tr(en, es, pt):
     return {"en": en, "es": es, "pt": pt}.get(language(), en)
+
+
+# Explicit naming conventions used only to prefill the editable unit cells.
+_UNIT_NAMES = (
+    ("m", r"x|y|z|easting|northing|utmx.*|utmy.*|elev.*|alt.*|ralt.*|balt.*|mslz.*|gpsz.*|dem.*|bterrain"),
+    ("deg", r"lat.*|lon.*"),
+    ("s", r"time|time_s|sec.*|live_time"),
+    ("nT", r"mag.*|tmi.*|rmi.*|igrf.*|diurnal.*|bcorr"),
+    ("mGal/m", r"(?:grav_?|grv_?)?fvd.*"),
+    ("mGal", r"grav.*|grv.*|g_obs|gobs|faa.*|sba.*|cba.*|boug.*|eot.*|tide.*|drift.*|sbgcor|bter|.*_mgal"),
+    ("cps", r"r_(?:pot|ura|tho|tot|cos|upu|rdn)|.*_cps|c_(?:pot|ura|tho)|tc"),
+    ("%", r"k_pct|f_pot"),
+    ("ppm", r"eu|eth|eu_ppm|eth_ppm|f_ura|f_tho"),
+    ("nGy/h", r"(?:air_)?dose.*"),
+)
+
+
+def _suggest_unit(name):
+    key = re.sub(r"[\s-]+", "_", name.strip().casefold())
+    if key == "latency" or key.endswith(("_flag", "_id", "_code", "_quality")):
+        return ""
+    return next((unit for unit, pattern in _UNIT_NAMES if re.fullmatch(pattern, key)), "")
 
 
 class ImportFieldLabel(QLabel):
@@ -281,9 +305,9 @@ class TextImportDialog(QDialog):
         channel_layout.addWidget(
             QLabel(
                 tr(
-                    "Names, types, roles and units are editable. Re-suggesting replaces these edits.",
-                    "Puedes editar nombres, tipos, roles y unidades. Volver a sugerir reemplaza estas ediciones.",
-                    "Nomes, tipos, funções e unidades são editáveis. Sugerir novamente substitui estas edições.",
+                    "Names, types, roles and units are editable. Suggest channels preserves existing units.",
+                    "Puedes editar nombres, tipos, roles y unidades. Sugerir canales conserva las unidades existentes.",
+                    "Você pode editar nomes, tipos, funções e unidades. Sugerir canais preserva as unidades existentes.",
                 )
             )
         )
@@ -338,6 +362,9 @@ class TextImportDialog(QDialog):
             for warning in warnings
         ))
         self.status.setWordWrap(True)
+        self.unit_note = QLabel()
+        self.unit_note.setWordWrap(True)
+        layout.addWidget(self.unit_note)
         layout.addWidget(self.status)
         box = QDialogButtonBox(
             qt_enum(QDialogButtonBox, "StandardButton", "Ok")
@@ -366,7 +393,8 @@ class TextImportDialog(QDialog):
         self.decimal.setCurrentText(detected.decimal)
         self.comments.setText("|".join(detected.comments))
         self.nulls.setText(";".join(v for v in detected.null_values if v))
-        self.set_columns(detected.columns)
+        self._suggested_units = {}
+        self.suggest_units(detected.columns)
         self._preview_signature = None
         self._preview_source = None
         self.mode.currentIndexChanged.connect(self.update_mode)
@@ -418,6 +446,12 @@ class TextImportDialog(QDialog):
         return result
 
     def set_columns(self, columns):
+        for row in range(self.channels.rowCount()):
+            for column in (1, 2):
+                widget = self.channels.cellWidget(row, column)
+                if widget is not None:
+                    widget.hide()
+        self.channels.setRowCount(0)
         self.channels.setRowCount(len(columns))
         for i, column in enumerate(columns):
             self.channels.setItem(i, 0, QTableWidgetItem(column.name))
@@ -476,6 +510,27 @@ class TextImportDialog(QDialog):
             self.channels.setCellWidget(i, 2, role)
         self.channels.resizeColumnsToContents()
 
+    def suggest_units(self, columns, existing=None):
+        existing = existing or {}
+        suggested = {}
+        updated = []
+        for column in columns:
+            unit = existing.get(column.name, "").strip() or column.unit
+            if not unit.strip() and column.data_type != "text":
+                unit = _suggest_unit(column.name)
+                if unit:
+                    suggested[column.name] = unit
+            elif unit == self._suggested_units.get(column.name):
+                suggested[column.name] = unit
+            updated.append(replace(column, unit=unit))
+        self._suggested_units = suggested
+        self.set_columns(updated)
+        self.unit_note.setText(tr(
+            "Automatically suggested units: {n}. Review them before importing.",
+            "Unidades sugeridas automáticamente: {n}. Revísalas antes de importar.",
+            "Unidades sugeridas automaticamente: {n}. Revise-as antes de importar.",
+        ).format(n=len(suggested)))
+
     def reload_source(self, options):
         import codecs
         from ..compat.text_import import SAMPLE_BYTES
@@ -496,7 +551,11 @@ class TextImportDialog(QDialog):
             options = self.configuration(False)
             self.reload_source(options)
             columns = suggest_columns(self.path, options)
-            self.set_columns(columns)
+            existing = {
+                self.channels.item(i, 0).text().strip(): self.channels.item(i, 3).text()
+                for i in range(self.channels.rowCount())
+            }
+            self.suggest_units(columns, existing)
             self._preview_signature = None
             self.tabs.setCurrentIndex(1)
             self.status.setText(

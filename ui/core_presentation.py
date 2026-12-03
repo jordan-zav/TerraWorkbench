@@ -223,6 +223,9 @@ OPERATION_TITLES = {
         "Interpretación de profundidad en grilla",
         "Interpretação de profundidade em grade",
     ),
+    "structure.connect_worms": (
+        "Connect continuation worms", "Conectar worms por altura", "Conectar worms por altura",
+    ),
     "sp.pde_forward": (
         "PDE self-potential forward model",
         "Modelo directo PDE de potencial espontáneo",

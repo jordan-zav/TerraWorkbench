@@ -26,6 +26,12 @@ Contexto do capítulo:
 
 Preserve canais importados imutáveis e crie versões derivadas com unidades explícitas e nomes coerentes. O armazenamento combina um catálogo SQLite com dados Parquet por colunas; leia apenas os canais necessários. Confira delimitador, linha de cabeçalhos, separador decimal e ausências na importação. Os filtros devem respeitar linhas, lacunas e amostragem. Um limite de segurança por trecho não equivale à capacidade total da base. As receitas identificam versões e etapas. Reutilizar uma receita após substituir uma entrada exige revisão. A linhagem documenta o histórico, não garante correção científica.
 
+Use SurveyStore.append_file para anexar observações de texto ou Parquet a uma base ativa. Revise nomes, tipos e unidades dos canais antes de anexar. Canais ausentes recebem nulos tipados somente com autorização explícita. A transação preserva a ordem das linhas originais, acrescenta as novas e publica juntas as novas versões dos canais. As versões anteriores permanecem imutáveis. Confira as contagens de linhas e a procedência dos canais antes de repetir uma receita.
+
+Represente levantamentos terrestres por estações discretas. Conte separadamente estações únicas, ocupações e circuitos de aquisição. Desenhe os pontos e seu fecho convexo espacial quando a geometria permitir. Conecte as observações como linhas de voo somente quando os registros descreverem uma trajetória contínua. O fecho resume a extensão e pode incluir lacunas sem amostragem.
+
+Em perfis intercalados, como espectrometria a 1 Hz em uma tabela de navegação a 10 Hz, exiba as amostras medidas no tempo ou na distância original e preserve os nulos sem interpolação. A/B pode compartilhar uma escala vertical para unidades comparáveis, usar eixos esquerdo e direito independentes com unidades indicadas ou centralizar cada série para comparar sua forma. A centralização remove os deslocamentos da visualização.
+
 Fontes e alcance: contexto metodológico ou documentação de bibliotecas; estes links não validam de forma independente a implementação local, suas equações ou equivalência numérica. A ficha acima define suas hipóteses e limites reais.
 
 Contexto do capítulo:
@@ -35,6 +41,10 @@ Contexto do capítulo:
 ## Interpolação e controle de linhas
 
 Corrija tempos, estação-base e efeitos da aquisição antes de nivelar cruzamentos e interpolar. Examine resíduos por linha e direção. O tamanho de célula não recupera comprimentos de onda não amostrados. Compare métodos com validação espacial, não com vizinhos aleatórios que deixam vazar informação espacial. Registre raio, vizinhos, suavização e distância de exclusão. Um retângulo completo pode conter extrapolação sem suporte. Mascare células distantes e compare outros espaçamentos. Fontes equivalentes exigem profundidade, amortecimento e controles de memória; são uma representação interpolante, não um corpo geológico único. O micronivelamento não deve eliminar geologia paralela ao voo.
+
+Use ponderação local pelo inverso da distância (IDW) para estações dispersas com raio de busca e número de vizinhos justificáveis. Podem surgir anéis em torno de pontos isolados. PCHIP bidirecional é adequado a linhas coerentes e aproximadamente paralelas e interpola ao longo e através delas. Confirme a direção e inspecione as lacunas entre linhas. Mínima curvatura gera uma superfície suave a partir de suporte irregular. Confira convergência, bordas e sobre-elevações. Aplique uma distância máxima explícita à amostra válida mais próxima em um SRC projetado métrico. O fecho convexo por si só deixa lacunas internas sem suporte.
+
+Para dados gama, IAEA-TECDOC-1363 §7.3–7.5 descreve a filtragem passa-baixas ao longo da linha antes da interpolação para reduzir o aliasing. Escolha uma janela Hann, média móvel ou filtro Savitzky–Golay e registre o comprimento em amostras e em distância terrestre aproximada. Savitzky–Golay preserva a forma polinomial local, mas pode reter mais ruído ou produzir sobre-elevações. Separe mudanças de linha, amostras ausentes e saltos de relógio ou posição. Compare o perfil original e as amplitudes filtradas antes de interpolar.
 
 Fontes e alcance: contexto metodológico ou documentação de bibliotecas; estes links não validam de forma independente a implementação local, suas equações ou equivalência numérica. A ficha acima define suas hipóteses e limites reais.
 
@@ -102,6 +112,7 @@ Contexto do capítulo:
 - [Harmonica transformations](https://www.fatiando.org/harmonica/latest/user_guide/transformations.html)
 - [Monogenic phase attributes](https://peterkovesi.github.io/ImagePhaseCongruency.jl/stable/functions/)
 - [scikit-image morphology](https://scikit-image.org/docs/stable/api/skimage.morphology.html)
+- [IAEA-TECDOC-1363 (2003): radioelement mapping with gamma-ray spectrometry](https://www-pub.iaea.org/MTCD/Publications/PDF/te_1363_web.pdf)
 
 ## Filtros FFT e seleção de parâmetros
 
@@ -276,6 +287,14 @@ Contexto do capítulo:
 
 Distinga gravidade observada, perturbação e anomalias. Registre latitude, referência de altura, época de deriva, marés, correção de movimento e densidade de redução. Confira o sinal antes de somar cada correção. Terreno, placa Bouguer e curvatura esférica não são intercambiáveis. Não corrija novamente anomalias Bouguer completas publicadas como se fossem observações brutas. A isostasia Airy supõe compensação local; a flexura admite suporte regional e exige parâmetros elásticos e bordas. Acompanhe a interpretação com sensibilidade à densidade e profundidade de referência. O residual depende do modelo; não mede automaticamente um excesso de massa crustal.
 
+Para a anomalia clássica linear de ar livre use altitude ortométrica H no datum vertical documentado (por exemplo, uma realização especificada de MSL ou NAVD88). Para o distúrbio gravimétrico, subtraia a gravidade normal no ponto de observação usando altura geométrica h sobre o elipsoide de referência (por exemplo, GPS/WGS84). Use um modelo geoidal compatível para relacionar h e H por h = H + N. Substituir H por h no termo linear de ar livre induz um viés de cerca de +0,3086 × N mGal, com N em metros, frequentemente de vários mGal.
+
+Aplique a maré terrestre sólida de Longman (1959) com hora UTC e posição da estação. Registre o fator de resposta e o sinal e evite aplicar uma maré já retirada pelo instrumento. Em uma rede ancorada com várias bases, ajuste a gravidade por estação e os deslocamentos e a deriva por circuito com mínimos quadrados ponderados esparsos (pesos 1/σ²). Confira os graus de liberdade (observações menos posto do ajuste), o RMS ponderado e a alavancagem por leitura antes de avaliar valores atípicos. Uma estação com uma única leitura sem restrição pode ter alavancagem próxima de 1 e resíduo quase nulo sem controle redundante. Revise a caderneta de campo e relate a sensibilidade às observações sinalizadas.
+
+Para TC_Omega terrestre, compare a atração dos prismas do MDE com a de um plano de referência de mesma área na cota de cada estação. Confira a resolução e a extensão do relevo e mantenha separados os termos da placa e de Bullard B segundo a convenção terrestre. Na redução Bouguer costeira e marinha, use batimetria em uma referência vertical comum e represente a substituição da lâmina de água por rocha pelo contraste de densidade rocha–água. Verifique costa, densidade, sinais e nível de redução da entrada.
+
+Para Eötvös aéreo, Harlan (1968) considera a curvatura do elipsoide de referência e a altura de voo. A aproximação esférica usa um único raio. Use velocidades leste e norte verdadeiras obtidas por cordas geodésicas ou corrija velocidades projetadas por convergência e escala em um SRC métrico conforme. Registre o elipsoide, a altura geométrica de voo e o sinal. Compare com o termo de movimento fornecido antes de combinar com outras reduções.
+
 Fontes e alcance: contexto metodológico ou documentação de bibliotecas; estes links não validam de forma independente a implementação local, suas equações ou equivalência numérica. A ficha acima define suas hipóteses e limites reais.
 
 CBA = SBA + terrain - Bullard B
@@ -333,12 +352,22 @@ Fontes de contexto:
 Contexto do capítulo:
 
 - [Boule normal gravity](https://www.fatiando.org/boule/latest/user_guide/normal_gravity.html)
+- [Longman (1959), Journal of Geophysical Research: lunar and solar tidal acceleration](https://doi.org/10.1029/JZ064i012p02351)
+- [Harlan (1968), Journal of Geophysical Research: Eötvös corrections for airborne gravimetry](https://doi.org/10.1029/JB073i014p04675)
 - [Harmonica transformations](https://www.fatiando.org/harmonica/latest/user_guide/transformations.html)
 - [Barnes and Hut: hierarchical force calculation](https://doi.org/10.1038/324446a0)
 
 ## Radiometria e calibração do detector
 
 Separe contagens, taxas e K/eU/eTh calibrados. Corrija observações brutas com coeficientes do levantamento para tempo morto, fundo, stripping, altura e sensibilidade; não reutilize coeficientes nominais sem revisão. Razões exigem proteção do denominador e máscaras compatíveis. Examine radônio, umidade e altura. Urânio equivalente supõe condições da cadeia de decaimento; não é química direta de urânio. O ternário é visualização, não medições independentes. Preserve incerteza e resíduos de calibração.
+
+Na cadeia conectada de janelas IAEA-TECDOC-1363, confira contagens e indicadores de tempo vivo. Corrija as taxas com tempo vivo medido ou com o modelo calibrado de tempo morto não paralisável. Subtraia o fundo da aeronave e o cósmico. Use um canal de radônio fornecido com resposta documentada ou reconstrua o radônio com detector voltado para cima e calibração específica da aeronave. Aplique a separação Compton dependente da distância ao terreno conforme a convenção de calibração, seguida da atenuação por altura e da calibração de sensibilidade. Preserve as saídas por etapa e verifique taxas negativas, ausências e resíduos.
+
+Escolha um de três modos de distância efetiva ao terreno em STP (0 °C, 101,325 kPa). Vincule diretamente a distância STP pré-calculada, como E_HGT ou RALT_STP. Como alternativa, combine a distância geométrica e a temperatura do ar medida com a pressão medida (kPa ou hPa) ou com a pressão derivada da altitude de pressão troposférica ISA (BARO). BARO é uma entrada do modelo de pressão. Mantenha-a distinta da distância ao terreno e compare a pressão inferida com a medida ou a distância calculada com o canal STP fornecido.
+
+Para eU/eTh, eU/K e eTh/K, o modo pontual divide amostras elegíveis linha a linha. O modo acumulado divide somas em uma janela limitada ao mesmo segmento da linha. Declare mínimos explícitos por elemento nas unidades de entrada e limiares de soma no modo acumulado. Mascare razões sem suporte e compare a perda de detalhe espacial ao ampliar janelas para estabilizar dados com baixas contagens.
+
+Interpole K, eTh e eU na mesma grade métrica e use seu suporte válido comum. Atribua vermelho, verde e azul, respectivamente, e use a quarta banda (alfa) para marcar pixels válidos e tornar transparentes as células sem suporte. O realce P2–P98 ou a equalização do histograma destaca a variação dentro do bloco. Limites físicos fixos por banda permitem comparar blocos na mesma escala. Preserve os canais calibrados e incorpore ao GeoTIFF a receita portável com entradas, versões, máscaras, interpolação e realce dos três ramos.
 
 Fontes e alcance: contexto metodológico ou documentação de bibliotecas; estes links não validam de forma independente a implementação local, suas equações ou equivalência numérica. A ficha acima define suas hipóteses e limites reais.
 
@@ -350,7 +379,7 @@ Parâmetros / grandezas: DEAD_TIME, BACKGROUND, HEIGHT, ATTENUATION, SENSITIVITY
 
 Fontes de contexto:
 
-- [IAEA-TECDOC-1363](https://www-pub.iaea.org/MTCD/Publications/PDF/te_1363_web.pdf)
+- [IAEA-TECDOC-1363 (2003): radioelement mapping with gamma-ray spectrometry](https://www-pub.iaea.org/MTCD/Publications/PDF/te_1363_web.pdf)
 
 ### Calibração espectral e covariância
 
@@ -362,11 +391,11 @@ Parâmetros / grandezas: channel_peaks, energy_peaks, input_edges, output_edges,
 
 Fontes de contexto:
 
-- [IAEA-TECDOC-1363](https://www-pub.iaea.org/MTCD/Publications/PDF/te_1363_web.pdf)
+- [IAEA-TECDOC-1363 (2003): radioelement mapping with gamma-ray spectrometry](https://www-pub.iaea.org/MTCD/Publications/PDF/te_1363_web.pdf)
 
 Contexto do capítulo:
 
-- [IAEA-TECDOC-1363](https://www-pub.iaea.org/MTCD/Publications/PDF/te_1363_web.pdf)
+- [IAEA-TECDOC-1363 (2003): radioelement mapping with gamma-ray spectrometry](https://www-pub.iaea.org/MTCD/Publications/PDF/te_1363_web.pdf)
 
 ## Euler, Werner, SPI e profundidade espectral
 

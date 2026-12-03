@@ -27,9 +27,9 @@ The 1.2.0 [release notes](../releases/1.2.0.md) and [package guide](../manuals/e
 
 [English](en/README.md) · [Español](es/README.md) · [Português](pt/README.md). The guides cover survey-to-inversion workflows and GRD import.
 
-Connected gravity / Gravimetría conectada / Gravimetria conectada · [English (in development)](en/gravity_workflow.md) · [Español (en desarrollo)](es/gravity_workflow.md) · [Português (em desenvolvimento)](pt/gravity_workflow.md). The QGIS ZIP includes the instructions and sample inputs. The repository and web guides carry the trilingual gravity screenshots and the Kemess comparison panels.
+Connected airborne, ground and coastal gravity / Gravimetría aérea, terrestre y costera conectada / Gravimetria aérea, terrestre e costeira conectada · [English](en/gravity_workflow.md) · [Español](es/gravity_workflow.md) · [Português](pt/gravity_workflow.md). The QGIS ZIP includes the instructions and sample inputs. The repository and web guides carry the trilingual gravity screenshots and the Kemess comparison panels.
 
-Connected airborne radiometry / Radiometría aérea conectada / Radiometria aérea conectada · [English (in development)](en/radiometry_workflow.md) · [Español (en desarrollo)](es/radiometry_workflow.md) · [Português (em desenvolvimento)](pt/radiometry_workflow.md) · [Capture provenance](images/radiometry-provenance.json).
+Connected airborne radiometry / Radiometría aérea conectada / Radiometria aérea conectada · [English](en/radiometry_workflow.md) · [Español](es/radiometry_workflow.md) · [Português](pt/radiometry_workflow.md) · [Capture provenance](images/radiometry-provenance.json).
 
 Search III / Kemess — [English](en/search_iii_kemess.md) · [Español](es/search_iii_kemess.md) · [Português](pt/search_iii_kemess.md) · [Dataset](../datasets/search_phase_iii.md).
 

@@ -4,13 +4,58 @@ import numpy as np
 import pytest
 
 from terraworkbench_core.survey_job_gravity import (
-    check_gravity_units, dem_source, execute_gravity,
+    check_gravity_units, dem_source, execute_gravity, _gravity_channel_defaults,
+    _gravity_height_reference,
 )
 from terraworkbench_core.terrain_gravity import terrain_correction_at_stations
 
 
 def step(operation, channels, **parameters):
     return execute_gravity("gravity_" + operation, channels, parameters, None)
+
+
+def test_gravity_channel_suggestions_keep_reduction_stage_and_vertical_reference():
+    rows = [
+        {"name": key, "unit": unit} for key, unit in (
+            ("GPSZNAD83", "m"), ("MSLZ", "m"), ("GRVFRAL100", "mGal"),
+            ("GRVBGL100", "mGal"), ("reading", "nT"), ("meter_at_mark_mgal", "mGal"),
+            ("SECOND", "s"), ("station_id", ""), ("circuit_id", ""), ("bathymetry", "m"),
+        )
+    ]
+    record = _gravity_channel_defaults(rows, "gravity_record", {})
+    assert record["value"] == "meter_at_mark_mgal"
+    assert record["time"] == "SECOND"
+    assert record["station"] == "station_id" and record["circuit"] == "circuit_id"
+    assert record["height"] == "MSLZ" and record["flight_height"] == "GPSZNAD83"
+    assert _gravity_height_reference("GPSZNAD83") == "ellipsoid"
+    assert _gravity_height_reference("MSLZ") == "MSL"
+    assert _gravity_height_reference("elevation") is None
+    complete = _gravity_channel_defaults(rows, "gravity_complete", {"value": "@faa.value"})
+    assert complete["value"] == "@faa.value"
+    assert complete["water_depth"] == "bathymetry"
+    assert _gravity_channel_defaults(rows, "gravity_complete", {})["value"] == "GRVFRAL100"
+    assert _gravity_channel_defaults(rows, "grid", {})["value"] == "GRVBGL100"
+
+
+def test_connected_network_publishes_nonredundant_station_diagnostics():
+    out, units, details = step("record", dict(
+        value=[10., 11., 12.3, 13., 16.], time=[0., 1., 2., 3., 4.],
+        station=["A", "A", "A", "A", "S"], circuit=["one"] * 5,
+        reading_std=[.1, .2, .1, .3, .1],
+    ), drift_mode="network", tide_mode="none", anchors_mgal={"A": 980000.})
+    qc = details["network"]
+    assert qc["circuits"] == qc["anchored_bases"] == 1
+    assert qc["degrees_of_freedom"] == 2
+    assert qc["single_reading_stations"] == ["S"]
+    assert qc["rows_without_residual_redundancy"] == 1
+    assert out["leverage"][-1] == pytest.approx(1.)
+    assert out["station_readings"].tolist() == [4, 4, 4, 4, 1]
+    assert units["leverage"] == units["station_readings"] == "1"
+    assert np.isnan(out["outlier"][-1])
+    weight = np.reciprocal(np.square([.1, .2, .1, .3, .1]))
+    assert qc["residual_rms_weighted_mgal"] == pytest.approx(
+        np.sqrt(np.average(out["residual"] ** 2, weights=weight))
+    )
 
 
 def test_repeated_base_with_absolute_anchor_and_supplied_tide():
@@ -147,6 +192,99 @@ def test_station_terrain_budget_checked_before_numerics():
             stations=([0.], [0.], [10.], [0.]), density_crust=2670,
             density_water=1040, clearance_m=0.1, max_interactions=3,
         )
+
+
+def test_land_relative_prisms_flat_and_legacy_above_old_cell_limit(tmp_path):
+    pytest.importorskip("harmonica")
+    rasterio = pytest.importorskip("rasterio")
+    from rasterio.transform import from_origin
+
+    path = tmp_path / "fine_dem.tif"
+    with rasterio.open(path, "w", driver="GTiff", width=101, height=102, count=1,
+                       dtype="float32", crs="EPSG:32631",
+                       transform=from_origin(500000, 101020, 10, 10)) as dem:
+        dem.write(np.full((102, 101), 150, np.float32), 1)
+    params = dict(crs="EPSG:32631", dem=str(path))
+    dem_source(params, pin=True)
+    points = dict(x=[500007, 500500, 501002], y=[100006, 100500, 101011],
+                  value=[20., 20., 20.], height=[150., 152., 200.],
+                  terrain_height=[150., 150., 150.])
+    out, _, metadata = step("complete", points, **params, terrain_mode="station_relative")
+    np.testing.assert_array_equal(out["terrain"], 0.)
+    np.testing.assert_array_equal(out["value"], 20 - out["slab"] - out["curvature"])
+    assert metadata["terrain_model"]["interactions"] == 3 * 102 * 101
+    assert metadata["terrain_model"]["terrain_mode"] == "station_relative"
+    legacy, _, _ = step("complete", points, **params)
+    assert np.all(legacy["terrain"] > 0)
+    with pytest.raises(InterruptedError, match="canceled"):
+        execute_gravity("gravity_complete", points, dict(params, terrain_mode="station_relative"), lambda: True)
+
+
+def test_land_relative_prisms_hill_and_valley_match_newton_integral():
+    pytest.importorskip("harmonica")
+    from scipy.integrate import tplquad
+
+    heights = [[100, 110], [90, 100]]
+    options = dict(density_crust=2670, density_water=1040, clearance_m=.1,
+                   stations=([0.], [0.], [100.1], [100.]))
+    result = terrain_correction_at_stations([0, 10], [0, 10], heights,
+                                            **options, terrain_mode="station_relative")
+    # The hill is above the observer for most of its thickness. The valley
+    # removes downward attraction. Integrate both signed contributions.
+    def integrate(x0, y0, low, high):
+        return tplquad(
+            lambda z, y, x: (100.1 - z) / (x*x + y*y + (100.1-z)**2)**1.5,
+            x0-5, x0+5, y0-5, y0+5, low, high, epsabs=1e-10,
+        )[0]
+
+    expected = 6.67430e-6 * 2670 * (integrate(0, 10, 90, 100) - integrate(10, 0, 100, 110))
+    assert expected > 0
+    assert result["terrain_mgal"][0] == pytest.approx(expected, abs=1e-10)
+
+
+@pytest.mark.parametrize("ellipsoid", ["WGS84", "GRS80"])
+def test_harlan_flight_radius_and_signed_velocities(ellipsoid):
+    from terraworkbench_core.survey_corrections import eotvos_correction
+
+    inverse_f = 298.257223563 if ellipsoid == "WGS84" else 298.257222101
+    a, b = 6378137., 6378137. * (1 - 1 / inverse_f)
+    prime, meridian = a, b**2 / a
+    east, north, h = np.array([-120., 120.]), 60., 5000.
+    expected = 1e5 * (2 * 7.292115e-5 * east + east**2 / (prime + h) + north**2 / (meridian + h))
+    options = dict(model="harlan_airborne", height_m=h, ellipsoid=ellipsoid)
+    np.testing.assert_allclose(eotvos_correction(0, east, north, **options), expected, rtol=0, atol=1e-12)
+    np.testing.assert_allclose(eotvos_correction(0, east * prime / (prime + h),
+                                                north * meridian / (meridian + h),
+                                                velocity_at_height=False, **options),
+                               expected, rtol=0, atol=1e-12)
+    with pytest.raises(ValueError, match="positive radii"):
+        eotvos_correction(0, 0, 0, model="harlan_airborne", height_m=-a)
+
+
+def test_connected_harlan_projected_scale_geoid_and_geographic_agree():
+    from pyproj import Proj
+
+    t = np.arange(8, dtype=float)
+    lon = 6.1 + .001 * t
+    lat = 46 + .0002 * t
+    x, y = Proj("EPSG:32631")(lon, lat)
+    channels = dict(time=t, line=["A"] * 5 + ["B"] * 3, value=np.full(t.size, 9.),
+                    flight_height=np.where(t == 5, np.nan, 2000.))
+    params = dict(eotvos_sign=1, eotvos_model="harlan_airborne")
+    geo, _, _ = step("record", dict(channels, x=lon, y=lat), crs="EPSG:4326", **params)
+    projected, _, meta = step(
+        "record", dict(channels, x=x, y=y, flight_height=channels["flight_height"]-35,
+                       geoid_height=np.full(t.size, 35.)),
+        crs="EPSG:32631", eotvos_velocity_source="projected", flight_height_reference="MSL", **params,
+    )
+    # Point scale and convergence are second-order accurate for centered
+    # differences. One-sided segment ends have a finite chord error.
+    np.testing.assert_allclose(geo["eotvos"][1:4], projected["eotvos"][1:4], rtol=0, atol=2e-6)
+    np.testing.assert_allclose(geo["eotvos"], projected["eotvos"], rtol=0, atol=3e-4)
+    assert meta["geoid_height_applied"] and not meta["approximate_ellipsoidal_height"]
+    assert np.isnan(projected["value"][5])
+    with pytest.raises(ValueError, match="flight_height"):
+        step("record", dict(x=x, y=y, time=t, line=channels["line"], value=t), crs="EPSG:32631", **params)
 
 
 def test_coastal_signed_infinite_slab():

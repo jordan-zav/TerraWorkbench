@@ -25,19 +25,41 @@ def stp_clearance(height_m, temperature_c, pressure_kpa):
     return height * (273.15 / (273.15 + temperature)) * (pressure / 101.325)
 
 
+def isa_pressure_kpa(pressure_altitude_m):
+    """Convert ISA pressure altitude to kPa in the standard troposphere."""
+    altitude = np.asarray(pressure_altitude_m, dtype=float)
+    if np.any((altitude > 11000) | (altitude < -2000) | np.isinf(altitude)):
+        raise ValueError("ISA pressure altitude must be between -2000 and 11000 m.")
+    return 101.325 * (1 - 0.0065 * altitude / 288.15) ** 5.25588
+
+
 def profile_hann(values, segments, points):
     """Smooth contiguous finite segments with a normalized Hann window and reflected edges."""
+    return _profile_lowpass(values, segments, points, "hann")
+
+
+def _profile_lowpass(values, segments, points, method, canceled=None):
     values = np.asarray(values, float)
     segments = np.asarray(segments)
     if values.ndim != 1 or segments.shape != values.shape:
         raise ValueError("Filtering requires one segment ID per sample.")
-    if int(points) != points or not 1 <= points <= 1001 or points % 2 == 0:
-        raise ValueError("Hann length must be an odd integer from 1 to 1001.")
+    if not np.isfinite(points) or not 1 <= points <= 1001 or points % 2 != 1:
+        raise ValueError("Filter length must be an odd integer from 1 to 1001.")
     if points == 1 or not values.size:
         return values.copy()
     from scipy.ndimage import convolve1d
 
-    weights = np.hanning(int(points))
+    points = int(points)
+    if method == "hann":
+        weights = np.hanning(points)
+    elif method == "moving_average":
+        weights = np.ones(points)
+    elif method == "savitzky_golay":
+        from scipy.signal import savgol_coeffs
+
+        weights = savgol_coeffs(points, polyorder=2)
+    else:
+        raise ValueError("Unknown profile filter.")
     weights /= weights.sum()
     finite = np.isfinite(values)
     boundaries = np.r_[0, np.flatnonzero(
@@ -45,6 +67,8 @@ def profile_hann(values, segments, points):
     ) + 1, values.size]
     filtered = values.copy()
     for start, stop in zip(boundaries[:-1], boundaries[1:]):
+        if canceled and canceled():
+            raise InterruptedError("Profile smoothing canceled.")
         if finite[start]:
             filtered[start:stop] = convolve1d(values[start:stop], weights, mode="reflect")
     return filtered
@@ -196,19 +220,103 @@ def ternary_rgb(
     lower_percentile=2.0,
     upper_percentile=98.0,
     normalize=False,
+    *,
+    stretch="percentile",
+    limits=None,
 ):
-    """Create K-red, eTh-green, eU-blue radiometric RGB bands."""
-    red = robust_stretch(potassium_percent, lower_percentile, upper_percentile)
-    green = robust_stretch(equivalent_thorium_ppm, lower_percentile, upper_percentile)
-    blue = robust_stretch(equivalent_uranium_ppm, lower_percentile, upper_percentile)
-    channels = np.stack((red, green, blue))
+    """Render K-red, eTh-green, eU-blue on the joint finite support."""
+    values = np.stack([np.asarray(v, dtype=float) for v in (
+        potassium_percent, equivalent_thorium_ppm, equivalent_uranium_ppm,
+    )])
+    valid = np.isfinite(values).all(axis=0)
+    if stretch not in ("percentile", "equalized", "physical"):
+        raise ValueError("Choose a percentile, equalized or physical ternary stretch.")
+    if stretch != "physical" and not 0 <= lower_percentile < upper_percentile <= 100:
+        raise ValueError("Ternary percentiles must satisfy 0 <= lower < upper <= 100.")
+    if stretch == "physical":
+        limits = np.asarray(limits, dtype=float)
+        if limits.shape != (3, 2) or not np.isfinite(limits).all() or np.any(limits[:, 1] <= limits[:, 0]):
+            raise ValueError("Enter finite increasing physical limits for each of K, eTh and eU.")
+    channels = np.full_like(values, np.nan)
+    if not valid.any():
+        return channels
+    for i, band in enumerate(values):
+        samples = band[valid]
+        lo, hi = limits[i] if stretch == "physical" else np.percentile(
+            samples, (lower_percentile, upper_percentile),
+        )
+        scaled = np.zeros(samples.shape)
+        if hi > lo and stretch == "equalized":
+            # CDF on the percentile-trimmed population; clipped tails map to 0/1.
+            levels, counts = np.unique(np.clip(samples, lo, hi), return_counts=True)
+            cdf = counts.cumsum() - counts[0]
+            if cdf[-1]:
+                scaled = np.interp(samples, levels, cdf / cdf[-1])
+        elif hi > lo:
+            scaled = np.clip((samples - lo) / (hi - lo), 0, 1)
+        channels[i, valid] = scaled
     if normalize:
-        total = np.nansum(channels, axis=0)
-        valid = np.all(np.isfinite(channels), axis=0) & (total > 0.0)
-        normalized = np.full_like(channels, np.nan)
-        np.divide(channels, total, out=normalized, where=valid[None, ...])
-        channels = normalized
-    return np.clip(np.rint(channels * 255.0), 0.0, 255.0)
+        total = channels.sum(axis=0)
+        np.divide(channels, total, out=channels, where=total > 0)
+    return np.rint(channels * 255.0)
+
+
+def write_ternary_geotiff(path, rgb, transform, crs, attach_history):
+    """Write byte RGBA with real alpha, preserving valid zero intensities."""
+    from . import provenance
+
+    valid = np.isfinite(rgb).all(axis=0)
+    if not valid.any():
+        raise ValueError("The ternary requires common finite K, eTh and eU cells.")
+    bands = np.empty((4, *valid.shape), dtype=np.uint8)
+    bands[:3] = np.where(valid, rgb, 0)
+    bands[3] = valid * 255
+    names = ("K (red)", "eTh (green)", "eU (blue)", "Survey support (alpha)")
+    rows, columns = valid.shape
+    try:
+        from osgeo import gdal, osr
+    except ImportError:
+        import rasterio
+        from affine import Affine
+        from rasterio.enums import ColorInterp
+
+        with rasterio.open(
+            path, "w", driver="GTiff", width=columns, height=rows, count=4,
+            dtype="uint8", crs=crs, transform=Affine.from_gdal(*transform),
+            photometric="RGB", alpha="YES", compress="deflate", tiled=True,
+        ) as dataset:
+            dataset.write(bands)
+            dataset.colorinterp = (ColorInterp.red, ColorInterp.green, ColorInterp.blue, ColorInterp.alpha)
+            dataset.descriptions = names
+            history = attach_history(None, bands)
+            dataset.update_tags(ns=provenance.DOMAIN, **provenance.metadata(history))
+        provenance.write_sidecar(path, history)
+    else:
+        dataset = gdal.GetDriverByName("GTiff").Create(
+            str(path), columns, rows, 4, gdal.GDT_Byte,
+            options=["PHOTOMETRIC=RGB", "ALPHA=YES", "COMPRESS=DEFLATE", "TILED=YES"],
+        )
+        if dataset is None:
+            raise OSError("Could not create the ternary GeoTIFF.")
+        if crs:
+            reference = osr.SpatialReference()
+            reference.SetFromUserInput(crs)
+            dataset.SetProjection(reference.ExportToWkt())
+        dataset.SetGeoTransform(transform)
+        for index, (name, values, color) in enumerate(zip(
+            names, bands, (gdal.GCI_RedBand, gdal.GCI_GreenBand, gdal.GCI_BlueBand, gdal.GCI_AlphaBand),
+        ), 1):
+            band = dataset.GetRasterBand(index)
+            band.SetColorInterpretation(color)
+            band.SetDescription(name)
+            band.WriteArray(values)
+        band = None
+        history = attach_history(dataset, bands)
+        if history is not None:
+            provenance.write_gdal_history(dataset, path, history)
+        dataset.FlushCache()
+        dataset = None
+    return int(valid.sum())
 
 
 def dead_time_correction(count_rate, dead_time_seconds):

@@ -1,5 +1,6 @@
 """Connected, row-aligned airborne gamma spectrometry stages."""
 
+import json
 from pathlib import Path
 
 import numpy as np
@@ -18,7 +19,7 @@ RADIOMETRY_STEPS = {
     "rad_background": ((*ELEMENTS, "cosmic"), ("line", "time", "total", "upward"), (*TERRESTRIAL, "upward")),
     "rad_radon": (ELEMENTS, ("total", "radon", "upward", "line", "time"), (*TERRESTRIAL, "radon")),
     "rad_stripping": (ELEMENTS, ("clearance", "total"), TERRESTRIAL),
-    "rad_height": ((*ELEMENTS, "clearance"), ("temperature", "pressure", "total"), (*TERRESTRIAL, "clearance")),
+    "rad_height": ((*ELEMENTS, "clearance"), ("temperature", "pressure", "pressure_hpa", "barometric_altitude", "total"), (*TERRESTRIAL, "clearance")),
     "rad_concentration": (ELEMENTS, ("total",), (*TERRESTRIAL, "dose", "total_dose")),
     "rad_ratios": (ELEMENTS, ("line", "time"), ("u_th", "u_k", "th_k", "sample_count")),
 }
@@ -29,13 +30,27 @@ STAGE_SUFFIXES = {
 }
 CPS = "cps"
 CONCENTRATION_UNITS = {"k": "%", "u": "ppm", "th": "ppm"}
+PRE_GRID_FILTERS = ("none", "hann", "moving_average", "savitzky_golay")
+RATIO_THRESHOLDS = ("min_k_pct", "min_eu_ppm", "min_eth_ppm")
 RATIO_UNITS = {"u_th": "1", "u_k": "ppm/%", "th_k": "ppm/%", "sample_count": "samples"}
 SOURCE_NAMES = {
-    "k": ("raw_k", "r_pot", "potassium", "k"), "u": ("raw_u", "r_ura", "uranium", "u"),
-    "th": ("raw_th", "r_tho", "thorium", "th"), "total": ("raw_total", "r_tot", "total"),
-    "cosmic": ("cosmic", "r_cos"), "upward": ("upward", "r_upu"), "radon": ("radon", "r_rdn"),
-    "live": ("live_ms", "r_live", "livetime"), "clearance": ("clearance_m", "ralt", "clearance"),
-    "temperature": ("temperature_c", "temperature", "temp"), "pressure": ("pressure_kpa", "pressure"),
+    "k": ("raw_k", "r_pot", "k_cps", "pot", "potassium", "k"),
+    "u": ("raw_u", "r_ura", "u_cps", "ura", "uranium", "u"),
+    "th": ("raw_th", "r_tho", "th_cps", "tho", "thorium", "th"),
+    "total": ("raw_total", "r_tot", "tc_cps", "tot", "total"),
+    "cosmic": ("r_cos", "cosmic", "cos"), "upward": ("r_upu", "upu", "upward"),
+    "radon": ("radon", "r_rdn"), "live": ("live_ms", "r_live", "live_time", "livetime"),
+    "clearance": ("clearance_m", "ralt", "radar", "gclear", "clearance"),
+    "temperature": ("temperature_c", "temperature", "temp"),
+    "pressure": ("pressure_kpa", "press_kpa", "pressure", "press"),
+    "pressure_hpa": ("pressure_hpa", "press_hpa", "pressure", "press"),
+    "barometric_altitude": ("baro", "barometric_altitude", "pressure_altitude"),
+}
+STP_NAMES = ("ralt_stp", "e_hgt", "h_stp", "clearance_stp_m", "effective_height")
+CONCENTRATION_NAMES = {
+    "k": ("c_pot_dlu", "f_pot", "c_pot", "k_pct"),
+    "u": ("c_ura_dlu", "f_ura", "c_ura", "eu_ppm", "u_ppm"),
+    "th": ("c_tho_dlu", "f_tho", "c_tho", "eth_ppm", "th_ppm"),
 }
 PRODUCT_NAMES = {"k": "K", "u": "eU", "th": "eTh", "dose": "dose", "total_dose": "total_dose",
                  "u_th": "eU_eTh", "u_k": "eU_K", "th_k": "eTh_K"}
@@ -53,7 +68,7 @@ def radiometry_outputs(operation, bindings, parameters):
             result -= {"total", "total_dose"}
         if not parameters.get("total_sensitivity"):
             result.discard("total_dose")
-    elif parameters.get("mode", "point") == "point":
+    elif parameters.get("method", parameters.get("mode", "point")) == "point":
         result.discard("sample_count")
     return result
 
@@ -67,8 +82,10 @@ def required_radiometry_bindings(operation, parameters):
     elif operation == "rad_radon":
         required.update({"upward"} if mode == "upward" else {"radon"})
     elif operation == "rad_height" and mode == "stp":
-        required.update(("temperature", "pressure"))
-    elif operation == "rad_ratios" and mode == "accumulated":
+        required.add("temperature")
+    elif operation == "rad_height" and mode == "barometric":
+        required.update(("temperature", "barometric_altitude"))
+    elif operation == "rad_ratios" and parameters.get("method", mode) == "accumulated":
         required.add("line")
     if (
         operation == "rad_background" and parameters.get("hann_cosmic", 1) != 1
@@ -85,7 +102,8 @@ def check_radiometry_units(operation, units):
     if operation == "rad_ratios":
         expected.update({k: (unit,) for k, unit in CONCENTRATION_UNITS.items()})
     expected.update(clearance=("m",), live=("ms",), time=("s",),
-                    temperature=("c", "°c", "degc"), pressure=("kpa",))
+                    temperature=("c", "°c", "degc"), pressure=("kpa",),
+                    pressure_hpa=("hpa", "mbar"), barometric_altitude=("m",))
     for role, unit in units.items():
         if unit and role in expected and unit.strip().casefold() not in expected[role]:
             raise ValueError(f"Radiometry input {role} requires {expected[role][0]}; channel declares {unit}.")
@@ -99,11 +117,42 @@ def _segments(arrays, parameters, valid):
         time = arrays["time"]
         dt = np.diff(time)
         gap = float(parameters.get("gap_seconds", 2))
-        if gap <= 0:
+        if not np.isfinite(gap) or gap <= 0:
             raise ValueError("Radiometry maximum acquisition gap must be positive in seconds.")
         valid &= np.isfinite(time)
         breaks |= ~valid[1:] | ~valid[:-1] | (dt <= 0) | (dt > gap)
     return np.cumsum(np.r_[False, breaks])[:valid.size], valid
+
+
+def pre_grid_smooth(arrays, parameters, valid, canceled=None):
+    """Filter in acquisition order, retaining gaps and the original grid support."""
+    method = parameters.get("pre_grid_smooth", "none")
+    if method == "none":
+        return arrays["value"], {}
+    if method not in PRE_GRID_FILTERS or not {"line", "time"} <= arrays.keys():
+        raise ValueError("Pre-grid smoothing needs a supported filter, line IDs and acquisition time in seconds.")
+    if canceled and canceled():
+        raise InterruptedError("Profile smoothing canceled.")
+    samples = parameters.get("smooth_samples", 5)
+    seconds = float(parameters.get("smooth_gap_seconds", 2))
+    distance = float(parameters.get("smooth_gap_m", 150))
+    if not np.isfinite(distance) or distance <= 0:
+        raise ValueError("Pre-grid smoothing requires a positive finite spacing limit in metres.")
+    groups, usable = _segments(arrays, {"gap_seconds": seconds}, valid)
+    breaks = np.diff(groups) != 0
+    breaks |= np.hypot(np.diff(arrays["x"]), np.diff(arrays["y"])) > distance
+    for role in ("sensor", "flight"):
+        if role in arrays:
+            breaks |= arrays[role][1:] != arrays[role][:-1]
+    groups = np.cumsum(np.r_[False, breaks])[:valid.size]
+    value = rad._profile_lowpass(np.where(usable, arrays["value"], np.nan),
+                                 groups, samples, method, canceled)
+    value[valid & ~usable] = arrays["value"][valid & ~usable]
+    return value, {
+        "method": method, "samples": int(samples), "gap_seconds": seconds,
+        "gap_metres": distance, "edge_mode": "reflect",
+        **({"polynomial_order": 2} if method == "savitzky_golay" else {}),
+    }
 
 
 def _qc(a, p):
@@ -185,11 +234,18 @@ def _strip(a, p):
 def _height(a, p, mode):
     height = a["clearance"]
     if mode == "stp":
-        height = rad.stp_clearance(height, a["temperature"], a["pressure"])
-    elif mode != "effective":
-        raise ValueError("Choose measured or precomputed STP clearance.")
+        if ("pressure" in a) == ("pressure_hpa" in a):
+            raise ValueError("Choose exactly one pressure channel, in kPa or hPa.")
+        pressure = a["pressure"] if "pressure" in a else a["pressure_hpa"] / 10
+        height = rad.stp_clearance(height, a["temperature"], pressure)
+    elif mode == "barometric":
+        height = rad.stp_clearance(
+            height, a["temperature"], rad.isa_pressure_kpa(a["barometric_altitude"]),
+        )
+    elif mode not in ("effective", "precomputed_stp"):
+        raise ValueError("Choose precomputed STP, measured pressure or ISA pressure altitude.")
     reference = p.get("reference_m", 0)
-    if reference < 0 or np.any(height < 0):
+    if not np.isfinite(reference) or reference < 0 or np.any(height < 0):
         raise ValueError("Reference and measured terrain clearance must be nonnegative in metres.")
     out = {}
     for k in TERRESTRIAL:
@@ -220,24 +276,37 @@ def _concentration(a, p):
 def _ratios(a, p, mode, canceled):
     k, u, th = (a[key] for key in ELEMENTS)
     minimum_k, minimum_th = p.get("minimum_k", 0.15), p.get("minimum_th", 0)
-    if min(minimum_k, minimum_th) < 0:
-        raise ValueError("Radiometry ratio thresholds must be nonnegative.")
+    thresholds = {key: float(p[key]) for key in RATIO_THRESHOLDS if p.get(key) is not None}
+    limits = np.asarray([minimum_k, minimum_th, *thresholds.values()], dtype=float)
+    if not np.isfinite(limits).all() or np.any(limits < 0):
+        raise ValueError("Radiometry ratio thresholds must be nonnegative and finite.")
+    explicit_k, explicit_u, explicit_th = (thresholds.get(key) for key in RATIO_THRESHOLDS)
     if mode == "point":
-        k = np.where(k > minimum_k, k, np.nan)
-        th_denom = np.where(th > minimum_th, th, np.nan)
-        return {"u_th": rad.safe_ratio(u, th_denom), "u_k": rad.safe_ratio(u, k),
-                "th_k": rad.safe_ratio(th, k)}, {"mode": mode}
+        valid_k = k >= explicit_k if explicit_k is not None else k > minimum_k
+        k_denom = np.where(valid_k, k, np.nan)
+        u = np.where(u > explicit_u, u, np.nan) if explicit_u is not None else u
+        if explicit_th is not None:
+            th = np.where(th > explicit_th, th, np.nan)
+        th_denom = th if explicit_th is not None else np.where(th > minimum_th, th, np.nan)
+        return {"u_th": rad.safe_ratio(u, th_denom), "u_k": rad.safe_ratio(u, k_denom),
+                "th_k": rad.safe_ratio(th, k_denom)}, {"mode": mode, **thresholds}
     if mode != "accumulated":
         raise ValueError("Choose point ratios or accumulated profile ratios.")
     groups, valid = _segments(a, p, np.isfinite([k, u, th]).all(axis=0))
     radius = p.get("radius", 20)
     if int(radius) != radius:
         raise ValueError("Radiometry ratio radius must be an integer.")
-    return rad.accumulated_profile_ratios(
+    if explicit_u is not None:
+        valid &= u > explicit_u
+    if explicit_th is not None:
+        valid &= th > explicit_th
+    out, details = rad.accumulated_profile_ratios(
         np.where(valid, k, np.nan), u, th, groups,
         thresholds=tuple(p.get("sum_" + key, default) for key, default in zip(ELEMENTS, (1, 5, 5))),
-        minimum_potassium=minimum_k, max_radius=int(radius), canceled=canceled,
+        minimum_potassium=minimum_k if explicit_k is None else explicit_k,
+        max_radius=int(radius), canceled=canceled,
     )
+    return out, {**details, "mode": mode, **thresholds}
 
 
 def execute_radiometry(operation, arrays, parameters, canceled=None):
@@ -268,7 +337,14 @@ def execute_radiometry(operation, arrays, parameters, canceled=None):
         out = _concentration(a, p)
         units.update(CONCENTRATION_UNITS, dose="nGy/h", total_dose="nGy/h")
     else:
-        out, details = _ratios(a, p, p.get("mode", "point"), canceled)
+        out, details = _ratios(a, p, p.get("method", p.get("mode", "point")), canceled)
+        if p.get("invalid_value") is not None:
+            sentinel = float(p["invalid_value"])
+            if not np.isfinite(sentinel):
+                raise ValueError("The ratio sentinel must be finite.")
+            for key in ("u_th", "u_k", "th_k"):
+                out[key] = np.where(np.isnan(out[key]), sentinel, out[key])
+            details["invalid_value"] = sentinel
         units.update(RATIO_UNITS)
     if any(np.isinf(v).any() for v in out.values()):
         raise ValueError("Radiometry correction overflowed; review calibration and units.")
@@ -276,3 +352,71 @@ def execute_radiometry(operation, arrays, parameters, canceled=None):
     details["core_sha256"] = {name: file_sha256(Path(__file__).with_name(name + ".py"))
                              for name in ("survey_job_radiometry", "radiometry")}
     return out, {key: units[key] for key in out}, details
+
+
+def _ternary_recipe(folder):
+    """Extract the reviewed recipe branch for this product from the job manifest."""
+    manifest = folder.parent / "job.json"
+    if not manifest.is_file():
+        return None
+    plan = json.loads(manifest.read_text(encoding="utf-8"))["recipe"]
+    pending = {folder.name}
+    steps = []
+    for step in reversed(plan["steps"]):
+        if step["id"] not in pending:
+            continue
+        steps.append(step)
+        pending.update(ref[1:].split(".", 1)[0] for ref in step["channels"].values() if ref.startswith("@"))
+        if upstream := step.get("parameters", {}).get("grid_step"):
+            pending.add(upstream)
+    names = {ref for step in steps for ref in step["channels"].values() if not ref.startswith("@")}
+    return {
+        **plan, "steps": steps[::-1],
+        "inputs": {k: v for k, v in plan["inputs"].items() if k in names},
+        "input_metadata": {k: v for k, v in plan.get("input_metadata", {}).items() if k in names},
+    }
+
+
+def grid_ternary(rgb_path, grids, transform, crs, parameters, diagnostics):
+    """Write the composite and append its settings to the connected lineage."""
+    from . import provenance
+
+    stretch = parameters["ternary_stretch"]
+    rgb = rad.ternary_rgb(
+        *(grids[key][::-1] for key in ("value", "u", "th")),
+        parameters.get("ternary_lower", 2),
+        parameters.get("ternary_upper", 98),
+        stretch=stretch, limits=parameters.get("ternary_limits"),
+    )
+
+    def attach_history(dataset, bands):
+        history = provenance.job_raster_history(rgb_path, bands, crs, transform[1], "1")
+        step = history["steps"][-1]
+        step["title"] = "Radioelement ternary RGB"
+        step["parameters"].update(
+            ternary_stretch=stretch, band_order=["K", "eTh", "eU", "alpha"],
+        )
+        step["outputs"] = [{"name": rgb_path.name}]
+        if diagnostics:
+            elements = {"value": "K", "th": "eTh", "u": "eU"}
+            for role, solver in diagnostics.items():
+                if not solver["converged"]:
+                    step["warnings"].append(
+                        f"Minimum curvature reached its iteration limit for {elements[role]}."
+                    )
+        if recipe := _ternary_recipe(rgb_path.parent):
+            step["survey_recipe"] = provenance.sanitize(recipe)
+        return history
+
+    return rad.write_ternary_geotiff(rgb_path, rgb, transform, crs, attach_history)
+
+
+def ternary_recipe_from_history(history):
+    """Retrieve the connected recipe from an RGBA product's portable history."""
+    from .survey_jobs import validate_survey_job
+
+    steps = history.get("steps", ()) if history else ()
+    for step in reversed(steps):
+        if step.get("survey_recipe") and step.get("parameters", {}).get("ternary_stretch"):
+            return validate_survey_job(step["survey_recipe"])
+    raise ValueError("This GeoTIFF has no connected ternary recipe.")

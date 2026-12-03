@@ -4866,7 +4866,7 @@
         "name": "Grid the full survey",
         "path": "Tools > Connected survey job… > Grid the full survey",
         "description": "Interpolates the selected survey channel on a regular metric lattice and publishes both grid artifacts and sampled row values.",
-        "inputs": "Versioned field (U), x/y (m), metric CRS, cell spacing and interpolation/coverage settings.",
+        "inputs": "Versioned field (U), x/y (m), metric CRS, cell spacing and interpolation/coverage settings. The optional along-line filter requires line IDs, acquisition time in seconds and an odd sample width.",
         "outputs": "GeoTIFF grid, internal grid artifact and row-aligned interpolated field (U).",
         "when": "After the recipe’s correction and leveling steps, grid the accepted field before microleveling or grid filtering.",
         "risk": "The recipe uses its declared coverage and optional sensor selection; fine spacing cannot recover unsampled geology."
@@ -4875,7 +4875,7 @@
         "name": "Interpolar todo el levantamiento",
         "path": "Herramientas > Trabajo conectado del levantamiento… > Interpolar todo el levantamiento",
         "description": "Interpola el canal elegido del levantamiento en una malla métrica regular y publica grillas y valores muestreados por fila.",
-        "inputs": "Campo versionado (U), x/y (m), SRC métrico, espaciado y ajustes de interpolación/cobertura.",
+        "inputs": "Campo versionado (U), x/y (m), SRC métrico, espaciado y ajustes de interpolación/cobertura. El filtro opcional en línea requiere identificadores de línea, tiempo de adquisición en segundos y un ancho impar en muestras.",
         "outputs": "Grilla GeoTIFF, artefacto interno y campo interpolado alineado por fila (U).",
         "when": "Tras corregir y nivelar en la receta, grillar el campo aceptado antes de micronivelar o filtrar grillas.",
         "risk": "La receta usa cobertura declarada y selección opcional de sensor; espaciado fino no recupera geología no muestreada."
@@ -4884,7 +4884,7 @@
         "name": "Interpolar todo o levantamento",
         "path": "Ferramentas > Trabalho conectado do levantamento… > Interpolar todo o levantamento",
         "description": "Interpola o canal escolhido do levantamento em uma malha métrica regular e publica grades e valores amostrados por linha.",
-        "inputs": "Campo versionado (U), x/y (m), SRC métrico, espaçamento e ajustes de interpolação/cobertura.",
+        "inputs": "Campo versionado (U), x/y (m), SRC métrico, espaçamento e ajustes de interpolação/cobertura. O filtro opcional ao longo da linha requer identificadores de linha, tempo de aquisição em segundos e largura ímpar em amostras.",
         "outputs": "Grade GeoTIFF, artefato interno e campo interpolado alinhado por linha (U).",
         "when": "Após corrigir e nivelar na receita, interpolar o campo aceito antes de micronivelar ou filtrar grades.",
         "risk": "A receita usa cobertura declarada e seleção opcional de sensor; espaçamento fino não recupera geologia não amostrada."
@@ -5619,7 +5619,7 @@
         "name": "Radioelement ratios",
         "path": "Tools > Connected survey job… > Radioelement ratios",
         "description": "Computes eU/eTh, eU/K and eTh/K using local denominators or accumulated samples.",
-        "inputs": "Calibrated K, eU and eTh, thresholds and line identifiers for accumulation.",
+        "inputs": "Calibrated K, eU and eTh, thresholds and line identifiers for accumulation. Set sample thresholds per element in either mode.",
         "outputs": "Three ratio channels and an optional window sample count.",
         "when": "Compare radioelement proportions where concentration support is sufficient.",
         "risk": "Low denominators or gaps reduce support. Review which ratio thresholds passed."
@@ -5628,7 +5628,7 @@
         "name": "Razones de radioelementos",
         "path": "Herramientas > Trabajo conectado del levantamiento… > Razones de radioelementos",
         "description": "Calcula eU/eTh, eU/K y eTh/K con denominadores locales o muestras acumuladas.",
-        "inputs": "K, eU y eTh calibrados, umbrales y líneas para acumular.",
+        "inputs": "K, eU y eTh calibrados, umbrales y líneas para acumular. Define umbrales por elemento y muestra en ambos modos.",
         "outputs": "Tres canales de razones y cantidad de muestras de ventana opcional.",
         "when": "Compara proporciones de radioelementos con soporte suficiente.",
         "risk": "Los denominadores bajos o huecos reducen el soporte. Revisa qué umbrales se alcanzaron."
@@ -5637,7 +5637,7 @@
         "name": "Razões de radioelementos",
         "path": "Ferramentas > Trabalho conectado do levantamento… > Razões de radioelementos",
         "description": "Calcula eU/eTh, eU/K e eTh/K com denominadores locais ou amostras acumuladas.",
-        "inputs": "K, eU e eTh calibrados, limiares e linhas para acumulação.",
+        "inputs": "K, eU e eTh calibrados, limiares e linhas para acumulação. Defina limiares por elemento e amostra nos dois modos.",
         "outputs": "Três canais de razões e contagem opcional de amostras na janela.",
         "when": "Compare proporções de radioelementos com suporte suficiente.",
         "risk": "Denominadores baixos ou lacunas reduzem o suporte. Confira quais limiares foram atingidos."

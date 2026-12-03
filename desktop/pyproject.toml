@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "terraworkbench-desktop"
+version = "1.3.0"
+description = "Standalone Qt6 desktop for TerraWorkbench"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+dependencies = ["terraworkbench==1.3.0", "PySide6>=6.5,<7", "numpy>=1.23,<3", "scipy>=1.12,<2", "scikit-image>=0.21,<1"]
+
+[project.optional-dependencies]
+io = ["rasterio>=1.3,<2", "pyarrow>=16,<26", "pyproj>=3.5,<4", "shapely>=2,<3"]
+physics = ["terraworkbench[storage,tables,coordinates,survey-map,harmonica,geomagnetism,inversion,lineaments,export]"]
+3d = ["pyvista>=0.43,<1", "pyvistaqt>=0.11,<1"]
+all = ["terraworkbench-desktop[io,physics,3d]"]
+
+[project.scripts]
+terraworkbench-desktop = "terraworkbench_desktop.cli:main"
+tw-desktop = "terraworkbench_desktop.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+terraworkbench_desktop = ["py.typed"]

@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from scripts.check_manual import check
+from scripts.check_manual import check, localized_link_errors
 from scripts.package_plugin import package_files
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,6 +28,36 @@ def test_manual_covers_current_source_and_has_no_broken_links():
     assert result["numbered_figures"] == 21
     assert result["local_links_checked"] > 300
     assert not result["errors"], result["errors"]
+
+
+def test_only_the_language_switcher_can_link_to_other_manual_locales():
+    source = Path("docs/manuals/en/fuentes.md")
+    switcher = (
+        "[English](../en/fuentes.md) · [Español](../es/fuentes.md) · "
+        "[Português](../pt/fuentes.md)"
+    )
+    assert not localized_link_errors(source, switcher + "\n[Index](README.md)", set())
+
+    content = switcher + "\n[Español](../es/fuentes.md#sources)\n[ref]: ../%70t/README.md"
+    assert localized_link_errors(source, content, set()) == [
+        "docs/manuals/en/fuentes.md:2: link crosses from en to es: ../es/fuentes.md",
+        "docs/manuals/en/fuentes.md:3: link crosses from en to pt: ../pt/README.md",
+    ]
+
+
+def test_manual_and_guides_require_the_matching_public_readme():
+    for locale, section in (("es", "manuals"), ("pt", "guides")):
+        source = Path(f"docs/{section}/{locale}/README.md")
+        target = "../../../notebooks/README.md"
+        localized = f"notebooks/README.{locale}.md"
+        content = f"[Notebooks](<{target}#setup>)\n[Index](README.md)"
+        assert not localized_link_errors(source, content, {"notebooks/README.md"})
+        assert localized_link_errors(source, content, {localized}) == [
+            f"{source.as_posix()}:1: use {localized} instead of {target}"
+        ]
+        assert not localized_link_errors(
+            source, content.replace("README.md#setup", f"README.{locale}.md#setup"), {localized}
+        )
 
 
 def test_manual_ships_text_and_small_offline_diagrams():

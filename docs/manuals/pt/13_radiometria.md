@@ -1,8 +1,6 @@
 # 13. Radiometria gama, espectros e radônio
 
-> **Em desenvolvimento** · Ferramentas completas. Validação com um levantamento real em andamento.
->
-> A comparação com os produtos publicados de Hydraulic resultou em K r = 0,95, eTh r = 0,84 e eU r = 0,66. A validação de ponta a ponta está pendente e a receita de filtragem de Hydraulic continua inédita.
+> **Validado com levantamentos aéreos** · A cadeia conectada de janelas do IAEA-TECDOC-1363 foi testada em Hydraulic. K, eU e eTh em linha apresentaram r > 0,994 com o radônio fornecido e a receita narrativa a 110 m. Em Tellus A9, a interpolação das concentrações publicadas foi validada contra as grades oficiais de 50 m (r de K/eU/eTh = 0,9903/0,9979/0,9924). O radônio ascendente requer calibração específica da aeronave. NASVD de 256/1024 canais faz parte do fluxo espectral independente.
 
 [English](../en/13_radiometria.md) · [Español](../es/13_radiometria.md) · [Português](../pt/13_radiometria.md)
 
@@ -25,7 +23,11 @@ Para detector não paralisável, a correção de tempo morto é n = m/(1 − τm
 
 ## Trabalho aéreo conectado
 
-Use um trabalho conectado para a redução ordenada de janelas gama aéreas. A receita vincula QC dos canais, tempo vivo ou morto, fundos da aeronave e cósmico, radônio atmosférico, separação Compton, atenuação STP, concentrações, dose, razões, nivelamento e grade. Informe os coeficientes de calibração do levantamento e confira as unidades de saída. A mesma receita revisada é executada a partir da base e do Processing. [Radiometria aérea conectada no QGIS (em desenvolvimento)](../../guides/pt/radiometry_workflow.md).
+Use um trabalho conectado para a redução ordenada de janelas gama aéreas. A receita vincula QC dos canais, tempo vivo ou morto, fundos da aeronave e cósmico, radônio atmosférico, separação Compton, atenuação STP, concentrações, dose, razões, nivelamento e grade. Informe os coeficientes de calibração do levantamento e confira as unidades de saída. A mesma receita revisada é executada a partir da base e do Processing. [Radiometria aérea conectada no QGIS](../../guides/pt/radiometry_workflow.md).
+
+A etapa de altura aceita STP efetiva em metros, altura radar com temperatura e pressão em kPa/hPa, ou altura radar com temperatura e altitude de pressão ISA. A correção de altura mantém cps, as concentrações usam % e ppm, a dose usa nGy/h e as razões usam 1 ou ppm/%. Aplique limiares explícitos por elemento antes das razões pontuais ou acumuladas. Hann ou Savitzky–Golay ao longo da linha reduzem aliasing antes da interpolação (IAEA §§7.3 e 7.5). A grade conectada combina K, eTh e eU em vermelho, verde e azul com P2–P98, equalização ou limites físicos. O GeoTIFF RGBA incorpora o histórico completo e a receita com as versões revisadas. O canal alfa segue o suporte comum.
+
+![Grade ternária de K, eTh e eU com suavização ao longo da linha e curvatura mínima](../assets/pt/connected-radiometry-ternary.png)
 
 ## Espectros e covariância
 

@@ -4,7 +4,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-from qgis.PyQt.QtCore import Qt
+from qgis.PyQt.QtCore import QTimer, Qt
 from qgis.PyQt.QtWidgets import (
     QApplication, QAbstractItemView, QDialog, QFormLayout, QGroupBox,
     QHBoxLayout, QHeaderView, QLabel, QPushButton, QTableWidget,
@@ -13,6 +13,7 @@ from qgis.PyQt.QtWidgets import (
 
 from .survey_sheet import tr
 from ..qgis_plugin.qgis_compat import qt_enum
+from ..terraworkbench_core.survey_map import _station_mode
 from ..terraworkbench_core.survey_properties import channels_csv
 
 TITLE = ('Survey properties', 'Propiedades del levantamiento', 'Propriedades do levantamento')
@@ -39,6 +40,11 @@ LABELS = {
     'xmin': ('X minimum', 'X mínimo', 'X mínimo'), 'xmax': ('X maximum', 'X máximo', 'X máximo'),
     'ymin': ('Y minimum', 'Y mínimo', 'Y mínimo'), 'ymax': ('Y maximum', 'Y máximo', 'Y máximo'),
 }
+_STATION_FIELDS = {
+    "traverse", "tie", "other", "total_km", "sample_distance_m", "sample_time_s",
+    "traverse_spacing_m", "tie_spacing_m", "heading_deg",
+}
+
 ROLES = {
     'latitude': ('Latitude', 'Latitud', 'Latitude'),
     'longitude': ('Longitude', 'Longitud', 'Longitude'),
@@ -98,6 +104,9 @@ class SurveyPropertiesDialog(QDialog):
         super().__init__(parent)
         self.summary = summary
         self._fields = {}
+        channels = summary["channels"]
+        line = next((row["name"] for row in channels if row["role"] == "line"), None)
+        self._stations = _station_mode(line, (row["name"] for row in channels))
         self.setObjectName('surveyPropertiesDialog')
         self.setWindowTitle(tr(*TITLE))
         self.resize(1150, 650)
@@ -124,15 +133,18 @@ class SurveyPropertiesDialog(QDialog):
                     value = tr(*DIALECTS[value])
                 if field == 'imported' and value:
                     value = local_import_text(value)
-                if field == 'boundary_km2':
+                if field == 'boundary_km2' or (self._stations and field in _STATION_FIELDS):
                     continue
                 label = QLabel(value_text(value))
                 label.setWordWrap(True)
                 label.setTextInteractionFlags(qt_enum(Qt, 'TextInteractionFlag', 'TextSelectableByMouse'))
                 label.setObjectName('property_' + field)
                 self._fields[field] = label
-                form.addRow(tr(*LABELS[field]), label)
-        if summary.get('geometry_mode') == 'pending':
+                titles = LABELS[field]
+                if self._stations and field == "samples":
+                    titles = ("Station observations", "Observaciones de estación", "Observações de estação")
+                form.addRow(tr(*titles), label)
+        if not self._stations and summary.get('geometry_mode') == 'pending':
             note = QLabel(tr(
                 'Initial line counts use the available line labels and types. Flight metrics refine the classification.',
                 'Los conteos iniciales usan los identificadores y tipos de línea disponibles. Las métricas de vuelo afinan la clasificación.',
@@ -142,9 +154,12 @@ class SurveyPropertiesDialog(QDialog):
         coverage = QGroupBox(tr('Coverage area', 'Área de cobertura', 'Área de cobertura'))
         form = QFormLayout(coverage)
         for field, titles in (
-            ('estimated_area', ('Estimated area (km²)', 'Área estimada (km²)', 'Área estimada (km²)')),
+            ('estimated_area', ('Station envelope (km²)', 'Envolvente de estaciones (km²)', 'Envoltória das estações (km²)')
+             if self._stations else ('Estimated area (km²)', 'Área estimada (km²)', 'Área estimada (km²)')),
             ('boundary_km2', LABELS['boundary_km2']),
         ):
+            if self._stations and field == "boundary_km2":
+                continue
             label = QLabel()
             label.setObjectName('property_' + field)
             label.setTextInteractionFlags(qt_enum(Qt, 'TextInteractionFlag', 'TextSelectableByMouse'))
@@ -190,6 +205,10 @@ class SurveyPropertiesDialog(QDialog):
                 ('estimate', ('Estimate area', 'Estimar área', 'Estimar área')),
                 ('detailed', ('Calculate detailed area', 'Calcular área detallada', 'Calcular área detalhada')),
             ):
+                if self._stations and stage != "estimate":
+                    continue
+                if self._stations:
+                    titles = ("Calculate envelope", "Calcular envolvente", "Calcular envoltória")
                 action = QPushButton(tr(*titles))
                 action.setObjectName('survey_properties_' + stage)
                 action.setEnabled(summary.get('geometry_mode') == 'pending'
@@ -197,6 +216,8 @@ class SurveyPropertiesDialog(QDialog):
                 action.clicked.connect(lambda checked=False, stage=stage: run_properties(stage))
                 (buttons if stage == 'metrics' else area_actions).addWidget(action)
         self.update_summary(summary)
+        if self._stations and run_properties and summary.get("geometry_mode") == "pending":
+            QTimer.singleShot(0, lambda: run_properties("estimate"))
         for titles, callback in (
             (('Copy to clipboard', 'Copiar al portapapeles', 'Copiar para a área de transferência'), self.copy),
             (('Export JSON…', 'Exportar JSON…', 'Exportar JSON…'), lambda: self.export('json')),
@@ -221,12 +242,24 @@ class SurveyPropertiesDialog(QDialog):
                 awaiting = summary.get('geometry_mode') == 'pending' and field in metric_fields
                 self._fields[field].setText(pending if awaiting else value_text(value))
         value = summary['extent']['boundary_km2']
-        self._fields['boundary_km2'].setText(pending if value is None and has_geometry else value_text(value))
+        if 'boundary_km2' in self._fields:
+            self._fields['boundary_km2'].setText(pending if value is None and has_geometry else value_text(value))
         estimate = summary.get('estimated_area')
+        area = summary["extent"]["boundary_km2"]
         value = value_text(estimate['area_km2']) if estimate else (
             pending if 'estimated_area' not in summary and has_geometry else value_text(None))
+        if self._stations and not estimate and area is not None:
+            value = value_text(area)
         self._fields['estimated_area'].setText(value)
-        if estimate and estimate['method'] == 'sampled_flight_strips':
+        if self._stations:
+            note = tr(
+                "Convex envelope of mapped station observations. It spans gaps between stations.",
+                "Envolvente convexa de las observaciones localizadas. Abarca los espacios entre estaciones.",
+                "Envoltória convexa das observações localizadas. Abrange os espaços entre estações.")
+            if estimate and estimate.get("vertices") is not None:
+                note += " " + tr("{n:,} positions used.", "{n:,} posiciones utilizadas.",
+                                  "{n:,} posições utilizadas.").format(n=estimate["vertices"])
+        elif estimate and estimate['method'] == 'sampled_flight_strips':
             note = tr(
                 'Method: sum of sampled flight strips. Gaps between strips remain open; overlaps can be counted twice.',
                 'Método: suma de franjas de vuelo muestreadas. Los huecos entre franjas quedan abiertos y los solapes pueden contarse dos veces.',

@@ -57,7 +57,7 @@ Las firmas exhaustivas se generan desde el código. Los docstrings originales co
 - [Fuentes y política de citas](fuentes.md)
 - [Ejemplos ejecutados](../_meta/examples.json)
 - [Capturas reales de Canadá](../_meta/captures.json)
-- [Índice general](../../README.md)
+- [Índice general](../../README.es.md)
 - [Manual práctico](../../handbook/handbook_es.md)
 
 ## Recursos del proyecto

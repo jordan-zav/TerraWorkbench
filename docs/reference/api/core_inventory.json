@@ -2,14 +2,14 @@
   "schema_version": 2,
   "scope": "AST inventory; not all definitions are stable user API or registered GUI processes",
   "source_hash_scheme": "sha256 UTF-8 source with LF newlines",
-  "module_count": 120,
-  "registered_operation_count": 121,
-  "definition_count": 622,
+  "module_count": 123,
+  "registered_operation_count": 124,
+  "definition_count": 641,
   "modules": [
     {
       "module": "__init__",
       "chapter": "01_inicio.md",
-      "source_sha256": "1b8b5b02945ae1cb964d98b3da6daeca7725fb9b6a0b49eb512a94ef83c9f7ee",
+      "source_sha256": "0c747133c8f3c5087155cd40c74bfbb48951e1437d97da83c357c043b63e4854",
       "description": "Shared scientific kernels, with no QGIS/Qt dependency.\n\nImport individual modules to avoid loading optional scientific libraries.",
       "summary": "Shared scientific kernels, with no QGIS/Qt dependency.",
       "definitions": [],
@@ -165,8 +165,8 @@
     {
       "module": "api",
       "chapter": "25_api_workflows.md",
-      "source_sha256": "a7997ebebd97563ce5f0fb11a075b1dd8c2a496f51da9133dce9b5358ede0e1c",
-      "description": "Supported public facade for TerraWorkbench 1.x.\n\nExports are lazy aliases, preserving implementation signatures, types, docstrings\nand exceptions. Inspect __all__ for the supported surface. New optional\nparameters may be added in minor versions; removal or incompatible changes need\na major version and a DeprecationWarning in at least one prior minor release.\nImplementation modules and private identifiers have no such guarantee.\n\nArrays use NumPy array-like inputs; workspace paths accept pathlib.Path or str.\nUnits belong to individual contracts: metres/seconds, nT, mGal, SI susceptibility,\ndensity contrast g/cm3, and angles in degrees unless explicitly named otherwise.\nNo CRS, datum, calibration acceptance or geological recovery is inferred.\n\nValueError/TypeError: invalid data or parameters. ImportError: optional engine.\nOSError: I/O. InterruptedError: cancellation. RuntimeError: execution/solver\nfailure. Existing more specific subclasses are preserved, including\nMirageUnavailable. Callers should catch these categories, not message strings.",
+      "source_sha256": "e5faeb0d9306d70101d50c10cff79d2483335e8d5fc6c3e40a718625637544b9",
+      "description": "Supported public facade for TerraWorkbench 1.x.\n\nExports are lazy aliases, preserving implementation signatures, types, docstrings\nand exceptions. Inspect __all__ for the supported surface. New optional\nparameters may be added in minor versions; removal or incompatible changes need\na major version and a DeprecationWarning in at least one prior minor release.\nImplementation modules and private identifiers have no such guarantee.\n\nSurveyStore.append_file adds observations to an existing workspace database.\nArrays use NumPy array-like inputs; workspace paths accept pathlib.Path or str.\nUnits belong to individual contracts: metres/seconds, nT, mGal, SI susceptibility,\ndensity contrast g/cm3, and angles in degrees unless explicitly named otherwise.\nNo CRS, datum, calibration acceptance or geological recovery is inferred.\n\nValueError/TypeError: invalid data or parameters. ImportError: optional engine.\nOSError: I/O. InterruptedError: cancellation. RuntimeError: execution/solver\nfailure. Existing more specific subclasses are preserved, including\nMirageUnavailable. Callers should catch these categories, not message strings.",
       "summary": "Supported public facade for TerraWorkbench 1.x.",
       "definitions": [],
       "operations": []
@@ -847,6 +847,25 @@
           "description_origin": "source_docstring",
           "fields": [],
           "summary": "Publish a derived database or kinematic channels with exact provenance."
+        }
+      ],
+      "operations": []
+    },
+    {
+      "module": "depth_robustness",
+      "chapter": "14_estructura_profundidad.md",
+      "source_sha256": "dbcd2502650f35fd92fca95e9434147f8f088132748a770e1b9f5b6881213a88",
+      "description": "Explicit repeat runs and complete-link solution grouping, without refitting.",
+      "summary": "Explicit repeat runs and complete-link solution grouping, without refitting.",
+      "definitions": [
+        {
+          "name": "robust_depth_grid",
+          "line": 10,
+          "signature": "robust_depth_grid(method, x, y, elevation, field, *, runs, horizontal_tolerance, vertical_tolerance, minimum_runs=2, derivative_grids=None, direction='x', padding_cells=(16, 16), canceled=None, max_runs=32, max_group_solutions=10000, **options)",
+          "description": "Compare declared hypotheses; preserve every original accepted solution.\n\nGroups never mix Euler SI, Werner interference degree, SPI source model or\nprofile direction. Greedy complete-link groups bound all pairwise XY/Z\ndistances, preventing transitive chaining. Coverage counts distinct runs\nover ALL compatible runs including those yielding no solutions. Multiple\nwindows from one run cannot inflate coverage. Spread is descriptive, not\nuncertainty, and repeated overlapping windows are not independent evidence.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Compare declared hypotheses; preserve every original accepted solution."
         }
       ],
       "operations": []
@@ -1646,22 +1665,22 @@
     {
       "module": "gravity_network",
       "chapter": "11_gravimetria.md",
-      "source_sha256": "bd04a72a957ec4ab952f2d03af2ca3068cb856c5d74e29199045b33215c01fff",
+      "source_sha256": "cab821acdc7737af1e2bc6349a9b52c03cbbec3927148cf7612b4165a4efa483",
       "description": "Anchored land-gravity network adjustment and density regression.\n\nReadings are calibrated mGal, times seconds. Drift is per instrument/session;\ndifferent sessions must have different IDs. No tide, instrument scale or\nheight correction is fabricated. Known station anchors are exact constraints.",
       "summary": "Anchored land-gravity network adjustment and density regression.",
       "definitions": [
         {
           "name": "adjust_gravity_network",
-          "line": 13,
-          "signature": "adjust_gravity_network(station_ids, instrument_ids, times_s, readings_mgal, reading_std_mgal, *, anchors_mgal, anchor_std_mgal=None, drift_degree=1, max_elements=2000000)",
-          "description": "Weighted station+instrument-offset+polynomial-drift adjustment.\n\nA single reading equation is reading=g_station+offset_inst+drift_inst(t).\nTimes are centered/scaled per instrument for conditioning; coefficients\nuse normalized time. Rank deficiency/disconnected unanchored components\nare errors. Formal covariance assumes independent absolute reading errors;\nAnchors are exact unless anchor_std_mgal supplies a positive standard\ndeviation per anchor; then anchor observations enter the GLS system and\ntheir uncertainty propagates to all station and drift estimates. Reading\nresiduals are standardized with their leverage-adjusted formal errors;\nexactly determined readings have NaN standardized residuals. Anchor\nerrors are independent of each other and of instrument readings. Correlated\nreference/instrument errors require an explicitly different noise model.",
+          "line": 51,
+          "signature": "adjust_gravity_network(station_ids, instrument_ids, times_s, readings_mgal, reading_std_mgal, *, anchors_mgal, anchor_std_mgal=None, drift_degree=1, max_elements=25000000)",
+          "description": "Weighted station+instrument-offset+polynomial-drift adjustment.\n\nA single reading equation is reading=g_station+offset_inst+drift_inst(t).\nTimes are centered/scaled per instrument for conditioning; coefficients\nuse normalized time. Rank deficiency/disconnected unanchored components\nare errors. Formal covariance assumes independent absolute reading errors;\nAnchors are exact unless anchor_std_mgal supplies a positive standard\ndeviation per anchor; then anchor observations enter the GLS system and\ntheir uncertainty propagates to all station and drift estimates. Reading\nresiduals are standardized with their leverage-adjusted formal errors;\nexactly determined readings have NaN standardized residuals. Anchor\nerrors are independent of each other and of instrument readings. Correlated\nreference/instrument errors require an explicitly different noise model.\nThe element budget accounts for the returned full covariance and the\nsparse design. Small problems retain the SVD solution. For larger\nproblems condition is estimated from the 1-norm of the normal system.",
           "description_origin": "source_docstring",
           "fields": [],
           "summary": "Weighted station+instrument-offset+polynomial-drift adjustment."
         },
         {
           "name": "fit_bouguer_density",
-          "line": 189,
+          "line": 247,
           "signature": "fit_bouguer_density(gravity_mgal, unit_density_effect_mgal_per_kg_m3, *, gravity_std_mgal, nuisance=None)",
           "description": "Fit g=rho*effect+nuisance*coeff, with explicit unit-density correction.\n\nParasnis-style regression; effect must be supplied consistently from the\nchosen slab/terrain model. Default nuisance is an intercept. Geological\nsignals correlated with topography bias the estimate; uncertainty is only\nconditional WLS, not evidence for a unique physical subsurface density.",
           "description_origin": "source_docstring",
@@ -2463,7 +2482,7 @@
     {
       "module": "inversion_viewer",
       "chapter": "29_visor_inversiones.md",
-      "source_sha256": "933a16494bd73b2050e336d537e5859eebef090e1d0afa2a07746f0a5bd1bb0c",
+      "source_sha256": "805b9249d2f774ae7c9552d6ec78200fb0d92b27b692f405be9031eede2c8b71",
       "description": "Read inversion cell models and sample exact containing-cell sections.\n\nCoordinates are projected metres with positive-up elevation. Cells use half-open\nbounds [lower, upper); the outer upper boundary is outside. No interpolation is\nperformed. MVI inclination is positive down, declination clockwise from grid\nnorth, and Cartesian z is positive up. Zero vectors have undefined directions.",
       "summary": "Read inversion cell models and sample exact containing-cell sections.",
       "definitions": [
@@ -2737,7 +2756,7 @@
         },
         {
           "name": "load_fit_diagnostics",
-          "line": 723,
+          "line": 724,
           "signature": "load_fit_diagnostics(folder, *, model_crs='')",
           "description": "Read saved fit.npz, self-contained model NPZ or CSV; never run a solver.\n\nPrefer predicted_total; predicted_residual requires the recorded regional.\nMissing fit data returns None, while malformed recorded arrays raise errors.",
           "description_origin": "source_docstring",
@@ -2745,8 +2764,53 @@
           "summary": "Read saved fit.npz, self-contained model NPZ or CSV; never run a solver."
         },
         {
+          "name": "require_metric_crs",
+          "line": 782,
+          "signature": "require_metric_crs(left, right)",
+          "description": "Require explicit equivalent projected metre CRSs, including their datum.\n\nNo coordinate transformation is implicit. Install the coordinates extra to\nvalidate CRS definitions; vertical reference metadata is checked separately.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Require explicit equivalent projected metre CRSs, including their datum."
+        },
+        {
+          "name": "transect_fit",
+          "line": 797,
+          "signature": "transect_fit(model, fit, polyline, tolerance, *, line=None)",
+          "description": "Project original rows to the closest finite segment, never interpolate data.\n\nEnd caps are bounded by tolerance too. At a bend/self crossing the first\nclosest segment wins deterministically. IDs are source IDs or zero-based\nsource-row strings; sorting/filtering never changes them.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Project original rows to the closest finite segment, never interpolate data."
+        },
+        {
+          "name": "compare_transect",
+          "line": 851,
+          "signature": "compare_transect(a, b, property, polyline, *, resolution=None, max_pixels=2000000)",
+          "description": "A/B/B-A on A's distance/elevation grid using containing cells in both.\n\nDisplay values are restricted to the finite common footprint. Resolution is\nexplicit sample spacing, never an improvement of either native mesh.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "A/B/B-A on A's distance/elevation grid using containing cells in both."
+        },
+        {
+          "name": "recorded_support",
+          "line": 885,
+          "signature": "recorded_support(model, folder)",
+          "description": "Read optional hash-bound fixed-linear matrix-free evidence, never solve.\n\nProducers must serialize the existing matrix_free_resolution result and\nbind it to the exact model NPZ. Unsupported/incomplete scope is unavailable.\nThis quantity is model resolution support, not DOI or uncertainty.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Read optional hash-bound fixed-linear matrix-free evidence, never solve."
+        },
+        {
+          "name": "save_transect_support",
+          "line": 925,
+          "signature": "save_transect_support(model_path, parameterization, result, *, cg_rtol, fixed_unconstrained_linear)",
+          "description": "Bind an existing matrix-free result to a scalar NPZ without overwriting.\n\nThe caller must attest the fixed unconstrained linear regime and supply the\nunmodified stochastic_linear_resolution result. This helper never estimates\nsupport from a fitted model alone and never changes the inversion solver.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Bind an existing matrix-free result to a scalar NPZ without overwriting."
+        },
+        {
           "name": "section_quads",
-          "line": 765,
+          "line": 968,
           "signature": "section_quads(model, property, axis, coordinate)",
           "description": "Bounded moving-plane tiles in canonical XYZ, preserving containing-cell values.",
           "description_origin": "source_docstring",
@@ -4012,13 +4076,13 @@
     {
       "module": "operations",
       "chapter": "25_api_workflows.md",
-      "source_sha256": "27f81ef835a18a0118e2295dc7da9fadaa8c63aa1e54da2ad28e4bb7ad380054",
+      "source_sha256": "5cc2af943bd2f55fd2889c982ce27996433bfeea35a3aeac0921c166d74d5d13",
       "description": "Discoverable standalone operations, lazy engines and execution provenance.\n\nOnly actual implemented operations are registered. Backlog links identify\nrelated proposals, NOT completion of every requirement in that proposal.\nMetadata feeds the process centre and its explicit advanced Core console.",
       "summary": "Discoverable standalone operations, lazy engines and execution provenance.",
       "definitions": [
         {
           "name": "list_operations",
-          "line": 789,
+          "line": 796,
           "signature": "list_operations()",
           "description": "Return implemented API metadata without importing optional engines.\n\nExisting legacy kernels are still accessible directly. This registry\ncovers the new expansion and selected historical source-depth methods,\nnot the complete historical Core inventory.",
           "description_origin": "source_docstring",
@@ -4027,7 +4091,7 @@
         },
         {
           "name": "operation_info",
-          "line": 811,
+          "line": 818,
           "signature": "operation_info(operation_id)",
           "description": "Function contract for the future per-process information panel.",
           "description_origin": "source_docstring",
@@ -4036,7 +4100,7 @@
         },
         {
           "name": "run_operation",
-          "line": 901,
+          "line": 908,
           "signature": "run_operation(operation_id, **parameters)",
           "description": "Execute an implemented operation with input/source hashes and versions.\n\nNo files are created and no data values enter the provenance envelope.\nCaller owns result storage. A hash identifies exact explicit inputs, not\nomitted defaults, external files, callback state or the entire dependency\ntree. Failed/cancelled operations raise; solver success=False is explicitly\nrecorded as not_converged, never a completed numerical solve.",
           "description_origin": "source_docstring",
@@ -4157,6 +4221,65 @@
         }
       ],
       "operations": []
+    },
+    {
+      "module": "potential_forward",
+      "chapter": "29_visor_inversiones.md",
+      "source_sha256": "cd9fca3d99b90d5ff01b4505408db7638b5a65c657f22568cd2ea1fd53475c23",
+      "description": "Reproducible infinite-strike GRAV/MAG sections; no Qt or host dependencies.\n\nx follows profile azimuth clockwise from true north, z is upward, all in m.\nGravity is positive down (mGal). Magnetic output is the linear total-field\nanomaly (nT), positive along the inducing field. Induced magnetization only,\nno demagnetization, remanence, finite strike, regional or terrain correction.",
+      "summary": "Reproducible infinite-strike GRAV/MAG sections; no Qt or host dependencies.",
+      "definitions": [
+        {
+          "name": "polygon_magnetic_2d",
+          "line": 50,
+          "signature": "polygon_magnetic_2d(observation_xz_m, polygons_xz_m, susceptibility_si, *, field_nt, declination_deg, inclination_deg, profile_azimuth_deg, max_interactions=2000000)",
+          "description": "Exact log/angle edge integrals of the infinite-line dipole kernel.\n\nD is east-positive, I down-positive, azimuth clockwise from true north.\nSI susceptibility contrasts may be signed. Along-strike magnetization\nproduces no external field for the assumed infinite uniform extrusion.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Exact log/angle edge integrals of the infinite-line dipole kernel."
+        },
+        {
+          "name": "forward_profile",
+          "line": 103,
+          "signature": "forward_profile(recipe)",
+          "description": "Evaluate schema tw-potential-profile/1 with optional observed channels.\n\nOptional topography_xz_m is display context, never a terrain correction.\nReceiver elevations are explicit and are used by both physical operators.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Evaluate schema tw-potential-profile/1 with optional observed channels."
+        },
+        {
+          "name": "export_forward_profile",
+          "line": 153,
+          "signature": "export_forward_profile(recipe, directory)",
+          "description": "Exclusive new directory: recipe, bodies, aligned curves and provenance.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Exclusive new directory: recipe, bodies, aligned curves and provenance."
+        },
+        {
+          "name": "example_profile",
+          "line": 171,
+          "signature": "example_profile()",
+          "description": "Synthetic example, never presented as a measured campaign.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Synthetic example, never presented as a measured campaign."
+        }
+      ],
+      "operations": [
+        {
+          "id": "magnetic.polygon_forward",
+          "function": "polygon_magnetic_2d",
+          "domain": "space",
+          "extra": null
+        },
+        {
+          "id": "potential.profile_forward",
+          "function": "forward_profile",
+          "domain": "space",
+          "extra": null
+        }
+      ]
     },
     {
       "module": "potential_tensors",
@@ -4958,7 +5081,7 @@
     {
       "module": "radiometry",
       "chapter": "13_radiometria.md",
-      "source_sha256": "889be7a3aa12db0b08f525c4bc68fbaee1e4607d06eec0609ffb69abec7ddb25",
+      "source_sha256": "463bc8b09b050552b43756d1b181eff668dc2f7a63ac7bd903db4240a6dbba86",
       "description": "Shared numerical core for gamma-ray spectrometry processing.\n\nThe functions in this module are QGIS-independent so their equations and edge\ncases can be tested without a desktop session. Inputs are assumed to be\nco-registered arrays. Calibration-dependent operations deliberately require\ntheir coefficients instead of hiding survey-specific constants.",
       "summary": "Shared numerical core for gamma-ray spectrometry processing.",
       "definitions": [
@@ -4972,8 +5095,17 @@
           "summary": "Equivalent terrain clearance in metres at 0 C and 101.325 kPa (IAEA 5.13)."
         },
         {
-          "name": "profile_hann",
+          "name": "isa_pressure_kpa",
           "line": 28,
+          "signature": "isa_pressure_kpa(pressure_altitude_m)",
+          "description": "Convert ISA pressure altitude to kPa in the standard troposphere.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Convert ISA pressure altitude to kPa in the standard troposphere."
+        },
+        {
+          "name": "profile_hann",
+          "line": 36,
           "signature": "profile_hann(values, segments, points)",
           "description": "Smooth contiguous finite segments with a normalized Hann window and reflected edges.",
           "description_origin": "source_docstring",
@@ -4982,7 +5114,7 @@
         },
         {
           "name": "live_time_correction",
-          "line": 53,
+          "line": 77,
           "signature": "live_time_correction(count_rate, live_time_ms, sample_interval_ms=1000.0)",
           "description": "Correct interval-normalized cps using measured live time (milliseconds).\n\nNot a dead-time model. Missing/zero/over-interval live times produce NaN.\nDo not apply to rates already normalized to live time.",
           "description_origin": "source_docstring",
@@ -4991,7 +5123,7 @@
         },
         {
           "name": "accumulated_profile_ratios",
-          "line": 73,
+          "line": 97,
           "signature": "accumulated_profile_ratios(k, u, th, profile, *, thresholds, minimum_potassium, max_radius, canceled=None)",
           "description": "Ratios of accumulated concentrations in contiguous profile segments.\n\nGrow centered windows until ALL K/U/Th sums reach explicit thresholds.\nmax_radius means samples per side; edges use available neighbors. Invalid,\nnegative or low-K samples break segments. No sorting or gap interpolation.\nCallers must additionally split profile IDs at acquisition time gaps.\nThis declared policy is not certified proprietary-processing equivalence.",
           "description_origin": "source_docstring",
@@ -5000,7 +5132,7 @@
         },
         {
           "name": "safe_ratio",
-          "line": 133,
+          "line": 157,
           "signature": "safe_ratio(numerator, denominator, minimum_denominator=0.0)",
           "description": "Divide arrays, returning NaN where values are invalid or unstable.",
           "description_origin": "source_docstring",
@@ -5009,7 +5141,7 @@
         },
         {
           "name": "terrestrial_dose_rate",
-          "line": 147,
+          "line": 171,
           "signature": "terrestrial_dose_rate(potassium_percent, equivalent_uranium_ppm, equivalent_thorium_ppm, coefficients=DEFAULT_DOSE_COEFFICIENTS)",
           "description": "Return terrestrial absorbed dose rate in nGy/h from calibrated grids.",
           "description_origin": "source_docstring",
@@ -5018,7 +5150,7 @@
         },
         {
           "name": "alteration_f_parameter",
-          "line": 163,
+          "line": 187,
           "signature": "alteration_f_parameter(potassium_percent, equivalent_uranium_ppm, equivalent_thorium_ppm, minimum_thorium=0.0)",
           "description": "Compute the interpretive F parameter K*eU/eTh.",
           "description_origin": "source_docstring",
@@ -5027,7 +5159,7 @@
         },
         {
           "name": "robust_stretch",
-          "line": 175,
+          "line": 199,
           "signature": "robust_stretch(values, lower_percentile=2.0, upper_percentile=98.0)",
           "description": "Scale finite values to [0, 1] using configurable percentile clipping.",
           "description_origin": "source_docstring",
@@ -5036,16 +5168,25 @@
         },
         {
           "name": "ternary_rgb",
-          "line": 192,
-          "signature": "ternary_rgb(potassium_percent, equivalent_uranium_ppm, equivalent_thorium_ppm, lower_percentile=2.0, upper_percentile=98.0, normalize=False)",
-          "description": "Create K-red, eTh-green, eU-blue radiometric RGB bands.",
+          "line": 216,
+          "signature": "ternary_rgb(potassium_percent, equivalent_uranium_ppm, equivalent_thorium_ppm, lower_percentile=2.0, upper_percentile=98.0, normalize=False, *, stretch='percentile', limits=None)",
+          "description": "Render K-red, eTh-green, eU-blue on the joint finite support.",
           "description_origin": "source_docstring",
           "fields": [],
-          "summary": "Create K-red, eTh-green, eU-blue radiometric RGB bands."
+          "summary": "Render K-red, eTh-green, eU-blue on the joint finite support."
+        },
+        {
+          "name": "write_ternary_geotiff",
+          "line": 264,
+          "signature": "write_ternary_geotiff(path, rgb, transform, crs, attach_history)",
+          "description": "Write byte RGBA with real alpha, preserving valid zero intensities.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Write byte RGBA with real alpha, preserving valid zero intensities."
         },
         {
           "name": "dead_time_correction",
-          "line": 214,
+          "line": 322,
           "signature": "dead_time_correction(count_rate, dead_time_seconds)",
           "description": "Apply the non-paralyzable detector dead-time correction.",
           "description_origin": "source_docstring",
@@ -5054,7 +5195,7 @@
         },
         {
           "name": "dead_time_factor",
-          "line": 220,
+          "line": 328,
           "signature": "dead_time_factor(total_rate, dead_time_seconds)",
           "description": "Correction factor shared by all windows of the same detector.",
           "description_origin": "source_docstring",
@@ -5063,7 +5204,7 @@
         },
         {
           "name": "background_correction",
-          "line": 234,
+          "line": 342,
           "signature": "background_correction(count_rate, aircraft=0.0, cosmic=0.0, radon=0.0)",
           "description": "Subtract explicitly supplied aircraft, cosmic and atmospheric backgrounds.",
           "description_origin": "source_docstring",
@@ -5072,7 +5213,7 @@
         },
         {
           "name": "height_attenuation_correction",
-          "line": 246,
+          "line": 354,
           "signature": "height_attenuation_correction(count_rate, survey_height, reference_height, attenuation_coefficient)",
           "description": "Normalize count rate to a reference clearance using exponential attenuation.",
           "description_origin": "source_docstring",
@@ -5081,7 +5222,7 @@
         },
         {
           "name": "sensitivity_calibration",
-          "line": 260,
+          "line": 368,
           "signature": "sensitivity_calibration(corrected_count_rate, sensitivity, offset=0.0)",
           "description": "Convert corrected count rate to concentration with survey calibration.",
           "description_origin": "source_docstring",
@@ -5090,7 +5231,7 @@
         },
         {
           "name": "spectral_unmix",
-          "line": 268,
+          "line": 376,
           "signature": "spectral_unmix(observed_k, observed_u, observed_th, cross_talk)",
           "description": "Solve a user-supplied 3x3 window-response system for true channel rates.",
           "description_origin": "source_docstring",
@@ -5099,7 +5240,7 @@
         },
         {
           "name": "strip_airborne_windows",
-          "line": 291,
+          "line": 399,
           "signature": "strip_airborne_windows(k, u, th, *, alpha, beta, gamma, a=0, b=0, g=0, height_m=0, gradients=IAEA_STRIPPING_GRADIENTS)",
           "description": "Solve the airborne response in K/U/Th order (IAEA 5.11).\n\nAlpha is Th into U, beta Th into K, gamma U into K. Reverse\nterms a, b and g are U into Th, K into Th and K into U.",
           "description_origin": "source_docstring",
@@ -5108,7 +5249,7 @@
         },
         {
           "name": "upward_radon_proxy",
-          "line": 310,
+          "line": 418,
           "signature": "upward_radon_proxy(upward_u, downward_u, downward_th, *, a1, a2, au, ath, bu=0, bth=0)",
           "description": "Return radon contribution in downward U cps from filtered windows.\n\nTerms follow the upward-detector balance in DB413TR section 5.2.\nInputs have already been corrected for aircraft and cosmic background.",
           "description_origin": "source_docstring",
@@ -5117,7 +5258,7 @@
         },
         {
           "name": "channel_qc",
-          "line": 322,
+          "line": 430,
           "signature": "channel_qc(values, expected_minimum=0.0)",
           "description": "Return JSON-serializable quality indicators for one radiometric channel.",
           "description_origin": "source_docstring",
@@ -5126,7 +5267,7 @@
         },
         {
           "name": "median_mad_despike",
-          "line": 346,
+          "line": 454,
           "signature": "median_mad_despike(values, radius=1, threshold=5.0)",
           "description": "Replace isolated local outliers using a median/MAD decision rule.",
           "description_origin": "source_docstring",
@@ -5135,7 +5276,7 @@
         },
         {
           "name": "correct_survey_record",
-          "line": 381,
+          "line": 489,
           "signature": "correct_survey_record(raw, total_count, dead_time, backgrounds, response, height, reference_height, attenuation, sensitivities)",
           "description": "Reduce one K/U/Th record from cps to concentrations and dose rate.\n\nDead time is in seconds, heights in metres and attenuation in inverse\nmetres. Output is three corrected count rates, K in percent, eU/eTh in\nppm and terrestrial dose rate in nGy/h. None for height disables height\ncorrection. Return the record and a flag for finite outputs.",
           "description_origin": "source_docstring",
@@ -5353,7 +5494,7 @@
     {
       "module": "source_depth",
       "chapter": "14_estructura_profundidad.md",
-      "source_sha256": "6292f8db1c28efacd670545d2f4ceb1055d3e300dbb87b89e4645bae0d2a9eb9",
+      "source_sha256": "5310de57dcdfec000f473a91f292ba66fd738f7fdd68b8e86c510132d7376c7a",
       "description": "Euler, Werner and profile SPI source-depth estimators, independent of QGIS.\n\nProjected coordinates and all heights/depths must use one length unit. Elevations\nand vertical derivatives are positive upwards. See docs/source_depth.md for the\ngeometry assumptions, quality statistics and primary references.",
       "summary": "Euler, Werner and profile SPI source-depth estimators, independent of QGIS.",
       "definitions": [
@@ -5423,7 +5564,7 @@
         {
           "name": "interpret_grid",
           "line": 472,
-          "signature": "interpret_grid(method, x, y, elevation, field, *, derivative_grids=None, direction='x', padding_cells=(16, 16), canceled=None, **options)",
+          "signature": "interpret_grid(method, x, y, elevation, field, *, derivative_grids=None, direction='x', padding_cells=(16, 16), canceled=None, robustness_runs=None, horizontal_tolerance=100.0, vertical_tolerance=100.0, minimum_runs=2, **options)",
           "description": "Grid facade: Euler 3-D or explicit x/y profile Werner and 2-D SPI.\n\nSPI here processes parallel profiles assuming locally 2-D sources normal to\nthe chosen profile direction. It is not automatic strike tracking or a full\n3-D source-depth solution. Only use FFT derivatives on level observations.",
           "description_origin": "source_docstring",
           "fields": [],
@@ -5431,7 +5572,7 @@
         },
         {
           "name": "write_depth_catalog",
-          "line": 552,
+          "line": 560,
           "signature": "write_depth_catalog(output_directory, result, *, crs=None)",
           "description": "Write a new CSV/JSON catalog; no original data or existing output replaced.",
           "description_origin": "source_docstring",
@@ -6196,7 +6337,7 @@
     {
       "module": "survey_corrections",
       "chapter": "06_perfiles_qc.md",
-      "source_sha256": "6ba36342b8b5143d52b5688ef1d267ea270db7aa2c920e7f1a312379591fe15f",
+      "source_sha256": "1e340f4c17c324f8c41bf8f053eea7c5b2efc0e2e3b808a838179ac4f375b575",
       "description": "Numerical corrections for ordered moving-platform geophysical surveys.",
       "summary": "Numerical corrections for ordered moving-platform geophysical surveys.",
       "definitions": [
@@ -6266,15 +6407,24 @@
         {
           "name": "eotvos_correction",
           "line": 139,
-          "signature": "eotvos_correction(latitude_degrees, east_velocity, north_velocity, earth_radius=MEAN_EARTH_RADIUS)",
-          "description": "Return the moving-platform Eötvös acceleration in mGal.\n\nPositive east velocity produces the conventional positive correction term.\nA caller must choose whether its meter/reduction convention adds or subtracts it.",
+          "signature": "eotvos_correction(latitude_degrees, east_velocity, north_velocity, earth_radius=MEAN_EARTH_RADIUS, *, model='spherical', height_m=0.0, ellipsoid='WGS84', velocity_at_height=True)",
+          "description": "Return the moving-platform Eötvös acceleration in mGal.\n\nPositive east velocity produces the conventional positive correction term.\nA caller must choose whether its meter/reduction convention adds or subtracts it.\nFor harlan_airborne, height_m is relative to the ellipsoid. Set\nvelocity_at_height=False for EN velocities derived on the ellipsoid.",
           "description_origin": "source_docstring",
           "fields": [],
           "summary": "Return the moving-platform Eötvös acceleration in mGal."
         },
         {
+          "name": "geodesic_line_velocity",
+          "line": 189,
+          "signature": "geodesic_line_velocity(longitude, latitude, time_seconds, *, ellipsoid='WGS84')",
+          "description": "True EN velocity on the ellipsoid with centered chords and one-sided ends.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "True EN velocity on the ellipsoid with centered chords and one-sided ends."
+        },
+        {
           "name": "linear_drift",
-          "line": 160,
+          "line": 212,
           "signature": "linear_drift(time_seconds, rate_per_hour, reference_time=None)",
           "description": "Return linear instrument drift in field units from a stated rate.",
           "description_origin": "source_docstring",
@@ -6283,7 +6433,7 @@
         },
         {
           "name": "magnetic_line_corrections",
-          "line": 169,
+          "line": 221,
           "signature": "magnetic_line_corrections(time, east, north, observed, *, lag=0.0, cosine=0.0, sine=0.0, radius=3, threshold=4.5, convergence=0.0, base_time=None, base_values=None)",
           "description": "Ordered projected line -> base, lagged, heading, heading term, corrected, spike, valid.\n\nTime/lag are seconds, coordinates metres, magnetic values nT, convergence\ndegrees. Sequence: lag, optional Hampel, base subtraction, heading addition.\nNo extrapolation; NaN edges are retained. Returns records and spike count.",
           "description_origin": "source_docstring",
@@ -6292,7 +6442,7 @@
         },
         {
           "name": "gravity_record_correction",
-          "line": 212,
+          "line": 264,
           "signature": "gravity_record_correction(observed, drift, tide, eotvos, eotvos_sign=-1.0)",
           "description": "Compose mGal terms in historical subtraction/addition order.\n\nReturns drift, tide, Eotvos, corrected, valid. Tide must be a numeric\nsupplied correction (zero when unused); None retains the legacy TypeError.\neotvos_sign is -1 (subtract), +1 (add), or 0 (do not apply).",
           "description_origin": "source_docstring",
@@ -6301,7 +6451,7 @@
         },
         {
           "name": "gravity_line_terms",
-          "line": 241,
+          "line": 293,
           "signature": "gravity_line_terms(time, east, north, latitude, drift_rate, drift_reference, convergence=0.0)",
           "description": "Ordered metre coordinates/seconds -> Eotvos and drift mGal.\n\nLatitude/convergence are degrees; drift_rate is mGal/hour. The reference\ntime must be shared across all lines of a survey, not reset per line.",
           "description_origin": "source_docstring",
@@ -6310,7 +6460,7 @@
         },
         {
           "name": "survey_drift_reference",
-          "line": 259,
+          "line": 311,
           "signature": "survey_drift_reference(times)",
           "description": "Earliest retained survey time in seconds, shared by every line.",
           "description_origin": "source_docstring",
@@ -6323,7 +6473,7 @@
     {
       "module": "survey_explorer",
       "chapter": "05_bases_canales.md",
-      "source_sha256": "75d90a62fb438e9971d01865c6303baea6057fb672a81f32ef85d7d91b7f763c",
+      "source_sha256": "ac81f1fb5a9ec6b67bd3ab118284f7474aab375a392798c04e969a403730212a",
       "description": "Read-only paged tables and bounded profile previews, without a GUI host.\n\nProfiles retain selection order, null gaps and contiguous line/sensor runs.\nEnvelope reduction is DISPLAY ONLY; neither channels nor recipes are modified.",
       "summary": "Read-only paged tables and bounded profile previews, without a GUI host.",
       "definitions": [
@@ -6349,16 +6499,16 @@
           "name": "compare_survey_profiles",
           "line": 132,
           "signature": "compare_survey_profiles(store, database_id, primary, secondary, **options)",
-          "description": "Row-aligned A/B and B-A previews, never interpolation or unit conversion.",
+          "description": "Preview row-aligned channels on independent axes when units differ.\n\nCompute the legacy B-A series and its RMS only when unit declarations\nmatch. Empty paired differences signal incompatible units.",
           "description_origin": "source_docstring",
           "fields": [],
-          "summary": "Row-aligned A/B and B-A previews, never interpolation or unit conversion."
+          "summary": "Preview row-aligned channels on independent axes when units differ."
         },
         {
           "name": "read_survey_profile",
-          "line": 206,
+          "line": 227,
           "signature": "read_survey_profile(store, database_id, channel, *, axis=None, group=None, sensor=None, distance_columns=None, source_crs=None, filters=None, max_samples=3000000, max_points=6000, max_segments=256, cancel=None, progress=None)",
-          "description": "Bounded min/max envelope with statistics from ALL valid selected samples.\n\nNumeric values/axis required; numeric text is accepted, malformed text is not\nsilently discarded. Default x is one-based selected-sample ordinal, NOT original row ID\nor distance. No sorting/interpolation or physical coordinate conversion.\nNulls, group changes and nonincreasing explicit axes split display paths.\nReappearing groups do not join. Reject selections exceeding explicit budgets.",
+          "description": "Bounded min/max envelope with statistics from ALL valid selected samples.\n\nNumeric values/axis required; numeric text is accepted, malformed text is not\nsilently discarded. Default x is one-based selected-sample ordinal, NOT original row ID\nor distance. No sorting/interpolation or physical coordinate conversion.\nNulls, group changes and nonincreasing explicit axes split display paths.\nWhen value gaps would exceed the segment budget, show the original valid\nvalues as markers within each navigation run. Reappearing groups do not join.\nNavigation runs and valid display points remain subject to explicit budgets.",
           "description_origin": "source_docstring",
           "fields": [],
           "summary": "Bounded min/max envelope with statistics from ALL valid selected samples."
@@ -6388,13 +6538,13 @@
     {
       "module": "survey_job_gravity",
       "chapter": "05_bases_canales.md",
-      "source_sha256": "cd45977dc7fd24322393eb5a5bcbb58b3093874f6165b4b5b57df1e19ec024ba",
+      "source_sha256": "dd50724abe836e6f5b2d7683f004cccc2dc3928cc9792909ebb0eaff367147ce",
       "description": "Row-aligned gravity steps for the connected survey recipe.",
       "summary": "Row-aligned gravity steps for the connected survey recipe.",
       "definitions": [
         {
           "name": "gravity_bouguer_roles",
-          "line": 40,
+          "line": 121,
           "signature": "gravity_bouguer_roles(operation, parameters)",
           "description": "Return required and optional roles for the selected reduction setting.",
           "description_origin": "source_docstring",
@@ -6403,7 +6553,7 @@
         },
         {
           "name": "check_gravity_units",
-          "line": 51,
+          "line": 132,
           "signature": "check_gravity_units(units)",
           "description": "Reject conflicting declared units. Blank legacy metadata remain reviewable.",
           "description_origin": "source_docstring",
@@ -6412,7 +6562,7 @@
         },
         {
           "name": "dem_source",
-          "line": 63,
+          "line": 145,
           "signature": "dem_source(parameters, *, pin=False)",
           "description": "Pin a local DEM at review time and verify it on replay.",
           "description_origin": "source_docstring",
@@ -6421,7 +6571,7 @@
         },
         {
           "name": "gravity_record_roles",
-          "line": 94,
+          "line": 176,
           "signature": "gravity_record_roles(parameters)",
           "description": "Describe the required and optional inputs for the selected correction modes.",
           "description_origin": "source_docstring",
@@ -6430,7 +6580,7 @@
         },
         {
           "name": "execute_gravity",
-          "line": 280,
+          "line": 428,
           "signature": "execute_gravity(operation, a, p, canceled)",
           "description": "Apply a reviewed gravity step and describe its row-aligned mGal outputs.",
           "description_origin": "source_docstring",
@@ -6443,13 +6593,13 @@
     {
       "module": "survey_job_products",
       "chapter": "05_bases_canales.md",
-      "source_sha256": "9980de86e3c118dd9e1c1376f50431f0977a2ddda730d98e8ac9977999c0e90e",
+      "source_sha256": "1dcab457bccf1159dcaa4c5502c76b284aa8c30ba5510a9b97818f0f367f17ee",
       "description": "Connected survey products using the existing numerical engines.",
       "summary": "Connected survey products using the existing numerical engines.",
       "definitions": [
         {
           "name": "execute_product",
-          "line": 233,
+          "line": 239,
           "signature": "execute_product(operation, a, p, *, folder, completed, canceled, workspace, grid_filter_runner=None)",
           "description": "Execute a supported workspace product and return aligned outputs/artifacts.",
           "description_origin": "source_docstring",
@@ -6462,13 +6612,13 @@
     {
       "module": "survey_job_radiometry",
       "chapter": "13_radiometria.md",
-      "source_sha256": "3e0189033ba312f24bb5099dda02dd870ab3a8c4f8350950cadfe0057a7150f2",
+      "source_sha256": "538e7f6c140cdca3b175b05f5b639e121d97b9f9fad93a4220d6c1fb042db81e",
       "description": "Connected, row-aligned airborne gamma spectrometry stages.",
       "summary": "Connected, row-aligned airborne gamma spectrometry stages.",
       "definitions": [
         {
           "name": "radiometry_outputs",
-          "line": 44,
+          "line": 59,
           "signature": "radiometry_outputs(operation, bindings, parameters)",
           "description": "List conditional outputs for recipe references and the step selector.",
           "description_origin": "source_docstring",
@@ -6477,7 +6627,7 @@
         },
         {
           "name": "required_radiometry_bindings",
-          "line": 61,
+          "line": 76,
           "signature": "required_radiometry_bindings(operation, parameters)",
           "description": "Return the input roles required by the selected radiometry mode.",
           "description_origin": "source_docstring",
@@ -6486,7 +6636,7 @@
         },
         {
           "name": "check_radiometry_units",
-          "line": 82,
+          "line": 99,
           "signature": "check_radiometry_units(operation, units)",
           "description": "Check declared channel units against the selected radiometry stage.",
           "description_origin": "source_docstring",
@@ -6494,13 +6644,40 @@
           "summary": "Check declared channel units against the selected radiometry stage."
         },
         {
+          "name": "pre_grid_smooth",
+          "line": 127,
+          "signature": "pre_grid_smooth(arrays, parameters, valid, canceled=None)",
+          "description": "Filter in acquisition order, retaining gaps and the original grid support.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Filter in acquisition order, retaining gaps and the original grid support."
+        },
+        {
           "name": "execute_radiometry",
-          "line": 243,
+          "line": 312,
           "signature": "execute_radiometry(operation, arrays, parameters, canceled=None)",
           "description": "Apply one airborne stage with explicit calibration and immutable provenance.",
           "description_origin": "source_docstring",
           "fields": [],
           "summary": "Apply one airborne stage with explicit calibration and immutable provenance."
+        },
+        {
+          "name": "grid_ternary",
+          "line": 380,
+          "signature": "grid_ternary(rgb_path, grids, transform, crs, parameters, diagnostics)",
+          "description": "Write the composite and append its settings to the connected lineage.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Write the composite and append its settings to the connected lineage."
+        },
+        {
+          "name": "ternary_recipe_from_history",
+          "line": 414,
+          "signature": "ternary_recipe_from_history(history)",
+          "description": "Retrieve the connected recipe from an RGBA product's portable history.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Retrieve the connected recipe from an RGBA product's portable history."
         }
       ],
       "operations": []
@@ -6508,7 +6685,7 @@
     {
       "module": "survey_jobs",
       "chapter": "05_bases_canales.md",
-      "source_sha256": "0a0fd127e7406fa515a5ba443a38f8da1216d479fbd1c5fa13b8cad77e21cafc",
+      "source_sha256": "58d09adf8dcda4302aa85cac642b2416e7cf7252f43e994513e8b00535e8b431",
       "description": "Replayable row-aligned survey jobs; numerical execution never imports Qt/QGIS.",
       "summary": "Replayable row-aligned survey jobs; numerical execution never imports Qt/QGIS.",
       "definitions": [
@@ -6550,7 +6727,7 @@
         },
         {
           "name": "create_survey_job",
-          "line": 358,
+          "line": 360,
           "signature": "create_survey_job(store, database, steps)",
           "description": "Snapshot input channel versions, units, calibration hashes and base sources.",
           "description_origin": "source_docstring",
@@ -6559,7 +6736,7 @@
         },
         {
           "name": "read_channels",
-          "line": 417,
+          "line": 419,
           "signature": "read_channels(store, database, names)",
           "description": "Read named workspace channels in original row order without host imports.",
           "description_origin": "source_docstring",
@@ -6568,7 +6745,7 @@
         },
         {
           "name": "prepare_job_base",
-          "line": 426,
+          "line": 439,
           "signature": "prepare_job_base(store, specification)",
           "description": "Read declared station clocks/components; explicit duplicate-time averaging.",
           "description_origin": "source_docstring",
@@ -6577,7 +6754,7 @@
         },
         {
           "name": "run_survey_job",
-          "line": 921,
+          "line": 934,
           "signature": "run_survey_job(store, plan, *, canceled=None, progress=None, grid_filter_runner=None, full_paths=False)",
           "description": "Run a reviewed chain into new channels; preserve partial/failed job records.",
           "description_origin": "source_docstring",
@@ -6590,7 +6767,7 @@
     {
       "module": "survey_map",
       "chapter": "05_bases_canales.md",
-      "source_sha256": "753be3b7eb30517b3df9054657619375037bfd1dcb32cb606334dd1bf5e18d27",
+      "source_sha256": "38e3b972e60a79890f8f4af950c13d214f39e1cd8bc7e0893e063f3030c6d058",
       "description": "Construct survey map geometry from row-aligned SurveyStore observations.",
       "summary": "Construct survey map geometry from row-aligned SurveyStore observations.",
       "definitions": [
@@ -6651,7 +6828,7 @@
         },
         {
           "name": "survey_map_channels",
-          "line": 78,
+          "line": 85,
           "signature": "survey_map_channels(store, database_id)",
           "description": "Resolve configured channels, import roles and unambiguous header aliases.",
           "description_origin": "source_docstring",
@@ -6660,7 +6837,7 @@
         },
         {
           "name": "qc_seconds_channel",
-          "line": 115,
+          "line": 122,
           "signature": "qc_seconds_channel(channels, channel_rows)",
           "description": "Prefer a declared numeric clock in seconds, never a row or fid ID.",
           "description_origin": "source_docstring",
@@ -6669,7 +6846,7 @@
         },
         {
           "name": "build_survey_map",
-          "line": 406,
+          "line": 413,
           "signature": "build_survey_map(store, database_id, *, channels=None, sample_columns=(), filters=None, max_gap_m=None, canceled=None, boundary_builder=None, row_key=None, expected_versions=None, overview_budget=None, overview_spacing=False, scanned=None)",
           "description": "Read a store snapshot and construct lines and a buffered coverage estimate.\n\nLengths and thresholds are metres. Geographic samples are projected to a local\nazimuthal equidistant CRS. Original channels in the sample table stay unchanged.\nAn overview_budget keeps periodic vertices and the ends of line runs.\nIts lengths and coverage are approximate and its sample table has only the\nretained map vertices. Full-resolution observations stay in the store.\nSet overview_spacing to estimate the line spacing from retained vertices.\nAn optional boundary_builder receives metric line arrays, valid metric sample\ncoordinates, a BoundaryPlan and output unit factor, and returns an object with\nWKB bytes. The default standalone builder requires the survey-map extra.",
           "description_origin": "source_docstring",
@@ -6678,7 +6855,7 @@
         },
         {
           "name": "BoundaryPlan",
-          "line": 705,
+          "line": 743,
           "signature": "class BoundaryPlan",
           "description": "Metre-based coverage parameters shared by standalone and host GEOS.",
           "description_origin": "source_docstring",
@@ -6690,7 +6867,8 @@
             "fragment_area_m2: float",
             "simplify_m: float",
             "degenerate_buffer_m: float",
-            "concavity: float = 0.3"
+            "concavity: float = 0.3",
+            "stations: bool = False"
           ],
           "summary": "Metre-based coverage parameters shared by standalone and host GEOS."
         }
@@ -6902,7 +7080,7 @@
     {
       "module": "survey_store",
       "chapter": "05_bases_canales.md",
-      "source_sha256": "3658b172cd009ecbfdb988462efd89afca79ffd1c1ef40db97d70c7598485e5b",
+      "source_sha256": "312584017483b06b9ea284165d583833af7f1279c762fd006a21ade81b65192e",
       "description": "Standalone versioned, column-selective storage (SQLite catalogue + Parquet).\n\nNo QGIS imports. Original files are read-only inputs; published Parquet files\nare immutable. Catalogue transactions expose complete files only. A crash\nbefore publication can leave an unreferenced file, never a partial channel.",
       "summary": "Standalone versioned, column-selective storage (SQLite catalogue + Parquet).",
       "definitions": [
@@ -6917,7 +7095,7 @@
         },
         {
           "name": "Formula",
-          "line": 109,
+          "line": 115,
           "signature": "class Formula",
           "description": "Small arithmetic language with channel references, conditions and nulls.\n\nParses an allowlisted AST; never uses Python eval or executes user code.",
           "description_origin": "source_docstring",
@@ -6926,7 +7104,7 @@
         },
         {
           "name": "Formula.__init__",
-          "line": 130,
+          "line": 136,
           "signature": "Formula.__init__(self, expression)",
           "description": "Parse and validate the restricted channel arithmetic language. Identify dependencies and reject unsupported operations without Python eval.",
           "description_origin": "authored_manual_note",
@@ -6935,7 +7113,7 @@
         },
         {
           "name": "Formula.calculate",
-          "line": 190,
+          "line": 196,
           "signature": "Formula.calculate(self, arrays)",
           "description": "Evaluate the validated tree on named channel arrays. The caller owns row alignment/units; calculation does not sort or join rows.",
           "description_origin": "authored_manual_note",
@@ -6944,7 +7122,7 @@
         },
         {
           "name": "SurveyStore",
-          "line": 219,
+          "line": 225,
           "signature": "class SurveyStore",
           "description": "SQLite-catalogue/Parquet-version store with selective reads. Keep catalogue and data coherent; public calls use database/channel identifiers, not arbitrary catalogue paths.",
           "description_origin": "authored_manual_note",
@@ -6953,7 +7131,7 @@
         },
         {
           "name": "SurveyStore.__init__",
-          "line": 220,
+          "line": 226,
           "signature": "SurveyStore.__init__(self, root, create=False)",
           "description": "Open an existing workspace or create one with create true. Creation validates the destination and avoids treating an old data folder as a new database.",
           "description_origin": "authored_manual_note",
@@ -6962,7 +7140,7 @@
         },
         {
           "name": "SurveyStore.databases",
-          "line": 276,
+          "line": 282,
           "signature": "SurveyStore.databases(self, include_archived=False)",
           "description": "List registered databases and catalogue metadata without loading all channel values.",
           "description_origin": "authored_manual_note",
@@ -6971,7 +7149,7 @@
         },
         {
           "name": "SurveyStore.channels",
-          "line": 283,
+          "line": 289,
           "signature": "SurveyStore.channels(self, database_id, include_archived=False)",
           "description": "Read channels and current versions. Use version_id to freeze reviewed input; names alone do not identify immutable content.",
           "description_origin": "authored_manual_note",
@@ -6980,7 +7158,7 @@
         },
         {
           "name": "SurveyStore.rename_database",
-          "line": 302,
+          "line": 312,
           "signature": "SurveyStore.rename_database(self, database_id, name)",
           "description": "Rename the catalogue entry, retaining immutable source paths.",
           "description_origin": "source_docstring",
@@ -6989,7 +7167,7 @@
         },
         {
           "name": "SurveyStore.duplicate_database",
-          "line": 314,
+          "line": 324,
           "signature": "SurveyStore.duplicate_database(self, database_id, name)",
           "description": "Independent catalogue and version history sharing immutable Parquet files.",
           "description_origin": "source_docstring",
@@ -6998,7 +7176,7 @@
         },
         {
           "name": "SurveyStore.delete_archived_database",
-          "line": 349,
+          "line": 359,
           "signature": "SurveyStore.delete_archived_database(self, database_id)",
           "description": "Permanently remove an archived database and its exclusively held versions.",
           "description_origin": "source_docstring",
@@ -7007,7 +7185,7 @@
         },
         {
           "name": "SurveyStore.delete_archived_channel",
-          "line": 353,
+          "line": 363,
           "signature": "SurveyStore.delete_archived_channel(self, database_id, channel)",
           "description": "Remove an archived channel, retaining any shared Parquet file intact.",
           "description_origin": "source_docstring",
@@ -7016,7 +7194,7 @@
         },
         {
           "name": "SurveyStore.archive",
-          "line": 529,
+          "line": 539,
           "signature": "SurveyStore.archive(self, database_id, channel=None, *, archived=True)",
           "description": "Reversible catalogue removal; source files and all versions are retained.",
           "description_origin": "source_docstring",
@@ -7025,7 +7203,7 @@
         },
         {
           "name": "SurveyStore.set_line_type",
-          "line": 556,
+          "line": 566,
           "signature": "SurveyStore.set_line_type(self, database_id, line, kind)",
           "description": "Record an explicit line classification without changing observations.",
           "description_origin": "source_docstring",
@@ -7034,7 +7212,7 @@
         },
         {
           "name": "SurveyStore.history",
-          "line": 644,
+          "line": 654,
           "signature": "SurveyStore.history(self, database_id)",
           "description": "Read database event history. It complements lineage and is not independent evidence of scientific correctness.",
           "description_origin": "authored_manual_note",
@@ -7043,7 +7221,7 @@
         },
         {
           "name": "SurveyStore.record_processing_result",
-          "line": 654,
+          "line": 664,
           "signature": "SurveyStore.record_processing_result(self, database_id, recipe, outputs, *, run_id=None, log=None)",
           "description": "Record a completed Processing run and its workspace-relative outputs.",
           "description_origin": "source_docstring",
@@ -7052,7 +7230,7 @@
         },
         {
           "name": "SurveyStore.channel_pipeline",
-          "line": 676,
+          "line": 686,
           "signature": "SurveyStore.channel_pipeline(self, database_id, channel, limit=200)",
           "description": "Resolve immutable version ancestry, including formulas and aliases.\n\nLabels use current channel names; edges use exact historical version IDs.\nPermanently deleted inputs retain their textual lineage.",
           "description_origin": "source_docstring",
@@ -7061,7 +7239,7 @@
         },
         {
           "name": "SurveyStore.import_file",
-          "line": 721,
+          "line": 731,
           "signature": "SurveyStore.import_file(self, source, name=None, delimiter=',', metadata=None, canceled=None, progress=None, text_options=None)",
           "description": "Import a new database in batches using reviewed text options where supplied. Preserve originals and publish complete data/catalogue; check counts and units afterwards.",
           "description_origin": "authored_manual_note",
@@ -7069,8 +7247,17 @@
           "summary": "Import a new database in batches using reviewed text options where supplied. Preserve originals and publish complete data/catalogue; check counts and units afterwards."
         },
         {
+          "name": "SurveyStore.append_file",
+          "line": 932,
+          "signature": "SurveyStore.append_file(self, database_id, path, *, text_options=None, canceled=None, progress=None, allow_missing_channels=False)",
+          "description": "Append aligned observations and return their count and new version IDs.\n\nSource names must match current channel names. Declare matching units in\ntext column options or Parquet field metadata (unit). Missing channels\nreceive typed nulls only when explicitly allowed.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Append aligned observations and return their count and new version IDs."
+        },
+        {
           "name": "SurveyStore.batches",
-          "line": 973,
+          "line": 1147,
           "signature": "SurveyStore.batches(self, database_id, names, batch_size=BATCH_SIZE, filters=None, canceled=None, *, row_key=None, expected_versions=None, scanned=None)",
           "description": "Only selected columns plus filter columns are read. Row order is stable.\n\nThe optional scanned callback receives the cumulative unfiltered row count.\nFilters are membership tests, e.g. {'line': ['L1', 'L2']}. They scan\ntheir selected columns; this is not yet a spatial or line index.",
           "description_origin": "source_docstring",
@@ -7079,7 +7266,7 @@
         },
         {
           "name": "SurveyStore.publish_channels",
-          "line": 1008,
+          "line": 1182,
           "signature": "SurveyStore.publish_channels(self, database_id, values, *, units, inputs, provenance, max_bytes=256 * 1024 ** 2, canceled=None)",
           "description": "Atomically publish row-aligned numerical outputs and exact input versions.\n\ninputs maps channel names to the versions actually used by the caller.\nNew outputs cannot replace any channel. NaN is stored as null; infinities\nare errors. Publication checks versions again under the catalogue lock.",
           "description_origin": "source_docstring",
@@ -7088,7 +7275,7 @@
         },
         {
           "name": "SurveyStore.derive",
-          "line": 1168,
+          "line": 1343,
           "signature": "SurveyStore.derive(self, database_id, output_name, expression, unit='', canceled=None, progress=None, *, expected_versions=None, reused_from=None, new_channel_only=False)",
           "description": "Calculate a formula as a derived version with unit/dependencies. expected_versions checks reviewed inputs; new_channel_only can require a new name.",
           "description_origin": "authored_manual_note",
@@ -7097,7 +7284,7 @@
         },
         {
           "name": "SurveyStore.filter_channel",
-          "line": 1279,
+          "line": 1455,
           "signature": "SurveyStore.filter_channel(self, database_id, channel, output_name, options, canceled=None, progress=None, *, expected_versions=None, reused_from=None)",
           "description": "Filter one channel into a new immutable channel, with full provenance.",
           "description_origin": "source_docstring",
@@ -7106,7 +7293,7 @@
         },
         {
           "name": "SurveyStore.correct_magnetic",
-          "line": 1402,
+          "line": 1578,
           "signature": "SurveyStore.correct_magnetic(self, database_id, value, time_channel, track, sensor, options, prefix='mag', time_scale=1.0, azimuth=None, base_time=None, base_value=None, base_reference=None, canceled=None)",
           "description": "Atomically publish magnetic correction terms with version provenance.\n\ntime_scale converts the survey time channel to seconds. Base arrays must\nalready be seconds on the same clock. Bounded to three million rows.",
           "description_origin": "source_docstring",
@@ -7115,7 +7302,7 @@
         },
         {
           "name": "SurveyStore.level_lines",
-          "line": 1524,
+          "line": 1701,
           "signature": "SurveyStore.level_lines(self, database_id, value_channel, line_channel, crossovers, correction_name, corrected_name, outlier_sigma=4.5, canceled=None, progress=None)",
           "description": "Solve crossover constants and atomically publish correction/value channels.\n\nCrossovers are explicit (traverse, tie, residual) observations supplied by\nthe crossover backend. Their hash, constants, QC and input version IDs\nare saved; original channels and active coordinates are untouched.",
           "description_origin": "source_docstring",
@@ -7124,7 +7311,7 @@
         },
         {
           "name": "SurveyStore.magnetic_grid_pipeline",
-          "line": 1656,
+          "line": 1834,
           "signature": "SurveyStore.magnetic_grid_pipeline(self, database_id, template_path, x, y, line, correction, options, sample_step_cells=4.0, sigma_cells=2.0, input_precision='float64', canceled=None)",
           "description": "Database correction channels -> template -> versioned magnetic products.\n\nGDAL is loaded only on demand; no GUI is constructed or accessed.",
           "description_origin": "source_docstring",
@@ -7133,7 +7320,7 @@
         },
         {
           "name": "SurveyStore.rename_channel",
-          "line": 1693,
+          "line": 1871,
           "signature": "SurveyStore.rename_channel(self, database_id, old, new, unit=None)",
           "description": "Change channel name and optional unit label. Metadata relabelling does not numerically convert values; physical conversion must be an explicit transformation.",
           "description_origin": "authored_manual_note",
@@ -7142,7 +7329,7 @@
         },
         {
           "name": "SurveyStore.duplicate_channel",
-          "line": 1712,
+          "line": 1890,
           "signature": "SurveyStore.duplicate_channel(self, database_id, source_name, output_name)",
           "description": "Zero-copy alias of one immutable version; future versions are independent.",
           "description_origin": "source_docstring",
@@ -7151,7 +7338,7 @@
         },
         {
           "name": "SurveyStore.configure_geometry",
-          "line": 1742,
+          "line": 1920,
           "signature": "SurveyStore.configure_geometry(self, database_id, x, y, crs, *, line=None)",
           "description": "Associate X/Y channels and CRS definition with the catalogue, without reprojection or elevation transformation.",
           "description_origin": "authored_manual_note",
@@ -7160,7 +7347,7 @@
         },
         {
           "name": "SurveyStore.reproject_coordinates",
-          "line": 1766,
+          "line": 1944,
           "signature": "SurveyStore.reproject_coordinates(self, database_id, x, y, source_crs, target_crs, output_x, output_y, transform, unit='', details=None, canceled=None, progress=None)",
           "description": "Publish a transformed XY pair and active geometry in one transaction.\n\ntransform receives finite NumPy XY arrays and returns two arrays. Null\npairs remain null; malformed/nonfinite coordinates abort the operation.\nThe caller supplies and validates the CRS engine, not this storage layer.",
           "description_origin": "source_docstring",
@@ -7169,7 +7356,7 @@
         },
         {
           "name": "SurveyStore.export_csv",
-          "line": 1895,
+          "line": 2074,
           "signature": "SurveyStore.export_csv(self, database_id, names, destination, filters=None, canceled=None, progress=None)",
           "description": "Batch-export chosen columns to a new destination with optional row filters. Preserve recipe/CRS/units separately if the CSV consumer cannot retain them.",
           "description_origin": "authored_manual_note",
@@ -7182,7 +7369,7 @@
     {
       "module": "survey_text_import",
       "chapter": "04_importacion.md",
-      "source_sha256": "4e124dcbd77a92721d657b38c1a9ad4a7950ceb0c8378e7af75f5e142cae13d7",
+      "source_sha256": "3f1c317eed531e54c59a4eeccc4e5ebe7e42a6eb6cac16809d36d0b64120a1bd",
       "description": "Standalone bounded survey text inspection and reproducible parsing.\n\nDetection is heuristic. Physical line numbers are one-based, header 0 means\nno header. The same parser serves preview and the full streaming import.",
       "summary": "Standalone bounded survey text inspection and reproducible parsing.",
       "definitions": [
@@ -7289,16 +7476,16 @@
         },
         {
           "name": "suggest_columns",
-          "line": 538,
+          "line": 545,
           "signature": "suggest_columns(path, options)",
-          "description": "Infer from up to 100 records. IDs and leading-zero values stay text.",
+          "description": "Sample ordinary fields and check all records for integer line identifiers.",
           "description_origin": "source_docstring",
           "fields": [],
-          "summary": "Infer from up to 100 records. IDs and leading-zero values stay text."
+          "summary": "Sample ordinary fields and check all records for integer line identifiers."
         },
         {
           "name": "inspect_text",
-          "line": 638,
+          "line": 675,
           "signature": "inspect_text(path)",
           "description": "Return suggestions, warnings and numbered sample lines, never import.",
           "description_origin": "source_docstring",
@@ -7307,7 +7494,7 @@
         },
         {
           "name": "geosoft_records",
-          "line": 804,
+          "line": 855,
           "signature": "geosoft_records(path, options, canceled=None)",
           "description": "Read Line/Tie sections, slash comments and an explicit column header.\n\nSection IDs stay text, including leading zeroes. A given ID cannot change\ntype: that would silently merge traverse and tie observations downstream.\nRows before the first section are rejected. Repeated slash comments skip;\nmalformed sections/column counts fail at their physical line number.",
           "description_origin": "source_docstring",
@@ -7366,7 +7553,7 @@
     {
       "module": "terrain_gravity",
       "chapter": "12_terreno_isostasia.md",
-      "source_sha256": "edcfda1e308c000913752948f67a023a6fd16c9b79e8d030540cfa15885971f9",
+      "source_sha256": "63a12eb5c38921b6047b71abde1511a711b80e54fcedc3e04ac915249834e974",
       "description": "Finite DEM rectangular-prism terrain term; optional Harmonica engine.",
       "summary": "Finite DEM rectangular-prism terrain term; optional Harmonica engine.",
       "definitions": [
@@ -7740,6 +7927,41 @@
           "function": "update_las_curves",
           "domain": "depth",
           "extra": "borehole"
+        }
+      ]
+    },
+    {
+      "module": "worms",
+      "chapter": "31_lineamientos.md",
+      "source_sha256": "26c01e9e69bd10724ce0ab7c3bd690ed084c18491ab2f09e5b7d63115d71b49b",
+      "description": "Conservative, deterministic links between existing continuation lineaments.\n\nCoordinates and continuation heights use metres in a declared projected CRS.\nNo interpolation across NoData, continuation or source-depth inversion occurs.",
+      "summary": "Conservative, deterministic links between existing continuation lineaments.",
+      "definitions": [
+        {
+          "name": "connect_worms",
+          "line": 35,
+          "signature": "connect_worms(lines, *, crs, height_frame, field_kind, distance_tolerance, sampling_step, minimum_overlap=0.5, maximum_angle=30.0, height_unit='m', continuation_heights=None, max_pairs=100000, max_samples=10000, max_lines=5000, canceled=None)",
+          "description": "Link only unique candidates at adjacent *declared* heights.\n\nEach record has id, height, coordinates (Nx2), optional supported Boolean.\nDeclare empty heights using supported=False records (coordinates still\nrequired). Unsupported lines never link; no skipping missing levels.\nDirection is the undirected principal axis; overlap is the minimum of both\nlength-sampled fractions within the distance tolerance. All passing pairs\nsurvive, with ambiguity if either endpoint has multiple candidates.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Link only unique candidates at adjacent *declared* heights."
+        },
+        {
+          "name": "write_worms_geojson",
+          "line": 167,
+          "signature": "write_worms_geojson(path, result)",
+          "description": "Export 3-D candidate connectors; Z is continuation height, not depth.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Export 3-D candidate connectors; Z is continuation height, not depth."
+        }
+      ],
+      "operations": [
+        {
+          "id": "structure.connect_worms",
+          "function": "connect_worms",
+          "domain": "space",
+          "extra": "coordinates"
         }
       ]
     }

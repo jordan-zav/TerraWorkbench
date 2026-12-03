@@ -141,20 +141,72 @@ def eotvos_correction(
     east_velocity,
     north_velocity,
     earth_radius=MEAN_EARTH_RADIUS,
+    *,
+    model="spherical",
+    height_m=0.0,
+    ellipsoid="WGS84",
+    velocity_at_height=True,
 ):
     """Return the moving-platform Eötvös acceleration in mGal.
 
     Positive east velocity produces the conventional positive correction term.
     A caller must choose whether its meter/reduction convention adds or subtracts it.
+    For harlan_airborne, height_m is relative to the ellipsoid. Set
+    velocity_at_height=False for EN velocities derived on the ellipsoid.
     """
     latitude, east, north = np.broadcast_arrays(
         np.asarray(latitude_degrees, dtype=np.float64),
         np.asarray(east_velocity, dtype=np.float64),
         np.asarray(north_velocity, dtype=np.float64),
     )
+    if model == "harlan_airborne":
+        prime, meridian = _eotvos_radii(latitude, ellipsoid)
+        height = np.asarray(height_m, dtype=float)
+        n, m = prime + height, meridian + height
+        if np.any((n <= 0) | (m <= 0)):
+            raise ValueError("Eotvos flight height must give positive radii of curvature.")
+        if not velocity_at_height:
+            east, north = east * (n / prime), north * (m / meridian)
+        centrifugal = east**2 / n + north**2 / m
+    elif model == "spherical":
+        centrifugal = (east**2 + north**2) / float(earth_radius)
+    else:
+        raise ValueError("Choose a spherical or Harlan airborne Eotvos model.")
     coriolis = 2.0 * EARTH_ANGULAR_SPEED * east * np.cos(np.deg2rad(latitude))
-    centrifugal = (east**2 + north**2) / float(earth_radius)
     return (coriolis + centrifugal) * 1e5
+
+
+def _eotvos_radii(latitude_degrees, ellipsoid):
+    flattenings = {"WGS84": 298.257223563, "GRS80": 298.257222101}
+    if ellipsoid not in flattenings:
+        raise ValueError("Choose WGS84 or GRS80 for airborne Eotvos.")
+    flattening = 1 / flattenings[ellipsoid]
+    e2 = flattening * (2 - flattening)
+    d = 1 - e2 * np.sin(np.deg2rad(latitude_degrees))**2
+    return 6378137 / np.sqrt(d), 6378137 * (1 - e2) / d**1.5
+
+
+def geodesic_line_velocity(longitude, latitude, time_seconds, *, ellipsoid="WGS84"):
+    """True EN velocity on the ellipsoid with centered chords and one-sided ends."""
+    from pyproj import Geod
+
+    lon, lat, time = (np.asarray(v, float) for v in (longitude, latitude, time_seconds))
+    if lon.ndim != 1 or lon.shape != lat.shape or lon.shape != time.shape or lon.size < 2:
+        raise ValueError("Geodesic velocity requires matching tracks with at least two samples.")
+    if not np.isfinite(time).all() or np.any(np.diff(time) <= 0):
+        raise ValueError("Geodesic velocity requires strictly increasing finite times.")
+    geod = Geod(ellps=ellipsoid)
+    if lon.size == 2:
+        forward, backward, distance = (np.atleast_1d(v) for v in geod.inv(*map(float, (lon[0], lat[0], lon[1], lat[1]))))
+    else:
+        forward, backward, distance = geod.inv(lon[:-1], lat[:-1], lon[1:], lat[1:])
+    forward, backward = np.deg2rad(forward), np.deg2rad(backward)
+    interval = np.r_[time[1] - time[0], time[2:] - time[:-2], time[-1] - time[-2]]
+    velocity = []
+    for component in (np.sin, np.cos):
+        ahead, behind = distance * component(forward), -distance * component(backward)
+        velocity.append(np.r_[ahead[0], ahead[1:] + behind[:-1], behind[-1]] / interval)
+    return tuple(velocity)
 
 
 def linear_drift(time_seconds, rate_per_hour, reference_time=None):

@@ -125,14 +125,17 @@ def test_profile_comparison_is_row_aligned_and_unit_checked(survey):
         store, database, "corrected", "offset", group="line"
     )
     assert result["difference"]["mean"] == 2
+    assert result["difference"]["rms"] == 2
     assert result["difference"]["valid_rows"] == 30
     assert result["primary"]["rows"] == result["secondary"]["rows"]
     assert store.history(database) == before
     store.rename_channel(database, "offset", "offset", "mGal")
-    with pytest.raises(ValueError, match="identical explicitly declared units"):
-        compare_survey_profiles(store, database, "corrected", "offset")
+    different = compare_survey_profiles(store, database, "corrected", "offset")
+    assert different["primary"]["segments"][0]["comparison_unit"] == "nT"
+    assert different["secondary"]["segments"][0]["comparison_unit"] == "mGal"
+    assert not different["units_compatible"] and not different["difference"]["valid_rows"]
     result = compare_survey_profiles(store, database, "signal", "base", group="line")
     assert result["units_undeclared"] and result["unit"] == ""
     assert result["difference"]["valid_rows"] == 30
-    with pytest.raises(ValueError, match="identical explicitly declared units"):
-        compare_survey_profiles(store, database, "signal", "offset")
+    unknown = compare_survey_profiles(store, database, "signal", "offset")
+    assert not unknown["units_compatible"] and not unknown["difference"]["segments"]

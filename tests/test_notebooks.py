@@ -22,7 +22,7 @@ def test_core_notebooks_end_to_end(tmp_path):
     )
     assert result.returncode == 0, result.stdout + result.stderr
     records = json.loads((output / "execution.json").read_text())["records"]
-    assert len(records) == 7
+    assert len(records) == 9
     assert all(r["status"] == "passed" for r in records)
     assert all(r["code_cells"] == 3 for r in records if r["notebook"][:2] <= "05")
     tour = next(r for r in records if r["notebook"] == "06_workflow_tour.ipynb")

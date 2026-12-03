@@ -2,7 +2,8 @@
 
 import hashlib
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+from posixpath import normpath
 import re
 import struct
 
@@ -11,13 +12,52 @@ MANUAL = ROOT / "docs/manuals"
 LOCALES = ("es", "en", "pt")
 
 
+def localized_link_errors(source, content, manifest):
+    """Check links in a repository-relative manual or guide path."""
+    from scripts.check_documentation import local_targets
+
+    locale = source.parent.name
+    switcher = " · ".join(
+        f"[{label}](../{key}/{source.name})"
+        for key, label in (("en", "English"), ("es", "Español"), ("pt", "Português"))
+    )
+    errors = []
+    seen_switcher = False
+    for number, line in enumerate(content.splitlines(), 1):
+        if not seen_switcher and line.strip() == switcher:
+            seen_switcher = True
+            continue
+        # A Markdown reference definition also supplies a link destination.
+        reference = re.match(r"^ {0,3}\[[^\]]+\]:\s*(<[^>]+>|\S+)", line)
+        if reference:
+            line = f"[reference]({reference[1]})"
+        for target in local_targets(line):
+            destination = PurePosixPath(normpath(f"{source.parent.as_posix()}/{target}"))
+            parts = destination.parts
+            location = f"{source.as_posix()}:{number}"
+            if (
+                parts[:2] in (("docs", "manuals"), ("docs", "guides"))
+                and len(parts) > 2
+                and parts[2] in LOCALES
+                and parts[2] != locale
+            ):
+                errors.append(f"{location}: link crosses from {locale} to {parts[2]}: {target}")
+            if locale != "en" and destination.name == "README.md":
+                translated = destination.with_name(f"README.{locale}.md").as_posix()
+                if translated in manifest:
+                    errors.append(f"{location}: use {translated} instead of {target}")
+    return errors
+
+
 def check():
     from scripts.build_manual_reference import products
     from scripts.build_manual_figures import asset_sha256
     from scripts.build_manual_localization import product
     from scripts.check_documentation import check as check_links
+    from scripts.public_files import read_manifest
 
     errors = []
+    manifest = set(read_manifest(ROOT))
     for name, expected in products().items():
         path = ROOT / name
         if not path.exists() or path.read_text(encoding="utf-8") != expected:
@@ -35,8 +75,13 @@ def check():
     figures = 0
     for locale in LOCALES:
         localized_figures = 0
+        guide = Path(f"docs/guides/{locale}/README.md")
+        errors.extend(localized_link_errors(
+            guide, (ROOT / guide).read_text(encoding="utf-8"), manifest
+        ))
         for path in (MANUAL / locale).glob("*.md"):
             content = path.read_text(encoding="utf-8")
+            errors.extend(localized_link_errors(path.relative_to(ROOT), content, manifest))
             if any(character in content for character in (chr(96), chr(180), chr(12))):
                 errors.append(
                     "Forbidden document character: " + str(path.relative_to(ROOT))

@@ -8,6 +8,10 @@ La detección automática propone codificación, separador, fila de encabezados,
 
 La importación de surveys usa survey_text_import. El módulo histórico text_import contiene otra API de tablas basada en pandas; no intercambiar sus opciones ni asumir que sus resultados son SurveyStore. La referencia de API conserva ambas firmas.
 
+Al inspeccionar el archivo y al pulsar **Sugerir canales**, el asistente propone unidades para encabezados numéricos reconocidos, como mGal para g_obs, cps para R_POT, % para F_POT y ppm para F_URA. Revisa el conteo de sugerencias y edita las celdas antes de importar. Al repetir la sugerencia se conservan las celdas de unidad con contenido. Verifica el CRS por separado.
+
+![Unidades sugeridas para encabezados numéricos](../assets/es/survey-import-units.png)
+
 ## Procedimiento con texto
 
 1. Conservar el original y registrar tamaño, fecha y hash.

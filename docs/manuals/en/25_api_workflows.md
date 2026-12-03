@@ -159,6 +159,8 @@ Success emits one JSON document on stdout and exit 0; --help emits text. Progres
 
 Jobs pin versions and permit references only to earlier steps. Connected jobs cover magnetics (including susceptibility and MVI), gravity (including reduction, leveling and gridding) and [gamma-ray spectrometry](../../guides/en/radiometry_workflow.md) (IAEA-TECDOC-1363). Output budgets are not a bound on total solver memory. Lower RMS is neither field calibration acceptance nor geological recovery.
 
+For headless users installing terraworkbench from PyPI, use a release that includes the connected terrain, network and radiometry features with the all extra. Start with the [terrestrial gravity notebook](../../../notebooks/08_gravity_network_bouguer_inversion.ipynb) and its [gravity API script](../../../examples/manual/api/guide_gravity_workflow.py), or the [airborne radiometry notebook](../../../notebooks/09_radiometry_iaea_ternary.ipynb) and its [radiometry API script](../../../examples/manual/api/guide_radiometry_workflow.py). The scripts use the bundled synthetic data and write summary.json. The notebooks generate their own inputs and accept optional field data.
+
 ---
 
 [Contents](README.md) · [Previous](24_gui_qgis.md) · [Next](26_recursos_desarrollo.md)

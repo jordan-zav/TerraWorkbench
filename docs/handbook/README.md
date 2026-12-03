@@ -1,8 +1,10 @@
 # TerraWorkbench Knowledge Base
 
+[English](README.md) · [Español](README.es.md) · [Português](README.pt.md)
+
 Base de conocimiento técnica para construir un entorno abierto y reproducible de
 magnetometría, gravimetría, radiometría gamma, procesamiento espectral, control de levantamientos,
-modelado directo e inversión dentro de QGIS.
+modelado directo e inversión dentro de QGIS y en el núcleo Python.
 
 Esta carpeta no es una lista de funciones deseadas ni una afirmación de paridad
 con software comercial. Separa explícitamente:
@@ -17,22 +19,31 @@ con software comercial. Separa explícitamente:
 El [manual completo por capítulos EN/ES/PT](../manuals/README.md) desarrolla desde cero
 los contratos, procedimientos y límites del código disponible, con ejemplos
 artificiales ejecutables, imágenes y referencia de API generada desde la fuente.
-Sus tres ediciones extensas tienen 28 capítulos y un lector en la GUI. Complementan las fichas resumidas del manual práctico, que conservan su fuente y exportador independientes.
+Sus tres ediciones extensas tienen 31 capítulos y un lector en la GUI. Complementan las fichas resumidas del manual práctico, que conservan su fuente y exportador independientes.
 
 La [validación de recuperación voxel](../validation/reports/voxel_recovery_validation.md) separa
 ajuste de datos, precisión numérica y recuperación de cuerpos. Documenta límites
 por celda, hipótesis espaciales y pruebas con geometrías reservadas, sin convertir
 un buen ajuste en una afirmación de geología única.
 
-La entrada recomendada es el manual práctico trilingüe, con 15 capítulos y 30
+La entrada recomendada es el manual práctico trilingüe, con 15 capítulos y 34
 fichas técnicas equivalentes, ecuaciones compartidas y enlaces a documentación primaria. Está
 disponible en la GUI con buscador y selector de capítulos. Incluye importación
-GRD, canales, SRC, filtros, magnetometría, gravimetría, radiometría, interpretación
-de fuentes, inversión, métodos eléctricos/EM, georradar, sísmica y registros LAS.
+GRD, canales, SRC, perfiles, interpolación, filtros, magnetometría, gravimetría,
+radiometría, interpretación de fuentes, inversión, métodos eléctricos/EM, georradar, sísmica y registros LAS.
 
 - [Manual práctico en español](handbook_es.md)
 - [Practical handbook in English](handbook_en.md)
 - [Manual prático em português](handbook_pt.md)
+
+La [fuente de la pestaña Fundamentos](../../ui/knowledge_content.py) también
+alimenta las tres ediciones portables mediante [export_handbook.py](../../scripts/export_handbook.py).
+Consulta el [mapa de cobertura](roadmap_cobertura.md) para el alcance de los casos
+públicos de gravedad y radiometría. Las guías de [Carson Sink](../guides/es/carson_sink_gravity.md)
+y [Hydraulic y Tellus A9](../guides/es/hydraulic_radiometry.md) muestran los recorridos
+sobre los datos de campo. Los índices de [cuadernos Python](../../notebooks/README.es.md)
+y [ejemplos de API](../../examples/manual/api/README.es.md) reúnen las rutas ejecutables
+sin QGIS y ofrecen navegación EN/ES/PT.
 
 Los documentos históricos siguientes se conservan sin recortar. Su detalle no
 es idéntico entre idiomas; el manual práctico es la referencia común sincronizada.

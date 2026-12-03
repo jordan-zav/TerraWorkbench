@@ -46,7 +46,7 @@ La caché guarda hasta 32 MiB de imágenes por perfil de QGIS. En **Configuraci�
 | QC | Comprobaciones de integridad y calidad de observaciones |
 | Validación | Evidencia de que una operación satisface criterios definidos para un uso |
 
-Consultar también la [estructura del repositorio](../../guides/repository_structure.md) y la [regla de evidencia](../../handbook/README.md).
+Consultar también la [estructura del repositorio](../../guides/repository_structure.md) y la [manual práctico](../../handbook/handbook_es.md).
 
 ## Implementación relacionada
 

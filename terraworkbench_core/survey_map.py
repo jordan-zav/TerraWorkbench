@@ -75,6 +75,13 @@ def _key(name):
     return re.sub(r"[^a-z0-9]", "", name.casefold())
 
 
+_STATION_HEADERS = {"stationid", "stationcode", "stationnumber", "circuit", "circuitid"}
+
+
+def _station_mode(line, names):
+    return not line or any(_key(name) in _STATION_HEADERS for name in names)
+
+
 def survey_map_channels(store, database_id):
     """Resolve configured channels, import roles and unambiguous header aliases."""
     database = next(row for row in store.databases() if row["id"] == database_id)
@@ -103,7 +110,7 @@ def survey_map_channels(store, database_id):
         find("x"),
         find("y"),
         geometry.get("crs") or metadata.get("crs"),
-        find("line", ("lineandsegment", "flightline", "flightlineid")),
+        find("line", ("lineandsegment", "flightline", "flightlineid", "circuit", "circuitid")),
         find("fiducial", ("fid", "fiducial", "fiducialnumber", "sampleorder")),
         find("time"),
         find("date", ("year", "surveyyear", "surveydate", "acquisitiondate")),
@@ -435,6 +442,15 @@ def build_survey_map(
 
     detected, metadata = survey_map_channels(store, database_id)
     channels = channels or detected
+    names = [row["name"] for row in store.channels(database_id)]
+    stations = _station_mode(channels.line, names)
+    station_id = next((name for name in names
+                       if _key(name) in {"stationid", "stationcode", "stationnumber"}), None)
+    overview_requested = bool(overview_budget)
+    if stations and overview_requested:
+        source_rows = next(row["rows"] for row in store.databases() if row["id"] == database_id)
+        if source_rows <= overview_budget:
+            overview_budget = None
     if not channels.x or not channels.y or channels.x == channels.y or not channels.crs:
         raise ValueError("Choose distinct X and Y channels and a valid CRS.")
     if max_gap_m is not None and (not np.isfinite(max_gap_m) or max_gap_m <= 0):
@@ -450,6 +466,7 @@ def build_survey_map(
                 channels.time,
                 channels.date,
                 channels.line_type,
+                station_id if stations else None,
                 *sample_columns,
             )
             if name
@@ -506,7 +523,7 @@ def build_survey_map(
     valid = np.isfinite(xy).all(axis=1)
     if not valid.any():
         raise ValueError("The survey has no valid coordinate pairs.")
-    labels = table[channels.line].to_pylist() if channels.line else []
+    labels = table[channels.line].to_pylist() if channels.line and not stations else []
     grouping = {}
     for index, value in enumerate(labels):
         if index % 4096 == 0:
@@ -514,14 +531,14 @@ def build_survey_map(
         name = _line_label(value)
         if name is not None:
             grouping.setdefault(name, []).append(index)
-    fiducial = numeric(channels.fiducial) if channels.fiducial else None
-    time = _time_order(table[channels.time].to_pylist()) if channels.time else None
+    fiducial = numeric(channels.fiducial) if channels.fiducial and not stations else None
+    time = _time_order(table[channels.time].to_pylist()) if channels.time and not stations else None
     dates = (
         table[channels.date or channels.time].to_pylist()
-        if channels.date or channels.time
+        if (channels.date or channels.time) and not stations
         else None
     )
-    types = table[channels.line_type].to_pylist() if channels.line_type else None
+    types = table[channels.line_type].to_pylist() if channels.line_type and not stations else None
 
     lines, segmented, sample_steps = {}, {}, []
     for name, rows in grouping.items():
@@ -575,7 +592,7 @@ def build_survey_map(
                 "types": [types[i] for i in indexes] if types else [],
             }
             pieces[name] = parts
-    direction = _positive_metadata(metadata, "LINE_DIRECTION")
+    direction = None if stations else _positive_metadata(metadata, "LINE_DIRECTION")
     line_metadata = metadata.get("line_metadata", {})
     classes = _classify(lines, line_metadata, direction)
     segments, geometries = [], []
@@ -632,8 +649,10 @@ def build_survey_map(
         replace(segment, spacing_m=local_spacing.get(segment.line))
         for segment in segments
     ]
-    nominal_line = _positive_metadata(metadata, "LINE_SPACING")
+    nominal_line = None if stations else _positive_metadata(metadata, "LINE_SPACING")
     plan = _boundary_plan(segments, measured, nominal_line, nominal_sample)
+    if stations:
+        plan = replace(plan, stations=True)
     if boundary_builder is None:
         boundary_builder = _shapely_boundary
     check_cancel()
@@ -680,8 +699,27 @@ def build_survey_map(
         "boundary_simplify_m": plan.simplify_m,
         "max_gap_m": max_gap_m,
     }
+    if stations:
+        area = getattr(boundary, "area_km2", None)
+        if area is None and hasattr(boundary, "area"):
+            area = boundary.area * factor**2 / 1e6
+        station_count = None
+        if not overview_budget:
+            ids = table[station_id].filter(pa.array(valid)) if station_id else None
+            if ids is not None and not ids.null_count:
+                from pyarrow.compute import count_distinct
+
+                station_count = count_distinct(ids).as_py()
+            else:
+                station_count = len(np.unique(valid_xy, axis=0))
+        summary.update(
+            survey_geometry="stations", station_count=station_count, station_area_km2=area,
+            boundary_method="station_convex_hull", boundary_simplify_m=None,
+        )
+    if overview_requested:
+        summary["overview_vertices"] = len(valid_xy)
     if overview_budget:
-        summary.update(overview=True, overview_vertices=len(valid_xy))
+        summary["overview"] = True
         if getattr(boundary, "method", None) == "convex_hull_overview":
             summary.update(
                 boundary_method=boundary.method,
@@ -713,6 +751,7 @@ class BoundaryPlan:
     simplify_m: float
     degenerate_buffer_m: float
     concavity: float = 0.3
+    stations: bool = False
 
 
 def _boundary_plan(segments, measured, declared, sample_step):
@@ -779,6 +818,11 @@ def _shapely_boundary(lines, samples, plan, factor):
     from shapely import MultiPoint, affinity, concave_hull, union_all
     from shapely.geometry import LineString, MultiPolygon, Polygon
 
+    if plan.stations:
+        boundary = MultiPoint(samples).convex_hull
+        if boundary.geom_type != "Polygon":
+            return MultiPolygon()
+        return affinity.scale(boundary, 1 / factor, 1 / factor, origin=(0, 0)) if factor != 1 else boundary
     if lines and plan.spacing_m:
         boundary = union_all(
             [

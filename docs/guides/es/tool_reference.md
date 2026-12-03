@@ -818,7 +818,7 @@ Calcula eU/eTh, eU/K y eTh/K con denominadores locales o muestras acumuladas.
 | Campo | Detalle |
 |---|---|
 | Ubicación | Herramientas > Trabajo conectado del levantamiento… > Razones de radioelementos |
-| Entradas | K, eU y eTh calibrados, umbrales y líneas para acumular. |
+| Entradas | K, eU y eTh calibrados, umbrales y líneas para acumular. Define umbrales por elemento y muestra en ambos modos. |
 | Salidas | Tres canales de razones y cantidad de muestras de ventana opcional. |
 | Cuándo usarla | Compara proporciones de radioelementos con soporte suficiente. |
 | Riesgo o error común | Los denominadores bajos o huecos reducen el soporte. Revisa qué umbrales se alcanzaron. |
@@ -947,7 +947,7 @@ Interpola el canal elegido del levantamiento en una malla métrica regular y pub
 | Campo | Detalle |
 |---|---|
 | Ubicación | Herramientas > Trabajo conectado del levantamiento… > Interpolar todo el levantamiento |
-| Entradas | Campo versionado (U), x/y (m), SRC métrico, espaciado y ajustes de interpolación/cobertura. |
+| Entradas | Campo versionado (U), x/y (m), SRC métrico, espaciado y ajustes de interpolación/cobertura. El filtro opcional en línea requiere identificadores de línea, tiempo de adquisición en segundos y un ancho impar en muestras. |
 | Salidas | Grilla GeoTIFF, artefacto interno y campo interpolado alineado por fila (U). |
 | Cuándo usarla | Tras corregir y nivelar en la receta, grillar el campo aceptado antes de micronivelar o filtrar grillas. |
 | Riesgo o error común | La receta usa cobertura declarada y selección opcional de sensor; espaciado fino no recupera geología no muestreada. |

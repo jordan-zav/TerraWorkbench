@@ -1,4 +1,8 @@
 """Static aliases for the lazy public facade; signatures come from kernels."""
+from .potential_forward import polygon_magnetic_2d as polygon_magnetic_2d
+from .potential_forward import forward_profile as forward_profile
+from .potential_forward import export_forward_profile as export_forward_profile
+# The re-export includes SurveyStore.append_file with its implementation signature.
 from .survey_store import SurveyStore as SurveyStore
 from .survey_text_import import ColumnSpec as ColumnSpec
 from .survey_text_import import TextImportOptions as TextImportOptions
@@ -20,6 +24,8 @@ from .gridding_methods import BidirectionalGridder as BidirectionalGridder
 from .gridding_methods import SincGridder as SincGridder
 from .filter_recipes import apply_proposals as apply_proposals
 from .source_depth import euler_profile as euler_profile
+from .worms import connect_worms as connect_worms
+from .depth_robustness import robust_depth_grid as robust_depth_grid
 from .source_depth import werner_profile as werner_profile
 from .source_depth import spi_profile as spi_profile
 from .inversion import run_inversion_workflow as run_inversion_workflow
@@ -36,6 +42,11 @@ from .inversion_viewer import section_table as section_table
 from .inversion_viewer import section_quads as section_quads
 from .inversion_viewer import fit_diagnostics as fit_diagnostics
 from .inversion_viewer import load_fit_diagnostics as load_fit_diagnostics
+from .inversion_viewer import compare_transect as compare_transect
+from .inversion_viewer import recorded_support as recorded_support
+from .inversion_viewer import require_metric_crs as require_metric_crs
+from .inversion_viewer import save_transect_support as save_transect_support
+from .inversion_viewer import transect_fit as transect_fit
 from .lineaments import extract as extract_lineaments
 from .lineaments import MirageUnavailable as MirageUnavailable
 from .survey_jobs import create_survey_job as create_survey_job

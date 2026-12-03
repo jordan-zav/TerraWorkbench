@@ -30,6 +30,24 @@ REQUIRED_METADATA = (
 )
 
 PLUGIN_FILES = (
+    "docs/validation/measured_gradiometry_inventory.md",
+    "docs/guides/images/potential-forward-desktop-en.png",
+    "docs/guides/images/potential-forward-desktop-es.png",
+    "docs/guides/images/potential-forward-desktop-pt.png",
+    "docs/guides/images/potential-forward-qgis-en.png",
+    "docs/guides/images/potential-forward-qgis-es.png",
+    "docs/guides/images/potential-forward-qgis-pt.png",
+    "docs/guides/assets/potential_structure/walkthrough-lines.json",
+    "docs/guides/assets/potential_structure/walkthrough-werner.tif",
+    "docs/guides/assets/potential_structure/walkthrough-profile.json",
+    "terraworkbench_core/potential_forward.py",
+    "ui/potential_forward_editor.py",
+    "docs/guides/potential_forward_en.md",
+    "docs/guides/potential_forward_es.md",
+    "docs/guides/potential_forward_pt.md",
+    "algorithms/potential_structure.py",
+    "terraworkbench_core/worms.py",
+    "terraworkbench_core/depth_robustness.py",
     "terraworkbench_core/survey_properties.py",
     "ui/survey_properties_dialog.py",
     "terraworkbench_core/database_operations.py",
@@ -41,6 +59,7 @@ PLUGIN_FILES = (
     "ui/database_tools_dialog.py",
     "scripts/run_notebooks.py",
     "scripts/prepare_kemess.py",
+    "scripts/prepare_hydraulic_radiometry.py",
     "terraworkbench_core/channel_operations.py",
     "ui/channel_operation_dialog.py",
     "ui/channel_histogram_dialog.py",
@@ -76,6 +95,7 @@ PLUGIN_FILES = (
     "terraworkbench_core/gravity_tide.py",
     "terraworkbench_core/survey_job_radiometry.py",
     "ui/inversion_viewer.py",
+    "ui/inversion_transect.py",
     "ui/inversion_review.py",
     "qgis_plugin/inversion_layers.py",
     "qgis_plugin/inversion_viewer_service.py",
@@ -291,6 +311,10 @@ def runtime_document(relative: str) -> bool:
         or path.parts[:3] == ("docs", "manuals", "assets") and path.suffix == ".svg"
         or path.parts[:2] == ("docs", "guides")
         and path.suffix in (".md", ".txt")
+        or path.parts[:4] == ("docs", "guides", "assets", "potential_structure")
+        and path.suffix == ".png"
+        or path.parts[:4] == ("docs", "guides", "assets", "transect")
+        and path.suffix in (".png", ".npz", ".json")
     )
 
 
@@ -348,7 +372,10 @@ def validate_source() -> list[str]:
     if (
         f"Version {version}" not in readme
         or f"version-{version}-2563eb" not in readme
-        or (f"Version **{version}** is the current release" not in readme)
+        or not any(
+            f"Version **{version}** is the {status}" in readme
+            for status in ("current release", "local release candidate")
+        )
     ):
         errors.append("README version markers do not match metadata.txt")
     if not general.get("changelog", "").lstrip().startswith(version):

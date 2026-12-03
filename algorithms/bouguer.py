@@ -3,14 +3,14 @@
 import numpy as np
 from qgis.core import QgsProcessingParameterNumber
 
-from .base import RasterAlgorithmBase
+from .gravity_corrections import GravityCorrectionBase
 from ..terraworkbench_core.gravity_corrections import bouguer_plate_correction
 from ..qgis_plugin.dependencies import import_harmonica
 from ..qgis_plugin.qgis_compat import PROCESSING_NUMBER_DOUBLE
-from ..qgis_plugin.raster_io import nodata_mask, write_geotiff
+from ..qgis_plugin.raster_io import nodata_mask
 
 
-class BouguerCorrectionAlgorithm(RasterAlgorithmBase):
+class BouguerCorrectionAlgorithm(GravityCorrectionBase):
     """Calculate the gravitational effect of topography in mGal."""
     processing_domain = "PHYSICAL MODEL / SPATIAL GRID"
     implementation_details = (
@@ -67,10 +67,10 @@ class BouguerCorrectionAlgorithm(RasterAlgorithmBase):
             ),
             dtype=np.float64,
         )
-        output_nodata = grid.nodata if grid.nodata is not None else -99999.0
-        values[mask] = output_nodata
         feedback.setProgress(80)
-        write_geotiff(output, values, grid, "Bouguer correction (mGal)", output_nodata)
+        self.output_values(
+            output, values, grid, f"Bouguer slab correction ({density_crust / 1000:g} g/cm³, mGal)", mask
+        )
         feedback.setProgress(100)
         return {self.OUTPUT: output}
 
@@ -78,5 +78,5 @@ class BouguerCorrectionAlgorithm(RasterAlgorithmBase):
         return self.tr(
             "Calculates the gravitational effect of topography using the infinite "
             "Bouguer plate approximation implemented by Harmonica. Input heights "
-            "must be geometric heights in metres; output units are mGal."
+            "must be elevations in metres relative to the declared reduction datum; output units are mGal."
         )

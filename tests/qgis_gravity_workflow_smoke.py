@@ -89,6 +89,7 @@ def public_csv(compressed, destination):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work", required=True, type=Path)
+    parser.add_argument("--profile", type=Path, help="Use this isolated QGIS settings directory")
     parser.add_argument("--public", type=Path, help="Optional Southern Africa v1 CSV.xz")
     parser.add_argument("--images", type=Path)
     parser.add_argument("--filter-forms-only", action="store_true",
@@ -102,8 +103,8 @@ def main():
     args = parser.parse_args()
     args.work.mkdir(parents=True, exist_ok=True)
     run = Path(mkdtemp(prefix=f"gravity-{args.language}-", dir=args.work))
-    profile = run / "profile"
-    profile.mkdir()
+    profile = args.profile or run / "profile"
+    profile.mkdir(parents=True, exist_ok=True)
     os.environ.update(QT_QPA_PLATFORM="offscreen", QGIS_CUSTOM_CONFIG_PATH=str(profile),
                       QGIS_AUTH_DB_DIR_PATH=str(profile), NUMBA_NUM_THREADS="2")
     sys.path[:0] = [str(ROOT), str(Path(os.environ["QGIS_PREFIX_PATH"]) / "python/plugins")]
@@ -667,6 +668,8 @@ def exercise_tide_and_network(owner, store, capture):
     network_details, network = run_case(network_db, job, form, "network")
     assert network_details["network"]["flagged_rows"] == 1
     assert job.network_table.rowCount() == 17 and job.network_table.item(0, 0).text() == "11"
+    assert job.network_table.columnCount() == 7
+    assert {"leverage", "station_readings"} <= network.keys()
     np.testing.assert_array_equal(np.flatnonzero(network["outlier"] == 1), [10])
     stations = read_channels(store, network_db, ["station_id"])["station_id"]
     truth = {"A": 978020, "B": 978022, "R1": 978021.25, "R2": 978019.75}

@@ -8,6 +8,19 @@ from compat.text_import import (ColumnSpec, TextImportOptions, arrow_batches, in
                          parsed_rows, preview, suggest_columns)
 
 
+def test_sparse_initial_occupations_keep_navigation_header(tmp_path):
+    source = tmp_path / "occupations.csv"
+    source.write_text(
+        "station_id,circuit_id,time_s,x,y,a,b,c,d,e,f,g\n"
+        + "".join(f"{i},C1,{i},500000,4300000,,,,,,,\n" for i in range(7))
+        + "".join(f"{i},C1,{i},500100,4300100,1,2,3,4,5,6,7\n" for i in range(7, 50)),
+        encoding="utf-8",
+    )
+    options, _, _ = inspect_text(source)
+    assert (options.header_row, options.data_row) == (1, 2)
+    assert len(list(parsed_rows(source, options))) == 50
+
+
 @pytest.mark.parametrize("separator", [",", ";", "\t", "|"])
 def test_detect_metadata_header_roles_and_separator(tmp_path, separator):
     path = tmp_path / "survey.txt"
@@ -321,3 +334,17 @@ def test_ambiguous_roles_and_large_identifiers(tmp_path):
 def test_invalid_configuration(options):
     with pytest.raises(ValueError):
         options.validate()
+
+
+@pytest.mark.parametrize(("last", "kind"), [
+    ("10020", "integer"), ("-9223372036854775808", "integer"),
+    ("9223372036854775807", "integer"), ("", "integer"),
+    ("001", "text"), ("L10", "text"), ("Tie_1", "text"),
+    ("1010.1", "text"), ("9223372036854775808", "text"),
+])
+def test_inspect_checks_line_ids_beyond_preview(tmp_path, last, kind):
+    path = tmp_path / "line.csv"
+    path.write_text("linea,x,y\n" + "10010,10,20\n" * 110 + f"{last},11,21\n", encoding="utf-8")
+    options, _, _ = inspect_text(path)
+    assert options.columns[0].role == "line"
+    assert options.columns[0].data_type == kind

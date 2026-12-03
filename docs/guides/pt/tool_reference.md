@@ -818,7 +818,7 @@ Calcula eU/eTh, eU/K e eTh/K com denominadores locais ou amostras acumuladas.
 | Campo | Detalhe |
 |---|---|
 | Localização | Ferramentas > Trabalho conectado do levantamento… > Razões de radioelementos |
-| Entradas | K, eU e eTh calibrados, limiares e linhas para acumulação. |
+| Entradas | K, eU e eTh calibrados, limiares e linhas para acumulação. Defina limiares por elemento e amostra nos dois modos. |
 | Saídas | Três canais de razões e contagem opcional de amostras na janela. |
 | Quando usar | Compare proporções de radioelementos com suporte suficiente. |
 | Risco ou erro comum | Denominadores baixos ou lacunas reduzem o suporte. Confira quais limiares foram atingidos. |
@@ -934,7 +934,7 @@ Interpola o canal escolhido do levantamento em uma malha métrica regular e publ
 | Campo | Detalhe |
 |---|---|
 | Localização | Ferramentas > Trabalho conectado do levantamento… > Interpolar todo o levantamento |
-| Entradas | Campo versionado (U), x/y (m), SRC métrico, espaçamento e ajustes de interpolação/cobertura. |
+| Entradas | Campo versionado (U), x/y (m), SRC métrico, espaçamento e ajustes de interpolação/cobertura. O filtro opcional ao longo da linha requer identificadores de linha, tempo de aquisição em segundos e largura ímpar em amostras. |
 | Saídas | Grade GeoTIFF, artefato interno e campo interpolado alinhado por linha (U). |
 | Quando usar | Após corrigir e nivelar na receita, interpolar o campo aceito antes de micronivelar ou filtrar grades. |
 | Risco ou erro comum | A receita usa cobertura declarada e seleção opcional de sensor; espaçamento fino não recupera geologia não amostrada. |

@@ -50,6 +50,11 @@ def qgis_overview_boundary(_lines, samples, plan, factor, *, canceled=None):
     coverage = QgsGeometry.fromMultiPointXY(
         [QgsPointXY(float(x / factor), float(y / factor)) for x, y in samples]
     ).convexHull()
+    if plan.stations:
+        area = coverage.area() * factor**2 / 1e6
+        if not area:
+            coverage = QgsGeometry.fromWkt("MULTIPOLYGON EMPTY")
+        return SimpleNamespace(wkb=bytes(coverage.asWkb()), area_km2=area)
     if coverage.area() <= 0:
         coverage = coverage.buffer(plan.degenerate_buffer_m / factor, 8)
     return SimpleNamespace(wkb=bytes(coverage.asWkb()), method="convex_hull_overview")
@@ -68,6 +73,8 @@ def qgis_boundary(lines, samples, plan, factor, *, canceled=None):
     from qgis.PyQt.QtGui import QTransform
     from ..terraworkbench_core.survey_map import _coverage_rings
 
+    if plan.stations:
+        return qgis_overview_boundary(lines, samples, plan, factor, canceled=canceled)
     if lines and plan.spacing_m:
         buffers = []
         for xy, radius in zip(lines, plan.line_buffer_m):
@@ -390,16 +397,17 @@ def write_survey_geopackage(store, database_id, survey, canceled=None, progress=
             if segments:
                 write(create(name, ogr.wkbLineString, line_fields), line_rows(segments))
                 keys.append(name)
-        boundary = ogr.ForceToMultiPolygon(
-            ogr.CreateGeometryFromWkb(survey.boundary.wkb)
-        )
-        write(
-            create(
-                "survey_boundary", ogr.wkbMultiPolygon, [("summary", ogr.OFTString)]
-            ),
-            [(boundary, (json.dumps(survey.summary),))],
-        )
-        keys.append("survey_boundary")
+        if survey.summary.get("station_area_km2") != 0:
+            boundary = ogr.ForceToMultiPolygon(
+                ogr.CreateGeometryFromWkb(survey.boundary.wkb)
+            )
+            write(
+                create(
+                    "survey_boundary", ogr.wkbMultiPolygon, [("summary", ogr.OFTString)]
+                ),
+                [(boundary, (json.dumps(survey.summary),))],
+            )
+            keys.append("survey_boundary")
         fields = []
         labels = {row["name"]: row.get("display_name", row["name"])
                   for row in store.channels(database_id)}
@@ -569,6 +577,7 @@ def add_survey_map(
     from ..ui.i18n import language
 
     path, keys, summary = package
+    stations = summary.get("survey_geometry") == "stations"
     names = {
         "flight_lines": ("Flight lines", "Líneas de vuelo", "Linhas de voo"),
         "tie_lines": ("Tie lines", "Líneas de control", "Linhas de controle"),
@@ -578,7 +587,8 @@ def add_survey_map(
             "Contorno del levantamiento",
             "Limite do levantamento",
         ),
-        "samples": ("Samples", "Muestras", "Amostras"),
+        "samples": ("Stations", "Estaciones", "Estações") if stations
+        else ("Samples", "Muestras", "Amostras"),
     }
     locale = {"en": 0, "es": 1, "pt": 2}.get(language(), 0)
     root = project.layerTreeRoot()
@@ -682,14 +692,15 @@ def add_survey_map(
                 QgsMarkerSymbol.createSimple(
                     {
                         "name": "circle",
-                        "color": "54,91,107,135",
+                        "color": "46,108,148,215" if stations else "54,91,107,135",
                         "outline_style": "no",
-                        "size": "0.85",
+                        "size": "2.0" if stations else "0.85",
                     }
                 )
             )
-            layer.setScaleBasedVisibility(True)
-            layer.setMinimumScale(50000)
+            if not stations:
+                layer.setScaleBasedVisibility(True)
+                layer.setMinimumScale(50000)
         layers[key] = layer
 
     group = root.insertGroup(0, name)
@@ -699,7 +710,7 @@ def add_survey_map(
         project.addMapLayer(layer, False)
         node = group.addLayer(layer)
         node.setExpanded(False)
-        node.setItemVisibilityChecked(key != "samples")
+        node.setItemVisibilityChecked(stations or key != "samples")
     for previous in previous_groups:
         owned = []
         for node in previous.findLayers():

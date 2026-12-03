@@ -19,7 +19,8 @@ from qgis.gui import QgsMapCanvas, QgsMapToolEmitPoint, QgsMapToolIdentify, QgsR
 from qgis.PyQt.QtGui import QColor
 
 from .host_errors import host_error
-from .i18n import translate, inversion_property_label
+from .i18n import translate, inversion_property_label, language
+from .inversion_transect import CAPTIONS, create_transect_widget
 from .inversion_review import (
     ColorBar, ConvergencePlot, ComparisonDiagnostics, SectionAxis,
     fit_outcome, plain_label, review_rows, review_tooltip,
@@ -179,6 +180,50 @@ class ResidualMapTool(QgsMapToolIdentify):
         self.deleteLater()
 
 
+class TransectMapTool(QgsMapToolEmitPoint):
+    """Capture a survey CRS polyline for the linked transect tab."""
+
+    def __init__(self, viewer):
+        super().__init__(viewer.iface.mapCanvas())
+        self.viewer = viewer
+        self.previous = self.canvas().mapTool()
+        self.points = []
+        self.band = QgsRubberBand(self.canvas())
+        self.band.setColor(QColor("#e65100"))
+        self.band.setWidth(2)
+
+    def canvasReleaseEvent(self, event):
+        if event.button() == Qt.RightButton:
+            self.finish()
+            return
+        point = self.toMapCoordinates(event.pos())
+        transform = QgsCoordinateTransform(
+            self.canvas().mapSettings().destinationCrs(),
+            QgsCoordinateReferenceSystem(self.viewer.model.crs), QgsProject.instance())
+        survey = transform.transform(point)
+        self.band.addPoint(point)
+        self.points.append([survey.x(), survey.y()])
+
+    def finish(self):
+        points = list(self.points)
+        self.viewer.stop_pick()
+        if len(points) >= 2:
+            self.viewer.transect.set_polyline(points)
+
+    def keyPressEvent(self, event):
+        if event.key() == Qt.Key_Escape:
+            self.viewer.stop_pick()
+
+    def dispose(self):
+        self.band.reset()
+        self.canvas().scene().removeItem(self.band)
+        if self.canvas().mapTool() is self:
+            self.canvas().unsetMapTool(self)
+            if self.previous:
+                self.canvas().setMapTool(self.previous)
+        self.deleteLater()
+
+
 class InversionViewerDock(QDockWidget):
     """Open saved results, select properties and explore exact cell sections."""
 
@@ -231,6 +276,19 @@ class InversionViewerDock(QDockWidget):
             self.tabs.addTab(page, translate(title))
             return QVBoxLayout(body) if body.layout() is None else body.layout()
         tab("Model", widget)
+        from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg
+        from qgis.PyQt import QtWidgets
+        from ..terraworkbench_core import api as core_api
+        self.transect = create_transect_widget(
+            QtWidgets, FigureCanvasQTAgg, core_api, language=language(),
+            parent=self, on_cursor=self.show_transect_cursor)
+        locale = {"en": 0, "es": 1, "pt": 2}.get(language(), 0)
+        self.tabs.addTab(self.transect, CAPTIONS["Transect"][locale])
+        self.transect_pick_button = QPushButton(
+            ("Capture transect on QGIS map", "Capturar transecto en mapa QGIS",
+             "Capturar transecto no mapa QGIS")[locale], self.transect)
+        self.transect.form.addRow(self.transect_pick_button)
+        self.transect_pick_button.clicked.connect(self.start_transect_pick)
         self.setWidget(root)
         self.setMinimumWidth(360)
         self.choose = QPushButton(translate("Choose inversion result"))
@@ -444,12 +502,15 @@ class InversionViewerDock(QDockWidget):
         layout.addLayout(axis_row)
         self.section_colors = ColorBar()
         layout.addWidget(self.section_colors)
+        self.tabs.removeTab(self.tabs.indexOf(self.transect))
+        self.tabs.addTab(self.transect, CAPTIONS["Transect"][locale])
         self.readout = QLabel(translate("Move over map or section to inspect a cell"))
         self.readout.setWordWrap(True)
         root_layout.addWidget(self.readout)
         self.status = QLabel()
         self.status.setWordWrap(True)
         root_layout.addWidget(self.status)
+        self.tabs.currentChanged.connect(self._show_section_preview)
         self.splitter.setSizes([310, 450])
         from qgis.gui import QgsVertexMarker
         self.map_marker = QgsVertexMarker(self.iface.mapCanvas())
@@ -461,6 +522,7 @@ class InversionViewerDock(QDockWidget):
             marker.setPenWidth(2)
             marker.hide()
         self.iface.mapCanvas().xyCoordinates.connect(self.probe_map)
+        self.iface.mapCanvas().xyCoordinates.connect(self.probe_transect_map)
         self.canvas.xyCoordinates.connect(self.probe_section)
         self.timer = QTimer(self)
         self.timer.setSingleShot(True)
@@ -540,6 +602,14 @@ class InversionViewerDock(QDockWidget):
             self.color_states.clear()
             self.observations.setChecked(False)
             self.model, self.path, self.folder, self.review = model, path, folder, review
+            from ..terraworkbench_core.inversion_viewer import load_fit_diagnostics
+            try:
+                transect_fit_data = load_fit_diagnostics(folder, model_crs=model.crs)
+            except (ValueError, OSError) as error:
+                transect_fit_data = None
+                self.status.setText(host_error(error))
+            self.transect.set_result(model, transect_fit_data,
+                                     next(iter(model.properties)), folder)
             self.history_button.setEnabled(True)
             # Persist from the first render, even before the project has a name.
             # Moving the result folder together with a relative-path QGIS project
@@ -613,6 +683,9 @@ class InversionViewerDock(QDockWidget):
         """Refresh all visible section properties and their physical color limits."""
         if self.model is None or self.property.currentData() is None:
             return
+        self.transect.key = self.property.currentData()
+        if self.transect.polyline is not None:
+            self.transect.apply()
         self.reset_color_limits()
         self.queue_horizontal()
         selected = self.vertical_plane
@@ -758,6 +831,17 @@ class InversionViewerDock(QDockWidget):
                                            self.iface.mapCanvas().mapSettings().destinationCrs(), QgsProject.instance())
         self.map_marker.setCenter(transform.transform(QgsPointXY(float(xyz[0]), float(xyz[1]))))
         self.map_marker.show()
+
+    def show_transect_cursor(self, hit):
+        """Link a stable source observation to the existing QGIS map marker."""
+        from qgis.core import QgsPointXY
+        xyz = hit["xyz"]
+        transform = QgsCoordinateTransform(
+            QgsCoordinateReferenceSystem(self.model.crs),
+            self.iface.mapCanvas().mapSettings().destinationCrs(), QgsProject.instance())
+        self.map_marker.setCenter(transform.transform(QgsPointXY(float(xyz[0]), float(xyz[1]))))
+        self.map_marker.show()
+        self.readout.setText(f"ID {hit['observation_id']} · X {xyz[0]:.3f} · Y {xyz[1]:.3f} · d {hit['distance']:.3f} m")
 
     def hide_probe(self):
         self.map_marker.hide()
@@ -1313,6 +1397,36 @@ class InversionViewerDock(QDockWidget):
         self.tool = SectionMapTool(self, line)
         self.iface.mapCanvas().setMapTool(self.tool)
 
+    def _show_section_preview(self, _index):
+        # The transect has its own linked plot, status and observation readout.
+        visible = self.tabs.currentWidget() is not self.transect
+        for widget in (self.section_panel, self.readout, self.status):
+            widget.setVisible(visible)
+
+    def start_transect_pick(self):
+        if self.model is None or not QgsCoordinateReferenceSystem(self.model.crs).isValid():
+            self.status.setText(translate("Map picking requires a valid survey CRS"))
+            return
+        self.stop_pick()
+        self.tool = TransectMapTool(self)
+        self.iface.mapCanvas().setMapTool(self.tool)
+
+    def probe_transect_map(self, point):
+        data = self.transect.profile
+        if self.model is None or data is None or not len(data["row"]):
+            return
+        try:
+            transform = QgsCoordinateTransform(
+                self.iface.mapCanvas().mapSettings().destinationCrs(),
+                QgsCoordinateReferenceSystem(self.model.crs), QgsProject.instance())
+            xy = transform.transform(point)
+            distance = np.linalg.norm(data["xyz"][:, :2] - [xy.x(), xy.y()], axis=1)
+            index = int(np.argmin(distance))
+            if distance[index] <= self.transect.tolerance.value():
+                self.transect.select_row(index)
+        except (ValueError, RuntimeError):
+            return
+
     def stop_pick(self):
         """Restore the previous canvas interaction and remove the preview line."""
         if self.tool:
@@ -1423,6 +1537,7 @@ class InversionViewerDock(QDockWidget):
         self.disposed = True
         self.project_cleared()
         self.iface.mapCanvas().xyCoordinates.disconnect(self.probe_map)
+        self.iface.mapCanvas().xyCoordinates.disconnect(self.probe_transect_map)
         self.canvas.xyCoordinates.disconnect(self.probe_section)
         self.iface.mapCanvas().scene().removeItem(self.map_marker)
         self.canvas.scene().removeItem(self.section_marker)

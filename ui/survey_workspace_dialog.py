@@ -1,5 +1,6 @@
 """Survey project manager. Long I/O runs on a cancellable worker thread."""
 
+from dataclasses import replace
 from pathlib import Path
 import json
 import csv
@@ -8,7 +9,7 @@ from html import escape
 from threading import Event
 import weakref
 
-from qgis.PyQt.QtCore import QSettings, QThread, pyqtSignal
+from qgis.PyQt.QtCore import QSettings, QThread, QTimer, pyqtSignal
 from qgis.PyQt.QtWidgets import (
     QAbstractItemView,
     QComboBox,
@@ -46,6 +47,7 @@ from ..terraworkbench_core.survey_explorer import (
     survey_group_values,
     compare_survey_profiles,
 )
+from .i18n import APPEND_DATABASE_ACTION
 from .survey_profile_widget import SurveyProfileWidget
 from .survey_sheet import (
     SurveySheetModel, background, channel_description, channel_tooltip, channel_label, line_label, line_spans, tr,
@@ -945,6 +947,7 @@ class SurveyWorkspaceDialog(QDialog):
 
         base = self.workspace_menus["database"]
         add(base, PROPERTIES_ACTION, self.survey_properties, 'survey_properties')
+        add(base, APPEND_DATABASE_ACTION, self.append_file, "append_file")
         for key, labels in (
             ("new_project", ("New project…", "Nuevo proyecto…", "Novo projeto…")),
             ("open_project", ("Open project…", "Abrir proyecto…", "Abrir projeto…")),
@@ -1875,6 +1878,78 @@ class SurveyWorkspaceDialog(QDialog):
         from ..qgis_plugin.qgis_compat import dispose_with_workers
 
         dispose_with_workers(self)
+
+    def append_file(self):
+        ids = self.selected_databases()
+        if not self.store or len(ids) != 1:
+            self.fail(tr("Select one survey database.", "Selecciona una base de levantamiento.",
+                         "Selecione um banco de levantamento."))
+            return
+        if self.worker is not None:
+            return
+        title = tr(*APPEND_DATABASE_ACTION)
+        path, _ = QFileDialog.getOpenFileName(
+            self, title, "",
+            tr("Survey text / Parquet", "Texto de levantamiento / Parquet", "Texto de levantamento / Parquet")
+            + " (*.csv *.tsv *.txt *.asc *.dat *.xyz *.parquet)",
+        )
+        if not path:
+            return
+        store, database = self.store, ids[0]
+        options = None
+        if Path(path).suffix.lower() != ".parquet":
+            from .text_import_dialog import TextImportDialog
+
+            wizard = TextImportDialog(path, self)
+            # Preserve legacy text channels when the destination used raw CSV.
+            destination = {c["name"]: c for c in store.channels(database, include_archived=True)}
+            try:
+                original = wizard.configuration().columns
+            except (ValueError, LookupError):
+                original = []
+            columns = [
+                replace(col, data_type="text") if destination.get(col.name, {}).get("data_type") == "string"
+                else col for col in original
+            ]
+            if columns != original:
+                wizard.set_columns(columns)
+                wizard.refresh_preview()
+            accepted = wizard.exec() == qt_enum(QDialog, "DialogCode", "Accepted")
+            options = wizard.options if accepted else None
+            wizard.deleteLater()
+            if not accepted:
+                return
+
+        def run(cancel, progress):
+            return store.append_file(database, path, text_options=options,
+                                     canceled=cancel, progress=progress)
+
+        def appended(result):
+            self._set_result(self.status, tr(
+                "Added {added:,} rows. Database total: {total:,}.",
+                "Se anexaron {added:,} filas. Total de la base: {total:,}.",
+                "Foram anexadas {added:,} linhas. Total do banco: {total:,}.",
+            ).format(added=result["rows_added"], total=result["rows"]))
+            QTimer.singleShot(0, refresh_map)
+
+        def refresh_map():
+            if self._dispose or self._close_requested or self.store is not store:
+                return
+            if self.worker is not None:
+                QTimer.singleShot(10, refresh_map)
+                return
+
+            def show(result):
+                if result[2] or result[3]:
+                    self._show_survey_maps(store, [result])
+
+            self.start(
+                lambda cancel, progress: self._try_survey_map(store, database, cancel, progress, automatic=True),
+                show,
+                tr("Refresh survey map", "Actualizar mapa del levantamiento", "Atualizar mapa do levantamento"),
+            )
+
+        self.start(run, appended, title)
 
     def import_files(self):
         if not self.store:
@@ -3171,8 +3246,6 @@ class SurveyWorkspaceDialog(QDialog):
         )
         if retry:
             # completed is emitted before finished; wait until start can own a new worker.
-            from qgis.PyQt.QtCore import QTimer
-
             def rebuild():
                 if self._dispose or self._close_requested:
                     return

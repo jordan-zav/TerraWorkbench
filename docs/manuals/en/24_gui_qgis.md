@@ -44,7 +44,7 @@ Figure 5. Actual offscreen capture of the bundled CC0 synthetic survey. It docum
 
 Offscreen rendering does not replace accessibility, interaction or display tests on each supported desktop. Running the engine does not require a visible application window.
 
-See [workbench guide](../../guides/geophysical_workbench_gui.md), [localisation](../../guides/localization.md), [capture API](../../guides/api_evidence.md) and [QGIS catalogue](../../reference/catalogues/qgis.md).
+See [workbench guide](../../guides/geophysical_workbench_gui.md), [localisation](../../guides/localization.md), [capture API](../../guides/api_evidence.md) and [QGIS catalogue](../../reference/catalogues/qgis_en.md).
 
 ![Actual 28-chapter reader captured through the offscreen API. The reader language does not change global user preferences.](../assets/en/manual_completo.png)
 

@@ -4,7 +4,7 @@
 
 ## Conteúdo dos exemplos
 
-Os [exemplos da API instalada](../../../examples/manual/api/README.md) usam os dados incluídos e aceitam --output. Também cobrem profundidade de fontes, inversão, interpolação em grade e o fluxo de Kemess por CSV. Siga o tutorial D para as capturas do QGIS.
+Os [exemplos da API instalada](../../../examples/manual/api/README.pt.md) usam os dados incluídos e aceitam --output. Também cobrem profundidade de fontes, inversão, interpolação em grade e o fluxo de Kemess por CSV. Siga o tutorial D para as capturas do QGIS.
 
 O [roteiro visual Search III / Kemess](../../guides/pt/search_iii_kemess.md) acompanha as observações magnéticas reais no QGIS, com pontos de controle, filtros RTP e Tilt separados e comparações com a CGG.
 
@@ -18,7 +18,11 @@ No repositório, com Core e extras necessários instalados:
 
 Cada destino precisa ser novo para preservar execuções anteriores. Escolher caminhos apropriados à máquina. Não copiar literalmente a pasta de outro usuário nem sobrescrever seu workspace.
 
-O [tutorial visual de gravimetria (em desenvolvimento)](../../guides/pt/gravity_workflow.md) percorre o trabalho conectado das leituras calibradas em CSV à grade filtrada, com verificações numéricas.
+O [tutorial visual de gravimetria](../../guides/pt/gravity_workflow.md) percorre o trabalho conectado das leituras calibradas em CSV à grade filtrada, com verificações numéricas.
+
+O [tutorial Carson Sink CG-5](../../guides/pt/carson_sink_gravity.md) usa ocupações de campo, uma rede multibase e reduções publicadas, e inverte um residual Airy local para obter contraste de densidade 3D.
+
+O [roteiro Hydraulic e Tellus A9](../../guides/pt/hydraulic_radiometry.md) acompanha dados reais de radiometria aérea, da importação e do controle de qualidade aos mapas de radioelementos e à composição ternária.
 
 ## Tutorial A. Base e canais
 
@@ -85,7 +89,7 @@ O ramo UAV usa outro workspace e evidência própria. Voo público já calibrado
 [Índice](README.md) · [Anterior](26_recursos_desarrollo.md) · [Próximo](28_evidencia_publicacion.md)
 
 
-As novas grades da cadeia usam o nome do canal ou resultado e sao agrupadas pelo rotulo da receita, ou nome do banco quando nao houver rotulo. Repeticoes colocam o contador no final de cada nome completo. Nomes e arquivos historicos sao preservados. Guias ilustrados estao no [indice de fluxos](../../guides/pt/README.md), com [cadernos Core](../../../notebooks/README.md) para execucao apenas Python.
+As novas grades da cadeia usam o nome do canal ou resultado e sao agrupadas pelo rotulo da receita, ou nome do banco quando nao houver rotulo. Repeticoes colocam o contador no final de cada nome completo. Nomes e arquivos historicos sao preservados. Guias ilustrados estao no [indice de fluxos](../../guides/pt/README.md), com [cadernos Core](../../../notebooks/README.pt.md) para execucao apenas Python.
 
 
 Os grupos de cada execução usam o rótulo da receita ou o nome do banco. Se o nome já existir, o novo grupo recebe um sufixo como (2); os grupos e nomes de camadas existentes são preservados.

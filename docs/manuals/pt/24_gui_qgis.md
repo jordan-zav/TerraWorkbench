@@ -44,7 +44,7 @@ Figura 5. Captura offscreen real dos dados sintéticos CC0 incluídos. Documenta
 
 Renderização offscreen não substitui testes de acessibilidade, interação e apresentação em cada desktop suportado. O motor não precisa de uma janela visível para executar.
 
-Ver [guia da interface](../../guides/geophysical_workbench_gui.md), [localização](../../guides/localization.md), [API de capturas](../../guides/api_evidence.md) e [catálogo QGIS](../../reference/catalogues/qgis.md).
+Ver [guia da interface](../../guides/geophysical_workbench_gui.md), [localização](../../guides/localization.md), [API de capturas](../../guides/api_evidence.md) e [catálogo QGIS](../../reference/catalogues/qgis_pt.md).
 
 ![Leitor real dos 28 capítulos capturado pela API offscreen. O idioma do leitor não altera as preferências globais do usuário.](../assets/pt/manual_completo.png)
 

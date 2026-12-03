@@ -2,7 +2,7 @@
 
 [English](../en/fuentes.md) · [Español](../es/fuentes.md) · [Português](../pt/fuentes.md)
 
-[Índice do manual](../es/README.md)
+[Índice do manual](README.md)
 
 ## Prioridade de fontes
 

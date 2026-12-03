@@ -535,8 +535,19 @@ def _suggest_unit(name, kind):
     return ""
 
 
+def _canonical_line_integer(token):
+    return (
+        re.fullmatch(r"[+-]?(?:0|[1-9][0-9]{0,18})", token) is not None
+        and -(2**63) <= int(token) < 2**63
+    )
+
+
 def suggest_columns(path, options):
-    """Infer from up to 100 records. IDs and leading-zero values stay text."""
+    """Sample ordinary fields and check all records for integer line identifiers."""
+    return _suggest_columns(path, options)
+
+
+def _suggest_columns(path, options, canceled=None):
     names = _header_names(path, options)
     if not names or any(not n for n in names) or len(set(names)) != len(names):
         # Still allow user-supplied replacement names in the wizard.
@@ -548,7 +559,7 @@ def suggest_columns(path, options):
                 names[i] += "_"
             seen.add(names[i])
     samples = [[] for _ in names]
-    iterator = records(path, options)
+    iterator = records(path, options, canceled=canceled)
     try:
         from itertools import islice
 
@@ -590,9 +601,35 @@ def suggest_columns(path, options):
         for i, key in enumerate(keys):
             if key in {"long", "lon", "longitude", "lat", "latitude"}:
                 roles[i] = ""
+    integer_lines = set()
+    if options.mode != "geosoft":
+        candidates = {
+            i: bool(samples[i]) for i, role in enumerate(roles)
+            if role == "line" and all(map(_canonical_line_integer, samples[i]))
+        }
+        if candidates:
+            iterator = records(path, options, canceled=canceled)
+            try:
+                for _, row in iterator:
+                    if len(row) != len(names):
+                        candidates.clear()
+                        break
+                    for i in tuple(candidates):
+                        token = row[i]
+                        if token in options.null_values:
+                            continue
+                        if _canonical_line_integer(token):
+                            candidates[i] = True
+                        else:
+                            del candidates[i]
+                    if not candidates:
+                        break
+            finally:
+                iterator.close()
+            integer_lines = {i for i, seen in candidates.items() if seen}
     result = []
-    for name, key, values, role in zip(names, keys, samples, roles):
-        kind = "text"
+    for i, (name, key, values, role) in enumerate(zip(names, keys, samples, roles)):
+        kind = "integer" if i in integer_lines else "text"
         if (
             values
             and role not in ("line", "sensor", "flight", "date", "line_type")
@@ -637,6 +674,11 @@ def suggest_columns(path, options):
 
 def inspect_text(path):
     """Return suggestions, warnings and numbered sample lines, never import."""
+    return _inspect_text(path)
+
+
+def _inspect_text(path, canceled=None):
+    _cancel(canceled)
     with Path(path).open("rb") as handle:
         raw = handle.read(SAMPLE_BYTES)
     warnings = [
@@ -694,7 +736,7 @@ def inspect_text(path):
             header = before[-1][0]
             options = TextImportOptions(encoding=encoding, mode="geosoft", header_row=header,
                 data_row=header+1, comments=("/",), null_values=("", "*"))
-            options.columns = suggest_columns(path, options)
+            options.columns = _suggest_columns(path, options, canceled)
             warnings.append("Geosoft XYZ: Line/Tie sections become XYZ line and XYZ line type channels; '*' is null. Review header and CRS.")
             return options, warnings, lines
     candidates = []
@@ -763,7 +805,7 @@ def inspect_text(path):
             options.data_row, options.header_row = number, 0
             possible = [
                 (n, r)
-                for n, r in parsed[max(0, index - 5) : index]
+                for n, r in parsed[:index]
                 if len(r) == len(row) and ratio(r) < 0.4 and len(set(r)) == len(r)
             ]
             if possible:
@@ -771,6 +813,15 @@ def inspect_text(path):
                     possible,
                     key=lambda item: (sum(bool(_role(v)) for v in item[1]), item[0]),
                 )[0]
+                # A sparse base occupation can precede the densest numeric run.
+                # Retain it when an explicit navigation header and a continuous
+                # block of compatible records establish the start unambiguously.
+                header_index = next(i for i, item in enumerate(parsed) if item[0] == options.header_row)
+                header_fields = parsed[header_index][1]
+                earlier = parsed[header_index + 1:index]
+                if (sum(bool(_role(v)) for v in header_fields) >= 2 and earlier
+                        and all(len(r) == len(row) and ratio(r) >= .2 for _, r in earlier)):
+                    options.data_row = earlier[0][0]
             comma_numbers = sum(
                 bool(re.fullmatch(r"[+-]?\d+,\d+(?:[eE][+-]?\d+)?", v))
                 for r in run
@@ -795,7 +846,7 @@ def inspect_text(path):
             "Sectioned XYZ suggested: slash-prefixed channel header, Line/Tie marker comments and '*' nulls. Review these settings; section markers do not create a missing line channel or assign a CRS."
         )
     try:
-        options.columns = suggest_columns(path, options)
+        options.columns = _suggest_columns(path, options, canceled)
     except (ValueError, UnicodeError, csv.Error) as error:
         warnings.append(str(error))
     return options, warnings, lines

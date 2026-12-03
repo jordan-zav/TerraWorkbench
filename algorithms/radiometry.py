@@ -5,14 +5,16 @@ from __future__ import annotations
 import json
 
 import numpy as np
-from osgeo import osr
+from osgeo import gdal, osr
 from qgis.core import (
     QgsProcessingException,
     QgsProcessingParameterBand,
     QgsProcessingParameterBoolean,
+    QgsProcessingParameterEnum,
     QgsProcessingParameterFileDestination,
     QgsProcessingParameterNumber,
     QgsProcessingParameterRasterLayer,
+    QgsProcessingParameterString,
 )
 
 from .base import RasterAlgorithmBase
@@ -29,7 +31,9 @@ from ..compat.radiometry import (
     spectral_unmix,
     terrestrial_dose_rate,
     ternary_rgb,
+    write_ternary_geotiff,
 )
+from ..qgis_plugin.processing_history import attach
 from ..qgis_plugin.raster_io import (
     nodata_mask,
     read_raster,
@@ -146,6 +150,8 @@ class RadiometryTernaryAlgorithm(RadiometryBase):
     LOWER = "LOWER_PERCENTILE"
     UPPER = "UPPER_PERCENTILE"
     NORMALIZE = "NORMALIZE"
+    STRETCH = "STRETCH"
+    LIMITS = "PHYSICAL_LIMITS"
 
     def name(self):
         return "radiometry_ternary"
@@ -161,6 +167,26 @@ class RadiometryTernaryAlgorithm(RadiometryBase):
         self.addParameter(QgsProcessingParameterNumber(self.UPPER, self.tr("Upper stretch percentile"), type=PROCESSING_NUMBER_DOUBLE, defaultValue=98.0, minValue=1.0, maxValue=100.0))
         self.addParameter(QgsProcessingParameterBoolean(self.NORMALIZE, self.tr("Normalize channel proportions"), defaultValue=False))
 
+        self.addParameter(QgsProcessingParameterEnum(
+            self.STRETCH, self.tr("Colour stretch"),
+            options=[self.tr("Percentile"), self.tr("Histogram equalization"), self.tr("Physical limits")],
+            defaultValue=0,
+        ))
+        self.addParameter(QgsProcessingParameterString(
+            self.LIMITS, self.tr("Physical limits: K min,max, eTh min,max, eU min,max"),
+            optional=True,
+        ))
+
+    @staticmethod
+    def masked_values(grid, band_number):
+        # GDAL masks can come from an internal mask, alpha or the band's NoData value.
+        dataset = gdal.Open(grid.source_path)
+        band = dataset.GetRasterBand(band_number)
+        values = grid.values.copy()
+        if not band.GetMaskFlags() & gdal.GMF_ALL_VALID:
+            values[band.GetMaskBand().ReadAsArray() == 0] = np.nan
+        return values
+
     def processAlgorithm(self, parameters, context, feedback):
         potassium = self.input_grid(parameters, context)
         uranium = self.secondary_grid(parameters, context, self.URANIUM, self.URANIUM_BAND, "equivalent uranium")
@@ -168,11 +194,28 @@ class RadiometryTernaryAlgorithm(RadiometryBase):
         self.require_matching(potassium, ("Equivalent uranium raster", uranium), ("Equivalent thorium raster", thorium))
         lower = self.parameterAsDouble(parameters, self.LOWER, context)
         upper = self.parameterAsDouble(parameters, self.UPPER, context)
-        if upper <= lower:
-            raise QgsProcessingException("Upper stretch percentile must exceed lower percentile.")
-        rgb = ternary_rgb(self.values(potassium), self.values(uranium), self.values(thorium), lower, upper, self.parameterAsBool(parameters, self.NORMALIZE, context))
+        stretch = ("percentile", "equalized", "physical")[self.parameterAsEnum(parameters, self.STRETCH, context)]
         output = self.output_path(parameters, context)
-        write_multiband_geotiff(output, rgb, potassium, ("K — red", "eTh — green", "eU — blue"), 0.0, byte=True)
+        try:
+            limits = None
+            if stretch == "physical":
+                limits = np.asarray([
+                    float(value.strip()) for value in self.parameterAsString(parameters, self.LIMITS, context).split(",")
+                ]).reshape(3, 2)
+            rgb = ternary_rgb(
+                self.masked_values(potassium, self.parameterAsInt(parameters, self.BAND, context)),
+                self.masked_values(uranium, self.parameterAsInt(parameters, self.URANIUM_BAND, context)),
+                self.masked_values(thorium, self.parameterAsInt(parameters, self.THORIUM_BAND, context)),
+                lower, upper, self.parameterAsBool(parameters, self.NORMALIZE, context),
+                stretch=stretch, limits=limits,
+            )
+
+            def attach_history(dataset, bands):
+                attach(dataset, output, bands)
+
+            write_ternary_geotiff(output, rgb, potassium.geotransform, potassium.projection, attach_history)
+        except (ValueError, OSError) as error:
+            raise QgsProcessingException(str(error)) from error
         feedback.setProgress(100)
         return {self.OUTPUT: output}
 

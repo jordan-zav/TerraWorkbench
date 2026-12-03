@@ -49,6 +49,10 @@ def validate_triplet(values):
 def audit_data_catalogues():
     errors = []
     count = 0
+    for key, labels in load_catalog()["CONNECTED_GRAVITY_LABELS"].items():
+        count += 1
+        if not validate_triplet(labels):
+            errors.append(f"ui/i18n.py: invalid connected gravity translations for {key}")
     for name in (
         "ui/core_parameter_schema.py",
         "ui/core_field_editor.py",

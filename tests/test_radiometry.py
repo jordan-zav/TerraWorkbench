@@ -79,3 +79,14 @@ def test_median_mad_despike_replaces_isolated_outlier_and_preserves_nodata():
     assert result[3, 3] == pytest.approx(1.0)
     assert spikes.sum() == 1
     assert np.isnan(result[0, 0])
+
+
+@pytest.mark.parametrize("stretch", ["percentile", "equalized", "physical"])
+def test_ternary_masks_any_missing_channel_and_preserves_black(stretch):
+    k = [[0, 1], [2, 1e6]]
+    u = [[0, 1], [2, np.nan]]
+    th = [[0, 2], [1, 2]]
+    rgb = ternary_rgb(k, u, th, 0, 100, stretch=stretch, limits=[(0, 2)] * 3)
+    np.testing.assert_array_equal(rgb[:, 0, 0], [0, 0, 0])
+    np.testing.assert_array_equal(rgb[:, 0, 1], [128, 255, 128])
+    assert np.isnan(rgb[:, 1, 1]).all()

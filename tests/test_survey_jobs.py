@@ -150,6 +150,35 @@ def test_full_grid_is_bounded_and_preserves_invalid_rows(survey):
     assert (output["details"]["raster"]).endswith("grid.tif")
 
 
+@pytest.mark.parametrize("cell, distance", [(1, 0.), (.5, .3)])
+def test_connected_gravity_minimum_curvature_grid_and_portable_recipe(survey, cell, distance):
+    from terraworkbench_core import provenance
+
+    rasterio = pytest.importorskip("rasterio")
+    store, db = survey
+    store.derive(db, "gravity", "c('raw')", "mGal")
+    plan = create_survey_job(store, db, [{
+        "id": "grid", "operation": "grid", "channels": {"x": "x", "y": "y", "value": "gravity"},
+        "parameters": {"method": "minimum_curvature", "crs": "EPSG:32632", "cell_size": cell,
+                       "blanking_distance": distance, "max_iterations": 25},
+    }])
+    result, _ = run_survey_job(store, json.loads(json.dumps(plan)))
+    details = result["steps"][0]["details"]
+    assert details["minimum_curvature"]["max_iterations"] == 25
+    with rasterio.open(store.root / details["raster"]) as src:
+        tags = src.tags(ns=provenance.DOMAIN)
+        history = provenance.decode(tags["TW_PROVENANCE"], tags["TW_PROVENANCE_ENCODING"])
+        raster = src.read(1)
+        assert src.units == ("mGal",)
+    params = history["steps"][-1]["parameters"]
+    assert params["method"] == "minimum_curvature" and params["tension"] == 0
+    assert params["blanking_distance"] == distance and params["cell_size"] == cell
+    assert params["max_iterations"] == 25 and not params["convex_hull"]
+    np.testing.assert_allclose(raster[::-1, ::1][::int(1/cell), ::int(1/cell)],
+                               np.arange(100, 130).reshape(6, 5), rtol=0, atol=1e-10)
+    assert np.isnan(raster).any() == bool(distance)
+
+
 @pytest.mark.parametrize("source", ["step", "published_channel", "published_raster"])
 def test_microlevel_support_sources(survey, source):
     from terraworkbench_core.survey_jobs import published_survey_grids

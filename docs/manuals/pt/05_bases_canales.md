@@ -8,6 +8,10 @@ SurveyStore combina catálogo SQLite e arquivos Parquet imutáveis. O catálogo 
 
 A base preserva alinhamento de linhas. Selecionar colunas não o altera. Máscaras e filtros de visualização restringem consultas, sem reordenar automaticamente a aquisição. A geometria armazenada identifica canais XY e SRC, sem transformar coordenadas.
 
+O mapa trata tabelas sem canal de linha e tabelas com identificadores de estação ou campos de circuito como observações de estação. Preserva os atributos de circuito, exibe a camada Estações e desenha a envoltória convexa quando os pontos delimitam uma área. A envoltória abrange os espaços entre estações. As propriedades exibem as observações e a envoltória.
+
+![Observações de estação e envoltória convexa](../assets/pt/survey-station-properties.png)
+
 ## Primeira base pela interface
 
 Abrir **Bancos de dados…** na Pilha de filtros ou **Bancos de levantamentos…** no menu Raster do QGIS. Se a camada ativa pertence a um levantamento, o explorador seleciona seu banco. Após importar texto ou uma GDB, clicar em **Abrir banco de dados** na barra de mensagens do QGIS para abrir o banco importado na primeira linha. Criar um workspace em uma pasta vazia e revisar o assistente de texto antes de aceitar.
@@ -19,6 +23,10 @@ Usar **Colunas…** ou o menu de contexto do cabeçalho para mudar a visibilidad
 ![Versões de canais](../assets/pt/linaje.svg)
 
 Figura 2. Fontes e canais derivados em um exemplo conceitual. A versão de entrada, além do nome, determina o conteúdo processado.
+
+## Anexar observações a um banco existente
+
+Selecione um banco e escolha **Banco de dados → Anexar à base atual…**. Revise as opções do importador de texto ou selecione um Parquet. O esquema completo da fonte deve corresponder aos canais de destino por nome, tipo e unidade. O Parquet declara unidades nos metadados unit de cada campo. A opção de API allow_missing_channels=True preenche os canais de destino omitidos com nulos tipados. As linhas mantêm a ordem do arquivo e o catálogo publica juntas as novas versões. O evento de anexação registra a fonte, o número de linhas e os identificadores de versão.
 
 ## Adicionar um levantamento ao mapa do QGIS
 

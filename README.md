@@ -7,21 +7,23 @@ The Filter Stack includes Live preview: editing parameters or moving the map upd
 
 TerraWorkbench supports optional GeoRamp for interactive scientific palettes, colours and histograms. Built-in ramps work without it. Adjust colours (GeoRamp) opens the preview or input layer. When unavailable, Install GeoRamp opens the plugin manager and processing remains available. ZIP installations may need GeoRamp installed separately.
 
-[![Status: internal testing](https://img.shields.io/badge/status-internal%20testing-f59e0b)](#project-status)
-[![Version 1.2.0](https://img.shields.io/badge/version-1.2.0-2563eb)](metadata.txt)
+[![Status: source checkout](https://img.shields.io/badge/status-source%20checkout-475569)](#project-status)
+[![Version 1.3.0](https://img.shields.io/badge/version-1.3.0-2563eb)](metadata.txt)
 [![QGIS 3.44–3.x](https://img.shields.io/badge/QGIS-3.44%E2%80%933.x-589632?logo=qgis&logoColor=white)](metadata.txt)
 [![Python Core ≥3.10; inversion ≥3.11](https://img.shields.io/badge/Python-Core%203.10%2B%20%7C%20inversion%203.11%2B-3776ab)](pyproject.toml)
 [![2D dependencies](https://img.shields.io/badge/2D-requirements%2Fbase.txt-3776ab)](requirements/base.txt)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-0f766e)](LICENSE)
 </div>
 
-The 1.2.0 release connects acquisition roles, clocks and heights, map-based QC flags, chained magnetic corrections, accepted lag/heading calibrations, leveling and versioned result channels. It adds multisensor UAV compensation, inversion sections with guided fit review, Euler/Werner/SPI from layers, campaign map templates, optional external MIRAGE 1.4.1 lineaments, directional DWT and functional dependency diagnostics. The independent distribution is terraworkbench 1.2.0, imported as terraworkbench_core, with the stable terraworkbench_core.api facade and the terraworkbench command.
+Version **1.3.0** is the local release candidate for QGIS, Core and Desktop. See the [candidate notes](docs/releases/1.3.0.en.md).
+
+The 1.2.0 release connects acquisition roles, clocks and heights, map-based QC flags, chained magnetic corrections, accepted lag/heading calibrations, leveling and versioned result channels. It adds multisensor UAV compensation, inversion sections with guided fit review, Euler/Werner/SPI from layers, campaign map templates, optional external MIRAGE 1.4.1 lineaments, directional DWT and functional dependency diagnostics. The independent distribution is terraworkbench 1.2.0.post1, imported as terraworkbench_core, with the stable terraworkbench_core.api facade and the terraworkbench command.
 
 - Inversion viewer and linked map profiles: Model/Slice/Section/Color/Data tabs, XYZ/property probes, depth playback, variant comparison and GeoTIFF/PNG/SVG/CSV exports. Recorded-fit review includes observed/predicted/residual maps, normalized residuals, parity plots and portable HTML reports.
 - Native QGIS 3D inversion scenes: bounded isosurfaces, sampled voxel centers, MVI arrows, mesh bounds, terrain and movable sections. Persistent GeoPackage scenes, cancellable tasks and explicit display exaggeration preserve canonical model values and coordinates.
-- 69 filters, including apparent susceptibility, flight-line decorrugation and a matched filter for shallow/deep source separation, with documented assumptions and limits. Directional DWT and live previews complement the filter stack.
-- Oasis-style survey databases with 45 reviewed tools: Geosoft XYZ section import, immutable channel versions, persistent formats/units, channel operations, line renumbering/reversal/clipping/resampling, projected distance/speed and channel-labelled CSV reports. Proprietary GDB access remains optional and separately licensed.
-- Reference for 142 tools in English, Spanish and Portuguese, updated guides and runnable notebooks. The standalone terraworkbench 1.2.0 distribution retains the terraworkbench_core import, stable API facade and CLI.
+- The Filter Stack offers 55 catalogued tools, including apparent susceptibility, flight-line decorrugation and a matched filter for shallow/deep source separation, with documented assumptions and limits. Directional DWT and live previews complement the filter stack.
+- Oasis-style survey databases with tools for Geosoft XYZ section import, immutable channel versions, persistent formats/units, channel operations, line renumbering/reversal/clipping/resampling, projected distance/speed and channel-labelled CSV reports. Proprietary GDB access remains optional and separately licensed.
+- Reference for 144 tools in English, Spanish and Portuguese, updated guides and runnable notebooks. The standalone terraworkbench 1.3.0 distribution retains the terraworkbench_core import, stable API facade and CLI.
 - Perceptual color ramps, shared physical color state across 2D/3D and GeoRamp, P2–P98 defaults and signed MVI limits, editable histogram limits, compact units and independent terrain opacity. Display changes preserve original arrays; 3D lifecycle and cancellation have been hardened.
 
 
@@ -39,7 +41,9 @@ Great Britain, 1 km local thin-plate spline (TPS) grid → THDR — Total horizo
 
 ### Survey databases
 
-Surveys are organized through **Raster → TerraWorkbench → Survey databases…**: a SQLite catalogue, immutable Parquet channels, channel versions and exact input-version lineage. The workspace imports reviewed text or flat Parquet, reads selected channels, calculates derived channels, exports CSV and creates QGIS point layers. Original source files remain unchanged. Profile editing publishes derived channel versions; the paginated table is a preview and does not overwrite source cells. Original channels remain immutable. Connected jobs cover magnetics (including susceptibility and MVI), gravity (including reduction, leveling, gridding and filters) and gamma-ray spectrometry (IAEA-TECDOC-1363). Version 1.3.0 is the announced target for connected 3D multiheight worms, out-of-core processing, QGIS 4 and Android.
+Surveys are organized through **Raster → TerraWorkbench → Survey databases…**: a SQLite catalogue, immutable Parquet channels, channel versions and exact input-version lineage. The workspace imports reviewed text or flat Parquet, reads selected channels, calculates derived channels, exports CSV and creates QGIS point layers. Original source files remain unchanged. Profile editing publishes derived channel versions; the paginated table is a preview and does not overwrite source cells. Original channels remain immutable. Connected jobs cover magnetics (including susceptibility and MVI), gravity (including reduction, leveling, gridding and filters) and gamma-ray spectrometry (IAEA-TECDOC-1363).
+
+The importer suggests units conservatively. Survey maps support discrete stations and their convex hull. <code>SurveyStore.append_file</code> appends files transactionally. Profiles display interleaved channels at different sampling rates (for example, 1 Hz in a 10 Hz table) without interpolating gaps. Compare profiles A/B on a shared axis, with dual axes or on centered scales.
 
 ### Processing
 
@@ -50,7 +54,7 @@ Surveys are organized through **Raster → TerraWorkbench → Survey databases�
 | Gravity reduction | GRS80, gravity disturbance, free-air, Bullard B, Bouguer, DEM terrain and Airy isostatic residual |
 | Spectral processing | Butterworth, ideal, cosine roll-off, directional cosine, continuation and integration |
 | Field corrections | RTP, RTE, source-to-target transform and IGRF-14 |
-| Gamma-ray spectrometry | K/eU/eTh products, ternaries, dose, QC and calibrated raw-count corrections |
+| Gamma-ray spectrometry | IAEA-TECDOC-1363 count correction, three STP height modes, element thresholds, along-line smoothing and ternary RGBA maps |
 | Survey preparation | Import, flight/base/lag/heading QC, repeat lines, crossover leveling, gridding and microleveling |
 | Physical interpolation | Harmonica equivalent sources and prediction at a declared relative height |
 | Automation | Processing, batch jobs, Model Designer and reusable JSON Filter Stack recipes |
@@ -96,24 +100,21 @@ On Windows, GDB conversion requires Seequent Connect and a free Seequent ID acco
 
 ### Gravity corrections and anomalies
 
-- GRS80 normal gravity and latitude-corrected gravity disturbance
-- Linear free-air correction and free-air anomaly from observed gravity plus geometric elevation
-- Infinite-plate Bouguer effect and simple Bouguer anomaly
-- Bullard-B Earth-curvature correction for land elevations
-- DEM rectangular-prism terrain correction with an explicit computation guard
-- Complete land Bouguer anomaly: <code>observed - GRS80 + free-air - plate + terrain - Bullard B</code>
-- Airy Moho-depth model and [regional isostatic residuals](docs/reference/methods/isostasy.md), with finite-prism and explicitly periodic FFT models
+- GRS80 normal gravity and classical free-air anomaly from calibrated observed gravity and orthometric height H (MSL or a documented datum such as NAVD88).
+- Gravity disturbance at the observation point, with normal gravity evaluated at geometric ellipsoidal height h (for example, GPS/WGS84). Connected jobs check the declared vertical reference and block incompatible heights.
+- Sparse multibase adjustment with drift by circuit, degrees of freedom (DOF), weighted residual RMS, reading <code>leverage</code> and QC for stations without redundancy.
+- Airborne ellipsoidal Eötvös correction following Harlan (1968), with explicit drift and external tide corrections where applicable.
+- Simple and complete land Bouguer anomalies, Bullard B and coastal/marine Bouguer reduction with bathymetry and rock–water density contrast.
+- DEM terrain correction <code>TC_Omega</code> relative to the station plane, with a configurable computation limit.
+- Connected minimum-curvature gridding, Airy Moho depth and [regional isostatic residuals](docs/reference/methods/isostasy.md) with finite prisms or an explicitly periodic FFT model.
 
-Observed gravity must be calibrated. Moving-platform points can use the explicit
-survey-wide drift, external-tide and Eötvös correction tool before gridding; an
-already reduced grid must not be corrected twice. Elevations must be geometric heights referenced to the ellipsoid and
-aligned reduction rasters must share the same CRS, extent and pixel grid. Airy
-uses a common vertical datum for model and stations, with an optional independent
-regional grid in the same metric CRS. Station NoData is preserved; regional load
-gaps are rejected. Direct forward modelling scales with station/prism pairs, so
-the tools enforce a configurable safety limit and should use a defensible regional
-resolution. The DEM/model extent is the outer correction boundary; inspect edges
-and run density, depth and resolution sensitivity tests.
+The land Bouguer sign convention is
+<code>observed - GRS80 + free-air - plate + terrain - Bullard B</code>.
+Use calibrated, unreduced gravity as input to the applicable corrections.
+Aligned rasters must share CRS, extent and pixel grid. Use a common documented
+vertical reference for stations, DEM and Airy models. The station NoData mask
+is preserved and gaps in the regional load are rejected. Direct modelling scales
+with station–prism pairs. Check edge effects and sensitivity to density, depth and resolution.
 
 Canonical Processing IDs describe configurable operations:
 <code>mag_directional_horizontal_gradient</code>, <code>mag_upward_continuation</code> and
@@ -125,26 +126,18 @@ configurable parameters and are not encoded as fixed values in their IDs.
 <details>
 <summary><strong>Gamma-ray spectrometry and radiometric products</strong></summary>
 
-TerraWorkbench separates products made from calibrated concentration grids from
-corrections applied to raw window count rates.
+The IAEA-TECDOC-1363 workflow covers calibrated concentrations and corrections to raw spectral-window count rates.
 
-- configurable ratios between any aligned channels, including eTh/K, eU/K and eU/eTh;
-- K-red, eTh-green, eU-blue ternary images with percentile stretch and optional normalization;
-- terrestrial absorbed dose rate from K (%), eU (ppm) and eTh (ppm), with visible coefficients;
-- interpretive <code>F = K × eU / eTh</code> product with denominator protection;
-- JSON channel QC with missing, negative and robust distribution statistics;
-- non-paralyzable detector dead-time correction;
-- explicit aircraft, cosmic and atmospheric-radon background subtraction;
-- exponential terrain-clearance normalization to a reference height;
-- count-rate sensitivity calibration;
-- three-window spectral stripping through a user-supplied response matrix.
-- a pre-gridding point-channel chain that preserves raw fields and appends corrected cps, K, eU, eTh, dose and validity.
+- Corrects non-paralyzable detector dead time and aircraft, cosmic and radon backgrounds. A calibrated three-window stripping matrix, exponential height normalization and sensitivity calibration produce corrected cps, K, eU, eTh, dose and validity while preserving raw channels.
+- Effective height at standard temperature and pressure (STP) has three modes: direct <code>E_HGT</code> or <code>RALT_STP</code>, terrain clearance with measured pressure (kPa or hPa) and temperature T, or terrain clearance with T and pressure inferred from tropospheric ISA altitude <code>BARO</code>.
+- Point ratios check the elements involved in each sample. Ratios of accumulated concentrations use a line window with separate summed thresholds for K, eU and eTh (defaults of 1% K, 5 ppm eU and 5 ppm eTh). Products include eTh/K, eU/K and eU/eTh. Other products include <code>F = K × eU / eTh</code>, terrestrial absorbed dose rate and JSON channel QC.
+- Along-line smoothing before gridding (IAEA §7.3) offers Hann, moving average and Savitzky–Golay.
+- The connected ternary RGBA map combines K (red), eTh (green) and eU (blue) with an alpha mask, percentile stretch, portable history of all three branches and pixel-for-pixel recipe reload when replayed with the original input versions.
 
-Raw corrections are not presets. Their coefficients must come from the detector
-calibration and survey processing report. Already corrected public grids should
-start at the product/QC tools rather than repeat acquisition corrections.
-All multi-channel tools require identical CRS, extent, dimensions and pixel grid.
-Line leveling, gridding and microleveling remain reusable for radiometric channels.
+Use the instrument calibration and processing report for raw corrections. Start
+already corrected public grids at the product/QC steps. Raster products require
+matching CRS, extent, dimensions and pixel alignment. Line leveling, gridding
+and microleveling also apply to radiometric channels.
 
 </details>
 
@@ -265,7 +258,7 @@ Coordinates must be projected in metres; geographic magnetic declination is conv
 
 ### Independent Core
 
-The independent terraworkbench 1.2.0 distribution imports terraworkbench_core without QGIS or Qt. The supported facade is terraworkbench_core.api, with the terraworkbench CLI. The plugin bundles the same numerical implementation. Native export and host orchestration have separate dependencies. See [Core scope](docs/guides/scientific_core.md) and the pip installation section below.
+The independent terraworkbench 1.3.0 distribution imports terraworkbench_core without QGIS or Qt. The supported facade is terraworkbench_core.api, with the terraworkbench CLI. The plugin bundles the same numerical implementation. Native export and host orchestration have separate dependencies. See [Core scope](docs/guides/scientific_core.md) and the pip installation section below.
 
 ### Documentation and interface languages
 
@@ -281,7 +274,7 @@ From a checkout, generate the ZIP with the explicit allowlist packager:
 python scripts/package_plugin.py
 ~~~
 
-This validates source/metadata and creates <code>dist/TerraWorkbench-1.2.0.zip</code>. In QGIS, open **Plugins → Manage and Install Plugins → Install from ZIP** and select that file. The Windows interactive alternative is <code>scripts/build_dist.bat</code>; it asks for a version, so retain the current version when only packaging.
+This validates source/metadata and creates <code>dist/TerraWorkbench-1.3.0.zip</code>. In QGIS, open **Plugins → Manage and Install Plugins → Install from ZIP** and select that file. The Windows interactive alternative is <code>scripts/build_dist.bat</code>; it asks for a version, so retain the current version when only packaging.
 
 The current Windows installer can check discovery, then install/update the active profile:
 
@@ -302,8 +295,15 @@ The standalone distribution is terraworkbench; its import remains terraworkbench
 
     python -m pip install terraworkbench
     python -m pip install "terraworkbench[all]"
+    terraworkbench
     terraworkbench info
-    python -m terraworkbench_core --help
+    terraworkbench import --help
+    terraworkbench validate --help
+    terraworkbench run --help
+    terraworkbench grid --help
+    terraworkbench invert --help
+
+Run <code>terraworkbench</code> without arguments for the welcome banner and an instant optional-engine availability check. Use <code>terraworkbench info</code> for the JSON catalogue, <code>validate</code> to check recipes and <code>run</code> to execute jobs. For a survey job, pass its recipe and <code>--workspace</code> to either command. The CLI also provides <code>import</code>, <code>grid</code> and <code>invert</code>.
 
 Base requirements: Python >=3.10, NumPy >=1.23,<3 and SciPy >=1.12,<2. Inversion and lineaments require Python >=3.11; their markers exclude the engines on 3.10. MIRAGE additionally needs NumPy >=1.26. The all extra includes portable engines and excludes native-export: GDAL needs a separately installed compatible native library. The [package, extras, API and CLI guide](docs/manuals/en/25_api_workflows.md#package-api) documents capabilities, errors and examples.
 
@@ -376,11 +376,9 @@ Mark Jessell's QGIS plugins [GRD_Loader](https://github.com/Loop3D/grd_loader) (
 
 ## Project status
 
-Version **1.2.0** is the current release; both plugin and standalone distribution use 1.2.0. Install the standalone distribution from PyPI. Experimental methods retain their documented limits. The 1.2.0 version DOI is [10.5281/zenodo.24729233](https://doi.org/10.5281/zenodo.24729233); [CITATION.cff](CITATION.cff) keeps the concept DOI. Software tests and screenshots do not certify geological recovery. Independent scientific review of the new workflows remains necessary.
+Version **1.2.0** is the current release of the QGIS plugin. The standalone distribution on PyPI is **1.2.0.post1**. The workflows on this page describe the source tree, including work prepared after those releases. Experimental methods retain their documented limits. The 1.2.0 version DOI is [10.5281/zenodo.24729233](https://doi.org/10.5281/zenodo.24729233); [CITATION.cff](CITATION.cff) keeps the concept DOI. Software tests and screenshots do not certify geological recovery. Independent scientific review of the new workflows remains necessary.
 
 The [public processing campaign](docs/validation/reports/public_processing_benchmark.md) records pinned inputs and independent numerical references; the [inversion reports](docs/validation/README.md) distinguish execution, convergence and model recovery. Historical QGIS 3.44 smoke checks, Processing/Filter Stack runs and ZIP validation are evidence for their recorded revisions.
-
-Before official QGIS publication, repository validation and submission, the pending NRCan publication notification and broader independent scientific comparisons remain open. Interfaces, parameters and saved workflow formats may change before a public release.
 
 ## Complete uninstallation
 
@@ -394,9 +392,24 @@ Oasis montaj, Geosoft and Seequent are trademarks of their respective owners. Te
 
 The plugin declares QGIS 3.44–3.99; only QGIS 3.44.12 on Windows has been tested. GeoRamp is an optional QGIS colour editor; built-in ramps work without it. External scientific dependencies are diagnosed in the active QGIS profile, preserving host Python/Qt/GDAL packages. Installing the standalone package does not install the plugin or QGIS.
 
-Profile editing publishes derived channel versions; the paginated table is a preview and does not overwrite source cells. Original channels remain immutable. Connected jobs cover magnetics (including susceptibility and MVI), gravity (including reduction, leveling, gridding and filters) and gamma-ray spectrometry (IAEA-TECDOC-1363). Version 1.3.0 is the announced target for connected 3D multiheight worms, out-of-core processing, QGIS 4 and Android.
+Profile editing publishes derived channel versions; the paginated table is a preview and does not overwrite source cells. Original channels remain immutable. Connected jobs cover magnetics (including susceptibility and MVI), gravity (including reduction, leveling, gridding and filters) and gamma-ray spectrometry (IAEA-TECDOC-1363).
 
+## Illustrated guides and reproducible tutorials
 
-## Illustrated workflow guides
+Three step-by-step QGIS workflows use field data.
 
-[EN / ES / PT](docs/guides/en/README.md) · [Python notebooks](notebooks/README.md).
+- [Search Phase III / Kemess](docs/guides/en/search_iii_kemess.md) · Airborne magnetics, from survey preparation to magnetic vector inversion (MVI).
+- [Carson Sink CG-5 / USGS 3DEP](docs/guides/en/carson_sink_gravity.md) · Ground gravity, from multibase CG-5 readings and USGS 3DEP terrain to 3D density inversion.
+- [NRCan Hydraulic / GSI Tellus A9](docs/guides/en/hydraulic_radiometry.md) · Airborne gamma-ray spectrometry, from flight-line data to a ternary RGBA map.
+
+See the [illustrated guide index](docs/guides/en/README.md), [field dataset catalogue](docs/datasets/README.md) and [Python notebook setup](notebooks/README.md). The nine Core notebooks below share the same Python sources across languages. Run 08 and 09 with a compatible Core build from this tree. See also [Python and CLI without QGIS](docs/guides/en/headless_python_cli.md).
+
+- [01 · Import and explore](notebooks/01_import_explore.ipynb)
+- [02 · QC and IGRF](notebooks/02_qc_igrf.ipynb)
+- [03 · Level and microlevel](notebooks/03_level_microlevel.ipynb)
+- [04 · Gridding and filters](notebooks/04_gridding_filters.ipynb)
+- [05 · Depth and inversion](notebooks/05_depth_inversion.ipynb)
+- [06 · Workflow tour](notebooks/06_workflow_tour.ipynb)
+- [07 · Kemess field example](notebooks/07_search_iii_kemess.ipynb)
+- [08 · Gravity network, Bouguer and 3D inversion](notebooks/08_gravity_network_bouguer_inversion.ipynb)
+- [09 · IAEA radiometry and ternary map](notebooks/09_radiometry_iaea_ternary.ipynb)

@@ -46,7 +46,7 @@ The cache holds up to 32 MiB of image data per QGIS profile. In **Settings → G
 | QC | Observation integrity and quality checks |
 | Validation | Evidence that an operation meets defined criteria for a use |
 
-See also [repository structure](../../guides/repository_structure.md) and the [evidence policy](../../handbook/README.md).
+See also [repository structure](../../guides/repository_structure.md) and the [practical handbook](../../handbook/handbook_en.md).
 
 ## Related implementation
 

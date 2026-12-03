@@ -2,7 +2,7 @@
 
 [English](../en/fuentes.md) · [Español](../es/fuentes.md) · [Português](../pt/fuentes.md)
 
-[Manual contents](../es/README.md)
+[Manual contents](README.md)
 
 ## Source priority
 

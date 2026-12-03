@@ -42,7 +42,7 @@ A mosaic must explicitly resolve overlap, precedence, lattice, CRS and missing d
 
 Measure range, mean, spread, finite fraction and removed amplitude. Compare profiles crossing features in several directions. If a filter changes units or normalises amplitudes, state it in channel metadata and legends. Separate exploration imagery from the signal used for modelling.
 
-For exact parameters see the [API reference](../../reference/api/en.md), [provider catalogue](../../reference/catalogues/qgis.md) and [practical-handbook cautions](../../handbook/handbook_en.md).
+For exact parameters see the [API reference](../../reference/api/en.md), [provider catalogue](../../reference/catalogues/qgis_en.md) and [practical-handbook cautions](../../handbook/handbook_en.md).
 
 ## Related implementation
 

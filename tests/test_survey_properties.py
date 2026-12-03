@@ -6,6 +6,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 
+from terraworkbench_core import __version__
 from terraworkbench_core.survey_properties import survey_properties, channels_csv
 from terraworkbench_core.survey_store import SurveyStore
 
@@ -47,7 +48,7 @@ def test_inventory_counts_nulls_metrics_and_safe_exports(tmp_path):
     assert result['extent']['boundary_km2'] > 0
     assert result['extent']['ymax'] == 200
     assert result['general']['source'] == 'survey.parquet'
-    assert result['general']['version'] == '1.2.0'
+    assert result['general']['version'] == __version__
     assert next(c for c in result['channels'] if c['name'] == 'magnetic')['nulls'] == 6
     assert str(tmp_path) not in json.dumps(result)
     assert 'magnetic' in channels_csv(result)

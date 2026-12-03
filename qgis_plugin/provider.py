@@ -10,6 +10,7 @@ from ..algorithms.survey_job import SurveyJobAlgorithm
 from ..algorithms.directional_dwt import DirectionalDwtAlgorithm
 from ..algorithms.campaign_layout import CreateCampaignLayoutAlgorithm, ExportCampaignLayoutAlgorithm
 from ..algorithms.source_depth import EulerLayerAlgorithm, SpiLayerAlgorithm, WernerLayerAlgorithm
+from ..algorithms.potential_structure import ConnectWormsAlgorithm
 from ..algorithms.inversion_viewer import LoadInversionResultAlgorithm
 from ..algorithms.lineaments import (LineamentsAlgorithm, WormingAlgorithm,
                                      WaveletsAlgorithm, AnisotropyAlgorithm)
@@ -143,7 +144,7 @@ class TerraWorkbenchProvider(QgsProcessingProvider):
 
     def loadAlgorithms(self):
         self.addAlgorithm(DirectionalDwtAlgorithm())
-        for algorithm in (LineamentsAlgorithm, WormingAlgorithm, WaveletsAlgorithm, AnisotropyAlgorithm):
+        for algorithm in (LineamentsAlgorithm, WormingAlgorithm, WaveletsAlgorithm, AnisotropyAlgorithm, ConnectWormsAlgorithm):
             self.addAlgorithm(algorithm())
         self.addAlgorithm(NinePointSmoothingAlgorithm())
         self.addAlgorithm(CircularMedianAlgorithm())

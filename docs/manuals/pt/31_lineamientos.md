@@ -1,6 +1,8 @@
 # 31. Lineamentos com o motor MIRAGE instalado
 
-[← README](README.md) | [EN](../en/31_lineamientos.md) | [ES](../es/31_lineamientos.md) | [PT](../pt/31_lineamientos.md)
+[← README](README.md)
+
+[English](../en/31_lineamientos.md) · [Español](../es/31_lineamientos.md) · [Português](../pt/31_lineamientos.md)
 
 ## Finalidade e limites
 

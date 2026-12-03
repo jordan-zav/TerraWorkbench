@@ -97,3 +97,44 @@ def test_connected_multibase_weighted_outlier_and_station_error():
     with pytest.raises(ValueError, match="Rank-deficient gravity network"):
         disconnected = dict(channels, station=np.where(channels["circuit"] == "C2", "C2", channels["station"]))
         execute_gravity("gravity_record", disconnected, config, None)
+
+
+@pytest.mark.parametrize("degree", [0, 1, 2])
+@pytest.mark.parametrize("soft", [False, True])
+def test_sparse_gls_agrees_with_dense_svd(degree, soft):
+    from terraworkbench_core.gravity_network import adjust_gravity_network
+
+    rng = np.random.default_rng(493)
+    stations = np.tile(np.arange(9), 9)
+    circuits = np.repeat(np.arange(3), 27)
+    times = np.arange(len(stations), dtype=float)
+    values = 3200. + stations / 4 + circuits * .07 + rng.normal(0, .005, times.size)
+    errors = rng.uniform(.008, .02, times.size)
+    params = dict(anchors_mgal={0: 100., 1: 100.25}, drift_degree=degree,
+                  anchor_std_mgal={0: .01, 1: .02} if soft else None)
+    dense = adjust_gravity_network(stations, circuits, times, values, errors, **params)
+    sparse = adjust_gravity_network(stations, circuits, times, values, errors, max_elements=700, **params)
+    assert dense["solver"] == "dense_svd" and sparse["solver"] == "sparse_normal"
+    for key in ("gravity_mgal", "formal_std_mgal", "covariance", "leverage", "residual_mgal",
+                "standardized_residual", "anchor_residual_mgal", "drift_coefficients_mgal"):
+        np.testing.assert_allclose(dense[key], sparse[key], atol=1e-11, rtol=0)
+    assert dense["degrees_of_freedom"] == sparse["degrees_of_freedom"]
+    with pytest.raises(ValueError, match="covariance and design budget"):
+        adjust_gravity_network(stations, circuits, times, values, errors, max_elements=1, **params)
+
+
+def test_sparse_gls_scales_past_old_budget_and_detects_untied_circuit():
+    from terraworkbench_core.gravity_network import adjust_gravity_network
+
+    stations = np.concatenate([np.roll(np.arange(1000), 121 * i) for i in range(5)])
+    circuits = np.repeat(np.arange(5), 1000)
+    times = np.arange(len(stations), dtype=float)
+    values = 3000. + stations * .005 + .01 * circuits
+    std = np.full_like(times, .02)
+    fit = adjust_gravity_network(stations, circuits, times, values, std, anchors_mgal={0: 100.})
+    assert fit["solver"] == "sparse_normal"
+    np.testing.assert_allclose(fit["gravity_mgal"], 100 + np.arange(1000) * .005, atol=1e-10, rtol=0)
+    assert fit["leverage"].sum() == pytest.approx(1009, abs=1e-9)
+    stations[-1000:] += 1000
+    with pytest.raises(ValueError, match="Rank-deficient"):
+        adjust_gravity_network(stations, circuits, times, values, std, anchors_mgal={0: 100.})

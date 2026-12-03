@@ -37,6 +37,8 @@ class TerraWorkbenchPlugin:
         self.process_action = None
         self.process_dialog = None
         self.lineaments_action = None
+        self.potential_forward_action = None
+        self.potential_forward_dialog = None
         self.lineaments_dialog = None
         self.grid_drop_handler = None
         self._scene_save_policy = False
@@ -53,6 +55,13 @@ class TerraWorkbenchPlugin:
         # approve installation before opening the workbench itself.
         show_dependency_dialog(self.iface.mainWindow())
         self.initProcessing()
+        if self.potential_forward_action is None:
+            from ..ui.i18n import language
+            labels = {"en": "2D GRAV–MAG profile model…", "es": "Modelo de perfil GRAV–MAG 2D…",
+                      "pt": "Modelo de perfil GRAV–MAG 2D…"}
+            self.potential_forward_action = QAction(labels.get(language(), labels["en"]), self.iface.mainWindow())
+            self.potential_forward_action.triggered.connect(self.show_potential_forward)
+            self.iface.addPluginToRasterMenu("TerraWorkbench", self.potential_forward_action)
         self._register_history()
         if not self._scene_save_policy:
             project = QgsProject.instance()
@@ -129,6 +138,17 @@ class TerraWorkbenchPlugin:
             self.iface.mapCanvas().selectionChanged.connect(self._profile_map_selection)
             self.retranslate()
 
+    def show_potential_forward(self):
+        from qgis.PyQt import QtWidgets, QtGui, QtCore
+        from ..ui.i18n import language
+        from ..ui.potential_forward_editor import create_editor
+        from ..terraworkbench_core import potential_forward
+        if self.potential_forward_dialog is None:
+            self.potential_forward_dialog = create_editor(
+                QtWidgets, QtGui, QtCore, potential_forward, self.iface.mainWindow(), language())
+        self.potential_forward_dialog.show()
+        self.potential_forward_dialog.raise_()
+
     def show_inversion_viewer(self, path=None):
         from ..ui.inversion_viewer import InversionViewerDock
         from qgis.core import QgsProject
@@ -188,6 +208,13 @@ class TerraWorkbenchPlugin:
             apply_layer_history(layer)
 
     def retranslate(self):
+        if self.potential_forward_action is not None:
+            from ..ui.i18n import language
+            labels = {"en": "2D GRAV–MAG profile model…", "es": "Modelo de perfil GRAV–MAG 2D…",
+                      "pt": "Modelo de perfil GRAV–MAG 2D…"}
+            self.potential_forward_action.setText(labels.get(language(), labels["en"]))
+            if self.potential_forward_dialog is not None:
+                self.potential_forward_dialog.set_language(language())
         if self.history_action is not None:
             from ..ui.processing_history_dialog import history_label
 
@@ -443,6 +470,14 @@ class TerraWorkbenchPlugin:
             self._saved_inversion_path = Path(source)
 
     def unload(self):
+        if self.potential_forward_dialog is not None:
+            self.potential_forward_dialog.close()
+            self.potential_forward_dialog.deleteLater()
+            self.potential_forward_dialog = None
+        if self.potential_forward_action is not None:
+            self.iface.removePluginRasterMenu("TerraWorkbench", self.potential_forward_action)
+            self.potential_forward_action.deleteLater()
+            self.potential_forward_action = None
         if self.history_action is not None:
             QgsProject.instance().layersAdded.disconnect(self._apply_layer_histories)
             self.iface.removeCustomActionForLayerType(self.history_action)

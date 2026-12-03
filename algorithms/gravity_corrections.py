@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import numpy as np
 import json
+from pathlib import Path
 from osgeo import osr
 from qgis.core import (
     QgsProcessingException,
+    QgsProcessingOutputLayerDefinition,
     QgsProcessingParameterBand,
     QgsProcessingParameterNumber,
     QgsProcessingParameterRasterLayer,
@@ -63,11 +65,11 @@ class GravityCorrectionBase(RasterAlgorithmBase):
     DENSITY_WATER = "DENSITY_WATER"
     VERTICAL_GRADIENT = "VERTICAL_GRADIENT"
 
-    def add_elevation_parameters(self):
+    def add_elevation_parameters(self, label="Orthometric elevation raster (m above mean sea level)"):
         self.addParameter(
             QgsProcessingParameterRasterLayer(
                 self.ELEVATION,
-                self.tr("Geometric elevation raster (m, ellipsoid referenced)"),
+                self.tr(label),
             )
         )
         self.addParameter(
@@ -114,7 +116,7 @@ class GravityCorrectionBase(RasterAlgorithmBase):
         layer = self.parameterAsRasterLayer(parameters, self.ELEVATION, context)
         if layer is None or not layer.isValid():
             raise QgsProcessingException(
-                "A valid geometric elevation raster is required."
+                "A valid elevation raster is required. Check the vertical datum."
             )
         band = self.parameterAsInt(parameters, self.ELEVATION_BAND, context)
         return read_raster(layer, band)
@@ -171,12 +173,30 @@ class GravityCorrectionBase(RasterAlgorithmBase):
         return np.asarray([point[1] for point in converted]).reshape(rows, columns)
 
     @staticmethod
-    def output_values(output, values, reference, description, mask=None):
+    def output_values(output, values, reference, description, mask=None, *, unit="mGal"):
         output_nodata = reference.nodata if reference.nodata is not None else -99999.0
         result = np.asarray(values, dtype=np.float64).copy()
         if mask is not None:
             result[np.asarray(mask, dtype=bool)] = output_nodata
-        write_geotiff(output, result, reference, description, output_nodata)
+        write_geotiff(output, result, reference, description, output_nodata,
+                      unit=unit, product_name=f"{Path(output).stem} · {description}")
+
+    def configure_raster_destination(self, parameters, name, context, output):
+        super().configure_raster_destination(parameters, name, context, output)
+        details = context.layerToLoadOnCompletionDetails(output)
+        definition = parameters.get(name)
+        label = definition.destinationName if isinstance(definition, QgsProcessingOutputLayerDefinition) else ""
+        label = label or Path(output).stem
+        title = self.displayName()
+        stage = title.split(" ", 1)[-1] if title[:2].isdigit() else title
+        if self._uses_temporary_output(parameters, name):
+            label, stage = details.name, ""
+        if self.name() in ("simple_bouguer_anomaly", "complete_bouguer_anomaly", "bouguer_correction"):
+            density = self.parameterAsDouble(parameters, self.DENSITY_CRUST, context)
+            suffix = f" ({density / 1000:g} g/cm³)"
+        else:
+            suffix = ""
+        details.name = (f"{label} · {stage}" if stage else label) + suffix
 
     def anomaly_inputs(self, parameters, context):
         observed = self.input_grid(parameters, context)
@@ -274,7 +294,7 @@ class FreeAirCorrectionAlgorithm(GravityCorrectionBase):
 
     def technicalHelpString(self):
         return self.tr(
-            "Calculates FAC = vertical_gradient × geometric height. Input height is metres and output is mGal; the default gradient is 0.3086 mGal/m."
+            "Calculates FAC = vertical_gradient × orthometric height for classical free-air reduction. Input height is metres above the vertical datum and output is mGal; the default gradient is 0.3086 mGal/m."
         )
 
 
@@ -357,12 +377,11 @@ class SimpleBouguerAnomalyAlgorithm(GravityCorrectionBase):
 
     def processAlgorithm(self, parameters, context, feedback):
         observed, elevation, normal, mask = self.anomaly_inputs(parameters, context)
+        crust = self.parameterAsDouble(parameters, self.DENSITY_CRUST, context)
         import_harmonica()  # preserve the host's managed dependency search path
         bouguer = bouguer_plate_correction(
             elevation.values,
-            density_crust=self.parameterAsDouble(
-                parameters, self.DENSITY_CRUST, context
-            ),
+            density_crust=crust,
             density_water=self.parameterAsDouble(
                 parameters, self.DENSITY_WATER, context
             ),
@@ -376,7 +395,8 @@ class SimpleBouguerAnomalyAlgorithm(GravityCorrectionBase):
         )
         output = self.output_path(parameters, context)
         self.output_values(
-            output, values, observed, "Simple Bouguer anomaly (mGal)", mask
+            output, values, observed,
+            f"Simple Bouguer anomaly ({crust / 1000:g} g/cm³, mGal)", mask
         )
         feedback.setProgress(100)
         return {self.OUTPUT: output}
@@ -521,7 +541,8 @@ class CompleteBouguerAnomalyAlgorithm(GravityCorrectionBase):
         )
         output = self.output_path(parameters, context)
         self.output_values(
-            output, values, observed, "Complete Bouguer anomaly (mGal)", mask
+            output, values, observed,
+            f"Complete Bouguer anomaly ({crust / 1000:g} g/cm³, mGal)", mask
         )
         feedback.setProgress(100)
         return {self.OUTPUT: output}
@@ -590,6 +611,7 @@ class AiryMohoAlgorithm(GravityCorrectionBase):
             elevation,
             "Airy isostatic Moho depth (m)",
             nodata_mask(elevation),
+            unit="m",
         )
         feedback.setProgress(100)
         return {self.OUTPUT: output}
@@ -611,7 +633,7 @@ class AiryIsostaticAnomalyAlgorithm(AiryMohoAlgorithm):
 
     def initAlgorithm(self, config=None):
         self.add_raster_parameters()
-        self.add_elevation_parameters()
+        self.add_elevation_parameters("Observation elevation raster (m, same vertical datum as regional model)")
         self.parameterDefinition(self.ELEVATION).setDescription(
             self.tr("Observation height raster (m, same vertical datum as model)")
         )

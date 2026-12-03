@@ -688,6 +688,7 @@ def fit_diagnostics(xyz, observed, predicted, sigma=None):
     bound = float(np.max(np.abs(residual))) or 1e-12
     variance = float(np.sum((observed-observed.mean())**2))
     return dict(xyz=xyz, observed=observed, predicted=predicted, residual=residual, sigma=sigma,
+                observation_id=np.arange(len(observed)).astype(str),
                 normalized=normalized, limits=limits, residual_limits=(-bound, bound),
                 rms=float(np.sqrt(np.mean(residual**2))),
                 r2=None if variance == 0 else float(1-np.sum(residual**2)/variance),
@@ -747,7 +748,12 @@ def load_fit_diagnostics(folder, *, model_crs=""):
                 crs = model_crs if {"cell_centers", "cell_widths", "active"} <= set(archive.files) else ""
                 if "crs" in archive:
                     crs = str(archive["crs"].item())
-                return _recorded_fit(path, archive["xyz"], archive["observed"], predicted, sigma, crs)
+                result = _recorded_fit(path, archive["xyz"], archive["observed"], predicted, sigma, crs)
+                result["crs_declared"] = bool(crs)
+                for key in ("observation_id", "line"):
+                    if key in archive:
+                        result[key] = np.array(archive[key], copy=True).astype(str)
+                return result
     for path in sorted(folder.glob("*.csv")):
         with path.open(encoding="utf-8-sig", newline="") as stream:
             reader = csv.DictReader(stream)
@@ -756,10 +762,207 @@ def load_fit_diagnostics(folder, *, model_crs=""):
             if not {"x", "y", "z", "observed", prediction} <= fields:
                 continue
             records = list(reader)
-        return _recorded_fit(path, [[r[k] for k in ("x","y","z")] for r in records],
+        declared_crs = {r["crs"] for r in records} if "crs" in fields else set()
+        if len(declared_crs) > 1:
+            raise ValueError("Recorded fit CSV has mixed CRS")
+        csv_crs = next(iter(declared_crs), "")
+        result = _recorded_fit(path, [[r[k] for k in ("x","y","z")] for r in records],
                                [r["observed"] for r in records], [r[prediction] for r in records],
-                               [r["sigma"] for r in records] if "sigma" in fields else None, model_crs)
+                               [r["sigma"] for r in records] if "sigma" in fields else None,
+                               csv_crs or model_crs)
+        for key in ("observation_id", "line"):
+            if key in fields:
+                result[key] = np.asarray([r[key] for r in records])
+        # Legacy CSV display can inherit the model CRS; a transect may not.
+        result["crs_declared"] = bool(csv_crs or (folder / "fit_frame.json").is_file())
+        return result
     return None
+
+
+def require_metric_crs(left, right):
+    """Require explicit equivalent projected metre CRSs, including their datum.
+
+    No coordinate transformation is implicit. Install the coordinates extra to
+    validate CRS definitions; vertical reference metadata is checked separately.
+    """
+    from pyproj import CRS
+    if not left or not right:
+        raise ValueError("Explicit model and observation CRS required")
+    a, b = CRS.from_user_input(left), CRS.from_user_input(right)
+    if (not a.equals(b) or not a.is_projected
+            or any(abs(axis.unit_conversion_factor - 1) > 1e-12 for axis in a.axis_info[:2])):
+        raise ValueError("Matching projected metre CRS and datum required")
+
+
+def transect_fit(model, fit, polyline, tolerance, *, line=None):
+    """Project original rows to the closest finite segment, never interpolate data.
+
+    End caps are bounded by tolerance too. At a bend/self crossing the first
+    closest segment wins deterministically. IDs are source IDs or zero-based
+    source-row strings; sorting/filtering never changes them.
+    """
+    if fit is None:
+        raise ValueError("Data fit unavailable")
+    if fit.get("crs_declared") is False:
+        raise ValueError("Recorded fit coordinate CRS/frame required for transect")
+    require_metric_crs(model.crs, fit.get("crs", ""))
+    vertices = np.asarray(polyline, dtype=float)
+    if (vertices.ndim != 2 or vertices.shape[1] != 2 or len(vertices) < 2
+            or not np.isfinite(vertices).all()):
+        raise ValueError("Polyline requires finite XY vertices")
+    delta = np.diff(vertices, axis=0)
+    lengths = np.linalg.norm(delta, axis=1)
+    if np.any(lengths <= 0) or not np.isfinite(tolerance) or tolerance < 0:
+        raise ValueError("Positive segment lengths and nonnegative tolerance required")
+    xyz = np.asarray(fit["xyz"])
+    n = len(xyz)
+    ids = np.asarray(fit.get("observation_id", np.arange(n))).astype(str)
+    if ids.shape != (n,) or len(np.unique(ids)) != n:
+        raise ValueError("Observation IDs must be unique and match source rows")
+    offset = np.r_[0., np.cumsum(lengths)]
+    cross = np.full(n, np.inf)
+    distance = np.zeros(n)
+    projected = np.zeros((n, 2))
+    for start, vector, length, origin in zip(vertices[:-1], delta, lengths, offset):
+        fraction = np.clip((xyz[:, :2] - start) @ vector / length**2, 0, 1)
+        xy = start + fraction[:, None] * vector
+        error = np.linalg.norm(xyz[:, :2] - xy, axis=1)
+        better = error < cross
+        cross[better] = error[better]
+        distance[better] = origin + fraction[better] * length
+        projected[better] = xy[better]
+    selected = cross <= tolerance
+    if line is not None:
+        lines = np.asarray(fit.get("line", []))
+        if lines.shape != (n,):
+            raise ValueError("Recorded line IDs unavailable or invalid")
+        selected &= lines.astype(str) == str(line)
+    rows = np.flatnonzero(selected)
+    rows = rows[np.argsort(distance[rows], kind="stable")]
+    result = dict(row=rows, observation_id=ids[rows], distance=distance[rows],
+                  cross_track=cross[rows], projected_xy=projected[rows],
+                  tolerance=float(tolerance), length=float(offset[-1]))
+    for key in ("xyz", "observed", "predicted", "residual", "sigma", "normalized"):
+        value = fit.get(key)
+        result[key] = None if value is None else np.asarray(value)[rows]
+    return result
+
+
+def compare_transect(a, b, property, polyline, *, resolution=None, max_pixels=2_000_000):
+    """A/B/B-A on A's distance/elevation grid using containing cells in both.
+
+    Display values are restricted to the finite common footprint. Resolution is
+    explicit sample spacing, never an improvement of either native mesh.
+    """
+    require_metric_crs(a.crs, b.crs)
+    if (property not in a.properties or property not in b.properties
+            or not a.units.get(property) or a.units[property] != b.units.get(property)):
+        raise ValueError("Comparison requires matching property and units")
+    for key in ("vertical_datum", "vertical_reference"):
+        if a.metadata.get(key) != b.metadata.get(key):
+            raise ValueError("Comparison requires matching vertical datum/reference")
+    if resolution is None:
+        resolution = [max(m.widths[:, :2].min() for m in (a, b)),
+                      max(m.widths[:, 2].min() for m in (a, b))]
+    section = a.section(property, "line", polyline=polyline, resolution=resolution,
+                        max_pixels=max_pixels)
+    table = section_table(section, polyline=polyline)
+    # section_table stores [distance, elevation, x, y, z, cell_id, value].
+    points = table[:, 2:5]
+    av = section.values.copy()
+    bv = b.sample(points, property).reshape(av.shape)
+    common = np.isfinite(av) & np.isfinite(bv)
+    av[~common] = bv[~common] = np.nan
+    if not common.any():
+        raise ValueError("No common active finite footprint")
+    return dict(a=replace(section, values=av), b=replace(section, values=bv),
+                difference=replace(section, values=bv-av), common=common,
+                resolution=(section.transform[1], -section.transform[5]),
+                vertical_reference_declared=bool(a.metadata.get("vertical_datum")
+                                                 or a.metadata.get("vertical_reference")))
+
+
+def recorded_support(model, folder):
+    """Read optional hash-bound fixed-linear matrix-free evidence, never solve.
+
+    Producers must serialize the existing matrix_free_resolution result and
+    bind it to the exact model NPZ. Unsupported/incomplete scope is unavailable.
+    This quantity is model resolution support, not DOI or uncertainty.
+    """
+    import hashlib
+    folder = Path(folder)
+    path = folder / "transect_support.json"
+    if not path.is_file():
+        return None
+    data = json.loads(path.read_text(encoding="utf-8"))
+    source = folder / data.get("model_file", "")
+    if (source.parent != folder or not source.is_file()
+            or data.get("model_sha256") != hashlib.sha256(source.read_bytes()).hexdigest()
+            or data.get("schema_version") != 1
+            or data.get("producer") != "matrix_free_resolution.stochastic_linear_resolution"
+            or data.get("parameterization") not in ("density", "susceptibility")
+            or data.get("parameterization") not in model.properties
+            or data.get("fixed_unconstrained_linear") is not True
+            or data.get("irls") is not False
+            or any(key in model.properties for key in ("x", "y", "z"))):
+        raise ValueError("Unsupported or unbound support evidence")
+    history = data.get("cg_history", [])
+    if not history or not all(np.isfinite(h.get("relative_residual", np.inf))
+                              and h.get("relative_residual", np.inf) <= data.get("cg_rtol", 0)
+                              for h in history):
+        raise ValueError("Support lacks verified linear solves")
+    values = np.asarray(data.get("resolution_diagonal_estimate"), dtype=float)
+    error = np.asarray(data.get("probing_standard_error_resolution"), dtype=float)
+    count = int(model.active.sum())
+    if (values.shape != (count,) or error.shape != (count,)
+            or not np.isfinite(values).all() or not np.isfinite(error).all() or np.any(error < 0)):
+        raise ValueError("Support must match active scalar cells with probing error")
+    full = np.full(len(model.active), np.nan)
+    full[model.active] = values
+    return dict(values=full, probing_error=error, evidence=data)
+
+
+def save_transect_support(model_path, parameterization, result, *, cg_rtol,
+                          fixed_unconstrained_linear):
+    """Bind an existing matrix-free result to a scalar NPZ without overwriting.
+
+    The caller must attest the fixed unconstrained linear regime and supply the
+    unmodified stochastic_linear_resolution result. This helper never estimates
+    support from a fitted model alone and never changes the inversion solver.
+    """
+    import hashlib
+    path = Path(model_path)
+    model = load_inversion_result(path)
+    if (fixed_unconstrained_linear is not True or not np.isfinite(cg_rtol) or not 0 < cg_rtol < 1
+            or parameterization not in ("density", "susceptibility")
+            or parameterization not in model.properties
+            or any(key in model.properties for key in ("x", "y", "z"))):
+        raise ValueError("Fixed unconstrained scalar linear result required")
+    values = np.asarray(result["resolution_diagonal_estimate"], dtype=float)
+    error = np.asarray(result["probing_standard_error_resolution"], dtype=float)
+    history = result.get("cg_history", [])
+    if (values.shape != (int(model.active.sum()),) or error.shape != values.shape
+            or not np.isfinite(values).all() or not np.isfinite(error).all() or np.any(error < 0)
+            or not history or not all(np.isfinite(h.get("relative_residual", np.inf))
+                                      and h.get("relative_residual", np.inf) <= cg_rtol for h in history)
+            or not np.isfinite(result.get("operator_applications", np.nan))):
+        raise ValueError("Incomplete matrix-free resolution result")
+    data = dict(schema_version=1, model_file=path.name,
+                model_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+                producer="matrix_free_resolution.stochastic_linear_resolution",
+                parameterization=parameterization, fixed_unconstrained_linear=True, irls=False,
+                cg_rtol=float(cg_rtol),
+                cg_history=result["cg_history"],
+                method=result["method"], probe_count=int(result["probe_count"]),
+                seed=int(result["seed"]), operator_applications=int(result["operator_applications"]),
+                resolution_diagonal_estimate=values.tolist(),
+                probing_standard_error_resolution=error.tolist())
+    destination = path.parent / "transect_support.json"
+    with destination.open("x", encoding="utf-8") as stream:
+        json.dump(data, stream, allow_nan=False, indent=2)
+        stream.write("\n")
+    recorded_support(model, path.parent)
+    return destination
 
 
 def section_quads(model, property, axis, coordinate):

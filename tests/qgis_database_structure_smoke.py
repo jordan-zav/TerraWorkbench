@@ -490,7 +490,8 @@ def main():
                     report.close()
 
             # Import a sectioned XYZ exported from a small BAS subset.
-            xyz = SESSION / "BAS-sections.xyz"
+            xyz_name = "BAS-sections" if language == "es" else f"BAS-sections-{language}"
+            xyz = SESSION / f"{xyz_name}.xyz"
             subset = original.slice(0, 6)
             xyz.write_text(
                 "/ X Y Mag\nLine 001\n"
@@ -530,8 +531,11 @@ def main():
                 action.trigger()
             pump()
             check(not errors, "XYZ import menu " + language + " " + str(errors))
-        xyz_db = next(r["id"] for r in store.databases() if r["name"] == "BAS-sections")
-        imported = read(xyz_db)
+        xyz_record, = [
+            row for row in store.databases() if row["name"].startswith("BAS-sections")
+        ]
+        assert xyz_record["name"] == "BAS-sections"
+        imported = read(xyz_record["id"])
         check(
             imported["XYZ line"].to_pylist() == ["001"] * 3 + ["090"] * 3,
             "XYZ section IDs retained through menu import",

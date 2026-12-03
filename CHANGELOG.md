@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0 — Candidate, unreleased
+
+Local candidate: QGIS gravity/radiometry and survey workflow improvements, shared Core/Python/CLI capabilities and independent Desktop. The QGIS, Core and Desktop packages use version 1.3.0 for local validation. See the [1.3.0 candidate notes](docs/releases/1.3.0.en.md) for status, evidence and limits; they supersede the historical 1.3.0 roadmap wording below.
+
 ## 1.2.0 — 2026-12-01
 
 - Connected gamma-ray spectrometry workflow (QC, live time, aircraft/cosmic/radon backgrounds, stripping, height, concentrations and dose, ratios, levelling and gridding) following IAEA-TECDOC-1363.

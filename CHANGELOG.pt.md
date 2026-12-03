@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 1.3.0 — Candidato, não publicado
+
+Candidato local: melhorias de gravimetria/radiometria e fluxos de levantamento no QGIS, capacidades compartilhadas Core/Python/CLI e Desktop independente. Os pacotes QGIS, Core e Desktop usam a versão 1.3.0 para validação local. As [notas do candidato 1.3.0](docs/releases/1.3.0.pt.md) detalham estado, evidências e limites e substituem a antiga redação de metas para 1.3.0 abaixo.
+
 ## 1.2.0 — 2026-12-01
 
 - Fluxo conectado de espectrometria gama (controle de qualidade, tempo vivo, fundos de aeronave, cósmico e radônio, stripping, altura, concentrações e dose, razões, nivelamento e grade) segundo a IAEA-TECDOC-1363.

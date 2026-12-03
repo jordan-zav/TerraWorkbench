@@ -8,6 +8,10 @@ SurveyStore combines a SQLite catalogue and immutable Parquet files. The catalog
 
 A database preserves row alignment. Column selection leaves that alignment intact. A mask or view filter restricts a query; it does not automatically reorder acquisition. Stored geometry identifies XY channels and CRS without transforming coordinates.
 
+Survey maps treat tables without a line channel, and tables with station IDs or circuit headers, as station observations. The map retains circuit attributes, displays the Stations layer and outlines the convex envelope where the points enclose an area. The area spans gaps between stations. Station properties report observations and the envelope.
+
+![Station observations and convex envelope](../assets/en/survey-station-properties.png)
+
 ## Your first database in the interface
 
 Open **Databases…** in the Filter Stack or **Survey databases…** in QGIS's Raster menu. If the active layer belongs to a survey, the explorer selects that database. After importing text or a GDB, click **Open database** in the QGIS message bar to open the imported database at its first line. Create a new workspace in an empty folder and review the text import wizard before accepting.
@@ -19,6 +23,10 @@ Use **Columns…** or the header context menu to change visible columns. The wor
 ![Channel versions](../assets/en/linaje.svg)
 
 Figure 2. Conceptual sources and derived channels. The input version, in addition to its name, determines the content processed.
+
+## Append observations to an existing database
+
+Select one database and choose **Database → Append to current database…**. Review the text import options or select a Parquet file. The full source schema must match the destination channels by name, type and unit. Parquet declares units in each field's unit metadata. The API option allow_missing_channels=True fills omitted destination channels with typed nulls. Rows retain file order and the catalogue publishes all new channel versions together. An append event records the source, row counts and version IDs.
 
 ## Add a survey to the QGIS map
 

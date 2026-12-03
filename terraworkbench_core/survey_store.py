@@ -96,6 +96,12 @@ def _text_row_groups(pa, schema, batches, canceled):
         yield pa.Table.from_batches(pending, schema=schema)
 
 
+def _verify_row_count(db, database_id, rows):
+    current = db.execute("SELECT rows FROM databases WHERE id=?", (database_id,)).fetchone()
+    if current is None or current["rows"] != rows:
+        raise ValueError("The database row count changed during processing; output not published.")
+
+
 def _verify_input_versions(snapshot, expected):
     if (
         expected is not None
@@ -288,16 +294,20 @@ class SurveyStore:
             from .survey_jobs import _channel_display_rows
             return _channel_display_rows([
                 dict(row, display_format=metadata.get("channel_formats", {}).get(row["id"], {}))
-                for row in db.execute(
-                    """
-                SELECT c.*, v.id AS version_id, v.number, v.path, v.field, v.data_type, v.provenance, v.created
-                FROM channels c JOIN versions v ON c.id=v.channel_id
-                WHERE c.database_id=? AND v.number=(SELECT MAX(number) FROM versions WHERE channel_id=c.id)
-                ORDER BY c.name""",
-                    (database_id,),
-                )
+                for row in self._channel_records(db, database_id)
                 if include_archived or row["id"] not in hidden
             ])
+
+    @staticmethod
+    def _channel_records(db, database_id):
+        return db.execute(
+            """
+            SELECT c.*, v.id AS version_id, v.number, v.path, v.field, v.data_type, v.provenance, v.created
+            FROM channels c JOIN versions v ON c.id=v.channel_id
+            WHERE c.database_id=? AND v.number=(SELECT MAX(number) FROM versions WHERE channel_id=c.id)
+            ORDER BY c.name""",
+            (database_id,),
+        ).fetchall()
 
     def rename_database(self, database_id, name):
         """Rename the catalogue entry, retaining immutable source paths."""
@@ -919,6 +929,169 @@ class SurveyStore:
             folder.rmdir()
             raise
 
+    def append_file(
+        self, database_id, path, *, text_options=None, canceled=None,
+        progress=None, allow_missing_channels=False,
+    ):
+        """Append aligned observations and return their count and new version IDs.
+
+        Source names must match current channel names. Declare matching units in
+        text column options or Parquet field metadata (unit). Missing channels
+        receive typed nulls only when explicitly allowed.
+        """
+        from .gdb_archive import file_sha256
+        from .survey_text_import import _inspect_text, _suggest_unit, arrow_batches
+
+        _check_cancel(canceled)
+        pa, pq = _arrow()
+        import pyarrow.compute as pc
+        with self._connection() as db:
+            db.execute("BEGIN")
+            original = db.execute(
+                "SELECT rows,metadata FROM databases WHERE id=?", (database_id,)
+            ).fetchone()
+            if original is None or json.loads(original["metadata"]).get("archived"):
+                raise ValueError("Select an existing, active survey database.")
+            snapshot = self._channel_records(db, database_id)
+        if not snapshot:
+            raise ValueError("The destination has no survey channels.")
+
+        source = Path(path).resolve()
+        before = source.stat()
+        rows_before = original["rows"]
+        target = self._path(f"databases/{database_id}/{uuid.uuid4().hex}.parquet")
+        staging = target.with_suffix(".partial")
+        relative = target.relative_to(self.root).as_posix()
+        added = 0
+        try:
+            with ExitStack() as stack:
+                schemas = {
+                    path: pq.read_schema(self._path(path))
+                    for path in dict.fromkeys(c["path"] for c in snapshot)
+                }
+                fields = [schemas[c["path"]].field(c["field"]).with_name(c["name"]).with_nullable(True)
+                          for c in snapshot]
+                schema = pa.schema(fields)
+                if source.suffix.lower() == ".parquet":
+                    if text_options is not None:
+                        raise ValueError("Text options do not apply to Parquet inputs.")
+                    reader = stack.enter_context(pq.ParquetFile(source))
+                    incoming, batches = reader.schema_arrow, reader.iter_batches(batch_size=BATCH_SIZE)
+                    units = {f.name: (f.metadata or {}).get(b"unit", b"").decode("utf-8") for f in incoming}
+                else:
+                    if text_options is None:
+                        text_options, _, _ = _inspect_text(source, canceled)
+                        # Legacy CSV imports kept raw UTF-8 values in every channel.
+                        stored_text = {f.name for f in schema if pa.types.is_string(f.type)}
+                        for column in text_options.columns:
+                            if column.name in stored_text:
+                                column.data_type = "text"
+                        # Unit inference is advisory. A header that declares a
+                        # unit or reviewed options supplies actual source units.
+                        for column in text_options.columns:
+                            column.unit = _suggest_unit(column.name, "text")
+                    if text_options.source_size >= 0 and (
+                        text_options.source_size, text_options.source_mtime_ns
+                    ) != (before.st_size, before.st_mtime_ns):
+                        raise ValueError("Source changed since the reviewed preview; inspect it again before appending.")
+                    incoming, batches = arrow_batches(source, text_options, canceled=canceled)
+                    stack.callback(batches.close)
+                    units = {col.name: col.unit for col in text_options.columns}
+
+                extra = set(incoming.names) - set(schema.names)
+                missing = set(schema.names) - set(incoming.names)
+                if len(set(incoming.names)) != len(incoming) or not set(incoming.names) & set(schema.names):
+                    raise ValueError("Append requires unique source names and at least one matching channel.")
+                if extra or (missing and not allow_missing_channels):
+                    raise ValueError(f"Append channel mismatch. Unexpected: {sorted(extra)}. Missing: {sorted(missing)}.")
+                for channel, field in zip(snapshot, schema):
+                    if field.name in missing:
+                        continue
+                    source_type = incoming.field(field.name).type
+                    target_type = field.type
+                    if not (
+                        source_type == target_type
+                        or pa.types.is_null(source_type)
+                        or pa.types.is_integer(source_type) and (
+                            pa.types.is_integer(target_type) or pa.types.is_floating(target_type)
+                        )
+                        or pa.types.is_floating(source_type) and pa.types.is_floating(target_type)
+                            and source_type.bit_width < target_type.bit_width
+                    ):
+                        raise ValueError(f"Incompatible type for {field.name}: {source_type} to {target_type}.")
+                    declared = channel["unit"] or (field.metadata or {}).get(b"unit", b"").decode("utf-8")
+                    if units.get(field.name, "").strip() != declared.strip():
+                        raise ValueError(f"Incompatible unit for {field.name}: expected {declared!r}.")
+
+                with pq.ParquetWriter(staging, schema, compression="zstd") as writer:
+                    for batch in self._batches(snapshot, canceled=canceled, expected_rows=rows_before):
+                        writer.write_batch(pa.RecordBatch.from_arrays(batch.columns, schema=schema))
+                    incoming_positions = {name: i for i, name in enumerate(incoming.names)}
+                    for batch in batches:
+                        _check_cancel(canceled)
+                        columns = []
+                        for field in schema:
+                            if field.name in missing:
+                                array = pa.nulls(batch.num_rows, type=field.type)
+                            else:
+                                try:
+                                    array = pc.cast(batch.column(incoming_positions[field.name]), field.type, safe=True)
+                                except (pa.ArrowInvalid, pa.ArrowNotImplementedError) as error:
+                                    raise ValueError(f"Incompatible values for {field.name}: {error}") from error
+                            columns.append(array)
+                        writer.write_batch(pa.RecordBatch.from_arrays(columns, schema=schema))
+                        added += batch.num_rows
+                        if progress:
+                            progress(added)
+            if not added:
+                raise ValueError("The input contains no observations.")
+            _check_cancel(canceled)
+            digest = file_sha256(source, progress=lambda _done, _total: _check_cancel(canceled))
+            after = source.stat()
+            if (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
+                raise ValueError("Source changed during append; retry from a stable copy.")
+
+            versions = {c["name"]: uuid.uuid4().hex for c in snapshot}
+            previous = {c["name"]: c["version_id"] for c in snapshot}
+            event = {
+                "operation": "append_file", "source": str(source), "sha256": digest,
+                "rows_before": rows_before, "rows_added": added, "rows": rows_before + added,
+                "previous_versions": previous, "new_versions": versions,
+                "missing_channels": sorted(missing),
+            }
+            if text_options is not None:
+                event["text_import"] = text_options.to_dict()
+            metadata = json.loads(original["metadata"])
+            metadata["last_append"] = {key: event[key] for key in ("source", "sha256", "rows_added")}
+            with self._connection() as db:
+                db.execute("BEGIN IMMEDIATE")
+                current = db.execute(
+                    "SELECT rows,metadata FROM databases WHERE id=?", (database_id,)
+                ).fetchone()
+                if current != original or self._channel_records(db, database_id) != snapshot:
+                    raise ValueError("The destination changed during append; review it and retry.")
+                _check_cancel(canceled)
+                staging.replace(target)
+                for c in snapshot:
+                    _check_cancel(canceled)
+                    lineage = {"inputs": {c["name"]: c["version_id"]}, **event}
+                    db.execute(
+                        "INSERT INTO versions VALUES(?,?,?,?,?,?,?,?)",
+                        (versions[c["name"]], c["id"], c["number"] + 1, relative,
+                         c["name"], c["data_type"], json.dumps(lineage), _now()),
+                    )
+                db.execute(
+                    "UPDATE databases SET rows=?,metadata=? WHERE id=?",
+                    (event["rows"], json.dumps(metadata), database_id),
+                )
+                self._event(db, database_id, "append_file", event)
+                _check_cancel(canceled)
+            return event
+        except BaseException:
+            staging.unlink(missing_ok=True)
+            target.unlink(missing_ok=True)
+            raise
+
     def _snapshot(self, database_id, names):
         available = {row["name"]: row for row in self.channels(database_id)}
         if not names or len(set(names)) != len(names):
@@ -927,7 +1100,7 @@ class SurveyStore:
             raise ValueError("Unknown channel selected.")
         return [available[name] for name in names]
 
-    def _batches(self, snapshot, batch_size=BATCH_SIZE, canceled=None):
+    def _batches(self, snapshot, batch_size=BATCH_SIZE, canceled=None, *, expected_rows=None):
         pa, pq = _arrow()
         if not 1 <= batch_size <= BATCH_SIZE:
             raise ValueError("Batch size must be between 1 and 65536.")
@@ -939,11 +1112,12 @@ class SurveyStore:
                 path: stack.enter_context(pq.ParquetFile(self._path(path)))
                 for path in groups
             }
-            with self._connection() as db:
-                expected_rows = db.execute(
-                    "SELECT rows FROM databases WHERE id=?",
-                    (snapshot[0]["database_id"],),
-                ).fetchone()[0]
+            if expected_rows is None:
+                with self._connection() as db:
+                    expected_rows = db.execute(
+                        "SELECT rows FROM databases WHERE id=?",
+                        (snapshot[0]["database_id"],),
+                    ).fetchone()[0]
             if any(r.metadata.num_rows != expected_rows for r in readers.values()):
                 raise ValueError("Channel lengths disagree; project data is damaged.")
             iterators = [
@@ -1106,6 +1280,7 @@ class SurveyStore:
             checksum = digest.hexdigest()
             with self._connection() as db:
                 db.execute("BEGIN IMMEDIATE")
+                _verify_row_count(db, database_id, rows)
                 current = db.execute(
                     """SELECT c.name,v.id AS version_id FROM channels c
                     JOIN versions v ON c.id=v.channel_id WHERE c.database_id=?
@@ -1217,6 +1392,7 @@ class SurveyStore:
             }
             with self._connection() as db:
                 db.execute("BEGIN IMMEDIATE")
+                _verify_row_count(db, database_id, rows)
                 existing = db.execute(
                     "SELECT id FROM channels WHERE database_id=? AND name=?",
                     (database_id, output_name),
@@ -1488,6 +1664,7 @@ class SurveyStore:
             unit = next(c["unit"] for c in snapshot if c["name"] == value)
             with self._connection() as db:
                 db.execute("BEGIN IMMEDIATE")
+                _verify_row_count(db, database_id, table.num_rows)
                 for role, name in output_names.items():
                     channel_id = uuid.uuid4().hex
                     db.execute(
@@ -1618,6 +1795,7 @@ class SurveyStore:
             staging.replace(target)
             with self._connection() as db:
                 db.execute("BEGIN IMMEDIATE")
+                _verify_row_count(db, database_id, count)
                 for name in names:
                     channel_id = uuid.uuid4().hex
                     db.execute(
@@ -1850,6 +2028,7 @@ class SurveyStore:
             channel_ids = [uuid.uuid4().hex for _ in names]
             with self._connection() as db:
                 db.execute("BEGIN IMMEDIATE")
+                _verify_row_count(db, database_id, rows)
                 for name, channel_id in zip(names, channel_ids):
                     db.execute(
                         "INSERT INTO channels VALUES(?,?,?,?)",

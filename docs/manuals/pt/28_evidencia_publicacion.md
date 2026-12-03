@@ -38,7 +38,7 @@ A licença do software não concede direitos sobre dados/relatórios de terceiro
 
 Manter dados privados de aquisição, caminhos pessoais, credenciais, relatórios internos e imagens de locais fora da distribuição pública. Estas capturas usam valores artificiais CC0; futuras imagens de dados reais exigem revisão separada de direitos. Autoria, afiliação, financiamento e conflitos pertencem aos autores e devem ser confirmados, não deduzidos de um usuário Git.
 
-Capacidades/benchmarks futuros permanecem pendentes até serem executados. Backlog propõe trabalho; não lista funcionalidades concluídas. Ver [cobertura histórica](../../handbook/roadmap_cobertura.md), [licenças](../../legal/THIRD_PARTY_LICENSES.md) e [fontes do manual](../es/fuentes.md).
+Capacidades/benchmarks futuros permanecem pendentes até serem executados. Backlog propõe trabalho; não lista funcionalidades concluídas. Ver [cobertura histórica](../../handbook/roadmap_cobertura.md), [licenças](../../legal/THIRD_PARTY_LICENSES.md) e [fontes do manual](fuentes.md).
 
 ---
 

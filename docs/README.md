@@ -1,15 +1,26 @@
 # Documentation / Documentación / Documentação
 
+[English](README.md) · [Español](README.es.md) · [Português](README.pt.md)
+
+[Desktop quick start: local wheels, CC0 map, linked selection and PNG export](../desktop/QUICKSTART.md).
+
+Standalone Desktop installation (local build, without QGIS): [English](../desktop/INSTALL.md) · [Español](../desktop/INSTALL.es.md) · [Português](../desktop/INSTALL.pt.md).
+
 | Start here / Para empezar / Para começar | English | Español | Português |
 | --- | --- | --- | --- |
 | 1. Import a survey / Importar un levantamiento / Importar um levantamento | [Quick start](guides/en/quick_start.md) | [Inicio rápido](guides/es/quick_start.md) | [Início rápido](guides/pt/quick_start.md) |
 | 2. Follow a tutorial / Seguir un tutorial / Seguir um tutorial | [QGIS workflows](guides/en/README.md) | [Flujos QGIS](guides/es/README.md) | [Fluxos QGIS](guides/pt/README.md) |
-| Gravity workflow / Flujo gravimétrico / Fluxo gravimétrico | [Gravity](guides/en/gravity_workflow.md) | [Gravimetría](guides/es/gravity_workflow.md) | [Gravimetria](guides/pt/gravity_workflow.md) |
+| Airborne, ground and coastal gravity / Gravimetría aérea, terrestre y costera / Gravimetria aérea, terrestre e costeira | [Gravity](guides/en/gravity_workflow.md) | [Gravimetría](guides/es/gravity_workflow.md) | [Gravimetria](guides/pt/gravity_workflow.md) |
 | Airborne radiometry / Radiometría aérea / Radiometria aérea | [Radiometry](guides/en/radiometry_workflow.md) | [Radiometría](guides/es/radiometry_workflow.md) | [Radiometria](guides/pt/radiometry_workflow.md) |
+| Airborne magnetics / Magnetometría aérea / Magnetometria aérea | [Search Phase III / Kemess](guides/en/search_iii_kemess.md) | [Search Phase III / Kemess](guides/es/search_iii_kemess.md) | [Search Phase III / Kemess](guides/pt/search_iii_kemess.md) |
+| Ground gravity and 3D inversion / Gravimetría terrestre e inversión 3D / Gravimetria terrestre e inversão 3D | [Carson Sink CG-5 / USGS 3DEP](guides/en/carson_sink_gravity.md) | [Carson Sink CG-5 / USGS 3DEP](guides/es/carson_sink_gravity.md) | [Carson Sink CG-5 / USGS 3DEP](guides/pt/carson_sink_gravity.md) |
+| Airborne gamma-ray spectrometry and RGBA ternary / Espectrometría gamma aérea y ternario RGBA / Espectrometria gama aérea e ternário RGBA | [NRCan Hydraulic / GSI Tellus A9](guides/en/hydraulic_radiometry.md) | [NRCan Hydraulic / GSI Tellus A9](guides/es/hydraulic_radiometry.md) | [NRCan Hydraulic / GSI Tellus A9](guides/pt/hydraulic_radiometry.md) |
+| Python and CLI without QGIS / Python y CLI sin QGIS / Python e CLI sem QGIS | [Headless workflows](guides/en/headless_python_cli.md) | [Flujos sin QGIS](guides/es/headless_python_cli.md) | [Fluxos sem QGIS](guides/pt/headless_python_cli.md) |
+| Editable 2D GRAV–MAG profiles / Perfiles editables / Perfis editáveis | [Forward modelling](guides/potential_forward_en.md) | [Modelado directo](guides/potential_forward_es.md) | [Modelagem direta](guides/potential_forward_pt.md) |
 | 3. Look up a tool / Consultar una herramienta / Consultar uma ferramenta | [Tool reference](guides/en/tool_reference.md) | [Referencia](guides/es/tool_reference.md) | [Referência](guides/pt/tool_reference.md) |
 | 4. Read the complete manual / Leer el manual completo / Ler o manual completo | [Manual](manuals/en/README.md) | [Manual](manuals/es/README.md) | [Manual](manuals/pt/README.md) |
 
-[Python notebooks / Cuadernos Python / Cadernos Python](../notebooks/README.md) · [Practical handbook / Fichas prácticas / Fichas práticas](handbook/README.md) · [Core API and method reference / API y métodos / API e métodos](reference/README.md)
+[Python notebooks](../notebooks/README.md) / [Cuadernos Python](../notebooks/README.es.md) / [Cadernos Python](../notebooks/README.pt.md) · [Practical handbook / Fichas prácticas / Fichas práticas](handbook/README.md) · [Core API and method reference / API y métodos / API e métodos](reference/README.md)
 
 
 The complete 31-chapter manual covers import, processing, inversion, uncertainty, the QGIS interface and the Core APIs. The practical handbook has shorter method cards in English, Spanish and Portuguese.
@@ -20,7 +31,13 @@ Documentation is separated by purpose:
 - [Reference](reference/README.md): method contracts, generated APIs and QGIS catalogues.
 - [Validation](validation/README.md): reports and machine-readable public summaries and permitted campaign records.
 - [Research](research/README.md): proposals and experimental scope, distinct from validated capabilities.
-- [Search Phase III](datasets/search_phase_iii.md) — candidate dataset / datos candidatos / dados candidatos.
+- [Public benchmark datasets](datasets/README.md) / Datos públicos de referencia / Dados públicos de referência
+  - [Search Phase III / Kemess](datasets/search_phase_iii.md)
+  - [Carson Sink CG-5 / USGS 3DEP](datasets/usgs_carson_sink.md)
+  - [NRCan Hydraulic](datasets/nrcan_hydraulic.md)
+  - [GSI Tellus A9](datasets/gsi_tellus_a9.md)
+  - [NRCan Toodoggone](https://open.canada.ca/data/en/dataset/64d48f52-6552-53c0-a471-796c28da87f9)
+  - [Southern Africa ground gravity](datasets/southern_africa_gravity.md)
 - [Legal](legal/README.md): third-party notices.
 
 The [path migration map](path_migrations.json) records the former locations. Reports retain their historical language and stated scope. Test counts are snapshots, not current release certificates.
@@ -60,4 +77,6 @@ The version 1.1.0 inversion replay (distributed separately from this release) pr
 
 ## Release notes
 
-[TerraWorkbench 1.2.0](releases/1.2.0.md).
+[TerraWorkbench 1.3.0](releases/1.3.0.en.md) · [TerraWorkbench 1.2.0](releases/1.2.0.md).
+
+Potential structure / Estructura de potenciales / Estrutura de potenciais: [English](guides/en/potential_structure.md) · [Español](guides/es/potential_structure.md) · [Português](guides/pt/potential_structure.md).

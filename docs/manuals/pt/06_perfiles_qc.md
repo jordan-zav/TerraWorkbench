@@ -8,6 +8,12 @@ Filtros de perfil operam em amostras, tempo ou distância. Database identifica u
 
 Definir linha e sensor antes de filtrar. Nulos, mudanças de grupo, eixos não crescentes e lacunas separam trechos. O motor não ordena, interpola lacunas ou une linhas automaticamente. Inspecionar velocidade, rumo, espaçamento e duplicatas antes de supor amostragem uniforme.
 
+No visualizador acoplável, marque dois canais e ative **Comparar A/B**. Use **Eixo compartilhado** para faixas comparáveis, **Eixo duplo (A esq. / B dir.)** para escalas ou unidades diferentes e **Centrado (sem média)** para comparar as variações em torno da média de cada canal. O visualizador mostra a média e o RMS de A − B para pares da mesma linha com unidades declaradas iguais. O cursor mostra valores originais em todos os modos. As leituras isoladas, inclusive de 1 Hz em uma tabela de 10 Hz, e as estações discretas aparecem como pontos. As células nulas permanecem como lacunas.
+
+![Amostras intercaladas com o cursor na linha de origem](../assets/pt/survey-profile-interleaved.png)
+
+![Comparação em dois eixos com unidades não declaradas](../assets/pt/survey-profile-dual.png)
+
 ## Correções magnéticas de aquisição
 
 A estação-base corrige variação temporal sob hipóteses de sincronização e representatividade. Revisar qualidade e suporte temporal: extrapolar além do registro pode introduzir correção sem evidência. Lag desloca a relação medida–posição; registrar o sinal e verificar com linhas repetidas ou sinais comparáveis.

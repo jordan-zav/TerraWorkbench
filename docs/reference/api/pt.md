@@ -8,7 +8,7 @@ Documento gerado do código. Assinaturas, IDs e docstrings originais preservam i
 
 [API / CLI](../../manuals/pt/25_api_workflows.md#package-api)
 
-120 módulo · 622 definições · 121 operações registradas.
+123 módulo · 641 definições · 124 operações registradas.
 
 | Módulo | Capítulo | Definições | Operações registradas |
 | --- | --- | ---: | ---: |
@@ -32,6 +32,7 @@ Documento gerado do código. Assinaturas, IDs e docstrings originais preservam i
 | coordinates | [03](../../manuals/pt/03_coordenadas.md) | 1 | 1 |
 | crossovers | [23](../../manuals/pt/23_integracion_experimentos.md) | 1 | 0 |
 | database_operations | [05](../../manuals/pt/05_bases_canales.md) | 12 | 0 |
+| depth_robustness | [14](../../manuals/pt/14_estructura_profundidad.md) | 1 | 0 |
 | depth_samples | [30](../../manuals/pt/30_interpretacion_mapas.md) | 2 | 0 |
 | dispersive_ip | [19](../../manuals/pt/19_ip_sip.md) | 6 | 5 |
 | electrical | [18](../../manuals/pt/18_electrica_dc.md) | 6 | 6 |
@@ -57,7 +58,7 @@ Documento gerado do código. Assinaturas, IDs e docstrings originais preservam i
 | inversion_diagnostics | [17](../../manuals/pt/17_resolucion_incertidumbre.md) | 4 | 2 |
 | inversion_evidence | [17](../../manuals/pt/17_resolucion_incertidumbre.md) | 3 | 0 |
 | inversion_scene | [29](../../manuals/pt/29_visor_inversiones.md) | 10 | 0 |
-| inversion_viewer | [29](../../manuals/pt/29_visor_inversiones.md) | 30 | 0 |
+| inversion_viewer | [29](../../manuals/pt/29_visor_inversiones.md) | 35 | 0 |
 | inversion_workflows | [15](../../manuals/pt/15_inversion_potencial.md) | 5 | 0 |
 | ip_stacking | [19](../../manuals/pt/19_ip_sip.md) | 2 | 2 |
 | ip_waveform | [19](../../manuals/pt/19_ip_sip.md) | 4 | 4 |
@@ -83,6 +84,7 @@ Documento gerado do código. Assinaturas, IDs e docstrings originais preservam i
 | operation_workflows | [25](../../manuals/pt/25_api_workflows.md) | 2 | 0 |
 | operations | [25](../../manuals/pt/25_api_workflows.md) | 3 | 0 |
 | paired_flights | [23](../../manuals/pt/23_integracion_experimentos.md) | 9 | 0 |
+| potential_forward | [29](../../manuals/pt/29_visor_inversiones.md) | 4 | 2 |
 | potential_tensors | [12](../../manuals/pt/12_terreno_isostasia.md) | 3 | 3 |
 | preprocessing | [06](../../manuals/pt/06_perfiles_qc.md) | 15 | 0 |
 | prism_inversion | [15](../../manuals/pt/15_inversion_potencial.md) | 2 | 2 |
@@ -94,7 +96,7 @@ Documento gerado do código. Assinaturas, IDs e docstrings originais preservam i
 | radiometric_calibration | [13](../../manuals/pt/13_radiometria.md) | 2 | 2 |
 | radiometric_radon | [13](../../manuals/pt/13_radiometria.md) | 1 | 1 |
 | radiometric_spectra | [13](../../manuals/pt/13_radiometria.md) | 7 | 7 |
-| radiometry | [13](../../manuals/pt/13_radiometria.md) | 20 | 1 |
+| radiometry | [13](../../manuals/pt/13_radiometria.md) | 22 | 1 |
 | radon_corrections | [13](../../manuals/pt/13_radiometria.md) | 3 | 3 |
 | recovery_metrics | [17](../../manuals/pt/17_resolucion_incertidumbre.md) | 1 | 1 |
 | regularization_profiles | [15](../../manuals/pt/15_inversion_potencial.md) | 1 | 0 |
@@ -110,19 +112,19 @@ Documento gerado do código. Assinaturas, IDs e docstrings originais preservam i
 | survey_calibration | [05](../../manuals/pt/05_bases_canales.md) | 6 | 0 |
 | survey_compensation | [05](../../manuals/pt/05_bases_canales.md) | 4 | 0 |
 | survey_correction_pipeline | [06](../../manuals/pt/06_perfiles_qc.md) | 3 | 0 |
-| survey_corrections | [06](../../manuals/pt/06_perfiles_qc.md) | 13 | 0 |
+| survey_corrections | [06](../../manuals/pt/06_perfiles_qc.md) | 14 | 0 |
 | survey_explorer | [05](../../manuals/pt/05_bases_canales.md) | 4 | 0 |
 | survey_grid_pipeline | [07](../../manuals/pt/07_nivelacion_gridding.md) | 1 | 0 |
 | survey_job_gravity | [05](../../manuals/pt/05_bases_canales.md) | 5 | 0 |
 | survey_job_products | [05](../../manuals/pt/05_bases_canales.md) | 1 | 0 |
-| survey_job_radiometry | [13](../../manuals/pt/13_radiometria.md) | 4 | 0 |
+| survey_job_radiometry | [13](../../manuals/pt/13_radiometria.md) | 7 | 0 |
 | survey_jobs | [05](../../manuals/pt/05_bases_canales.md) | 8 | 0 |
 | survey_map | [05](../../manuals/pt/05_bases_canales.md) | 7 | 0 |
 | survey_processing | [07](../../manuals/pt/07_nivelacion_gridding.md) | 1 | 0 |
 | survey_profile_edits | [05](../../manuals/pt/05_bases_canales.md) | 13 | 0 |
 | survey_properties | [05](../../manuals/pt/05_bases_canales.md) | 3 | 0 |
 | survey_recipes | [05](../../manuals/pt/05_bases_canales.md) | 1 | 0 |
-| survey_store | [05](../../manuals/pt/05_bases_canales.md) | 30 | 0 |
+| survey_store | [05](../../manuals/pt/05_bases_canales.md) | 31 | 0 |
 | survey_text_import | [04](../../manuals/pt/04_importacion.md) | 12 | 0 |
 | terrain_analysis | [23](../../manuals/pt/23_integracion_experimentos.md) | 4 | 0 |
 | terrain_gravity | [12](../../manuals/pt/12_terreno_isostasia.md) | 2 | 1 |
@@ -132,6 +134,7 @@ Documento gerado do código. Assinaturas, IDs e docstrings originais preservam i
 | vector_grid_audit | [23](../../manuals/pt/23_integracion_experimentos.md) | 3 | 0 |
 | waveform_processing | [22](../../manuals/pt/22_ondas_sondeos.md) | 10 | 10 |
 | well_log_io | [22](../../manuals/pt/22_ondas_sondeos.md) | 2 | 2 |
+| worms | [31](../../manuals/pt/31_lineamientos.md) | 2 | 1 |
 
 ## __init__
 
@@ -284,6 +287,7 @@ parameters may be added in minor versions; removal or incompatible changes need
 a major version and a DeprecationWarning in at least one prior minor release.
 Implementation modules and private identifiers have no such guarantee.
 
+SurveyStore.append_file adds observations to an existing workspace database.
 Arrays use NumPy array-like inputs; workspace paths accept pathlib.Path or str.
 Units belong to individual contracts: metres/seconds, nT, mGal, SI susceptibility,
 density contrast g/cm3, and angles in degrees unless explicitly named otherwise.
@@ -944,6 +948,26 @@ interpolated across. Decimation retains original rows at/after each station.
     execute_database_operation(store, database, *, operation, output, line, x='', y='', time='', prefix='', start=1, increment=1, selected=(), heading=None, polygon_wkb=None, domain='distance', step=10.0, method='linear', categorical=(), cancel=None)
 
 Publish a derived database or kinematic channels with exact provenance.
+
+
+## depth_robustness
+
+Explicit repeat runs and complete-link solution grouping, without refitting.
+
+[Fonte](../../../terraworkbench_core/depth_robustness.py) · [Capítulo](../../manuals/pt/14_estructura_profundidad.md)
+
+### robust_depth_grid
+
+    robust_depth_grid(method, x, y, elevation, field, *, runs, horizontal_tolerance, vertical_tolerance, minimum_runs=2, derivative_grids=None, direction='x', padding_cells=(16, 16), canceled=None, max_runs=32, max_group_solutions=10000, **options)
+
+Compare declared hypotheses; preserve every original accepted solution.
+
+Groups never mix Euler SI, Werner interference degree, SPI source model or
+profile direction. Greedy complete-link groups bound all pairwise XY/Z
+distances, preventing transitive chaining. Coverage counts distinct runs
+over ALL compatible runs including those yielding no solutions. Multiple
+windows from one run cannot inflate coverage. Spread is descriptive, not
+uncertainty, and repeated overlapping windows are not independent evidence.
 
 
 ## depth_samples
@@ -1639,7 +1663,7 @@ height correction is fabricated. Known station anchors are exact constraints.
 
 ### adjust_gravity_network
 
-    adjust_gravity_network(station_ids, instrument_ids, times_s, readings_mgal, reading_std_mgal, *, anchors_mgal, anchor_std_mgal=None, drift_degree=1, max_elements=2000000)
+    adjust_gravity_network(station_ids, instrument_ids, times_s, readings_mgal, reading_std_mgal, *, anchors_mgal, anchor_std_mgal=None, drift_degree=1, max_elements=25000000)
 
 Weighted station+instrument-offset+polynomial-drift adjustment.
 
@@ -1654,6 +1678,9 @@ residuals are standardized with their leverage-adjusted formal errors;
 exactly determined readings have NaN standardized residuals. Anchor
 errors are independent of each other and of instrument readings. Correlated
 reference/instrument errors require an explicitly different noise model.
+The element budget accounts for the returned full covariance and the
+sparse design. Small problems retain the SVD solution. For larger
+problems condition is estimated from the 1-norm of the normal system.
 
 ### fit_bouguer_density
 
@@ -2612,6 +2639,54 @@ Read saved fit.npz, self-contained model NPZ or CSV; never run a solver.
 
 Prefer predicted_total; predicted_residual requires the recorded regional.
 Missing fit data returns None, while malformed recorded arrays raise errors.
+
+### require_metric_crs
+
+    require_metric_crs(left, right)
+
+Require explicit equivalent projected metre CRSs, including their datum.
+
+No coordinate transformation is implicit. Install the coordinates extra to
+validate CRS definitions; vertical reference metadata is checked separately.
+
+### transect_fit
+
+    transect_fit(model, fit, polyline, tolerance, *, line=None)
+
+Project original rows to the closest finite segment, never interpolate data.
+
+End caps are bounded by tolerance too. At a bend/self crossing the first
+closest segment wins deterministically. IDs are source IDs or zero-based
+source-row strings; sorting/filtering never changes them.
+
+### compare_transect
+
+    compare_transect(a, b, property, polyline, *, resolution=None, max_pixels=2000000)
+
+A/B/B-A on A's distance/elevation grid using containing cells in both.
+
+Display values are restricted to the finite common footprint. Resolution is
+explicit sample spacing, never an improvement of either native mesh.
+
+### recorded_support
+
+    recorded_support(model, folder)
+
+Read optional hash-bound fixed-linear matrix-free evidence, never solve.
+
+Producers must serialize the existing matrix_free_resolution result and
+bind it to the exact model NPZ. Unsupported/incomplete scope is unavailable.
+This quantity is model resolution support, not DOI or uncertainty.
+
+### save_transect_support
+
+    save_transect_support(model_path, parameterization, result, *, cg_rtol, fixed_unconstrained_linear)
+
+Bind an existing matrix-free result to a scalar NPZ without overwriting.
+
+The caller must attest the fixed unconstrained linear regime and supply the
+unmodified stochastic_linear_resolution result. This helper never estimates
+support from a fitted model alone and never changes the inversion solver.
 
 ### section_quads
 
@@ -3911,6 +3986,54 @@ or masks, and are scoped to the selected upper/lower profiles.
 Matrix for selected raw profiles, not shared raster cells; review only.
 
 
+## potential_forward
+
+Reproducible infinite-strike GRAV/MAG sections; no Qt or host dependencies.
+
+x follows profile azimuth clockwise from true north, z is upward, all in m.
+Gravity is positive down (mGal). Magnetic output is the linear total-field
+anomaly (nT), positive along the inducing field. Induced magnetization only,
+no demagnetization, remanence, finite strike, regional or terrain correction.
+
+[Fonte](../../../terraworkbench_core/potential_forward.py) · [Capítulo](../../manuals/pt/29_visor_inversiones.md)
+
+| Operação | Função | Domínio | Extra opcional |
+| --- | --- | --- | --- |
+| magnetic.polygon_forward | polygon_magnetic_2d | space | base |
+| potential.profile_forward | forward_profile | space | base |
+
+### polygon_magnetic_2d
+
+    polygon_magnetic_2d(observation_xz_m, polygons_xz_m, susceptibility_si, *, field_nt, declination_deg, inclination_deg, profile_azimuth_deg, max_interactions=2000000)
+
+Exact log/angle edge integrals of the infinite-line dipole kernel.
+
+D is east-positive, I down-positive, azimuth clockwise from true north.
+SI susceptibility contrasts may be signed. Along-strike magnetization
+produces no external field for the assumed infinite uniform extrusion.
+
+### forward_profile
+
+    forward_profile(recipe)
+
+Evaluate schema tw-potential-profile/1 with optional observed channels.
+
+Optional topography_xz_m is display context, never a terrain correction.
+Receiver elevations are explicit and are used by both physical operators.
+
+### export_forward_profile
+
+    export_forward_profile(recipe, directory)
+
+Exclusive new directory: recipe, bodies, aligned curves and provenance.
+
+### example_profile
+
+    example_profile()
+
+Synthetic example, never presented as a measured campaign.
+
+
 ## potential_tensors
 
 Potential-field tensors, invariant diagnostics and optional prism forward.
@@ -4584,6 +4707,12 @@ their coefficients instead of hiding survey-specific constants.
 
 Equivalent terrain clearance in metres at 0 C and 101.325 kPa (IAEA 5.13).
 
+### isa_pressure_kpa
+
+    isa_pressure_kpa(pressure_altitude_m)
+
+Convert ISA pressure altitude to kPa in the standard troposphere.
+
 ### profile_hann
 
     profile_hann(values, segments, points)
@@ -4637,9 +4766,15 @@ Scale finite values to [0, 1] using configurable percentile clipping.
 
 ### ternary_rgb
 
-    ternary_rgb(potassium_percent, equivalent_uranium_ppm, equivalent_thorium_ppm, lower_percentile=2.0, upper_percentile=98.0, normalize=False)
+    ternary_rgb(potassium_percent, equivalent_uranium_ppm, equivalent_thorium_ppm, lower_percentile=2.0, upper_percentile=98.0, normalize=False, *, stretch='percentile', limits=None)
 
-Create K-red, eTh-green, eU-blue radiometric RGB bands.
+Render K-red, eTh-green, eU-blue on the joint finite support.
+
+### write_ternary_geotiff
+
+    write_ternary_geotiff(path, rgb, transform, crs, attach_history)
+
+Write byte RGBA with real alpha, preserving valid zero intensities.
 
 ### dead_time_correction
 
@@ -5001,7 +5136,7 @@ NoData is rejected rather than interpolated into artificial source support.
 
 ### interpret_grid
 
-    interpret_grid(method, x, y, elevation, field, *, derivative_grids=None, direction='x', padding_cells=(16, 16), canceled=None, **options)
+    interpret_grid(method, x, y, elevation, field, *, derivative_grids=None, direction='x', padding_cells=(16, 16), canceled=None, robustness_runs=None, horizontal_tolerance=100.0, vertical_tolerance=100.0, minimum_runs=2, **options)
 
 Grid facade: Euler 3-D or explicit x/y profile Werner and 2-D SPI.
 
@@ -5671,12 +5806,20 @@ Resolve grid-axis velocity into true-east and true-north components.
 
 ### eotvos_correction
 
-    eotvos_correction(latitude_degrees, east_velocity, north_velocity, earth_radius=MEAN_EARTH_RADIUS)
+    eotvos_correction(latitude_degrees, east_velocity, north_velocity, earth_radius=MEAN_EARTH_RADIUS, *, model='spherical', height_m=0.0, ellipsoid='WGS84', velocity_at_height=True)
 
 Return the moving-platform Eötvös acceleration in mGal.
 
 Positive east velocity produces the conventional positive correction term.
 A caller must choose whether its meter/reduction convention adds or subtracts it.
+For harlan_airborne, height_m is relative to the ellipsoid. Set
+velocity_at_height=False for EN velocities derived on the ellipsoid.
+
+### geodesic_line_velocity
+
+    geodesic_line_velocity(longitude, latitude, time_seconds, *, ellipsoid='WGS84')
+
+True EN velocity on the ellipsoid with centered chords and one-sided ends.
 
 ### linear_drift
 
@@ -5749,7 +5892,10 @@ Does not compute a full filtered row count just to display a page.
 
     compare_survey_profiles(store, database_id, primary, secondary, **options)
 
-Row-aligned A/B and B-A previews, never interpolation or unit conversion.
+Preview row-aligned channels on independent axes when units differ.
+
+Compute the legacy B-A series and its RMS only when unit declarations
+match. Empty paired differences signal incompatible units.
 
 ### read_survey_profile
 
@@ -5761,7 +5907,9 @@ Numeric values/axis required; numeric text is accepted, malformed text is not
 silently discarded. Default x is one-based selected-sample ordinal, NOT original row ID
 or distance. No sorting/interpolation or physical coordinate conversion.
 Nulls, group changes and nonincreasing explicit axes split display paths.
-Reappearing groups do not join. Reject selections exceeding explicit budgets.
+When value gaps would exceed the segment budget, show the original valid
+values as markers within each navigation run. Reappearing groups do not join.
+Navigation runs and valid display points remain subject to explicit budgets.
 
 
 ## survey_grid_pipeline
@@ -5853,11 +6001,29 @@ Return the input roles required by the selected radiometry mode.
 
 Check declared channel units against the selected radiometry stage.
 
+### pre_grid_smooth
+
+    pre_grid_smooth(arrays, parameters, valid, canceled=None)
+
+Filter in acquisition order, retaining gaps and the original grid support.
+
 ### execute_radiometry
 
     execute_radiometry(operation, arrays, parameters, canceled=None)
 
 Apply one airborne stage with explicit calibration and immutable provenance.
+
+### grid_ternary
+
+    grid_ternary(rgb_path, grids, transform, crs, parameters, diagnostics)
+
+Write the composite and append its settings to the connected lineage.
+
+### ternary_recipe_from_history
+
+    ternary_recipe_from_history(history)
+
+Retrieve the connected recipe from an RGBA product's portable history.
 
 
 ## survey_jobs
@@ -6030,6 +6196,7 @@ Campos anotados na classe:
     simplify_m: float
     degenerate_buffer_m: float
     concavity: float = 0.3
+    stations: bool = False
 
 
 ## survey_processing
@@ -6318,6 +6485,16 @@ Importa base nova por lotes com opções revisadas quando fornecidas. Preserva o
 
 Nota editorial baseada na implementação; não é nova validação científica.
 
+### SurveyStore.append_file
+
+    SurveyStore.append_file(self, database_id, path, *, text_options=None, canceled=None, progress=None, allow_missing_channels=False)
+
+Append aligned observations and return their count and new version IDs.
+
+Source names must match current channel names. Declare matching units in
+text column options or Parquet field metadata (unit). Missing channels
+receive typed nulls only when explicitly allowed.
+
 ### SurveyStore.batches
 
     SurveyStore.batches(self, database_id, names, batch_size=BATCH_SIZE, filters=None, canceled=None, *, row_key=None, expected_versions=None, scanned=None)
@@ -6527,7 +6704,7 @@ Nota editorial baseada na implementação; não é nova validação científica.
 
     suggest_columns(path, options)
 
-Infer from up to 100 records. IDs and leading-zero values stay text.
+Sample ordinary fields and check all records for integer line identifiers.
 
 ### inspect_text
 
@@ -6902,3 +7079,36 @@ Shape must match the original matrix and depth column is immutable here.
 Caller must update geometry/header indexing through a separate explicit
 workflow when resampling depth. Writes LAS 2.0 unwrapped decoded text;
 formatting/comments may be normalized, not a byte-identical round trip.
+
+
+## worms
+
+Conservative, deterministic links between existing continuation lineaments.
+
+Coordinates and continuation heights use metres in a declared projected CRS.
+No interpolation across NoData, continuation or source-depth inversion occurs.
+
+[Fonte](../../../terraworkbench_core/worms.py) · [Capítulo](../../manuals/pt/31_lineamientos.md)
+
+| Operação | Função | Domínio | Extra opcional |
+| --- | --- | --- | --- |
+| structure.connect_worms | connect_worms | space | coordinates |
+
+### connect_worms
+
+    connect_worms(lines, *, crs, height_frame, field_kind, distance_tolerance, sampling_step, minimum_overlap=0.5, maximum_angle=30.0, height_unit='m', continuation_heights=None, max_pairs=100000, max_samples=10000, max_lines=5000, canceled=None)
+
+Link only unique candidates at adjacent *declared* heights.
+
+Each record has id, height, coordinates (Nx2), optional supported Boolean.
+Declare empty heights using supported=False records (coordinates still
+required). Unsupported lines never link; no skipping missing levels.
+Direction is the undirected principal axis; overlap is the minimum of both
+length-sampled fractions within the distance tolerance. All passing pairs
+survive, with ambiguity if either endpoint has multiple candidates.
+
+### write_worms_geojson
+
+    write_worms_geojson(path, result)
+
+Export 3-D candidate connectors; Z is continuation height, not depth.

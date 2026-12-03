@@ -781,7 +781,7 @@ Computes eU/eTh, eU/K and eTh/K using local denominators or accumulated samples.
 | Field | Details |
 |---|---|
 | Location | Tools > Connected survey job… > Radioelement ratios |
-| Inputs | Calibrated K, eU and eTh, thresholds and line identifiers for accumulation. |
+| Inputs | Calibrated K, eU and eTh, thresholds and line identifiers for accumulation. Set sample thresholds per element in either mode. |
 | Outputs | Three ratio channels and an optional window sample count. |
 | When to use | Compare radioelement proportions where concentration support is sufficient. |
 | Risk or common error | Low denominators or gaps reduce support. Review which ratio thresholds passed. |
@@ -934,7 +934,7 @@ Interpolates the selected survey channel on a regular metric lattice and publish
 | Field | Details |
 |---|---|
 | Location | Tools > Connected survey job… > Grid the full survey |
-| Inputs | Versioned field (U), x/y (m), metric CRS, cell spacing and interpolation/coverage settings. |
+| Inputs | Versioned field (U), x/y (m), metric CRS, cell spacing and interpolation/coverage settings. The optional along-line filter requires line IDs, acquisition time in seconds and an odd sample width. |
 | Outputs | GeoTIFF grid, internal grid artifact and row-aligned interpolated field (U). |
 | When to use | After the recipe’s correction and leveling steps, grid the accepted field before microleveling or grid filtering. |
 | Risk or common error | The recipe uses its declared coverage and optional sensor selection; fine spacing cannot recover unsampled geology. |

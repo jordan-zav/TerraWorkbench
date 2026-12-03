@@ -2,7 +2,7 @@
 
 [English](../en/search_iii_kemess.md) · [Português](../pt/search_iii_kemess.md) · [Índice de flujos](README.md)
 
-El recorrido lleva el recorte magnético Kemess de las observaciones a una grilla, RTP y Tilt. Las capturas corresponden a QGIS 3.44.12 con un perfil aislado. Las comparaciones usan productos CGG de Search Phase III, Geoscience BC. [Datos, informe y descarga](../../datasets/search_phase_iii.md#download-and-prepare-kemess) · [Preparación del CSV](../../../scripts/prepare_kemess.py)
+El recorrido lleva el recorte magnético Kemess de las observaciones a una grilla, RTP y Tilt. Las capturas corresponden a QGIS 3.44.12 con un perfil aislado. Las comparaciones usan productos CGG de Search Phase III, Geoscience BC. [Datos, informe y descarga](../../datasets/search_phase_iii.es.md#download-and-prepare-kemess) · [Preparación del CSV](../../../scripts/prepare_kemess.py)
 
 En cada formulario del trabajo conectado se marca la revisión y se pulsa **Aceptar** para añadir el paso. El trabajo se ejecuta desde su ventana principal. QC, IGRF y nivelación se publican antes de pasar al siguiente trabajo. La grilla de apoyo y la micronivelación se ejecutan juntas en el paso 6.
 

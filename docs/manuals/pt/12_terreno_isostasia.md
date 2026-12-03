@@ -8,6 +8,8 @@ São necessários DEM, resolução, extensão, máscara, datum vertical e densid
 
 terrain_correction_prisms calcula seu termo definido como placa menos atração do DEM finito, com unidades e limites explícitos. terrain_gravity_adaptive calcula atração do contraste do DEM em estações, combinando prismas próximos e aproximações distantes. Não intercambiar saídas por semelhança de nomes: identificar atração, correção ou componente da redução completa.
 
+Nos trabalhos terrestres conectados, selecione **Plano da estação** para calcular TC_Ω como a atração da referência plana menos a do MDE na mesma área. A anomalia completa é FAA − placa + TC_Ω − Bullard B. O limite conectado é de 250.000 células do MDE e 250 milhões de interações estação–célula. O terreno costeiro misto usa a referência do nível médio do mar e um contraste explícito de densidade da água.
+
 ## Custo e tolerância
 
 O método finito histórico pode exigir trabalho quadrático no número de células. Blocos de receptores reduzem temporários, mas não as interações físicas. O método adaptativo permite aproximação controlada; avaliar tolerância, raio próximo, máscara e efeitos de borda em estações de teste.

@@ -4,7 +4,7 @@
 
 ## Qué contienen estos ejemplos
 
-Los [ejemplos de la API instalada](../../../examples/manual/api/README.md) usan los datos incluidos y aceptan --output. También cubren profundidad de fuentes, inversión, gridding y el flujo de Kemess por CSV. Sigue el tutorial D para las capturas de QGIS.
+Los [ejemplos de la API instalada](../../../examples/manual/api/README.es.md) usan los datos incluidos y aceptan --output. También cubren profundidad de fuentes, inversión, gridding y el flujo de Kemess por CSV. Sigue el tutorial D para las capturas de QGIS.
 
 El [recorrido visual de Search III / Kemess](../../guides/es/search_iii_kemess.md) sigue las observaciones magnéticas reales en QGIS, con puntos de control, filtros RTP y Tilt separados y comparaciones con CGG.
 
@@ -18,7 +18,11 @@ Desde el repositorio, con el Core y los extras necesarios instalados:
 
 Cada destino debe ser nuevo para conservar ejecuciones anteriores. Usar rutas de recursos apropiadas al equipo. No copiar literalmente un nombre de carpeta de otro usuario o reemplazar su workspace existente.
 
-El [tutorial visual de gravimetría (en desarrollo)](../../guides/es/gravity_workflow.md) recorre el trabajo conectado desde las lecturas calibradas en CSV hasta la grilla filtrada, con comprobaciones numéricas.
+El [tutorial visual de gravimetría](../../guides/es/gravity_workflow.md) recorre el trabajo conectado desde las lecturas calibradas en CSV hasta la grilla filtrada, con comprobaciones numéricas.
+
+El [recorrido Carson Sink CG-5](../../guides/es/carson_sink_gravity.md) usa ocupaciones de campo, una red multibase y estaciones de contraste publicadas, e invierte un residual Airy local para obtener un contraste de densidad 3D.
+
+El [recorrido de Hydraulic y Tellus A9](../../guides/es/hydraulic_radiometry.md) sigue datos reales de radiometría aérea desde la importación y el control de calidad hasta los mapas de radioelementos y la composición ternaria.
 
 ## Tutorial A. Una base y sus canales
 
@@ -85,7 +89,7 @@ La rama UAV usa otro workspace y evidencia propia. Un vuelo público ya calibrad
 [Índice](README.md) · [Anterior](26_recursos_desarrollo.md) · [Siguiente](28_evidencia_publicacion.md)
 
 
-Las grillas nuevas de la cadena usan el nombre del canal o resultado y se agrupan bajo la etiqueta de la receta, o el nombre de la base si no hay etiqueta. Las repeticiones colocan el contador al final de cada nombre completo. Se conservan los nombres y archivos historicos. Las guias ilustradas estan en [el indice de flujos](../../guides/es/README.md), con [cuadernos Core](../../../notebooks/README.md) para ejecucion solo Python.
+Las grillas nuevas de la cadena usan el nombre del canal o resultado y se agrupan bajo la etiqueta de la receta, o el nombre de la base si no hay etiqueta. Las repeticiones colocan el contador al final de cada nombre completo. Se conservan los nombres y archivos historicos. Las guias ilustradas estan en [el indice de flujos](../../guides/es/README.md), con [cuadernos Core](../../../notebooks/README.es.md) para ejecucion solo Python.
 
 
 Los grupos de cada ejecución usan la etiqueta de la receta o el nombre de la base. Si el nombre ya existe, el grupo nuevo recibe un sufijo como (2); se conservan los grupos y nombres de capas existentes.

@@ -8,6 +8,12 @@ Profile filters operate in samples, time or distance. Database names a container
 
 Define line and sensor before filtering. Nulls, group changes, non-increasing axes and gaps split runs. The engine does not sort, interpolate gaps or join lines automatically. Inspect speed, heading, spacing and duplicates before assuming uniform sampling.
 
+In the dockable viewer, check two channels and turn on **Compare A/B**. Use **Shared axis** for comparable ranges, **Dual axis (A left / B right)** for different scales or units, and **Centered (remove mean)** to compare variations after removing each channel's mean. The dock shows the paired A − B mean and RMS for matching declared units. The cursor shows original values in every mode. Isolated readings, including 1 Hz readings in a 10 Hz table, and discrete stations appear as markers. Null cells remain gaps.
+
+![Interleaved samples with the cursor on the source row](../assets/en/survey-profile-interleaved.png)
+
+![Comparison on two axes with undeclared units](../assets/en/survey-profile-dual.png)
+
 ## Magnetic acquisition corrections
 
 A base station corrects temporal variation under assumptions about synchronisation and representativeness. Review its quality and time support: extrapolation beyond the record can introduce an unsupported correction. Lag shifts the measurement–position relationship; record its sign and verify it using repeat lines or comparable signals.

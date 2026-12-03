@@ -13,12 +13,12 @@ def test_normalized_ternary_accepts_channel_and_grid_shapes(shape):
     u, th = k * 2, k * 3
     actual = ternary_rgb(k, u, th, 0, 100, normalize=True)
     assert actual.shape == (3, *shape)
+    positive = k > 0
+    np.testing.assert_array_equal(actual[:, ~positive], 0.0)
     if k.size > 1:
-        valid = k > k.min()
-        np.testing.assert_array_equal(actual[:, valid], 85.0)
-        assert np.isnan(actual[:, ~valid]).all()
-    else:
-        assert np.isnan(actual).all()
+        np.testing.assert_array_equal(actual[:, positive], 85.0)
+    missing = ternary_rgb(k, np.where(positive, u, np.nan), th, 0, 100, normalize=True)
+    assert np.isnan(missing[:, ~positive]).all()
 
 
 def test_xyz_suggestions_import_all_lines_and_keep_projected_roles(tmp_path):

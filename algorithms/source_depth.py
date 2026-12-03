@@ -20,6 +20,7 @@ from qgis.core import (
     QgsProcessingParameterField,
     QgsProcessingParameterNumber,
     QgsProcessingParameterRasterLayer,
+    QgsProcessingParameterString,
     QgsWkbTypes,
     QgsVariantUtils,
 )
@@ -39,6 +40,7 @@ from ..terraworkbench_core.depth_samples import (
 )
 from ..terraworkbench_core.source_depth import interpret_grid
 from ..ui.i18n import translate
+from ..ui.survey_workspace_dialog import tr
 
 
 _METRICS = (
@@ -83,6 +85,17 @@ class SourceDepthAlgorithm(ProcessingAlgorithmBase):
         )
 
     def initAlgorithm(self, config=None):
+        self.addParameter(QgsProcessingParameterString(
+            'ROBUSTNESS_RUNS', tr('Robustness runs (JSON overrides; optional)',
+                'Corridas de robustez (JSON; opcional)', 'Execuções de robustez (JSON; opcional)'),
+            defaultValue='', optional=True))
+        for key, title, value in (
+                ('GROUP_XY', tr('Grouping XY tolerance (m)', 'Tolerancia XY de agrupación (m)', 'Tolerância XY de agrupamento (m)'), 100.),
+                ('GROUP_Z', tr('Grouping Z tolerance (m)', 'Tolerancia Z de agrupación (m)', 'Tolerância Z de agrupamento (m)'), 100.),
+                ('MIN_RUNS', tr('Minimum supporting runs', 'Mínimo de corridas de soporte', 'Mínimo de execuções de suporte'), 2)):
+            self.addParameter(QgsProcessingParameterNumber(key, title,
+                PROCESSING_NUMBER_INTEGER if key == 'MIN_RUNS' else PROCESSING_NUMBER_DOUBLE,
+                defaultValue=value, minValue=1))
         self.addParameter(
             QgsProcessingParameterRasterLayer(
                 "RASTER", translate("Input raster"), optional=True
@@ -392,6 +405,11 @@ class SourceDepthAlgorithm(ProcessingAlgorithmBase):
                     )
                 )
             elevation = number("ELEVATION")
+            run_text = self.parameterAsString(parameters, 'ROBUSTNESS_RUNS', context).strip()
+            if run_text:
+                options.update(robustness_runs=json.loads(run_text),
+                    horizontal_tolerance=number('GROUP_XY'), vertical_tolerance=number('GROUP_Z'),
+                    minimum_runs=self.parameterAsInt(parameters, 'MIN_RUNS', context))
             result = interpret_grid(
                 self.method,
                 x,
@@ -411,6 +429,8 @@ class SourceDepthAlgorithm(ProcessingAlgorithmBase):
                 "rejected": result["rejected"],
                 "accepted": len(result["solutions"]),
             }
+            if 'runs' in result:
+                summary.update(runs=result['runs'], groups=result['groups'])
             encoded = json.dumps(summary, allow_nan=False, ensure_ascii=False)
         except (TypeError, ValueError, RuntimeError, InterruptedError) as error:
             raise QgsProcessingException(translate(str(error))) from error
@@ -420,21 +440,35 @@ class SourceDepthAlgorithm(ProcessingAlgorithmBase):
             fields.append(QgsField(name, FIELD_TYPE_DOUBLE))
         fields.append(QgsField("method", FIELD_TYPE_STRING))
         fields.append(QgsField("provenance", FIELD_TYPE_STRING))
+        fields.append(QgsField("solution_id", FIELD_TYPE_STRING))
+        for name in ('run_id', 'group_id', 'supported_runs', 'run_fraction', 'stable'):
+            fields.append(QgsField(name, FIELD_TYPE_DOUBLE))
         sink, destination = self.parameterAsSink(
             parameters, "OUTPUT", context, fields, QgsWkbTypes.Point, crs
         )
         if sink is None:
             raise QgsProcessingException(self.invalidSinkError(parameters, "OUTPUT"))
-        for row in result["solutions"]:
+        for index, row in enumerate(result["solutions"]):
             if feedback.isCanceled():
                 raise QgsProcessingException(
                     translate("Source depth estimation cancelled.")
                 )
             feature = QgsFeature(fields)
             feature.setGeometry(QgsGeometry.fromPointXY(QgsPointXY(row["x"], row["y"])))
+            robustness = [None]*5
+            solution_id = None
+            row_provenance = encoded
+            if 'individuals' in result:
+                individual = result['individuals'][index]
+                solution_id = individual['solution_id']
+                group = result['groups'][individual['group_id']]
+                robustness = [individual['run_id'], individual['group_id'],
+                              group['supported_runs'], group['run_fraction'], int(group['stable'])]
+                row_provenance = json.dumps({key: value for key, value in summary.items()
+                                             if key != 'groups'}, allow_nan=False, ensure_ascii=False)
             feature.setAttributes(
                 [row.get(name) for name in _METRICS]
-                + [result["recipe"]["method"], encoded]
+                + [result["recipe"]["method"], row_provenance, solution_id] + robustness
             )
             if not sink.addFeature(feature, QgsFeatureSink.FastInsert):
                 raise QgsProcessingException(

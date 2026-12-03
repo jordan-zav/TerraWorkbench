@@ -8,6 +8,10 @@ SurveyStore combina un catálogo SQLite con archivos Parquet inmutables. El cat�
 
 Una base conserva alineación de filas. Seleccionar columnas no altera esa alineación. Una máscara o un filtro de vista limita una consulta; no reordena automáticamente la adquisición original. La geometría almacenada identifica canales XY y CRS, sin transformar sus coordenadas.
 
+El mapa trata las tablas sin canal de línea y las que tienen identificadores de estación o campos de circuito como observaciones de estación. Conserva los atributos de circuito, muestra la capa Estaciones y dibuja la envolvente convexa cuando los puntos encierran un área. La envolvente abarca los espacios entre estaciones. Las propiedades muestran las observaciones y la envolvente.
+
+![Observaciones por estación y envolvente convexa](../assets/es/survey-station-properties.png)
+
 ## Primera base desde la interfaz
 
 Abrir **Bases de datos…** en la Pila de filtros o **Bases de levantamientos…** en el menú Ráster de QGIS. Si la capa activa pertenece a un levantamiento, el explorador selecciona su base. Tras importar texto o una GDB, pulsar **Abrir base de datos** en la barra de mensajes de QGIS para abrir la base importada en su primera línea. Crear un workspace nuevo en una carpeta vacía y revisar el asistente de texto antes de aceptar.
@@ -19,6 +23,10 @@ Usar **Columnas…** o el menú contextual del encabezado para cambiar la visibi
 ![Versiones de canales](../assets/es/linaje.svg)
 
 Figura 2. Un ejemplo conceptual de fuentes y canales derivados. La versión de entrada, además del nombre, determina qué contenido se procesó.
+
+## Anexar observaciones a una base existente
+
+Selecciona una base y elige **Base de datos → Anexar a la base actual…**. Revisa las opciones del importador de texto o selecciona un Parquet. El esquema completo del archivo debe coincidir con los canales de destino por nombre, tipo y unidad. Parquet declara unidades en el metadato unit de cada campo. La opción de API allow_missing_channels=True rellena los canales de destino omitidos con nulos tipados. Las filas conservan el orden del archivo y el catálogo publica juntas las nuevas versiones. El evento de anexado registra el origen, el recuento de filas y las versiones.
 
 ## Añadir un levantamiento al mapa de QGIS
 

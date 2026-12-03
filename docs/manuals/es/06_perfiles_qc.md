@@ -8,6 +8,12 @@ Los filtros de perfiles trabajan en muestras, tiempo o distancia. Database ident
 
 Definir línea y sensor antes de filtrar. Los nulos, cambios de grupo, ejes no crecientes y huecos separan tramos. El motor no ordena, interpola huecos ni une líneas por su cuenta. Inspeccionar velocidad, dirección, espaciado y muestras duplicadas antes de considerar un tramo uniforme.
 
+En el visor acoplable, marca dos canales y activa **Comparar A/B**. Usa **Eje compartido** para rangos comparables, **Doble eje (A izq. / B der.)** para escalas o unidades distintas y **Centrado (sin media)** para comparar las variaciones de cada canal alrededor de su media. El visor muestra la media y el RMS de A − B para pares de la misma fila con unidades declaradas iguales. El cursor muestra valores originales en los tres modos. Las lecturas aisladas, incluidas las de 1 Hz en una tabla de 10 Hz, y las estaciones discretas se muestran como puntos. Se conservan los huecos de las celdas nulas.
+
+![Muestras intercaladas con el cursor en la fila de origen](../assets/es/survey-profile-interleaved.png)
+
+![Comparación con dos ejes y unidades sin declarar](../assets/es/survey-profile-dual.png)
+
 ## Correcciones magnéticas de adquisición
 
 La estación base corrige variación temporal bajo supuestos de sincronización y representatividad. Revisar calidad de base y soporte temporal: extrapolar una estación más allá de sus registros puede crear una corrección sin evidencia. El lag desplaza la relación entre medida y posición; documentar su signo y verificarlo con líneas repetidas o señales comparables.

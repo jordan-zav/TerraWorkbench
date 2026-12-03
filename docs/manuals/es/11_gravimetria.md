@@ -1,8 +1,8 @@
 # 11. Gravimetría terrestre, redes y modelos 2D
 
-> **En desarrollo** · Herramientas completas. Validación con un levantamiento real en curso.
+> **Gravimetría terrestre validada con datos de campo** · En Carson Sink se reprodujo el flujo desde las lecturas CG-5 y una red multibase de 19 días hasta la anomalía de Bouguer completa. El RMSE en estaciones fue de 0,44 mGal respecto a la reducción publicada. Bushveld comprobó la reducción regional desde gravedad absoluta. La reducción costera y marina se probó desde la anomalía de aire libre publicada hasta Bouguer completa y una grilla de mínima curvatura en la bahía de Monterey, con 254 muestras de tierra y agua de los productos IGPP v33 y SRTM15+. La corrección de movimiento se comprobó con un ejemplo separado de barco. [IGPP v33](https://www.generic-mapping-tools.org/remote-datasets/earth-faa.html).
 >
-> Las comprobaciones cubren fórmulas analíticas, datos sintéticos, Harmonica, una red gravimétrica publicada y una compilación ya reducida. Queda pendiente validar desde las lecturas de campo hasta la grilla final de anomalía.
+> **Reducción aérea cruda en desarrollo** · El término de Eötvös de Harlan (1968) está disponible y se contrastó con la corrección de movimiento entregada de QUEST (RMSE de 0,205 mGal). La reducción completa desde aceleraciones crudas AIRGrav sigue en desarrollo.
 
 [English](../en/11_gravimetria.md) · [Español](../es/11_gravimetria.md) · [Português](../pt/11_gravimetria.md)
 
@@ -11,6 +11,10 @@
 Una reducción empieza identificando qué contiene la entrada: lectura relativa, gravedad observada calibrada, perturbación, anomalía de aire libre o Bouguer. Las correcciones instrumentales y de movimiento deben resolverse antes de interpretar una anomalía como efecto del subsuelo. No inferir el estado del dato por el nombre de archivo.
 
 normal_gravity_grs80 devuelve gravedad normal sobre el elipsoide GRS80, en mGal, mediante Somigliana. La variante normal_gravity_somigliana admite constantes explícitas; si se cambian, el resultado ya no debe etiquetarse automáticamente GRS80. La elevación del receptor y la del terreno participan en términos distintos.
+
+El aire libre clásico usa la altura ortométrica H del sensor en metros, por ejemplo MSLZ o una cota levantada en NAVD88. Una perturbación gravimétrica usa la gravedad normal a la altura geométrica h sobre el elipsoide, como en Bushveld. Confirma el datum de la altura GPS. Se cumple h = H + N, con N como ondulación geoidal. Sustituir MSLZ por GPSZ en QUEST desplaza el término lineal de aire libre en unos 3,7 mGal. El formulario conectado señala posibles discordancias entre canal y datum y permite conservar la selección.
+
+![Aviso de datum vertical para GPSZ en una reducción al nivel medio del mar](../assets/es/connected-gravity-datum.png)
 
 ## Esquema de reducción
 
@@ -34,7 +38,11 @@ El paso del gravímetro resta la contribución suministrada o sintetizada en mGa
 
 La comparación horaria a 0°, 30°, 50° y 70° N durante 30 días de enero de 2024 dio una diferencia absoluta máxima de 4,59 µGal y un RMS por sitio de 1,03–1,38 µGal frente a ETERNA PREDICT 3.4 con HW95. Ambas predicciones usaron el mismo factor de 1,16 para la marea lunisolar de la Tierra sólida. Longman es adecuado como opción inicial para la precisión típica de exploración de 10–50 µGal. Si el presupuesto de error de la corrección es de pocos µGal, suministra un canal de marea de un modelo adecuado al sitio e incluye la carga oceánica cuando corresponda. [Wenzel (1996), ETERNA](https://publikationen.bibliothek.kit.edu/188396).
 
-La opción multibase estima la gravedad de estación junto con un intercepto y una deriva lineal por circuito. Selecciona al menos una base absoluta exacta y repite suficientes estaciones en tiempos distintos para determinar la red. Los errores estándar de lectura fijan los pesos de varianza inversa. El residuo es la observación menos la predicción una vez retirada la marea. La marca usa el residuo dividido por su error estándar ajustado por apalancamiento y el error formal por estación supone errores de lectura independientes. Una base exacta tiene error formal cero. La base de levantamiento publica los valores ajustados y todos los diagnósticos por lectura. La receta registra las entradas y los parámetros de corrección. [Ejemplos de gravimetría conectada (en desarrollo)](../../guides/es/gravity_workflow.md).
+La opción multibase estima la gravedad de estación junto con un intercepto y una deriva lineal por circuito. Selecciona al menos una base absoluta exacta y repite suficientes estaciones en tiempos distintos para determinar la red. Los errores estándar de lectura fijan los pesos de varianza inversa. El residuo es la observación menos la predicción una vez retirada la marea. La marca usa el residuo dividido por su error estándar ajustado por apalancamiento y el error formal por estación supone errores de lectura independientes. Una base exacta tiene error formal cero. La base de levantamiento publica los valores ajustados y todos los diagnósticos por lectura. La receta registra las entradas y los parámetros de corrección. [Ejemplos de gravimetría conectada](../../guides/es/gravity_workflow.md).
+
+El ajuste disperso supera el límite del antiguo solver denso. Revisa los circuitos y bases fijas, los grados de libertad y el RMS de residuos en mGal ponderado por la inversa de la varianza. Una lectura con apalancamiento cercano a 1 carece de control independiente del residuo. La base registra el apalancamiento, el número de lecturas válidas por estación, los residuos estandarizados y las marcas. Un posible atípico tiene |r/σ| mayor que el umbral. La marca queda vacía cuando no se puede evaluar el residuo.
+
+En 1.3.0, el flujo terrestre conectado admite terreno relativo al plano de la estación (TC_Ω), hasta 250 000 celdas del MDE y 250 millones de interacciones estación–celda, y grilla por mínima curvatura multiescala con tensión y blanqueo. Para un sensor en movimiento, declara el signo de Eötvös y la referencia de altura de vuelo al elegir el modelo aéreo de Harlan.
 
 ## Bouguer marina y costera
 
@@ -42,7 +50,7 @@ El modelo costero usa el nivel medio del mar como plano cero y una profundidad d
 
 El modelo completo usa un MDE orientado al norte, con alturas positivas hacia arriba para terreno y fondo. La roca sobre cero contribuye con densidad ρroca. El fondo sumergido contribuye con un déficit de densidad ρagua − ρroca entre el fondo y cero. Ambos componentes afectan a todas las estaciones, incluidas las de tierra cerca de la costa. Con P como efecto firmado de prismas y T = A − P, la anomalía completa es FAA − A + T − B = FAA − P − B. Bullard B aplica el polinomio terrestre al espesor local y lo escala por la densidad con signo de cada medio. Es una aproximación de curvatura local. Evalúa la sensibilidad a la extensión finita y resolución del MDE.
 
-Usa las densidades iniciales de 2670 kg/m³ para roca y 1030 kg/m³ para agua en modo costero. El plano de referencia representa la superficie del agua. Los lagos elevados requieren un modelo que represente su superficie de agua por separado. Revisa el signo de batimetría, las unidades en metros y la cobertura del fondo sumergido. [Ejemplo conectado de cuenca costera (en desarrollo)](../../guides/es/gravity_workflow.md#bouguer-marina-y-costera).
+Usa las densidades iniciales de 2670 kg/m³ para roca y 1030 kg/m³ para agua en modo costero. El plano de referencia representa la superficie del agua. Los lagos elevados requieren un modelo que represente su superficie de agua por separado. Revisa el signo de batimetría, las unidades en metros y la cobertura del fondo sumergido. [Ejemplo conectado de cuenca costera](../../guides/es/gravity_workflow.md#bouguer-marina-y-costera).
 
 ## Perfiles poligonales
 

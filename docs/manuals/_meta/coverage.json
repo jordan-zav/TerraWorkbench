@@ -217,6 +217,7 @@
     "title": "Atributos estructurales y profundidad de fuentes",
     "modules": [
       "source_depth",
+      "depth_robustness",
       "structural_attributes",
       "lineament_geometry"
     ],
@@ -426,6 +427,7 @@
     "file": "29_visor_inversiones.md",
     "title": "Cómo ver modelos de inversión",
     "modules": [
+      "potential_forward",
       "inversion_viewer",
       "inversion_scene"
     ],
@@ -451,7 +453,8 @@
     "file": "31_lineamientos.md",
     "title": "Lineamientos con el motor MIRAGE instalado",
     "modules": [
-      "lineaments"
+      "lineaments",
+      "worms"
     ],
     "titles": {
       "en": "Lineaments with the installed MIRAGE engine",

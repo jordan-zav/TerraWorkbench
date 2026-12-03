@@ -57,7 +57,7 @@ Assinaturas completas são extraídas do código. Docstrings originais preservam
 - [Fontes e política de citações](fuentes.md)
 - [Exemplos executados](../_meta/examples.json)
 - [Capturas reais do Canadá](../_meta/captures.json)
-- [Índice geral](../../README.md)
+- [Índice geral](../../README.pt.md)
 - [Manual prático](../../handbook/handbook_pt.md)
 
 ## Recursos do projeto

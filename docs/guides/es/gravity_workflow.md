@@ -1,8 +1,10 @@
 # Gravimetría conectada en QGIS
 
-> **En desarrollo** · Herramientas completas. Validación con un levantamiento real en curso.
+> **Gravimetría terrestre validada con datos de campo** · En Carson Sink se reprodujo el flujo desde las lecturas CG-5 y una red multibase de 19 días hasta la anomalía de Bouguer completa. El RMSE en estaciones fue de 0,44 mGal respecto a la reducción publicada. Bushveld comprobó la reducción regional desde gravedad absoluta. La reducción costera y marina se probó desde la anomalía de aire libre publicada hasta Bouguer completa y una grilla de mínima curvatura en la bahía de Monterey, con 254 muestras de tierra y agua de los productos IGPP v33 y SRTM15+. La corrección de movimiento se comprobó con un ejemplo separado de barco. [IGPP v33](https://www.generic-mapping-tools.org/remote-datasets/earth-faa.html).
 >
-> Las comprobaciones cubren fórmulas analíticas, datos sintéticos, Harmonica, una red gravimétrica publicada y una compilación ya reducida. Queda pendiente validar desde las lecturas de campo hasta la grilla final de anomalía.
+> **Reducción aérea cruda en desarrollo** · El término de Eötvös de Harlan (1968) está disponible y se contrastó con la corrección de movimiento entregada de QUEST (RMSE de 0,205 mGal). La reducción completa desde aceleraciones crudas AIRGrav sigue en desarrollo.
+
+Para trabajar con ocupaciones CG-5 reales, sigue [Carson Sink desde campo hasta inversión 3D](carson_sink_gravity.md).
 
 [English](../en/gravity_workflow.md) · [Español](../es/gravity_workflow.md) · [Português](../pt/gravity_workflow.md)
 
@@ -61,9 +63,19 @@ Importa la [red de 17 lecturas](../../../sample_data/synthetic/gravity_multibase
 
 ![Opciones de red multibase](../images/gravity-es-network-form.png)
 
+El ajuste disperso supera el límite del antiguo solver denso. Revisa los circuitos y bases fijas, los grados de libertad y el RMS de residuos en mGal ponderado por la inversa de la varianza. Una lectura con apalancamiento cercano a 1 carece de control independiente del residuo. La base registra el apalancamiento, el número de lecturas válidas por estación, los residuos estandarizados y las marcas. Un posible atípico tiene |r/σ| mayor que el umbral. La marca queda vacía cuando no se puede evaluar el residuo.
+
 La gravedad ajustada en R1 y R2 es 978021,25 y 978019,75 mGal. Las derivas son +0,36 y −0,18 mGal/h. La tabla muestra primero la lectura 11 con un residuo de +0,16 mGal. Las marcas conservan las lecturas en el ajuste para revisión. La base guarda todos los residuos, marcas y errores formales de estación. Usa el canal de gravedad ajustada para la reducción de aire libre.
 
 ![Tabla de residuos de la red multibase](../images/gravity-es-network-result.png)
+
+Con datos de campo, revisa juntos el resumen y la tabla de la red. La corrida Carson presenta 19 circuitos, cuatro bases fijas, grados de libertad y lecturas sin redundancia.
+
+![QC de Carson con resumen multibase, apalancamiento y lecturas por estación](../images/gravity-es-qc.png)
+
+### Eötvös aéreo
+
+Para un sensor en movimiento, elige el signo y el modelo de Eötvös en el paso del gravímetro. **Esférico** conserva el valor por defecto de las recetas guardadas y usa velocidades proyectadas. **Aéreo elipsoidal · Harlan (1968)** usa un elipsoide WGS84 o GRS80, altura de vuelo en metros y velocidades obtenidas por cuerdas geodésicas o desde coordenadas de un SRC conforme, corregidas por convergencia y escala. Si la altura está referida al nivel medio del mar, vincula la ondulación geoidal para obtener h = H + N. Si se omite, se aproxima la altura elipsoidal por H y se registra esta elección. En una red multibase estacionaria, la altura usada para sintetizar la marea es independiente de los insumos de Eötvös.
 
 ## 3. Gravedad normal (GRS80)
 
@@ -82,7 +94,13 @@ Si faltan valores o difieren mucho, revisa el SRC y la asignación de ejes.
 
 ## 4. Anomalía gravimétrica de aire libre
 
+El aire libre clásico usa la altura ortométrica H del sensor en metros, por ejemplo MSLZ o una cota levantada en NAVD88. Una perturbación gravimétrica usa la gravedad normal a la altura geométrica h sobre el elipsoide, como en Bushveld. Confirma el datum de la altura GPS. Se cumple h = H + N, con N como ondulación geoidal. Sustituir MSLZ por GPSZ en QUEST desplaza el término lineal de aire libre en unos 3,7 mGal. El formulario conectado señala posibles discordancias entre canal y datum y permite conservar la selección.
+
 ![Calcular la anomalía de aire libre](../images/gravity-es-faa.png)
+
+En el ejemplo Carson, elegir la cota GPS con el datum ortométrico activa el aviso.
+
+![Aviso de datum vertical al elegir un canal elipsoidal GPS](../images/gravity-es-datum.png)
 
 | Campo | Valor |
 | --- | --- |
@@ -142,9 +160,11 @@ Si el término de lámina es minúsculo, revisa la densidad en kg/m³. Para la l
 
 ![Resultado · Calcular Bouguer completa terrestre con un MDE](../images/gravity-es-complete-result.png)
 
-El terreno aporta 3,40–6,05 mGal, Bullard B 0,16–0,21 mGal y Bouguer completa abarca 10,29–15,77 mGal.
+Con **Plano del datum · histórico**, el terreno aporta 3,40–6,05 mGal, Bullard B 0,16–0,21 mGal y Bouguer completa abarca 10,29–15,77 mGal.
 
-Si falta cobertura, revisa que el MDE esté orientado al norte, con el mismo SRC en metros y datum vertical, y sin NoData. Usa hasta 10000 celdas y revisa cuánto terreno circundante representa el ráster.
+Si falta cobertura, revisa que el MDE esté orientado al norte, con el mismo SRC en metros y datum vertical, y sin NoData. Comprueba cuánto terreno circundante representa el ráster.
+
+Para un trabajo terrestre nuevo, elige **Plano de la estación**. Se resta la atracción del MDE de la de una referencia plana finita de la misma huella. Un MDE plano a la altura de la estación produce una corrección topográfica igual a cero. Bouguer completa es aire libre menos la losa infinita, más este término topográfico, menos Bullard B. **Plano del datum · histórico** reproduce la reducción anterior y se usa en el modo marino y costero. El paso conectado admite hasta 250 000 celdas y 250 millones de interacciones estación–celda.
 
 ## Bouguer marina y costera
 
@@ -159,7 +179,7 @@ Importa el [CSV de cuenca costera](../../../sample_data/synthetic/gravity_coasta
 
 ![Formulario conectado de Bouguer completa costera](../images/gravity-es-coastal-complete.png)
 
-La profundidad es positiva hacia abajo en metros y vale cero en tierra. Usa ground_height en metros sobre el nivel medio del mar para tierra. En el agua, ese canal puede quedar vacío. En un levantamiento solo sobre agua, el campo es opcional. Usa la altura del sensor sobre el nivel medio del mar para aire libre y para el cálculo por prismas, también en el barco. El MDE contiene cotas negativas para el fondo. Usa un MDE completo, orientado al norte, en el SRC de estación en metros y con hasta 10 000 celdas. Cubre el área sumergida con las elevaciones del fondo y revisa la extensión alrededor de las estaciones. Ajusta la densidad del agua a la salinidad local cuando corresponda.
+La profundidad es positiva hacia abajo en metros y vale cero en tierra. Usa ground_height en metros sobre el nivel medio del mar para tierra. En el agua, ese canal puede quedar vacío. En un levantamiento solo sobre agua, el campo es opcional. Usa la altura del sensor sobre el nivel medio del mar para aire libre y para el cálculo por prismas, también en el barco. El MDE contiene cotas negativas para el fondo. Usa un MDE completo, orientado al norte, en el SRC de estación en metros y con hasta 250 000 celdas. Cubre el área sumergida con las elevaciones del fondo y revisa la extensión alrededor de las estaciones. Ajusta la densidad del agua a la salinidad local cuando corresponda.
 
 Eötvös es aproximadamente +73,30 mGal hacia el este y −72,52 mGal hacia el oeste a 5 m/s, con cero en el punto repetido de tierra. La anomalía completa recupera 7,25 mGal en todas las estaciones. El efecto negativo de lámina sobre agua aumenta la anomalía simple al restarlo. El término de terreno puede tener ambos signos. El ejemplo usa una aproximación local de Bullard B y el MDE finito suministrado.
 
@@ -195,9 +215,15 @@ Si el trabajo informa que no hay cruces, revisa la máscara de líneas de contro
 
 ![Resultado · Interpolar la anomalía nivelada](../images/gravity-es-grid-result.png)
 
+Esta configuración de Carson conecta Bouguer completa a mínima curvatura con celda de 500 m y corte por distancia de 3000 m.
+
+![Configuración de mínima curvatura conectada al canal CBA de Carson Sink](../images/gravity-es-connected-mc.png)
+
 La grilla usa 54 observaciones en mGal, con píxeles de 25 m y áreas vacías fuera del soporte.
 
 Si casi todo queda vacío o relleno, compara las filas válidas, la celda y el radio con el espaciado de líneas.
+
+Elige **Mínima curvatura** para usar el solver multiescala. Define el tamaño de celda, la tensión (0 a 1), las iteraciones máximas y la distancia de blanqueo. Una distancia cero desactiva el blanqueo por distancia. La envolvente convexa permite limitar la grilla a la huella muestreada. El GeoTIFF incorpora los parámetros seleccionados. Las recetas sin método siguen usando IDW.
 
 ## 10. Micronivelación direccional
 
@@ -289,4 +315,4 @@ La Pila de filtros nombra los productos **base > filtro > filtro** con los nombr
 
 ## Ejemplo público con gravedad absoluta
 
-Usa [Gravimetría terrestre de África austral v1](../../datasets/southern_africa_gravity.md). La fuente aporta longitud, latitud, altura sobre el nivel del mar y gravedad absoluta. Declara cómo interpretas las coordenadas de origen y reproyecta a un SRC métrico adecuado antes de interpolar. En el recorte documentado de 620 filas se usa EPSG:32735, gravedad normal, aire libre, Bouguer simple y una grilla IDW de 5000 m. El CSV publicado carece de reloj del instrumento, marea y series de base. Aplica las reducciones respaldadas por los metadatos.
+Usa [Gravimetría terrestre de África austral v1](../../datasets/southern_africa_gravity.es.md). La fuente aporta longitud, latitud, altura sobre el nivel del mar y gravedad absoluta. Declara cómo interpretas las coordenadas de origen y reproyecta a un SRC métrico adecuado antes de interpolar. En el recorte documentado de 620 filas se usa EPSG:32735, gravedad normal, aire libre, Bouguer simple y una grilla IDW de 5000 m. El CSV publicado carece de reloj del instrumento, marea y series de base. Aplica las reducciones respaldadas por los metadatos.

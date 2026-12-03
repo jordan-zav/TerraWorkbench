@@ -26,6 +26,12 @@ Chapter context:
 
 Keep immutable imported channels and create derived versions with explicit units and meaningful names. The survey store combines a SQLite catalogue and column-oriented Parquet data; read selected columns instead of loading every channel. Inspect import delimiter, header row, decimal separator and missing values. Filters must respect line boundaries, gaps and sampling. A segment safety limit is not a total database capacity. Recipes identify channel versions and processing steps. Reusing a recipe after replacing an input must be reviewed. Channel lineage explains processing history, not scientific correctness.
 
+Use SurveyStore.append_file to append text or Parquet observations to an active database. Review channel names, types and units before appending. Missing channels receive typed nulls only when explicitly allowed. The transaction keeps the original rows in order, appends new rows and publishes new channel versions together. Earlier versions remain immutable. Check row counts and channel provenance before replaying a recipe.
+
+Map ground surveys by discrete stations. Count unique stations, occupations and acquisition circuits separately. Draw station points and their spatial convex hull where the geometry permits it. Connect observations as flight lines only when the records describe a continuous trajectory. A convex hull summarizes extent and may enclose unsampled gaps.
+
+For interleaved profiles, such as 1 Hz spectrometry in a 10 Hz navigation table, display measured samples at their original time or distance and keep nulls without interpolation. A/B can share a vertical scale for comparable units, use independent left and right axes with labeled units, or center each series to compare shape. Centering removes offsets from the display.
+
 Sources and scope: methodological context or library documentation; these links do not independently validate the local implementation, equations or numerical equivalence. The method note above defines its actual assumptions and limits.
 
 Chapter context:
@@ -35,6 +41,10 @@ Chapter context:
 ## Gridding and line quality control
 
 Correct timing, base station and acquisition effects before crossover leveling and gridding. Examine residuals by line and direction. Grid cell size cannot recover unsampled wavelengths. Compare interpolation methods with spatial holdout, not random neighbouring points that leak spatial information. Record search radius, neighbours, smoothing and blanking distance. A complete rectangle can contain unsupported extrapolation. Mask distant cells and compare alternative spacing. Equivalent sources require source depth, damping and memory controls; they are an interpolating representation, not a unique geological body. Microleveling must not remove real geology aligned with flight lines.
+
+Use local inverse distance weighting (IDW) for scattered stations with a defensible search radius and neighbour count. Expect bullseyes around isolated points. Bidirectional PCHIP is suited to coherent, approximately parallel survey lines and interpolates along and across them. Confirm the direction and inspect cross-line gaps. Minimum curvature is useful for a smooth surface from irregular support. Inspect convergence, edge behaviour and overshoot. Apply an explicit maximum distance to the nearest valid sample in a projected metric CRS. A convex hull alone leaves unsupported internal gaps.
+
+For gamma data, IAEA-TECDOC-1363 §7.3–7.5 describes along-line low-pass filtering before gridding to reduce aliasing. Choose a Hann window, moving average or Savitzky–Golay filter and record its length in samples and approximate ground distance. Savitzky–Golay preserves local polynomial shape but may retain more noise or overshoot. Split at line changes, missing samples and clock or position jumps. Compare the original profile and filtered amplitudes before gridding.
 
 Sources and scope: methodological context or library documentation; these links do not independently validate the local implementation, equations or numerical equivalence. The method note above defines its actual assumptions and limits.
 
@@ -102,6 +112,7 @@ Chapter context:
 - [Harmonica transformations](https://www.fatiando.org/harmonica/latest/user_guide/transformations.html)
 - [Monogenic phase attributes](https://peterkovesi.github.io/ImagePhaseCongruency.jl/stable/functions/)
 - [scikit-image morphology](https://scikit-image.org/docs/stable/api/skimage.morphology.html)
+- [IAEA-TECDOC-1363 (2003): radioelement mapping with gamma-ray spectrometry](https://www-pub.iaea.org/MTCD/Publications/PDF/te_1363_web.pdf)
 
 ## FFT filters and parameter selection
 
@@ -276,6 +287,14 @@ Chapter context:
 
 Distinguish observed gravity, gravity disturbance and anomalies. Record latitude, height reference, drift epoch, tides, motion correction and reduction density. Check the sign of every correction before adding it. Terrain correction, Bouguer slab and spherical curvature are not interchangeable. Published complete Bouguer anomalies should not be corrected again as raw observations. Airy isostasy assumes local compensation; elastic flexure permits regional support and requires elastic parameters and boundaries. Density and reference-depth sensitivity should accompany interpretation. A residual is model-dependent, not automatically a measured crustal mass excess.
 
+For the classical linear free-air anomaly, use orthometric height H in the documented vertical datum (for example, a specified MSL realization or NAVD88). For gravity disturbance, subtract normal gravity at the observation point using geometric height h above the reference ellipsoid (for example, GPS/WGS84). Use a compatible geoid model to relate h and H by h = H + N. Substituting h for H in the linear free-air term introduces a bias of about +0.3086 × N mGal with N in metres, often several mGal.
+
+Apply Longman (1959) solid Earth tides using UTC time and station position. Record the response factor and correction sign, and avoid applying a tide already removed by the instrument. In an anchored multibase network, fit station gravity and offsets and drift by circuit with sparse weighted least squares (weights 1/σ²). Inspect degrees of freedom (observations minus fitted rank), weighted RMS and per-reading leverage before screening outliers. A station with one unconstrained reading can have leverage near 1 and an almost zero fitted residual without any redundant check. Check the field record and report sensitivity to flagged observations.
+
+For land TC_Omega, compare attraction of the DEM prisms with that of a flat reference over the same footprint at each station elevation. Inspect the resolution and extent of relief and keep slab and Bullard B terms separate under the land convention. For coastal and marine Bouguer reduction, use bathymetry and a common vertical reference and account for replacing the water layer with rock using the rock–water density contrast. Verify coastline, density, signs and the input reduction level.
+
+For airborne Eötvös, Harlan (1968) accounts for reference-ellipsoid curvature and flight height. The spherical approximation uses one radius. Use true east and north velocities from geodesic chords or correct projected velocities for convergence and scale in a conformal metric CRS. Record the ellipsoid, geometric flight height and correction sign. Check against the delivered motion term before combining with other reductions.
+
 Sources and scope: methodological context or library documentation; these links do not independently validate the local implementation, equations or numerical equivalence. The method note above defines its actual assumptions and limits.
 
 CBA = SBA + terrain - Bullard B
@@ -333,12 +352,22 @@ Context sources:
 Chapter context:
 
 - [Boule normal gravity](https://www.fatiando.org/boule/latest/user_guide/normal_gravity.html)
+- [Longman (1959), Journal of Geophysical Research: lunar and solar tidal acceleration](https://doi.org/10.1029/JZ064i012p02351)
+- [Harlan (1968), Journal of Geophysical Research: Eötvös corrections for airborne gravimetry](https://doi.org/10.1029/JB073i014p04675)
 - [Harmonica transformations](https://www.fatiando.org/harmonica/latest/user_guide/transformations.html)
 - [Barnes and Hut: hierarchical force calculation](https://doi.org/10.1038/324446a0)
 
 ## Radiometry and detector calibration
 
 Separate counts, count rates and calibrated K/eU/eTh. Correct raw observations with survey-specific dead-time, background, stripping, height and sensitivity coefficients; never reuse nominal coefficients blindly. Ratios need denominator guards and compatible masks. Inspect radon, moisture and clearance. Equivalent uranium assumes decay-chain conditions; it is not direct uranium chemistry. Ternary colours are a display, not independent measurements. Keep uncertainty and calibration residuals with the products.
+
+In the connected IAEA-TECDOC-1363 window chain, check window counts and live-time flags. Use measured live time or the calibrated non-paralyzable dead-time model for rate correction. Subtract the aircraft and cosmic background. Use a supplied radon channel with the documented response or reconstruct radon with an upward detector and aircraft-specific calibration. Apply clearance-dependent Compton stripping using the calibration convention, then height attenuation and sensitivity calibration. Preserve stage outputs and inspect negative rates, missing data and residuals.
+
+Choose one of three effective clearance modes at STP (0 °C, 101.325 kPa). Bind precomputed STP clearance such as E_HGT or RALT_STP directly. Alternatively, combine geometric clearance and measured air temperature with either measured pressure (kPa or hPa) or pressure derived from tropospheric ISA pressure altitude (BARO). BARO is an input to the pressure model. Keep it distinct from ground clearance and compare inferred pressure with measured pressure or compare the resulting clearance with a supplied STP channel.
+
+For eU/eTh, eU/K and eTh/K, point mode divides eligible samples row by row. Accumulated mode divides sums over a bounded window along the same line segment. Declare explicit minima by element in the input units and cumulative thresholds in accumulated mode. Mask unsupported ratios and compare how wider windows trade spatial detail for stability in low-count data.
+
+Grid K, eTh and eU on the same metric grid and use their common valid support. Map them to red, green and blue respectively and use the fourth band (alpha) to mark valid pixels and make unsupported cells transparent. P2–P98 stretching or histogram equalization highlights within-block variation. Fixed physical bounds on each band allow comparison between blocks at the same scale. Preserve calibrated channels and embed the portable recipe with inputs, versions, masks, gridding and stretch of all three branches in the GeoTIFF.
 
 Sources and scope: methodological context or library documentation; these links do not independently validate the local implementation, equations or numerical equivalence. The method note above defines its actual assumptions and limits.
 
@@ -350,7 +379,7 @@ Parameters / quantities: DEAD_TIME, BACKGROUND, HEIGHT, ATTENUATION, SENSITIVITY
 
 Context sources:
 
-- [IAEA-TECDOC-1363](https://www-pub.iaea.org/MTCD/Publications/PDF/te_1363_web.pdf)
+- [IAEA-TECDOC-1363 (2003): radioelement mapping with gamma-ray spectrometry](https://www-pub.iaea.org/MTCD/Publications/PDF/te_1363_web.pdf)
 
 ### Spectral calibration and covariance
 
@@ -362,11 +391,11 @@ Parameters / quantities: channel_peaks, energy_peaks, input_edges, output_edges,
 
 Context sources:
 
-- [IAEA-TECDOC-1363](https://www-pub.iaea.org/MTCD/Publications/PDF/te_1363_web.pdf)
+- [IAEA-TECDOC-1363 (2003): radioelement mapping with gamma-ray spectrometry](https://www-pub.iaea.org/MTCD/Publications/PDF/te_1363_web.pdf)
 
 Chapter context:
 
-- [IAEA-TECDOC-1363](https://www-pub.iaea.org/MTCD/Publications/PDF/te_1363_web.pdf)
+- [IAEA-TECDOC-1363 (2003): radioelement mapping with gamma-ray spectrometry](https://www-pub.iaea.org/MTCD/Publications/PDF/te_1363_web.pdf)
 
 ## Euler, Werner, SPI and spectral depth
 

@@ -467,13 +467,14 @@ def main():
                 ):
                     dock.run_stack()
                 assert not errors, errors
-                manifest = json.loads(
-                    Path(dock.last_recipe).read_text(encoding="utf-8")
-                )
+                recipe = Path(dock.last_recipe)
+                manifest = json.loads(recipe.read_text(encoding="utf-8"))
                 assert manifest["steps"][0]["parameters"]["WAVELENGTH"] == wavelength
                 assert len(manifest["stages"]) == 3
                 for stage in manifest["stages"][1:]:
-                    geo, projection, values = grid_info(stage["path"])
+                    stage_name = Path(stage["path"])
+                    assert stage_name == Path(stage_name.name)
+                    geo, projection, values = grid_info(recipe.parent / stage_name)
                     assert geo == transform and projection == crs
                     assert values.shape == original.shape
                     assert np.array_equal(np.isfinite(values), np.isfinite(original))

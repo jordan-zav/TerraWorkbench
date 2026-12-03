@@ -38,7 +38,7 @@ Software licensing does not grant rights over third-party datasets/reports. Publ
 
 Keep private acquisition data, personal paths, credentials, internal reports and site images outside public source distribution. These interface captures use artificial CC0 data; future real-data images require separately reviewed publication rights. Authorship, affiliation, funding and conflicts belong to the publishing authors and must be confirmed, not inferred from a Git username.
 
-Future capabilities/benchmarks remain pending until executed. A backlog proposes work; it is not a completed-feature list. See [historical coverage](../../handbook/roadmap_cobertura.md), [licences](../../legal/THIRD_PARTY_LICENSES.md) and [manual sources](../es/fuentes.md).
+Future capabilities/benchmarks remain pending until executed. A backlog proposes work; it is not a completed-feature list. See [historical coverage](../../handbook/roadmap_cobertura.md), [licences](../../legal/THIRD_PARTY_LICENSES.md) and [manual sources](fuentes.md).
 
 ---
 

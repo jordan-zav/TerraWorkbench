@@ -6,8 +6,46 @@ height correction is fabricated. Known station anchors are exact constraints.
 """
 
 import numpy as np
+from scipy import sparse
+from scipy.sparse.linalg import splu
 
 from ._array_contract import as_array
+
+_DENSE_ELEMENTS = 2_000_000
+_RANK_ERROR = "Rank-deficient gravity network: check ties, repeated anchors and drift order"
+
+
+def _sparse_adjustment(weighted, target):
+    """Factor the equilibrated normal matrix and retain the public covariance."""
+    norm = np.sqrt(np.asarray(weighted.power(2).sum(axis=0)).ravel())
+    if np.any(norm == 0) or not np.isfinite(norm).all():
+        raise ValueError(_RANK_ERROR)
+    scaled = weighted.multiply(1 / norm).tocsc()
+    normal = (scaled.T @ scaled).tocsc()
+    try:
+        factor = splu(normal)
+    except RuntimeError as exc:
+        raise ValueError(_RANK_ERROR) from exc
+    if np.min(np.abs(factor.U.diagonal())) <= np.finfo(float).eps * normal.shape[0]:
+        raise ValueError(_RANK_ERROR)
+    rhs = scaled.T @ target
+    solution = factor.solve(rhs)
+    solution += factor.solve(scaled.T @ (target - scaled @ solution))
+    n = normal.shape[0]
+    covariance = np.empty((n, n))
+    for start in range(0, n, 32):
+        stop = min(start + 32, n)
+        identity = np.zeros((n, stop - start))
+        identity[np.arange(start, stop), np.arange(stop - start)] = 1
+        covariance[:, start:stop] = factor.solve(identity)
+    covariance /= norm[:, None]
+    covariance /= norm
+    original_normal = (weighted.T @ weighted).tocsc()
+    condition = np.sqrt(
+        np.asarray(abs(original_normal).sum(axis=0)).max()
+        * np.linalg.norm(covariance, ord=1)
+    )
+    return solution / norm, covariance, float(condition)
 
 
 def adjust_gravity_network(
@@ -20,7 +58,7 @@ def adjust_gravity_network(
     anchors_mgal,
     anchor_std_mgal=None,
     drift_degree=1,
-    max_elements=2_000_000,
+    max_elements=25_000_000,
 ):
     """Weighted station+instrument-offset+polynomial-drift adjustment.
 
@@ -35,6 +73,9 @@ def adjust_gravity_network(
     exactly determined readings have NaN standardized residuals. Anchor
     errors are independent of each other and of instrument readings. Correlated
     reference/instrument errors require an explicitly different noise model.
+    The element budget accounts for the returned full covariance and the
+    sparse design. Small problems retain the SVD solution. For larger
+    problems condition is estimated from the 1-norm of the normal system.
     """
     stations, instruments = as_array(station_ids), as_array(instrument_ids)
     times, readings, std = (
@@ -84,9 +125,13 @@ def adjust_gravity_network(
     columns = {s: i for i, s in enumerate(unknown)}
     n_model = len(unknown) + len(unique_instrument) * (drift_degree + 1)
     n_prior = len(anchors_mgal) if soft_anchors else 0
-    if n_model < 1 or (len(times) + n_prior) * n_model + 4 * n_model**2 > max_elements:
-        raise ValueError("Dense gravity adjustment budget exceeded")
-    design = np.zeros((len(times), n_model))
+    dense_elements = (len(times) + n_prior) * n_model + 4 * n_model**2
+    use_dense = dense_elements <= min(max_elements, _DENSE_ELEMENTS)
+    if n_model > len(times) + n_prior:
+        raise ValueError(_RANK_ERROR)
+    if n_model**2 + (drift_degree + 2) * len(times) + n_prior > max_elements:
+        raise ValueError("Gravity adjustment covariance and design budget exceeded")
+    design = sparse.lil_matrix((len(times), n_model))
     datum = float(next(iter(anchors_mgal.values())))
     reading_origin = readings[0]
     target = readings - reading_origin
@@ -109,29 +154,40 @@ def adjust_gravity_network(
         ] ** np.arange(drift_degree + 1)
         origins.append(origin)
         scales.append(scale)
-    weighted = design / std[:, None]
+    design = design.tocsr()
+    weighted = design.multiply(1 / std[:, None]).tocsr()
     weighted_target = target / std
     anchor_order = list(anchors_mgal)
     if soft_anchors:
-        prior = np.zeros((n_prior, n_model))
-        for i, station in enumerate(anchor_order):
-            prior[i, columns[station]] = 1.0
+        prior = sparse.csr_matrix(
+            (np.ones(n_prior), (np.arange(n_prior), [columns[s] for s in anchor_order])),
+            shape=(n_prior, n_model),
+        )
         anchor_error = np.array([anchor_std_mgal[s] for s in anchor_order])
         anchor_values = np.array([anchors_mgal[s] for s in anchor_order])
-        weighted = np.vstack([weighted, prior / anchor_error[:, None]])
+        weighted = sparse.vstack([weighted, prior.multiply(1 / anchor_error[:, None])], format="csr")
         weighted_target = np.r_[weighted_target, (anchor_values - datum) / anchor_error]
-    parameters, _, rank, _ = np.linalg.lstsq(
-        weighted, weighted_target, rcond=None
-    )
-    if rank != n_model:
-        raise ValueError(
-            "Rank-deficient gravity network: check ties, repeated anchors and drift order"
-        )
-    dof = len(weighted_target) - int(rank)
-    u, singular, vh = np.linalg.svd(weighted, full_matrices=False)
-    covariance = (vh.T / singular**2) @ vh
+    if use_dense:
+        dense = weighted.toarray()
+        parameters, _, rank, _ = np.linalg.lstsq(dense, weighted_target, rcond=None)
+        if rank != n_model:
+            raise ValueError(_RANK_ERROR)
+        u, singular, vh = np.linalg.svd(dense, full_matrices=False)
+        covariance = (vh.T / singular**2) @ vh
+        leverage = np.sum(u[:len(times)]**2, axis=1)
+        condition = float(singular[0] / singular[-1])
+    else:
+        parameters, covariance, condition = _sparse_adjustment(weighted, weighted_target)
+        # Each reading has at most four coefficients. Gather only its small
+        # principal submatrix rather than forming a dense observation matrix.
+        leverage = np.empty(len(times))
+        for i in range(len(times)):
+            take = slice(weighted.indptr[i], weighted.indptr[i + 1])
+            cols, vals = weighted.indices[take], weighted.data[take]
+            leverage[i] = vals @ covariance[np.ix_(cols, cols)] @ vals
+    dof = len(weighted_target) - n_model
     residual = target - design @ parameters
-    redundancy = np.maximum(0, 1 - np.sum(u[:len(times)]**2, axis=1))
+    redundancy = np.maximum(0, 1 - leverage)
     residual_std = std * np.sqrt(redundancy)
     standardized = np.divide(
         residual, residual_std, out=np.full_like(residual, np.nan), where=redundancy > 1e-12,
@@ -174,6 +230,7 @@ def adjust_gravity_network(
         "time_scales_s": np.array(scales),
         "residual_mgal": residual,
         "standardized_residual": standardized,
+        "leverage": leverage,
         "chi_squared": chi_readings + chi_anchors,
         "chi_squared_readings": chi_readings,
         "chi_squared_anchors": chi_anchors,
@@ -181,7 +238,8 @@ def adjust_gravity_network(
         "anchor_residual_mgal": anchor_residual,
         "degrees_of_freedom": dof,
         "covariance": covariance,
-        "condition": float(singular[0] / singular[-1]),
+        "condition": condition,
+        "solver": "dense_svd" if use_dense else "sparse_normal",
         "anchors_are_exact": not soft_anchors,
     }
 

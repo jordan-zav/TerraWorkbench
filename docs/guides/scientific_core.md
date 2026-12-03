@@ -1,14 +1,14 @@
-# Shared scientific core: current 1.2.0 and extraction history
+# Shared scientific core: 1.3.0 candidate and extraction history
 
-## Current 1.2.0 contract
+## Current 1.3.0 contract
 
-Distribution terraworkbench 1.2.0, import terraworkbench_core, stable facade terraworkbench_core.api and CLI terraworkbench. The stable facade is terraworkbench_core.api; compatible additions are allowed in 1.x. Removal or incompatible changes require a major version and at least one preceding minor release with DeprecationWarning. Runtime units, signed removed components and provenance are explicit. Profile editing creates versions; the table preview does not edit source cells.
+Distribution terraworkbench 1.3.0, import terraworkbench_core, stable facade terraworkbench_core.api and CLI terraworkbench. The stable facade is terraworkbench_core.api; compatible additions are allowed in 1.x. Removal or incompatible changes require a major version and at least one preceding minor release with DeprecationWarning. Runtime units, signed removed components and provenance are explicit. Profile editing creates versions; the table preview does not edit source cells.
 
 The plugin declares QGIS 3.44–3.99; only QGIS 3.44.12 on Windows has been tested. GeoRamp is the declared QGIS plugin dependency. Installation from ZIP may require it separately. External scientific dependencies are diagnosed in the active QGIS profile, preserving host Python/Qt/GDAL packages. Installing the standalone package does not install the plugin or QGIS.
 
-Profile editing publishes derived channel versions; the paginated table is a preview and does not overwrite source cells. Original channels remain immutable. Connected jobs cover magnetics and gravity, including gravity reduction, leveling, gridding and gravity filters. Radiometry uses individual tools. Version 1.3.0 is the announced target for a 3D view, connected 3D multiheight worms, connected radiometry workflows, out-of-core processing, QGIS 4 and Android; these are outside 1.2.0.
+Profile editing publishes derived channel versions; the paginated table is a preview and does not overwrite source cells. Original channels remain immutable. Connected jobs cover magnetics, gravity and radiometry. See the [1.3.0 candidate notes](../releases/1.3.0.en.md) for supported flows and limits.
 
-The [package guide](../manuals/en/25_api_workflows.md), [source inventory](../reference/api/core_inventory.json) and [QGIS catalogue](../reference/catalogues/qgis_en.md) describe the integrated state. Earlier extraction descriptions below are historical milestones; they do not override the 1.2.0 contract. Numerical tests are software evidence, not independent geological validation.
+The [package guide](../manuals/en/25_api_workflows.md), [source inventory](../reference/api/core_inventory.json) and [QGIS catalogue](../reference/catalogues/qgis_en.md) describe the integrated state. Earlier extraction descriptions below are historical milestones; they do not override the current contract. Numerical tests are software evidence, not independent geological validation.
 
 ## Historical extraction milestones
 
