@@ -31,17 +31,18 @@ def test_manual_covers_current_source_and_has_no_broken_links():
 
 
 def test_only_the_language_switcher_can_link_to_other_manual_locales():
-    source = Path("docs/manuals/en/fuentes.md")
+    source = Path("docs/manuals/en/sources.md")
+    filenames = {"en": "sources.md", "es": "fuentes.md", "pt": "fontes.md"}
     switcher = (
-        "[English](../en/fuentes.md) · [Español](../es/fuentes.md) · "
-        "[Português](../pt/fuentes.md)"
+        "[English](../en/sources.md) · [Español](../es/fuentes.md) · "
+        "[Português](../pt/fontes.md)"
     )
-    assert not localized_link_errors(source, switcher + "\n[Index](README.md)", set())
+    assert not localized_link_errors(source, switcher + "\n[Index](README.md)", set(), filenames)
 
     content = switcher + "\n[Español](../es/fuentes.md#sources)\n[ref]: ../%70t/README.md"
-    assert localized_link_errors(source, content, set()) == [
-        "docs/manuals/en/fuentes.md:2: link crosses from en to es: ../es/fuentes.md",
-        "docs/manuals/en/fuentes.md:3: link crosses from en to pt: ../pt/README.md",
+    assert localized_link_errors(source, content, set(), filenames) == [
+        "docs/manuals/en/sources.md:2: link crosses from en to es: ../es/fuentes.md",
+        "docs/manuals/en/sources.md:3: link crosses from en to pt: ../pt/README.md",
     ]
 
 
@@ -79,7 +80,7 @@ def test_translation_manifest_detects_source_drift(tmp_path, monkeypatch):
     (folder / "_meta/coverage.json").write_text(json.dumps([{"file": "01_start.md"}]))
     for locale in localization.LOCALES:
         (folder / locale).mkdir()
-        for name in ("01_start.md", "README.md", "fuentes.md"):
+        for name in ("01_start.md", "README.md", localization.SOURCE_FILES[locale]):
             (folder / locale / name).write_text("# Original\n")
     monkeypatch.setattr(localization, "MANUAL", folder)
     before = localization.product()

@@ -2,6 +2,12 @@
 
 [English](../en/README.md) · [Español](../es/README.md) · [Português](../pt/README.md)
 
+## Download the data and start
+
+1. [Download the CC0 test CSV](../../../sample_data/synthetic/synthetic_survey_points.csv) using **Download raw file** on GitHub, or open the bundled copy.
+2. In QGIS choose **Raster → TerraWorkbench → Survey databases**, create a workspace and open the CSV with **Import text / Parquet**. Follow the [import exercise](../../guides/en/quick_start.md) for the controls. Use the CSV's own CRS and metadata from the [sample data README](../../../sample_data/README.md). Assign easting and northing to X/Y, line_id to Line and EPSG:32718 as the survey CRS. Run the import to draw the survey lines.
+3. For a real survey, choose [Kemess](../../guides/en/search_iii_kemess.md), [Carson Sink](../../guides/en/carson_sink_gravity.md) or [Hydraulic/Tellus A9](../../guides/en/hydraulic_radiometry.md). Each guide starts with its download and first operation.
+
 Reviewed 16 November 2026 · TerraWorkbench 1.2.0.
 
 This manual develops the available modules from first principles through procedures, contracts and limits. It complements the interface EN/ES/PT practical handbook and existing scientific campaigns. Documentation is not a new field campaign or a declaration that all geophysics is solved.
@@ -16,37 +22,37 @@ Exhaustive signatures are derived from code. Original docstrings retain their te
 
 | # | Topic |
 | ---: | --- |
-| 01 | [What TerraWorkbench is and where to start](01_inicio.md) |
-| 02 | [Installation, dependencies and environment](02_instalacion.md) |
-| 03 | [Coordinates, units, heights and conventions](03_coordenadas.md) |
-| 04 | [Importing text, GRD and geospatial data](04_importacion.md) |
-| 05 | [Workspaces, channels, versions and lineage](05_bases_canales.md) |
-| 06 | [QC, trajectory, timing and acquisition corrections](06_perfiles_qc.md) |
-| 07 | [Crossovers, levelling and interpolation](07_nivelacion_gridding.md) |
-| 08 | [Spatial filters, masks and mosaics](08_filtros_espaciales.md) |
-| 09 | [FFT, continuation, derivatives and spectral analysis](09_fft_espectros.md) |
-| 10 | [Magnetometry, the main field and compact sources](10_magnetometria.md) |
-| 11 | [Land gravity, networks and 2D models](11_gravimetria.md) |
-| 12 | [Terrain, isostasy, flexure and tensors](12_terreno_isostasia.md) |
-| 13 | [Gamma radiometry, spectra and radon](13_radiometria.md) |
-| 14 | [Structural attributes and source depth](14_estructura_profundidad.md) |
-| 15 | [Gravity and susceptibility modelling and inversion](15_inversion_potencial.md) |
-| 16 | [MVI, joint inversion and structural assumptions](16_mvi_conjunta.md) |
-| 17 | [Convergence, resolution, uncertainty and validation](17_resolucion_incertidumbre.md) |
-| 18 | [DC resistivity, ABMN geometry and PDE](18_electrica_dc.md) |
+| 01 | [What TerraWorkbench is and where to start](01_getting_started.md) |
+| 02 | [Installation, dependencies and environment](02_installation.md) |
+| 03 | [Coordinates, units, heights and conventions](03_coordinates.md) |
+| 04 | [Importing text, GRD and geospatial data](04_importing.md) |
+| 05 | [Workspaces, channels, versions and lineage](05_workspaces_channels.md) |
+| 06 | [QC, trajectory, timing and acquisition corrections](06_profiles_qc.md) |
+| 07 | [Crossovers, levelling and interpolation](07_leveling_gridding.md) |
+| 08 | [Spatial filters, masks and mosaics](08_spatial_filters.md) |
+| 09 | [FFT, continuation, derivatives and spectral analysis](09_fft_spectra.md) |
+| 10 | [Magnetometry, the main field and compact sources](10_magnetometry.md) |
+| 11 | [Land gravity, networks and 2D models](11_gravimetry.md) |
+| 12 | [Terrain, isostasy, flexure and tensors](12_terrain_isostasy.md) |
+| 13 | [Gamma radiometry, spectra and radon](13_radiometry.md) |
+| 14 | [Structural attributes and source depth](14_structure_depth.md) |
+| 15 | [Gravity and susceptibility modelling and inversion](15_potential_field_inversion.md) |
+| 16 | [MVI, joint inversion and structural assumptions](16_mvi_joint_inversion.md) |
+| 17 | [Convergence, resolution, uncertainty and validation](17_resolution_uncertainty.md) |
+| 18 | [DC resistivity, ABMN geometry and PDE](18_dc_resistivity.md) |
 | 19 | [IP, SIP, Cole–Cole and current history](19_ip_sip.md) |
 | 20 | [FDEM, TEM, transients and magnetotellurics](20_em_mt.md) |
-| 21 | [Self-potential and reference networks](21_potencial_espontaneo.md) |
-| 22 | [GPR, seismic traces and boreholes](22_ondas_sondeos.md) |
-| 23 | [Multisource integration and experimental methods](23_integracion_experimentos.md) |
-| 24 | [QGIS interface, forms, languages and captures](24_gui_qgis.md) |
+| 21 | [Self-potential and reference networks](21_self_potential.md) |
+| 22 | [GPR, seismic traces and boreholes](22_waves_soundings.md) |
+| 23 | [Multisource integration and experimental methods](23_integration_experiments.md) |
+| 24 | [QGIS interface, forms, languages and captures](24_qgis_gui.md) |
 | 25 | [Python API, jobs and reproducible workflows](25_api_workflows.md) |
-| 26 | [Resources, tests, packaging and maintenance](26_recursos_desarrollo.md) |
-| 27 | [Reproducible tutorials from scratch](27_tutoriales.md) |
-| 28 | [Scientific evidence, results chapters and publication](28_evidencia_publicacion.md) |
-| 29 | [Viewing inversion models](29_visor_inversiones.md) |
-| 30 | [Source depth and campaign layouts](30_interpretacion_mapas.md) |
-| 31 | [Lineaments with the installed MIRAGE engine](31_lineamientos.md) |
+| 26 | [Resources, tests, packaging and maintenance](26_development_resources.md) |
+| 27 | [Reproducible tutorials from scratch](27_tutorials.md) |
+| 28 | [Scientific evidence, results chapters and publication](28_publication_evidence.md) |
+| 29 | [Viewing inversion models](29_inversion_viewer.md) |
+| 30 | [Source depth and campaign layouts](30_map_interpretation.md) |
+| 31 | [Lineaments with the installed MIRAGE engine](31_lineaments.md) |
 
 ## References and supporting material
 
@@ -54,7 +60,7 @@ Exhaustive signatures are derived from code. Original docstrings retain their te
 - [Structured inventory](../../reference/api/core_inventory.json)
 - [Editorial API notes](../../reference/api/notes/en.json)
 - [QGIS catalogue](../../reference/catalogues/qgis_en.md)
-- [Sources and citation policy](fuentes.md)
+- [Sources and citation policy](sources.md)
 - [Executed examples](../_meta/examples.json)
 - [Capture provenance](../_meta/captures.json)
 - [General documentation index](../../README.md)
@@ -65,7 +71,7 @@ Exhaustive signatures are derived from code. Original docstrings retain their te
 - [Project overview](../../../README.md)
 - [Release history](../../../CHANGELOG.md)
 - [Previous manual address](../../manual_es/README.md)
-- [Historical lineaments chapter address](29_lineamientos.md)
+- [Historical lineaments chapter address](29_lineaments.md)
 - [Bundled sample data](../../../sample_data/README.md)
 
 ## Images and reproducibility
@@ -80,9 +86,9 @@ Every terraworkbench_core Python module has an assigned chapter in shared covera
 
 Evaluate each area using contracts, references, tests and results. Historical dates and counts do not certify later revisions.
 
-[31. Lineaments with the installed MIRAGE engine](31_lineamientos.md)
+[31. Lineaments with the installed MIRAGE engine](31_lineaments.md)
 
 
-[API](25_api_workflows.md#package-api) · [CLI](25_api_workflows.md#package-cli) · [BAS](27_tutoriales.md#bas-workflow) · [UAV](27_tutoriales.md#uav-workflow)
+[API](25_api_workflows.md#package-api) · [CLI](25_api_workflows.md#package-cli) · [BAS](27_tutorials.md#bas-workflow) · [UAV](27_tutorials.md#uav-workflow)
 
 [Tool reference by workflow stage](../../guides/en/tool_reference.md)

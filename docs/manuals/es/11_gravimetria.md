@@ -4,7 +4,7 @@
 >
 > **Reducción aérea cruda en desarrollo** · El término de Eötvös de Harlan (1968) está disponible y se contrastó con la corrección de movimiento entregada de QUEST (RMSE de 0,205 mGal). La reducción completa desde aceleraciones crudas AIRGrav sigue en desarrollo.
 
-[English](../en/11_gravimetria.md) · [Español](../es/11_gravimetria.md) · [Português](../pt/11_gravimetria.md)
+[English](../en/11_gravimetry.md) · [Español](../es/11_gravimetria.md) · [Português](../pt/11_gravimetria.md)
 
 ## De la lectura instrumental a una anomalía
 

@@ -1,6 +1,6 @@
 # 1. O que é o TerraWorkbench e como começar
 
-[English](../en/01_inicio.md) · [Español](../es/01_inicio.md) · [Português](../pt/01_inicio.md)
+[English](../en/01_getting_started.md) · [Español](../es/01_inicio.md) · [Português](../pt/01_inicio.md)
 
 ## Objetivo e alcance
 
@@ -54,4 +54,4 @@ Consultar também a [estrutura do repositório](../../guides/repository_structur
 
 ---
 
-[Índice](README.md) · [Próximo](02_instalacion.md)
+[Índice](README.md) · [Próximo](02_instalacao.md)

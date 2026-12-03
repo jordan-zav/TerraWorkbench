@@ -1,6 +1,6 @@
 # 6. QC, trayectoria, tiempos y correcciones de adquisición
 
-[English](../en/06_perfiles_qc.md) · [Español](../es/06_perfiles_qc.md) · [Português](../pt/06_perfiles_qc.md)
+[English](../en/06_profiles_qc.md) · [Español](../es/06_perfiles_qc.md) · [Português](../pt/06_perfis_qc.md)
 
 ## Conservar el orden de adquisición
 

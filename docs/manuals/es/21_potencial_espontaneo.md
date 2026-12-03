@@ -1,6 +1,6 @@
 # 21. Potencial espontáneo y redes de referencia
 
-[English](../en/21_potencial_espontaneo.md) · [Español](../es/21_potencial_espontaneo.md) · [Português](../pt/21_potencial_espontaneo.md)
+[English](../en/21_self_potential.md) · [Español](../es/21_potencial_espontaneo.md) · [Português](../pt/21_potencial_espontaneo.md)
 
 ## Magnitud y referencias
 

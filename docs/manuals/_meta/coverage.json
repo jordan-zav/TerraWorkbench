@@ -9,6 +9,9 @@
       "es": "Qué es TerraWorkbench y cómo empezar",
       "en": "What TerraWorkbench is and where to start",
       "pt": "O que é o TerraWorkbench e como começar"
+    },
+    "localized_files": {
+      "en": "01_getting_started.md"
     }
   },
   {
@@ -19,6 +22,10 @@
       "es": "Instalación, dependencias y entorno",
       "en": "Installation, dependencies and environment",
       "pt": "Instalação, dependências e ambiente"
+    },
+    "localized_files": {
+      "en": "02_installation.md",
+      "pt": "02_instalacao.md"
     }
   },
   {
@@ -31,6 +38,9 @@
       "es": "Coordenadas, unidades, alturas y convenciones",
       "en": "Coordinates, units, heights and conventions",
       "pt": "Coordenadas, unidades, alturas e convenções"
+    },
+    "localized_files": {
+      "en": "03_coordinates.md"
     }
   },
   {
@@ -45,6 +55,10 @@
       "es": "Importación de texto, GRD y datos geoespaciales",
       "en": "Importing text, GRD and geospatial data",
       "pt": "Importação de texto, GRD e dados geoespaciais"
+    },
+    "localized_files": {
+      "en": "04_importing.md",
+      "pt": "04_importacao.md"
     }
   },
   {
@@ -70,6 +84,10 @@
       "es": "Workspaces, canales, versiones y linaje",
       "en": "Workspaces, channels, versions and lineage",
       "pt": "Workspaces, canais, versões e linhagem"
+    },
+    "localized_files": {
+      "en": "05_workspaces_channels.md",
+      "pt": "05_bancos_canais.md"
     }
   },
   {
@@ -89,6 +107,10 @@
       "es": "QC, trayectoria, tiempos y correcciones de adquisición",
       "en": "QC, trajectory, timing and acquisition corrections",
       "pt": "QC, trajetória, tempos e correções de aquisição"
+    },
+    "localized_files": {
+      "en": "06_profiles_qc.md",
+      "pt": "06_perfis_qc.md"
     }
   },
   {
@@ -112,7 +134,11 @@
     },
     "processing": [
       "grid_survey_points"
-    ]
+    ],
+    "localized_files": {
+      "en": "07_leveling_gridding.md",
+      "pt": "07_nivelamento_interpolacao.md"
+    }
   },
   {
     "file": "08_filtros_espaciales.md",
@@ -125,6 +151,10 @@
       "es": "Filtros espaciales, máscaras y mosaicos",
       "en": "Spatial filters, masks and mosaics",
       "pt": "Filtros espaciais, máscaras e mosaicos"
+    },
+    "localized_files": {
+      "en": "08_spatial_filters.md",
+      "pt": "08_filtros_espaciais.md"
     }
   },
   {
@@ -144,6 +174,9 @@
       "es": "FFT, continuación, derivadas y análisis espectral",
       "en": "FFT, continuation, derivatives and spectral analysis",
       "pt": "FFT, continuação, derivadas e análise espectral"
+    },
+    "localized_files": {
+      "en": "09_fft_spectra.md"
     }
   },
   {
@@ -161,6 +194,9 @@
       "es": "Magnetometría, campo principal y fuentes compactas",
       "en": "Magnetometry, the main field and compact sources",
       "pt": "Magnetometria, campo principal e fontes compactas"
+    },
+    "localized_files": {
+      "en": "10_magnetometry.md"
     }
   },
   {
@@ -176,6 +212,9 @@
       "es": "Gravimetría terrestre, redes y modelos 2D",
       "en": "Land gravity, networks and 2D models",
       "pt": "Gravimetria terrestre, redes e modelos 2D"
+    },
+    "localized_files": {
+      "en": "11_gravimetry.md"
     }
   },
   {
@@ -193,6 +232,9 @@
       "es": "Terreno, isostasia, flexura y tensores",
       "en": "Terrain, isostasy, flexure and tensors",
       "pt": "Terreno, isostasia, flexura e tensores"
+    },
+    "localized_files": {
+      "en": "12_terrain_isostasy.md"
     }
   },
   {
@@ -210,6 +252,9 @@
       "es": "Radiometría gamma, espectros y radón",
       "en": "Gamma radiometry, spectra and radon",
       "pt": "Radiometria gama, espectros e radônio"
+    },
+    "localized_files": {
+      "en": "13_radiometry.md"
     }
   },
   {
@@ -225,6 +270,10 @@
       "es": "Atributos estructurales y profundidad de fuentes",
       "en": "Structural attributes and source depth",
       "pt": "Atributos estruturais e profundidade de fontes"
+    },
+    "localized_files": {
+      "en": "14_structure_depth.md",
+      "pt": "14_estrutura_profundidade.md"
     }
   },
   {
@@ -242,6 +291,10 @@
       "es": "Modelado e inversión de gravedad y susceptibilidad",
       "en": "Gravity and susceptibility modelling and inversion",
       "pt": "Modelagem e inversão de gravidade e suscetibilidade"
+    },
+    "localized_files": {
+      "en": "15_potential_field_inversion.md",
+      "pt": "15_inversao_potenciais.md"
     }
   },
   {
@@ -254,6 +307,9 @@
       "es": "MVI, inversión conjunta y supuestos estructurales",
       "en": "MVI, joint inversion and structural assumptions",
       "pt": "MVI, inversão conjunta e hipóteses estruturais"
+    },
+    "localized_files": {
+      "en": "16_mvi_joint_inversion.md"
     }
   },
   {
@@ -271,6 +327,10 @@
       "es": "Convergencia, resolución, incertidumbre y validación",
       "en": "Convergence, resolution, uncertainty and validation",
       "pt": "Convergência, resolução, incerteza e validação"
+    },
+    "localized_files": {
+      "en": "17_resolution_uncertainty.md",
+      "pt": "17_resolucao_incerteza.md"
     }
   },
   {
@@ -285,6 +345,10 @@
       "es": "Resistividad DC, geometría ABMN y PDE",
       "en": "DC resistivity, ABMN geometry and PDE",
       "pt": "Resistividade DC, geometria ABMN e PDE"
+    },
+    "localized_files": {
+      "en": "18_dc_resistivity.md",
+      "pt": "18_eletrica_cc.md"
     }
   },
   {
@@ -328,6 +392,9 @@
       "es": "Potencial espontáneo y redes de referencia",
       "en": "Self-potential and reference networks",
       "pt": "Potencial espontâneo e redes de referência"
+    },
+    "localized_files": {
+      "en": "21_self_potential.md"
     }
   },
   {
@@ -342,6 +409,10 @@
       "es": "GPR, sísmica, procesamiento de trazas y sondeos",
       "en": "GPR, seismic traces and boreholes",
       "pt": "GPR, traços sísmicos e sondagens"
+    },
+    "localized_files": {
+      "en": "22_waves_soundings.md",
+      "pt": "22_ondas_sondagens.md"
     }
   },
   {
@@ -361,6 +432,10 @@
       "es": "Integración multifuente y métodos experimentales",
       "en": "Multisource integration and experimental methods",
       "pt": "Integração multifonte e métodos experimentais"
+    },
+    "localized_files": {
+      "en": "23_integration_experiments.md",
+      "pt": "23_integracao_experimentos.md"
     }
   },
   {
@@ -371,6 +446,10 @@
       "es": "Interfaz QGIS, formularios, idiomas y capturas",
       "en": "QGIS interface, forms, languages and captures",
       "pt": "Interface QGIS, formulários, idiomas e capturas"
+    },
+    "localized_files": {
+      "en": "24_qgis_gui.md",
+      "pt": "24_interface_qgis.md"
     }
   },
   {
@@ -389,6 +468,9 @@
       "es": "API Python, trabajos y workflows reproducibles",
       "en": "Python API, jobs and reproducible workflows",
       "pt": "API Python, trabalhos e workflows reproduzíveis"
+    },
+    "localized_files": {
+      "pt": "25_api_fluxos.md"
     }
   },
   {
@@ -401,6 +483,10 @@
       "es": "Recursos, pruebas, empaquetado y mantenimiento",
       "en": "Resources, tests, packaging and maintenance",
       "pt": "Recursos, testes, empacotamento e manutenção"
+    },
+    "localized_files": {
+      "en": "26_development_resources.md",
+      "pt": "26_recursos_desenvolvimento.md"
     }
   },
   {
@@ -411,6 +497,10 @@
       "es": "Tutoriales reproducibles desde cero",
       "en": "Reproducible tutorials from scratch",
       "pt": "Tutoriais reproduzíveis desde o início"
+    },
+    "localized_files": {
+      "en": "27_tutorials.md",
+      "pt": "27_tutoriais.md"
     }
   },
   {
@@ -421,6 +511,10 @@
       "es": "Evidencia científica, capítulos de resultados y publicación",
       "en": "Scientific evidence, results chapters and publication",
       "pt": "Evidência científica, capítulos de resultados e publicação"
+    },
+    "localized_files": {
+      "en": "28_publication_evidence.md",
+      "pt": "28_evidencias_publicacao.md"
     }
   },
   {
@@ -435,6 +529,10 @@
       "en": "Viewing inversion models",
       "es": "Cómo ver modelos de inversión",
       "pt": "Como visualizar modelos de inversão"
+    },
+    "localized_files": {
+      "en": "29_inversion_viewer.md",
+      "pt": "29_visualizador_inversoes.md"
     }
   },
   {
@@ -447,6 +545,10 @@
       "en": "Source depth and campaign layouts",
       "es": "Profundidad de fuentes y composiciones de campaña",
       "pt": "Profundidade de fontes e layouts de campanha"
+    },
+    "localized_files": {
+      "en": "30_map_interpretation.md",
+      "pt": "30_interpretacao_mapas.md"
     }
   },
   {
@@ -460,6 +562,10 @@
       "en": "Lineaments with the installed MIRAGE engine",
       "es": "Lineamientos con el motor MIRAGE instalado",
       "pt": "Lineamentos com o motor MIRAGE instalado"
+    },
+    "localized_files": {
+      "en": "31_lineaments.md",
+      "pt": "31_lineamentos.md"
     }
   }
 ]

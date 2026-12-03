@@ -1,5 +1,9 @@
 # Gravimetria conectada no QGIS
 
+## Baixe os dados e comece
+
+Para o **exercício público de gravidade absoluta**, [baixe southern-africa-gravity.csv.xz](https://github.com/fatiando-data/southern-africa-gravity/releases/download/v1/southern-africa-gravity.csv.xz), descompacte e abra o CSV em **Bancos de levantamentos → Importar → Texto, CSV, XYZ ou TSV**. Confira as [coordenadas e colunas](../../datasets/southern_africa_gravity.pt.md) antes de executar Gravidade normal. Para ocupações CG-5 originais, siga o [tutorial Carson Sink](carson_sink_gravity.md).
+
 > **Gravimetria terrestre validada com dados de campo** · Em Carson Sink, o fluxo foi reproduzido desde as leituras CG-5 e uma rede multibase de 19 dias até a anomalia Bouguer completa. O RMSE nas estações foi de 0,44 mGal frente à redução publicada. Bushveld verificou a redução regional desde a gravidade absoluta. A redução costeira e marinha foi testada desde a anomalia ar livre publicada até Bouguer completa e uma grade de mínima curvatura na baía de Monterey, com 254 amostras terrestres e aquáticas dos produtos IGPP v33 e SRTM15+. Um exemplo separado de embarcação verifica a correção de movimento. [IGPP v33](https://www.generic-mapping-tools.org/remote-datasets/earth-faa.html).
 >
 > **Redução aérea bruta em desenvolvimento** · O termo Eötvös de Harlan (1968) está disponível e foi comparado à correção de movimento entregue de QUEST (RMSE de 0,205 mGal). A redução completa desde acelerações brutas AIRGrav segue em desenvolvimento.

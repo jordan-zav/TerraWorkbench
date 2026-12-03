@@ -1,6 +1,6 @@
 # 9. FFT, continuación, derivadas y análisis espectral
 
-[English](../en/09_fft_espectros.md) · [Español](../es/09_fft_espectros.md) · [Português](../pt/09_fft_espectros.md)
+[English](../en/09_fft_spectra.md) · [Español](../es/09_fft_espectros.md) · [Português](../pt/09_fft_espectros.md)
 
 ## Muestreo y preparación
 

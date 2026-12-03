@@ -2,6 +2,12 @@
 
 [English](../en/carson_sink_gravity.md) · [Español](../es/carson_sink_gravity.md) · [Índice de guias](README.md)
 
+## Baixe os dados e comece
+
+1. [Baixe o ZIP gravimétrico Carson Sink 2013 (750 MB)](https://gdr.openei.org/files/361/CarsonSink_Gravity_Study_2013.zip). Extraia os 19 bancos diários CG-5 de **New_2013_Survey/Data/Daily_gravity_readings**.
+2. Siga os [comandos de preparação e os downloads USGS 3DEP](../../datasets/usgs_carson_sink.pt.md) para gerar **CarsonSink_CG5_occupations.csv** e **CarsonSink_3DEP_NAVD88.tif**. Baixe também o DEM separado de 1200 m para o passo de Airy. A extração GDB requer Seequent GX.
+3. No QGIS, crie um workspace de levantamento e abra **CarsonSink_CG5_occupations.csv** com **Importar texto** no passo 1.
+
 Reduza ocupações reais CG-5 até a anomalia Bouguer completa no TerraWorkbench 1.3.0, compare com as estações publicadas e inverta o residual Airy local para obter contraste de densidade 3D. As capturas foram feitas no QGIS 3.44.12. A inversão usa SimPEG 0.25.2.
 
 Prepare os CSVs e o MDE de 400 m conforme a [ficha do conjunto de dados](../../datasets/usgs_carson_sink.pt.md). Mantenha também o MDE de 1200 m para Airy. No **Espaço de levantamento**, crie um espaço de trabalho e copie o GeoTIFF preparado de 400 m para a raiz desse espaço para usar um caminho relativo.
@@ -155,4 +161,4 @@ A execução offscreen abriu a vista nativa e conferiu suas três camadas. A pr�
 
 **Se vir isto, verifique…** Se os valores continuarem perto de −90 mGal, confira a subtração da mediana após a amostragem e o uso do residual espacial Airy. O RMS normalizado mede o ajuste ao subconjunto. A interpretação da densidade ou profundidade exige estudar a sensibilidade à remoção do regional, à regularização, à resolução e aos controles geológicos independentes.
 
-[Tutorial de gravimetria conectada](gravity_workflow.md) · [Manual do Visualizador de inversões](../../manuals/pt/29_visor_inversiones.md)
+[Tutorial de gravimetria conectada](gravity_workflow.md) · [Manual do Visualizador de inversões](../../manuals/pt/29_visualizador_inversoes.md)

@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FILE = '29_lineamientos.md'
+FILES = {'es': '31_lineamientos.md', 'en': '31_lineaments.md', 'pt': '31_lineamentos.md'}
 INSTALL_NOTE = {
     'en': 'The dependency manager also provides Install optional ONNX Runtime (CPU). This installs only the inference library from requirements/lineaments-nn.txt, never weights; select an external verified model manifest separately.',
     'es': 'El administrador también ofrece Instalar ONNX Runtime opcional (CPU). Instala únicamente la biblioteca de inferencia de requirements/lineaments-nn.txt, nunca pesos; seleccione por separado un manifiesto externo de modelo verificado.',
@@ -52,28 +52,31 @@ def main():
              'scripts/add_lineament_manual.py']
     coverage_path = ROOT/'docs/manuals/_meta/coverage.json'
     coverage = json.loads(coverage_path.read_text(encoding='utf-8'))
-    if not any(row['file']==FILE for row in coverage):
-        coverage.append({'file':FILE,'title':CONTENT['es'][0],'modules':['lineaments'],
-                         'titles':{locale:content[0] for locale,content in CONTENT.items()}})
+    if any('lineaments' in row['modules'] for row in coverage):
+        return
+    coverage.append({'file':FILES['es'],'title':CONTENT['es'][0],'modules':['lineaments'],
+                     'localized_files':{locale:FILES[locale] for locale in ('en', 'pt')},
+                     'titles':{locale:content[0] for locale,content in CONTENT.items()}})
     coverage_path.write_text(json.dumps(coverage,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     for locale,(title,sections) in CONTENT.items():
-        navigation = ' | '.join(f'[{key.upper()}](../{key}/{FILE})' for key in CONTENT)
-        content = f'# {title}\n\n[← README](README.md) | {navigation}\n\n'
+        navigation = ' · '.join(f'[{label}](../{key}/{FILES[key]})' for key, label in
+                                (('en', 'English'), ('es', 'Español'), ('pt', 'Português')))
+        content = f'# {title}\n\n[← README](README.md)\n\n{navigation}\n\n'
         for heading,body in sections:
             content += f'## {heading}\n\n{body}\n\n'
             if heading in ('Installation','Instalación','Instalação'):
                 content += INSTALL_NOTE[locale]+'\n\n'
                 content += THRESHOLD_NOTE[locale]+'\n\n'
         content += f'![MIRAGE](../assets/{locale}/lineamientos.png)\n'
-        path = ROOT/'docs/manuals'/locale/FILE
+        filename = FILES[locale]
+        path = ROOT/'docs/manuals'/locale/filename
         path.write_text(content,encoding='utf-8')
         index = path.parent/'README.md'
         text = index.read_text(encoding='utf-8')
-        if FILE not in text:
-            text += f'\n[29. {title}]({FILE})\n'
-        text = text.replace('same 28 IDs','same 29 IDs').replace('28 capítulos','29 capítulos').replace('28 capítulos','29 capítulos')
+        if filename not in text:
+            text += f'\n[31. {title}]({filename})\n'
         index.write_text(text,encoding='utf-8')
-        added.extend([f'docs/manuals/{locale}/{FILE}',f'docs/manuals/assets/{locale}/lineamientos.png'])
+        added.extend([f'docs/manuals/{locale}/{filename}',f'docs/manuals/assets/{locale}/lineamientos.png'])
     path = ROOT/'public_manifest.txt'
     entries = set(path.read_text(encoding='utf-8').splitlines())
     entries.update(added)

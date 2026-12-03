@@ -2,6 +2,10 @@
 
 [English](../en/potential_structure.md) · [Español](../es/potential_structure.md) · [Português](../pt/potential_structure.md)
 
+## Baixe os dados e comece
+
+Para reproduzir as **figuras de campo**, baixe **bushveld-gravity.csv.xz** na [publicação Bushveld](https://github.com/fatiando-data/bushveld-gravity/releases/tag/v1) e **britain-magnetic.csv.xz** na [publicação Britain](https://github.com/fatiando-data/britain-magnetic/releases/tag/v1). Mantenha os dois arquivos compactados juntos. Execute [validate_potential_structure.py](../../../scripts/validate_potential_structure.py) com **--cache** apontando para essa pasta, **--output** para uma pasta nova e **--mirage-wheel** para o wheel do MIRAGE 1.4.1. Os exercícios de interface abaixo usam os arquivos sintéticos incluídos.
+
 ## Objetivo e limites científicos
 
 Conecta bordas GRAV/MAG existentes do MIRAGE 1.4.1 no TerraWorkbench. Altura de continuação é uma coordenada de processamento positiva para cima, nunca profundidade de fonte. Euler, Werner e SPI dependem de geometria, derivadas e hipóteses; mesmo grupos estáveis não são observações do embasamento. O erro do ajuste omite erros correlacionados das derivadas e inadequação do modelo.

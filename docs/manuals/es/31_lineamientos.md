@@ -2,7 +2,7 @@
 
 [← README](README.md)
 
-[English](../en/31_lineamientos.md) · [Español](../es/31_lineamientos.md) · [Português](../pt/31_lineamientos.md)
+[English](../en/31_lineaments.md) · [Español](../es/31_lineamientos.md) · [Português](../pt/31_lineamentos.md)
 
 ## Propósito y límites
 

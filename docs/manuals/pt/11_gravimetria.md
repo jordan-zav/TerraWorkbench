@@ -4,7 +4,7 @@
 >
 > **Redução aérea bruta em desenvolvimento** · O termo Eötvös de Harlan (1968) está disponível e foi comparado à correção de movimento entregue de QUEST (RMSE de 0,205 mGal). A redução completa desde acelerações brutas AIRGrav segue em desenvolvimento.
 
-[English](../en/11_gravimetria.md) · [Español](../es/11_gravimetria.md) · [Português](../pt/11_gravimetria.md)
+[English](../en/11_gravimetry.md) · [Español](../es/11_gravimetria.md) · [Português](../pt/11_gravimetria.md)
 
 ## Da leitura instrumental à anomalia
 

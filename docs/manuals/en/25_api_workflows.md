@@ -1,6 +1,6 @@
 # 25. Python API, jobs and reproducible workflows
 
-[English](../en/25_api_workflows.md) · [Español](../es/25_api_workflows.md) · [Português](../pt/25_api_workflows.md)
+[English](../en/25_api_workflows.md) · [Español](../es/25_api_workflows.md) · [Português](../pt/25_api_fluxos.md)
 
 ## Three execution levels
 
@@ -163,7 +163,7 @@ For headless users installing terraworkbench from PyPI, use a release that inclu
 
 ---
 
-[Contents](README.md) · [Previous](24_gui_qgis.md) · [Next](26_recursos_desarrollo.md)
+[Contents](README.md) · [Previous](24_qgis_gui.md) · [Next](26_development_resources.md)
 
 ## Compatibility imports
 

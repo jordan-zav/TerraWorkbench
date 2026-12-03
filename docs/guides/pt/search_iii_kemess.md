@@ -2,6 +2,12 @@
 
 [English](../en/search_iii_kemess.md) · [Español](../es/search_iii_kemess.md) · [Índice de fluxos](README.md)
 
+## Baixe os dados e comece
+
+1. [Baixe o ZIP magnético ASCII original da Geoscience BC (2,1 GB)](https://www.geosciencebc.com/i/pdf/SearchIII/GBCR2018-02-ASCII-Magnetics.zip). Na [página oficial](https://www.geosciencebc.com/projects/2017-sea02/), ele está em **Deliverables → Final Deliverables → Survey Data → Magnetic Database**.
+2. Extraia os três XYZ e siga os [comandos de preparação](../../datasets/search_phase_iii.pt.md) para gerar **Kemess_SearchIII_30km_5Hz.csv**.
+3. No QGIS, crie um projeto de levantamento no TerraWorkbench, escolha **Banco de dados → Importar → Texto, CSV, XYZ ou TSV** e abra esse CSV no passo 1.
+
 O roteiro parte das observações magnéticas de Kemess e chega à grade, ao RTP e ao Tilt. As telas foram capturadas no QGIS 3.44.12 com perfil isolado. A comparação usa produtos da CGG do projeto Search Phase III, da Geoscience BC. [Dados, relatório e download](../../datasets/search_phase_iii.pt.md#download-and-prepare-kemess) · [Preparação do CSV](../../../scripts/prepare_kemess.py)
 
 Em cada formulário do trabalho conectado, marca-se a revisão e clica-se em **OK** para adicionar a etapa. O trabalho roda da janela principal. QC, IGRF e nivelamento são publicados antes do trabalho seguinte. A grade de apoio e o micronivelamento rodam juntos na etapa 6.

@@ -1,6 +1,6 @@
 # 18. Resistividad DC, geometría ABMN y PDE
 
-[English](../en/18_electrica_dc.md) · [Español](../es/18_electrica_dc.md) · [Português](../pt/18_electrica_dc.md)
+[English](../en/18_dc_resistivity.md) · [Español](../es/18_electrica_dc.md) · [Português](../pt/18_eletrica_cc.md)
 
 ## Datos y geometría
 

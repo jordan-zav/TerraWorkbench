@@ -1,6 +1,6 @@
 # 27. Tutoriales reproducibles desde cero
 
-[English](../en/27_tutoriales.md) · [Español](../es/27_tutoriales.md) · [Português](../pt/27_tutoriales.md)
+[English](../en/27_tutorials.md) · [Español](../es/27_tutoriales.md) · [Português](../pt/27_tutoriais.md)
 
 ## Qué contienen estos ejemplos
 
@@ -53,6 +53,8 @@ Los ejemplos emiten un resumen legible y archivos JSON con métricas. [El regist
 <a id="bas-workflow"></a>
 
 ## Levantamiento magnético BAS continuo y rama UAV independiente
+
+**Descarga y empieza.** En la [ficha de British Antarctic Survey](https://data.bas.ac.uk/full-record.php?id=GB%2FNERC%2FBAS%2FPDC%2F01320), entra en **Access Data → Get Data**, descarga **Thwaites_mag_final_2019.csv** y ábrelo desde **Bases de levantamientos → Importar texto / Parquet**. Asigna X/Y y el reloj GPS según los metadatos de origen.
 
 El procedimiento sigue un workspace desde adquisición revisada hasta entrega mediante formularios existentes, sin código externo. La información BAS / UK Polar Data Centre Thwaites de Jordan y Robinson (2021), versión 1.0, se describe en [importación y atribución](04_importacion.md). Rigen la licencia y el DOI originales; no se relicencia como CC0. Los canales públicos calibrados no representan adquisición cruda conocida. La ausencia de controles, reloj de base o referencias de maniobra es una limitación; no justifica inventar offsets ni corregir para completar un diagrama.
 

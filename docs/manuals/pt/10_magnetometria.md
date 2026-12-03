@@ -1,6 +1,6 @@
 # 10. Magnetometria, campo principal e fontes compactas
 
-[English](../en/10_magnetometria.md) · [Español](../es/10_magnetometria.md) · [Português](../pt/10_magnetometria.md)
+[English](../en/10_magnetometry.md) · [Español](../es/10_magnetometria.md) · [Português](../pt/10_magnetometria.md)
 
 ## Identificar a grandeza de entrada
 

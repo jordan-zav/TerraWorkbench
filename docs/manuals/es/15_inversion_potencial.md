@@ -1,6 +1,6 @@
 # 15. Modelado e inversión de gravedad y susceptibilidad
 
-[English](../en/15_inversion_potencial.md) · [Español](../es/15_inversion_potencial.md) · [Português](../pt/15_inversion_potencial.md)
+[English](../en/15_potential_field_inversion.md) · [Español](../es/15_inversion_potencial.md) · [Português](../pt/15_inversao_potenciais.md)
 
 ## Preparar el problema
 

@@ -1,6 +1,6 @@
 # 22. GPR, sísmica, procesamiento de trazas y sondeos
 
-[English](../en/22_ondas_sondeos.md) · [Español](../es/22_ondas_sondeos.md) · [Português](../pt/22_ondas_sondeos.md)
+[English](../en/22_waves_soundings.md) · [Español](../es/22_ondas_sondeos.md) · [Português](../pt/22_ondas_sondagens.md)
 
 ## Contrato de arrays
 

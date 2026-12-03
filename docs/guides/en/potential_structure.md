@@ -2,6 +2,10 @@
 
 [English](../en/potential_structure.md) · [Español](../es/potential_structure.md) · [Português](../pt/potential_structure.md)
 
+## Download the data and start
+
+To reproduce the **field figures**, download **bushveld-gravity.csv.xz** from the [Bushveld release](https://github.com/fatiando-data/bushveld-gravity/releases/tag/v1) and **britain-magnetic.csv.xz** from the [Britain release](https://github.com/fatiando-data/britain-magnetic/releases/tag/v1). Keep both archives compressed together. Run [validate_potential_structure.py](../../../scripts/validate_potential_structure.py) with **--cache** pointing to that folder, **--output** pointing to a new folder and **--mirage-wheel** pointing to the MIRAGE 1.4.1 wheel. The interactive exercises below use the included synthetic files.
+
 ## Purpose and scientific limits
 
 Connect existing GRAV/MAG multiscale edges from MIRAGE 1.4.1 inside TerraWorkbench. Continuation height is a positive-up processing coordinate, never source depth. Euler, Werner and SPI estimates depend on geometry, derivatives and hypotheses; even stable groups are not observations of basement. An equation-fit error omits correlated derivative errors and model inadequacy.

@@ -1,6 +1,6 @@
 # 3. Coordenadas, unidades, alturas e convenções
 
-[English](../en/03_coordenadas.md) · [Español](../es/03_coordenadas.md) · [Português](../pt/03_coordenadas.md)
+[English](../en/03_coordinates.md) · [Español](../es/03_coordenadas.md) · [Português](../pt/03_coordenadas.md)
 
 ## Contrato espacial
 
@@ -66,4 +66,4 @@ Cabeçalhos históricos são preservados; aliases e sidecars de colunas indicam 
 
 ---
 
-[Índice](README.md) · [Anterior](02_instalacion.md) · [Próximo](04_importacion.md)
+[Índice](README.md) · [Anterior](02_instalacao.md) · [Próximo](04_importacao.md)

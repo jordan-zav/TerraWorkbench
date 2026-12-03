@@ -1,6 +1,6 @@
 # 30. Profundidad de fuentes y composiciones de campaña
 
-[English](../en/30_interpretacion_mapas.md) · [Español](../es/30_interpretacion_mapas.md) · [Português](../pt/30_interpretacion_mapas.md)
+[English](../en/30_map_interpretation.md) · [Español](../es/30_interpretacion_mapas.md) · [Português](../pt/30_interpretacao_mapas.md)
 
 ## Estimar profundidades
 

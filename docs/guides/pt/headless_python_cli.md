@@ -244,4 +244,4 @@ Notebooks Jupyter
 - [08. Rede gravimétrica, Bouguer e inversão](../../../notebooks/08_gravity_network_bouguer_inversion.ipynb)
 - [09. Radiometria e mapas ternários](../../../notebooks/09_radiometry_iaea_ternary.ipynb)
 
-[Capítulo 25 e sua referência de API](../../manuals/pt/25_api_workflows.md) · [← Índice de fluxos](README.md)
+[Capítulo 25 e sua referência de API](../../manuals/pt/25_api_fluxos.md) · [← Índice de fluxos](README.md)

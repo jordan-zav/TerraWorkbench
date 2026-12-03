@@ -1,6 +1,6 @@
 # 23. Integración multifuente y métodos experimentales
 
-[English](../en/23_integracion_experimentos.md) · [Español](../es/23_integracion_experimentos.md) · [Português](../pt/23_integracion_experimentos.md)
+[English](../en/23_integration_experiments.md) · [Español](../es/23_integracion_experimentos.md) · [Português](../pt/23_integracao_experimentos.md)
 
 ## Alinear antes de combinar
 

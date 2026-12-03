@@ -241,6 +241,9 @@ class FullManualWidget(QWidget):
                 encoding="utf-8"
             )
         )
+        self.path_migrations = json.loads(
+            (PLUGIN_ROOT / "docs/path_migrations.json").read_text(encoding="utf-8")
+        )
         layout = QVBoxLayout(self)
         controls = QHBoxLayout()
         self.title = QLabel()
@@ -315,7 +318,8 @@ class FullManualWidget(QWidget):
             self.chapter_combo.findData(self.current_chapter)
         )
         self.chapter_combo.blockSignals(False)
-        self.load_document(PLUGIN_ROOT / "docs/manuals" / self.locale / chapter["file"])
+        filename = chapter.get("localized_files", {}).get(self.locale, chapter["file"])
+        self.load_document(PLUGIN_ROOT / "docs/manuals" / self.locale / filename)
 
     def load_document(self, path):
         path = Path(path).resolve()
@@ -335,7 +339,15 @@ class FullManualWidget(QWidget):
         if not resolved.isLocalFile() or resolved.host():
             return None
         path = Path(resolved.toLocalFile()).resolve()
-        return path if PLUGIN_ROOT in path.parents else None
+        if PLUGIN_ROOT not in path.parents:
+            return None
+        if not path.is_file():
+            migrated = self.path_migrations.get(path.relative_to(PLUGIN_ROOT).as_posix())
+            if migrated in self.public_files:
+                destination = (PLUGIN_ROOT / migrated).resolve()
+                if PLUGIN_ROOT in destination.parents and destination.is_file():
+                    return destination
+        return path
 
     def _open_public(self, path, original=None):
         target = public_document_url(path.relative_to(PLUGIN_ROOT).as_posix(), self.public_files)
@@ -371,11 +383,16 @@ class FullManualWidget(QWidget):
             and path.parent.parent.name == "manuals"
         ):
             self.locale = path.parent.name
-            is_chapter = any(chapter["file"] == path.name for chapter in self.chapters)
+            is_chapter = any(
+                chapter.get("localized_files", {}).get(self.locale, chapter["file"]) == path.name
+                for chapter in self.chapters
+            )
             if is_chapter:
                 self.current_chapter = path.name[:2]
             self.retranslate(self.locale)
             if is_chapter:
+                if url.fragment():
+                    self.browser.scrollToAnchor(url.fragment())
                 return
         self.load_document(path)
         if url.fragment():

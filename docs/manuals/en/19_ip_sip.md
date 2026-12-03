@@ -37,4 +37,4 @@ See [dispersive IP](../../reference/methods/dispersive_ip_mvi.md), [current hist
 
 ---
 
-[Contents](README.md) · [Previous](18_electrica_dc.md) · [Next](20_em_mt.md)
+[Contents](README.md) · [Previous](18_dc_resistivity.md) · [Next](20_em_mt.md)

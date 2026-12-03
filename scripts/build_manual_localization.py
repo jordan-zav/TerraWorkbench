@@ -9,6 +9,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 MANUAL = ROOT / "docs/manuals"
 LOCALES = ("es", "en", "pt")
+SOURCE_FILES = {"es": "fuentes.md", "en": "sources.md", "pt": "fontes.md"}
 
 
 def digest(path):
@@ -21,7 +22,8 @@ def product():
     for chapter in chapters:
         versions = {}
         for locale in LOCALES:
-            path = MANUAL / locale / chapter["file"]
+            filename = chapter.get("localized_files", {}).get(locale, chapter["file"])
+            path = MANUAL / locale / filename
             content = path.read_text(encoding="utf-8")
             versions[locale] = {
                 "sha256_lf": digest(path),
@@ -45,7 +47,7 @@ def product():
         "supporting_documents": {
             f"{locale}/{name}": digest(MANUAL / locale / name)
             for locale in LOCALES
-            for name in ("README.md", "fuentes.md")
+            for name in ("README.md", SOURCE_FILES[locale])
         },
     }
 

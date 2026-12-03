@@ -1,6 +1,6 @@
 # 12. Terreno, isostasia, flexura y tensores
 
-[English](../en/12_terreno_isostasia.md) · [Español](../es/12_terreno_isostasia.md) · [Português](../pt/12_terreno_isostasia.md)
+[English](../en/12_terrain_isostasy.md) · [Español](../es/12_terreno_isostasia.md) · [Português](../pt/12_terreno_isostasia.md)
 
 ## Construir un modelo de terreno defendible
 

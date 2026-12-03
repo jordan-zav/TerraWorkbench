@@ -1,6 +1,6 @@
 # 9. FFT, continuação, derivadas e análise espectral
 
-[English](../en/09_fft_espectros.md) · [Español](../es/09_fft_espectros.md) · [Português](../pt/09_fft_espectros.md)
+[English](../en/09_fft_spectra.md) · [Español](../es/09_fft_espectros.md) · [Português](../pt/09_fft_espectros.md)
 
 ## Amostragem e preparação
 
@@ -62,4 +62,4 @@ A operação directional_dwt usa o extra wavelets (PyWavelets). Registram-se fam
 
 ---
 
-[Índice](README.md) · [Anterior](08_filtros_espaciales.md) · [Próximo](10_magnetometria.md)
+[Índice](README.md) · [Anterior](08_filtros_espaciais.md) · [Próximo](10_magnetometria.md)

@@ -2,6 +2,10 @@
 
 [English](../en/potential_structure.md) · [Español](../es/potential_structure.md) · [Português](../pt/potential_structure.md)
 
+## Descarga los datos y empieza
+
+Para reproducir las **figuras de campo**, descarga **bushveld-gravity.csv.xz** desde la [publicación de Bushveld](https://github.com/fatiando-data/bushveld-gravity/releases/tag/v1) y **britain-magnetic.csv.xz** desde la [publicación de Britain](https://github.com/fatiando-data/britain-magnetic/releases/tag/v1). Conserva ambos archivos comprimidos juntos. Ejecuta [validate_potential_structure.py](../../../scripts/validate_potential_structure.py) con **--cache** apuntando a esa carpeta, **--output** a una carpeta nueva y **--mirage-wheel** al wheel de MIRAGE 1.4.1. Los ejercicios de interfaz de abajo usan los archivos sintéticos incluidos.
+
 ## Objetivo y límites científicos
 
 Conecta bordes GRAV/MAG existentes de MIRAGE 1.4.1 dentro de TerraWorkbench. La altura de continuación es una coordenada de procesamiento positiva hacia arriba, nunca profundidad de fuente. Euler, Werner y SPI dependen de geometría, derivadas e hipótesis; un grupo estable tampoco es una observación de basamento. El error del ajuste omite errores correlacionados de derivadas y discrepancias del modelo.

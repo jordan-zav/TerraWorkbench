@@ -64,9 +64,9 @@ O [mapa de migração de caminhos](path_migrations.json) registra os locais ante
 
 A [base de conhecimento](handbook/README.pt.md) documenta a fonte e o manifesto de citações do manual prático. As evidências originais dos relatórios permanecem no local registrado. Levantamentos privados ficam fora desta documentação.
 
-Visualizador de inversões · [English](manuals/en/29_visor_inversiones.md) · [Español](manuals/es/29_visor_inversiones.md) · [Português](manuals/pt/29_visor_inversiones.md).
+Visualizador de inversões · [English](manuals/en/29_inversion_viewer.md) · [Español](manuals/es/29_visor_inversiones.md) · [Português](manuals/pt/29_visualizador_inversoes.md).
 
-Profundidade de fontes e traçados de campanhas · [English](manuals/en/30_interpretacion_mapas.md) · [Español](manuals/es/30_interpretacion_mapas.md) · [Português](manuals/pt/30_interpretacion_mapas.md).
+Profundidade de fontes e traçados de campanhas · [English](manuals/en/30_map_interpretation.md) · [Español](manuals/es/30_interpretacion_mapas.md) · [Português](manuals/pt/30_interpretacao_mapas.md).
 
 O pacote de reprodução de inversões da versão 1.1.0 é distribuído separadamente. Fornece receitas escalares e vetoriais com parâmetros congelados, resultados derivados e falhas de recuperação explícitas, independentemente do arquivo de reprodução original.
 

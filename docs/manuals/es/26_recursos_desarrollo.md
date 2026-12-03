@@ -1,6 +1,6 @@
 # 26. Recursos, pruebas, empaquetado y mantenimiento
 
-[English](../en/26_recursos_desarrollo.md) · [Español](../es/26_recursos_desarrollo.md) · [Português](../pt/26_recursos_desarrollo.md)
+[English](../en/26_development_resources.md) · [Español](../es/26_recursos_desarrollo.md) · [Português](../pt/26_recursos_desenvolvimento.md)
 
 ## Evitar estimaciones engañosas
 

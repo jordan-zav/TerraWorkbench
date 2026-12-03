@@ -1,6 +1,6 @@
 # 8. Filtros espaciales, máscaras y mosaicos
 
-[English](../en/08_filtros_espaciales.md) · [Español](../es/08_filtros_espaciales.md) · [Português](../pt/08_filtros_espaciales.md)
+[English](../en/08_spatial_filters.md) · [Español](../es/08_filtros_espaciales.md) · [Português](../pt/08_filtros_espaciais.md)
 
 ## Búsqueda en la pila de filtros
 

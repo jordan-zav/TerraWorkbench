@@ -1,6 +1,6 @@
 # 7. Cruces, nivelación e interpolación
 
-[English](../en/07_nivelacion_gridding.md) · [Español](../es/07_nivelacion_gridding.md) · [Português](../pt/07_nivelacion_gridding.md)
+[English](../en/07_leveling_gridding.md) · [Español](../es/07_nivelacion_gridding.md) · [Português](../pt/07_nivelamento_interpolacao.md)
 
 Cuando la solicitud supera el límite, use el tamaño de celda sugerido o reduzca la extensión. El diálogo de Processing ofrece **Continuar solo esta vez**. Para autorizar explícitamente una ejecución desde el formulario, un modelo o un lote, active **Permitir grillas grandes de mínima curvatura** en Parámetros avanzados. Las grillas grandes pueden requerir mucha más memoria y tiempo.
 

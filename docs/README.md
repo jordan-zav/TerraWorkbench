@@ -70,9 +70,9 @@ The handbook source and citation manifest are documented in
 [the knowledge-base index](handbook/README.md). Original report evidence
 remains in its recorded location; these documents do not embed private surveys.
 
-Inversion viewer: [English](manuals/en/29_visor_inversiones.md) · [Español](manuals/es/29_visor_inversiones.md) · [Português](manuals/pt/29_visor_inversiones.md).
+Inversion viewer: [English](manuals/en/29_inversion_viewer.md) · [Español](manuals/es/29_visor_inversiones.md) · [Português](manuals/pt/29_visualizador_inversoes.md).
 
-Source depth and campaign layouts: [English](manuals/en/30_interpretacion_mapas.md) · [Español](manuals/es/30_interpretacion_mapas.md) · [Português](manuals/pt/30_interpretacion_mapas.md).
+Source depth and campaign layouts: [English](manuals/en/30_map_interpretation.md) · [Español](manuals/es/30_interpretacion_mapas.md) · [Português](manuals/pt/30_interpretacao_mapas.md).
 The version 1.1.0 inversion replay (distributed separately from this release) provides frozen scalar/vector recipes, derived results and explicit recovery failures, independently of the original replay archive.
 
 ## Release notes

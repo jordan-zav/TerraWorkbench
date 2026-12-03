@@ -1,6 +1,6 @@
 # 3. Coordenadas, unidades, alturas y convenciones
 
-[English](../en/03_coordenadas.md) · [Español](../es/03_coordenadas.md) · [Português](../pt/03_coordenadas.md)
+[English](../en/03_coordinates.md) · [Español](../es/03_coordenadas.md) · [Português](../pt/03_coordenadas.md)
 
 ## Contrato espacial
 

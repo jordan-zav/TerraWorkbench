@@ -1,6 +1,6 @@
 # 29. Cómo ver modelos de inversión
 
-[English](../en/29_visor_inversiones.md) · [Español](../es/29_visor_inversiones.md) · [Português](../pt/29_visor_inversiones.md)
+[English](../en/29_inversion_viewer.md) · [Español](../es/29_visor_inversiones.md) · [Português](../pt/29_visualizador_inversoes.md)
 
 ## Abrir un resultado
 

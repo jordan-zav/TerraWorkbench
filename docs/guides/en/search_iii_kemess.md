@@ -2,6 +2,12 @@
 
 [Español](../es/search_iii_kemess.md) · [Português](../pt/search_iii_kemess.md) · [Workflow index](README.md)
 
+## Download the data and start
+
+1. [Download the original Geoscience BC magnetic ASCII ZIP (2.1 GB)](https://www.geosciencebc.com/i/pdf/SearchIII/GBCR2018-02-ASCII-Magnetics.zip). The [project download page](https://www.geosciencebc.com/projects/2017-sea02/) lists it under **Deliverables → Final Deliverables → Survey Data → Magnetic Database**.
+2. Extract the three XYZ files and follow the [preparation commands](../../datasets/search_phase_iii.md) to create **Kemess_SearchIII_30km_5Hz.csv**.
+3. In QGIS, create a TerraWorkbench survey project, choose **Database → Import → Text, CSV, XYZ or TSV**, and open that CSV in step 1.
+
 This walkthrough takes the Kemess magnetic observations through to a grid, RTP and Tilt. The screenshots use QGIS 3.44.12 with an isolated profile. The comparisons use CGG products from Geoscience BC Search Phase III. [Survey data, report and download](../../datasets/search_phase_iii.md#download-and-prepare-kemess) · [CSV preparation](../../../scripts/prepare_kemess.py)
 
 In a connected job, the operator checks the review box and clicks **OK** to add the configured step. The job runs from its main window. The QC, IGRF and leveling results are published before the next job starts. The support grid and directional microleveling run together in step 6.

@@ -1,6 +1,6 @@
 # 16. MVI, inversão conjunta e hipóteses estruturais
 
-[English](../en/16_mvi_conjunta.md) · [Español](../es/16_mvi_conjunta.md) · [Português](../pt/16_mvi_conjunta.md)
+[English](../en/16_mvi_joint_inversion.md) · [Español](../es/16_mvi_conjunta.md) · [Português](../pt/16_mvi_conjunta.md)
 
 ## Diferenças em relação à suscetibilidade escalar
 
@@ -55,4 +55,4 @@ Cabeçalhos históricos são preservados; aliases e sidecars de colunas indicam 
 
 ---
 
-[Índice](README.md) · [Anterior](15_inversion_potencial.md) · [Próximo](17_resolucion_incertidumbre.md)
+[Índice](README.md) · [Anterior](15_inversao_potenciais.md) · [Próximo](17_resolucao_incerteza.md)

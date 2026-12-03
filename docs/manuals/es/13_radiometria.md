@@ -2,7 +2,7 @@
 
 > **Validado con levantamientos aéreos** · Se comprobó la cadena conectada de ventanas del IAEA-TECDOC-1363 en Hydraulic. K, eU y eTh en línea dieron r > 0,994 con el radón suministrado y la receta narrativa a 110 m. En Tellus A9 se validó la interpolación desde concentraciones publicadas frente a las grillas oficiales de 50 m (r de K/eU/eTh = 0,9903/0,9979/0,9924). El radón ascendente requiere calibración específica de la aeronave. NASVD de 256/1024 canales pertenece al flujo espectral independiente.
 
-[English](../en/13_radiometria.md) · [Español](../es/13_radiometria.md) · [Português](../pt/13_radiometria.md)
+[English](../en/13_radiometry.md) · [Español](../es/13_radiometria.md) · [Português](../pt/13_radiometria.md)
 
 ## Distinguir productos y observaciones
 

@@ -208,6 +208,7 @@ RUNTIME_DOC_FILES = (
     "docs/handbook/potential_fields_reference_pt.md",
     "docs/manuals/README.md",
     "docs/manuals/_meta/coverage.json",
+    "docs/path_migrations.json",
 )
 
 

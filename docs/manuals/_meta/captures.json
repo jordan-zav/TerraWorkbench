@@ -329,7 +329,7 @@
     "ui/database_structure_dialog.py": "5753ef901d5d19cae7ec97d2bef67be1659d1a2db9e80afb365d6cecc63f30e7",
     "ui/database_tools_dialog.py": "77fa3061f0aeea9e18814857b71ccf75b2e3e796b983539622233af2d9e23c8d",
     "ui/evidence_api.py": "f991d5745f95635f8634cc21d172a8fd592629bdf72d328bd24ff2d7e474f1cc",
-    "ui/full_manual.py": "57f209a65a66cc16d6f4c8a44703690e0d0c7c2d16df5fab00e4bcec5ead6513",
+    "ui/full_manual.py": "ff4b1e58f1b4732e9cba70614dbb5e5a878aa96d4c9d35334855979a68260717",
     "ui/i18n.py": "85e470a2419e23c2aa6674132311ed7d5536e5e1b5bc4f8b917392056c0b2dfb",
     "ui/inversion_3d.py": "23a70d7ac2fff3c90068f2f0e5ab33cb34012407801f66bfef847c90a11a8179",
     "ui/inversion_review.py": "abbf677629026791674dedeb39a24c803474d59cf5cf3f9296a42f1e09ac4003",

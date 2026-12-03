@@ -2,6 +2,12 @@
 
 [Español](../es/hydraulic_radiometry.md) · [Português](../pt/hydraulic_radiometry.md) · [Workflow index](README.md)
 
+## Download the data and start
+
+1. **Hydraulic.** Open the [NRCan Geophysical Data viewer (Seequent DAP)](https://geophysical-data.canada.ca/Portal/Search) and search for **Hydraulic**, project **413**, part **6**. In the viewer select **GDB Point Data – Final** to obtain **BC_2004_G_Hydraulic - GDB Point Data - Final.gdb**. The catalogue record identifies the survey; the viewer supplies the numerical files.
+2. Follow the [GX export and CSV preparation](../../datasets/nrcan_hydraulic.md) to create **Hydraulic.csv** and **Hydraulic-1Hz.csv**. Create a TerraWorkbench survey project in QGIS, then import **Hydraulic.csv** in step 1.
+3. **Tellus A9 comparison.** [Download the XYZ archive](https://gsi.geodata.gov.ie/downloads/Geophysics/Data/GSI_Tellus_A9_RAD_DATA_2022.zip) and [official grids](https://gsi.geodata.gov.ie/downloads/Geophysics/Data/GSI_Tellus_A9_RAD_GRIDS_2022.zip). Open **RAD_A9_2022_WEB.XYZ** as **Geosoft XYZ sections** in EPSG:2157, following [the Tellus import notes](../../datasets/gsi_tellus_a9.md); use the official grids in the comparison.
+
 Follow the NRCan Hydraulic survey from instrument windows to a connected K–eTh–eU map. QGIS 3.44.12 captures use the actual survey. Download the original database and prepare both CSVs before starting. [Hydraulic data and preparation](../../datasets/nrcan_hydraulic.md#download-and-prepare-hydraulic-radiometry) · [Tellus A9 reference](../../datasets/gsi_tellus_a9.md)
 
 ## 1. Import the navigation and gamma observations

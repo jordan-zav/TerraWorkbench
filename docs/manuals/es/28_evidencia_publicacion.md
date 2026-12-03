@@ -1,6 +1,6 @@
 # 28. Evidencia científica, capítulos de resultados y publicación
 
-[English](../en/28_evidencia_publicacion.md) · [Español](../es/28_evidencia_publicacion.md) · [Português](../pt/28_evidencia_publicacion.md)
+[English](../en/28_publication_evidence.md) · [Español](../es/28_evidencia_publicacion.md) · [Português](../pt/28_evidencias_publicacao.md)
 
 ## Escribir un resultado que se pueda verificar
 

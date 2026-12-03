@@ -1,5 +1,9 @@
 # Connected gravity in QGIS
 
+## Download the data and start
+
+For the **public absolute gravity exercise**, [download southern-africa-gravity.csv.xz](https://github.com/fatiando-data/southern-africa-gravity/releases/download/v1/southern-africa-gravity.csv.xz), decompress it, and open the CSV in **Survey databases → Import → Text, CSV, XYZ or TSV**. Check the [coordinates and fields](../../datasets/southern_africa_gravity.md) before starting the normal gravity step. For raw CG-5 occupations, use the [separate Carson Sink walkthrough](carson_sink_gravity.md).
+
 > **Land gravity validated with field data** · Carson Sink CG-5 was replayed from meter readings through a 19-day multibase network and complete Bouguer anomaly. Station CBA RMSE was 0.44 mGal against the published reduction. Bushveld tested regional reduction from absolute gravity. The coastal and marine reduction was tested from published free-air anomaly to complete Bouguer and a minimum-curvature grid at Monterey Bay, using 254 land and water samples from the IGPP v33 and SRTM15+ products. A separate controlled boat example covers motion correction. [IGPP v33](https://www.generic-mapping-tools.org/remote-datasets/earth-faa.html).
 >
 > **Raw airborne reduction in development** · The Harlan (1968) Eötvös term is available and was checked against the delivered QUEST motion correction (0.205 mGal RMSE). Full reduction from raw AIRGrav accelerations remains in development.

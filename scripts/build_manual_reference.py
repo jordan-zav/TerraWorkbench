@@ -65,10 +65,14 @@ def products():
         raise ValueError("API note keys differ between languages")
     notes = notes_by_locale["en"]
     mapping = {}
+    chapter_files = {}
     for chapter in chapters:
+        filenames = {locale: chapter.get("localized_files", {}).get(locale, chapter["file"])
+                     for locale in ("es", "en", "pt")}
+        chapter_files[chapter["file"]] = filenames
         if not all(
-            (MANUAL / locale / chapter["file"]).is_file()
-            for locale in ("es", "en", "pt")
+            (MANUAL / locale / filename).is_file()
+            for locale, filename in filenames.items()
         ):
             raise ValueError("Missing chapter: " + chapter["file"])
         for module in chapter["modules"]:
@@ -230,7 +234,7 @@ def products():
             "",
             introductions[locale],
             "",
-            f"[API / CLI]({relative(MANUAL / locale / '25_api_workflows.md', REFERENCE)}#package-api)",
+            f"[API / CLI]({relative(MANUAL / locale / chapter_files['25_api_workflows.md'][locale], REFERENCE)}#package-api)",
             "",
             f"{inventory['module_count']} {L[2].lower()} · {inventory['definition_count']} {L[4].lower()} · {inventory['registered_operation_count']} {L[5].lower()}.",
             "",
@@ -239,7 +243,7 @@ def products():
         ]
         for m in modules:
             lines.append(
-                f"| {m['module']} | [{m['chapter'].split('_', 1)[0]}]({relative(MANUAL / locale / m['chapter'], REFERENCE)}) | {len(m['definitions'])} | {len(m['operations'])} |"
+                f"| {m['module']} | [{m['chapter'].split('_', 1)[0]}]({relative(MANUAL / locale / chapter_files[m['chapter']][locale], REFERENCE)}) | {len(m['definitions'])} | {len(m['operations'])} |"
             )
         for m in modules:
             lines += [
@@ -248,7 +252,7 @@ def products():
                 "",
                 m["description"],
                 "",
-                f"[{L[6]}]({relative(ROOT / 'terraworkbench_core' / (m['module'] + '.py'), REFERENCE)}) · [{L[3]}]({relative(MANUAL / locale / m['chapter'], REFERENCE)})",
+                f"[{L[6]}]({relative(ROOT / 'terraworkbench_core' / (m['module'] + '.py'), REFERENCE)}) · [{L[3]}]({relative(MANUAL / locale / chapter_files[m['chapter']][locale], REFERENCE)})",
                 "",
             ]
             if m["operations"]:

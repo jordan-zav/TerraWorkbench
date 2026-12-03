@@ -12,13 +12,14 @@ MANUAL = ROOT / "docs/manuals"
 LOCALES = ("es", "en", "pt")
 
 
-def localized_link_errors(source, content, manifest):
+def localized_link_errors(source, content, manifest, filenames=None):
     """Check links in a repository-relative manual or guide path."""
     from scripts.check_documentation import local_targets
 
     locale = source.parent.name
+    names = filenames or {}
     switcher = " · ".join(
-        f"[{label}](../{key}/{source.name})"
+        f"[{label}](../{key}/{names.get(key, source.name)})"
         for key, label in (("en", "English"), ("es", "Español"), ("pt", "Português"))
     )
     errors = []
@@ -72,6 +73,12 @@ def check():
             "Outdated translation/source hashes: review and regenerate localization record"
         )
     chapters = record["chapters"]
+    migrations = json.loads((ROOT / "docs/path_migrations.json").read_text(encoding="utf-8"))
+    navigation = {}
+    for chapter in (*[item["file"] for item in chapters], "fuentes.md", "29_lineamientos.md"):
+        names = {locale: Path(migrations.get(f"docs/manuals/{locale}/{chapter}", chapter)).name
+                 for locale in LOCALES}
+        navigation.update({(locale, name): names for locale, name in names.items()})
     figures = 0
     for locale in LOCALES:
         localized_figures = 0
@@ -81,7 +88,8 @@ def check():
         ))
         for path in (MANUAL / locale).glob("*.md"):
             content = path.read_text(encoding="utf-8")
-            errors.extend(localized_link_errors(path.relative_to(ROOT), content, manifest))
+            names = navigation.get((locale, path.name), {})
+            errors.extend(localized_link_errors(path.relative_to(ROOT), content, manifest, names))
             if any(character in content for character in (chr(96), chr(180), chr(12))):
                 errors.append(
                     "Forbidden document character: " + str(path.relative_to(ROOT))
@@ -94,7 +102,7 @@ def check():
                 )
             if path.name[:2].isdigit():
                 if "README.md)" not in content or any(
-                    f"../{key}/{path.name}" not in content for key in LOCALES
+                    f"../{key}/{names.get(key, path.name)}" not in content for key in LOCALES
                 ):
                     errors.append(
                         "Missing chapter/language navigation: "

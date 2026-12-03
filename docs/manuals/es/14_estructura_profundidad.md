@@ -1,6 +1,6 @@
 # 14. Atributos estructurales y profundidad de fuentes
 
-[English](../en/14_estructura_profundidad.md) · [Español](../es/14_estructura_profundidad.md) · [Português](../pt/14_estructura_profundidad.md)
+[English](../en/14_structure_depth.md) · [Español](../es/14_estructura_profundidad.md) · [Português](../pt/14_estrutura_profundidade.md)
 
 ## Productos matemáticos e interpretación
 

@@ -1,6 +1,6 @@
 # 16. MVI, inversión conjunta y supuestos estructurales
 
-[English](../en/16_mvi_conjunta.md) · [Español](../es/16_mvi_conjunta.md) · [Português](../pt/16_mvi_conjunta.md)
+[English](../en/16_mvi_joint_inversion.md) · [Español](../es/16_mvi_conjunta.md) · [Português](../pt/16_mvi_conjunta.md)
 
 ## Qué cambia respecto a susceptibilidad escalar
 

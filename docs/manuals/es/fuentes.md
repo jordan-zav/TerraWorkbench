@@ -1,6 +1,6 @@
 # Fuentes, versiones y política de citas
 
-[English](../en/fuentes.md) · [Español](../es/fuentes.md) · [Português](../pt/fuentes.md)
+[English](../en/sources.md) · [Español](../es/fuentes.md) · [Português](../pt/fontes.md)
 
 [Índice del manual](README.md)
 

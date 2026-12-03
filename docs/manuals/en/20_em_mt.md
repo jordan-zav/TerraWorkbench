@@ -34,4 +34,4 @@ See [methods and limits](../../research/core_expansion_implementation.md), [inve
 
 ---
 
-[Contents](README.md) · [Previous](19_ip_sip.md) · [Next](21_potencial_espontaneo.md)
+[Contents](README.md) · [Previous](19_ip_sip.md) · [Next](21_self_potential.md)

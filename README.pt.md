@@ -308,7 +308,7 @@ A distribuição independente chama-se terraworkbench e mantém o módulo <code>
 
 Execute <code>terraworkbench</code> sem argumentos para ver as boas-vindas e verificar imediatamente a disponibilidade dos motores opcionais. Use <code>terraworkbench info</code> para consultar o catálogo JSON, <code>validate</code> para verificar receitas e <code>run</code> para executar tarefas. Para tarefas de levantamento, forneça a receita e <code>--workspace</code> a qualquer um desses comandos. A CLI também oferece <code>import</code>, <code>grid</code> e <code>invert</code>.
 
-Requisitos base: Python >=3.10, NumPy >=1.23,<3 e SciPy >=1.12,<2. Inversão e lineamentos exigem Python >=3.11; os marcadores excluem esses motores em 3.10. MIRAGE eleva NumPy para >=1.26. all inclui motores portáveis e exclui native-export: GDAL exige biblioteca nativa compatível instalada separadamente. O [guia do pacote, extras, API e CLI](docs/manuals/pt/25_api_workflows.md#package-api) explica capacidades, erros e exemplos.
+Requisitos base: Python >=3.10, NumPy >=1.23,<3 e SciPy >=1.12,<2. Inversão e lineamentos exigem Python >=3.11; os marcadores excluem esses motores em 3.10. MIRAGE eleva NumPy para >=1.26. all inclui motores portáveis e exclui native-export: GDAL exige biblioteca nativa compatível instalada separadamente. O [guia do pacote, extras, API e CLI](docs/manuals/pt/25_api_fluxos.md#package-api) explica capacidades, erros e exemplos.
 
 ### Linux e macOS
 

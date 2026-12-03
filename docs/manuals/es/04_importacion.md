@@ -1,6 +1,6 @@
 # 4. Importación de texto, GRD y datos geoespaciales
 
-[English](../en/04_importacion.md) · [Español](../es/04_importacion.md) · [Português](../pt/04_importacion.md)
+[English](../en/04_importing.md) · [Español](../es/04_importacion.md) · [Português](../pt/04_importacao.md)
 
 ## Inspeccionar antes de cargar
 
@@ -24,6 +24,8 @@ Al inspeccionar el archivo y al pulsar **Sugerir canales**, el asistente propone
 Un identificador como 001 puede ser texto significativo. Convertirlo a entero elimina los ceros iniciales. Un FID de exportación no necesariamente es un tiempo ni una distancia, y el nombre Z puede representar altura de plataforma, terreno u otra cantidad.
 
 ### Roles de adquisición
+
+**Descarga y empieza.** En la [ficha de British Antarctic Survey](https://data.bas.ac.uk/full-record.php?id=GB%2FNERC%2FBAS%2FPDC%2F01320), entra en **Access Data → Get Data**, descarga **Thwaites_mag_final_2019.csv** y ábrelo desde **Bases de levantamientos → Importar texto / Parquet**. Asigna X/Y y el reloj GPS según los metadatos de origen.
 
 La opción **Crear mapa del levantamiento al importar** está activada por defecto. El progreso indica las filas escritas en el levantamiento. Por encima de 500.000 filas o 10 millones de celdas de atributos, TerraWorkbench crea un mapa simplificado con los canales de coordenadas. **Construir mapa** permite generar las capas detalladas desde el workspace. Si el archivo carece de líneas de navegación, normaliza el reloj y usa **Segmentar trayectorias** en **Analizar canal**.
 

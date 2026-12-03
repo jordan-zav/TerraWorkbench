@@ -2,6 +2,12 @@
 
 [Español](../es/carson_sink_gravity.md) · [Português](../pt/carson_sink_gravity.md) · [Guide index](README.md)
 
+## Download the data and start
+
+1. [Download the Carson Sink 2013 gravity archive (750 MB)](https://gdr.openei.org/files/361/CarsonSink_Gravity_Study_2013.zip). Extract the 19 daily CG-5 databases from **New_2013_Survey/Data/Daily_gravity_readings**.
+2. Follow the [preparation commands and USGS 3DEP downloads](../../datasets/usgs_carson_sink.md) to produce **CarsonSink_CG5_occupations.csv** and **CarsonSink_3DEP_NAVD88.tif**. Get the separate 1200 m DEM for the Airy step. GDB extraction requires Seequent GX.
+3. In QGIS, create a survey workspace and open **CarsonSink_CG5_occupations.csv** with **Import text** in step 1.
+
 Reduce real CG-5 occupations to complete Bouguer anomaly in TerraWorkbench 1.3.0, check the result against published station values, and use a local Airy residual for a 3D density-contrast example. The screenshots use QGIS 3.44.12. The inversion uses SimPEG 0.25.2.
 
 Prepare the CSVs and the 400 m DEM using the [dataset card](../../datasets/usgs_carson_sink.md). Keep the separate 1200 m DEM for the Airy step. In the **Survey Workspace**, create a workspace and copy the prepared 400 m GeoTIFF into its root so the job can use a relative filename.
@@ -155,4 +161,4 @@ The offscreen run opened the native view and checked its three layers. The previ
 
 **If you see this, check…** If all local values remain near −90 mGal, confirm that you subtracted the median after sampling and used the spatial Airy residual. A low normalized RMS measures fit to this subset. Interpreting density or depth requires testing sensitivity to regional removal, regularization, resolution and independent geological constraints.
 
-[Connected gravity tutorial](gravity_workflow.md) · [Inversion Viewer manual](../../manuals/en/29_visor_inversiones.md)
+[Connected gravity tutorial](gravity_workflow.md) · [Inversion Viewer manual](../../manuals/en/29_inversion_viewer.md)

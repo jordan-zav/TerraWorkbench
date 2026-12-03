@@ -1,6 +1,6 @@
 # 24. Interfaz QGIS, formularios, idiomas y capturas
 
-[English](../en/24_gui_qgis.md) · [Español](../es/24_gui_qgis.md) · [Português](../pt/24_gui_qgis.md)
+[English](../en/24_qgis_gui.md) · [Español](../es/24_gui_qgis.md) · [Português](../pt/24_interface_qgis.md)
 
 ## Entradas de la interfaz
 

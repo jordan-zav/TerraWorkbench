@@ -6,8 +6,9 @@
 | --- | --- |
 | Publisher | Natural Resources Canada, Geological Survey of Canada, Canadian Airborne Geophysical Data Base |
 | Survey | Magnetic and radiometric, helicopter, 19–20 July 2005, 419 line-km, 500 m traverse spacing, 4,000 m control spacing, nominal directions 90°/0° (azimuth reference unspecified), average sensor height 120 m (CAGDB sidecar) |
-| Catalogue | [Open Government dataset](https://open.canada.ca/data/en/dataset/adb83480-3044-51b4-9b88-dfe3113a644b) · [Catalogue API](https://open.canada.ca/data/api/3/action/package_show?id=adb83480-3044-51b4-9b88-dfe3113a644b) · [GDR project 413, part 6](https://gdr.agg.nrcan.gc.ca/gdrdap/dap/index-eng.php?db_project_no=413&db_project_part=6) |
-| Licence | [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada), as identified in the dataset catalogue. See the [NRCan Geophysical Data Portal terms and attribution](https://geophysical-data.canada.ca/portal). |
+| Catalogue | [Open Government dataset](https://open.canada.ca/data/en/dataset/adb83480-3044-51b4-9b88-dfe3113a644b) · [Catalogue API](https://open.canada.ca/data/api/3/action/package_show?id=adb83480-3044-51b4-9b88-dfe3113a644b) |
+| Get survey files | [NRCan / Seequent DAP](https://geophysical-data.canada.ca/Portal/Search) · Hydraulic, 413 / 6 |
+| Licence | [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada), as identified in the dataset catalogue. See the [NRCan Geophysical Data Portal terms and attribution](https://geophysical-data.canada.ca/Portal/Search). |
 | Official maps | [GSC Open File 5290](https://doi.org/10.4095/222418) · [Archive download](https://ostr-backend-prod.azure.cloud.nrcan-rncan.gc.ca/server/api/core/bitstreams/34d4a6f3-7b47-4606-a51a-691a448dda91/content), 53,661,302 bytes, SHA-256 cba37d30466764d364be801adbd301968fc8aff39a2b20e4e57ce80e83dd12e0 |
 | Bundled RMI | Geosoft GRD and sidecar, NAD83 / UTM zone 10N, 125 m, 45,307 bytes, SHA-256 155659a5d76ecd030ae3c814cfcfc0369daf83e6b3c7e0db7059d20ad42ab625. |
 
@@ -29,7 +30,7 @@ DB413TR, pp. 2-14 and 5-1 to 5-2, describes magnetic compensation, correction of
 
 ## Download and prepare Hydraulic radiometry
 
-Download **GDB Point Data – Final** and the technical report from the GDR project above. The guide uses the original Geosoft database and the official 125 m radiometric grids. The projected coordinates are **NAD83 / UTM zone 10N (EPSG:26910)**. The survey has **125 467** rows at 10 Hz, of which **12 548** have gamma observations at 1 Hz. The source groups include **13 traverse lines** and **10 tie lines**.
+Open the [NRCan viewer (Seequent DAP)](https://geophysical-data.canada.ca/Portal/Search), search **Hydraulic** (project **413**, part **6**), and obtain **GDB Point Data – Final** and **DB413TR** there. The guide uses the original Geosoft database and the official 125 m radiometric grids. The projected coordinates are **NAD83 / UTM zone 10N (EPSG:26910)**. The survey has **125 467** rows at 10 Hz, of which **12 548** have gamma observations at 1 Hz. The source groups include **13 traverse lines** and **10 tie lines**.
 
 Export all channels from the GDB with the Geosoft bridge in a Python environment with GX Developer bindings. Then run the standard-library [Hydraulic preparer](../../scripts/prepare_hydraulic_radiometry.py) on the bridge CSV. Use new output paths.
 

@@ -64,9 +64,9 @@ El [mapa de migración de rutas](path_migrations.json) registra las ubicaciones 
 
 La [base de conocimiento](handbook/README.es.md) documenta la fuente y el manifiesto de citas del manual práctico. La evidencia original de los informes permanece en la ubicación registrada. Los levantamientos privados quedan fuera de esta documentación.
 
-Visor de inversiones · [English](manuals/en/29_visor_inversiones.md) · [Español](manuals/es/29_visor_inversiones.md) · [Português](manuals/pt/29_visor_inversiones.md).
+Visor de inversiones · [English](manuals/en/29_inversion_viewer.md) · [Español](manuals/es/29_visor_inversiones.md) · [Português](manuals/pt/29_visualizador_inversoes.md).
 
-Profundidad de fuentes y trazados de campaña · [English](manuals/en/30_interpretacion_mapas.md) · [Español](manuals/es/30_interpretacion_mapas.md) · [Português](manuals/pt/30_interpretacion_mapas.md).
+Profundidad de fuentes y trazados de campaña · [English](manuals/en/30_map_interpretation.md) · [Español](manuals/es/30_interpretacion_mapas.md) · [Português](manuals/pt/30_interpretacao_mapas.md).
 
 El paquete de reproducción de inversiones de la versión 1.1.0 se distribuye por separado. Aporta recetas escalares y vectoriales congeladas, resultados derivados y fallos de recuperación explícitos, con independencia del archivo de reproducción original.
 

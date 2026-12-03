@@ -2,6 +2,12 @@
 
 [English](../en/hydraulic_radiometry.md) · [Español](../es/hydraulic_radiometry.md) · [Índice dos fluxos](README.md)
 
+## Baixe os dados e comece
+
+1. **Hydraulic.** Abra o [visualizador de dados geofísicos da NRCan (Seequent DAP)](https://geophysical-data.canada.ca/Portal/Search) e procure **Hydraulic**, projeto **413**, parte **6**. No visualizador, selecione **GDB Point Data – Final** para obter **BC_2004_G_Hydraulic - GDB Point Data - Final.gdb**. A ficha identifica o levantamento. Os arquivos numéricos são obtidos no visualizador.
+2. Siga a [exportação GX e preparação dos CSVs](../../datasets/nrcan_hydraulic.pt.md) para gerar **Hydraulic.csv** e **Hydraulic-1Hz.csv**. Crie um projeto no TerraWorkbench e importe **Hydraulic.csv** no passo 1.
+3. **Comparação Tellus A9.** [Baixe o ZIP XYZ](https://gsi.geodata.gov.ie/downloads/Geophysics/Data/GSI_Tellus_A9_RAD_DATA_2022.zip) e as [grades oficiais](https://gsi.geodata.gov.ie/downloads/Geophysics/Data/GSI_Tellus_A9_RAD_GRIDS_2022.zip). Abra **RAD_A9_2022_WEB.XYZ** como **seções Geosoft XYZ** em EPSG:2157, conforme as [instruções de importação Tellus](../../datasets/gsi_tellus_a9.pt.md); use as grades oficiais na comparação.
+
 Acompanhe o levantamento Hydraulic da NRCan das janelas instrumentais ao mapa conectado K–eTh–eU. As capturas no QGIS 3.44.12 usam o levantamento real. Baixe o banco original e prepare os dois CSVs antes de começar. [Dados Hydraulic e preparação](../../datasets/nrcan_hydraulic.pt.md#download-and-prepare-hydraulic-radiometry) · [Referência Tellus A9](../../datasets/gsi_tellus_a9.pt.md)
 
 ## 1. Importar a navegação e as observações gama

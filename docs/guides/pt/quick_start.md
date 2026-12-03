@@ -2,6 +2,10 @@
 
 [English](../en/quick_start.md) · [Español](../es/quick_start.md) · [Português](../pt/quick_start.md)
 
+## Baixe os dados e comece
+
+Para acompanhar o exemplo de campo, abra [Thwaites 2019/20 no British Antarctic Survey](https://data.bas.ac.uk/full-record.php?id=GB%2FNERC%2FBAS%2FPDC%2F01320), acesse **Access Data → Get Data** e baixe **Thwaites_mag_final_2019.csv**. No QGIS, crie um projeto de levantamento no TerraWorkbench e abra o CSV em **Importar texto / Parquet**. O [capítulo de importação](../../manuals/pt/04_importacao.md) explica o relógio GPS e os valores nulos.
+
 ## Exemplo com linhas de voo
 
 Partir de um CSV com coordenadas, unidades e SRC conhecidos. As capturas usam um levantamento BAS; devem ser usados os metadados da própria fonte.

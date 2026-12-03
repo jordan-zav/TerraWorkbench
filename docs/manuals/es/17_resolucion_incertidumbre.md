@@ -1,6 +1,6 @@
 # 17. Convergencia, resolución, incertidumbre y validación
 
-[English](../en/17_resolucion_incertidumbre.md) · [Español](../es/17_resolucion_incertidumbre.md) · [Português](../pt/17_resolucion_incertidumbre.md)
+[English](../en/17_resolution_uncertainty.md) · [Español](../es/17_resolucion_incertidumbre.md) · [Português](../pt/17_resolucao_incerteza.md)
 
 ## Separar cuatro resultados
 

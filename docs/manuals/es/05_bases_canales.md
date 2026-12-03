@@ -1,6 +1,6 @@
 # 5. Workspaces, canales, versiones y linaje
 
-[English](../en/05_bases_canales.md) · [Español](../es/05_bases_canales.md) · [Português](../pt/05_bases_canales.md)
+[English](../en/05_workspaces_channels.md) · [Español](../es/05_bases_canales.md) · [Português](../pt/05_bancos_canais.md)
 
 ## Modelo de almacenamiento
 

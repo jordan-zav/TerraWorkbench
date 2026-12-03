@@ -6,8 +6,9 @@
 | --- | --- |
 | Entidade publicadora | Natural Resources Canada, Geological Survey of Canada, Canadian Airborne Geophysical Data Base |
 | Levantamento | Magnetometria e radiometria por helicóptero, 19–20 de julho de 2005, 419 km de linhas, espaçamento de 500 m entre linhas de produção e 4 000 m entre linhas de controle, direções nominais de 90°/0° (referência azimutal não especificada), altura média do sensor de 120 m (arquivo auxiliar da CAGDB). |
-| Catálogo | [Conjunto de dados de Governo Aberto](https://open.canada.ca/data/en/dataset/adb83480-3044-51b4-9b88-dfe3113a644b) · [API do catálogo](https://open.canada.ca/data/api/3/action/package_show?id=adb83480-3044-51b4-9b88-dfe3113a644b) · [Projeto GDR 413, parte 6](https://gdr.agg.nrcan.gc.ca/gdrdap/dap/index-eng.php?db_project_no=413&db_project_part=6) |
-| Licença | [Licença de Governo Aberto do Canadá](https://open.canada.ca/en/open-government-licence-canada), conforme o catálogo do conjunto de dados. Consulte os [termos e a atribuição do portal de dados geofísicos da NRCan](https://geophysical-data.canada.ca/portal). |
+| Catálogo | [Conjunto de dados de Governo Aberto](https://open.canada.ca/data/en/dataset/adb83480-3044-51b4-9b88-dfe3113a644b) · [API do catálogo](https://open.canada.ca/data/api/3/action/package_show?id=adb83480-3044-51b4-9b88-dfe3113a644b) |
+| Obter arquivos do levantamento | [NRCan / Seequent DAP](https://geophysical-data.canada.ca/Portal/Search) · Hydraulic, 413 / 6 |
+| Licença | [Licença de Governo Aberto do Canadá](https://open.canada.ca/en/open-government-licence-canada), conforme o catálogo do conjunto de dados. Consulte os [termos e a atribuição do portal de dados geofísicos da NRCan](https://geophysical-data.canada.ca/Portal/Search). |
 | Mapas oficiais | [GSC Open File 5290](https://doi.org/10.4095/222418) · [Baixar o arquivo](https://ostr-backend-prod.azure.cloud.nrcan-rncan.gc.ca/server/api/core/bitstreams/34d4a6f3-7b47-4606-a51a-691a448dda91/content), 53 661 302 bytes, SHA-256 cba37d30466764d364be801adbd301968fc8aff39a2b20e4e57ce80e83dd12e0 |
 | RMI incluída | GRD Geosoft e arquivo auxiliar, NAD83 / UTM zona 10N, 125 m, 45 307 bytes, SHA-256 155659a5d76ecd030ae3c814cfcfc0369daf83e6b3c7e0db7059d20ad42ab625. |
 
@@ -30,7 +31,7 @@ O DB413TR, pp. 2-14 e 5-1 a 5-2, descreve a compensação magnética, a correç�
 
 ## Baixar e preparar a radiometria de Hydraulic
 
-Baixe **GDB Point Data – Final** e o relatório técnico do projeto GDR indicado acima. O guia usa o banco Geosoft original e as grades radiométricas oficiais de 125 m. As coordenadas projetadas usam **NAD83 / UTM zona 10N (EPSG:26910)**. O levantamento tem **125 467** linhas de dados a 10 Hz, das quais **12 548** contêm observações gama a 1 Hz. Os grupos de origem incluem **13 linhas de produção** e **10 linhas de controle**.
+Abra o [visualizador da NRCan (Seequent DAP)](https://geophysical-data.canada.ca/Portal/Search), procure **Hydraulic** (projeto **413**, parte **6**) e obtenha ali **GDB Point Data – Final** e **DB413TR**. O guia usa o banco Geosoft original e as grades radiométricas oficiais de 125 m. As coordenadas projetadas usam **NAD83 / UTM zona 10N (EPSG:26910)**. O levantamento tem **125 467** linhas de dados a 10 Hz, das quais **12 548** contêm observações gama a 1 Hz. Os grupos de origem incluem **13 linhas de produção** e **10 linhas de controle**.
 
 Exporte todos os canais do GDB com a ponte Geosoft em um ambiente Python com as interfaces do GX Developer. Execute então o [preparador de Hydraulic](../../scripts/prepare_hydraulic_radiometry.py), que usa a biblioteca padrão, sobre o CSV da ponte. Use caminhos de saída novos.
 

@@ -2,6 +2,12 @@
 
 [English](../en/carson_sink_gravity.md) · [Português](../pt/carson_sink_gravity.md) · [Índice de guías](README.md)
 
+## Descarga los datos y empieza
+
+1. [Descarga el ZIP gravimétrico Carson Sink 2013 (750 MB)](https://gdr.openei.org/files/361/CarsonSink_Gravity_Study_2013.zip). Extrae las 19 bases diarias CG-5 de **New_2013_Survey/Data/Daily_gravity_readings**.
+2. Sigue los [comandos de preparación y las descargas USGS 3DEP](../../datasets/usgs_carson_sink.es.md) para generar **CarsonSink_CG5_occupations.csv** y **CarsonSink_3DEP_NAVD88.tif**. Descarga también el DEM separado de 1200 m para el paso de Airy. La extracción GDB requiere Seequent GX.
+3. En QGIS, crea un espacio de levantamiento y abre **CarsonSink_CG5_occupations.csv** con **Importar texto** en el paso 1.
+
 Reduce ocupaciones reales CG-5 a anomalía de Bouguer completa en TerraWorkbench 1.3.0, contrasta el resultado con las estaciones publicadas e invierte un residual Airy local para obtener un contraste de densidad 3D. Las capturas se tomaron en QGIS 3.44.12. La inversión usa SimPEG 0.25.2.
 
 Prepara los CSV y el MDE de 400 m según la [ficha del dataset](../../datasets/usgs_carson_sink.es.md). Conserva el MDE de 1200 m para Airy. En el **Espacio de levantamiento**, crea un espacio de trabajo y copia a su raíz el GeoTIFF preparado de 400 m para poder usar un nombre relativo.

@@ -37,4 +37,4 @@ Ver [IP dispersiva](../../reference/methods/dispersive_ip_mvi.md), [histórico d
 
 ---
 
-[Índice](README.md) · [Anterior](18_electrica_dc.md) · [Próximo](20_em_mt.md)
+[Índice](README.md) · [Anterior](18_eletrica_cc.md) · [Próximo](20_em_mt.md)

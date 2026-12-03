@@ -2,9 +2,13 @@
 
 [English](../en/geosoft_grd.md) · [Español](../es/geosoft_grd.md) · [Português](../pt/geosoft_grd.md)
 
+## Baixe os dados e comece
+
+Abra o [visualizador de dados geofísicos da NRCan (Seequent DAP)](https://geophysical-data.canada.ca/Portal/Search) e procure **Hydraulic**, projeto **413**, parte **6**. Localize o **DEM de 125 m** e obtenha **BC_2004_G_Hydraulic_dem.GRD**. Arraste-o para o mapa do QGIS com TerraWorkbench ativo e confira banda, CRS e NoData. Para comparar com Toodoggone, procure **Toodoggone River**, projeto **273** (1997), e obtenha **rtf_273.GRD** e **vd1_273.GRD** para o mesmo procedimento. [Ficha Hydraulic](../../datasets/nrcan_hydraulic.pt.md) · [Ficha Toodoggone](https://open.canada.ca/data/en/dataset/64d48f52-6552-53c0-a471-796c28da87f9)
+
 O leitor aceita GRD binário Geosoft compatível. Preservar o arquivo original e seus metadados de coordenadas.
 
-Para testar o fluxo, usar sample_data/nrcan/Hydraulic/BC_2004_G_Hydraulic_dem.GRD. O raster tem 298 colunas, 43 linhas e pixels de 125 m em EPSG:26910. As cotas válidas variam de cerca de 541,53 a 1192,90 m.
+Para testar o fluxo, usar **BC_2004_G_Hydraulic_dem.GRD**. O raster tem 298 colunas, 43 linhas e pixels de 125 m em EPSG:26910. As cotas válidas variam de cerca de 541,53 a 1192,90 m.
 
 1. Com o TerraWorkbench ativo, arrastar um GRD Geosoft compatível para o mapa QGIS. Conferir a camada raster e usar Aproximar à(s) camada(s) para inspecionar sua cobertura.
 

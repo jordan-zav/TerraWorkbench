@@ -1,6 +1,6 @@
 # 2. Instalación, dependencias y entorno
 
-[English](../en/02_instalacion.md) · [Español](../es/02_instalacion.md) · [Português](../pt/02_instalacion.md)
+[English](../en/02_installation.md) · [Español](../es/02_instalacion.md) · [Português](../pt/02_instalacao.md)
 
 La primera instalación de dependencias puede tardar unos 10 minutos, según la conexión y las cachés disponibles.
 

@@ -1,6 +1,6 @@
 # 21. Potencial espontâneo e redes de referência
 
-[English](../en/21_potencial_espontaneo.md) · [Español](../es/21_potencial_espontaneo.md) · [Português](../pt/21_potencial_espontaneo.md)
+[English](../en/21_self_potential.md) · [Español](../es/21_potencial_espontaneo.md) · [Português](../pt/21_potencial_espontaneo.md)
 
 ## Grandeza e referências
 
@@ -36,4 +36,4 @@ Ver [contratos de outros métodos](../../validation/reports/inversion_methods_va
 
 ---
 
-[Índice](README.md) · [Anterior](20_em_mt.md) · [Próximo](22_ondas_sondeos.md)
+[Índice](README.md) · [Anterior](20_em_mt.md) · [Próximo](22_ondas_sondagens.md)

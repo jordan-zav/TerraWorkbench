@@ -2,7 +2,7 @@
 
 > **Validado com levantamentos aéreos** · A cadeia conectada de janelas do IAEA-TECDOC-1363 foi testada em Hydraulic. K, eU e eTh em linha apresentaram r > 0,994 com o radônio fornecido e a receita narrativa a 110 m. Em Tellus A9, a interpolação das concentrações publicadas foi validada contra as grades oficiais de 50 m (r de K/eU/eTh = 0,9903/0,9979/0,9924). O radônio ascendente requer calibração específica da aeronave. NASVD de 256/1024 canais faz parte do fluxo espectral independente.
 
-[English](../en/13_radiometria.md) · [Español](../es/13_radiometria.md) · [Português](../pt/13_radiometria.md)
+[English](../en/13_radiometry.md) · [Español](../es/13_radiometria.md) · [Português](../pt/13_radiometria.md)
 
 ## Produtos e observações
 
@@ -51,4 +51,4 @@ Leituras: [IAEA-TECDOC-1363](https://www-pub.iaea.org/MTCD/Publications/PDF/te_1
 
 ---
 
-[Índice](README.md) · [Anterior](12_terreno_isostasia.md) · [Próximo](14_estructura_profundidad.md)
+[Índice](README.md) · [Anterior](12_terreno_isostasia.md) · [Próximo](14_estrutura_profundidade.md)

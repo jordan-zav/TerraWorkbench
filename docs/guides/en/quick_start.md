@@ -2,6 +2,10 @@
 
 [English](../en/quick_start.md) · [Español](../es/quick_start.md) · [Português](../pt/quick_start.md)
 
+## Download the data and start
+
+To follow the field example, open [Thwaites 2019/20 at the British Antarctic Survey](https://data.bas.ac.uk/full-record.php?id=GB%2FNERC%2FBAS%2FPDC%2F01320), go to **Access Data → Get Data** and download **Thwaites_mag_final_2019.csv**. In QGIS, create a TerraWorkbench survey project and open the CSV with **Import text / Parquet**. The [import chapter](../../manuals/en/04_importing.md) explains GPS time and missing-value markers.
+
 ## Flight-line example
 
 Start with a CSV with known coordinates, units and CRS. The screenshots use a BAS survey; use your own source metadata.

@@ -12,129 +12,129 @@ Generated from source. Signatures, IDs and original docstrings retain their tech
 
 | Module | Chapter | Definitions | Registered operations |
 | --- | --- | ---: | ---: |
-| __init__ | [01](../../manuals/en/01_inicio.md) | 0 | 0 |
+| __init__ | [01](../../manuals/en/01_getting_started.md) | 0 | 0 |
 | __main__ | [25](../../manuals/en/25_api_workflows.md) | 0 | 0 |
-| _array_contract | [26](../../manuals/en/26_recursos_desarrollo.md) | 1 | 0 |
-| _calibration | [17](../../manuals/en/17_resolucion_incertidumbre.md) | 3 | 0 |
-| adaptive_terrain | [12](../../manuals/en/12_terreno_isostasia.md) | 1 | 1 |
-| advanced_statistics | [17](../../manuals/en/17_resolucion_incertidumbre.md) | 3 | 3 |
+| _array_contract | [26](../../manuals/en/26_development_resources.md) | 1 | 0 |
+| _calibration | [17](../../manuals/en/17_resolution_uncertainty.md) | 3 | 0 |
+| adaptive_terrain | [12](../../manuals/en/12_terrain_isostasy.md) | 1 | 1 |
+| advanced_statistics | [17](../../manuals/en/17_resolution_uncertainty.md) | 3 | 3 |
 | api | [25](../../manuals/en/25_api_workflows.md) | 0 | 0 |
-| apparent_properties | [15](../../manuals/en/15_inversion_potencial.md) | 2 | 2 |
-| archaeology | [23](../../manuals/en/23_integracion_experimentos.md) | 7 | 0 |
-| basic_processing | [08](../../manuals/en/08_filtros_espaciales.md) | 6 | 0 |
-| borehole | [22](../../manuals/en/22_ondas_sondeos.md) | 2 | 2 |
-| channel_filters | [06](../../manuals/en/06_perfiles_qc.md) | 6 | 0 |
-| channel_operations | [05](../../manuals/en/05_bases_canales.md) | 5 | 0 |
-| classic_style | [09](../../manuals/en/09_fft_espectros.md) | 5 | 0 |
+| apparent_properties | [15](../../manuals/en/15_potential_field_inversion.md) | 2 | 2 |
+| archaeology | [23](../../manuals/en/23_integration_experiments.md) | 7 | 0 |
+| basic_processing | [08](../../manuals/en/08_spatial_filters.md) | 6 | 0 |
+| borehole | [22](../../manuals/en/22_waves_soundings.md) | 2 | 2 |
+| channel_filters | [06](../../manuals/en/06_profiles_qc.md) | 6 | 0 |
+| channel_operations | [05](../../manuals/en/05_workspaces_channels.md) | 5 | 0 |
+| classic_style | [09](../../manuals/en/09_fft_spectra.md) | 5 | 0 |
 | cli | [25](../../manuals/en/25_api_workflows.md) | 1 | 0 |
-| compact_magnetics | [10](../../manuals/en/10_magnetometria.md) | 2 | 2 |
+| compact_magnetics | [10](../../manuals/en/10_magnetometry.md) | 2 | 2 |
 | complex_calibration | [20](../../manuals/en/20_em_mt.md) | 2 | 2 |
-| coordinates | [03](../../manuals/en/03_coordenadas.md) | 1 | 1 |
-| crossovers | [23](../../manuals/en/23_integracion_experimentos.md) | 1 | 0 |
-| database_operations | [05](../../manuals/en/05_bases_canales.md) | 12 | 0 |
-| depth_robustness | [14](../../manuals/en/14_estructura_profundidad.md) | 1 | 0 |
-| depth_samples | [30](../../manuals/en/30_interpretacion_mapas.md) | 2 | 0 |
+| coordinates | [03](../../manuals/en/03_coordinates.md) | 1 | 1 |
+| crossovers | [23](../../manuals/en/23_integration_experiments.md) | 1 | 0 |
+| database_operations | [05](../../manuals/en/05_workspaces_channels.md) | 12 | 0 |
+| depth_robustness | [14](../../manuals/en/14_structure_depth.md) | 1 | 0 |
+| depth_samples | [30](../../manuals/en/30_map_interpretation.md) | 2 | 0 |
 | dispersive_ip | [19](../../manuals/en/19_ip_sip.md) | 6 | 5 |
-| electrical | [18](../../manuals/en/18_electrica_dc.md) | 6 | 6 |
-| electrical_pde | [18](../../manuals/en/18_electrica_dc.md) | 3 | 3 |
-| equivalent_sources | [07](../../manuals/en/07_nivelacion_gridding.md) | 2 | 1 |
+| electrical | [18](../../manuals/en/18_dc_resistivity.md) | 6 | 6 |
+| electrical_pde | [18](../../manuals/en/18_dc_resistivity.md) | 3 | 3 |
+| equivalent_sources | [07](../../manuals/en/07_leveling_gridding.md) | 2 | 1 |
 | fdem_3d | [20](../../manuals/en/20_em_mt.md) | 2 | 2 |
-| field_units | [09](../../manuals/en/09_fft_espectros.md) | 1 | 0 |
-| filter_recipes | [09](../../manuals/en/09_fft_espectros.md) | 2 | 0 |
-| flexure | [12](../../manuals/en/12_terreno_isostasia.md) | 2 | 2 |
-| gdb_archive | [04](../../manuals/en/04_importacion.md) | 6 | 0 |
-| geomagnetism | [10](../../manuals/en/10_magnetometria.md) | 7 | 1 |
-| geostatistics | [07](../../manuals/en/07_nivelacion_gridding.md) | 2 | 2 |
-| gravity_corrections | [11](../../manuals/en/11_gravimetria.md) | 17 | 0 |
-| gravity_network | [11](../../manuals/en/11_gravimetria.md) | 2 | 2 |
-| gravity_profiles | [11](../../manuals/en/11_gravimetria.md) | 2 | 2 |
-| gravity_tide | [11](../../manuals/en/11_gravimetria.md) | 3 | 1 |
-| grid_tools | [08](../../manuals/en/08_filtros_espaciales.md) | 6 | 0 |
-| gridding_methods | [07](../../manuals/en/07_nivelacion_gridding.md) | 19 | 0 |
-| gridding_parameters | [07](../../manuals/en/07_nivelacion_gridding.md) | 1 | 0 |
-| harmonica_filters | [09](../../manuals/en/09_fft_espectros.md) | 5 | 0 |
+| field_units | [09](../../manuals/en/09_fft_spectra.md) | 1 | 0 |
+| filter_recipes | [09](../../manuals/en/09_fft_spectra.md) | 2 | 0 |
+| flexure | [12](../../manuals/en/12_terrain_isostasy.md) | 2 | 2 |
+| gdb_archive | [04](../../manuals/en/04_importing.md) | 6 | 0 |
+| geomagnetism | [10](../../manuals/en/10_magnetometry.md) | 7 | 1 |
+| geostatistics | [07](../../manuals/en/07_leveling_gridding.md) | 2 | 2 |
+| gravity_corrections | [11](../../manuals/en/11_gravimetry.md) | 17 | 0 |
+| gravity_network | [11](../../manuals/en/11_gravimetry.md) | 2 | 2 |
+| gravity_profiles | [11](../../manuals/en/11_gravimetry.md) | 2 | 2 |
+| gravity_tide | [11](../../manuals/en/11_gravimetry.md) | 3 | 1 |
+| grid_tools | [08](../../manuals/en/08_spatial_filters.md) | 6 | 0 |
+| gridding_methods | [07](../../manuals/en/07_leveling_gridding.md) | 19 | 0 |
+| gridding_parameters | [07](../../manuals/en/07_leveling_gridding.md) | 1 | 0 |
+| harmonica_filters | [09](../../manuals/en/09_fft_spectra.md) | 5 | 0 |
 | host_helpers | [25](../../manuals/en/25_api_workflows.md) | 3 | 0 |
-| inversion | [15](../../manuals/en/15_inversion_potencial.md) | 12 | 0 |
-| inversion_diagnostics | [17](../../manuals/en/17_resolucion_incertidumbre.md) | 4 | 2 |
-| inversion_evidence | [17](../../manuals/en/17_resolucion_incertidumbre.md) | 3 | 0 |
-| inversion_scene | [29](../../manuals/en/29_visor_inversiones.md) | 10 | 0 |
-| inversion_viewer | [29](../../manuals/en/29_visor_inversiones.md) | 35 | 0 |
-| inversion_workflows | [15](../../manuals/en/15_inversion_potencial.md) | 5 | 0 |
+| inversion | [15](../../manuals/en/15_potential_field_inversion.md) | 12 | 0 |
+| inversion_diagnostics | [17](../../manuals/en/17_resolution_uncertainty.md) | 4 | 2 |
+| inversion_evidence | [17](../../manuals/en/17_resolution_uncertainty.md) | 3 | 0 |
+| inversion_scene | [29](../../manuals/en/29_inversion_viewer.md) | 10 | 0 |
+| inversion_viewer | [29](../../manuals/en/29_inversion_viewer.md) | 35 | 0 |
+| inversion_workflows | [15](../../manuals/en/15_potential_field_inversion.md) | 5 | 0 |
 | ip_stacking | [19](../../manuals/en/19_ip_sip.md) | 2 | 2 |
 | ip_waveform | [19](../../manuals/en/19_ip_sip.md) | 4 | 4 |
-| isostasy | [12](../../manuals/en/12_terreno_isostasia.md) | 5 | 0 |
-| layered_electrical | [18](../../manuals/en/18_electrica_dc.md) | 2 | 2 |
+| isostasy | [12](../../manuals/en/12_terrain_isostasy.md) | 5 | 0 |
+| layered_electrical | [18](../../manuals/en/18_dc_resistivity.md) | 2 | 2 |
 | layered_em | [20](../../manuals/en/20_em_mt.md) | 6 | 6 |
-| line_operations | [05](../../manuals/en/05_bases_canales.md) | 4 | 0 |
-| line_processing | [07](../../manuals/en/07_nivelacion_gridding.md) | 10 | 0 |
-| lineament_geometry | [14](../../manuals/en/14_estructura_profundidad.md) | 1 | 1 |
-| lineaments | [31](../../manuals/en/31_lineamientos.md) | 6 | 0 |
-| live_preview | [09](../../manuals/en/09_fft_espectros.md) | 7 | 0 |
-| magmap_filters | [10](../../manuals/en/10_magnetometria.md) | 4 | 0 |
-| magnetic_compensation | [06](../../manuals/en/06_perfiles_qc.md) | 7 | 0 |
-| magnetic_components | [10](../../manuals/en/10_magnetometria.md) | 2 | 2 |
-| magnetic_pipeline | [10](../../manuals/en/10_magnetometria.md) | 4 | 0 |
-| magnetic_products | [10](../../manuals/en/10_magnetometria.md) | 1 | 0 |
+| line_operations | [05](../../manuals/en/05_workspaces_channels.md) | 4 | 0 |
+| line_processing | [07](../../manuals/en/07_leveling_gridding.md) | 10 | 0 |
+| lineament_geometry | [14](../../manuals/en/14_structure_depth.md) | 1 | 1 |
+| lineaments | [31](../../manuals/en/31_lineaments.md) | 6 | 0 |
+| live_preview | [09](../../manuals/en/09_fft_spectra.md) | 7 | 0 |
+| magmap_filters | [10](../../manuals/en/10_magnetometry.md) | 4 | 0 |
+| magnetic_compensation | [06](../../manuals/en/06_profiles_qc.md) | 7 | 0 |
+| magnetic_components | [10](../../manuals/en/10_magnetometry.md) | 2 | 2 |
+| magnetic_pipeline | [10](../../manuals/en/10_magnetometry.md) | 4 | 0 |
+| magnetic_products | [10](../../manuals/en/10_magnetometry.md) | 1 | 0 |
 | magnetotellurics | [20](../../manuals/en/20_em_mt.md) | 5 | 5 |
-| matrix_free_resolution | [17](../../manuals/en/17_resolucion_incertidumbre.md) | 2 | 2 |
-| microlevel | [07](../../manuals/en/07_nivelacion_gridding.md) | 4 | 0 |
-| multisensor_fusion | [23](../../manuals/en/23_integracion_experimentos.md) | 5 | 0 |
-| multisensor_project | [23](../../manuals/en/23_integracion_experimentos.md) | 2 | 0 |
+| matrix_free_resolution | [17](../../manuals/en/17_resolution_uncertainty.md) | 2 | 2 |
+| microlevel | [07](../../manuals/en/07_leveling_gridding.md) | 4 | 0 |
+| multisensor_fusion | [23](../../manuals/en/23_integration_experiments.md) | 5 | 0 |
+| multisensor_project | [23](../../manuals/en/23_integration_experiments.md) | 2 | 0 |
 | operation_jobs | [25](../../manuals/en/25_api_workflows.md) | 4 | 0 |
 | operation_workflows | [25](../../manuals/en/25_api_workflows.md) | 2 | 0 |
 | operations | [25](../../manuals/en/25_api_workflows.md) | 3 | 0 |
-| paired_flights | [23](../../manuals/en/23_integracion_experimentos.md) | 9 | 0 |
-| potential_forward | [29](../../manuals/en/29_visor_inversiones.md) | 4 | 2 |
-| potential_tensors | [12](../../manuals/en/12_terreno_isostasia.md) | 3 | 3 |
-| preprocessing | [06](../../manuals/en/06_perfiles_qc.md) | 15 | 0 |
-| prism_inversion | [15](../../manuals/en/15_inversion_potencial.md) | 2 | 2 |
-| process_effect | [23](../../manuals/en/23_integracion_experimentos.md) | 1 | 0 |
-| profile_distance | [06](../../manuals/en/06_perfiles_qc.md) | 1 | 0 |
-| profile_preparation | [06](../../manuals/en/06_perfiles_qc.md) | 3 | 0 |
-| provenance | [07](../../manuals/en/07_nivelacion_gridding.md) | 29 | 0 |
-| radial_filters | [09](../../manuals/en/09_fft_espectros.md) | 1 | 1 |
-| radiometric_calibration | [13](../../manuals/en/13_radiometria.md) | 2 | 2 |
-| radiometric_radon | [13](../../manuals/en/13_radiometria.md) | 1 | 1 |
-| radiometric_spectra | [13](../../manuals/en/13_radiometria.md) | 7 | 7 |
-| radiometry | [13](../../manuals/en/13_radiometria.md) | 22 | 1 |
-| radon_corrections | [13](../../manuals/en/13_radiometria.md) | 3 | 3 |
-| recovery_metrics | [17](../../manuals/en/17_resolucion_incertidumbre.md) | 1 | 1 |
-| regularization_profiles | [15](../../manuals/en/15_inversion_potencial.md) | 1 | 0 |
-| self_potential | [21](../../manuals/en/21_potencial_espontaneo.md) | 3 | 3 |
-| self_potential_pde | [21](../../manuals/en/21_potencial_espontaneo.md) | 2 | 2 |
-| source_depth | [14](../../manuals/en/14_estructura_profundidad.md) | 9 | 6 |
-| spatial_constraints | [15](../../manuals/en/15_inversion_potencial.md) | 1 | 1 |
-| spectral | [09](../../manuals/en/09_fft_espectros.md) | 24 | 0 |
-| spectral_analysis | [09](../../manuals/en/09_fft_espectros.md) | 4 | 4 |
-| spherical_mvi | [16](../../manuals/en/16_mvi_conjunta.md) | 15 | 0 |
-| structural_attributes | [14](../../manuals/en/14_estructura_profundidad.md) | 3 | 3 |
-| survey_acquisition | [06](../../manuals/en/06_perfiles_qc.md) | 3 | 0 |
-| survey_calibration | [05](../../manuals/en/05_bases_canales.md) | 6 | 0 |
-| survey_compensation | [05](../../manuals/en/05_bases_canales.md) | 4 | 0 |
-| survey_correction_pipeline | [06](../../manuals/en/06_perfiles_qc.md) | 3 | 0 |
-| survey_corrections | [06](../../manuals/en/06_perfiles_qc.md) | 14 | 0 |
-| survey_explorer | [05](../../manuals/en/05_bases_canales.md) | 4 | 0 |
-| survey_grid_pipeline | [07](../../manuals/en/07_nivelacion_gridding.md) | 1 | 0 |
-| survey_job_gravity | [05](../../manuals/en/05_bases_canales.md) | 5 | 0 |
-| survey_job_products | [05](../../manuals/en/05_bases_canales.md) | 1 | 0 |
-| survey_job_radiometry | [13](../../manuals/en/13_radiometria.md) | 7 | 0 |
-| survey_jobs | [05](../../manuals/en/05_bases_canales.md) | 8 | 0 |
-| survey_map | [05](../../manuals/en/05_bases_canales.md) | 7 | 0 |
-| survey_processing | [07](../../manuals/en/07_nivelacion_gridding.md) | 1 | 0 |
-| survey_profile_edits | [05](../../manuals/en/05_bases_canales.md) | 13 | 0 |
-| survey_properties | [05](../../manuals/en/05_bases_canales.md) | 3 | 0 |
-| survey_recipes | [05](../../manuals/en/05_bases_canales.md) | 1 | 0 |
-| survey_store | [05](../../manuals/en/05_bases_canales.md) | 31 | 0 |
-| survey_text_import | [04](../../manuals/en/04_importacion.md) | 12 | 0 |
-| terrain_analysis | [23](../../manuals/en/23_integracion_experimentos.md) | 4 | 0 |
-| terrain_gravity | [12](../../manuals/en/12_terreno_isostasia.md) | 2 | 1 |
-| terrain_tree_walk | [12](../../manuals/en/12_terreno_isostasia.md) | 2 | 0 |
-| text_import | [04](../../manuals/en/04_importacion.md) | 3 | 0 |
+| paired_flights | [23](../../manuals/en/23_integration_experiments.md) | 9 | 0 |
+| potential_forward | [29](../../manuals/en/29_inversion_viewer.md) | 4 | 2 |
+| potential_tensors | [12](../../manuals/en/12_terrain_isostasy.md) | 3 | 3 |
+| preprocessing | [06](../../manuals/en/06_profiles_qc.md) | 15 | 0 |
+| prism_inversion | [15](../../manuals/en/15_potential_field_inversion.md) | 2 | 2 |
+| process_effect | [23](../../manuals/en/23_integration_experiments.md) | 1 | 0 |
+| profile_distance | [06](../../manuals/en/06_profiles_qc.md) | 1 | 0 |
+| profile_preparation | [06](../../manuals/en/06_profiles_qc.md) | 3 | 0 |
+| provenance | [07](../../manuals/en/07_leveling_gridding.md) | 29 | 0 |
+| radial_filters | [09](../../manuals/en/09_fft_spectra.md) | 1 | 1 |
+| radiometric_calibration | [13](../../manuals/en/13_radiometry.md) | 2 | 2 |
+| radiometric_radon | [13](../../manuals/en/13_radiometry.md) | 1 | 1 |
+| radiometric_spectra | [13](../../manuals/en/13_radiometry.md) | 7 | 7 |
+| radiometry | [13](../../manuals/en/13_radiometry.md) | 22 | 1 |
+| radon_corrections | [13](../../manuals/en/13_radiometry.md) | 3 | 3 |
+| recovery_metrics | [17](../../manuals/en/17_resolution_uncertainty.md) | 1 | 1 |
+| regularization_profiles | [15](../../manuals/en/15_potential_field_inversion.md) | 1 | 0 |
+| self_potential | [21](../../manuals/en/21_self_potential.md) | 3 | 3 |
+| self_potential_pde | [21](../../manuals/en/21_self_potential.md) | 2 | 2 |
+| source_depth | [14](../../manuals/en/14_structure_depth.md) | 9 | 6 |
+| spatial_constraints | [15](../../manuals/en/15_potential_field_inversion.md) | 1 | 1 |
+| spectral | [09](../../manuals/en/09_fft_spectra.md) | 24 | 0 |
+| spectral_analysis | [09](../../manuals/en/09_fft_spectra.md) | 4 | 4 |
+| spherical_mvi | [16](../../manuals/en/16_mvi_joint_inversion.md) | 15 | 0 |
+| structural_attributes | [14](../../manuals/en/14_structure_depth.md) | 3 | 3 |
+| survey_acquisition | [06](../../manuals/en/06_profiles_qc.md) | 3 | 0 |
+| survey_calibration | [05](../../manuals/en/05_workspaces_channels.md) | 6 | 0 |
+| survey_compensation | [05](../../manuals/en/05_workspaces_channels.md) | 4 | 0 |
+| survey_correction_pipeline | [06](../../manuals/en/06_profiles_qc.md) | 3 | 0 |
+| survey_corrections | [06](../../manuals/en/06_profiles_qc.md) | 14 | 0 |
+| survey_explorer | [05](../../manuals/en/05_workspaces_channels.md) | 4 | 0 |
+| survey_grid_pipeline | [07](../../manuals/en/07_leveling_gridding.md) | 1 | 0 |
+| survey_job_gravity | [05](../../manuals/en/05_workspaces_channels.md) | 5 | 0 |
+| survey_job_products | [05](../../manuals/en/05_workspaces_channels.md) | 1 | 0 |
+| survey_job_radiometry | [13](../../manuals/en/13_radiometry.md) | 7 | 0 |
+| survey_jobs | [05](../../manuals/en/05_workspaces_channels.md) | 8 | 0 |
+| survey_map | [05](../../manuals/en/05_workspaces_channels.md) | 7 | 0 |
+| survey_processing | [07](../../manuals/en/07_leveling_gridding.md) | 1 | 0 |
+| survey_profile_edits | [05](../../manuals/en/05_workspaces_channels.md) | 13 | 0 |
+| survey_properties | [05](../../manuals/en/05_workspaces_channels.md) | 3 | 0 |
+| survey_recipes | [05](../../manuals/en/05_workspaces_channels.md) | 1 | 0 |
+| survey_store | [05](../../manuals/en/05_workspaces_channels.md) | 31 | 0 |
+| survey_text_import | [04](../../manuals/en/04_importing.md) | 12 | 0 |
+| terrain_analysis | [23](../../manuals/en/23_integration_experiments.md) | 4 | 0 |
+| terrain_gravity | [12](../../manuals/en/12_terrain_isostasy.md) | 2 | 1 |
+| terrain_tree_walk | [12](../../manuals/en/12_terrain_isostasy.md) | 2 | 0 |
+| text_import | [04](../../manuals/en/04_importing.md) | 3 | 0 |
 | transient_processing | [20](../../manuals/en/20_em_mt.md) | 2 | 2 |
-| vector_grid_audit | [23](../../manuals/en/23_integracion_experimentos.md) | 3 | 0 |
-| waveform_processing | [22](../../manuals/en/22_ondas_sondeos.md) | 10 | 10 |
-| well_log_io | [22](../../manuals/en/22_ondas_sondeos.md) | 2 | 2 |
-| worms | [31](../../manuals/en/31_lineamientos.md) | 2 | 1 |
+| vector_grid_audit | [23](../../manuals/en/23_integration_experiments.md) | 3 | 0 |
+| waveform_processing | [22](../../manuals/en/22_waves_soundings.md) | 10 | 10 |
+| well_log_io | [22](../../manuals/en/22_waves_soundings.md) | 2 | 2 |
+| worms | [31](../../manuals/en/31_lineaments.md) | 2 | 1 |
 
 ## __init__
 
@@ -142,7 +142,7 @@ Shared scientific kernels, with no QGIS/Qt dependency.
 
 Import individual modules to avoid loading optional scientific libraries.
 
-[Source](../../../terraworkbench_core/__init__.py) · [Chapter](../../manuals/en/01_inicio.md)
+[Source](../../../terraworkbench_core/__init__.py) · [Chapter](../../manuals/en/01_getting_started.md)
 
 
 ## __main__
@@ -156,7 +156,7 @@ python -m terraworkbench_core entry point.
 
 Input conversion that never silently drops a NumPy missing-data mask.
 
-[Source](../../../terraworkbench_core/_array_contract.py) · [Chapter](../../manuals/en/26_recursos_desarrollo.md)
+[Source](../../../terraworkbench_core/_array_contract.py) · [Chapter](../../manuals/en/26_development_resources.md)
 
 ### as_array
 
@@ -172,7 +172,7 @@ callers may deliberately fill with NaN where a method supports gaps.
 
 Small, explicitly bounded Gaussian calibration helpers.
 
-[Source](../../../terraworkbench_core/_calibration.py) · [Chapter](../../manuals/en/17_resolucion_incertidumbre.md)
+[Source](../../../terraworkbench_core/_calibration.py) · [Chapter](../../manuals/en/17_resolution_uncertainty.md)
 
 ### integer_budget
 
@@ -203,7 +203,7 @@ Independent Cartesian tree, signed mass groups and analytic near-field prisms.
 The reported error bounds concern monopole truncation only, not DEM/density,
 floating-point, datum, curvature or omitted outer-terrain uncertainty.
 
-[Source](../../../terraworkbench_core/adaptive_terrain.py) · [Chapter](../../manuals/en/12_terreno_isostasia.md)
+[Source](../../../terraworkbench_core/adaptive_terrain.py) · [Chapter](../../manuals/en/12_terrain_isostasy.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -238,7 +238,7 @@ not wall time or solver RAM. Worst case can still be a dense exact sum.
 
 Explicit statistical models for spectra and small linear inverse problems.
 
-[Source](../../../terraworkbench_core/advanced_statistics.py) · [Chapter](../../manuals/en/17_resolucion_incertidumbre.md)
+[Source](../../../terraworkbench_core/advanced_statistics.py) · [Chapter](../../manuals/en/17_resolution_uncertainty.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -309,7 +309,7 @@ Independent continuous, laterally periodic layer model, not vendor DENS/SUSC.
 Rows increase north and columns east; distances are metres. Susceptibility is
 SI, density contrast kg/m3, downward gravity mGal, total magnetic anomaly nT.
 
-[Source](../../../terraworkbench_core/apparent_properties.py) · [Chapter](../../manuals/en/15_inversion_potencial.md)
+[Source](../../../terraworkbench_core/apparent_properties.py) · [Chapter](../../manuals/en/15_potential_field_inversion.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -353,7 +353,7 @@ Coordinates supplied to array APIs are projected metres. Maps retain source row
 order and finite support. Connected regions are thresholded magnetic features;
 they carry no age or archaeological classification.
 
-[Source](../../../terraworkbench_core/archaeology.py) · [Chapter](../../manuals/en/23_integracion_experimentos.md)
+[Source](../../../terraworkbench_core/archaeology.py) · [Chapter](../../manuals/en/23_integration_experiments.md)
 
 ### catalogue_anomalies
 
@@ -443,7 +443,7 @@ this call are removed; unrelated or concurrently added files are preserved.
 
 Independent spatial processing; no QGIS or proprietary runtime required.
 
-[Source](../../../terraworkbench_core/basic_processing.py) · [Chapter](../../manuals/en/08_filtros_espaciales.md)
+[Source](../../../terraworkbench_core/basic_processing.py) · [Chapter](../../manuals/en/08_spatial_filters.md)
 
 ### ThinPlateGridder
 
@@ -506,7 +506,7 @@ algebraically, but amplitude is altered and is unsuitable for inversion.
 
 Depth QC and minimum-curvature well trajectory; no LAS/DLIS format claim.
 
-[Source](../../../terraworkbench_core/borehole.py) · [Chapter](../../manuals/en/22_ondas_sondeos.md)
+[Source](../../../terraworkbench_core/borehole.py) · [Chapter](../../manuals/en/22_waves_soundings.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -539,7 +539,7 @@ from dedicated LAS/DLIS metadata preservation.
 
 Independent 1D survey filters; never sort, interpolate gaps or join runs.
 
-[Source](../../../terraworkbench_core/channel_filters.py) · [Chapter](../../manuals/en/06_perfiles_qc.md)
+[Source](../../../terraworkbench_core/channel_filters.py) · [Chapter](../../manuals/en/06_profiles_qc.md)
 
 ### ChannelFilterOptions
 
@@ -620,7 +620,7 @@ Decimation retains the first source row in each occupied bin. Other rows are
 null, so source coordinates and observations never change. Distance bins have
 the requested width; retained coordinates are source positions, not a new grid.
 
-[Source](../../../terraworkbench_core/channel_operations.py) · [Chapter](../../manuals/en/05_bases_canales.md)
+[Source](../../../terraworkbench_core/channel_operations.py) · [Chapter](../../manuals/en/05_workspaces_channels.md)
 
 ### ChannelOperation
 
@@ -675,7 +675,7 @@ Independent edge-plane FFT preparations and supported-grid derivatives.
 Legacy biharmonic fill and Burg axis prediction are explicit alternatives.
 Retained residuals and masks are preserved.
 
-[Source](../../../terraworkbench_core/classic_style.py) · [Chapter](../../manuals/en/09_fft_espectros.md)
+[Source](../../../terraworkbench_core/classic_style.py) · [Chapter](../../manuals/en/09_fft_spectra.md)
 
 ### classic_fft_size
 
@@ -743,7 +743,7 @@ Return a process exit code and emit JSON for subcommand requests.
 
 Experimental compact magnetic dipoles, not a UXO identification system.
 
-[Source](../../../terraworkbench_core/compact_magnetics.py) · [Chapter](../../manuals/en/10_magnetometria.md)
+[Source](../../../terraworkbench_core/compact_magnetics.py) · [Chapter](../../manuals/en/10_magnetometry.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -815,7 +815,7 @@ The [real,imag] covariance retains correlation; no magnitude-only shortcut.
 
 Explicit horizontal-only, blocked coordinate transformation with PyProj.
 
-[Source](../../../terraworkbench_core/coordinates.py) · [Chapter](../../manuals/en/03_coordenadas.md)
+[Source](../../../terraworkbench_core/coordinates.py) · [Chapter](../../manuals/en/03_coordinates.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -841,7 +841,7 @@ The fixed-median recipe is an opt-in transformation for crosshatch data. It
 removes each profile's baseline and does not preserve an absolute total field.
 Synthetic validation does not certify a historical field-processing pipeline.
 
-[Source](../../../terraworkbench_core/crossovers.py) · [Chapter](../../manuals/en/23_integracion_experimentos.md)
+[Source](../../../terraworkbench_core/crossovers.py) · [Chapter](../../manuals/en/23_integration_experiments.md)
 
 ### clean_crosshatch_levels
 
@@ -866,7 +866,7 @@ Budgets are deliberately bounded. Repeated line IDs in separate runs are never
 joined across acquisition gaps. Every row-changing operation publishes a new
 database with all current channels (including archived ones) aligned together.
 
-[Source](../../../terraworkbench_core/database_operations.py) · [Chapter](../../manuals/en/05_bases_canales.md)
+[Source](../../../terraworkbench_core/database_operations.py) · [Chapter](../../manuals/en/05_workspaces_channels.md)
 
 ### number_text
 
@@ -954,7 +954,7 @@ Publish a derived database or kinematic channels with exact provenance.
 
 Explicit repeat runs and complete-link solution grouping, without refitting.
 
-[Source](../../../terraworkbench_core/depth_robustness.py) · [Chapter](../../manuals/en/14_estructura_profundidad.md)
+[Source](../../../terraworkbench_core/depth_robustness.py) · [Chapter](../../manuals/en/14_structure_depth.md)
 
 ### robust_depth_grid
 
@@ -974,7 +974,7 @@ uncertainty, and repeated overlapping windows are not independent evidence.
 
 Convert an existing rectangular point lattice to a regular field grid.
 
-[Source](../../../terraworkbench_core/depth_samples.py) · [Chapter](../../manuals/en/30_interpretacion_mapas.md)
+[Source](../../../terraworkbench_core/depth_samples.py) · [Chapter](../../manuals/en/30_map_interpretation.md)
 
 ### sample_lattice
 
@@ -1068,7 +1068,7 @@ No Qt or external engine. Electrode coordinates in metres, I in A, V in V,
 rho in ohm m. Geometric factors assume a homogeneous planar half space or
 homogeneous full space, not a topographic correction or an ERT inversion.
 
-[Source](../../../terraworkbench_core/electrical.py) · [Chapter](../../manuals/en/18_electrica_dc.md)
+[Source](../../../terraworkbench_core/electrical.py) · [Chapter](../../manuals/en/18_dc_resistivity.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -1141,7 +1141,7 @@ Conductivity S/m, unit-current DC transfer resistance ohms, IP chargeability
 V/V. Active cells represent the supplied terrain; inactive air is 1e-8 S/m.
 No automatic CRS/datum conversion, mesh design or geological interpretation.
 
-[Source](../../../terraworkbench_core/electrical_pde.py) · [Chapter](../../manuals/en/18_electrica_dc.md)
+[Source](../../../terraworkbench_core/electrical_pde.py) · [Chapter](../../manuals/en/18_dc_resistivity.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -1193,7 +1193,7 @@ Harmonica's Cartesian 1/r equivalent sources, not a physical density model.
 Caller supplies source locations, damping and target heights; no fixed-height
 FFT assumption. No extrapolation uncertainty or geological uniqueness claim.
 
-[Source](../../../terraworkbench_core/equivalent_sources.py) · [Chapter](../../manuals/en/07_nivelacion_gridding.md)
+[Source](../../../terraworkbench_core/equivalent_sources.py) · [Chapter](../../manuals/en/07_leveling_gridding.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -1268,7 +1268,7 @@ refinement. beta/reference are mandatory; beta=0 explicitly disables prior.
 
 Units of potential-field raster products.
 
-[Source](../../../terraworkbench_core/field_units.py) · [Chapter](../../manuals/en/09_fft_espectros.md)
+[Source](../../../terraworkbench_core/field_units.py) · [Chapter](../../manuals/en/09_fft_spectra.md)
 
 ### potential_field_unit
 
@@ -1281,7 +1281,7 @@ Return degrees for angles or divide the input field unit by length.
 
 Independent sequential raster recipes backed by TerraWorkbench FFT helpers.
 
-[Source](../../../terraworkbench_core/filter_recipes.py) · [Chapter](../../manuals/en/09_fft_espectros.md)
+[Source](../../../terraworkbench_core/filter_recipes.py) · [Chapter](../../manuals/en/09_fft_spectra.md)
 
 ### apply_proposals
 
@@ -1312,7 +1312,7 @@ D nabla^4 w + delta_rho*g*w = pressure, w positive DOWN. Uniform elastic
 thickness and restoring contrast, no membrane stress, viscosity or load feedback.
 Input is prescribed net pressure in Pa, NOT unlabelled topography/density.
 
-[Source](../../../terraworkbench_core/flexure.py) · [Chapter](../../manuals/en/12_terreno_isostasia.md)
+[Source](../../../terraworkbench_core/flexure.py) · [Chapter](../../manuals/en/12_terrain_isostasy.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -1351,7 +1351,7 @@ Typed open survey archives with independent, exact source verification.
 The writer accepts a reader protocol (catalogue/read); it never imports Geosoft,
 Qt or QGIS. SurveyStore format 1 is extended with additive archive tables.
 
-[Source](../../../terraworkbench_core/gdb_archive.py) · [Chapter](../../manuals/en/04_importacion.md)
+[Source](../../../terraworkbench_core/gdb_archive.py) · [Chapter](../../manuals/en/04_importing.md)
 
 ### encode_metadata
 
@@ -1406,7 +1406,7 @@ IGRF on geodetic longitude/latitude and height in km, returning ENU nT.
 ppigrf is optional and loaded at execution. Dates outside the packaged SHC
 epochs are rejected, not silently extrapolated. No vertical datum is inferred.
 
-[Source](../../../terraworkbench_core/geomagnetism.py) · [Chapter](../../manuals/en/10_magnetometria.md)
+[Source](../../../terraworkbench_core/geomagnetism.py) · [Chapter](../../manuals/en/10_magnetometry.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -1472,7 +1472,7 @@ Caller supplies projected metric coordinates and an explicit covariance model.
 Nugget is microscale process variance, not an inferred measurement-error model.
 No automatic variogram fitting, resampling or geological uncertainty claim.
 
-[Source](../../../terraworkbench_core/geostatistics.py) · [Chapter](../../manuals/en/07_nivelacion_gridding.md)
+[Source](../../../terraworkbench_core/geostatistics.py) · [Chapter](../../manuals/en/07_leveling_gridding.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -1513,7 +1513,7 @@ Numerical building blocks for land gravity reductions.
 The functions in this module are independent from QGIS so their sign conventions
 and formulas can be tested without a QGIS runtime.
 
-[Source](../../../terraworkbench_core/gravity_corrections.py) · [Chapter](../../manuals/en/11_gravimetria.md)
+[Source](../../../terraworkbench_core/gravity_corrections.py) · [Chapter](../../manuals/en/11_gravimetry.md)
 
 ### CoastalBouguerError
 
@@ -1654,7 +1654,7 @@ Readings are calibrated mGal, times seconds. Drift is per instrument/session;
 different sessions must have different IDs. No tide, instrument scale or
 height correction is fabricated. Known station anchors are exact constraints.
 
-[Source](../../../terraworkbench_core/gravity_network.py) · [Chapter](../../manuals/en/11_gravimetria.md)
+[Source](../../../terraworkbench_core/gravity_network.py) · [Chapter](../../manuals/en/11_gravimetry.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -1702,7 +1702,7 @@ Coordinates are cross-section x and upward z, metres; density is kg/m3.
 Bodies extend infinitely normal to the section. Returned vertical gravity is
 positive downward in mGal. No end, terrain, datum or regional correction.
 
-[Source](../../../terraworkbench_core/gravity_profiles.py) · [Chapter](../../manuals/en/11_gravimetria.md)
+[Source](../../../terraworkbench_core/gravity_profiles.py) · [Chapter](../../manuals/en/11_gravimetry.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -1736,7 +1736,7 @@ Solid-Earth gravity tide from the lunisolar series of Longman (1959).
 
 I. M. Longman, JGR 64(12), 2351–2355, doi:10.1029/JZ064i012p02351.
 
-[Source](../../../terraworkbench_core/gravity_tide.py) · [Chapter](../../manuals/en/11_gravimetria.md)
+[Source](../../../terraworkbench_core/gravity_tide.py) · [Chapter](../../manuals/en/11_gravimetry.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -1773,7 +1773,7 @@ gravimetric amplitude factor scales both bodies (1 for a rigid Earth).
 
 Optional archaeological grid processing; independent of proprietary software.
 
-[Source](../../../terraworkbench_core/grid_tools.py) · [Chapter](../../manuals/en/08_filtros_espaciales.md)
+[Source](../../../terraworkbench_core/grid_tools.py) · [Chapter](../../manuals/en/08_spatial_filters.md)
 
 ### directional_transfer
 
@@ -1843,7 +1843,7 @@ The sinc implementation is an interpolator, not a raster filter.  It uses a
 separable windowed cardinal sinc kernel on a regular sample lattice.
 Scattered GPS samples must be gridded before sinc expansion.
 
-[Source](../../../terraworkbench_core/gridding_methods.py) · [Chapter](../../manuals/en/07_nivelacion_gridding.md)
+[Source](../../../terraworkbench_core/gridding_methods.py) · [Chapter](../../manuals/en/07_leveling_gridding.md)
 
 ### MinimumCurvatureNodeLimitError
 
@@ -2009,7 +2009,7 @@ Stable Processing parameter IDs consumed by each survey interpolator.
 This presentation contract has no host dependencies. Method indices and defaults
 remain compatible with existing recipes; it does not implement interpolation.
 
-[Source](../../../terraworkbench_core/gridding_parameters.py) · [Chapter](../../manuals/en/07_nivelacion_gridding.md)
+[Source](../../../terraworkbench_core/gridding_parameters.py) · [Chapter](../../manuals/en/07_leveling_gridding.md)
 
 ### parameters_for_method
 
@@ -2022,7 +2022,7 @@ Return common and active controls; reject invalid method indices.
 
 Harmonica transformations on regular potential-field grids.
 
-[Source](../../../terraworkbench_core/harmonica_filters.py) · [Chapter](../../manuals/en/09_fft_espectros.md)
+[Source](../../../terraworkbench_core/harmonica_filters.py) · [Chapter](../../manuals/en/09_fft_spectra.md)
 
 ### apply_harmonica_filter
 
@@ -2104,7 +2104,7 @@ remain missing, and a versioned core channel is the authoritative result.
 
 Host-independent, optional SimPEG potential-field inversion engine.
 
-[Source](../../../terraworkbench_core/inversion.py) · [Chapter](../../manuals/en/15_inversion_potencial.md)
+[Source](../../../terraworkbench_core/inversion.py) · [Chapter](../../manuals/en/15_potential_field_inversion.md)
 
 ### default_observation_sigma
 
@@ -2238,7 +2238,7 @@ Small-problem linear sensitivity diagnostics, not nonlinear certainty.
 Explicit dense-matrix budgets. Do not feed a regional 3D sensitivity matrix
 here without reducing the problem; these are audit/reference diagnostics.
 
-[Source](../../../terraworkbench_core/inversion_diagnostics.py) · [Chapter](../../manuals/en/17_resolucion_incertidumbre.md)
+[Source](../../../terraworkbench_core/inversion_diagnostics.py) · [Chapter](../../manuals/en/17_resolution_uncertainty.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -2294,7 +2294,7 @@ Small, host-independent building blocks for auditable field validation.
 These functions do not infer corrections, noise or geological truth. Callers
 must declare the inducing field in the coordinate axes used by their mesh.
 
-[Source](../../../terraworkbench_core/inversion_evidence.py) · [Chapter](../../manuals/en/17_resolucion_incertidumbre.md)
+[Source](../../../terraworkbench_core/inversion_evidence.py) · [Chapter](../../manuals/en/17_resolution_uncertainty.md)
 
 ### spatial_holdout
 
@@ -2329,7 +2329,7 @@ Bounded, host-independent geometry for inversion scenes (metres, Z up).
 Surfaces interpolate a containing-cell regular sampling, not a new inversion.
 Only cubes with eight finite active samples contribute. Boundaries remain open.
 
-[Source](../../../terraworkbench_core/inversion_scene.py) · [Chapter](../../manuals/en/29_visor_inversiones.md)
+[Source](../../../terraworkbench_core/inversion_scene.py) · [Chapter](../../manuals/en/29_inversion_viewer.md)
 
 ### SceneCancelled
 
@@ -2410,7 +2410,7 @@ bounds [lower, upper); the outer upper boundary is outside. No interpolation is
 performed. MVI inclination is positive down, declination clockwise from grid
 north, and Cartesian z is positive up. Zero vectors have undefined directions.
 
-[Source](../../../terraworkbench_core/inversion_viewer.py) · [Chapter](../../manuals/en/29_visor_inversiones.md)
+[Source](../../../terraworkbench_core/inversion_viewer.py) · [Chapter](../../manuals/en/29_inversion_viewer.md)
 
 ### Section
 
@@ -2702,7 +2702,7 @@ Standalone joint inversion artifacts and reusable input provenance.
 Completion certifies the artifact transaction, not geological uniqueness.
 Failed/strictly rejected runs retain their evidence and cannot overwrite a run.
 
-[Source](../../../terraworkbench_core/inversion_workflows.py) · [Chapter](../../manuals/en/15_inversion_potencial.md)
+[Source](../../../terraworkbench_core/inversion_workflows.py) · [Chapter](../../manuals/en/15_potential_field_inversion.md)
 
 ### input_provenance
 
@@ -2846,7 +2846,7 @@ The caller supplies a complete regional load model independently of stations.
 Prisms use a finite domain; the Parker FFT method repeats its input domain.
 Neither adds a spherical correction or a fitted offset.
 
-[Source](../../../terraworkbench_core/isostasy.py) · [Chapter](../../manuals/en/12_terreno_isostasia.md)
+[Source](../../../terraworkbench_core/isostasy.py) · [Chapter](../../manuals/en/12_terrain_isostasy.md)
 
 ### airy_prisms
 
@@ -2912,7 +2912,7 @@ Optional SimPEG DC sounding forward/inverse on horizontal 1D layers.
 Input resistivity ohm m, thickness m, coordinates m. ABMN polarity and remote
 electrodes follow electrical.py. Not an ERT 2.5D/3D or topographic inversion.
 
-[Source](../../../terraworkbench_core/layered_electrical.py) · [Chapter](../../manuals/en/18_electrica_dc.md)
+[Source](../../../terraworkbench_core/layered_electrical.py) · [Chapter](../../manuals/en/18_dc_resistivity.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -3028,7 +3028,7 @@ Success and termination are explicit; evaluation limit is not success.
 
 Row-aligned line editing and exact per-line statistics, without Qt.
 
-[Source](../../../terraworkbench_core/line_operations.py) · [Chapter](../../manuals/en/05_bases_canales.md)
+[Source](../../../terraworkbench_core/line_operations.py) · [Chapter](../../manuals/en/05_workspaces_channels.md)
 
 ### split_lines
 
@@ -3074,7 +3074,7 @@ report row. Welford/Chan merging avoids cancellation for large offsets.
 
 Numerical helpers for traverse/tie-line leveling.
 
-[Source](../../../terraworkbench_core/line_processing.py) · [Chapter](../../manuals/en/07_nivelacion_gridding.md)
+[Source](../../../terraworkbench_core/line_processing.py) · [Chapter](../../manuals/en/07_leveling_gridding.md)
 
 ### robust_line_corrections
 
@@ -3152,7 +3152,7 @@ Update a field-unit crossover residual at normalized positions u and v.
 
 Skeleton graph paths from explicit Boolean features; no geological labels.
 
-[Source](../../../terraworkbench_core/lineament_geometry.py) · [Chapter](../../manuals/en/14_estructura_profundidad.md)
+[Source](../../../terraworkbench_core/lineament_geometry.py) · [Chapter](../../manuals/en/14_structure_depth.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -3178,7 +3178,7 @@ smoothing, gap bridging, geological interpretation or CRS transformation.
 
 Thin installed-MIRAGE adapter; no extraction implementations are vendored.
 
-[Source](../../../terraworkbench_core/lineaments.py) · [Chapter](../../manuals/en/31_lineamientos.md)
+[Source](../../../terraworkbench_core/lineaments.py) · [Chapter](../../manuals/en/31_lineaments.md)
 
 ### MirageUnavailable
 
@@ -3225,7 +3225,7 @@ Preview windows include real observations around the viewport before the FFT
 engine adds reflection and taper. They approximate a full-grid calculation;
 long wavelength operators still depend on observations outside this window.
 
-[Source](../../../terraworkbench_core/live_preview.py) · [Chapter](../../manuals/en/09_fft_espectros.md)
+[Source](../../../terraworkbench_core/live_preview.py) · [Chapter](../../manuals/en/09_fft_spectra.md)
 
 ### PreviewWindow
 
@@ -3288,7 +3288,7 @@ Choose GeoRamp's magnetic palette or a zero-centred signed palette.
 
 Magnetic equivalent-layer and directional Fourier filters, in SI and metres.
 
-[Source](../../../terraworkbench_core/magmap_filters.py) · [Chapter](../../manuals/en/10_magnetometria.md)
+[Source](../../../terraworkbench_core/magmap_filters.py) · [Chapter](../../manuals/en/10_magnetometry.md)
 
 ### susceptibility_transfer
 
@@ -3351,7 +3351,7 @@ Explicit base-station, scalar TL and static vector norm calibration.
 Physical models implemented independently; no MagComPy source is copied.
 Norm calibration identifies intensity, not absolute vector orientation.
 
-[Source](../../../terraworkbench_core/magnetic_compensation.py) · [Chapter](../../manuals/en/06_perfiles_qc.md)
+[Source](../../../terraworkbench_core/magnetic_compensation.py) · [Chapter](../../manuals/en/06_profiles_qc.md)
 
 ### correct_diurnal
 
@@ -3418,7 +3418,7 @@ columns eastward. North-up raster rows must be oriented by the caller.
 No fill, padding, detrend,
 field direction or vertical datum is inferred. Results are not unique geology.
 
-[Source](../../../terraworkbench_core/magnetic_components.py) · [Chapter](../../manuals/en/10_magnetometria.md)
+[Source](../../../terraworkbench_core/magnetic_components.py) · [Chapter](../../manuals/en/10_magnetometry.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -3461,7 +3461,7 @@ Versioned, GUI-independent magnetic grid pipeline with retained FFT margins.
 Arrays are south-to-north, west-to-east. Filling is confined to the numerical
 workspace; all published products restore the original support mask.
 
-[Source](../../../terraworkbench_core/magnetic_pipeline.py) · [Chapter](../../manuals/en/10_magnetometria.md)
+[Source](../../../terraworkbench_core/magnetic_pipeline.py) · [Chapter](../../manuals/en/10_magnetometry.md)
 
 ### MagneticPipelineOptions
 
@@ -3523,7 +3523,7 @@ Grid coordinates must be increasing, regularly spaced pixel centers.
 
 Standalone Archie adapter for Terra magnetic products; no host SDK required.
 
-[Source](../../../terraworkbench_core/magnetic_products.py) · [Chapter](../../manuals/en/10_magnetometria.md)
+[Source](../../../terraworkbench_core/magnetic_products.py) · [Chapter](../../manuals/en/10_magnetometry.md)
 
 ### compute_magnetic_products
 
@@ -3605,7 +3605,7 @@ Direct Python callers may supply scipy sparse matrices or LinearOperators with
 true adjoints. The registered array API uses ordinary numeric matrices. Neither
 API turns a constrained, adaptive-beta or nonlinear fit into a Gaussian posterior.
 
-[Source](../../../terraworkbench_core/matrix_free_resolution.py) · [Chapter](../../manuals/en/17_resolucion_incertidumbre.md)
+[Source](../../../terraworkbench_core/matrix_free_resolution.py) · [Chapter](../../manuals/en/17_resolution_uncertainty.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -3641,7 +3641,7 @@ model covariance units; neither is clipped or normalized automatically.
 
 Directional frequency-domain microleveling helpers.
 
-[Source](../../../terraworkbench_core/microlevel.py) · [Chapter](../../manuals/en/07_nivelacion_gridding.md)
+[Source](../../../terraworkbench_core/microlevel.py) · [Chapter](../../manuals/en/07_leveling_gridding.md)
 
 ### suggest_microlevel_wavelengths
 
@@ -3691,7 +3691,7 @@ Method families: Kvamme (2006), doi:10.1002/arp.268; Kvamme et al.
 absolute anomaly channels and thresholds are application parameters, not
 claimed reproductions of a published site experiment or probabilities.
 
-[Source](../../../terraworkbench_core/multisensor_fusion.py) · [Chapter](../../manuals/en/23_integracion_experimentos.md)
+[Source](../../../terraworkbench_core/multisensor_fusion.py) · [Chapter](../../manuals/en/23_integration_experiments.md)
 
 ### stack_layers
 
@@ -3736,7 +3736,7 @@ Integer-cell diagnostic translation with missing borders; never wraps.
 
 Portable raster/vector integration workflow without desktop GIS dependencies.
 
-[Source](../../../terraworkbench_core/multisensor_project.py) · [Chapter](../../manuals/en/23_integracion_experimentos.md)
+[Source](../../../terraworkbench_core/multisensor_project.py) · [Chapter](../../manuals/en/23_integration_experiments.md)
 
 ### vector_operations
 
@@ -3880,7 +3880,7 @@ Inputs must have compatible field baselines, height datums and magnetic units.
 No site-specific heights, separation gates, sensors or grid sizes are selected.
 The module is a processing API; it does not modify the GUI configuration.
 
-[Source](../../../terraworkbench_core/paired_flights.py) · [Chapter](../../manuals/en/23_integracion_experimentos.md)
+[Source](../../../terraworkbench_core/paired_flights.py) · [Chapter](../../manuals/en/23_integration_experiments.md)
 
 ### PairOptions
 
@@ -3995,7 +3995,7 @@ Gravity is positive down (mGal). Magnetic output is the linear total-field
 anomaly (nT), positive along the inducing field. Induced magnetization only,
 no demagnetization, remanence, finite strike, regional or terrain correction.
 
-[Source](../../../terraworkbench_core/potential_forward.py) · [Chapter](../../manuals/en/29_visor_inversiones.md)
+[Source](../../../terraworkbench_core/potential_forward.py) · [Chapter](../../manuals/en/29_inversion_viewer.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -4042,7 +4042,7 @@ Tensor basis everywhere in this API is east, north, UP. Gravity tensors are
 potential Hessians in Eotvos (1e-9 s^-2); not derivatives of down-positive gz
 with respect to up. Harmonica's down basis is converted explicitly.
 
-[Source](../../../terraworkbench_core/potential_tensors.py) · [Chapter](../../manuals/en/12_terreno_isostasia.md)
+[Source](../../../terraworkbench_core/potential_tensors.py) · [Chapter](../../manuals/en/12_terrain_isostasy.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -4083,7 +4083,7 @@ is disabled to avoid competing with caller-managed parallelism.
 
 Numerical helpers for survey preprocessing and quality control.
 
-[Source](../../../terraworkbench_core/preprocessing.py) · [Chapter](../../manuals/en/06_perfiles_qc.md)
+[Source](../../../terraworkbench_core/preprocessing.py) · [Chapter](../../manuals/en/06_profiles_qc.md)
 
 ### unwrap_time_seconds
 
@@ -4208,7 +4208,7 @@ Known-geometry 3-D property estimation with an optional Harmonica forward.
 No free vertex/voxel inversion. SI density contrasts and physical magnetization
 vectors, signed GLS, independent known errors, conditional full covariance.
 
-[Source](../../../terraworkbench_core/prism_inversion.py) · [Chapter](../../manuals/en/15_inversion_potencial.md)
+[Source](../../../terraworkbench_core/prism_inversion.py) · [Chapter](../../manuals/en/15_potential_field_inversion.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -4243,7 +4243,7 @@ are optional: three for vector, one for projected total.
 
 Compare the numerical effect of two aligned, same-unit GeoTIFF grids.
 
-[Source](../../../terraworkbench_core/process_effect.py) · [Chapter](../../manuals/en/23_integracion_experimentos.md)
+[Source](../../../terraworkbench_core/process_effect.py) · [Chapter](../../manuals/en/23_integration_experiments.md)
 
 ### compare_geotiffs
 
@@ -4261,7 +4261,7 @@ finite in both grids. Individual arrays preserve their original valid cells.
 
 Physical cumulative horizontal distance in acquisition order.
 
-[Source](../../../terraworkbench_core/profile_distance.py) · [Chapter](../../manuals/en/06_perfiles_qc.md)
+[Source](../../../terraworkbench_core/profile_distance.py) · [Chapter](../../manuals/en/06_profiles_qc.md)
 
 ### along_profile_distance
 
@@ -4279,7 +4279,7 @@ Native row-preserving survey preparation and inspectable 1D spectra.
 Lag convention matches Forge: GPS(t + lag) belongs to magnetic sample(t).
 No interpolation across nulls, timestamp resets or explicitly configured gaps.
 
-[Source](../../../terraworkbench_core/profile_preparation.py) · [Chapter](../../manuals/en/06_perfiles_qc.md)
+[Source](../../../terraworkbench_core/profile_preparation.py) · [Chapter](../../manuals/en/06_profiles_qc.md)
 
 ### estimate_lag
 
@@ -4312,7 +4312,7 @@ Inactive rows retain original metadata but selected signal becomes NaN so later
 
 Portable processing history without GIS host dependencies.
 
-[Source](../../../terraworkbench_core/provenance.py) · [Chapter](../../manuals/en/07_nivelacion_gridding.md)
+[Source](../../../terraworkbench_core/provenance.py) · [Chapter](../../manuals/en/07_leveling_gridding.md)
 
 ### now
 
@@ -4493,7 +4493,7 @@ Build the product history for the current survey job grid.
 
 Explicit tabulated radial Fourier filters; no vendor control-file parser.
 
-[Source](../../../terraworkbench_core/radial_filters.py) · [Chapter](../../manuals/en/09_fft_espectros.md)
+[Source](../../../terraworkbench_core/radial_filters.py) · [Chapter](../../manuals/en/09_fft_spectra.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -4520,7 +4520,7 @@ Measured spectrometer response and first-order calibration uncertainty.
 No automatic pad geometry, height, live-time, aircraft, cosmic or radon correction.
 Concentrations of standards are treated as exact; units are caller supplied.
 
-[Source](../../../terraworkbench_core/radiometric_calibration.py) · [Chapter](../../manuals/en/13_radiometria.md)
+[Source](../../../terraworkbench_core/radiometric_calibration.py) · [Chapter](../../manuals/en/13_radiometry.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -4562,7 +4562,7 @@ or reproduction of a proprietary/full IAEA processing recipe. Instrument,
 cosmic and live-time corrections and measured response coefficients are
 external inputs. Do not infer calibration coefficients from unknown geology.
 
-[Source](../../../terraworkbench_core/radiometric_radon.py) · [Chapter](../../manuals/en/13_radiometria.md)
+[Source](../../../terraworkbench_core/radiometric_radon.py) · [Chapter](../../manuals/en/13_radiometry.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -4594,7 +4594,7 @@ Inputs are raw nonnegative counts, never already stripped concentrations.
 No aircraft, atmospheric radon, dead-time or height correction is inferred.
 Noise estimates below assume independent Poisson raw channel counts.
 
-[Source](../../../terraworkbench_core/radiometric_spectra.py) · [Chapter](../../manuals/en/13_radiometria.md)
+[Source](../../../terraworkbench_core/radiometric_spectra.py) · [Chapter](../../manuals/en/13_radiometry.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -4695,7 +4695,7 @@ cases can be tested without a desktop session. Inputs are assumed to be
 co-registered arrays. Calibration-dependent operations deliberately require
 their coefficients instead of hiding survey-specific constants.
 
-[Source](../../../terraworkbench_core/radiometry.py) · [Chapter](../../manuals/en/13_radiometria.md)
+[Source](../../../terraworkbench_core/radiometry.py) · [Chapter](../../manuals/en/13_radiometry.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -4862,7 +4862,7 @@ IAEA-TECDOC-1363 (2003), section 5.5.6: upward-window and full-spectrum
 mixture models. Outputs retain signed estimates and conditional uncertainty.
 The methods do not convert a radon proxy into Bq/m3 without external calibration.
 
-[Source](../../../terraworkbench_core/radon_corrections.py) · [Chapter](../../manuals/en/13_radiometria.md)
+[Source](../../../terraworkbench_core/radon_corrections.py) · [Chapter](../../manuals/en/13_radiometry.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -4918,7 +4918,7 @@ Truth-based model recovery assessment, separate from data-fit/solver success.
 Criteria are caller-declared before a campaign. Truth belongs to validation,
 never automatically to a production inversion's prior or parameter selection.
 
-[Source](../../../terraworkbench_core/recovery_metrics.py) · [Chapter](../../manuals/en/17_resolucion_incertidumbre.md)
+[Source](../../../terraworkbench_core/recovery_metrics.py) · [Chapter](../../manuals/en/17_resolution_uncertainty.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -4955,7 +4955,7 @@ regularization/regularization_mesh.py (MIT, SimPEG developers). The public
 Discretize stencils are projected onto active cells/faces here; no legacy SDK
 or private survey is required at runtime. Core allocation guards apply first.
 
-[Source](../../../terraworkbench_core/regularization_profiles.py) · [Chapter](../../manuals/en/15_inversion_potencial.md)
+[Source](../../../terraworkbench_core/regularization_profiles.py) · [Chapter](../../manuals/en/15_potential_field_inversion.md)
 
 ### build_cell_difference_prior
 
@@ -4980,7 +4980,7 @@ Metres, S/m, amperes and VOLTS. Green functions assume constant isotropic
 conductivity and full space or an insulating horizontal surface z=0. No
 streaming-potential coefficient or hydraulic model is inferred from SP alone.
 
-[Source](../../../terraworkbench_core/self_potential.py) · [Chapter](../../manuals/en/21_potencial_espontaneo.md)
+[Source](../../../terraworkbench_core/self_potential.py) · [Chapter](../../manuals/en/21_self_potential.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -5027,7 +5027,7 @@ SimPEG cell-centred finite volumes; -div(sigma grad(phi))=q, q A/m^3.
 All exterior faces are insulating. Conductivity is fixed, isotropic, positive
 per cell. No air/topography masking, electrokinetic inference or open infinity.
 
-[Source](../../../terraworkbench_core/self_potential_pde.py) · [Chapter](../../manuals/en/21_potencial_espontaneo.md)
+[Source](../../../terraworkbench_core/self_potential_pde.py) · [Chapter](../../manuals/en/21_self_potential.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -5068,7 +5068,7 @@ Projected coordinates and all heights/depths must use one length unit. Elevation
 and vertical derivatives are positive upwards. See docs/source_depth.md for the
 geometry assumptions, quality statistics and primary references.
 
-[Source](../../../terraworkbench_core/source_depth.py) · [Chapter](../../manuals/en/14_estructura_profundidad.md)
+[Source](../../../terraworkbench_core/source_depth.py) · [Chapter](../../manuals/en/14_structure_depth.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -5155,7 +5155,7 @@ Write a new CSV/JSON catalog; no original data or existing output replaced.
 
 Explicit geological support/depth constraints, never inferred from anomalies.
 
-[Source](../../../terraworkbench_core/spatial_constraints.py) · [Chapter](../../manuals/en/15_inversion_potencial.md)
+[Source](../../../terraworkbench_core/spatial_constraints.py) · [Chapter](../../manuals/en/15_potential_field_inversion.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -5181,7 +5181,7 @@ supplied as per-cell bounds; they are not amplitude or direction cones.
 
 Numerical helpers for two-dimensional Fourier-domain raster filters.
 
-[Source](../../../terraworkbench_core/spectral.py) · [Chapter](../../manuals/en/09_fft_espectros.md)
+[Source](../../../terraworkbench_core/spectral.py) · [Chapter](../../manuals/en/09_fft_spectra.md)
 
 ### tilt_from_prepared_grid
 
@@ -5362,7 +5362,7 @@ PSD is a two-sided density per cycles/m in each axis: its discrete integral
 is the window-weighted mean square after detrending. Depth fits use angular
 wavenumber, never cycles/m. No automatic geological layer interpretation.
 
-[Source](../../../terraworkbench_core/spectral_analysis.py) · [Chapter](../../manuals/en/09_fft_espectros.md)
+[Source](../../../terraworkbench_core/spectral_analysis.py) · [Chapter](../../manuals/en/09_fft_spectra.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -5420,7 +5420,7 @@ Formulation: Fournier, Heagy and Oldenburg (2020), doi:10.1190/geo2019-0244.1;
 SDK interfaces: SimPEG 0.25 spherical MVI example (MIT, SimPEG developers).
 The true mapped sensitivity diagonal includes within-cell component cross terms.
 
-[Source](../../../terraworkbench_core/spherical_mvi.py) · [Chapter](../../manuals/en/16_mvi_conjunta.md)
+[Source](../../../terraworkbench_core/spherical_mvi.py) · [Chapter](../../manuals/en/16_mvi_joint_inversion.md)
 
 ### spherical_optimizer
 
@@ -5552,7 +5552,7 @@ Independent grid texture and basic monogenic phase attributes.
 These are mathematical feature maps, not geological faults or a CET clone.
 Grid axes are increasing north by row and east by column, in projected metres.
 
-[Source](../../../terraworkbench_core/structural_attributes.py) · [Chapter](../../manuals/en/14_estructura_profundidad.md)
+[Source](../../../terraworkbench_core/structural_attributes.py) · [Chapter](../../manuals/en/14_structure_depth.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -5607,7 +5607,7 @@ governs support; orientation entropy does not establish structural genesis.
 
 Acquisition preparation independent of QGIS.
 
-[Source](../../../terraworkbench_core/survey_acquisition.py) · [Chapter](../../manuals/en/06_perfiles_qc.md)
+[Source](../../../terraworkbench_core/survey_acquisition.py) · [Chapter](../../manuals/en/06_profiles_qc.md)
 
 ### normalize_survey_clock
 
@@ -5635,7 +5635,7 @@ Reviewed acquisition calibrations, separate from exploratory scenarios.
 No host imports. Lag is seconds in input(t + lag); headings are degrees
 clockwise from true north and the fitted additive correction is c*cos + s*sin.
 
-[Source](../../../terraworkbench_core/survey_calibration.py) · [Chapter](../../manuals/en/05_bases_canales.md)
+[Source](../../../terraworkbench_core/survey_calibration.py) · [Chapter](../../manuals/en/05_workspaces_channels.md)
 
 ### validate_base_clock
 
@@ -5681,7 +5681,7 @@ Sensor-scoped UAV models and diagnostics; delegates every fit to the solver.
 TL coefficients contain structural gauge freedoms. Report the identifiable
 subspace condition separately from the full design condition, never RMS alone.
 
-[Source](../../../terraworkbench_core/survey_compensation.py) · [Chapter](../../manuals/en/05_bases_canales.md)
+[Source](../../../terraworkbench_core/survey_compensation.py) · [Chapter](../../manuals/en/05_workspaces_channels.md)
 
 ### normalize_sensor_layout
 
@@ -5718,7 +5718,7 @@ the same GNSS antenna copied to both sensors. This is not a vector gradient.
 
 Explicit magnetic corrections on contiguous track/sensor runs.
 
-[Source](../../../terraworkbench_core/survey_correction_pipeline.py) · [Chapter](../../manuals/en/06_perfiles_qc.md)
+[Source](../../../terraworkbench_core/survey_correction_pipeline.py) · [Chapter](../../manuals/en/06_profiles_qc.md)
 
 ### MagneticCorrectionOptions
 
@@ -5760,7 +5760,7 @@ edges are missing. Base and survey timestamps must share a time reference.
 
 Numerical corrections for ordered moving-platform geophysical surveys.
 
-[Source](../../../terraworkbench_core/survey_corrections.py) · [Chapter](../../manuals/en/06_perfiles_qc.md)
+[Source](../../../terraworkbench_core/survey_corrections.py) · [Chapter](../../manuals/en/06_profiles_qc.md)
 
 ### interpolate_base_variation
 
@@ -5870,7 +5870,7 @@ Read-only paged tables and bounded profile previews, without a GUI host.
 Profiles retain selection order, null gaps and contiguous line/sensor runs.
 Envelope reduction is DISPLAY ONLY; neither channels nor recipes are modified.
 
-[Source](../../../terraworkbench_core/survey_explorer.py) · [Chapter](../../manuals/en/05_bases_canales.md)
+[Source](../../../terraworkbench_core/survey_explorer.py) · [Chapter](../../manuals/en/05_workspaces_channels.md)
 
 ### survey_group_values
 
@@ -5916,7 +5916,7 @@ Navigation runs and valid display points remain subject to explicit budgets.
 
 Standalone database-to-grid runner. No GUI dependencies; GDAL is lazy.
 
-[Source](../../../terraworkbench_core/survey_grid_pipeline.py) · [Chapter](../../manuals/en/07_nivelacion_gridding.md)
+[Source](../../../terraworkbench_core/survey_grid_pipeline.py) · [Chapter](../../manuals/en/07_leveling_gridding.md)
 
 ### run_magnetic_grid_pipeline
 
@@ -5931,7 +5931,7 @@ Editorial implementation note; not a new scientific validation.
 
 Row-aligned gravity steps for the connected survey recipe.
 
-[Source](../../../terraworkbench_core/survey_job_gravity.py) · [Chapter](../../manuals/en/05_bases_canales.md)
+[Source](../../../terraworkbench_core/survey_job_gravity.py) · [Chapter](../../manuals/en/05_workspaces_channels.md)
 
 ### gravity_bouguer_roles
 
@@ -5968,7 +5968,7 @@ Apply a reviewed gravity step and describe its row-aligned mGal outputs.
 
 Connected survey products using the existing numerical engines.
 
-[Source](../../../terraworkbench_core/survey_job_products.py) · [Chapter](../../manuals/en/05_bases_canales.md)
+[Source](../../../terraworkbench_core/survey_job_products.py) · [Chapter](../../manuals/en/05_workspaces_channels.md)
 
 ### execute_product
 
@@ -5981,7 +5981,7 @@ Execute a supported workspace product and return aligned outputs/artifacts.
 
 Connected, row-aligned airborne gamma spectrometry stages.
 
-[Source](../../../terraworkbench_core/survey_job_radiometry.py) · [Chapter](../../manuals/en/13_radiometria.md)
+[Source](../../../terraworkbench_core/survey_job_radiometry.py) · [Chapter](../../manuals/en/13_radiometry.md)
 
 ### radiometry_outputs
 
@@ -6030,7 +6030,7 @@ Retrieve the connected recipe from an RGBA product's portable history.
 
 Replayable row-aligned survey jobs; numerical execution never imports Qt/QGIS.
 
-[Source](../../../terraworkbench_core/survey_jobs.py) · [Chapter](../../manuals/en/05_bases_canales.md)
+[Source](../../../terraworkbench_core/survey_jobs.py) · [Chapter](../../manuals/en/05_workspaces_channels.md)
 
 ### survey_job_channel_defaults
 
@@ -6085,7 +6085,7 @@ Run a reviewed chain into new channels; preserve partial/failed job records.
 
 Construct survey map geometry from row-aligned SurveyStore observations.
 
-[Source](../../../terraworkbench_core/survey_map.py) · [Chapter](../../manuals/en/05_bases_canales.md)
+[Source](../../../terraworkbench_core/survey_map.py) · [Chapter](../../manuals/en/05_workspaces_channels.md)
 
 ### MapChannels
 
@@ -6203,7 +6203,7 @@ Annotated class fields:
 
 Tiled survey gridding and directional crosshatch fusion.
 
-[Source](../../../terraworkbench_core/survey_processing.py) · [Chapter](../../manuals/en/07_nivelacion_gridding.md)
+[Source](../../../terraworkbench_core/survey_processing.py) · [Chapter](../../manuals/en/07_leveling_gridding.md)
 
 ### grid_survey
 
@@ -6218,7 +6218,7 @@ Editorial implementation note; not a new scientific validation.
 
 Exact sample editing and catalogue publication for line profiles.
 
-[Source](../../../terraworkbench_core/survey_profile_edits.py) · [Chapter](../../manuals/en/05_bases_canales.md)
+[Source](../../../terraworkbench_core/survey_profile_edits.py) · [Chapter](../../manuals/en/05_workspaces_channels.md)
 
 ### ProfileEdits
 
@@ -6306,7 +6306,7 @@ Other rows retain their source values.
 
 Read-only survey inventory, cached by catalogue snapshot; no Qt imports.
 
-[Source](../../../terraworkbench_core/survey_properties.py) · [Chapter](../../manuals/en/05_bases_canales.md)
+[Source](../../../terraworkbench_core/survey_properties.py) · [Chapter](../../manuals/en/05_workspaces_channels.md)
 
 ### survey_properties
 
@@ -6335,7 +6335,7 @@ Portable UTF-8 CSV payload with JSON display-format settings.
 
 Prepare a single saved channel step without silently substituting versions.
 
-[Source](../../../terraworkbench_core/survey_recipes.py) · [Chapter](../../manuals/en/05_bases_canales.md)
+[Source](../../../terraworkbench_core/survey_recipes.py) · [Chapter](../../manuals/en/05_workspaces_channels.md)
 
 ### prepare_channel_step
 
@@ -6354,7 +6354,7 @@ No QGIS imports. Original files are read-only inputs; published Parquet files
 are immutable. Catalogue transactions expose complete files only. A crash
 before publication can leave an unreferenced file, never a partial channel.
 
-[Source](../../../terraworkbench_core/survey_store.py) · [Chapter](../../manuals/en/05_bases_canales.md)
+[Source](../../../terraworkbench_core/survey_store.py) · [Chapter](../../manuals/en/05_workspaces_channels.md)
 
 ### available_name
 
@@ -6604,7 +6604,7 @@ Standalone bounded survey text inspection and reproducible parsing.
 Detection is heuristic. Physical line numbers are one-based, header 0 means
 no header. The same parser serves preview and the full streaming import.
 
-[Source](../../../terraworkbench_core/survey_text_import.py) · [Chapter](../../manuals/en/04_importacion.md)
+[Source](../../../terraworkbench_core/survey_text_import.py) · [Chapter](../../manuals/en/04_importing.md)
 
 ### ColumnSpec
 
@@ -6728,7 +6728,7 @@ malformed sections/column counts fail at their physical line number.
 
 Terrain relief and explicit spatial comparison with magnetic grids.
 
-[Source](../../../terraworkbench_core/terrain_analysis.py) · [Chapter](../../manuals/en/23_integracion_experimentos.md)
+[Source](../../../terraworkbench_core/terrain_analysis.py) · [Chapter](../../manuals/en/23_integration_experiments.md)
 
 ### automatic_hillshade_z
 
@@ -6774,7 +6774,7 @@ Correlation measures spatial association and does not assign anomaly age.
 
 Finite DEM rectangular-prism terrain term; optional Harmonica engine.
 
-[Source](../../../terraworkbench_core/terrain_gravity.py) · [Chapter](../../manuals/en/12_terreno_isostasia.md)
+[Source](../../../terraworkbench_core/terrain_gravity.py) · [Chapter](../../manuals/en/12_terrain_isostasy.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -6797,7 +6797,7 @@ Return the finite DEM terrain term (mGal) at explicit gravity stations.
 
 Single native tree-walk implementation; Numba is imported only on execution.
 
-[Source](../../../terraworkbench_core/terrain_tree_walk.py) · [Chapter](../../manuals/en/12_terreno_isostasia.md)
+[Source](../../../terraworkbench_core/terrain_tree_walk.py) · [Chapter](../../manuals/en/12_terrain_isostasy.md)
 
 ### get_builder
 
@@ -6820,7 +6820,7 @@ Editorial implementation note; not a new scientific validation.
 
 Shared text-table import settings for previews, paging and processing.
 
-[Source](../../../terraworkbench_core/text_import.py) · [Chapter](../../manuals/en/04_importacion.md)
+[Source](../../../terraworkbench_core/text_import.py) · [Chapter](../../manuals/en/04_importing.md)
 
 ### inspect_text
 
@@ -6892,7 +6892,7 @@ operator also supports external covariance propagation W*C*W.T.
 
 Generic polygon/grid sampling; missing and subcell features are explicit.
 
-[Source](../../../terraworkbench_core/vector_grid_audit.py) · [Chapter](../../manuals/en/23_integracion_experimentos.md)
+[Source](../../../terraworkbench_core/vector_grid_audit.py) · [Chapter](../../manuals/en/23_integration_experiments.md)
 
 ### polygon_samples
 
@@ -6926,7 +6926,7 @@ SEG-Y/GPR format support, sensor response removal or an interpreted model.
 Missing samples must be handled explicitly; finite input is required except
 where an interpolation operation deliberately creates an unsupported mask.
 
-[Source](../../../terraworkbench_core/waveform_processing.py) · [Chapter](../../manuals/en/22_ondas_sondeos.md)
+[Source](../../../terraworkbench_core/waveform_processing.py) · [Chapter](../../manuals/en/22_waves_soundings.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -7050,7 +7050,7 @@ Optional LAS 1.2/2.0 text exchange with retained curve/header metadata.
 No datum or unknown curve-unit inference. This is not DLIS/LIS/NMR support.
 lasio is optional and never imported while discovering Core operations.
 
-[Source](../../../terraworkbench_core/well_log_io.py) · [Chapter](../../manuals/en/22_ondas_sondeos.md)
+[Source](../../../terraworkbench_core/well_log_io.py) · [Chapter](../../manuals/en/22_waves_soundings.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |
@@ -7088,7 +7088,7 @@ Conservative, deterministic links between existing continuation lineaments.
 Coordinates and continuation heights use metres in a declared projected CRS.
 No interpolation across NoData, continuation or source-depth inversion occurs.
 
-[Source](../../../terraworkbench_core/worms.py) · [Chapter](../../manuals/en/31_lineamientos.md)
+[Source](../../../terraworkbench_core/worms.py) · [Chapter](../../manuals/en/31_lineaments.md)
 
 | Operation | Function | Domain | Optional extra |
 | --- | --- | --- | --- |

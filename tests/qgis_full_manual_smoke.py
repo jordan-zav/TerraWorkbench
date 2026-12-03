@@ -167,6 +167,7 @@ def check_reader(app, folder, network):
         for chapter in reader.chapters:
             reader.set_chapter_id(chapter["file"][:2])
             assert reader.current_path.parent.name == locale
+            assert reader.current_path.name == chapter.get("localized_files", {}).get(locale, chapter["file"])
             assert reader.browser.toPlainText().strip()
         reader.set_chapter_id("01")
         for width in (800, 950, 1400):
@@ -188,15 +189,15 @@ def check_reader(app, folder, network):
     assert reader.current_path.name == "README.md"
     reader.open_link(QUrl("../pt/fuentes.md"))
     assert reader.locale_combo.currentData() == "pt"
-    assert reader.current_path.name == "fuentes.md"
+    assert reader.current_path.name == "fontes.md"
     reader.open_link(QUrl("../en/29_lineamientos.md"))
     assert reader.locale == "en"
-    assert reader.current_path.name == "29_lineamientos.md"
+    assert reader.current_path.name == "29_lineaments.md"
     reader.open_link(QUrl("31_lineamientos.md"))
-    assert reader.current_path.name == "31_lineamientos.md"
+    assert reader.current_path.name == "31_lineaments.md"
     assert reader.chapter_combo.currentData() == "31"
     reader.open_link(QUrl("29_visor_inversiones.md"))
-    assert reader.current_path.name == "29_visor_inversiones.md"
+    assert reader.current_path.name == "29_inversion_viewer.md"
     assert reader.chapter_combo.currentData() == "29"
     assert language() == "es"
     before = reader.current_path
@@ -238,7 +239,8 @@ def check_packaged_guides(reader, network, folder):
     expected = sorted(p.relative_to(source_guides) for p in source_guides.rglob("*.md"))
     assert len(expected) > 40
     assert sorted(p.relative_to(packaged_guides) for p in packaged_guides.rglob("*.md")) == expected
-    assert not any(p.suffix.lower() in (".png", ".jpg", ".jpeg", ".svg") for p in packaged_guides.rglob("*"))
+    assert (packaged_guides / "assets/transect/qgis-linked-en.png").is_file()
+    assert (packaged_guides / "assets/potential_structure/walkthrough-links-en.png").is_file()
     reader.hide()
     with patch.object(full_manual.QDesktopServices, "openUrl") as opened:
         for relative in expected:

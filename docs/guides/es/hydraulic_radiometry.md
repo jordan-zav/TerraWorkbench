@@ -2,6 +2,12 @@
 
 [English](../en/hydraulic_radiometry.md) · [Português](../pt/hydraulic_radiometry.md) · [Índice de flujos](README.md)
 
+## Descarga los datos y empieza
+
+1. **Hydraulic.** Abre el [visor de datos geofísicos de NRCan (Seequent DAP)](https://geophysical-data.canada.ca/Portal/Search) y busca **Hydraulic**, proyecto **413**, parte **6**. En el visor elige **GDB Point Data – Final** para obtener **BC_2004_G_Hydraulic - GDB Point Data - Final.gdb**. La ficha de catálogo identifica el levantamiento. Los archivos numéricos se obtienen en el visor.
+2. Sigue la [exportación GX y preparación de los CSV](../../datasets/nrcan_hydraulic.es.md) para generar **Hydraulic.csv** y **Hydraulic-1Hz.csv**. Crea un proyecto de levantamiento en TerraWorkbench e importa **Hydraulic.csv** en el paso 1.
+3. **Comparación Tellus A9.** [Descarga el ZIP XYZ](https://gsi.geodata.gov.ie/downloads/Geophysics/Data/GSI_Tellus_A9_RAD_DATA_2022.zip) y las [grillas oficiales](https://gsi.geodata.gov.ie/downloads/Geophysics/Data/GSI_Tellus_A9_RAD_GRIDS_2022.zip). Abre **RAD_A9_2022_WEB.XYZ** como **secciones Geosoft XYZ** en EPSG:2157, según las [instrucciones de importación de Tellus](../../datasets/gsi_tellus_a9.es.md); usa las grillas oficiales en la comparación.
+
 Sigue el levantamiento Hydraulic de NRCan desde las ventanas instrumentales hasta el mapa conectado K–eTh–eU. Las capturas de QGIS 3.44.12 usan el levantamiento real. Descarga la GDB original y prepara ambos CSV antes de empezar. [Datos de Hydraulic y preparación](../../datasets/nrcan_hydraulic.es.md#download-and-prepare-hydraulic-radiometry) · [Referencia Tellus A9](../../datasets/gsi_tellus_a9.es.md)
 
 ## 1. Importar la navegación y las observaciones gamma

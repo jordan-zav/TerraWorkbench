@@ -1,6 +1,6 @@
 # 1. Qué es TerraWorkbench y cómo empezar
 
-[English](../en/01_inicio.md) · [Español](../es/01_inicio.md) · [Português](../pt/01_inicio.md)
+[English](../en/01_getting_started.md) · [Español](../es/01_inicio.md) · [Português](../pt/01_inicio.md)
 
 ## Propósito y alcance
 
