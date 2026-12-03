@@ -31,8 +31,9 @@ def choose_profile(widgets, core, x_m, arrays, units, parent=None, locale="en", 
         ("observed_magnetic_nt", "nt", ("Observed anomaly (nT)", "Anomalía observada (nT)", "Anomalia observada (nT)")),
     ):
         box = widgets.QComboBox()
-        box.addItem(tr("Flat z=0" if key == "z" else "None", "Plano z=0" if key == "z" else "Ninguno",
-                       "Plano z=0" if key == "z" else "Nenhum"), None)
+        absent = (tr("Flat z=0", "Plano z=0", "Plano z=0") if key == "z"
+                  else tr("None", "Ninguno", "Nenhum"))
+        box.addItem(absent, None)
         for name in arrays:
             if str(units.get(name, "")).strip().lower() == unit:
                 box.addItem(f"{name} ({units[name]})", name)

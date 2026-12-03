@@ -21,10 +21,10 @@ import scipy
 # id: module, function, domain, related backlog candidate, optional extra.
 _OPERATIONS = {
     "potential.profile_forward": (
-        "potential_forward", "forward_profile", "space", "POT-2D", None,
+        "potential_forward", "forward_profile", "space", "POT-10", None,
     ),
     "magnetic.polygon_forward": (
-        "potential_forward", "polygon_magnetic_2d", "space", "POT-2D", None,
+        "potential_forward", "polygon_magnetic_2d", "space", "POT-10", None,
     ),
     "gravity.polygon_forward": (
         "gravity_profiles",

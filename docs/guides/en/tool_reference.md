@@ -6,7 +6,7 @@ Follow the numbered stages. Quality checks may require returning to acquisition 
 
 ![Tool reference by workflow stage](../images/workflow_stages.svg)
 
-144 registered tools; 55 are also available in Filter Stack. Each filter has one entry with both access paths.
+146 registered tools; 55 are also available in Filter Stack. Each filter has one entry with both access paths.
 
 ## 1. Import and organize
 
@@ -1073,6 +1073,18 @@ Replaces each valid cell by the median within a disk of pixel-radius r; radius o
 | When to use | After locating isolated grid spikes, suppress them before derivative calculation while comparing narrow targets with the original. |
 | Risk or common error | A circular median can remove real isolated targets; pixel radius is not a physical cutoff wavelength. |
 
+### Connect GRAV/MAG continuation worms
+
+Links lineaments at adjacent declared continuation heights and flags multiple or crossing candidates.
+
+| Field | Details |
+|---|---|
+| Location | Processing > TerraWorkbench > Potential structure > Connect GRAV/MAG continuation worms |
+| Inputs | Line layer in a projected metre CRS, height field, reference frame, complete height list and link tolerances. |
+| Outputs | GeoPackage with lines, candidate links and audit records. Geometry Z stores continuation height. |
+| When to use | Review multiscale GRAV or MAG edges from MIRAGE and check which associations persist. |
+| Risk or common error | Declare empty levels explicitly so connections cannot cross unobserved scales. |
+
 ### Cosine roll-off high-pass
 
 Complements a cosine low-pass ramp between the long and short wavelength limits.
@@ -1702,6 +1714,18 @@ Tracks MIRAGE edge responses across a sequence of upward-continuation heights.
 ## 8. Depth and inversion
 
 ![Depth and inversion](../images/en-stage-08.png)
+
+### 2D GRAV–MAG profile model…
+
+Edits a polygon cross-section and compares modelled gravity and magnetic curves with profile observations.
+
+| Field | Details |
+|---|---|
+| Location | Raster > TerraWorkbench > 2D GRAV–MAG profile model… |
+| Inputs | Metric receiver profile, body vertices and contrasts, section azimuth and inducing magnetic field. |
+| Outputs | Preview and export of predicted and observed curves, residuals, bodies and a reloadable recipe. |
+| When to use | Explore the effect of changing 2D bodies while holding the profile observations fixed. |
+| Risk or common error | The magnetic response assumes induction and bodies extend indefinitely perpendicular to the section. |
 
 ### 3D gravity density inversion (SimPEG)
 

@@ -94,6 +94,16 @@ def domain_label(domain):
 
 # Titles are authored, not inferred by replacing pieces of API identifiers.
 OPERATION_TITLES = {
+    "potential.profile_forward": (
+        "2D GRAV–MAG profile modelling",
+        "Modelado de perfiles GRAV–MAG 2D",
+        "Modelagem de perfis GRAV–MAG 2D",
+    ),
+    "magnetic.polygon_forward": (
+        "Induced magnetic response of 2D polygons",
+        "Respuesta magnética inducida de polígonos 2D",
+        "Resposta magnética induzida de polígonos 2D",
+    ),
     "gravity.polygon_forward": (
         "2D polygon gravity",
         "Gravedad de polígonos 2D",
@@ -683,6 +693,7 @@ OPERATION_TITLES = {
 CHAPTER_BY_FAMILY = {
     "magnetic": "magnetics",
     "structural": "gridding",
+    "structure": "depth",
     "depth": "depth",
     "sp": "electrical",
     "radiometry": "radiometry",

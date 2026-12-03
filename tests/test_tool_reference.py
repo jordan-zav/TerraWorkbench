@@ -47,7 +47,7 @@ def test_reference_rejects_uncovered_and_retired_tools(tmp_path, monkeypatch, mu
 
 def test_guides_and_manual_resolve_local_links():
     from scripts.check_documentation import local_targets
-    from scripts.package_plugin import package_files
+    from scripts.package_plugin import PLUGIN_FILES, package_files
     from scripts.public_files import read_manifest
 
     packaged = set(package_files())
@@ -55,11 +55,22 @@ def test_guides_and_manual_resolve_local_links():
     guides = ROOT / "docs/guides"
     assert set(guides.rglob("*.md")) <= packaged
     guide_metadata = set(guides.rglob("*.json"))
-    assert guide_metadata.isdisjoint(packaged)
+    offline_examples = {
+        guides / "assets/potential_structure" / f"walkthrough-{name}"
+        for name in ("lines.json", "profile.json", "werner.tif")
+    }
+    for model in ("A", "B"):
+        offline_examples.update((guides / f"assets/transect/example/{model}").glob("*"))
+    assert offline_examples <= packaged
+    assert (guide_metadata - offline_examples).isdisjoint(packaged)
     assert {path.relative_to(ROOT).as_posix() for path in guide_metadata} <= manifest
-    assert not any(
-        guides in path.parents and path.suffix not in {".md", ".txt"}
-        for path in packaged
+    allowed_images = {
+        path for folder in ("potential_structure", "transect")
+        for path in (guides / "assets" / folder).glob("*.png")
+    } | {ROOT / name for name in PLUGIN_FILES if name.startswith("docs/guides/images/")
+         and name.endswith(".png")}
+    assert {path for path in packaged if guides in path.parents and path.suffix not in {".md", ".txt"}} == (
+        offline_examples | allowed_images
     )
     for folder in (ROOT / "docs/guides", ROOT / "docs/manuals"):
         for path in folder.rglob("*.md"):

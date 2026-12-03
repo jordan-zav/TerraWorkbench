@@ -6,7 +6,7 @@ Seguir as etapas numeradas. O controle de qualidade pode exigir retorno à aquis
 
 ![Referência de ferramentas por etapa](../images/workflow_stages.svg)
 
-144 ferramentas registradas; 55 também estão disponíveis na pilha de filtros. Cada filtro possui uma entrada com ambos os caminhos de acesso.
+146 ferramentas registradas; 55 também estão disponíveis na pilha de filtros. Cada filtro possui uma entrada com ambos os caminhos de acesso.
 
 ## 1. Importar e organizar
 
@@ -1047,6 +1047,18 @@ Multiplica respostas Butterworth passa-altas e passa-baixas para conservar compr
 | Quando usar | Isolar uma escala intermediária de anomalias após interpolar e antes de comparar mapas de contatos. |
 | Risco ou erro comum | Inverter os cortes de comprimento de onda ou elevar demais a ordem deforma a banda desejada. |
 
+### Conectar worms GRAV/MAG por altura
+
+Vincula lineamentos em alturas de continuação adjacentes declaradas e sinaliza candidatos múltiplos ou cruzados.
+
+| Campo | Detalhe |
+|---|---|
+| Localização | Processing > TerraWorkbench > Estrutura de potenciais > Conectar worms GRAV/MAG por altura |
+| Entradas | Camada de linhas em CRS projetado em metros, campo e referencial de altura, lista de níveis e tolerâncias. |
+| Saídas | GeoPackage com linhas, vínculos candidatos e auditoria. Z armazena a altura de continuação. |
+| Quando usar | Revise bordas GRAV ou MAG multiescala do MIRAGE e confira quais associações persistem. |
+| Risco ou erro comum | Declare os níveis vazios para impedir associações através de escalas sem observações. |
+
 ### Continuação descendente — estabilizada
 
 Continua um campo potencial para baixo com ganho espectral exponencial limitado e um estabilizador Butterworth passa-baixas.
@@ -1762,6 +1774,18 @@ Executa inversão de suscetibilidade ou vetor magnético a partir de observaçõ
 | Saídas | Modelo e diagnósticos salvos; canais previsto e residual alinhados por linha (nT). |
 | Quando usar | Após aceitar observações magnéticas corrigidas e incertezas, ajustar o modelo da receita antes de revisar seções e canais residuais. |
 | Risco ou erro comum | Esta etapa aceita suscetibilidade ou MVI magnéticas, não gravidade; cotas absolutas ou sigma errados alteram diagnósticos. |
+
+### Modelo de perfil GRAV–MAG 2D…
+
+Edita uma seção de polígonos e compara curvas gravimétricas e magnéticas calculadas com as observações do perfil.
+
+| Campo | Detalhe |
+|---|---|
+| Localização | Raster > TerraWorkbench > Modelo de perfil GRAV–MAG 2D… |
+| Entradas | Perfil de receptores em metros, vértices e contrastes dos corpos, azimute e campo magnético indutor. |
+| Saídas | Prévia e exportação de curvas calculadas e observadas, resíduos, corpos e receita para reabrir. |
+| Quando usar | Explore o efeito de editar corpos 2D mantendo as observações do perfil. |
+| Risco ou erro comum | A resposta magnética pressupõe indução e os corpos têm extensão infinita perpendicular à seção. |
 
 ## 9. Saída e mapas
 

@@ -4076,7 +4076,7 @@
     {
       "module": "operations",
       "chapter": "25_api_workflows.md",
-      "source_sha256": "5cc2af943bd2f55fd2889c982ce27996433bfeea35a3aeac0921c166d74d5d13",
+      "source_sha256": "66a7b7960c3dcc3ecb09de2cc5de0b86557d95459cdbe10ca6bf0c4b80142a75",
       "description": "Discoverable standalone operations, lazy engines and execution provenance.\n\nOnly actual implemented operations are registered. Backlog links identify\nrelated proposals, NOT completion of every requirement in that proposal.\nMetadata feeds the process centre and its explicit advanced Core console.",
       "summary": "Discoverable standalone operations, lazy engines and execution provenance.",
       "definitions": [

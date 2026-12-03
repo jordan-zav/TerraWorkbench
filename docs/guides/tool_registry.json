@@ -124,6 +124,13 @@
         "group": "Gravity corrections and anomalies"
       },
       {
+        "key": "processing:ConnectWormsAlgorithm",
+        "id": "terraworkbench:connect_continuation_worms",
+        "name": "Connect GRAV/MAG continuation worms",
+        "catalog": false,
+        "group": "Potential structure"
+      },
+      {
         "key": "processing:ResidualEnhancementAlgorithm",
         "id": "terraworkbench:continuation_residual",
         "name": "Residual — Field minus upward continuation",
@@ -779,6 +786,10 @@
       {
         "key": "menu:lineaments_action",
         "name": "MIRAGE lineaments"
+      },
+      {
+        "key": "menu:potential_forward_action",
+        "name": "2D GRAV–MAG profile model…"
       }
     ]
   },
@@ -905,6 +916,13 @@
         "name": "08 Anomalía de Bouguer completa — terrestre",
         "catalog": false,
         "group": "Correcciones y anomalías gravimétricas"
+      },
+      {
+        "key": "processing:ConnectWormsAlgorithm",
+        "id": "terraworkbench:connect_continuation_worms",
+        "name": "Conectar worms GRAV/MAG por altura",
+        "catalog": false,
+        "group": "Estructura de potenciales"
       },
       {
         "key": "processing:ResidualEnhancementAlgorithm",
@@ -1562,6 +1580,10 @@
       {
         "key": "menu:lineaments_action",
         "name": "Lineamientos MIRAGE"
+      },
+      {
+        "key": "menu:potential_forward_action",
+        "name": "Modelo de perfil GRAV–MAG 2D…"
       }
     ]
   },
@@ -1688,6 +1710,13 @@
         "name": "08 Anomalia Bouguer completa — terrestre",
         "catalog": false,
         "group": "Correções e anomalias gravimétricas"
+      },
+      {
+        "key": "processing:ConnectWormsAlgorithm",
+        "id": "terraworkbench:connect_continuation_worms",
+        "name": "Conectar worms GRAV/MAG por altura",
+        "catalog": false,
+        "group": "Estrutura de potenciais"
       },
       {
         "key": "processing:ResidualEnhancementAlgorithm",
@@ -2345,6 +2374,10 @@
       {
         "key": "menu:lineaments_action",
         "name": "Lineamentos MIRAGE"
+      },
+      {
+        "key": "menu:potential_forward_action",
+        "name": "Modelo de perfil GRAV–MAG 2D…"
       }
     ]
   },
@@ -2364,19 +2397,20 @@
     "algorithms/magnetic_filters.py": "bb1c7d6e76a71a8d9a6eb2ffe77fafc483f33a27cb2831417e0755c0a429d175",
     "algorithms/magnetic_transforms.py": "f537e5eb7a2abdd8f25c4caa1f6c2760cb45c18bbee984c74a50684213cb904c",
     "algorithms/microleveling.py": "ee436cbbe0c4e1b730286b5eacd977f36987010094b78166f1ac015563174db4",
+    "algorithms/potential_structure.py": "8402aba0f9621af3c1828d87f4d05fc7625f11d5161937f2afd288553beaded1",
     "algorithms/preprocessing.py": "2f63a0a9418ea13f31e10d0ba6e859d6ad683afba1724d57d80ba115b7b6e359",
     "algorithms/radiometric_survey.py": "19fdbaedc9463abaec56528aabad11f7ae311c3816ddf39c48622560c8fc1cbe",
     "algorithms/radiometry.py": "a8c291bc20e71cded7780f50759d51ce162d5f78e0b800dac815994ef9a96885",
     "algorithms/sinc_interpolation.py": "afc4b427913ad0cf353eb5b68d2b00af3783b6ca6f6d1561ceb92dee3c153456",
-    "algorithms/source_depth.py": "cdd0bf5d8186cc84a456e02c8daff01d6d6d9ca1e3fec3084a821f7d9ef57442",
+    "algorithms/source_depth.py": "5737e8921bb35d5fa17030612b27da652c5b10b61692a4786f559b4645125cda",
     "algorithms/spatial_filters.py": "bdface1fa3b0ca86f30de4d587ab5ce85cc2ffa8c62ee1d8d7421cf1dda57bbc",
     "algorithms/spectral_filters.py": "f22e9494851f685d00130d5879b93ef48e11c812231d54879a9a21cc2ce9f567",
     "algorithms/survey_corrections.py": "a58ca783827b99b4bb7458fa16c1f3ae01e18d40a54ab0d8592280076b345303",
     "algorithms/survey_gridding.py": "98b8238c97b433c5f60c0fcdd98d783da9bee3b175b54e1f13bbccfb79ce1bb9",
     "algorithms/survey_job.py": "5d0ae874a6a93ed4a712269c2857a5806587ac0d19351ca3b09f9979911947ce",
     "algorithms/transforms.py": "767b95f9291501400de5dfae332a6f4cc573433f01ad225a4dd21fa5622509aa",
-    "qgis_plugin/plugin.py": "a109be65273b70ec594827d8a1978df6c41be589359d4a3ac22db2bdd199f3e6",
-    "qgis_plugin/provider.py": "e6b52274b3c0d77046f7e8c1356b6160f69233e01b622472689de748bca96ccc",
+    "qgis_plugin/plugin.py": "2052a62db3d2a8186e67f92e2edd5611c04661a5661e39ecb649aae19f58d468",
+    "qgis_plugin/provider.py": "c58a5576208474d214b811b1ccd6a106003f7095bcd0047197258ca8b6c366bc",
     "terraworkbench_core/database_operations.py": "a79f2eb31557730cddd8d33f209422fbc83abb86bed6b1147dee844b546a49a6",
     "terraworkbench_core/survey_job_radiometry.py": "70e941e5f655e69b2b7e88f7ea072aea870902b560d6d6e9b2dfaeb369616ab9",
     "terraworkbench_core/survey_jobs.py": "9e6ecd8070149f23c60b8485ff8d6689269db06615174fce2f88ba277b0c4350",

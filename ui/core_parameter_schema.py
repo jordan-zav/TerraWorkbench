@@ -40,6 +40,9 @@ BASE_LABELS = {
     "robustness_runs": ("Robustness run overrides (JSON)", "Corridas de robustez (JSON)", "Execuções de robustez (JSON)"),
     "horizontal_tolerance": ("Grouping horizontal tolerance (m)", "Tolerancia horizontal de agrupación (m)", "Tolerância horizontal de agrupamento (m)"),
     "vertical_tolerance": ("Grouping vertical tolerance (m)", "Tolerancia vertical de agrupación (m)", "Tolerância vertical de agrupamento (m)"),
+    "recipe": ("Profile recipe (JSON)", "Receta de perfil (JSON)", "Receita de perfil (JSON)"),
+    "susceptibility_si": ("Susceptibility contrasts (SI)", "Contrastes de susceptibilidad (SI)", "Contrastes de suscetibilidade (SI)"),
+    "profile_azimuth_deg": ("Profile azimuth from true north (°)", "Azimut del perfil desde el norte verdadero (°)", "Azimute do perfil a partir do norte verdadeiro (°)"),
     "runs": ("Supporting runs", "Corridas de soporte", "Execuções de suporte"),
     "lines": ("Line records by height", "Registros de líneas por altura", "Registros de linhas por altura"),
     "height_frame": ("Height reference frame", "Marco de altura", "Referencial de altura"),
@@ -1785,6 +1788,7 @@ def field_kind(operation_id, parameter):
         "inclination",
         "declination",
         "field_nt",
+        "profile_azimuth_deg",
         "minimum_distance_m",
     ):
         return "number"

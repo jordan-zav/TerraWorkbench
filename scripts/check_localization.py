@@ -63,6 +63,7 @@ def audit_data_catalogues():
         "ui/knowledge_content.py",
         "ui/knowledge_methods.py",
         "ui/lineament_text.py",
+        "ui/inversion_transect.py",
     ):
         tree = ast.parse((ROOT / name).read_text(encoding="utf-8"))
         for node in ast.walk(tree):
@@ -109,7 +110,15 @@ def audit():
     ):
         if path.name == "ui/i18n.py":
             continue
-        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8-sig"))):
+        tree = ast.parse(path.read_text(encoding="utf-8-sig"))
+        local_captions = next(
+            (ast.literal_eval(node.value) for node in tree.body
+             if path.name == "inversion_transect.py" and isinstance(node, ast.Assign)
+             and any(isinstance(target, ast.Name) and target.id == "CAPTIONS"
+                     for target in node.targets)),
+            {},
+        )
+        for node in ast.walk(tree):
             if not isinstance(node, ast.Call) or not node.args:
                 continue
             name = (
@@ -145,6 +154,8 @@ def audit():
                 if len(args) >= 3 and all(len(v) == 1 for v in direct[:3]):
                     translations = [v[0] for v in direct[:3]]
                     triple_count += 1
+                elif name == "tr" and len(args) == 1 and source in local_captions:
+                    translations = local_captions[source]
                 else:
                     spanish = catalog["_ES"].get(source)
                     if len(direct) == 2 and len(direct[1]) == len(sources):
@@ -155,7 +166,7 @@ def audit():
                     if not value:
                         errors.append(f"{where}: missing authored {locale}: {source}")
                     elif "\ufffd" in value or placeholders(value) != placeholders(
-                        source
+                        translations[0]
                     ):
                         errors.append(
                             f"{where}: invalid text/placeholders in {locale}: {source}"

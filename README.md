@@ -23,7 +23,7 @@ The 1.2.0 release connects acquisition roles, clocks and heights, map-based QC f
 - Native QGIS 3D inversion scenes: bounded isosurfaces, sampled voxel centers, MVI arrows, mesh bounds, terrain and movable sections. Persistent GeoPackage scenes, cancellable tasks and explicit display exaggeration preserve canonical model values and coordinates.
 - The Filter Stack offers 55 catalogued tools, including apparent susceptibility, flight-line decorrugation and a matched filter for shallow/deep source separation, with documented assumptions and limits. Directional DWT and live previews complement the filter stack.
 - Oasis-style survey databases with tools for Geosoft XYZ section import, immutable channel versions, persistent formats/units, channel operations, line renumbering/reversal/clipping/resampling, projected distance/speed and channel-labelled CSV reports. Proprietary GDB access remains optional and separately licensed.
-- Reference for 144 tools in English, Spanish and Portuguese, updated guides and runnable notebooks. The standalone terraworkbench 1.3.0 distribution retains the terraworkbench_core import, stable API facade and CLI.
+- Reference for 146 tools in English, Spanish and Portuguese, updated guides and runnable notebooks. The standalone terraworkbench 1.3.0 distribution retains the terraworkbench_core import, stable API facade and CLI.
 - Perceptual color ramps, shared physical color state across 2D/3D and GeoRamp, P2–P98 defaults and signed MVI limits, editable histogram limits, compact units and independent terrain opacity. Display changes preserve original arrays; 3D lifecycle and cancellation have been hardened.
 
 

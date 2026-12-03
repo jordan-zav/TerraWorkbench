@@ -5642,6 +5642,69 @@
         "when": "Compare proporções de radioelementos com suporte suficiente.",
         "risk": "Denominadores baixos ou lacunas reduzem o suporte. Confira quais limiares foram atingidos."
       }
+    },
+    "processing:ConnectWormsAlgorithm": {
+      "stage": 6,
+      "algorithm_id": "terraworkbench:connect_continuation_worms",
+      "filter_stack": false,
+      "en": {
+        "name": "Connect GRAV/MAG continuation worms",
+        "path": "Processing > TerraWorkbench > Potential structure > Connect GRAV/MAG continuation worms",
+        "description": "Links lineaments at adjacent declared continuation heights and flags multiple or crossing candidates.",
+        "inputs": "Line layer in a projected metre CRS, height field, reference frame, complete height list and link tolerances.",
+        "outputs": "GeoPackage with lines, candidate links and audit records. Geometry Z stores continuation height.",
+        "when": "Review multiscale GRAV or MAG edges from MIRAGE and check which associations persist.",
+        "risk": "Declare empty levels explicitly so connections cannot cross unobserved scales."
+      },
+      "es": {
+        "name": "Conectar worms GRAV/MAG por altura",
+        "path": "Processing > TerraWorkbench > Estructura de potenciales > Conectar worms GRAV/MAG por altura",
+        "description": "Vincula lineamientos en alturas de continuación adyacentes declaradas y marca candidatos múltiples o cruzados.",
+        "inputs": "Capa de líneas en un CRS proyectado en metros, campo y marco de altura, lista completa de niveles y tolerancias.",
+        "outputs": "GeoPackage con líneas, candidatos y auditoría. Z guarda la altura de continuación.",
+        "when": "Revisa bordes GRAV o MAG multiescala de MIRAGE y comprueba qué asociaciones persisten.",
+        "risk": "Declara los niveles vacíos para impedir asociaciones a través de escalas sin observaciones."
+      },
+      "pt": {
+        "name": "Conectar worms GRAV/MAG por altura",
+        "path": "Processing > TerraWorkbench > Estrutura de potenciais > Conectar worms GRAV/MAG por altura",
+        "description": "Vincula lineamentos em alturas de continuação adjacentes declaradas e sinaliza candidatos múltiplos ou cruzados.",
+        "inputs": "Camada de linhas em CRS projetado em metros, campo e referencial de altura, lista de níveis e tolerâncias.",
+        "outputs": "GeoPackage com linhas, vínculos candidatos e auditoria. Z armazena a altura de continuação.",
+        "when": "Revise bordas GRAV ou MAG multiescala do MIRAGE e confira quais associações persistem.",
+        "risk": "Declare os níveis vazios para impedir associações através de escalas sem observações."
+      }
+    },
+    "menu:potential_forward_action": {
+      "stage": 8,
+      "filter_stack": false,
+      "en": {
+        "name": "2D GRAV–MAG profile model…",
+        "path": "Raster > TerraWorkbench > 2D GRAV–MAG profile model…",
+        "description": "Edits a polygon cross-section and compares modelled gravity and magnetic curves with profile observations.",
+        "inputs": "Metric receiver profile, body vertices and contrasts, section azimuth and inducing magnetic field.",
+        "outputs": "Preview and export of predicted and observed curves, residuals, bodies and a reloadable recipe.",
+        "when": "Explore the effect of changing 2D bodies while holding the profile observations fixed.",
+        "risk": "The magnetic response assumes induction and bodies extend indefinitely perpendicular to the section."
+      },
+      "es": {
+        "name": "Modelo de perfil GRAV–MAG 2D…",
+        "path": "Ráster > TerraWorkbench > Modelo de perfil GRAV–MAG 2D…",
+        "description": "Edita una sección de polígonos y compara curvas gravimétricas y magnéticas calculadas con observaciones del perfil.",
+        "inputs": "Perfil de receptores en metros, vértices y contrastes de cuerpos, azimut y campo magnético inductor.",
+        "outputs": "Vista y exportación de curvas calculadas y observadas, residuos, cuerpos y receta para reabrir.",
+        "when": "Explora el efecto de editar cuerpos 2D manteniendo las observaciones del perfil.",
+        "risk": "La respuesta magnética supone inducción y los cuerpos se prolongan indefinidamente perpendicularmente a la sección."
+      },
+      "pt": {
+        "name": "Modelo de perfil GRAV–MAG 2D…",
+        "path": "Raster > TerraWorkbench > Modelo de perfil GRAV–MAG 2D…",
+        "description": "Edita uma seção de polígonos e compara curvas gravimétricas e magnéticas calculadas com as observações do perfil.",
+        "inputs": "Perfil de receptores em metros, vértices e contrastes dos corpos, azimute e campo magnético indutor.",
+        "outputs": "Prévia e exportação de curvas calculadas e observadas, resíduos, corpos e receita para reabrir.",
+        "when": "Explore o efeito de editar corpos 2D mantendo as observações do perfil.",
+        "risk": "A resposta magnética pressupõe indução e os corpos têm extensão infinita perpendicular à seção."
+      }
     }
   }
 }
