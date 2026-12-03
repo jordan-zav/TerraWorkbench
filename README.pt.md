@@ -8,14 +8,14 @@ A Pilha de filtros inclui Prévia ao vivo: editar parâmetros ou mover o mapa at
 TerraWorkbench admite GeoRamp opcional para ajustar interativamente paletas científicas, cores e histogramas. As rampas integradas funcionam sem ele. Ajustar cores (GeoRamp) abre a camada de prévia ou entrada. Se estiver ausente, Instalar GeoRamp abre o gerenciador de complementos e o processamento continua disponível. Instalações por ZIP podem exigir instalar GeoRamp separadamente.
 
 [![Estado do código](https://img.shields.io/badge/status-source%20checkout-475569)](#project-status)
-[![Versão 1.3.1](https://img.shields.io/badge/version-1.3.1-2563eb)](metadata.txt)
+[![Versão 1.3.2](https://img.shields.io/badge/version-1.3.2-2563eb)](metadata.txt)
 [![QGIS 3.44–3.x](https://img.shields.io/badge/QGIS-3.44%E2%80%933.x-589632?logo=qgis&logoColor=white)](metadata.txt)
 [![Python Core ≥3.10; inversão ≥3.11](https://img.shields.io/badge/Python-Core%203.10%2B%20%7C%20inversion%203.11%2B-3776ab)](pyproject.toml)
 [![Dependências 2D](https://img.shields.io/badge/2D-requirements%2Fbase.txt-3776ab)](requirements/base.txt)
 [![Licença: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-0f766e)](LICENSE)
 </div>
 
-A versão **1.3.1** inclui pacotes coordenados de QGIS, Core e Desktop. Consulte as [notas da versão](docs/releases/1.3.1.pt.md).
+A versão **1.3.2** inclui pacotes coordenados de QGIS, Core e Desktop. Consulte as [notas da versão](docs/releases/1.3.2.pt.md).
 
 A versão 1.2.0 conecta papéis de aquisição, relógios e alturas, controle de qualidade cartográfico com indicadores, correções magnéticas encadeadas, calibrações aceitas de defasagem e rumo, nivelamento e canais de resultados versionados. Adiciona compensação UAV multissensor, seções de inversão com revisão guiada do ajuste, Euler/Werner/SPI a partir de camadas, modelos de mapas, lineamentos com MIRAGE 1.4.1 externo opcional, DWT direcional e diagnóstico funcional de dependências. A distribuição independente é terraworkbench 1.2.0.post1, com o módulo <code>terraworkbench_core</code>, interface estável terraworkbench_core.api e comando terraworkbench.
 
@@ -23,7 +23,7 @@ A versão 1.2.0 conecta papéis de aquisição, relógios e alturas, controle de
 - Vista 3D nativa do QGIS para inversões: isosuperfícies limitadas, centros de voxels amostrados, setas MVI, limites da malha, terreno e cortes móveis. Cenas GeoPackage persistentes, tarefas canceláveis e exagero visual explícito preservam valores e coordenadas canônicos.
 - A Pilha de filtros oferece 55 ferramentas catalogadas, incluindo susceptibilidade aparente, decorrugação de faixas de voo e filtro casado para separar fontes rasas/profundas, com hipóteses e limites documentados. DWT direcional e prévias complementam a pilha de filtros.
 - Bancos de levantamentos do tipo Oasis com ferramentas para importação de seções XYZ Geosoft, versões imutáveis de canais, formatos/unidades persistentes, operações de canal, renumeração/inversão/recorte/reamostragem de linhas, distância/velocidade projetada e relatórios CSV com canal e unidades. O acesso GDB proprietário continua opcional e requer licença separada.
-- Referência de 146 ferramentas em inglês, espanhol e português, guias atualizados e cadernos executáveis. A distribuição independente terraworkbench 1.3.1 mantém o módulo <code>terraworkbench_core</code>, a interface estável da API e a CLI.
+- Referência de 146 ferramentas em inglês, espanhol e português, guias atualizados e cadernos executáveis. A distribuição independente terraworkbench 1.3.2 mantém o módulo <code>terraworkbench_core</code>, a interface estável da API e a CLI.
 - Rampas perceptuais, estado físico de cor comum 2D/3D e GeoRamp, padrões P2–P98 e limites MVI com sinal, histograma editável, unidades compactas e opacidade independente do terreno. Alterações visuais preservam as matrizes originais; cancelamento e ciclo de vida 3D foram reforçados.
 
 
@@ -259,7 +259,7 @@ As coordenadas devem ser projetadas em metros; a declinação magnética geográ
 
 ### Core independente
 
-A distribuição independente terraworkbench 1.3.1 usa o módulo <code>terraworkbench_core</code> sem QGIS nem Qt. A interface compatível é terraworkbench_core.api, com CLI terraworkbench. O plugin inclui a mesma implementação numérica. Exportação nativa e orquestração do anfitrião têm dependências separadas. Ver [escopo do Core](docs/guides/scientific_core.md) e instalação pip abaixo.
+A distribuição independente terraworkbench 1.3.2 usa o módulo <code>terraworkbench_core</code> sem QGIS nem Qt. A interface compatível é terraworkbench_core.api, com CLI terraworkbench. O plugin inclui a mesma implementação numérica. Exportação nativa e orquestração do anfitrião têm dependências separadas. Ver [escopo do Core](docs/guides/scientific_core.md) e instalação pip abaixo.
 
 ### Idiomas da documentação e interface
 
@@ -277,7 +277,7 @@ A partir de uma cópia do repositório, gere o ZIP com o empacotador de lista ex
 python scripts/package_plugin.py
 ~~~
 
-Valida fontes/metadados e cria <code>dist/TerraWorkbench-1.3.1.zip</code>. No QGIS, abra **Complementos → Gerenciar e instalar complementos → Instalar a partir do ZIP** e selecione esse arquivo. A alternativa interativa Windows é <code>scripts/build_dist.bat</code>; solicita uma versão, portanto mantenha a atual se apenas empacotar.
+Valida fontes/metadados e cria <code>dist/TerraWorkbench-1.3.2.zip</code>. No QGIS, abra **Complementos → Gerenciar e instalar complementos → Instalar a partir do ZIP** e selecione esse arquivo. A alternativa interativa Windows é <code>scripts/build_dist.bat</code>; solicita uma versão, portanto mantenha a atual se apenas empacotar.
 
 O instalador Windows atual verifica a descoberta e depois instala/atualiza o perfil ativo:
 

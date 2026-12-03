@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 1.3.2 — 2026-12-03
+
+- Se retiraron las páginas obsoletas y se conservaron las redirecciones de los enlaces antiguos en el lector de QGIS. Los manuales en inglés, español y portugués usan las rutas canónicas de sus capítulos.
+
 ## 1.3.1 — 2026-12-03
 
 Los nombres de los capítulos corresponden al idioma. El lector de QGIS sigue las rutas nuevas y resuelve los enlaces locales anteriores. Los tutoriales de campo ponen la descarga, el archivo de entrada y la primera operación al inicio. Hydraulic y Toodoggone usan el visor de NRCan/Seequent.

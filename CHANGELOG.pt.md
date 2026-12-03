@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 1.3.2 — 2026-12-03
+
+- As páginas obsoletas foram removidas e os redirecionamentos para links antigos foram mantidos no leitor do QGIS. Os manuais em inglês, espanhol e português usam os caminhos canônicos dos capítulos.
+
 ## 1.3.1 — 2026-12-03
 
 Os nomes dos capítulos correspondem ao idioma. O leitor do QGIS segue os caminhos novos e resolve os links locais anteriores. Os tutoriais de campo colocam o download, o arquivo de entrada e a primeira operação no início. Hydraulic e Toodoggone usam o visualizador da NRCan/Seequent.

@@ -70,8 +70,6 @@ Las firmas exhaustivas se generan desde el código. Los docstrings originales co
 
 - [Presentación del proyecto](../../../README.es.md)
 - [Historial de cambios](../../../CHANGELOG.es.md)
-- [Dirección anterior del manual](../../manual_es/README.md)
-- [Dirección histórica del capítulo de lineamientos](29_lineamientos.md)
 - [Datos de ejemplo incluidos](../../../sample_data/README.md)
 
 ## Imágenes y reproducibilidad

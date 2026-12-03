@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.2 — 2026-12-03
+
+- Removed obsolete manual pages and retained redirects for older links inside the QGIS manual reader. The English, Spanish and Portuguese manuals use their canonical chapter paths.
+
 ## 1.3.1 — 2026-12-03
 
 Manual chapter paths now match the language. The QGIS reader follows the new routes and resolves previous local links. Field tutorials put the download, exact input and first operation at the beginning. Hydraulic and Toodoggone use the NRCan/Seequent viewer.

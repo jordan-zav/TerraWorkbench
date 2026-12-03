@@ -8,14 +8,14 @@ The Filter Stack includes Live preview: editing parameters or moving the map upd
 TerraWorkbench supports optional GeoRamp for interactive scientific palettes, colours and histograms. Built-in ramps work without it. Adjust colours (GeoRamp) opens the preview or input layer. When unavailable, Install GeoRamp opens the plugin manager and processing remains available. ZIP installations may need GeoRamp installed separately.
 
 [![Status: source checkout](https://img.shields.io/badge/status-source%20checkout-475569)](#project-status)
-[![Version 1.3.1](https://img.shields.io/badge/version-1.3.1-2563eb)](metadata.txt)
+[![Version 1.3.2](https://img.shields.io/badge/version-1.3.2-2563eb)](metadata.txt)
 [![QGIS 3.44–3.x](https://img.shields.io/badge/QGIS-3.44%E2%80%933.x-589632?logo=qgis&logoColor=white)](metadata.txt)
 [![Python Core ≥3.10; inversion ≥3.11](https://img.shields.io/badge/Python-Core%203.10%2B%20%7C%20inversion%203.11%2B-3776ab)](pyproject.toml)
 [![2D dependencies](https://img.shields.io/badge/2D-requirements%2Fbase.txt-3776ab)](requirements/base.txt)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-0f766e)](LICENSE)
 </div>
 
-Version **1.3.1** is the current release and includes matching QGIS, Core and Desktop builds. See the [release notes](docs/releases/1.3.1.en.md).
+Version **1.3.2** is the current release and includes matching QGIS, Core and Desktop builds. See the [release notes](docs/releases/1.3.2.en.md).
 
 The 1.2.0 release connects acquisition roles, clocks and heights, map-based QC flags, chained magnetic corrections, accepted lag/heading calibrations, leveling and versioned result channels. It adds multisensor UAV compensation, inversion sections with guided fit review, Euler/Werner/SPI from layers, campaign map templates, optional external MIRAGE 1.4.1 lineaments, directional DWT and functional dependency diagnostics. The independent distribution is terraworkbench 1.2.0.post1, imported as terraworkbench_core, with the stable terraworkbench_core.api facade and the terraworkbench command.
 
@@ -23,7 +23,7 @@ The 1.2.0 release connects acquisition roles, clocks and heights, map-based QC f
 - Native QGIS 3D inversion scenes: bounded isosurfaces, sampled voxel centers, MVI arrows, mesh bounds, terrain and movable sections. Persistent GeoPackage scenes, cancellable tasks and explicit display exaggeration preserve canonical model values and coordinates.
 - The Filter Stack offers 55 catalogued tools, including apparent susceptibility, flight-line decorrugation and a matched filter for shallow/deep source separation, with documented assumptions and limits. Directional DWT and live previews complement the filter stack.
 - Oasis-style survey databases with tools for Geosoft XYZ section import, immutable channel versions, persistent formats/units, channel operations, line renumbering/reversal/clipping/resampling, projected distance/speed and channel-labelled CSV reports. Proprietary GDB access remains optional and separately licensed.
-- Reference for 146 tools in English, Spanish and Portuguese, updated guides and runnable notebooks. The standalone terraworkbench 1.3.1 distribution retains the terraworkbench_core import, stable API facade and CLI.
+- Reference for 146 tools in English, Spanish and Portuguese, updated guides and runnable notebooks. The standalone terraworkbench 1.3.2 distribution retains the terraworkbench_core import, stable API facade and CLI.
 - Perceptual color ramps, shared physical color state across 2D/3D and GeoRamp, P2–P98 defaults and signed MVI limits, editable histogram limits, compact units and independent terrain opacity. Display changes preserve original arrays; 3D lifecycle and cancellation have been hardened.
 
 
@@ -258,7 +258,7 @@ Coordinates must be projected in metres; geographic magnetic declination is conv
 
 ### Independent Core
 
-The independent terraworkbench 1.3.1 distribution imports terraworkbench_core without QGIS or Qt. The supported facade is terraworkbench_core.api, with the terraworkbench CLI. The plugin bundles the same numerical implementation. Native export and host orchestration have separate dependencies. See [Core scope](docs/guides/scientific_core.md) and the pip installation section below.
+The independent terraworkbench 1.3.2 distribution imports terraworkbench_core without QGIS or Qt. The supported facade is terraworkbench_core.api, with the terraworkbench CLI. The plugin bundles the same numerical implementation. Native export and host orchestration have separate dependencies. See [Core scope](docs/guides/scientific_core.md) and the pip installation section below.
 
 ### Documentation and interface languages
 
@@ -274,7 +274,7 @@ From a checkout, generate the ZIP with the explicit allowlist packager:
 python scripts/package_plugin.py
 ~~~
 
-This validates source/metadata and creates <code>dist/TerraWorkbench-1.3.1.zip</code>. In QGIS, open **Plugins → Manage and Install Plugins → Install from ZIP** and select that file. The Windows interactive alternative is <code>scripts/build_dist.bat</code>; it asks for a version, so retain the current version when only packaging.
+This validates source/metadata and creates <code>dist/TerraWorkbench-1.3.2.zip</code>. In QGIS, open **Plugins → Manage and Install Plugins → Install from ZIP** and select that file. The Windows interactive alternative is <code>scripts/build_dist.bat</code>; it asks for a version, so retain the current version when only packaging.
 
 The current Windows installer can check discovery, then install/update the active profile:
 
@@ -376,7 +376,7 @@ Mark Jessell's QGIS plugins [GRD_Loader](https://github.com/Loop3D/grd_loader) (
 
 ## Project status
 
-Version **1.2.0** is the current release of the QGIS plugin. The standalone distribution on PyPI is **1.2.0.post1**. The workflows on this page describe the source tree, including work prepared after those releases. Experimental methods retain their documented limits. The 1.2.0 version DOI is [10.5281/zenodo.24729233](https://doi.org/10.5281/zenodo.24729233); [CITATION.cff](CITATION.cff) keeps the concept DOI. Software tests and screenshots do not certify geological recovery. Independent scientific review of the new workflows remains necessary.
+Version **1.2.0** is an earlier release of the QGIS plugin. The standalone distribution on PyPI is **1.2.0.post1**. The workflows on this page describe the source tree, including work prepared after those releases. Experimental methods retain their documented limits. The 1.2.0 version DOI is [10.5281/zenodo.24729233](https://doi.org/10.5281/zenodo.24729233); [CITATION.cff](CITATION.cff) keeps the concept DOI. Software tests and screenshots do not certify geological recovery. Independent scientific review of the new workflows remains necessary.
 
 The [public processing campaign](docs/validation/reports/public_processing_benchmark.md) records pinned inputs and independent numerical references; the [inversion reports](docs/validation/README.md) distinguish execution, convergence and model recovery. Historical QGIS 3.44 smoke checks, Processing/Filter Stack runs and ZIP validation are evidence for their recorded revisions.
 

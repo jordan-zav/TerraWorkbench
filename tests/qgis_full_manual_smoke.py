@@ -190,12 +190,17 @@ def check_reader(app, folder, network):
     reader.open_link(QUrl("../pt/fuentes.md"))
     assert reader.locale_combo.currentData() == "pt"
     assert reader.current_path.name == "fontes.md"
+    reader.open_link(QUrl("../../manual_es/README.md"))
+    assert reader.current_path == ROOT / "docs/manuals/es/README.md"
+    assert reader.locale == "es"
     reader.open_link(QUrl("../en/29_lineamientos.md"))
     assert reader.locale == "en"
-    assert reader.current_path.name == "29_lineaments.md"
-    reader.open_link(QUrl("31_lineamientos.md"))
     assert reader.current_path.name == "31_lineaments.md"
     assert reader.chapter_combo.currentData() == "31"
+    reader.open_link(QUrl("../pt/29_lineamentos.md"))
+    assert reader.current_path.name == "31_lineamentos.md"
+    assert reader.locale == "pt"
+    reader.open_link(QUrl("../en/31_lineaments.md"))
     reader.open_link(QUrl("29_visor_inversiones.md"))
     assert reader.current_path.name == "29_inversion_viewer.md"
     assert reader.chapter_combo.currentData() == "29"

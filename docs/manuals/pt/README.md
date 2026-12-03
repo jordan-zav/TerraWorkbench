@@ -70,8 +70,6 @@ Assinaturas completas são extraídas do código. Docstrings originais preservam
 
 - [Apresentação do projeto](../../../README.pt.md)
 - [Histórico de alterações](../../../CHANGELOG.pt.md)
-- [Endereço anterior do manual](../../manual_es/README.md)
-- [Endereço histórico do capítulo de lineamentos](29_lineamentos.md)
 - [Dados de exemplo incluídos](../../../sample_data/README.md)
 
 ## Imagens e reprodutibilidade

@@ -75,7 +75,7 @@ def check():
     chapters = record["chapters"]
     migrations = json.loads((ROOT / "docs/path_migrations.json").read_text(encoding="utf-8"))
     navigation = {}
-    for chapter in (*[item["file"] for item in chapters], "fuentes.md", "29_lineamientos.md"):
+    for chapter in (*[item["file"] for item in chapters], "fuentes.md"):
         names = {locale: Path(migrations.get(f"docs/manuals/{locale}/{chapter}", chapter)).name
                  for locale in LOCALES}
         navigation.update({(locale, name): names for locale, name in names.items()})

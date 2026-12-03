@@ -70,8 +70,6 @@ Exhaustive signatures are derived from code. Original docstrings retain their te
 
 - [Project overview](../../../README.md)
 - [Release history](../../../CHANGELOG.md)
-- [Previous manual address](../../manual_es/README.md)
-- [Historical lineaments chapter address](29_lineaments.md)
 - [Bundled sample data](../../../sample_data/README.md)
 
 ## Images and reproducibility

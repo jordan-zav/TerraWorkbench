@@ -1491,11 +1491,11 @@
     }
   ],
   "supporting_documents": {
-    "es/README.md": "22073f52449f859b40d0ddf99468d037b5ab41ce9a8449180ed1800f3de16ddf",
+    "es/README.md": "b81bed6208b95be1ab617e36dc1f2fe5a1dbbc16188b7fd2782f4141ffd654a1",
     "es/fuentes.md": "8d60c3d28cd9ae42a5418a86be8cc63e2cb1657500daa67c1c0607e0b3825683",
-    "en/README.md": "358fc71711e821a22d0735b7008eda7a4fc90e8ad72153e8d4ea49c5093d98fc",
+    "en/README.md": "85168297fb709817d66712d72bbbc30da0dd85f318e9cf61562bd88301975075",
     "en/sources.md": "291cb5a3503228a853c1090116ee0f600fb6c07eadaf2e7d1b73c1a0989043a6",
-    "pt/README.md": "103bf7d895c54b2fedd2700f3f3e17494196f6ba44688f428dbd31a8c57909a3",
+    "pt/README.md": "480da696f20088c8647b210fe505c72ce6d50094ee7530915ad5b63d9ed68716",
     "pt/fontes.md": "f665d53250b25f45980a0ccdc2440449d25bbf8d7630a1d45dbea9393c9e7b54"
   }
 }

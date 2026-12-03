@@ -142,7 +142,7 @@
   "docs/manuals/en/30_interpretacion_mapas.md": "docs/manuals/en/30_map_interpretation.md",
   "docs/manuals/en/31_lineamientos.md": "docs/manuals/en/31_lineaments.md",
   "docs/manuals/en/fuentes.md": "docs/manuals/en/sources.md",
-  "docs/manuals/en/29_lineamientos.md": "docs/manuals/en/29_lineaments.md",
+  "docs/manuals/en/29_lineamientos.md": "docs/manuals/en/31_lineaments.md",
   "docs/manuals/pt/02_instalacion.md": "docs/manuals/pt/02_instalacao.md",
   "docs/manuals/pt/04_importacion.md": "docs/manuals/pt/04_importacao.md",
   "docs/manuals/pt/05_bases_canales.md": "docs/manuals/pt/05_bancos_canais.md",
@@ -164,5 +164,9 @@
   "docs/manuals/pt/30_interpretacion_mapas.md": "docs/manuals/pt/30_interpretacao_mapas.md",
   "docs/manuals/pt/31_lineamientos.md": "docs/manuals/pt/31_lineamentos.md",
   "docs/manuals/pt/fuentes.md": "docs/manuals/pt/fontes.md",
-  "docs/manuals/pt/29_lineamientos.md": "docs/manuals/pt/29_lineamentos.md"
+  "docs/manuals/pt/29_lineamientos.md": "docs/manuals/pt/31_lineamentos.md",
+  "docs/manual_es": "docs/manuals/es/README.md",
+  "docs/manuals/en/29_lineaments.md": "docs/manuals/en/31_lineaments.md",
+  "docs/manuals/es/29_lineamientos.md": "docs/manuals/es/31_lineamientos.md",
+  "docs/manuals/pt/29_lineamentos.md": "docs/manuals/pt/31_lineamentos.md"
 }
