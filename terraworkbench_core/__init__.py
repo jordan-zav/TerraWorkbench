@@ -3,4 +3,4 @@
 Import individual modules to avoid loading optional scientific libraries.
 """
 
-__version__ = "1.3.2"
+__version__ = "1.3.3"

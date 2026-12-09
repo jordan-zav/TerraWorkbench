@@ -65,6 +65,18 @@ Al arrastrar un GRD binario de Geosoft a la ventana de QGIS, se agrega como GeoT
 
 Una tabla XYZ irregular necesita un paso de gridding. Un lector de grilla regular no debe rellenar posiciones faltantes ni inventar una resolución. Si faltan filas o columnas, diagnosticarlo explícitamente.
 
+## Arrastrar archivos a QGIS y abrirlos en Desktop
+
+| Elemento | Cómo abrirlo |
+| --- | --- |
+| .grd binario Geosoft | Arrastra uno o varios archivos a QGIS con TerraWorkbench habilitado para importar rasters temporales en secuencia. QGIS abre los formatos Surfer y Esri ASCII con su propio lector. Guarda la capa temporal en un destino permanente si la necesitas después. |
+| .gdb Geosoft | Arrastra el archivo individual a QGIS para iniciar la importación Geosoft (en cola ordenada si sueltas varios). Una carpeta FileGDB sigue el flujo de QGIS/Esri. Si ya existe una copia .twarchive verificada junto al GDB o en el espacio de trabajo, QGIS pregunta si deseas abrirla al instante sin GX o reconvertir el original. |
+| .twarchive / archive.json | Arrastra la carpeta .twarchive o su archive.json a QGIS (o usa **Abrir copia abierta de levantamiento…**) para cargar directamente la copia verificada sin GX. |
+| Grilla .gxf | Arrastra una grilla GXF válida a QGIS con TerraWorkbench habilitado (o elige el archivo en el diálogo de importación de grillas) para convertirla a un GeoTIFF temporal. |
+| .xyz de líneas Geosoft | Arrastra un archivo XYZ de líneas Geosoft a QGIS para abrir la importación al espacio de trabajo, o elige **Base de datos → Importar → Texto, CSV, XYZ o TSV…** y revisa **Secciones XYZ Geosoft** (Line/Tie, tipos y nulos). |
+| viewer_manifest.json | Arrástralo a QGIS (junto al NPZ de inversión) para abrir el **Visor de inversiones** con la geometría y metadatos guardados. |
+| TerraWorkbench Desktop | Arrastra .grd Geosoft, .gdb de archivo único (con detección automática de .twarchive) o .twarchive / archive.json directamente sobre la ventana principal, o usa **Archivo → Abrir ráster…**, la importación del workspace y **Cargar modelo NPZ…**. |
+
 ## Bases externas
 
 Esri FileGDB contiene capas o tablas accesibles mediante el stack geoespacial compatible. La GeoDatabase Geosoft de archivo único utiliza el puente opcional de inventario y exportación. Exportar canales a un formato abierto no significa que el Core procese con el software propietario.

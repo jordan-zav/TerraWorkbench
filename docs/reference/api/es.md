@@ -8,7 +8,7 @@ Documento generado desde el código. Las firmas, IDs y docstrings originales con
 
 [API / CLI](../../manuals/es/25_api_workflows.md#package-api)
 
-123 módulo · 641 definiciones · 124 operaciones registradas.
+123 módulo · 644 definiciones · 124 operaciones registradas.
 
 | Módulo | Capítulo | Definiciones | Operaciones registradas |
 | --- | --- | ---: | ---: |
@@ -91,7 +91,7 @@ Documento generado desde el código. Las firmas, IDs y docstrings originales con
 | process_effect | [23](../../manuals/es/23_integracion_experimentos.md) | 1 | 0 |
 | profile_distance | [06](../../manuals/es/06_perfiles_qc.md) | 1 | 0 |
 | profile_preparation | [06](../../manuals/es/06_perfiles_qc.md) | 3 | 0 |
-| provenance | [07](../../manuals/es/07_nivelacion_gridding.md) | 29 | 0 |
+| provenance | [07](../../manuals/es/07_nivelacion_gridding.md) | 31 | 0 |
 | radial_filters | [09](../../manuals/es/09_fft_espectros.md) | 1 | 1 |
 | radiometric_calibration | [13](../../manuals/es/13_radiometria.md) | 2 | 2 |
 | radiometric_radon | [13](../../manuals/es/13_radiometria.md) | 1 | 1 |
@@ -124,7 +124,7 @@ Documento generado desde el código. Las firmas, IDs y docstrings originales con
 | survey_profile_edits | [05](../../manuals/es/05_bases_canales.md) | 13 | 0 |
 | survey_properties | [05](../../manuals/es/05_bases_canales.md) | 3 | 0 |
 | survey_recipes | [05](../../manuals/es/05_bases_canales.md) | 1 | 0 |
-| survey_store | [05](../../manuals/es/05_bases_canales.md) | 31 | 0 |
+| survey_store | [05](../../manuals/es/05_bases_canales.md) | 32 | 0 |
 | survey_text_import | [04](../../manuals/es/04_importacion.md) | 12 | 0 |
 | terrain_analysis | [23](../../manuals/es/23_integracion_experimentos.md) | 4 | 0 |
 | terrain_gravity | [12](../../manuals/es/12_terreno_isostasia.md) | 2 | 1 |
@@ -4476,6 +4476,21 @@ Return the timing and log information for a history step.
 
 Read database events and optionally expand published job manifests.
 
+### filter_workspace_lineage_graph
+
+    filter_workspace_lineage_graph(graph, channel_filter=None)
+
+Keep paths through a selected channel, excluding branches from its ancestors.
+
+### build_workspace_lineage_graph
+
+    build_workspace_lineage_graph(store, database_id, *, channel_filter=None, product_histories=())
+
+Build a read-only DAG from catalogue versions, job manifests and related products.
+
+Optional portable product histories extend registered branches by shared step
+IDs. Unrelated histories and filename-only matches are ignored.
+
 ### job_scope
 
     job_scope(source, branch, item, full_paths)
@@ -6417,6 +6432,12 @@ Nota editorial basada en la implementación; no equivale a una nueva prueba cien
 Consulta canales y su versión actual para una base. Usar version_id para fijar entradas revisadas; un nombre por sí solo no identifica contenido inmutable.
 
 Nota editorial basada en la implementación; no equivale a una nueva prueba científica.
+
+### SurveyStore.channel_versions
+
+    SurveyStore.channel_versions(self, database_id)
+
+Read the immutable channel versions, including archived channels.
 
 ### SurveyStore.rename_database
 

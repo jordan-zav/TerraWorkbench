@@ -4,12 +4,12 @@
   "source_hash_scheme": "sha256 UTF-8 source with LF newlines",
   "module_count": 123,
   "registered_operation_count": 124,
-  "definition_count": 641,
+  "definition_count": 644,
   "modules": [
     {
       "module": "__init__",
       "chapter": "01_inicio.md",
-      "source_sha256": "cc525410277a6c7e2c0e74a407ae4c45e2efd3023ed2a952cb4c721a5ab028e9",
+      "source_sha256": "2fc0036cbaa7b50683de7346c7edf8297a7edf536dc048192b6fce199fc060c8",
       "description": "Shared scientific kernels, with no QGIS/Qt dependency.\n\nImport individual modules to avoid loading optional scientific libraries.",
       "summary": "Shared scientific kernels, with no QGIS/Qt dependency.",
       "definitions": [],
@@ -4601,13 +4601,13 @@
     {
       "module": "provenance",
       "chapter": "07_nivelacion_gridding.md",
-      "source_sha256": "2d4103daec1643212a84e01d4cc8d6c0f0cdec42b7eaff373196907cd04f9884",
+      "source_sha256": "bdc3e750e363d6f5f9f68b3093db8e02a04413b2051756237302130f0511535c",
       "description": "Portable processing history without GIS host dependencies.",
       "summary": "Portable processing history without GIS host dependencies.",
       "definitions": [
         {
           "name": "now",
-          "line": 37,
+          "line": 38,
           "signature": "now()",
           "description": "Return an ISO 8601 timestamp in UTC.",
           "description_origin": "source_docstring",
@@ -4616,7 +4616,7 @@
         },
         {
           "name": "basename",
-          "line": 42,
+          "line": 43,
           "signature": "basename(path)",
           "description": "Return a portable filename from a Windows or POSIX source.",
           "description_origin": "source_docstring",
@@ -4625,7 +4625,7 @@
         },
         {
           "name": "sanitize",
-          "line": 47,
+          "line": 48,
           "signature": "sanitize(value, *, full_paths=False)",
           "description": "Make host values JSON-safe and remove local identity and absolute paths.",
           "description_origin": "source_docstring",
@@ -4634,7 +4634,7 @@
         },
         {
           "name": "file_reference",
-          "line": 77,
+          "line": 78,
           "signature": "file_reference(path, **details)",
           "description": "Describe an input and hash its bytes when it is a readable file.",
           "description_origin": "source_docstring",
@@ -4643,7 +4643,7 @@
         },
         {
           "name": "step",
-          "line": 93,
+          "line": 94,
           "signature": "step(kind, title, tool='', **fields)",
           "description": "Create one timeline item with default fields for optional evidence.",
           "description_origin": "source_docstring",
@@ -4652,7 +4652,7 @@
         },
         {
           "name": "document",
-          "line": 104,
+          "line": 105,
           "signature": "document(product, steps=(), *, parents=(), software=None, full_paths=False)",
           "description": "Create a product history and merge parent timelines in their supplied order.",
           "description_origin": "source_docstring",
@@ -4661,7 +4661,7 @@
         },
         {
           "name": "validate",
-          "line": 119,
+          "line": 120,
           "signature": "validate(value)",
           "description": "Reject unsupported schemas, malformed steps and duplicate step identifiers.",
           "description_origin": "source_docstring",
@@ -4670,7 +4670,7 @@
         },
         {
           "name": "dumps",
-          "line": 144,
+          "line": 145,
           "signature": "dumps(value, *, pretty=False)",
           "description": "Serialize a validated history as strict JSON.",
           "description_origin": "source_docstring",
@@ -4679,7 +4679,7 @@
         },
         {
           "name": "loads",
-          "line": 150,
+          "line": 151,
           "signature": "loads(payload)",
           "description": "Parse a versioned history from JSON text or bytes.",
           "description_origin": "source_docstring",
@@ -4688,7 +4688,7 @@
         },
         {
           "name": "encode",
-          "line": 155,
+          "line": 156,
           "signature": "encode(value)",
           "description": "Encode large compact payloads with zlib and Base64.",
           "description_origin": "source_docstring",
@@ -4697,7 +4697,7 @@
         },
         {
           "name": "decode",
-          "line": 163,
+          "line": 164,
           "signature": "decode(payload, encoding='json')",
           "description": "Decode a bounded embedded history and validate the document.",
           "description_origin": "source_docstring",
@@ -4706,7 +4706,7 @@
         },
         {
           "name": "sidecar",
-          "line": 175,
+          "line": 176,
           "signature": "sidecar(path)",
           "description": "Return the path to the portable JSON companion.",
           "description_origin": "source_docstring",
@@ -4715,7 +4715,7 @@
         },
         {
           "name": "external",
-          "line": 183,
+          "line": 184,
           "signature": "external(path, **metadata)",
           "description": "Represent an input that has no recorded parent history.",
           "description_origin": "source_docstring",
@@ -4724,7 +4724,7 @@
         },
         {
           "name": "workspace_steps",
-          "line": 190,
+          "line": 191,
           "signature": "workspace_steps(events)",
           "description": "Project existing database evidence into timeline steps in insertion order.",
           "description_origin": "source_docstring",
@@ -4733,7 +4733,7 @@
         },
         {
           "name": "metadata",
-          "line": 210,
+          "line": 211,
           "signature": "metadata(value)",
           "description": "Return the GeoTIFF metadata keys for this history.",
           "description_origin": "source_docstring",
@@ -4742,7 +4742,7 @@
         },
         {
           "name": "read_raster_history",
-          "line": 219,
+          "line": 220,
           "signature": "read_raster_history(path, dataset=None)",
           "description": "Prefer embedded GDAL metadata and fall back to the sibling document.",
           "description_origin": "source_docstring",
@@ -4751,7 +4751,7 @@
         },
         {
           "name": "write_sidecar",
-          "line": 238,
+          "line": 239,
           "signature": "write_sidecar(path, value)",
           "description": "Publish portable JSON by replacing its sibling file after writing.",
           "description_origin": "source_docstring",
@@ -4760,7 +4760,7 @@
         },
         {
           "name": "array_digest",
-          "line": 251,
+          "line": 252,
           "signature": "array_digest(arrays)",
           "description": "Hash stored band bytes in little-endian row-major order.",
           "description_origin": "source_docstring",
@@ -4769,7 +4769,7 @@
         },
         {
           "name": "raster_product",
-          "line": 263,
+          "line": 264,
           "signature": "raster_product(path, *, arrays, unit='', crs='', cell_size=None, name=None)",
           "description": "Describe georeferencing and the hash of the stored raster values.",
           "description_origin": "source_docstring",
@@ -4778,7 +4778,7 @@
         },
         {
           "name": "write_gdal_history",
-          "line": 285,
+          "line": 286,
           "signature": "write_gdal_history(dataset, path, value, *, full_paths=False)",
           "description": "Attach to an already-open output GDAL dataset and write the sibling.",
           "description_origin": "source_docstring",
@@ -4787,7 +4787,7 @@
         },
         {
           "name": "Run",
-          "line": 302,
+          "line": 303,
           "signature": "class Run",
           "description": "One execution, with bounded local logs and a shared identifier for its steps.",
           "description_origin": "source_docstring",
@@ -4796,7 +4796,7 @@
         },
         {
           "name": "Run.__init__",
-          "line": 305,
+          "line": 306,
           "signature": "Run.__init__(self, title, folder=None, *, keep_open=False)",
           "description": "Create a run identifier and start buffering records.",
           "description_origin": "source_docstring",
@@ -4805,7 +4805,7 @@
         },
         {
           "name": "Run.bind",
-          "line": 323,
+          "line": 324,
           "signature": "Run.bind(self, folder)",
           "description": "Select the local log directory and persist buffered records.",
           "description_origin": "source_docstring",
@@ -4814,7 +4814,7 @@
         },
         {
           "name": "Run.write",
-          "line": 334,
+          "line": 335,
           "signature": "Run.write(self, level, message)",
           "description": "Append one UTF-8 record with bounded rotation.",
           "description_origin": "source_docstring",
@@ -4823,7 +4823,7 @@
         },
         {
           "name": "Run.close",
-          "line": 363,
+          "line": 364,
           "signature": "Run.close(self)",
           "description": "Close a retained append handle and allow the run to rotate or finish.",
           "description_origin": "source_docstring",
@@ -4832,7 +4832,7 @@
         },
         {
           "name": "Run.fields",
-          "line": 369,
+          "line": 370,
           "signature": "Run.fields(self)",
           "description": "Return the timing and log information for a history step.",
           "description_origin": "source_docstring",
@@ -4841,7 +4841,7 @@
         },
         {
           "name": "workspace_document",
-          "line": 380,
+          "line": 381,
           "signature": "workspace_document(store, database, *, full_paths=False, include_results=False)",
           "description": "Read database events and optionally expand published job manifests.",
           "description_origin": "source_docstring",
@@ -4849,8 +4849,26 @@
           "summary": "Read database events and optionally expand published job manifests."
         },
         {
+          "name": "filter_workspace_lineage_graph",
+          "line": 456,
+          "signature": "filter_workspace_lineage_graph(graph, channel_filter=None)",
+          "description": "Keep paths through a selected channel, excluding branches from its ancestors.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Keep paths through a selected channel, excluding branches from its ancestors."
+        },
+        {
+          "name": "build_workspace_lineage_graph",
+          "line": 485,
+          "signature": "build_workspace_lineage_graph(store, database_id, *, channel_filter=None, product_histories=())",
+          "description": "Build a read-only DAG from catalogue versions, job manifests and related products.\n\nOptional portable product histories extend registered branches by shared step\nIDs. Unrelated histories and filename-only matches are ignored.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Build a read-only DAG from catalogue versions, job manifests and related products."
+        },
+        {
           "name": "job_scope",
-          "line": 439,
+          "line": 701,
           "signature": "job_scope(source, branch, item, full_paths)",
           "description": "Pass recipe lineage to product writers for the current job step.",
           "description_origin": "source_docstring",
@@ -4859,7 +4877,7 @@
         },
         {
           "name": "job_raster_history",
-          "line": 448,
+          "line": 710,
           "signature": "job_raster_history(path, arrays, crs, cell_size, unit, *, include_step=True)",
           "description": "Build the product history for the current survey job grid.",
           "description_origin": "source_docstring",
@@ -7080,7 +7098,7 @@
     {
       "module": "survey_store",
       "chapter": "05_bases_canales.md",
-      "source_sha256": "312584017483b06b9ea284165d583833af7f1279c762fd006a21ade81b65192e",
+      "source_sha256": "e04d3c166b6579b76af05e379ae417d0f7b81e989f81a4cbfa68b0c1a4c05f42",
       "description": "Standalone versioned, column-selective storage (SQLite catalogue + Parquet).\n\nNo QGIS imports. Original files are read-only inputs; published Parquet files\nare immutable. Catalogue transactions expose complete files only. A crash\nbefore publication can leave an unreferenced file, never a partial channel.",
       "summary": "Standalone versioned, column-selective storage (SQLite catalogue + Parquet).",
       "definitions": [
@@ -7157,8 +7175,17 @@
           "summary": "Read channels and current versions. Use version_id to freeze reviewed input; names alone do not identify immutable content."
         },
         {
-          "name": "SurveyStore.rename_database",
+          "name": "SurveyStore.channel_versions",
           "line": 312,
+          "signature": "SurveyStore.channel_versions(self, database_id)",
+          "description": "Read the immutable channel versions, including archived channels.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Read the immutable channel versions, including archived channels."
+        },
+        {
+          "name": "SurveyStore.rename_database",
+          "line": 322,
           "signature": "SurveyStore.rename_database(self, database_id, name)",
           "description": "Rename the catalogue entry, retaining immutable source paths.",
           "description_origin": "source_docstring",
@@ -7167,7 +7194,7 @@
         },
         {
           "name": "SurveyStore.duplicate_database",
-          "line": 324,
+          "line": 334,
           "signature": "SurveyStore.duplicate_database(self, database_id, name)",
           "description": "Independent catalogue and version history sharing immutable Parquet files.",
           "description_origin": "source_docstring",
@@ -7176,7 +7203,7 @@
         },
         {
           "name": "SurveyStore.delete_archived_database",
-          "line": 359,
+          "line": 369,
           "signature": "SurveyStore.delete_archived_database(self, database_id)",
           "description": "Permanently remove an archived database and its exclusively held versions.",
           "description_origin": "source_docstring",
@@ -7185,7 +7212,7 @@
         },
         {
           "name": "SurveyStore.delete_archived_channel",
-          "line": 363,
+          "line": 373,
           "signature": "SurveyStore.delete_archived_channel(self, database_id, channel)",
           "description": "Remove an archived channel, retaining any shared Parquet file intact.",
           "description_origin": "source_docstring",
@@ -7194,7 +7221,7 @@
         },
         {
           "name": "SurveyStore.archive",
-          "line": 539,
+          "line": 549,
           "signature": "SurveyStore.archive(self, database_id, channel=None, *, archived=True)",
           "description": "Reversible catalogue removal; source files and all versions are retained.",
           "description_origin": "source_docstring",
@@ -7203,7 +7230,7 @@
         },
         {
           "name": "SurveyStore.set_line_type",
-          "line": 566,
+          "line": 576,
           "signature": "SurveyStore.set_line_type(self, database_id, line, kind)",
           "description": "Record an explicit line classification without changing observations.",
           "description_origin": "source_docstring",
@@ -7212,7 +7239,7 @@
         },
         {
           "name": "SurveyStore.history",
-          "line": 654,
+          "line": 664,
           "signature": "SurveyStore.history(self, database_id)",
           "description": "Read database event history. It complements lineage and is not independent evidence of scientific correctness.",
           "description_origin": "authored_manual_note",
@@ -7221,7 +7248,7 @@
         },
         {
           "name": "SurveyStore.record_processing_result",
-          "line": 664,
+          "line": 674,
           "signature": "SurveyStore.record_processing_result(self, database_id, recipe, outputs, *, run_id=None, log=None)",
           "description": "Record a completed Processing run and its workspace-relative outputs.",
           "description_origin": "source_docstring",
@@ -7230,7 +7257,7 @@
         },
         {
           "name": "SurveyStore.channel_pipeline",
-          "line": 686,
+          "line": 696,
           "signature": "SurveyStore.channel_pipeline(self, database_id, channel, limit=200)",
           "description": "Resolve immutable version ancestry, including formulas and aliases.\n\nLabels use current channel names; edges use exact historical version IDs.\nPermanently deleted inputs retain their textual lineage.",
           "description_origin": "source_docstring",
@@ -7239,7 +7266,7 @@
         },
         {
           "name": "SurveyStore.import_file",
-          "line": 731,
+          "line": 741,
           "signature": "SurveyStore.import_file(self, source, name=None, delimiter=',', metadata=None, canceled=None, progress=None, text_options=None)",
           "description": "Import a new database in batches using reviewed text options where supplied. Preserve originals and publish complete data/catalogue; check counts and units afterwards.",
           "description_origin": "authored_manual_note",
@@ -7248,7 +7275,7 @@
         },
         {
           "name": "SurveyStore.append_file",
-          "line": 932,
+          "line": 942,
           "signature": "SurveyStore.append_file(self, database_id, path, *, text_options=None, canceled=None, progress=None, allow_missing_channels=False)",
           "description": "Append aligned observations and return their count and new version IDs.\n\nSource names must match current channel names. Declare matching units in\ntext column options or Parquet field metadata (unit). Missing channels\nreceive typed nulls only when explicitly allowed.",
           "description_origin": "source_docstring",
@@ -7257,7 +7284,7 @@
         },
         {
           "name": "SurveyStore.batches",
-          "line": 1147,
+          "line": 1157,
           "signature": "SurveyStore.batches(self, database_id, names, batch_size=BATCH_SIZE, filters=None, canceled=None, *, row_key=None, expected_versions=None, scanned=None)",
           "description": "Only selected columns plus filter columns are read. Row order is stable.\n\nThe optional scanned callback receives the cumulative unfiltered row count.\nFilters are membership tests, e.g. {'line': ['L1', 'L2']}. They scan\ntheir selected columns; this is not yet a spatial or line index.",
           "description_origin": "source_docstring",
@@ -7266,7 +7293,7 @@
         },
         {
           "name": "SurveyStore.publish_channels",
-          "line": 1182,
+          "line": 1192,
           "signature": "SurveyStore.publish_channels(self, database_id, values, *, units, inputs, provenance, max_bytes=256 * 1024 ** 2, canceled=None)",
           "description": "Atomically publish row-aligned numerical outputs and exact input versions.\n\ninputs maps channel names to the versions actually used by the caller.\nNew outputs cannot replace any channel. NaN is stored as null; infinities\nare errors. Publication checks versions again under the catalogue lock.",
           "description_origin": "source_docstring",
@@ -7275,7 +7302,7 @@
         },
         {
           "name": "SurveyStore.derive",
-          "line": 1343,
+          "line": 1353,
           "signature": "SurveyStore.derive(self, database_id, output_name, expression, unit='', canceled=None, progress=None, *, expected_versions=None, reused_from=None, new_channel_only=False)",
           "description": "Calculate a formula as a derived version with unit/dependencies. expected_versions checks reviewed inputs; new_channel_only can require a new name.",
           "description_origin": "authored_manual_note",
@@ -7284,7 +7311,7 @@
         },
         {
           "name": "SurveyStore.filter_channel",
-          "line": 1455,
+          "line": 1465,
           "signature": "SurveyStore.filter_channel(self, database_id, channel, output_name, options, canceled=None, progress=None, *, expected_versions=None, reused_from=None)",
           "description": "Filter one channel into a new immutable channel, with full provenance.",
           "description_origin": "source_docstring",
@@ -7293,7 +7320,7 @@
         },
         {
           "name": "SurveyStore.correct_magnetic",
-          "line": 1578,
+          "line": 1588,
           "signature": "SurveyStore.correct_magnetic(self, database_id, value, time_channel, track, sensor, options, prefix='mag', time_scale=1.0, azimuth=None, base_time=None, base_value=None, base_reference=None, canceled=None)",
           "description": "Atomically publish magnetic correction terms with version provenance.\n\ntime_scale converts the survey time channel to seconds. Base arrays must\nalready be seconds on the same clock. Bounded to three million rows.",
           "description_origin": "source_docstring",
@@ -7302,7 +7329,7 @@
         },
         {
           "name": "SurveyStore.level_lines",
-          "line": 1701,
+          "line": 1711,
           "signature": "SurveyStore.level_lines(self, database_id, value_channel, line_channel, crossovers, correction_name, corrected_name, outlier_sigma=4.5, canceled=None, progress=None)",
           "description": "Solve crossover constants and atomically publish correction/value channels.\n\nCrossovers are explicit (traverse, tie, residual) observations supplied by\nthe crossover backend. Their hash, constants, QC and input version IDs\nare saved; original channels and active coordinates are untouched.",
           "description_origin": "source_docstring",
@@ -7311,7 +7338,7 @@
         },
         {
           "name": "SurveyStore.magnetic_grid_pipeline",
-          "line": 1834,
+          "line": 1844,
           "signature": "SurveyStore.magnetic_grid_pipeline(self, database_id, template_path, x, y, line, correction, options, sample_step_cells=4.0, sigma_cells=2.0, input_precision='float64', canceled=None)",
           "description": "Database correction channels -> template -> versioned magnetic products.\n\nGDAL is loaded only on demand; no GUI is constructed or accessed.",
           "description_origin": "source_docstring",
@@ -7320,7 +7347,7 @@
         },
         {
           "name": "SurveyStore.rename_channel",
-          "line": 1871,
+          "line": 1881,
           "signature": "SurveyStore.rename_channel(self, database_id, old, new, unit=None)",
           "description": "Change channel name and optional unit label. Metadata relabelling does not numerically convert values; physical conversion must be an explicit transformation.",
           "description_origin": "authored_manual_note",
@@ -7329,7 +7356,7 @@
         },
         {
           "name": "SurveyStore.duplicate_channel",
-          "line": 1890,
+          "line": 1900,
           "signature": "SurveyStore.duplicate_channel(self, database_id, source_name, output_name)",
           "description": "Zero-copy alias of one immutable version; future versions are independent.",
           "description_origin": "source_docstring",
@@ -7338,7 +7365,7 @@
         },
         {
           "name": "SurveyStore.configure_geometry",
-          "line": 1920,
+          "line": 1930,
           "signature": "SurveyStore.configure_geometry(self, database_id, x, y, crs, *, line=None)",
           "description": "Associate X/Y channels and CRS definition with the catalogue, without reprojection or elevation transformation.",
           "description_origin": "authored_manual_note",
@@ -7347,7 +7374,7 @@
         },
         {
           "name": "SurveyStore.reproject_coordinates",
-          "line": 1944,
+          "line": 1954,
           "signature": "SurveyStore.reproject_coordinates(self, database_id, x, y, source_crs, target_crs, output_x, output_y, transform, unit='', details=None, canceled=None, progress=None)",
           "description": "Publish a transformed XY pair and active geometry in one transaction.\n\ntransform receives finite NumPy XY arrays and returns two arrays. Null\npairs remain null; malformed/nonfinite coordinates abort the operation.\nThe caller supplies and validates the CRS engine, not this storage layer.",
           "description_origin": "source_docstring",
@@ -7356,7 +7383,7 @@
         },
         {
           "name": "SurveyStore.export_csv",
-          "line": 2074,
+          "line": 2084,
           "signature": "SurveyStore.export_csv(self, database_id, names, destination, filters=None, canceled=None, progress=None)",
           "description": "Batch-export chosen columns to a new destination with optional row filters. Preserve recipe/CRS/units separately if the CSV consumer cannot retain them.",
           "description_origin": "authored_manual_note",

@@ -1,10 +1,15 @@
 """TerraWorkbench Desktop workbench shell and survey workflow integration."""
 
+from hashlib import sha256
 import json
 from pathlib import Path
+import re
+import subprocess
+import sys
+from tempfile import gettempdir, mkdtemp
 
 import numpy as np
-from PySide6.QtCore import QRectF, QStandardPaths, Qt
+from PySide6.QtCore import QRectF, QStandardPaths, Qt, QTemporaryDir, QTimer
 from PySide6.QtGui import QAction, QColor, QPainterPath, QPalette, QPen, QPixmap, QTransform
 from PySide6.QtWidgets import (
     QComboBox, QDockWidget, QFileDialog, QGraphicsScene, QGraphicsView, QInputDialog,
@@ -41,6 +46,15 @@ from .workflows.inversion_studio import DepthEstimationDialog, Inversion3DDialog
 from .workflows.potential_structure import PotentialStructureDialog
 from .workflows.knowledge_dialog import KnowledgeBaseDialog
 from .workflows.survey_job_studio import ConnectedJobStudioDialog
+
+
+from importlib import import_module
+
+try:
+    from qgis_plugin import geosoft_grid, grid_drop
+except ImportError:
+    geosoft_grid = import_module(__package__ + "._resources.qgis_plugin.geosoft_grid")
+    grid_drop = import_module(__package__ + "._resources.qgis_plugin.grid_drop")
 
 
 class _Map(QGraphicsView):
@@ -235,6 +249,12 @@ class TerraWorkbenchMainWindow(QMainWindow):
         self.workspace_task.completed.connect(self._workspace_ready)
         self.workspace_task.failed.connect(self._message)
         self.workspace_task.progress.connect(self._message)
+        self._drop_queue = grid_drop.SequentialDropQueue(
+            lambda callback: QTimer.singleShot(0, callback), lambda: self.workspace_task.busy,
+        )
+        self.workspace_task.busy_changed.connect(self._drop_queue.resume)
+        self._drop_raster_dir = None
+        self.setAcceptDrops(True)
 
         self.map = map_canvas.MapCanvasWidget(self) if map_canvas else _Map()
         self.map.setObjectName("mapCanvas")
@@ -504,6 +524,141 @@ class TerraWorkbenchMainWindow(QMainWindow):
         except (ValueError, AttributeError, TypeError) as error:
             self._message(error)
 
+    @staticmethod
+    def _drop_paths(mime):
+        for url in mime.urls():
+            if url.isLocalFile():
+                yield Path(url.toLocalFile())
+
+    def _drop_callback(self, path):
+        if path.suffix.casefold() == ".grd" and path.is_file():
+            return self._open_dropped_grid
+        if grid_drop.is_geosoft_gdb(path) or grid_drop.is_open_archive(path):
+            return self._open_dropped_survey
+        return None
+
+    def dragEnterEvent(self, event):
+        if any(self._drop_callback(path) for path in self._drop_paths(event.mimeData())):
+            event.acceptProposedAction()
+        else:
+            super().dragEnterEvent(event)
+
+    def dropEvent(self, event):
+        handled = False
+        for path in self._drop_paths(event.mimeData()):
+            callback = self._drop_callback(path)
+            if callback is not None:
+                self._drop_queue.enqueue(callback, path)
+                handled = True
+        if handled:
+            event.acceptProposedAction()
+        else:
+            super().dropEvent(event)
+
+    def _open_dropped_grid(self, path):
+        if grid_drop.is_geosoft_grd(path):
+            try:
+                import rasterio
+
+                try:
+                    with rasterio.open(path):
+                        pass
+                except rasterio.errors.RasterioIOError:
+                    path = self._convert_dropped_grid(path)
+            except (ImportError, OSError, ValueError, RuntimeError) as error:
+                self._message(error)
+                return
+        self.open_raster(path)
+
+    def _convert_dropped_grid(self, path):
+        from harmonica import load_oasis_montaj_grid
+
+        east, north, values, dx, dy = geosoft_grid.regular_grid(load_oasis_montaj_grid(path))
+        bounds = (east[0] - dx / 2, north[-1] - dy / 2, east[-1] + dx / 2, north[0] + dy / 2)
+        epsg = re.search(r"\d{4,6}", geosoft_grid.read_sidecar_metadata(path).get("EPSG", ""))
+        if self._drop_raster_dir is None:
+            self._drop_raster_dir = QTemporaryDir(str(Path(gettempdir()) / "terraworkbench-grids-XXXXXX"))
+        if not self._drop_raster_dir.isValid():
+            raise OSError(self._drop_raster_dir.errorString())
+        folder = mkdtemp(dir=self._drop_raster_dir.path())
+        return raster_io.save_scalar_geotiff(
+            Path(folder) / f"{path.stem}.tif", values, bounds, f"EPSG:{epsg.group()}" if epsg else "",
+        )
+
+    def _open_dropped_survey(self, path):
+        from terraworkbench_core.gdb_archive import attach_archive
+
+        app_data = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation))
+        archive_dir = app_data / "GDB archives"
+        workspace = self.store.root if self.store else app_data / "Dropped surveys"
+        is_gdb = grid_drop.is_geosoft_gdb(path)
+
+        def work(canceled, progress):
+            if is_gdb:
+                stat = path.stat()
+                identity = (str(path.resolve()), stat.st_size, stat.st_mtime_ns)
+                cache = archive_dir / sha256(repr(identity).encode("utf-8")).hexdigest()
+                batches = [folder for folder in sorted(cache.glob("*")) if folder.is_dir()]
+                source = grid_drop.find_existing_open_archive(path, batches)
+                if source is None:
+                    progress(translate_labels(
+                        "Converting Geosoft GeoDatabase?", "Convirtiendo GeoDatabase Geosoft?",
+                        "Convertendo GeoDatabase Geosoft?",
+                    ))
+                    source = self._convert_dropped_gdb(path, cache, canceled)
+            else:
+                source = path
+            if canceled():
+                raise InterruptedError("Canceled")
+            progress(translate_labels(
+                "Opening verified survey archive?", "Abriendo copia verificada del levantamiento?",
+                "Abrindo c?pia verificada do levantamento?",
+            ))
+            if source.is_file():
+                source = source.parent
+            target = app_data / "Dropped surveys" if source.resolve() == workspace.resolve() else workspace
+            store = api.SurveyStore(target, create=True)
+            database = attach_archive(store, source, canceled=canceled)
+            return {"store": store, "database": database}
+
+        self.workspace_task.start(work)
+
+    @staticmethod
+    def _convert_dropped_gdb(path, destination, canceled):
+        bridge = repository_file("qgis_plugin/geosoft_bridge.py")
+        if bridge is None or sys.platform != "win32":
+            raise ValueError(translate_labels(
+                "Open a verified TerraWorkbench archive to use this GDB without Geosoft GX.",
+                "Abra una copia verificada de TerraWorkbench para usar este GDB sin Geosoft GX.",
+                "Abra uma c?pia verificada do TerraWorkbench para usar este GDB sem Geosoft GX.",
+            ))
+        destination.mkdir(parents=True, exist_ok=True)
+        output = Path(mkdtemp(prefix=f"{path.stem}-", dir=destination))
+        command = [sys.executable, str(bridge), "--input", str(path), "--output", str(output), "--open-archive"]
+        with subprocess.Popen(
+            command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, encoding="utf-8",
+            errors="replace", creationflags=subprocess.CREATE_NO_WINDOW,
+        ) as process:
+            while True:
+                try:
+                    _, error = process.communicate(timeout=0.25)
+                    break
+                except subprocess.TimeoutExpired:
+                    if canceled():
+                        process.kill()
+                        process.communicate()
+                        raise InterruptedError("Canceled")
+        archive = output / f"{path.stem}.twarchive"
+        if process.returncode or not grid_drop.is_open_archive(archive):
+            diagnostic = (error or "").strip().splitlines()
+            message = translate_labels(
+                "GDB conversion requires configured Geosoft GX. You can open an existing verified archive.",
+                "La conversi?n de GDB requiere Geosoft GX configurado. Puede abrir una copia verificada existente.",
+                "A convers?o de GDB requer Geosoft GX configurado. Voc? pode abrir uma c?pia verificada existente.",
+            )
+            raise ValueError(f"{message} {diagnostic[-1]}" if diagnostic else message)
+        return archive
+
     def _pick_raster(self):
         path, _ = QFileDialog.getOpenFileName(self, "Raster", "", "GeoTIFF (*.tif *.tiff)")
         if path:
@@ -681,6 +836,7 @@ class TerraWorkbenchMainWindow(QMainWindow):
         self.inversion_dock.raise_()
 
     def closeEvent(self, event):
+        self._drop_queue.clear()
         active = [task for task in [self.workspace_task, self.filters.task, self.viewer.render_task,
                                    *(getattr(dialog, "task", None) for dialog in self.dialogs)]
                   if task and task.busy]

@@ -308,7 +308,7 @@
     "qgis_plugin/campaign_layout.py": "fc572d8d58d1e64ed9041231430072f49e817bc8d8d6fe6d1a6a9aa5efb31d49",
     "qgis_plugin/inversion_layers.py": "7fc8e286be59b86e04bbe018fe98f8397649b509ceb6b16880084f8be7b1ae13",
     "qgis_plugin/inversion_scene.py": "fad1220d776a137adb3221caba76b676f72596019f3685d0f0398406eba73f12",
-    "qgis_plugin/plugin.py": "ba4abb88f1301dffc4622f75148e66bcaa1f2e8a10fe4506df689b3d7c517410",
+    "qgis_plugin/plugin.py": "77ba3947f6ceca8835093f4ecf5f5945d17c44565b82769d36a18e44c2f646ee",
     "qgis_plugin/processing_history.py": "60cb9717b644e5eb97608ecd52b265aede617d2a9d09586977b570bae0da1273",
     "qgis_plugin/survey_compensation_layers.py": "d558dcfe3cdaf0457cbca6e80f17869f624b696c448c95bef8476b8f4f6b12ca",
     "qgis_plugin/survey_map_layers.py": "2cb9a382086504163829c35e596be5407331c7de502695d86192089580b2a764",
@@ -348,9 +348,9 @@
     "ui/survey_profile_widget.py": "ce21ebd53c529d79e2210d907ef26ae082a3641980ee902b580cb046995b7a79",
     "ui/survey_properties_dialog.py": "335539d404101161a567d310c404c2033eb11848987e8265835a8b0eaa37753c",
     "ui/survey_sheet.py": "fa50a536d2957015d9b81b44c36ae3c006a3a4e857019e13308d38db63515807",
-    "ui/survey_workspace_dialog.py": "f8d2dda773fb893e180ec65514c519b8821a952b7add3c274512b815473a6625",
+    "ui/survey_workspace_dialog.py": "a2e841f84bd6ef69ee829bb5e4fadc1d4380636132c9b7dccc114101ab6b67c5",
     "ui/text_import_dialog.py": "a43f108879f714436902514d2f733b372ae482019143e22d211347f2889cc8de",
-    "ui/workflow_dock.py": "ee66d83de379894e950292a4c6cbf30ec8ffb65c932d520b3a7968e50102031a"
+    "ui/workflow_dock.py": "3fa5331c880637ed8a66ac10e362bc16e6707e9cacebd4679ef32950f6881fb3"
   },
   "database_rows": 2304,
   "refresh_provenance": {

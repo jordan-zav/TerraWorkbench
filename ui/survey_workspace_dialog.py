@@ -36,7 +36,7 @@ from qgis.PyQt.QtWidgets import (
     QMenu,
     QMenuBar,
 )
-from qgis.core import QgsProject, QgsCoordinateReferenceSystem
+from qgis.core import QgsProject, QgsCoordinateReferenceSystem, QgsRasterLayer
 
 from ..qgis_plugin.qgis_compat import qt_enum
 from ..compat.survey_store import SurveyStore
@@ -583,6 +583,7 @@ class SurveyWorkspaceDialog(QDialog):
                     self.to_qgis,
                 ),
                 (("History", "Historial", "Histórico"), self.history),
+                (("Workflow graph…", "Grafo de flujo…", "Grafo de fluxo…"), self.workflow_lineage),
                 (
                     (
                         "Coordinates and CRS…",
@@ -976,6 +977,7 @@ class SurveyWorkspaceDialog(QDialog):
         add(base, ("Reproject coordinates…", "Reproyectar coordenadas…", "Reprojetar coordenadas…"),
             lambda: self.coordinates(mode=1), "reproject")
         base.addAction(self._channel_actions["to_qgis"])
+        base.addAction(self._channel_actions["workflow_lineage"])
 
         line = self.workspace_menus["line"]
         add(line, ("Choose line…", "Elegir línea…", "Escolher linha…"), lambda: self.line_selector.showPopup(), "choose_line")
@@ -1010,7 +1012,7 @@ class SurveyWorkspaceDialog(QDialog):
             channel.addAction(self._channel_actions[key])
         add(channel, STRUCTURE_TITLES["format"], lambda: self.database_structure_tool("format"), "db_format")
         add(channel, ("Histogram…", "Histograma…", "Histograma…"), self.channel_histogram, "histogram")
-        for key in ("delete_channel", "restore_channel", "purge_channel", "history", "channel_pipeline"):
+        for key in ("delete_channel", "restore_channel", "purge_channel", "history", "channel_pipeline", "workflow_lineage"):
             channel.addAction(self._channel_actions[key])
 
         tools = self.workspace_menus["tools"]
@@ -2596,6 +2598,26 @@ class SurveyWorkspaceDialog(QDialog):
 
         self.start(run, exported)
 
+    def workflow_lineage(self):
+        selection = self.require_selection(channels=False, single=True)
+        if not selection:
+            return
+        from ..qgis_plugin.processing_history import layer_history
+        from ..terraworkbench_core.provenance import build_workspace_lineage_graph
+        from .workflow_lineage_dialog import WorkflowLineageDialog
+
+        try:
+            histories = (layer_history(layer) for layer in QgsProject.instance().mapLayers().values()
+                         if isinstance(layer, QgsRasterLayer))
+            graph = build_workspace_lineage_graph(
+                self.store, selection[0][0], product_histories=(value for value in histories if value),
+            )
+            dialog = WorkflowLineageDialog(graph, self.store.root, self)
+            dialog.exec()
+            dialog.deleteLater()
+        except Exception as error:
+            self.fail(str(error))
+
     def channel_pipeline(self):
         selection = self.require_selection(single=True)
         if not selection:
@@ -3801,6 +3823,11 @@ class SurveyWorkspaceDialog(QDialog):
                             continue
                         published[key] = path.relative_to(store.root).as_posix()
                     if published:
+                        used_fields = {value for value in actual.values() if isinstance(value, str)}
+                        input_versions = {
+                            name: version for name, version in (versions or {}).items()
+                            if fields.get(name) in used_fields
+                        }
                         recipe = {
                             "algorithm": algorithm.id(),
                             "input": (
@@ -3809,6 +3836,7 @@ class SurveyWorkspaceDialog(QDialog):
                                 if survey_source else package[0].relative_to(store.root).as_posix()
                             ),
                             "filters": filters,
+                            "input_versions": input_versions,
                             "parameters": json.loads(json.dumps(
                                 {key: plain(value) for key, value in actual.items()
                                  if key not in ("INPUT", "SURVEY_SOURCE") and key not in published},

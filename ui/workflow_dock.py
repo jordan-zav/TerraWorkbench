@@ -1172,6 +1172,7 @@ class FilterStackDock(QDockWidget):
 
     languageChanged = pyqtSignal()
     workspaceRequested = pyqtSignal(str, str)
+    dropImportFinished = pyqtSignal()
 
     def __init__(self, parent=None, *, iface=None):
         super().__init__("TerraWorkbench — Filter Stack", parent)
@@ -2694,6 +2695,14 @@ class FilterStackDock(QDockWidget):
             return f"{label} · {percent:.1f}% · {remaining} {minutes}:{seconds:02d}"
         return f"{label} · {percent:.1f}%"
 
+    @property
+    def drop_import_busy(self):
+        return bool(
+            getattr(self, "_gdb_import_active", False)
+            or getattr(self, "_geosoft_process", None) is not None
+            or getattr(self, "_survey_import_count", 0)
+        )
+
     def import_geosoft_gdb(self, source=None, *, choose_destination=False):
         """Ignore repeated import events while a prompt or conversion is active."""
         if getattr(self, "_gdb_import_active", False) or getattr(self, "_geosoft_process", None) is not None:
@@ -2703,6 +2712,7 @@ class FilterStackDock(QDockWidget):
             return self._import_geosoft_gdb(source, choose_destination=choose_destination)
         finally:
             self._gdb_import_active = False
+            self.dropImportFinished.emit()
 
     def _import_geosoft_gdb(self, source=None, *, choose_destination=False):
         if not source:
@@ -2900,6 +2910,14 @@ class FilterStackDock(QDockWidget):
             if finishing:
                 return
             finishing = True
+            try:
+                finish_import(exit_code)
+            finally:
+                self._geosoft_process = None
+                self._geosoft_progress = None
+                self.dropImportFinished.emit()
+
+        def finish_import(exit_code):
             watchdog.stop()
             error_text = (
                 bytes(process.readAllStandardError()).decode(errors="replace").strip()
@@ -2907,9 +2925,7 @@ class FilterStackDock(QDockWidget):
             progress.canceled.disconnect(cancel_process)
             progress.close()
             process.deleteLater()
-            self._geosoft_process = None
-            self._geosoft_progress = None
-            if cancelled:
+            if cancelled or getattr(self, '_tw_disposing', False):
                 return
             from .dependency_dialog import runtime_error_message, show_gx_error
 
@@ -3009,7 +3025,31 @@ class FilterStackDock(QDockWidget):
 
         self._start_gdb_survey_maps(str(archive.parent), [(archive.stem, import_data)])
 
-    def _start_gdb_survey_maps(self, folder, jobs, workspace=None):
+    def import_survey_xyz(self, source):
+        """Review Geosoft sectioned XYZ in the existing survey text wizard."""
+        from .text_import_dialog import TextImportDialog
+        from ..terraworkbench_core.survey_store import available_name
+
+        wizard = TextImportDialog(source, self)
+        try:
+            if wizard.exec() != qt_enum(QDialog, "DialogCode", "Accepted"):
+                return
+            options, metadata = wizard.options, wizard.survey_metadata
+            create_map = wizard.create_map.isChecked()
+        finally:
+            wizard.deleteLater()
+        path = Path(source)
+
+        def import_data(store, canceled, progress):
+            used = {row["name"] for row in store.databases(include_archived=True)}
+            return store.import_file(
+                path, name=available_name(path.stem, used), text_options=options,
+                metadata=metadata, canceled=canceled, progress=progress,
+            )
+
+        self._start_gdb_survey_maps(path.parent, [(path.stem, import_data)], create_map=create_map)
+
+    def _start_gdb_survey_maps(self, folder, jobs, workspace=None, *, create_map=True):
         """Run the existing survey worker for point data from the GDB importers."""
         from qgis.PyQt.QtCore import QSettings
         from .survey_workspace_dialog import (
@@ -3040,6 +3080,9 @@ class FilterStackDock(QDockWidget):
             for name, import_data in jobs:
                 try:
                     database_id = import_data(store, canceled=cancel, progress=import_progress)
+                    if not create_map:
+                        results.append((database_id, name, None, None))
+                        continue
                     metadata = json.loads(next(row["metadata"] for row in store.databases() if row["id"] == database_id))
                     results.append(
                         SurveyWorkspaceDialog._try_survey_map(
@@ -3088,7 +3131,7 @@ class FilterStackDock(QDockWidget):
                         messages.append(f"{name}: {failure}")
                 elif error:
                     messages.append(f"{name}: {error}")
-                else:
+                elif create_map:
                     from .survey_map_dialog import choose_map_channels
                     from ..terraworkbench_core.survey_map import survey_map_channels
 
@@ -3128,9 +3171,18 @@ class FilterStackDock(QDockWidget):
                     'Survey import cancelled.', 'Importación del levantamiento cancelada.',
                     'Importação do levantamento cancelada.'))
 
-        worker.completed.connect(complete)
-        worker.failed.connect(fail)
-        worker.cancelled.connect(report_cancelled)
+        def release_after(callback):
+            def handle(*args):
+                try:
+                    callback(*args)
+                finally:
+                    self._survey_import_count -= 1
+                    self.dropImportFinished.emit()
+            return handle
+
+        worker.completed.connect(release_after(complete))
+        worker.failed.connect(release_after(fail))
+        worker.cancelled.connect(release_after(report_cancelled))
         def update_import_progress(label):
             if not progress.wasCanceled():
                 progress.setLabelText(label)
@@ -3140,6 +3192,7 @@ class FilterStackDock(QDockWidget):
         worker.finished.connect(progress.close)
         worker.finished.connect(progress.deleteLater)
         worker.finished.connect(worker.deleteLater)
+        self._survey_import_count = getattr(self, '_survey_import_count', 0) + 1
         progress.show()
         worker.start()
 

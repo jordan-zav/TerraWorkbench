@@ -45,6 +45,13 @@ A fórmula usa linguagem aritmética restrita. Por exemplo, c("field_nt") − c(
 
 A derivação conserva versões de entrada. Se o conteúdo mudou após a revisão da receita, parar e revisar novamente. Duplicar um canal pode criar alias da mesma versão imutável sem copiar todos os bytes; versões futuras evoluem independentemente.
 
+## Inspecionar o grafo de fluxo do banco
+
+1. Selecione um banco e escolha **Banco de dados → Grafo de fluxo…**. A mesma ação está em **Canal**. Comece com **Todos os canais** para ver o banco, as versões dos canais e as operações que os criaram ou utilizaram.
+2. Siga as setas dos canais de entrada pelas correções e colunas derivadas até as grades publicadas, os filtros e as inversões. As exportações da pilha de filtros e os sombreamentos carregados no projeto QGIS também aparecem quando seu histórico aponta para um produto registrado. Uma inversão de observações pontuais parte de seu canal.
+3. Clique em uma caixa para consultar data e hora, parâmetros, unidades, metadados, saídas e avisos. Abra **Registro** para ler o arquivo associado quando estiver disponível. Use **Ajustar grafo**, o zoom e o arraste do fundo para navegar.
+4. Escolha um canal para seguir sua origem e as operações que consumiram suas versões ou seus derivados. Alterne entre canais para comparar parâmetros e saídas dos fluxos. Para editar ou reutilizar uma receita de canal, use **Pipeline do canal…**.
+
 ## Publicar cálculos externos
 
 publish_channels recebe arrays com o mesmo número de linhas da base, uma unidade por saída, versões exatas dos canais utilizados e procedência com o nome da operação. Os nomes precisam ser novos. As saídas são publicadas juntas em transação; NaN vira nulo, enquanto infinitos ou comprimentos incompatíveis são rejeitados.

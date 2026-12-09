@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.3 — 2026-12-08
+
+- Added queued drag-and-drop import in QGIS and Desktop for Geosoft .gdb (detecting existing verified .twarchive copies without launching GX), .twarchive, .gxf, line .xyz and viewer_manifest.json.
+- Added survey layer context shortcuts to jump straight to the database or profiles, and the interactive database/channel Workflow graph with updated EN/ES/PT documentation.
+
 ## 1.3.2 — 2026-12-03
 
 - Removed obsolete manual pages and retained redirects for older links inside the QGIS manual reader. The English, Spanish and Portuguese manuals use their canonical chapter paths.

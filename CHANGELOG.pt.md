@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 1.3.3 — 2026-12-08
+
+- Adiciona importação por arraste em fila no QGIS e no Desktop para .gdb Geosoft (detectando cópias .twarchive verificadas existentes sem abrir o GX), .twarchive, .gxf, .xyz de linhas e viewer_manifest.json.
+- Inclui atalhos contextuais em camadas de levantamento para abrir direto o banco ou os perfis, e o Grafo de fluxo interativo por banco e canal com documentação atualizada em EN/ES/PT.
+
 ## 1.3.2 — 2026-12-03
 
 - As páginas obsoletas foram removidas e os redirecionamentos para links antigos foram mantidos no leitor do QGIS. Os manuais em inglês, espanhol e português usam os caminhos canônicos dos capítulos.

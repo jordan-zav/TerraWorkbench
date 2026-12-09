@@ -126,11 +126,11 @@
       "file": "04_importacion.md",
       "versions": {
         "es": {
-          "sha256_lf": "e6af18afa10ad330c000933b5592909d8d2c798ac2cd2d3d2c65e47fd13ef5fd",
-          "words": 1860,
-          "sections": 8,
+          "sha256_lf": "c1eb533ad27271ce230adbc092d895596efce9447568f12e66ebc24f53f583ab",
+          "words": 2157,
+          "sections": 9,
           "images": 2,
-          "table_rows": 0,
+          "table_rows": 9,
           "source_modules": [
             "survey_text_import.py",
             "text_import.py"
@@ -145,11 +145,11 @@
           ]
         },
         "en": {
-          "sha256_lf": "ffeab21bacdbccaf826ae1db52e804b014575ad0d844b40c28115292526d888f",
-          "words": 1669,
-          "sections": 8,
+          "sha256_lf": "4bce4511c31040e914c015aaf171e7c9931a62f42a436bae74d984a00031ae3e",
+          "words": 1956,
+          "sections": 9,
           "images": 2,
-          "table_rows": 0,
+          "table_rows": 9,
           "source_modules": [
             "survey_text_import.py",
             "text_import.py"
@@ -164,11 +164,11 @@
           ]
         },
         "pt": {
-          "sha256_lf": "9ba3019288066fbc49abd0fe42f08583ae5e3cd0889f751d8b6ab29ca010ab75",
-          "words": 1789,
-          "sections": 8,
+          "sha256_lf": "85a7bf2fc2dc88e372dbdd201c7994b8ff7074922063de29fd19d749480cac6f",
+          "words": 2088,
+          "sections": 9,
           "images": 2,
-          "table_rows": 0,
+          "table_rows": 9,
           "source_modules": [
             "survey_text_import.py",
             "text_import.py"
@@ -188,9 +188,9 @@
       "file": "05_bases_canales.md",
       "versions": {
         "es": {
-          "sha256_lf": "ef3193422aa6fa01972d46c5417bc2230f2669d0301f0e0fb261e080ff5e32b5",
-          "words": 4300,
-          "sections": 15,
+          "sha256_lf": "3db2faee56c54f48aec32b16f37b9129b785db011c1c3124a04810627884dfe1",
+          "words": 4488,
+          "sections": 16,
           "images": 12,
           "table_rows": 10,
           "source_modules": [
@@ -206,9 +206,9 @@
           "external_urls": []
         },
         "en": {
-          "sha256_lf": "957bff8818ca7b9b2cd8502edc6d1492706f2299a778db3313f4248e9ae92467",
-          "words": 3862,
-          "sections": 15,
+          "sha256_lf": "111f213155ccbd28edb4c9c37177cf69c05785d2065cd20c4d6bbc8616cbb17a",
+          "words": 4020,
+          "sections": 16,
           "images": 12,
           "table_rows": 10,
           "source_modules": [
@@ -224,9 +224,9 @@
           "external_urls": []
         },
         "pt": {
-          "sha256_lf": "d39e92c757bd24efe76485a4bffcb29090848828fdc36fdaecb447df27b498b8",
-          "words": 4090,
-          "sections": 15,
+          "sha256_lf": "be725b382e4c610c6ab9cae227483ec8e14a1dfcf27f50f5cc2fcdc0fe4e909e",
+          "words": 4270,
+          "sections": 16,
           "images": 12,
           "table_rows": 10,
           "source_modules": [

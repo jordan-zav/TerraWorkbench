@@ -1116,6 +1116,9 @@ docs/releases/1.3.1.pt.md
 docs/releases/1.3.2.en.md
 docs/releases/1.3.2.es.md
 docs/releases/1.3.2.pt.md
+docs/releases/1.3.3.en.md
+docs/releases/1.3.3.es.md
+docs/releases/1.3.3.pt.md
 docs/research/PAPER_BACKED_MAGNETIC_METHODS.md
 docs/research/README.md
 docs/research/core_expansion_implementation.md
@@ -1235,6 +1238,7 @@ qgis_plugin/dependency_cleanup.py
 qgis_plugin/gdb_archive_gx.py
 qgis_plugin/georamp.py
 qgis_plugin/geosoft_bridge.py
+qgis_plugin/geosoft_grid.py
 qgis_plugin/geosoft_runtime.py
 qgis_plugin/grid_drop.py
 qgis_plugin/gx_runtime_check.py
@@ -1699,6 +1703,7 @@ tests/test_tutorial_guides_api.py
 tests/test_viewer_exploration.py
 tests/test_waveform_processing.py
 tests/test_well_log_io.py
+tests/test_workflow_lineage.py
 ui/README.md
 ui/__init__.py
 ui/_paths.py
@@ -1761,6 +1766,7 @@ ui/task_history_widget.py
 ui/text_import_dialog.py
 ui/tool_reference_data.json
 ui/workflow_dock.py
+ui/workflow_lineage_dialog.py
 terraworkbench_core/potential_forward.py
 ui/potential_forward_editor.py
 desktop/src/terraworkbench_desktop/potential_forward.py

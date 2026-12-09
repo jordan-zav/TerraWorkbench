@@ -27,7 +27,11 @@ def resources():
     manifest = json.loads((root / sample_manifest).read_text(encoding="utf-8"))
     names += [f"sample_data/synthetic/{name}" for name in manifest["files"]]
     names += ["desktop/README.md"]
-    names += ["ui/potential_forward_editor.py"]
+    names += ["ui/potential_forward_editor.py", "metadata.txt"]
+    names += [f"qgis_plugin/{name}" for name in (
+        "__init__.py", "geosoft_bridge.py", "gdb_archive_gx.py", "geosoft_runtime.py",
+        "gx_runtime_setup.py", "gx_runtime_check.py", "metadata_utils.py", "geosoft_grid.py", "grid_drop.py",
+    )]
     names += [f"docs/guides/potential_forward_{lang}.md" for lang in ("en", "es", "pt")]
     names += [f"docs/guides/images/potential-forward-desktop-{lang}.png" for lang in ("en", "es", "pt")]
     names += ["docs/validation/measured_gradiometry_inventory.md"]

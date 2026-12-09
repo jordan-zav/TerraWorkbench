@@ -2,7 +2,7 @@
 
 [English](INSTALL.md) · [Español](INSTALL.es.md) · [Português](INSTALL.pt.md)
 
-Standalone Qt6 interface using the QGIS-independent TerraWorkbench Core. For version 1.3.2, install the matching Core and Desktop wheels using the installation guide for your language.
+Standalone Qt6 interface using the QGIS-independent TerraWorkbench Core. For version 1.3.3, install the matching Core and Desktop wheels using the installation guide for your language.
 Python 3.10 or newer is required; Python 3.11 or newer is needed for the optional
 inversion and lineaments engines. QGIS is not required.
 

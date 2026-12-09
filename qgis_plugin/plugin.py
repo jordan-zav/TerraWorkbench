@@ -1,8 +1,9 @@
 """QGIS plugin lifecycle."""
 
+from glob import escape
 from pathlib import Path
 
-from qgis.PyQt.QtCore import QSettings, Qt
+from qgis.PyQt.QtCore import QSettings, Qt, QTimer
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QAction
 from qgis.core import Qgis, QgsApplication, QgsProject
@@ -41,6 +42,8 @@ class TerraWorkbenchPlugin:
         self.potential_forward_dialog = None
         self.lineaments_dialog = None
         self.grid_drop_handler = None
+        self._drop_queue = None
+        self._survey_layer_tree = None
         self._scene_save_policy = False
         self._saved_inversion_path = None
 
@@ -63,6 +66,9 @@ class TerraWorkbenchPlugin:
             self.potential_forward_action.triggered.connect(self.show_potential_forward)
             self.iface.addPluginToRasterMenu("TerraWorkbench", self.potential_forward_action)
         self._register_history()
+        if self._survey_layer_tree is None and hasattr(self.iface, "layerTreeView"):
+            self._survey_layer_tree = self.iface.layerTreeView()
+            self._survey_layer_tree.contextMenuAboutToShow.connect(self._add_survey_layer_actions)
         if not self._scene_save_policy:
             project = QgsProject.instance()
             project.writeProject.connect(self._prepare_project_save)
@@ -90,13 +96,7 @@ class TerraWorkbenchPlugin:
                 qt_enum(Qt, "DockWidgetArea", "RightDockWidgetArea"),
                 self.filter_stack_dock,
             )
-            if self.grid_drop_handler is None:
-                from .grid_drop import create_drop_handler
-                dock = self.filter_stack_dock
-                self.grid_drop_handler = create_drop_handler(
-                    lambda path: dock._finish_import(path, temporary=True)
-                )
-                self.iface.registerCustomDropHandler(self.grid_drop_handler)
+            self._register_drops()
             self.filter_stack_action = self.filter_stack_dock.toggleViewAction()
             self.filter_stack_action.setText("TerraWorkbench Filter Stack")
             self.filter_stack_action.setIcon(QIcon(str(BRAND_ICON_PATH)))
@@ -132,11 +132,93 @@ class TerraWorkbenchPlugin:
             self.filter_stack_dock.show()
             profile_icon = QgsApplication.getThemeIcon("/mActionElevationProfile.svg")
             self.profile_action = QAction(profile_icon, "", self.iface.mainWindow())
-            self.profile_action.triggered.connect(self.show_profiles)
+            self.profile_action.triggered.connect(lambda: self.show_profiles())
             self.iface.addPluginToRasterMenu("TerraWorkbench", self.profile_action)
             self.iface.addToolBarIcon(self.profile_action)
             self.iface.mapCanvas().selectionChanged.connect(self._profile_map_selection)
             self.retranslate()
+
+    def _register_drops(self):
+        from functools import partial
+
+        from .grid_drop import SequentialDropQueue, create_drop_handler
+
+        dock = self.filter_stack_dock
+        self._drop_queue = queue = SequentialDropQueue(
+            lambda callback: QTimer.singleShot(0, callback), lambda: dock.drop_import_busy,
+        )
+        dock.dropImportFinished.connect(queue.resume)
+        self.grid_drop_handler = create_drop_handler(
+            partial(queue.enqueue, partial(dock._finish_import, temporary=True)),
+            import_gdb=partial(queue.enqueue, self._open_dropped_gdb),
+            import_archive=partial(queue.enqueue, dock.import_open_archive),
+            import_survey_xyz=partial(queue.enqueue, dock.import_survey_xyz),
+            open_inversion=partial(queue.enqueue, self.show_inversion_viewer),
+        )
+        self.iface.registerCustomDropHandler(self.grid_drop_handler)
+
+    def _open_dropped_gdb(self, path):
+        from qgis.PyQt.QtWidgets import QMessageBox
+
+        from .data_import import temporary_import_root
+        from .grid_drop import find_existing_open_archive
+
+        dock = self.filter_stack_dock
+        stem = Path(path).stem
+        roots = [root for root in (dock._active_work_directory(), temporary_import_root()) if root]
+        search_dirs = roots + [
+            subdir for root in roots for subdir in sorted(root.glob(f"{escape(stem)}-*")) if subdir.is_dir()
+        ]
+        archive = find_existing_open_archive(path, search_dirs)
+        if archive is not None:
+            dialog = QMessageBox(dock)
+            dialog.setWindowTitle("TerraWorkbench")
+            dialog.setText(text(
+                "A verified open archive is available. Open it immediately without GX, or convert the GDB again?",
+                "Hay una copia abierta verificada. ?Desea abrirla de inmediato sin GX o reconvertir el GDB?",
+                "H? uma c?pia aberta verificada. Deseja abri-la agora sem GX ou converter o GDB novamente?",
+            ))
+            dialog.setInformativeText(str(archive.parent))
+            open_copy = dialog.addButton(
+                text("Open copy", "Abrir copia", "Abrir c?pia"),
+                qt_enum(QMessageBox, "ButtonRole", "AcceptRole"),
+            )
+            reconvert = dialog.addButton(
+                text("Convert again", "Reconvertir", "Converter novamente"),
+                qt_enum(QMessageBox, "ButtonRole", "ActionRole"),
+            )
+            dialog.addButton(qt_enum(QMessageBox, "StandardButton", "Cancel"))
+            dialog.setDefaultButton(open_copy)
+            (getattr(dialog, "exec", None) or dialog.exec_)()
+            selected = dialog.clickedButton()
+            dialog.deleteLater()
+            if self.filter_stack_dock is not dock:
+                return
+            if selected == open_copy:
+                dock.import_open_archive(archive)
+                return
+            if selected != reconvert:
+                return
+        dock.import_geosoft_gdb(path)
+
+    def _add_survey_layer_actions(self, menu):
+        from .survey_map_layers import SURVEY_PROPERTY, survey_layer_database
+
+        layer = self._survey_layer_tree.currentLayer()
+        if layer is None or layer.type() != Qgis.LayerType.Vector or not layer.customProperty(SURVEY_PROPERTY, ""):
+            return
+        context = survey_layer_database(QgsProject.instance(), layer)
+        if not context:
+            return
+        survey_menu = menu.addMenu("TerraWorkbench")
+        survey_menu.addAction(
+            text("Open survey database", "Abrir base del levantamiento", "Abrir banco do levantamento"),
+            lambda: self.show_workspace(*context),
+        )
+        survey_menu.addAction(
+            text("Open survey profiles", "Abrir perfiles del levantamiento", "Abrir perfis do levantamento"),
+            lambda: self.show_profiles(*context),
+        )
 
     def show_potential_forward(self):
         from qgis.PyQt import QtWidgets, QtGui, QtCore
@@ -152,6 +234,21 @@ class TerraWorkbenchPlugin:
     def show_inversion_viewer(self, path=None):
         from ..ui.inversion_viewer import InversionViewerDock
         from qgis.core import QgsProject
+        from .grid_drop import INVERSION_MODEL_NAMES
+
+        manifest = None
+        if path and Path(path).name.casefold() == "viewer_manifest.json":
+            manifest = Path(path)
+            models = [manifest.parent / name for name in INVERSION_MODEL_NAMES
+                      if (manifest.parent / name).is_file()]
+            if len(models) != 1:
+                self.iface.messageBar().pushWarning("TerraWorkbench", text(
+                    "The viewer manifest must be beside exactly one inversion model.",
+                    "El manifiesto del visor debe estar junto a un ?nico modelo de inversi?n.",
+                    "O manifesto do visualizador deve estar ao lado de um ?nico modelo de invers?o.",
+                ))
+                return
+            path = models[0]
 
         project = QgsProject.instance()
         if self.inversion_viewer is None:
@@ -168,7 +265,8 @@ class TerraWorkbenchPlugin:
             restored = project.pathResolver().readPath(saved)
             if self.inversion_viewer.model is None or self.inversion_viewer.path != Path(restored):
                 path = restored
-        if path and self.inversion_viewer.open_result_async(path):
+        arguments = (path, manifest) if manifest else (path,)
+        if path and self.inversion_viewer.open_result_async(*arguments):
             project.writeEntry(
                 "TerraWorkbench", "inversionResult",
                 project.pathResolver().writePath(str(Path(path).resolve())),
@@ -320,7 +418,7 @@ class TerraWorkbenchPlugin:
         self.profile_dock.raise_()
         self.profile_dock.plot.setFocus()
 
-    def show_profiles(self):
+    def show_profiles(self, path="", database_id=""):
         from .survey_map_layers import survey_layer_database
         from ..terraworkbench_core.survey_map import survey_map_channels
         from ..terraworkbench_core.survey_store import SurveyStore
@@ -329,7 +427,9 @@ class TerraWorkbenchPlugin:
 
         dock = self._ensure_profile_dock()
         project = QgsProject.instance()
-        active = survey_layer_database(project, getattr(self.iface, "activeLayer", lambda: None)())
+        active = (path, database_id) if path and database_id else survey_layer_database(
+            project, getattr(self.iface, "activeLayer", lambda: None)(),
+        )
         if active and (dock.context is None or (str(dock.context[0]), dock.database) != tuple(active)):
             try:
                 store = SurveyStore(active[0])
@@ -483,6 +583,9 @@ class TerraWorkbenchPlugin:
             self.iface.removeCustomActionForLayerType(self.history_action)
             self.history_action.deleteLater()
             self.history_action = None
+        if self._survey_layer_tree is not None:
+            self._survey_layer_tree.contextMenuAboutToShow.disconnect(self._add_survey_layer_actions)
+            self._survey_layer_tree = None
         if self._scene_save_policy:
             project = QgsProject.instance()
             project.writeProject.disconnect(self._prepare_project_save)
@@ -492,6 +595,9 @@ class TerraWorkbenchPlugin:
         from .inversion_viewer_service import register_viewer
         register_viewer(None)
         if self.grid_drop_handler is not None:
+            self._drop_queue.close()
+            self.filter_stack_dock.dropImportFinished.disconnect(self._drop_queue.resume)
+            self._drop_queue = None
             self.iface.unregisterCustomDropHandler(self.grid_drop_handler)
             self.grid_drop_handler = None
         if self.inversion_viewer is not None:

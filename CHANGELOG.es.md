@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.3.3 — 2026-12-08
+
+- Incorpora importación por arrastre en cola en QGIS y Desktop para .gdb Geosoft (detectando copias .twarchive verificadas existentes sin iniciar GX), .twarchive, .gxf, .xyz de líneas y viewer_manifest.json.
+- Añade accesos contextuales en capas de levantamiento para abrir directo la base o los perfiles, y el Grafo de flujo interactivo por base y canal con documentación actualizada en EN/ES/PT.
+
 ## 1.3.2 — 2026-12-03
 
 - Se retiraron las páginas obsoletas y se conservaron las redirecciones de los enlaces antiguos en el lector de QGIS. Los manuales en inglés, español y portugués usan las rutas canónicas de sus capítulos.

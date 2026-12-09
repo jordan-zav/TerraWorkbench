@@ -2,6 +2,7 @@
 """Portable processing history without GIS host dependencies."""
 
 import base64
+from collections import defaultdict, deque
 from contextlib import contextmanager
 from contextvars import ContextVar
 from datetime import datetime, timezone
@@ -379,7 +380,7 @@ class Run:
 
 def workspace_document(store, database, *, full_paths=False, include_results=False):
     """Read database events and optionally expand published job manifests."""
-    database_row = next(row for row in store.databases() if row["id"] == database)
+    database_row = next(row for row in store.databases(include_archived=True) if row["id"] == database)
     events = store.history(database)
     if not include_results:
         events = [event for event in events if event["action"] != "processing_result"]
@@ -390,10 +391,10 @@ def workspace_document(store, database, *, full_paths=False, include_results=Fal
             continue
         details = item["parameters"]
         for relative in details.get("outputs", {}).values():
-            path = store._path(relative)
-            if path.name != "job.json":
+            if basename(relative) != "job.json":
                 continue
             try:
+                path = store._path(relative)
                 job = json.loads(path.read_text(encoding="utf-8"))
             except (OSError, ValueError):
                 continue
@@ -407,12 +408,19 @@ def workspace_document(store, database, *, full_paths=False, include_results=Fal
                 operation = spec["operation"]
                 timeline.append(step(
                     "job", operation.replace("_", " "), "terraworkbench:survey_job",
+                    id=f"{item['id']}/{spec['id']}",
                     parameters=spec.get("parameters", {}),
                     inputs=[{"name": name} for name in spec["channels"].values()],
                     outputs=[{"name": name} for name in result.get("details", {}).values() if isinstance(name, str)
                              and name.startswith("results/")],
                     started=result.get("started", job.get("created", event["created"])), finished=result.get("finished", event["created"]),
                     run_id=item.get("run_id") or job.get("id", ""), log=item.get("log", ""),
+                    lineage={
+                        "operation": operation, "bindings": spec["channels"],
+                        "input_versions": job["recipe"].get("inputs", {}),
+                        "output_versions": result.get("versions", {}).get("outputs", {}),
+                        "channels": result.get("channels", {}), "details": result.get("details", {}),
+                    },
                 ))
     database_metadata = json.loads(database_row["metadata"])
     archive = database_metadata.get("archive_provenance") or {}
@@ -430,6 +438,260 @@ def workspace_document(store, database, *, full_paths=False, include_results=Fal
             if not entry.get("sha256") and entry.get("name") != original:
                 entry.update(file_reference(entry["name"]))
     return document({"name": database_row["name"], "kind": "database"}, timeline, full_paths=full_paths)
+
+
+def _workflow_kind(operation, default="job"):
+    operation = operation.rsplit(":", 1)[-1]
+    if operation.startswith(("invert", "inversion")):
+        return "inversion"
+    if "hillshade" in operation:
+        return "hillshade"
+    if operation in {"grid", "grid_survey_points", "magnetic_grid_pipeline"}:
+        return "grid"
+    if operation in {"filter", "channel_filter"}:
+        return "filter"
+    return default
+
+
+def filter_workspace_lineage_graph(graph, channel_filter=None):
+    """Keep paths through a selected channel, excluding branches from its ancestors."""
+    if channel_filter is None:
+        return graph
+    forward, backward = defaultdict(list), defaultdict(list)
+    for edge in graph["edges"]:
+        forward[edge["source"]].append(edge["target"])
+        backward[edge["target"]].append(edge["source"])
+
+    def reachable(seeds, links):
+        seen = set(seeds)
+        pending = deque(seeds)
+        while pending:
+            for neighbor in links[pending.popleft()]:
+                if neighbor not in seen:
+                    seen.add(neighbor)
+                    pending.append(neighbor)
+        return seen
+
+    seeds = [node["id"] for node in graph["nodes"]
+             if node["kind"] == "channel" and node["channel"] == channel_filter]
+    kept = {graph["root"]} | reachable(seeds, backward) | reachable(seeds, forward)
+    return {
+        "root": graph["root"],
+        "nodes": [node for node in graph["nodes"] if node["id"] in kept],
+        "edges": [edge for edge in graph["edges"] if {edge["source"], edge["target"]} <= kept],
+    }
+
+
+def build_workspace_lineage_graph(store, database_id, *, channel_filter=None, product_histories=()):
+    """Build a read-only DAG from catalogue versions, job manifests and related products.
+
+    Optional portable product histories extend registered branches by shared step
+    IDs. Unrelated histories and filename-only matches are ignored.
+    """
+    row = next(row for row in store.databases(include_archived=True) if row["id"] == database_id)
+    timeline = workspace_document(store, database_id, full_paths=True, include_results=True)["steps"]
+    root = f"database:{database_id}"
+    nodes, edges = {}, {}
+    products, aliases = {}, {}
+
+    def add(key, kind, title, *, channel=None, parameters=None, metadata=None,
+            timestamp="", outputs=(), warnings=(), log=""):
+        nodes[key] = dict(id=key, kind=kind, title=title, channel=channel,
+                          parameters=parameters or {}, metadata=metadata or {},
+                          timestamp=timestamp, outputs=list(outputs), warnings=list(warnings), log=log)
+
+    def connect(source, target):
+        if source and target and source != target:
+            edges[source, target] = {"source": source, "target": target}
+
+    def register(key, path):
+        if not isinstance(path, str):
+            return
+        try:
+            artifact = store._path(path)
+        except (ValueError, OSError):
+            return
+        products[artifact] = key
+        history = read_raster_history(artifact)
+        if history and history["steps"]:
+            aliases[history["steps"][-1]["id"]] = key
+            return history
+        return None
+
+    db_metadata = json.loads(row["metadata"])
+    add(root, "database", row["name"], timestamp=row["created"], metadata={
+        **db_metadata, "rows": row["rows"], "source": row["source"],
+        "events": [item for item in timeline if item["kind"] in {"source", "database"}],
+    })
+    versions = store.channel_versions(database_id)
+    versions.extend(dict(version, deleted=True) for item in timeline
+                    if item["tool"] == "terraworkbench:delete_archived_channel"
+                    for version in item["parameters"]["versions"])
+    names = {}
+    for version in versions:
+        key, name = version["id"], version["name"]
+        if not version.get("deleted"):
+            names[name] = key
+        channel_provenance = json.loads(version["provenance"])
+        add(key, "channel", name, channel=name, timestamp=version["created"],
+            parameters=channel_provenance.get("parameters"),
+            metadata={**{field: value for field, value in version.items() if field != "provenance"},
+                      "provenance": channel_provenance},
+            outputs=[version["path"]] if version.get("path") else (),
+            warnings=channel_provenance.get("warnings", ()), log=channel_provenance.get("log", ""))
+
+    expansions = {item["id"].split("/", 1)[0] for item in timeline if item.get("lineage")}
+    produced = set()
+    job_channel_outputs = {}
+    for item in timeline:
+        key, details = item["id"], item["parameters"]
+        lineage = item.get("lineage")
+        if lineage:
+            bindings = lineage["bindings"]
+            event_key = key.split("/", 1)[0]
+            parents = []
+            for ref in bindings.values():
+                if ref.startswith("@"):
+                    parent, slot = ref[1:].split(".", 1)
+                    parent_key = f"{event_key}/{parent}"
+                    parents.append(job_channel_outputs.get((parent_key, slot), parent_key))
+                else:
+                    parents.append(lineage["input_versions"].get(ref, names.get(ref)))
+            if details.get("grid_step"):
+                parents.insert(0, f"{event_key}/{details['grid_step']}")
+            published = (details.get("published_grid") or {}).get("path")
+            if published:
+                try:
+                    parents.insert(0, products.get(store._path(published)))
+                except (ValueError, OSError):
+                    pass
+            output_ids = lineage["output_versions"]
+            channel_outputs = {slot: output_ids[name] for slot, name in lineage["channels"].items()
+                               if name in output_ids}
+            job_channel_outputs.update({(key, slot): version for slot, version in channel_outputs.items()})
+            observation = bindings.get("value", bindings.get("observed"))
+            kind = _workflow_kind(lineage["operation"])
+            title = lineage["operation"].replace("_", " ")
+            metadata = lineage
+            outputs = [*item["outputs"], *lineage["channels"].values()]
+            for version in channel_outputs.values():
+                # A job can reuse an existing line version without producing it.
+                provenance = nodes.get(version, {}).get("metadata", {}).get("provenance", {})
+                if provenance.get("job") == item.get("run_id") and provenance.get("step", {}).get("id") == key.split("/", 1)[1]:
+                    connect(key, version)
+                    produced.add(version)
+            for output in item["outputs"]:
+                history = register(key, output["name"])
+                if history:
+                    item["warnings"] = list(dict.fromkeys(
+                        [*item.get("warnings", ()), *history["steps"][-1].get("warnings", ())]
+                    ))
+        elif item["tool"] in {"terraworkbench:processing_result", "terraworkbench:magnetic_grid_pipeline"}:
+            if key in expansions:
+                continue
+            recipe = details.get("recipe", {})
+            if isinstance(recipe, str):
+                try:
+                    recipe = json.loads(store._path(recipe).read_text(encoding="utf-8"))
+                except (ValueError, OSError):
+                    recipe = {}
+            algorithm = recipe.get("algorithm", recipe.get("operation", item["tool"]))
+            source = recipe.get("input")
+            source = source if isinstance(source, dict) else {}
+            bindings = recipe.get("parameters", {})
+            observation = source.get("value") or bindings.get("VALUE")
+            pinned = (source.get("versions") or recipe.get("input_versions")
+                      or recipe.get("inputs") or details.get("inputs") or {})
+            parents = list(pinned.values()) if pinned else [names.get(observation)]
+            kind, title = _workflow_kind(algorithm), algorithm.rsplit(":", 1)[-1].replace("_", " ")
+            metadata = dict(details)
+            outputs = list(details.get("outputs", {}).values())
+            if isinstance(details.get("recipe"), str):
+                outputs.extend((PureWindowsPath(details["recipe"]).parent / path).as_posix()
+                               for path in recipe.get("products", {}).values())
+            for output in outputs:
+                history = register(key, output)
+                if history:
+                    last = history["steps"][-1]
+                    metadata.setdefault("products", []).append(history["product"])
+                    metadata.setdefault("recorded_steps", []).append(last)
+                    item["warnings"] = list(dict.fromkeys(
+                        [*item.get("warnings", ()), *last.get("warnings", ())]
+                    ))
+                    item["log"] = item.get("log") or last.get("log", "")
+                    if kind == "job" and last["kind"] in {"filter", "hillshade", "inversion"}:
+                        kind = last["kind"]
+        else:
+            continue
+        valid_parents = [parent for parent in parents if parent in nodes]
+        channel = observation if observation in names else None
+        channel = channel or next((nodes[parent]["channel"] for parent in valid_parents
+                                   if nodes[parent]["channel"]), None)
+        add(key, kind, title, channel=channel, parameters=details if lineage else bindings,
+            metadata=metadata, timestamp=item.get("started", ""), outputs=outputs,
+            warnings=item.get("warnings", ()), log=item.get("log", ""))
+        for parent in valid_parents or [root]:
+            connect(parent, key)
+
+    for version in versions:
+        key = version["id"]
+        if key in produced:
+            continue
+        evidence = nodes[key]["metadata"]["provenance"]
+        artifact = evidence.get("artifact")
+        if artifact:
+            try:
+                producer = products.get(store._path(artifact))
+            except (ValueError, OSError):
+                producer = None
+            if producer and any(source != root and target == producer for source, target in edges):
+                connect(producer, key)
+                continue
+        inputs = dict(evidence.get("inputs", {}))
+        if evidence.get("input_version"):
+            inputs["source"] = evidence["input_version"]
+        parents = [parent for parent in inputs.values() if parent in nodes]
+        if parents:
+            process = f"process:{key}"
+            operation = evidence.get("step", {}).get("operation", evidence.get("operation", "job"))
+            add(process, _workflow_kind(operation), operation.replace("_", " "),
+                channel=version["name"], parameters=evidence.get("parameters", evidence.get("step", {}).get("parameters")),
+                metadata=evidence, timestamp=version["created"], outputs=[version["name"]],
+                warnings=evidence.get("warnings", ()), log=evidence.get("log", ""))
+            for parent in dict.fromkeys(parents):
+                connect(parent, process)
+            connect(process, key)
+        else:
+            connect(root, key)
+
+    for history in product_histories:
+        tails = {}
+        for item in history["steps"]:
+            prefix = re.match(r"^(?:p\d+/)*", item["id"]).group()
+            original = item["id"][len(prefix):]
+            if original in aliases:
+                tails[prefix] = aliases[original]
+                continue
+            parents = {tail for branch, tail in tails.items() if branch.startswith(prefix)}
+            if item["kind"] not in {"filter", "hillshade", "inversion"} or not parents:
+                continue
+            key = f"product:{original}"
+            product = history["product"]
+            outputs = item.get("outputs") or ([product] if item is history["steps"][-1] else [])
+            if key not in nodes:
+                channels = {nodes[parent]["channel"] for parent in parents}
+                add(key, item["kind"], item["title"], channel=next(iter(channels)) if len(channels) == 1 else None,
+                    parameters=item.get("parameters"), metadata=item, timestamp=item.get("started", ""),
+                    outputs=outputs, warnings=item.get("warnings", ()), log=item.get("log", ""))
+            elif outputs and not nodes[key]["outputs"]:
+                nodes[key]["outputs"] = outputs
+            for parent in sorted(parents):
+                connect(parent, key)
+            tails = {branch: tail for branch, tail in tails.items() if not branch.startswith(prefix)}
+            tails[prefix] = key
+
+    graph = {"root": root, "nodes": list(nodes.values()), "edges": list(edges.values())}
+    return filter_workspace_lineage_graph(graph, channel_filter)
 
 
 _JOB_SCOPE = ContextVar("survey_job_provenance", default=None)

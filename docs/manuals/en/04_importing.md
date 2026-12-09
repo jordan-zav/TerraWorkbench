@@ -65,6 +65,18 @@ Dragging a Geosoft binary GRD onto the QGIS window adds it as a temporary workin
 
 An irregular XYZ table needs gridding. A regular-grid reader must not silently fill missing positions or invent resolution. Diagnose missing rows or columns explicitly.
 
+## Drag and drop in QGIS and opening files in Desktop
+
+| Item | How to open it |
+| --- | --- |
+| Geosoft binary .grd | Drop one or more files onto QGIS with TerraWorkbench enabled to import temporary rasters in sequence. Surfer and Esri ASCII grids stay with the QGIS reader. Save the temporary layer to a permanent destination if you need it later. |
+| Geosoft .gdb | Drop the single file onto QGIS to start the Geosoft import (queued in order if you drop several files). A FileGDB directory stays with the QGIS/Esri workflow. If a verified .twarchive already exists beside the GDB or in the workspace folder, QGIS offers to open it immediately without launching GX or reconverting the original. |
+| .twarchive / archive.json | Drop the .twarchive folder or its archive.json onto QGIS (or use **Open converted survey archive…**) to attach the verified copy directly without GX. |
+| .gxf grid | Drop a valid GXF grid onto QGIS with TerraWorkbench enabled (or use the grid import dialog) to convert it into a temporary working GeoTIFF. |
+| Geosoft line .xyz | Drop a Geosoft line-oriented XYZ file onto QGIS to launch the survey import dialog, or choose **Database → Import → Text, CSV, XYZ or TSV…** and review **Geosoft XYZ sections** (Line/Tie IDs, types, and nulls). |
+| viewer_manifest.json | Drop it onto QGIS (keeping it beside the inversion NPZ) to open the **Inversion viewer** with the saved geometry and metadata. |
+| TerraWorkbench Desktop | Drop Geosoft .grd, single-file .gdb (with automatic .twarchive detection), or .twarchive / archive.json directly onto the main window, or use **File → Open raster…**, workspace import, and **Load model NPZ…**. |
+
 ## External databases
 
 An Esri FileGDB contains layers or tables accessible through a compatible geospatial stack. A single-file Geosoft GeoDatabase uses the optional inventory/export bridge. Exporting channels to an open format does not mean the Core performs numerical processing with proprietary software.

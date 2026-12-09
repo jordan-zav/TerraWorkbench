@@ -309,6 +309,16 @@ class SurveyStore:
             (database_id,),
         ).fetchall()
 
+    def channel_versions(self, database_id):
+        """Read the immutable channel versions, including archived channels."""
+        with self._connection() as db:
+            return [dict(row) for row in db.execute(
+                """SELECT v.*, c.name, c.unit FROM versions v
+                JOIN channels c ON c.id=v.channel_id WHERE c.database_id=?
+                ORDER BY c.name, v.number""",
+                (database_id,),
+            )]
+
     def rename_database(self, database_id, name):
         """Rename the catalogue entry, retaining immutable source paths."""
         name = _name(name)

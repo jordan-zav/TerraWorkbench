@@ -45,6 +45,13 @@ Formula expressions use a restricted arithmetic language. For example, c("field_
 
 Derivation retains input versions. If content changed after recipe review, stop and review again. Duplicating a channel can alias the same immutable version without copying its full bytes; later versions evolve independently.
 
+## Inspect the database workflow graph
+
+1. Select one database and choose **Database → Workflow graph…**. The same action is available under **Channel**. Start with **All channels** to see the database, channel versions and the operations that produced or consumed them.
+2. Follow the arrows from input channels through corrections and derived columns to published grids, filters and inversions. Filter Stack exports and hillshades loaded in the QGIS project also appear when their recorded history points to a registered product. An inversion that consumes point observations branches from its channel.
+3. Click a box to inspect its timestamp, parameters, units, metadata, outputs and warnings. Open **Log** to read the associated file when available. Use **Fit graph**, zoom and drag the background to navigate.
+4. Choose a channel to keep its upstream path and the operations downstream of its versions. Switch channels to compare parameters and outputs across workflows. For editing or reusing a channel recipe, use **Channel pipeline…**.
+
 ## Publishing external calculations
 
 publish_channels receives arrays matching database row count, a unit per output, exact versions of the channels used and provenance naming the operation. Output names must be new. Outputs publish together transactionally; NaN becomes null, while infinity or incompatible lengths are rejected.
