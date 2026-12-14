@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="@@LANG@@">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>TerraWorkbench · 3D</title>
+<style>
+:root{color-scheme:dark;font:14px/1.45 system-ui,sans-serif;color:#e8f1f7;background:#101b28}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;grid-template-rows:auto 1fr}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:13px 22px;
+  border-bottom:1px solid #334353;background:#182637}
+h1,h2,p{margin:0}h1{font-size:19px;letter-spacing:.01em}h2{font-size:15px}
+header p,small{color:#b4c6d5}.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+button,input{font:inherit;accent-color:#82d8d0}
+button,input[type=number]{border:1px solid #536577;border-radius:6px;background:#243648;color:inherit;padding:5px 9px}
+button{cursor:pointer}input[type=number]{width:5.7em}input[type=checkbox]{margin:0}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,290px);min-height:0}
+#viewport{position:relative;min-height:460px;overflow:hidden;background:radial-gradient(ellipse,#273a4d,#101b28)}
+canvas{position:absolute;inset:0;width:100%;height:100%}#scene{touch-action:none;cursor:grab}
+#scene:active{cursor:grabbing}#axes{pointer-events:none}
+#help,#status{position:absolute;left:16px;right:16px;pointer-events:none}
+#help{bottom:13px;color:#b8cbd9}#status{top:14px;color:#ffcb8e}
+aside{border-left:1px solid #334353;background:#182637;padding:16px;overflow:auto;max-height:calc(100dvh - 67px)}
+#layers{display:grid;gap:8px;margin-top:12px}
+article{border:1px solid #354759;border-radius:7px;background:#202f40;padding:9px 10px}
+article.off .legend{display:none}
+article label{display:flex;align-items:baseline;gap:8px;cursor:pointer;overflow-wrap:anywhere}
+.legend{margin:5px 0 0 21px;font-size:12px;color:#c3d3e0}
+.bar{height:7px;margin-top:4px;border-radius:2px}.ticks{display:flex;justify-content:space-between;gap:3px;
+  font-variant-numeric:tabular-nums}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+@media(max-width:720px){
+  main{grid-template-columns:1fr;grid-template-rows:minmax(420px,64dvh) auto}
+  #viewport{min-height:0}aside{border-left:0;border-top:1px solid #334353;max-height:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div><h1 id="title">TerraWorkbench · 3D</h1><p id="crs"></p></div>
+  <div class="controls"><label for="scale" id="scale-label"></label>
+    <input id="scale" type="number" min="0.01" max="100" step="any"><span aria-hidden="true">×</span>
+    <button id="reset" type="button"></button>
+  </div>
+</header>
+<main>
+  <section id="viewport">
+    <canvas id="scene" tabindex="0"></canvas><canvas id="axes" aria-hidden="true"></canvas>
+    <p id="status" role="status"></p><p id="help"></p>
+  </section>
+  <aside><h2 id="layers-title"></h2><div id="layers"></div></aside>
+</main>
+<script id="model" type="application/octet-stream">@@GLB@@</script>
+<script>
+"use strict";
+const words = {
+  en: ["3D scene", "Layers and legends", "Vertical exaggeration", "Reset view",
+       "Drag to orbit · Shift-drag or right-drag to pan · Scroll to zoom",
+       "This scene requires WebGL 2.", "The model could not be opened.",
+       "Geometry sampled to fit the file limit.", "Omitted layers", "Easting", "Northing", "Elevation", "Grid N", "metres"],
+  es: ["Escena 3D", "Capas y leyendas", "Exageración vertical", "Restablecer vista",
+       "Arrastrar para girar · Mayús o botón derecho para desplazar · Rueda para acercar",
+       "Esta escena requiere WebGL 2.", "No se pudo abrir el modelo.",
+       "Geometría muestreada para respetar el límite del archivo.", "Capas omitidas", "Este", "Norte", "Elevación", "N de cuadrícula", "metros"],
+  pt: ["Cena 3D", "Camadas e legendas", "Exagero vertical", "Redefinir vista",
+       "Arrastar para girar · Shift ou botão direito para deslocar · Roda para aproximar",
+       "Esta cena requer WebGL 2.", "Não foi possível abrir o modelo.",
+       "Geometria amostrada para respeitar o limite do arquivo.", "Camadas omitidas", "Este", "Norte", "Elevação", "N da quadrícula", "metros"]
+}[document.documentElement.lang];
+
+const byId = id => document.getElementById(id);
+const [title, layersTitle, scaleLabel, resetLabel, help] = words;
+for (const [id, value] of [["title", "TerraWorkbench · " + title], ["layers-title", layersTitle],
+                           ["scale-label", scaleLabel], ["reset", resetLabel], ["help", help]]) {
+  byId(id).textContent = value;
+}
+const canvas = byId("scene"), overlay = byId("axes"), scaleInput = byId("scale");
+canvas.setAttribute("aria-label", title);
+canvas.setAttribute("aria-describedby", "help");
+
+function loadModel() {
+  const model = byId("model");
+  const encoded = model.textContent.trim();
+  const raw = new Uint8Array(encoded.length / 4 * 3);
+  let offset = 0;
+  for (let start = 0; start < encoded.length; start += 65536) {
+    const block = atob(encoded.slice(start, start + 65536));
+    for (let i = 0; i < block.length; i++) raw[offset++] = block.charCodeAt(i);
+  }
+  model.remove();
+  const view = new DataView(raw.buffer);
+  if (view.getUint32(0, true) !== 0x46546c67 || view.getUint32(4, true) !== 2 ||
+      view.getUint32(8, true) !== offset || view.getUint32(16, true) !== 0x4e4f534a) {
+    throw Error("Invalid GLB");
+  }
+  const length = view.getUint32(12, true), bin = 28 + length;
+  if (view.getUint32(bin - 4, true) !== 0x004e4942) throw Error("Invalid BIN chunk");
+  const doc = JSON.parse(new TextDecoder().decode(raw.subarray(20, 20 + length)));
+  function attribute(index, Type, components) {
+    const a = doc.accessors[index], b = doc.bufferViews[a.bufferView];
+    return new Type(raw.buffer, bin + b.byteOffset, components * a.count);
+  }
+  function image(index) {
+    const item = doc.images[index], view = doc.bufferViews[item.bufferView];
+    return new Blob([raw.subarray(bin + view.byteOffset, bin + view.byteOffset + view.byteLength)],
+                    {type: item.mimeType});
+  }
+  return {doc, attribute, image};
+}
+
+function program(gl) {
+  function shader(type, source) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, source);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(sh));
+    return sh;
+  }
+  const p = gl.createProgram();
+  gl.attachShader(p, shader(gl.VERTEX_SHADER, `#version 300 es
+    layout(location=0) in vec3 position;
+    layout(location=1) in vec4 rgba;
+    layout(location=2) in vec2 texcoord;
+    uniform vec3 right, up, front, center;
+    uniform vec2 scale, pan, nodeZ, viewZ;
+    uniform float depthScale, pointSize;
+    out vec4 color;
+    out vec3 world;
+    out vec2 uv;
+    void main() {
+      world = vec3(position.x, (position.y * nodeZ.x + nodeZ.y) * viewZ.x + viewZ.y, position.z);
+      vec3 rel = world - center;
+      vec2 xy = vec2(dot(rel,right),dot(rel,up)) * scale + pan;
+      gl_Position = vec4(xy, -dot(rel,front) * depthScale, 1.0);
+      gl_PointSize = pointSize;
+      color = rgba;
+      uv = texcoord;
+    }`));
+  gl.attachShader(p, shader(gl.FRAGMENT_SHADER, `#version 300 es
+    precision highp float;
+    in vec4 color;
+    in vec3 world;
+    in vec2 uv;
+    uniform bool points, shade, textured;
+    uniform sampler2D raster;
+    out vec4 pixel;
+    void main() {
+      if (points && distance(gl_PointCoord, vec2(0.5)) > 0.5) discard;
+      vec3 srgb = mix(12.92 * color.rgb, 1.055 * pow(color.rgb, vec3(1.0/2.4)) - 0.055,
+                     step(vec3(0.0031308),color.rgb));
+      vec3 normal = cross(dFdx(world), dFdy(world));
+      float light = shade ? 0.72 + 0.28 * abs(dot(normal / max(length(normal), 1e-15),
+                                                  normalize(vec3(-0.4,0.85,0.5)))) : 1.0;
+      vec4 texel = textured ? texture(raster, uv) : vec4(1.0);
+      pixel = vec4(srgb * light * texel.rgb, color.a * texel.a);
+      if (pixel.a == 0.0) discard;
+    }`));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+  gl.useProgram(p);
+  return Object.fromEntries(["right", "up", "front", "center", "scale", "pan", "nodeZ",
+    "viewZ", "depthScale", "pointSize", "points", "shade", "textured", "raster"]
+    .map(name => [name, gl.getUniformLocation(p, name)]));
+}
+
+const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+const combine = (a, b, f) => a.map((x, i) => f(x, b[i]));
+const format = (value, digits) => value.toLocaleString(document.documentElement.lang, {maximumFractionDigits: digits});
+
+function axisTicks(low, high, intervals) {
+  if (!(high > low) || intervals < 1) return {values: [], digits: 0};
+  const raw = (high - low) / intervals;
+  const power = Math.floor(Math.log10(raw));
+  const scale = 10 ** power;
+  const multiple = [1, 2, 5, 10].find(n => n * scale >= raw);
+  const step = multiple * scale;
+  const digits = Math.min(20, Math.max(0, -power - (multiple === 10 ? 1 : 0)));
+  const first = Math.ceil(low / step - 1e-9), last = Math.floor(high / step + 1e-9);
+  const values = Array.from({length: Math.max(0, last - first + 1)}, (_, i) => (first + i) * step);
+  return {values, digits};
+}
+
+function addLegend(element, legend) {
+  const box = document.createElement("div");
+  box.className = "legend";
+  if (legend.color) {
+    const swatch = document.createElement("span");
+    swatch.className = "swatch";
+    swatch.style.backgroundColor = legend.color;
+    box.append(swatch);
+  }
+  box.append(document.createTextNode(legend.label));
+  if (legend.stops) {
+    const bar = document.createElement("div");
+    bar.className = "bar";
+    const stops = legend.stops.map(([v, color]) => [legend.logarithmic ? Math.log(v) : v, color]);
+    const first = stops[0][0], span = stops.at(-1)[0] - first;
+    const edges = stops.map(([v]) => 100 * (v - first) / span);
+    bar.style.background = "linear-gradient(to right," + stops.map(([, color], i) =>
+      color + " " + edges[i] + "%" + (legend.discrete ? " " + (edges[i+1] ?? 100) + "%" : "")).join(",") + ")";
+    const ticks = document.createElement("div");
+    ticks.className = "ticks";
+    const endpoints = [legend.stops[0][0], legend.stops.at(-1)[0]];
+    const marks = legend.ticks?.length ? legend.ticks : endpoints;
+    for (const value of marks.length > 4 ? [marks[0], marks[Math.floor(marks.length / 2)], marks.at(-1)] : marks) {
+      const label = document.createElement("span");
+      label.textContent = Number(value.toPrecision(5)).toLocaleString(document.documentElement.lang,
+        {maximumSignificantDigits: 5});
+      ticks.append(label);
+    }
+    box.append(bar, ticks);
+  }
+  element.append(box);
+}
+
+function axisMarks(ctx, project, bounds, pivot, exaggeration) {
+  const [low, high] = bounds, spans = combine(high, low, (a, b) => a-b);
+  const base = [low[0], low[1], low[2]];
+  const toView = p => project([p[0], pivot + (p[1] - pivot) * exaggeration, p[2]]);
+  function line(a, b) {
+    ctx.beginPath(); ctx.moveTo(...toView(a)); ctx.lineTo(...toView(b)); ctx.stroke();
+  }
+  function label(value, at, dx, dy, align = "center") {
+    const [x, y] = toView(at);
+    ctx.textAlign = align;
+    ctx.strokeText(value, x + dx, y + dy);
+    ctx.fillText(value, x + dx, y + dy);
+  }
+  ctx.font = "11px system-ui";
+  ctx.fillStyle = "#ddebf5";
+  ctx.strokeStyle = "#9fb8cb";
+  ctx.lineWidth = 1;
+  for (const [axis, name, sign, offset] of [[0, words[9], 1, [4, 15]], [1, words[11], 1, [-8, -2]],
+                                           [2, words[10], -1, [-6, 15]]]) {
+    const end = [...base];
+    if (!spans[axis]) continue;
+    end[axis] = high[axis];
+    line(base, end);
+    const start = toView(base), finish = toView(end);
+    const intervals = Math.min(5, Math.floor(Math.hypot(finish[0]-start[0], finish[1]-start[1]) / 68));
+    const origin = bounds.origin[axis];
+    const a = origin + sign * low[axis], b = origin + sign * high[axis];
+    const {values, digits} = axisTicks(Math.min(a, b), Math.max(a, b), intervals);
+    for (const real of values) {
+      const p = [...base];
+      p[axis] = sign * (real - origin);
+      ctx.strokeStyle = "#101b28";
+      ctx.lineWidth = 3;
+      label(format(real || 0, digits), p, ...offset, axis === 1 ? "right" : "center");
+      ctx.strokeStyle = "#9fb8cb";
+      ctx.lineWidth = 1;
+    }
+    ctx.strokeStyle = "#101b28";
+    ctx.lineWidth = 3;
+    label(name, end, axis === 1 ? -8 : 0, axis === 1 ? -20 : 30, axis === 1 ? "right" : "center");
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = "#9fb8cb";
+  }
+  const length = Math.min(spans[0], spans[2]) * 0.22;
+  if (length > 0) {
+    const tail = [low[0] - length * .4, low[1], high[2] - length * .15];
+    const tip = [tail[0], tail[1], tail[2] - length];
+    ctx.fillStyle = "#8fe0d6"; ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 2;
+    line(tail, tip);
+    for (const sign of [-1, 1]) line([tip[0] + sign * length * .16, tip[1], tip[2] + length * .28], tip);
+    ctx.strokeStyle = "#101b28"; ctx.lineWidth = 3;
+    label(words[12], tip, -8, -7, "right");
+  }
+}
+
+async function viewer(gl) {
+  const {doc, attribute, image} = loadModel();
+  const {nodes, extras: frame} = doc.scenes[doc.scene], uniform = program(gl);
+  const origin = frame.origin_xyz;
+  const local = p => [p[0]-origin[0], p[2]-origin[2], origin[1]-p[1]];
+  const bounds = [local([frame.bounds_xyz[0][0], frame.bounds_xyz[1][1], frame.bounds_xyz[0][2]]),
+                  local([frame.bounds_xyz[1][0], frame.bounds_xyz[0][1], frame.bounds_xyz[1][2]])];
+  bounds.origin = [origin[0], origin[2], origin[1]];
+  let scale = frame.vertical_exaggeration;
+  const pivot = frame.vertical_pivot_z - origin[2];
+  scaleInput.value = scale;
+  scaleInput.min = Math.min(.01, scale);
+  scaleInput.max = Math.max(100, scale);
+  byId("crs").textContent = [frame.crs, words[13]].filter(Boolean).join(" · ");
+  byId("status").textContent = [frame.simplified ? words[7] : "",
+    frame.omitted_layers?.length ? words[8] + " · " + frame.omitted_layers.join(", ") : ""].filter(Boolean).join(" · ");
+
+  let queued = false, ready = false;
+  function queue() {
+    if (!ready) return;
+    if (!queued) requestAnimationFrame(draw);
+    queued = true;
+  }
+  const layers = await Promise.all(nodes.map(async index => {
+    const node = doc.nodes[index], {attributes, mode, material} = doc.meshes[node.mesh].primitives[0];
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    for (const [loc, key, Type, size, type] of [[0, "POSITION", Float32Array, 3, gl.FLOAT],
+                                               [1, "COLOR_0", Uint8Array, 4, gl.UNSIGNED_BYTE],
+                                               [2, "TEXCOORD_0", Float32Array, 2, gl.FLOAT]]) {
+      if (!(key in attributes)) continue;
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, attribute(attributes[key], Type, size), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, size, type, loc === 1, 0, 0);
+    }
+    const entry = document.createElement("article"), label = document.createElement("label");
+    const check = document.createElement("input");
+    check.type = "checkbox"; check.checked = true;
+    const caption = [node.extras.category, node.name].filter(Boolean).join(" · ");
+    label.append(check, document.createTextNode(caption));
+    entry.append(label);
+    for (const legend of node.extras.legends ?? []) {
+      if (legend.label !== node.name || legend.color || legend.stops) addLegend(entry, legend);
+    }
+    byId("layers").append(entry);
+    check.addEventListener("change", () => {entry.classList.toggle("off", !check.checked); queue();});
+    const {min, max, count} = doc.accessors[attributes.POSITION];
+    const textureIndex = doc.materials[material].pbrMetallicRoughness?.baseColorTexture?.index;
+    let raster = null;
+    if (textureIndex !== undefined) {
+      const bitmap = await createImageBitmap(image(doc.textures[textureIndex].source),
+                                            {premultiplyAlpha: "none", colorSpaceConversion: "none"});
+      raster = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, raster);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bitmap);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      bitmap.close();
+    }
+    return {check, vao, mode, count, z: [node.scale[1], node.translation[1]],
+            raster,
+            center: combine(min, max, (a, b) => (a+b)/2), shade: node.extras.shade_surface,
+            translucent: doc.materials[material].alphaMode === "BLEND"};
+  }));
+  ready = true;
+
+  let yaw, pitch, zoom, pan;
+  function reset() {
+    yaw = .52; pitch = .48; zoom = 1; pan = [0, 0];
+    scale = frame.vertical_exaggeration; scaleInput.value = scale;
+    queue();
+  }
+  const ctx = overlay.getContext("2d");
+  function draw() {
+    queued = false;
+    const width = canvas.clientWidth, height = canvas.clientHeight, dpr = Math.min(2, devicePixelRatio);
+    if (width < 1 || height < 1) return;
+    const pixels = [Math.round(width * dpr), Math.round(height * dpr)];
+    if (canvas.width !== pixels[0] || canvas.height !== pixels[1]) {
+      [canvas.width, canvas.height] = pixels;
+      [overlay.width, overlay.height] = pixels;
+    }
+    const sx = Math.sin(yaw), cx = Math.cos(yaw), sy = Math.sin(pitch), cy = Math.cos(pitch);
+    const right = [cx, 0, -sx], up = [-sx*sy, cy, -cx*sy], front = [sx*cy, sy, cx*cy];
+    const center = combine(...bounds, (a, b) => (a+b)/2);
+    center[1] = pivot + (center[1] - pivot) * scale;
+    const span = combine(bounds[1], bounds[0], (a, b) => a-b);
+    const radius = Math.max(0.001, Math.hypot(span[0], span[1]*scale, span[2])/2);
+    const pixelScale = Math.min(width, height) * .42 * zoom / radius;
+    const zRatio = scale / frame.vertical_exaggeration, zOffset = (1-zRatio) * pivot;
+    const toCamera = p => combine(p, center, (x, y) => x-y);
+    const project = p => {
+      const rel = toCamera(p);
+      return [width/2 + pan[0] + dot(rel,right)*pixelScale, height/2 - pan[1] - dot(rel,up)*pixelScale];
+    };
+    gl.viewport(0, 0, ...pixels);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND);
+    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.uniform3fv(uniform.right, right); gl.uniform3fv(uniform.up, up);
+    gl.uniform3fv(uniform.front, front); gl.uniform3fv(uniform.center, center);
+    gl.uniform2f(uniform.scale, 2*pixelScale/width, 2*pixelScale/height);
+    gl.uniform2f(uniform.pan, 2*pan[0]/width, 2*pan[1]/height);
+    gl.uniform2f(uniform.viewZ, zRatio, zOffset);
+    gl.uniform1f(uniform.depthScale, .5/radius);
+    gl.uniform1f(uniform.pointSize, Math.max(3, Math.min(12, 5 * Math.sqrt(zoom))) * dpr);
+    gl.uniform1i(uniform.raster, 0);
+    const visible = layers.filter(layer => layer.check.checked);
+    const depth = ({center: [x,y,z], z: [s,t]}) => dot(toCamera([x,(y*s+t)*zRatio+zOffset,z]), front);
+    const opaque = visible.filter(l => !l.translucent);
+    const translucent = visible.filter(l => l.translucent).sort((a,b) => depth(a)-depth(b));
+    for (const layer of [...opaque, ...translucent]) {
+      gl.depthMask(!layer.translucent);
+      gl.bindVertexArray(layer.vao);
+      gl.uniform2fv(uniform.nodeZ, layer.z);
+      gl.uniform1i(uniform.points, layer.mode === gl.POINTS);
+      gl.uniform1i(uniform.shade, Boolean(layer.shade));
+      gl.uniform1i(uniform.textured, Boolean(layer.raster));
+      gl.bindTexture(gl.TEXTURE_2D, layer.raster);
+      gl.drawArrays(layer.mode, 0, layer.count);
+    }
+    gl.depthMask(true);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    axisMarks(ctx, project, bounds, pivot, scale);
+    const available = Math.min(145, width / 4) / pixelScale;
+    const decade = 10 ** Math.floor(Math.log10(available));
+    const distance = [5, 2, 1].find(n => n * decade <= available) * decade;
+    const left = 18, bottom = height - 50, rightEnd = left + distance * pixelScale;
+    ctx.strokeStyle = "#e8edf4";
+    ctx.fillStyle = "#e8edf4";
+    ctx.font = "13px system-ui";
+    ctx.textAlign = "left";
+    ctx.beginPath();
+    ctx.moveTo(left, bottom - 4); ctx.lineTo(left, bottom + 4);
+    ctx.moveTo(left, bottom); ctx.lineTo(rightEnd, bottom);
+    ctx.moveTo(rightEnd, bottom - 4); ctx.lineTo(rightEnd, bottom + 4);
+    ctx.stroke();
+    ctx.fillText(distance >= 1000 ? `${distance / 1000} km` :
+                 `${Number(distance.toPrecision(3))} m`, left, bottom - 8);
+    overlay.dataset.scaleMetres = distance;
+    canvas.dataset.visibleLayers = visible.length;
+  }
+
+  let drag;
+  canvas.addEventListener("pointerdown", event => {
+    if (drag) return;
+    canvas.setPointerCapture(event.pointerId);
+    drag = {id: event.pointerId, x: event.clientX, y: event.clientY, pan: event.button !== 0 || event.shiftKey};
+  });
+  canvas.addEventListener("pointermove", event => {
+    if (drag?.id !== event.pointerId) return;
+    const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+    if (drag.pan) { pan[0] += dx; pan[1] -= dy; }
+    else { yaw -= dx * .007; pitch = Math.max(-1.54, Math.min(1.54, pitch + dy * .007)); }
+    drag.x = event.clientX; drag.y = event.clientY; queue();
+  });
+  canvas.addEventListener("lostpointercapture", event => { if (drag?.id === event.pointerId) drag = null; });
+  canvas.addEventListener("contextmenu", event => event.preventDefault());
+  function magnify(delta) { zoom = Math.max(.12, Math.min(40, zoom * Math.exp(delta))); queue(); }
+  canvas.addEventListener("wheel", event => {
+    event.preventDefault();
+    magnify(-event.deltaY * (event.deltaMode ? .028 : .0013));
+  }, {passive: false});
+  canvas.addEventListener("keydown", event => {
+    const turn = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1]}[event.key];
+    if (turn) {
+      if (event.shiftKey) pan = pan.map((a, i) => a + turn[i]*19);
+      else { yaw += turn[0]*.09; pitch = Math.max(-1.54, Math.min(1.54, pitch+turn[1]*.09)); }
+      queue();
+    } else if (event.key === "+" || event.key === "-") magnify(event.key === "+" ? .14 : -.14);
+    else return;
+    event.preventDefault();
+  });
+  scaleInput.addEventListener("change", () => {
+    if (scaleInput.validity.valid && scaleInput.valueAsNumber > 0) scale = scaleInput.valueAsNumber;
+    scaleInput.value = scale;
+    queue();
+  });
+  canvas.addEventListener("webglcontextlost", event => {
+    event.preventDefault(); byId("status").textContent = words[6];
+  });
+  byId("reset").addEventListener("click", reset);
+  new ResizeObserver(queue).observe(canvas);
+  reset();
+}
+
+function viewerError(error) {
+  byId("status").textContent = words[6];
+  console.error(error);
+}
+try {
+  const gl = canvas.getContext("webgl2", {antialias: true});
+  if (gl) viewer(gl).catch(viewerError);
+  else byId("status").textContent = words[5];
+} catch (error) {
+  viewerError(error);
+}
+</script>
+</body>
+</html>

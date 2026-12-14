@@ -281,7 +281,8 @@ def main():
             dock.iface, live.layer, "mag_dz", plugins={"georamp": colours}
         )
         assert colours.dialog.layer_combo.currentData() == live.layer.id()
-        assert colours.dialog.palette_combo.currentData() == "blue_white_red"
+        assert colours.dialog.palette_combo.currentData() == "classic_geophysics"
+        assert colours.dialog.method_combo.currentData() == "equal_area"
         assert colours.dialog.manual_check.isChecked()
         assert (
             colours.dialog.minimum_spin.value() == -colours.dialog.maximum_spin.value()

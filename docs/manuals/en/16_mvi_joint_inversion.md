@@ -2,6 +2,40 @@
 
 [English](../en/16_mvi_joint_inversion.md) · [Español](../es/16_mvi_conjunta.md) · [Português](../pt/16_mvi_conjunta.md)
 
+## Run MVI and joint inversion in QGIS
+
+1. **3D magnetic vector inversion — MVI (SimPEG)** appears under **3D potential-field inversion**. The point layer supplies magnetic_nt, sigma_m and height_m. The exercise uses the small TensorMesh settings from [Chapter 15](15_potential_field_inversion.md). The Processing form solves Cartesian components, regularised **By vector component** by default, or **By amplitude**. Bounds default to −1 and +1 in effective susceptibility SI per component. This form has no spherical solver selector. After the task runs, the NPZ opens in the viewer for inspection of amplitude, components and directions.
+
+   ![MVI form with Cartesian component regularisation.](../assets/en/inv-mvi-en.png)
+
+   *MVI form with Cartesian component regularisation.*
+
+   ![MVI component regularisation and bounds.](../assets/en/inv-mvi-controls-en.png)
+
+   *MVI component regularisation and bounds.*
+
+2. **Joint 3D gravity–magnetics inversion (cross-gradient)** takes gravity and magnetic points in the same projected CRS. The exercise uses the same layer twice, with separate anomaly, sigma and elevation fields. An optional terrain field comes from the gravity layer. The exercise uses the small mesh dimensions from [Chapter 15](15_potential_field_inversion.md), TreeMesh and a fresh output folder. The joint algorithm estimates density contrast and scalar susceptibility.
+
+   ![Joint inversion with separate fields for both datasets.](../assets/en/inv-joint-en.png)
+
+   *Joint inversion with separate fields for both datasets.*
+
+   ![Joint mesh settings and the default cross-gradient weight.](../assets/en/inv-joint-controls-en.png)
+
+   *Joint mesh settings and the default cross-gradient weight.*
+
+3. The viewer lists both properties. The separate fits are recorded in joint_inversion_summary.json and the two residual CSV files. The accompanying .columns.json files record the survey CRS and units. The default is TreeMesh with two refinement levels, 250 m × 125 m cell sizes (horizontal × vertical), 3,000 m depth, two padding cells, 250,000 active cells and ten iterations. The cross-gradient weight defaults to 2 × 10¹². The density and susceptibility bounds, inducing field and disk sensitivity defaults match the scalar forms.
+
+4. In **Transect**, the line is captured on the QGIS map or entered as XY vertices in the model CRS. The example uses vertices [453225, 8646150] and [453975, 8646150], a 50 m cross-track tolerance and 100 m sample spacing. After applying the line, **Observed survey** switches between gravity and magnetics along the same line. The model property is selected separately. Each fit shows the observed and predicted values and the residual divided by its recorded sigma. For older joint results, the viewer uses the recorded run CRS when the CSV predictions match the saved model output and the stations lie inside the model footprint. Otherwise, the survey CRS is specified in the CSV crs column or in its .columns.json file.
+
+   ![Gravity fit and density section along the joint inversion transect.](../assets/en/joint-transect-gravity-en.png)
+
+   *Gravity fit and density contrast section along the joint inversion transect.*
+
+   ![Magnetic fit and susceptibility section along the same transect.](../assets/en/joint-transect-magnetics-en.png)
+
+   *Magnetic fit and susceptibility section along the same transect.*
+
 ## Differences from scalar susceptibility
 
 MVI allows effective magnetisation components instead of fixing direction to the inducing field. It increases parameter count and ambiguity. Improved fit may reflect flexibility, not a geologically correct recovered direction.

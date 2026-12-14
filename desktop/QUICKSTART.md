@@ -11,7 +11,7 @@ Use Python 3.10 or newer and the Core and Desktop wheels built together from thi
 ~~~powershell
 python -m venv desktop-env
 .\desktop-env\Scripts\Activate.ps1
-python -m pip install "./local-dist/terraworkbench-1.3.3-py3-none-any.whl" "./local-dist/terraworkbench_desktop-1.3.3-py3-none-any.whl[io]"
+python -m pip install "./local-dist/terraworkbench-1.4.0-py3-none-any.whl" "./local-dist/terraworkbench_desktop-1.4.0-py3-none-any.whl[io]"
 python -m pip check
 terraworkbench-desktop --check
 terraworkbench-desktop --lang en --theme dark
@@ -52,5 +52,11 @@ Right-click the map and choose **Fit extent** again to show the full anomaly whi
 Right-click inside the map and choose **Export view PNG**. In the save dialog choose a writable destination such as magnetic-map.png and confirm. This exports the visible map, legend and selected marker at twice the canvas dimensions. Open the saved PNG and check that the synthetic anomaly and legend are visible. It is a view image, without a GeoTIFF georeferencing contract, and excludes the table and profile panels. Hide unwanted layers and fit the extent before exporting.
 
 ![The actual map export action in English](images/quickstart/en-export-menu.png)
+
+## 6. Inspect lineage or build a Core workflow
+
+**Survey → Workflow graph…** opens the recorded lineage for the selected survey. Its channel filter narrows the view to the recorded paths associated with that channel.
+
+**Survey → Core workflow graph…** opens the executable recipe editor. **Load sample** starts with a gravity layer, magnetic profile or variogram and kriging workflow. Output ports connect to compatible inputs. The editor validates the graph before execution. A saved Core JSON recipe can also be inspected from QGIS or the CLI. See the [workflow guide](../docs/manuals/en/25_api_workflows.md#visual-core-workflow-builder) for the cross-host procedures.
 
 These figures were captured from real Qt widgets with QT_QPA_PLATFORM=offscreen, using this reviewed source checkout and the existing Desktop dependencies. The capture run confirmed the linked source row and wrote/reopened the PNG through the existing menu handler. It does not certify manual desktop interaction, GPU rendering or scientific interpretation.

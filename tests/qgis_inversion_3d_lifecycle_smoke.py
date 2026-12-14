@@ -152,19 +152,18 @@ def main():
         controls.exaggeration.setValue(1.5)
         controls.update_exaggeration()
         assert layers[0].name() == "Interpreted model Z ×1"
-        section_check = controls.visibility["section"]
+        section_check = controls.sections.checks[2]
         section_check.setChecked(True)
-        controls.update_plane()
-        section = next(layer for layer in controls.layers
-                       if layer.customProperty("TerraWorkbench/scenePart") == "section")
+        controls.sections.refresh()
+        section = controls.sections.visible_layers()[0]
         section.setName("Interpreted 3D section")
-        controls.update_plane()
-        assert any(layer.name() == "Interpreted 3D section" for layer in controls.layers)
+        controls.sections.refresh()
+        assert any(layer.name() == "Interpreted 3D section" for layer in controls.sections.visible_layers())
         save("user-layer-name-preserved")
     if CASE == "window":
         for axis in range(3):
-            controls.plane.setCurrentIndex(axis)
-            controls.position.setValue(350+100*axis)
+            controls.sections.checks[axis].setChecked(True)
+            controls.sections.positions[axis].setValue(350+100*axis)
             pump(.4)
         for check in controls.visibility.values():
             if check.isEnabled():

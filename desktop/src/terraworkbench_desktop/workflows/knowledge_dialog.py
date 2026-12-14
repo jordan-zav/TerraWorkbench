@@ -50,7 +50,7 @@ class KnowledgeBaseDialog(QDialog):
         language = self.language.currentData()
         self.setWindowTitle(translated(language, "Knowledge base", "Base de conocimiento", "Base de conhecimento"))
         self.query.setPlaceholderText(translated(language, "Search the handbook", "Buscar en el manual", "Buscar no manual"))
-        source = repository_file(f"docs/handbook/handbook_{language}.md")
+        source = repository_file(f"docs/handbook/{language}/handbook.md")
         self.chapters = []
         if source:
             text = source.read_text(encoding="utf-8")

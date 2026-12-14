@@ -53,7 +53,7 @@ Use it after primary corrections and crossover levelling to treat residual direc
 
 Preserve line corrections, the applied surface and final product separately. A smoother appearance is not a sufficient acceptance criterion.
 
-Details: [interpolation](../../reference/methods/interpolation_methods.md), [basic pipeline](../../guides/basic_processing_migration.md), [equivalent sources and methods](../../research/core_expansion_implementation.md) and [geostatistical extensions](../../validation/reports/2d_extensions.md).
+Details: [interpolation](../../reference/methods/interpolation_methods.md), [basic pipeline](../../guides/technical/basic_processing_migration.md), [equivalent sources and methods](../../research/core_expansion_implementation.md) and [geostatistical extensions](../../validation/reports/2d_extensions.md).
 
 In a synthetic survey with 200 m line spacing and 25 m cells, the 750 × 2,500 m settings reduced stripe RMS by 90.0% and retained 91.7% to 98.4% of the true peak of compact targets 300 to 1,200 m wide. The lineament at 4° to the flight direction retained 76.3% of its peak. The former fixed 100 × 1,000 m values reduced stripes by only 0.2% at that spacing. A 150 m target midway between flight lines reached the support grid with 34.2% of its true peak, illustrating the effect of across-line sampling.
 
@@ -86,11 +86,11 @@ Grid selected channel opens a form whose parameters change with the method, with
 
 ## Processing history and privacy
 
-Open TerraWorkbench → View processing history from a raster's layer menu, or use the History action in Survey databases, Filter Stack or the inversion viewer. Select a step to see its parameter labels, option values and units, along with its warnings and local log. The copied summary, exported report and QGIS Layer Properties → Information also show readable parameters. Use **Show internal names** to inspect the identifiers and recorded values in the viewer, copied summary and report. Exported JSON always retains the recorded identifiers and values.
+Open TerraWorkbench → View processing history from a raster's layer menu, or use the History action in Survey databases, TerraWorkbench Workflow or the inversion viewer. Select a step to see its parameter labels, option values and units, along with its warnings and local log. The copied summary, exported report and QGIS Layer Properties → Information also show readable parameters. Use **Show internal names** to inspect the identifiers and recorded values in the viewer, copied summary and report. Exported JSON always retains the recorded identifiers and values.
 
 ![Processing history with readable TDR parameters](../assets/en/processing-history.png)
 
-**Load as recipe** places compatible serial filters in the Filter Stack in their recorded order. Select an input raster or use the original raster if it is still loaded in the project. Review any warning about unavailable filters or steps the stack cannot run. The button is disabled when the history has no filters.
+**Load as recipe** places compatible serial filters in the TerraWorkbench Workflow in their recorded order. Select an input raster or use the original raster if it is still loaded in the project. Review any warning about unavailable filters or steps the stack cannot run. The button is disabled when the history has no filters.
 
 GeoTIFFs retain their history when moved. Keep the sibling .provenance.json when passing a raster through software that may discard its metadata. You can copy the summary, export JSON or create a Markdown or text report.
 

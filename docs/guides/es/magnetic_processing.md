@@ -38,7 +38,7 @@ Las capturas muestran la interfaz usada en el ejemplo. Sigue los nombres de cont
 
    *Captura histórica de dos ejecuciones de la misma receta magnética BAS. El segundo grupo muestra el sufijo (2). Los nombres de capa corresponden a la receta anterior.*
 
-La Pila de filtros nombra los productos **base > filtro > filtro** con los nombres cortos de los operadores en orden de ejecución. Por ejemplo, una grilla llamada RMI produce **RMI > RTP > TDR**. Si renombras una grilla intermedia, ese nombre pasa a ser la base de los filtros siguientes. Abre **TerraWorkbench → Ver historial de procesamiento** en el menú de la capa ráster para revisar entradas, parámetros y advertencias.
+El Flujo de trabajo TerraWorkbench nombra los productos **base > filtro > filtro** con los nombres cortos de los operadores en orden de ejecución. Por ejemplo, una grilla llamada RMI produce **RMI > RTP > TDR**. Si renombras una grilla intermedia, ese nombre pasa a ser la base de los filtros siguientes. Abre **TerraWorkbench → Ver historial de procesamiento** en el menú de la capa ráster para revisar entradas, parámetros y advertencias.
 
 [← Índice de flujos](README.md) · [Manual](../../manuals/es/README.md)
 

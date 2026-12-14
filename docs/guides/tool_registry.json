@@ -268,6 +268,20 @@
         "group": "Campaign layouts"
       },
       {
+        "key": "processing:ExportMagnetogramAlgorithm",
+        "id": "terraworkbench:export_magnetogram",
+        "name": "Export magnetogram",
+        "catalog": false,
+        "group": "Campaign layouts"
+      },
+      {
+        "key": "processing:ExportMapSheetAlgorithm",
+        "id": "terraworkbench:export_map_sheet",
+        "name": "Export geophysical map sheet",
+        "catalog": false,
+        "group": "Campaign layouts"
+      },
+      {
         "key": "processing:FftDerivativeEastingAlgorithm",
         "id": "terraworkbench:fft_derivative_easting",
         "name": "Derivative — easting (FFT)",
@@ -761,7 +775,7 @@
       },
       {
         "key": "menu:filter_stack_action",
-        "name": "TerraWorkbench Filter Stack"
+        "name": "TerraWorkbench Workflow"
       },
       {
         "key": "menu:knowledge_action",
@@ -790,6 +804,10 @@
       {
         "key": "menu:potential_forward_action",
         "name": "2D GRAV–MAG profile model…"
+      },
+      {
+        "key": "menu:scene_drop_action",
+        "name": "Add to 3D scene…"
       }
     ]
   },
@@ -805,7 +823,7 @@
       {
         "key": "processing:AiryFFTAnomalyAlgorithm",
         "id": "terraworkbench:airy_isostatic_anomaly_fft",
-        "name": "11 Residual isostático Airy (FFT periódica)",
+        "name": "11 Residual isostático de Airy (FFT periódica)",
         "catalog": false,
         "group": "Correcciones y anomalías gravimétricas"
       },
@@ -1060,6 +1078,20 @@
         "name": "Exportar paquete de composición",
         "catalog": false,
         "group": "Composiciones de campaña"
+      },
+      {
+        "key": "processing:ExportMagnetogramAlgorithm",
+        "id": "terraworkbench:export_magnetogram",
+        "name": "Exportar magnetograma",
+        "catalog": false,
+        "group": "Diseños de campaña"
+      },
+      {
+        "key": "processing:ExportMapSheetAlgorithm",
+        "id": "terraworkbench:export_map_sheet",
+        "name": "Exportar lámina geofísica",
+        "catalog": false,
+        "group": "Diseños de campaña"
       },
       {
         "key": "processing:FftDerivativeEastingAlgorithm",
@@ -1555,7 +1587,7 @@
       },
       {
         "key": "menu:filter_stack_action",
-        "name": "Pila de filtros TerraWorkbench"
+        "name": "Flujo de trabajo TerraWorkbench"
       },
       {
         "key": "menu:knowledge_action",
@@ -1584,6 +1616,10 @@
       {
         "key": "menu:potential_forward_action",
         "name": "Modelo de perfil GRAV–MAG 2D…"
+      },
+      {
+        "key": "menu:scene_drop_action",
+        "name": "Agregar a la escena 3D…"
       }
     ]
   },
@@ -1599,7 +1635,7 @@
       {
         "key": "processing:AiryFFTAnomalyAlgorithm",
         "id": "terraworkbench:airy_isostatic_anomaly_fft",
-        "name": "11 Residual isostático Airy (FFT periódica)",
+        "name": "11 Residual isostático de Airy (FFT periódica)",
         "catalog": false,
         "group": "Correções e anomalias gravimétricas"
       },
@@ -1852,6 +1888,20 @@
         "key": "processing:ExportCampaignLayoutAlgorithm",
         "id": "terraworkbench:export_campaign_layout",
         "name": "Exportar pacote de layout",
+        "catalog": false,
+        "group": "Layouts de campanha"
+      },
+      {
+        "key": "processing:ExportMagnetogramAlgorithm",
+        "id": "terraworkbench:export_magnetogram",
+        "name": "Exportar magnetograma",
+        "catalog": false,
+        "group": "Layouts de campanha"
+      },
+      {
+        "key": "processing:ExportMapSheetAlgorithm",
+        "id": "terraworkbench:export_map_sheet",
+        "name": "Exportar prancha geofísica",
         "catalog": false,
         "group": "Layouts de campanha"
       },
@@ -2349,7 +2399,7 @@
       },
       {
         "key": "menu:filter_stack_action",
-        "name": "Pilha de filtros TerraWorkbench"
+        "name": "Fluxo de trabalho TerraWorkbench"
       },
       {
         "key": "menu:knowledge_action",
@@ -2378,24 +2428,29 @@
       {
         "key": "menu:potential_forward_action",
         "name": "Modelo de perfil GRAV–MAG 2D…"
+      },
+      {
+        "key": "menu:scene_drop_action",
+        "name": "Adicionar à cena 3D…"
       }
     ]
   },
   "sources": {
     "algorithms/__init__.py": "c6e35cec74f590e859acebe9b470e4f4ea6f913758dfc2f4ac601cf936b5b13e",
-    "algorithms/base.py": "cd39a0b043a0391540564cb119c106434bef68cf4e6988a00ced91481a16f650",
+    "algorithms/base.py": "4b5cff5189d16fac88872b1915be7a274ba4c3b16416f53fda544e9df4951c7c",
     "algorithms/bouguer.py": "e33da06ab07e31457caa473d09fe02e3a57815bc17b73be1e07f74818ec2073a",
     "algorithms/campaign_layout.py": "b47aa5bc5c7ba47dd593a9d74e116b4509460d82f18db6f2a454dda700cbbc5c",
     "algorithms/directional_dwt.py": "f7de023db8ee54a90f5dee22f27f71619fcfda234c2a6a68d9b9f4ad5427e388",
     "algorithms/equivalent_sources.py": "b5eafff73bc7eae66ab1663d1f019d484f1712384218fd1a569ff1cb07ab6289",
     "algorithms/gravity_corrections.py": "77bddc58740716ef7f199136e1c6a764f339779f549c46751ace050a868f0658",
     "algorithms/gravity_filters.py": "3251cac4623ee55f03f60cd77798af46161962a963fb15d4b1fd3268116b61d9",
-    "algorithms/inversion.py": "b9b1b278bf9018ef68b4eb95ef2bf9e45e11604038f41d5657c4783c14a9f0a3",
+    "algorithms/inversion.py": "0aaf91f35c153e5752d6ca20424c9bcb339525a0cc67bf4cd6fff0616ab35577",
     "algorithms/inversion_viewer.py": "3038be96a38a7a67c1e6d47e46097cf862dc0aff9dc3abd2bcdfb59f4c951c68",
     "algorithms/line_leveling.py": "4e449edbb769b76fd411648a84b86ebd40ce45644d2f04f5f955b1e7c2d39cb5",
     "algorithms/lineaments.py": "4b288c8e34f6def875efb26b1beef66e7154aeaf9cce183597f7080293f93613",
     "algorithms/magnetic_filters.py": "bb1c7d6e76a71a8d9a6eb2ffe77fafc483f33a27cb2831417e0755c0a429d175",
     "algorithms/magnetic_transforms.py": "f537e5eb7a2abdd8f25c4caa1f6c2760cb45c18bbee984c74a50684213cb904c",
+    "algorithms/map_sheet.py": "d04c427fd2631775838d1262151f833ac454b28efb93484d80e89f1c8b239aca",
     "algorithms/microleveling.py": "ee436cbbe0c4e1b730286b5eacd977f36987010094b78166f1ac015563174db4",
     "algorithms/potential_structure.py": "8402aba0f9621af3c1828d87f4d05fc7625f11d5161937f2afd288553beaded1",
     "algorithms/preprocessing.py": "2f63a0a9418ea13f31e10d0ba6e859d6ad683afba1724d57d80ba115b7b6e359",
@@ -2406,20 +2461,21 @@
     "algorithms/spatial_filters.py": "bdface1fa3b0ca86f30de4d587ab5ce85cc2ffa8c62ee1d8d7421cf1dda57bbc",
     "algorithms/spectral_filters.py": "f22e9494851f685d00130d5879b93ef48e11c812231d54879a9a21cc2ce9f567",
     "algorithms/survey_corrections.py": "a58ca783827b99b4bb7458fa16c1f3ae01e18d40a54ab0d8592280076b345303",
-    "algorithms/survey_gridding.py": "98b8238c97b433c5f60c0fcdd98d783da9bee3b175b54e1f13bbccfb79ce1bb9",
+    "algorithms/survey_gridding.py": "add1d1e1b529a4b1e03e0586353f00562b89a979107422fe719e934e8f84e118",
     "algorithms/survey_job.py": "5d0ae874a6a93ed4a712269c2857a5806587ac0d19351ca3b09f9979911947ce",
     "algorithms/transforms.py": "767b95f9291501400de5dfae332a6f4cc573433f01ad225a4dd21fa5622509aa",
-    "qgis_plugin/plugin.py": "2052a62db3d2a8186e67f92e2edd5611c04661a5661e39ecb649aae19f58d468",
-    "qgis_plugin/provider.py": "c58a5576208474d214b811b1ccd6a106003f7095bcd0047197258ca8b6c366bc",
+    "qgis_plugin/plugin.py": "a0aa151239a956edaa4e14ec5307f33402359f4c7e696bda13f2a52043188aa1",
+    "qgis_plugin/provider.py": "6fec5fd1f75413ef969d1fbf671f52686fce38eb87f829d20f77314a94df9469",
     "terraworkbench_core/database_operations.py": "a79f2eb31557730cddd8d33f209422fbc83abb86bed6b1147dee844b546a49a6",
     "terraworkbench_core/survey_job_radiometry.py": "70e941e5f655e69b2b7e88f7ea072aea870902b560d6d6e9b2dfaeb369616ab9",
     "terraworkbench_core/survey_jobs.py": "9e6ecd8070149f23c60b8485ff8d6689269db06615174fce2f88ba277b0c4350",
     "ui/database_structure_dialog.py": "6633996576d0a28e5007aab90dc1ac5fb4276949c3d43cec93f13fd69a12ae9c",
     "ui/database_tools_dialog.py": "700fcdfb73860a0216637d97bd976b689c75744879c4194d11ddf249c5607d16",
     "ui/filter_search.py": "68fb292968e81d14ca13a546513c2d711f930792ce876c0eb9dfd353a71ddbea",
-    "ui/i18n.py": "73c2b72f28e04dbe51aea26b7e1d641f77bfd1f72dfbc91d8ffff5c4175b1efa",
-    "ui/survey_job_dialog.py": "be0c8034e3e5da210407616ace06478e30d143de3f2b2f8323cc4e2c1b2a99f6",
+    "ui/i18n.py": "b70f80581c45637ce0c3bbc9908c3dd5a7975c5c433c89bd4b6b5a35dc63a28b",
+    "ui/quick_plot.py": "64d88f219bc3400f6e57c47625f11ac93492b7deb5c068d202dfedb2c26c7bd4",
+    "ui/survey_job_dialog.py": "d52bc1d0f4c02c038483e8e74cbd54aedf5dffb8d1d824560589dc73b9a6482d",
     "ui/survey_job_radiometry.py": "8456375a9d842cbe463e33c9fb88d7b9280e736aa602417e048957852ba983d3",
-    "ui/workflow_dock.py": "dd134714e1560adea467bd0590e18427ef514f6275902e6b822a8f7baf018992"
+    "ui/workflow_dock.py": "df74843a07cb6a027f7ba1d637b91ffafc49dd6679e2fe4c0e857993658082ca"
   }
 }

@@ -40,7 +40,7 @@ An hourly comparison at 0°, 30°, 50° and 70° N over 30 days in January 2024 
 
 The multibase option fits station gravity plus a separate intercept and linear drift for each circuit. Select at least one exact absolute base and repeat enough stations at distinct times to constrain the network. Reading standard errors set the inverse-variance weights. The residual is observation minus the prediction after the tide is removed. The flag uses the residual divided by its leverage-adjusted standard error, and the formal station error assumes independent reading errors. An exact base has zero formal error. The workspace publishes the adjusted values and all reading diagnostics, and the recipe records the acquisition inputs and correction parameters. [Connected gravity examples](../../guides/en/gravity_workflow.md).
 
-The sparse adjustment scales past the historical dense solver limit. Inspect the number of circuits and fixed bases, degrees of freedom and inverse-variance-weighted residual RMS in mGal. A reading with leverage near 1 has no independent residual check. The workspace publishes leverage, valid station reading counts, standardized residuals and flags. A possible outlier has |r/σ| above the chosen threshold; untestable residuals have an empty flag.
+The sparse adjustment scales past the historical dense solver limit. Inspect the number of circuits and fixed bases, degrees of freedom and inverse-variance-weighted residual RMS in mGal. A reading with leverage near 1 has no independent residual check. The workspace publishes leverage, valid station reading counts, standardised residuals and flags. A possible outlier has |r/σ| above the chosen threshold; untestable residuals have an empty flag.
 
 In 1.3.0, the connected land workflow supports terrain relative to the station plane (TC_Ω), up to 250,000 DEM cells and 250 million station–cell interactions, and multilevel minimum-curvature gridding with tension and blanking. For moving sensors, declare the Eötvös sign and flight-height reference before selecting the Harlan airborne model.
 
@@ -60,7 +60,9 @@ polygon_gravity_2d uses X/upward-Z sections, kg/m³ density and infinite extent 
 
 Verify latitude, horizontal datum, heights, instrument scale, repeat bases, drift, free-air term, density and topography. Inspect corrections separately. Before inversion, confirm whether observations are upward- or downward-positive and whether they are contrasts relative to a regional.
 
-See [reductions and conventions](../../guides/standalone_acquisition.md), [networks and profiles](../../validation/reports/2d_extensions.md) and [Boule normal gravity](https://www.fatiando.org/boule/latest/user_guide/normal_gravity.html). Function defaults do not replace survey metadata.
+For publication, the [Bouguer and residual isostatic anomaly sheet presets](25_api_workflows.md#geodetic-norths-and-sheet-options) apply display settings to an existing grid. They do not apply gravity reductions.
+
+See [reductions and conventions](../../guides/technical/standalone_acquisition.md), [networks and profiles](../../validation/reports/2d_extensions.md) and [Boule normal gravity](https://www.fatiando.org/boule/latest/user_guide/normal_gravity.html). Function defaults do not replace survey metadata.
 
 ## Related implementation
 

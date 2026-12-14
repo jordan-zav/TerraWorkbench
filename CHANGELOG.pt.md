@@ -1,8 +1,37 @@
 # Histórico de alterações
 
+## 1.4.0 — 2026-12-13
+
+- Os magnetogramas e mapas sem interface ganham moldura cartográfica, coordenadas nos quatro lados, seta de norte, escala e metadados GeoRamp.
+- Os comandos report e sweep exportam HTML interativo autônomo e salvam execuções independentes para cada valor de um parâmetro.
+- O QGIS melhora a orientação para gráficos e a exportação de relatórios de fluxos e figuras no visualizador de perfis.
+- Os estilos de produto seguem a prioridade dos filtros. Bouguer e a anomalia isostática residual usam blue_white_red. O alias isobouguer seleciona a predefinição de anomalia isostática residual.
+- As pranchas geofísicas e os magnetogramas compartilham rótulos em português, inglês e espanhol, orientação automática da página e um diagrama geodésico com convergência de quadrícula e declinação magnética opcional. O mapa largo e sua barra de cores são centralizados como conjunto.
+- O visualizador 3D de inversões no QGIS acrescenta uma caixa de referência graduada, norte de quadrícula e fundo branco para publicação, além de sobreposição de raster ao terreno pela API do visualizador.
+- O QGIS e o TerraWorkbench Desktop constroem, validam e executam grafos acíclicos dirigidos de fluxos do núcleo. As ferramentas de grafo da CLI inspecionam portas de operações, receitas e execuções salvas, ou compilam um grafo em uma receita. A linhagem do espaço de trabalho acompanha as versões de canais, as etapas executadas e os produtos registrados.
+
+- O painel **Fluxo de trabalho TerraWorkbench** reúne a pilha de filtros, a prévia ao vivo e a **Prancha rápida**. A prancha gera PNG a partir de um raster de uma banda ou de pontos e linhas interpolados por curvatura mínima multinível, com GeoTIFF estilizado para dados vetoriais.
+- O visualizador 3D oferece planos ortogonais independentes, recorte do volume e uma cortina vertical traçada no mapa do QGIS. A prancha da cortina exporta PNG ou amostras físicas em CSV com metadados em JSON.
+- **Sondagens e contexto** combina pontos e linhas com Z, trajetórias de sondagem, linhas de voo, terreno e sobreposição de raster. O painel mostra a disponibilidade dos complementos externos OpenLog e Geoscience e oferece acesso às suas páginas. A exportação da inversão grava blocos em CSV e isossuperfícies em OBJ, com metadados em arquivos JSON associados.
+- A **Cena 3D integrada** reúne várias inversões e camadas de contexto com controles por elemento. O projeto guarda o enquadramento, as vistas nomeadas, os recortes e os estilos. A cena oferece caixa de recorte XYZ, iluminação direcional, superfícies com deslocamentos verticais, mapas em planos, pontos dimensionados por atributo e faixas de falha definidas por traço e mergulho.
+- A captura PNG inclui as escalas visíveis e o exagero vertical. A animação grava uma órbita ou um percurso por vistas salvas como sequência PNG, com MP4 opcional quando o FFmpeg está disponível.
+- O assistente de importação por arraste identifica volumes, superfícies, nuvens de pontos, vetores 3D e tabelas, com revisão de campos, unidades e SRC por entrada. Reconhece conjuntos de sondagem e apresenta o mapeamento sugerido para o importador externo. A cena indica diferenças de referência vertical. A conversão por geoide local está disponível para entradas de pontos e superfícies compatíveis.
+- A cena 3D enfileira alterações e aplica limites de visualização. Após um encerramento inesperado, pode-se recuperar a última sessão em modo seguro, com limites reduzidos e diagnósticos no perfil do QGIS.
+- Os manuais, guias, catálogos, cadernos e notas de versão foram reorganizados com caminhos por idioma. O leitor do QGIS resolve os caminhos antigos mapeados. O ZIP inclui texto e diagramas SVG selecionados. As figuras raster são consultadas on-line.
+- A cena integrada acrescenta identificação de feições, medições de distância e profundidade, linhas de voo na altura do sensor, perfis empilhados, cortes de terreno e uma barra de escala.
+- A cena exporta um binário glTF (GLB) e um visualizador HTML interativo autônomo com nomes de camadas localizados e graduações legíveis. A exportação de pontos para LAS ou LAZ preserva o SRC e as elevações originais e inclui estações de voo e centros de células ativas do modelo.
+- Rasters RGB e grades geofísicas aparecem sobre o terreno, em planos fixos ou flutuantes ou como superfícies 2,5D. As camadas 2D do QGIS admitem elevação nativa e sobreposição ao terreno. A equalização de histograma e o sombreamento melhoram o contraste. A textura da sobreposição é amostrada independentemente da malha do terreno.
+- A cena baixa o Copernicus GLO-30 para a área. O MDE do levantamento subtrai a altura do radar da cota GPS, compara o resultado com o Copernicus e informa a altura livre do sensor. Uma grade local do PROJ converte alturas elipsoidais WGS 84 para EGM2008. Também é possível informar uma ondulação geoidal local conhecida.
+- Os transectos de inversão conjunta têm SRC declarado e recuperam perfis anteriores. O peso de acoplamento aparece em notação científica e a revisão separa o ajuste gravimétrico do resumo conjunto.
+- A cena é salva e reaberta sem crescimento repetido do XML do projeto QGIS e libera os diálogos 3D substituídos ao recarregar. A interface simplificada usa as cores do tema do QGIS e melhora o contraste em temas escuros.
+- O TerraWorkbench pode verificar atualizações ao iniciar o QGIS e exibe as notas da versão. As ferramentas de sondagem informam sobre atualizações do OpenLog e do Geoscience disponíveis no catálogo do QGIS.
+- Os manuais em português, inglês e espanhol incluem capturas verificadas das inversões, dos transectos conjuntos e do visualizador 3D integrado.
+
+[Notas completas da versão 1.4.0](https://github.com/jordan-zav/TerraWorkbench/blob/v1.4.0/docs/releases/pt/1.4.0.md)
+
 ## 1.3.3 — 2026-12-08
 
-- Adiciona importação por arraste em fila no QGIS e no Desktop para .gdb Geosoft (detectando cópias .twarchive verificadas existentes sem abrir o GX), .twarchive, .gxf, .xyz de linhas e viewer_manifest.json.
+- Adiciona importação por arraste em fila no QGIS e no Desktop para .grd, .gdb Geosoft (detectando cópias .twarchive verificadas existentes sem abrir o GX) e .twarchive. A fila do QGIS também aceita .gxf, .xyz de linhas e viewer_manifest.json.
 - Inclui atalhos contextuais em camadas de levantamento para abrir direto o banco ou os perfis, e o Grafo de fluxo interativo por banco e canal com documentação atualizada em EN/ES/PT.
 
 ## 1.3.2 — 2026-12-03
@@ -15,7 +44,7 @@ Os nomes dos capítulos correspondem ao idioma. O leitor do QGIS segue os caminh
 
 ## 1.3.0 — 2026-12-03
 
-Consulte as [notas da 1.3.0](docs/releases/1.3.0.pt.md).
+Consulte as [notas da 1.3.0](docs/releases/pt/1.3.0.md).
 
 ## 1.2.0 — 2026-12-01
 

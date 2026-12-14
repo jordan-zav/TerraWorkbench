@@ -2,6 +2,40 @@
 
 [English](../en/16_mvi_joint_inversion.md) · [Español](../es/16_mvi_conjunta.md) · [Português](../pt/16_mvi_conjunta.md)
 
+## Ejecutar MVI e inversión conjunta en QGIS
+
+1. Se abre **Inversión vectorial magnética 3D — MVI (SimPEG)** en **Inversión 3D de campos potenciales**. Se enlazan magnetic_nt, sigma_m y height_m a la capa de puntos y se usa la TensorMesh pequeña del [capítulo 15](15_inversion_potencial.md). El formulario de Procesos resuelve componentes cartesianas y regulariza **Por componente vectorial** por defecto o **Por amplitud**. Los límites por componente son −1 y +1 en susceptibilidad efectiva SI. El formulario carece de selector del solver esférico. Se ejecuta la tarea y se abre el NPZ para revisar amplitud, componentes y direcciones.
+
+   ![Formulario MVI con regularización por componente cartesiana.](../assets/es/inv-mvi-es.png)
+
+   *Formulario MVI con regularización por componente cartesiana.*
+
+   ![Regularización por componente y límites de MVI.](../assets/es/inv-mvi-controls-es.png)
+
+   *Regularización por componente y límites de MVI.*
+
+2. Se abre **Inversión conjunta 3D gravedad–magnetometría (gradiente cruzado)**. Se seleccionan los puntos de gravedad y magnetometría en el mismo SRC proyectado. En el ejercicio se usa dos veces la misma capa, cada vez con sus campos de anomalía, sigma y cota. El campo opcional de terreno proviene de la capa de gravedad. Se usan las dimensiones pequeñas del [capítulo 15](15_inversion_potencial.md), se selecciona TreeMesh y se ejecuta en una carpeta nueva. La inversión conjunta estima el contraste de densidad y la susceptibilidad escalar.
+
+   ![Inversión conjunta con campos separados para los dos conjuntos de observaciones.](../assets/es/inv-joint-es.png)
+
+   *Inversión conjunta con campos separados para los dos conjuntos de observaciones.*
+
+   ![Ajustes de malla y peso de gradiente cruzado por defecto.](../assets/es/inv-joint-controls-es.png)
+
+   *Ajustes de malla y peso de gradiente cruzado por defecto.*
+
+3. Se comprueban las dos propiedades en el visor. Se abren joint_inversion_summary.json y los dos CSV de residuos para revisar el ajuste de cada conjunto. Los archivos .columns.json correspondientes registran el SRC del levantamiento y las unidades. Por defecto se usa TreeMesh con dos niveles de refinamiento, celdas de 250 m horizontales y 125 m verticales, profundidad de 3 000 m, dos celdas de relleno, 250 000 celdas activas y diez iteraciones. El peso del gradiente cruzado es 2 × 10¹². Los límites de densidad y susceptibilidad, el campo inductor y la escritura de sensibilidades en disco coinciden con las herramientas escalares.
+
+4. En **Transecto**, se captura la traza en el mapa de QGIS o se introducen los vértices XY en el SRC del modelo. El ejemplo usa los vértices [453225, 8646150] y [453975, 8646150], una tolerancia transversal de 50 m y un paso de muestreo de 100 m. Una vez aplicada la traza, **Conjunto observado** alterna entre gravedad y magnetometría sobre la misma línea. La propiedad del modelo se selecciona por separado. Cada ajuste muestra los valores observados y predichos y el residual dividido por el sigma registrado. Para resultados conjuntos antiguos se usa el SRC de la corrida si las predicciones del CSV coinciden con las guardadas en el modelo y las estaciones quedan dentro de su extensión en planta. En caso de duda, se declara el SRC del levantamiento en la columna crs del CSV o en su archivo .columns.json.
+
+   ![Ajuste de gravedad y corte de densidad en el transecto de la inversión conjunta.](../assets/es/joint-transect-gravity-es.png)
+
+   *Ajuste de gravedad y corte de contraste de densidad en el transecto de la inversión conjunta.*
+
+   ![Ajuste de magnetometría y corte de susceptibilidad en el mismo transecto.](../assets/es/joint-transect-magnetics-es.png)
+
+   *Ajuste de magnetometría y corte de susceptibilidad en el mismo transecto.*
+
 ## Qué cambia respecto a susceptibilidad escalar
 
 MVI permite componentes vectoriales de magnetización efectiva en lugar de fijar su dirección al campo inductor. Incrementa el número de parámetros y la ambigüedad. Una mejora del ajuste puede deberse a mayor flexibilidad; no demuestra que la dirección recuperada sea geológicamente correcta.
@@ -44,10 +78,10 @@ Ver [MVI esférica](../../reference/methods/spherical_mvi.md), [estabilidad](../
 | Campo / gradiente magnético | nT / nT/m |
 | Gravedad / contraste de densidad de inversión | mGal / g/cm3; campos nombrados kg/m3 conservan kg/m3 |
 | Susceptibilidad / MVI | susceptibilidad efectiva SI; campos explícitos _a_m en A/m no son intercambiables |
-| Dirección | grados salvo radianes explícitos; azimut de grilla horario desde norte de grilla; campo/heading geográficos usan norte verdadero y conversión explícita por convergencia |
+| Dirección | grados salvo radianes explícitos; azimut en sentido horario desde el norte de cuadrícula; campo y rumbo geográficos referidos al norte verdadero, con conversión por convergencia |
 | Residual / lag | observado menos predicho; lag positivo toma input(t + lag); falta de soporte queda null |
 
-Se conservan cabeceras históricas; alias y sidecars de columnas indican unidades. No se infieren CRS, offset temporal ni datum vertical por magnitudes plausibles. La profundidad del modelo se refiere al techo de malla, no al terreno variable.
+Se conservan cabeceras históricas; los alias y los archivos auxiliares de columnas indican las unidades. El CRS, el desfase temporal y el datum vertical se declaran a partir de los metadatos de adquisición. La profundidad del modelo se refiere al techo de malla, no al terreno variable.
 
 ![Formulario de inversión vectorial magnética con el campo observado, la elevación del receptor y los límites del modelo.](../assets/es/release120-mvi.png)
 

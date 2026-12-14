@@ -22,7 +22,7 @@ def registry_sources():
     """Fingerprint registry definitions so cached QGIS introspection fails closed."""
     paths = list((ROOT / "algorithms").glob("*.py")) + [
         ROOT / p for p in ("qgis_plugin/provider.py", "qgis_plugin/plugin.py",
-                          "ui/workflow_dock.py", "ui/i18n.py", "ui/filter_search.py",
+                          "ui/workflow_dock.py", "ui/quick_plot.py", "ui/i18n.py", "ui/filter_search.py",
                           "ui/database_tools_dialog.py", "ui/database_structure_dialog.py",
                           "ui/survey_job_dialog.py", "ui/survey_job_radiometry.py",
                           "terraworkbench_core/survey_jobs.py", "terraworkbench_core/survey_job_radiometry.py",
@@ -130,9 +130,9 @@ def content():
 def alias_table(data, locale):
     """Render a trilingual table with names in the reader's language."""
     labels = {
-        "en": ("Filter search aliases", "Filter", "The Filter Stack accepts names, aliases, abbreviations, groups and domains in the active language and English. Use the domain selector to narrow the results. QGIS Processing indexes the three alias lists."),
-        "es": ("Alias de búsqueda de filtros", "Filtro", "La pila de filtros acepta nombres, alias, abreviaturas, grupos y dominios en el idioma activo y en inglés. Usa el selector de dominio para limitar los resultados. Processing de QGIS indexa las tres listas de alias."),
-        "pt": ("Aliases de busca de filtros", "Filtro", "A pilha de filtros aceita nomes, aliases, abreviações, grupos e domínios no idioma ativo e em inglês. Use o seletor de domínio para limitar os resultados. O Processing do QGIS indexa as três listas de aliases."),
+        "en": ("Filter search aliases", "Filter", "TerraWorkbench Workflow accepts names, aliases, abbreviations, groups and domains in the active language and English. Use the domain selector to narrow the results. QGIS Processing indexes the three alias lists."),
+        "es": ("Alias de búsqueda de filtros", "Filtro", "El Flujo de trabajo TerraWorkbench acepta nombres, alias, abreviaturas, grupos y dominios en el idioma activo y en inglés. Usa el selector de dominio para limitar los resultados. Processing de QGIS indexa las tres listas de alias."),
+        "pt": ("Aliases de busca de filtros", "Filtro", "O Fluxo de trabalho TerraWorkbench aceita nomes, aliases, abreviações, grupos e domínios no idioma ativo e em inglês. Use o seletor de domínio para limitar os resultados. O Processing do QGIS indexa as três listas de aliases."),
     }
     heading, column, note = labels[locale]
     lines = [f"## {heading}", "", note, "", f"| {column} | EN | ES | PT |", "|---|---|---|---|"]

@@ -1,4 +1,4 @@
-"""Optional survey table packages must not prevent minimal Core discovery."""
+"""Optional packages must not prevent minimal Core discovery."""
 
 from pathlib import Path
 import subprocess
@@ -11,7 +11,7 @@ import importlib, pkgutil, sys
 sys.path.insert(0, sys.argv[1])
 class BlockOptional:
     def find_spec(self, fullname, path=None, target=None):
-        if fullname.split('.')[0] in {'pandas', 'pyproj', 'shapely'}:
+        if fullname.split('.')[0] in {'pandas', 'pyproj', 'shapely', 'skimage'}:
             raise ModuleNotFoundError('Optional dependency blocked: ' + fullname)
 sys.meta_path.insert(0, BlockOptional())
 import terraworkbench_core as core

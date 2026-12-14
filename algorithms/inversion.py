@@ -42,6 +42,22 @@ from ..qgis_plugin.qgis_compat import PROCESSING_NUMBER_DOUBLE, PROCESSING_NUMBE
 from ..terraworkbench_core.inversion_workflows import uncertainty_range
 
 
+def write_observation_fit(path, xyz, observed, sigma, predicted, *, crs, unit):
+    """Write the common Processing fit table and its coordinate metadata."""
+    with path.open("w", encoding="utf-8-sig", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(("x", "y", "z", "observed", "standard_deviation", "predicted", "residual"))
+        for location, value, uncertainty, prediction in zip(xyz, observed, sigma, predicted):
+            writer.writerow((*location, value, uncertainty, prediction,
+                             observed_minus_predicted(value, prediction)))
+    path.with_suffix(".columns.json").write_text(json.dumps({
+        "units": {key: unit for key in ("observed", "sigma", "predicted", "residual")},
+        "residual_convention": "observed minus predicted",
+        "coordinates": "projected metres; positive-up z",
+        "crs": crs,
+    }, indent=2), encoding="utf-8")
+
+
 class PotentialFieldInversionBase(ProcessingAlgorithmBase):
     INPUT = "INPUT"
     DATA_FIELD = "DATA_FIELD"
@@ -72,7 +88,7 @@ class PotentialFieldInversionBase(ProcessingAlgorithmBase):
 
     def postProcessAlgorithm(self, context, feedback):
         from ..qgis_plugin.inversion_viewer_service import offer_result
-        if getattr(self, "_viewer_output", None):
+        if not feedback.isCanceled() and getattr(self, "_viewer_output", None):
             offer_result(self._viewer_output)
         return {}
 
@@ -87,6 +103,11 @@ class PotentialFieldInversionBase(ProcessingAlgorithmBase):
 
     def tr(self, text):
         return translate(text)
+
+    def createCustomParametersWidget(self, parent=None):
+        from ..ui.numeric_widgets import inversion_dialog
+
+        return inversion_dialog(self, parent)
 
     def initAlgorithm(self, config=None):
         del config
@@ -379,9 +400,9 @@ class PotentialFieldInversionBase(ProcessingAlgorithmBase):
             if self.parameterAsBool(parameters, self.DISK_SENSITIVITIES, context)
             else None
         )
-        feedback.pushWarning(
-            "Inversion is compute intensive. QGIS may appear busy; the active-cell guard prevents accidental oversized meshes."
-        )
+        feedback.pushWarning(self.tr(
+            "Inversion is compute intensive. The active-cell limit guards against oversized meshes."
+        ))
         try:
             result = run_potential_field_inversion(
                 self.KIND,
@@ -444,41 +465,25 @@ class PotentialFieldInversionBase(ProcessingAlgorithmBase):
                 ),
             )
         except Exception as error:
+            if feedback.isCanceled():
+                feedback.pushInfo(self.tr("Inversion cancelled."))
+                return {}
             raise QgsProcessingException(f"SimPEG inversion failed: {error}") from error
+        if feedback.isCanceled():
+            feedback.pushInfo(self.tr("Inversion cancelled."))
+            return {}
         vtk_base = output / f"{self.KIND}_model"
         write_mesh_vtk(vtk_base, result.mesh, full_model(result))
-        with (output / "observed_predicted_residual.csv").open(
-            "w", encoding="utf-8-sig", newline=""
-        ) as stream:
-            writer = csv.writer(stream)
-            writer.writerow(
-                [
-                    "x",
-                    "y",
-                    "z",
-                    "observed",
-                    "standard_deviation",
-                    "predicted",
-                    "residual",
-                ]
-            )
-            for location, observed, sigma, predicted in zip(
-                xyz, values, sigmas, result.predicted
-            ):
-                writer.writerow(
-                    [*location, observed, sigma, predicted, observed_minus_predicted(observed, predicted)]
-                )
-        observation_unit = "mGal" if self.KIND == "gravity" else "nT"
-        (output / "observed_predicted_residual.columns.json").write_text(json.dumps({
-            "units": {key: observation_unit for key in ("observed", "sigma", "predicted", "residual")},
-            "residual_convention": "observed minus predicted", "coordinates": "projected metres; positive-up z",
-        }, indent=2), encoding="utf-8")
+        crs = source.sourceCrs().toWkt()
+        write_observation_fit(output / "observed_predicted_residual.csv", xyz, values, sigmas,
+                              result.predicted, crs=crs, unit="mGal" if self.KIND == "gravity" else "nT")
         np.savez_compressed(
             output / "inversion_model.npz",
             model=result.model,
             active=result.active,
             predicted=result.predicted,
             observed=values,
+            standard_deviation=np.asarray(sigmas),
             xyz=np.asarray(xyz),
             cell_centers=result.mesh.cell_centers,
             cell_widths=result.mesh.h_gridded,
@@ -486,7 +491,7 @@ class PotentialFieldInversionBase(ProcessingAlgorithmBase):
         )
         (output / "viewer_manifest.json").write_text(json.dumps({
             "schema": "terraworkbench-inversion-viewer-1",
-            "kind": self.KIND, "crs": source.sourceCrs().toWkt(),
+            "kind": self.KIND, "crs": crs,
             "coordinates": "projected metres; positive-up z",
             "mvi_layout": "component-major x,y,z; equivalent susceptibility SI",
             "units": {"density": "g/cm3", "susceptibility": "SI"},
@@ -527,9 +532,9 @@ class PotentialFieldInversionBase(ProcessingAlgorithmBase):
             json.dumps(summary, indent=2), encoding="utf-8"
         )
         feedback.setProgress(100.0)
-        feedback.pushInfo(
-            f"Finished {self.KIND}: {np.count_nonzero(result.active):,} active cells; normalized RMS {rms:.4g}."
-        )
+        feedback.pushInfo(self.tr(
+            "Inversion completed. Active cells: {cells}. Normalized RMS: {rms:.4g}."
+        ).format(cells=np.count_nonzero(result.active), rms=rms))
         self._viewer_output = str(output)
         return {self.OUTPUT: str(output)}
 
@@ -615,7 +620,7 @@ def _extract_joint_observations(
 class JointGravityMagneticInversionAlgorithm(ProcessingAlgorithmBase):
     def postProcessAlgorithm(self, context, feedback):
         from ..qgis_plugin.inversion_viewer_service import offer_result
-        if getattr(self, "_viewer_output", None):
+        if not feedback.isCanceled() and getattr(self, "_viewer_output", None):
             offer_result(self._viewer_output)
         return {}
 
@@ -664,6 +669,11 @@ class JointGravityMagneticInversionAlgorithm(ProcessingAlgorithmBase):
 
     def tr(self, text):
         return translate(text)
+
+    def createCustomParametersWidget(self, parent=None):
+        from ..ui.numeric_widgets import inversion_dialog
+
+        return inversion_dialog(self, parent)
 
     def initAlgorithm(self, config=None):
         del config
@@ -782,15 +792,18 @@ class JointGravityMagneticInversionAlgorithm(ProcessingAlgorithmBase):
                 maxValue=100,
             )
         )
-        self.addParameter(
-            QgsProcessingParameterNumber(
-                self.COUPLING,
-                self.tr("Cross-gradient coupling weight"),
-                type=PROCESSING_NUMBER_DOUBLE,
-                defaultValue=2e12,
-                minValue=0.0,
-            )
+        coupling = QgsProcessingParameterNumber(
+            self.COUPLING,
+            self.tr("Cross-gradient coupling weight"),
+            type=PROCESSING_NUMBER_DOUBLE,
+            defaultValue=2e12,
+            minValue=0.0,
+            maxValue=1e20,
         )
+        coupling.setMetadata({"widget_wrapper": {
+            "class": f"{__package__.rsplit('.', 1)[0]}.ui.inversion_weight.CouplingWeightWidgetWrapper",
+        }})
+        self.addParameter(coupling)
         for name, label, default in (
             (self.DENSITY_MIN, "Minimum density contrast (g/cc)", -1.5),
             (self.DENSITY_MAX, "Maximum density contrast (g/cc)", 1.5),
@@ -861,6 +874,9 @@ class JointGravityMagneticInversionAlgorithm(ProcessingAlgorithmBase):
             self.parameterAsString(parameters, self.MAGNETIC_ELEVATION, context),
             feedback,
         )
+        if feedback.isCanceled():
+            feedback.pushInfo(self.tr("Inversion cancelled."))
+            return {}
         if min(gravity_values.size, magnetic_values.size) < 5:
             raise QgsProcessingException(
                 "At least five valid observations are required in each dataset."
@@ -871,6 +887,8 @@ class JointGravityMagneticInversionAlgorithm(ProcessingAlgorithmBase):
         topography = []
         if topography_field:
             for feature in gravity_source.getFeatures():
+                if feedback.isCanceled():
+                    return {}
                 if not feature.hasGeometry():
                     continue
                 try:
@@ -937,9 +955,15 @@ class JointGravityMagneticInversionAlgorithm(ProcessingAlgorithmBase):
                 ),
             )
         except Exception as error:
+            if feedback.isCanceled():
+                feedback.pushInfo(self.tr("Inversion cancelled."))
+                return {}
             raise QgsProcessingException(
                 f"Joint SimPEG inversion failed: {error}"
             ) from error
+        if feedback.isCanceled():
+            feedback.pushInfo(self.tr("Inversion cancelled."))
+            return {}
         write_mesh_vtk(
             output / "joint_density_susceptibility",
             result.mesh,
@@ -956,9 +980,10 @@ class JointGravityMagneticInversionAlgorithm(ProcessingAlgorithmBase):
             cell_widths=result.mesh.h_gridded,
             topography=np.asarray(topography, dtype=float).reshape(-1, 3),
         )
+        crs = gravity_source.sourceCrs().toWkt()
         (output / "viewer_manifest.json").write_text(json.dumps({
             "schema": "terraworkbench-inversion-viewer-1",
-            "kind": "joint", "crs": gravity_source.sourceCrs().toWkt(),
+            "kind": "joint", "crs": crs,
             "coordinates": "projected metres; positive-up z",
             "units": {"density": "g/cm3", "susceptibility": "SI"},
         }, indent=2), encoding="utf-8")
@@ -978,31 +1003,9 @@ class JointGravityMagneticInversionAlgorithm(ProcessingAlgorithmBase):
                 result.predicted_magnetics,
             ),
         ):
-            with (output / f"{name}_observed_predicted_residual.csv").open(
-                "w", encoding="utf-8-sig", newline=""
-            ) as stream:
-                writer = csv.writer(stream)
-                writer.writerow(
-                    [
-                        "x",
-                        "y",
-                        "z",
-                        "observed",
-                        "standard_deviation",
-                        "predicted",
-                        "residual",
-                    ]
-                )
-                for location, datum, uncertainty, prediction in zip(
-                    xyz, observed, sigma, predicted
-                ):
-                    writer.writerow(
-                        [*location, datum, uncertainty, prediction, observed_minus_predicted(datum, prediction)]
-                    )
-            (output / f"{name}_observed_predicted_residual.columns.json").write_text(json.dumps({
-                "units": {key: "mGal" if name == "gravity" else "nT" for key in ("observed", "sigma", "predicted", "residual")},
-                "residual_convention": "observed minus predicted", "coordinates": "projected metres; positive-up z",
-            }, indent=2), encoding="utf-8")
+            write_observation_fit(output / f"{name}_observed_predicted_residual.csv",
+                                  xyz, observed, sigma, predicted, crs=crs,
+                                  unit="mGal" if name == "gravity" else "nT")
         summary = {
             "mesh_type": type(result.mesh).__name__,
             "mesh_cells": int(result.mesh.nC),
@@ -1042,9 +1045,10 @@ class JointGravityMagneticInversionAlgorithm(ProcessingAlgorithmBase):
             json.dumps(summary, indent=2), encoding="utf-8"
         )
         feedback.setProgress(100.0)
-        feedback.pushInfo(
-            f"Joint inversion completed: {summary['active_cells']:,} active cells; gravity nRMS {summary['gravity_normalized_rms']:.4g}; magnetics nRMS {summary['magnetic_normalized_rms']:.4g}."
-        )
+        feedback.pushInfo(self.tr(
+            "Joint inversion completed. Active cells: {cells}. Gravity nRMS: {gravity:.4g}. Magnetics nRMS: {magnetics:.4g}."
+        ).format(cells=summary["active_cells"], gravity=summary["gravity_normalized_rms"],
+                 magnetics=summary["magnetic_normalized_rms"]))
         self._viewer_output = str(output)
         return {self.OUTPUT: str(output)}
 

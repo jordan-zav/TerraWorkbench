@@ -23,7 +23,7 @@ Exhaustive signatures are derived from code. Original docstrings retain their te
 | # | Topic |
 | ---: | --- |
 | 01 | [What TerraWorkbench is and where to start](01_getting_started.md) |
-| 02 | [Installation, dependencies and environment](02_installation.md) |
+| 02 | [Installation, dependencies and environment](02_installation.md) · [Update notices](02_installation.md#update-notices) |
 | 03 | [Coordinates, units, heights and conventions](03_coordinates.md) |
 | 04 | [Importing text, GRD and geospatial data](04_importing.md) |
 | 05 | [Workspaces, channels, versions and lineage](05_workspaces_channels.md) |
@@ -50,7 +50,7 @@ Exhaustive signatures are derived from code. Original docstrings retain their te
 | 26 | [Resources, tests, packaging and maintenance](26_development_resources.md) |
 | 27 | [Reproducible tutorials from scratch](27_tutorials.md) |
 | 28 | [Scientific evidence, results chapters and publication](28_publication_evidence.md) |
-| 29 | [Viewing inversion models](29_inversion_viewer.md) |
+| 29 | [Viewing inversion models](29_inversion_viewer.md) · [Interpret the scene](../../guides/en/integrated_3d_scene.md#interpret-the-scene) · [Share the scene](../../guides/en/integrated_3d_scene.md#share-the-scene) · [Geophysical grids and Copernicus DEM](../../guides/en/integrated_3d_scene.md#geophysical-grids-and-a-dem-for-the-area) · [Survey DEM and Copernicus check](../../guides/en/integrated_3d_scene.md#survey-dem-and-copernicus-check) |
 | 30 | [Source depth and campaign layouts](30_map_interpretation.md) |
 | 31 | [Lineaments with the installed MIRAGE engine](31_lineaments.md) |
 
@@ -59,12 +59,12 @@ Exhaustive signatures are derived from code. Original docstrings retain their te
 - [API reference](../../reference/api/en.md)
 - [Structured inventory](../../reference/api/core_inventory.json)
 - [Editorial API notes](../../reference/api/notes/en.json)
-- [QGIS catalogue](../../reference/catalogues/qgis_en.md)
+- [QGIS catalogue](../../reference/catalogues/en/qgis.md)
 - [Sources and citation policy](sources.md)
 - [Executed examples](../_meta/examples.json)
 - [Capture provenance](../_meta/captures.json)
 - [General documentation index](../../README.md)
-- [Practical handbook](../../handbook/handbook_en.md)
+- [Practical handbook](../../handbook/en/handbook.md)
 
 ## Project resources
 

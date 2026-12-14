@@ -1,6 +1,6 @@
 # 11. Gravimetria terrestre, redes e modelos 2D
 
-> **Gravimetria terrestre validada com dados de campo** · Em Carson Sink, o fluxo foi reproduzido desde as leituras CG-5 e uma rede multibase de 19 dias até a anomalia Bouguer completa. O RMSE nas estações foi de 0,44 mGal frente à redução publicada. Bushveld verificou a redução regional desde a gravidade absoluta. A redução costeira e marinha foi testada desde a anomalia ar livre publicada até Bouguer completa e uma grade de mínima curvatura na baía de Monterey, com 254 amostras terrestres e aquáticas dos produtos IGPP v33 e SRTM15+. Um exemplo separado de embarcação verifica a correção de movimento. [IGPP v33](https://www.generic-mapping-tools.org/remote-datasets/earth-faa.html).
+> **Gravimetria terrestre validada com dados de campo** · Em Carson Sink, o fluxo foi reproduzido desde as leituras CG-5 e uma rede multibase de 19 dias até a anomalia de Bouguer completa. O RMSE nas estações foi de 0,44 mGal frente à redução publicada. Bushveld verificou a redução regional desde a gravidade absoluta. A redução costeira e marinha foi testada desde a anomalia de ar livre publicada até Bouguer completa e uma grade de mínima curvatura na baía de Monterey, com 254 amostras terrestres e aquáticas dos produtos IGPP v33 e SRTM15+. Um exemplo separado de embarcação verifica a correção de movimento. [IGPP v33](https://www.generic-mapping-tools.org/remote-datasets/earth-faa.html).
 >
 > **Redução aérea bruta em desenvolvimento** · O termo Eötvös de Harlan (1968) está disponível e foi comparado à correção de movimento entregue de QUEST (RMSE de 0,205 mGal). A redução completa desde acelerações brutas AIRGrav segue em desenvolvimento.
 
@@ -18,13 +18,17 @@ A redução clássica de ar livre usa a altitude ortométrica H do sensor em met
 
 ## Esquema de redução
 
-Em uma convenção terrestre habitual, a anomalia Bouguer simples combina gravidade observada, normal, correção de ar livre e atração da placa:
+Em uma convenção terrestre habitual, a anomalia de Bouguer simples combina gravidade observada, normal, correção de ar livre e atração da placa:
 
     g_B_simples = g_observada − γ + C_ar_livre − C_placa
 
 O termo de placa depende de densidade e altura do terreno; ar livre depende da altura de observação. Manter explícitos coeficiente da placa, unidades e referência de altura. land_gravity_reduction solicita esses elementos e produz procedência numérica.
 
 A anomalia completa acrescenta terreno e, conforme a receita, curvatura ou outras reduções. Verificar sinal e definição de atração/correção recebida. Um distúrbio calculado com gravidade normal na altura correspondente não é idêntico a todas as definições de anomalia de ar livre.
+
+### Exibir produtos gravimétricos em prancha
+
+A paleta divergente **blue_white_red** é usada nas predefinições **bouguer** e **isostasy**. Ambas usam mGal, e a segunda adota limites simétricos em torno de zero por padrão. Essas opções afetam a apresentação. A unidade registrada no raster tem prioridade na exportação pelo QGIS. Para exportar uma derivada, conferem-se a ordem do filtro e a unidade, como mGal/m ou mGal/m². Os formatos e as opções de página estão descritos no [capítulo de interpretação e layouts](30_interpretacao_mapas.md#exportar-uma-prancha-geofísica).
 
 ## Redes e deriva
 
@@ -60,7 +64,7 @@ polygon_gravity_2d usa seção X/Z positiva para cima, densidade em kg/m³ e ext
 
 Conferir latitude, datum horizontal, alturas, escala instrumental, bases repetidas, deriva, ar livre, densidade e topografia. Examinar cada correção separadamente. Antes da inversão, confirmar componente para cima/baixo e se o dado é contraste em relação a um regional.
 
-Ver [reduções e convenções](../../guides/standalone_acquisition.md), [redes e perfis](../../validation/reports/2d_extensions.md) e [gravidade normal do Boule](https://www.fatiando.org/boule/latest/user_guide/normal_gravity.html). Defaults não substituem metadados do levantamento.
+Ver [reduções e convenções](../../guides/technical/standalone_acquisition.md), [redes e perfis](../../validation/reports/2d_extensions.md) e [gravidade normal do Boule](https://www.fatiando.org/boule/latest/user_guide/normal_gravity.html). Os valores padrão devem ser conferidos com os metadados do levantamento.
 
 ## Implementação relacionada
 

@@ -55,7 +55,7 @@ def exercise(app):
     ids = sorted(algorithm.id() for algorithm in provider.algorithms()
                  if not hasattr(algorithm, "legacy_id"))
     (S / "processing-ids.json").write_text(json.dumps(ids, indent=2))
-    catalogue = json.loads((Path(__file__).resolve().parents[1] / "docs/reference/catalogues/qgis.json")
+    catalogue = json.loads((Path(__file__).resolve().parents[1] / "docs/reference/catalogues/en/qgis.json")
                            .read_text(encoding="utf-8"))
     assert {item["id"] for item in catalogue["algorithms"]} <= set(ids)
     assert "terraworkbench:directional_dwt" in ids

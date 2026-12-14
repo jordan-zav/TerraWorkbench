@@ -18,6 +18,16 @@ CAPTIONS = {
     "Apply": ("Apply", "Aplicar", "Aplicar"),
     "Capture": ("Capture map vertices", "Capturar vértices en mapa", "Capturar vértices no mapa"),
     "Compare": ("Choose B", "Elegir B", "Escolher B"),
+    "Survey": ("Observed survey", "Conjunto observado", "Conjunto observado"),
+    "gravity": ("Gravity (mGal)", "Gravedad (mGal)", "Gravidade (mGal)"),
+    "magnetics": ("Magnetics (nT)", "Magnetometría (nT)", "Magnetometria (nT)"),
+    "density": ("Density contrast", "Contraste de densidad", "Contraste de densidade"),
+    "susceptibility": ("Susceptibility", "Susceptibilidad", "Suscetibilidade"),
+    "Fit frame required": (
+        "{file} needs a coordinate reference. Specify the survey CRS in the CSV crs column or its .columns.json file.",
+        "{file} necesita una referencia de coordenadas. Indica el SRC del levantamiento en la columna crs del CSV o en su archivo .columns.json.",
+        "{file} precisa de uma referência de coordenadas. Informe o SRC do levantamento na coluna crs do CSV ou em seu arquivo .columns.json.",
+    ),
     "All": ("All recorded lines", "Todas las líneas registradas", "Todas as linhas registradas"),
     "Observed": ("Observed", "Observado", "Observado"),
     "Predicted": ("Predicted", "Predicho", "Predito"),
@@ -25,8 +35,8 @@ CAPTIONS = {
     "No sigma": ("Sigma absent: normalized residual unavailable", "Sin sigma: residual normalizado no disponible", "Sem sigma: resíduo normalizado indisponível"),
     "No fit": ("Recorded fit unavailable", "Ajuste guardado no disponible", "Ajuste salvo indisponível"),
     "No support": ("Run has no validated fixed-linear support; no DOI or uncertainty inferred.",
-                   "Run sin soporte lineal fijo validado; no se infiere DOI ni incertidumbre.",
-                   "Run sem suporte linear fixo validado; não se infere DOI nem incerteza."),
+                   "Sin soporte lineal fijo validado; no se infiere DOI ni incertidumbre.",
+                   "Sem suporte linear fixo validado; não se infere DOI nem incerteza."),
     "Support": ("Fixed-linear resolution support (not DOI / uncertainty)",
                 "Soporte de resolución lineal fija (no DOI / incertidumbre)",
                 "Suporte de resolução linear fixa (não DOI / incerteza)"),
@@ -49,6 +59,7 @@ def create_transect_widget(widgets, canvas_class, api, *, language="en", parent=
         def __init__(self):
             super().__init__(parent)
             self.model = self.fit = self.other = self.support = None
+            self.survey_fits = {}
             self.capture = False
             self.capture_points = []
             self.profile = None
@@ -56,16 +67,15 @@ def create_transect_widget(widgets, canvas_class, api, *, language="en", parent=
             self.cursor_row = None
             self.key = None
             self.polyline = None
-            self.line_signal_connected = False
             layout = widgets.QVBoxLayout(self)
             self.controls_panel = widgets.QWidget()
             controls_layout = widgets.QVBoxLayout(self.controls_panel)
             controls_layout.setContentsMargins(0, 0, 0, 0)
             layout.addWidget(self.controls_panel)
-            fields = widgets.QScrollArea()
+            fields = self.fields = widgets.QScrollArea()
             fields.setWidgetResizable(True)
             fields.setMinimumHeight(45)
-            fields.setMaximumHeight(172)
+            fields.setMaximumHeight(210)
             content = widgets.QWidget()
             fields.setWidget(content)
             controls_layout.addWidget(fields)
@@ -85,9 +95,15 @@ def create_transect_widget(widgets, canvas_class, api, *, language="en", parent=
             self.resolution.setDecimals(3)
             self.resolution.setValue(1)
             form.addRow(tr("Resolution (m)"), self.resolution)
+            self.surveys = widgets.QComboBox()
+            form.addRow(tr("Survey"), self.surveys)
+            self.surveys.hide()
+            form.labelForField(self.surveys).hide()
+            self.surveys.currentIndexChanged.connect(self.select_survey)
             self.lines = widgets.QComboBox()
             self.lines.addItem(tr("All"), None)
             form.addRow(tr("Transect"), self.lines)
+            self.lines.currentIndexChanged.connect(self.select_line)
             row = widgets.QGridLayout()
             controls_layout.addLayout(row)
             self.action_buttons = {}
@@ -126,11 +142,14 @@ def create_transect_widget(widgets, canvas_class, api, *, language="en", parent=
             index = {"en": 0, "es": 1, "pt": 2}.get(code, 0)
             for field, key in ((self.vertices, "Vertices XY (JSON)"),
                                (self.tolerance, "Tolerance (m)"),
-                               (self.resolution, "Resolution (m)"), (self.lines, "Transect")):
+                               (self.resolution, "Resolution (m)"), (self.lines, "Transect"),
+                               (self.surveys, "Survey")):
                 self.form.labelForField(field).setText(tr(key))
             for key, control in self.action_buttons.items():
                 control.setText(tr(key))
             self.lines.setItemText(0, tr("All"))
+            for row in range(self.surveys.count()):
+                self.surveys.setItemText(row, tr(self.surveys.itemData(row)))
             self.canvas.setAccessibleName(tr("Transect"))
             self.expand_plot(self.plot_focus.isChecked())
             if self.polyline is not None:
@@ -142,41 +161,75 @@ def create_transect_widget(widgets, canvas_class, api, *, language="en", parent=
             self.controls_panel.setVisible(not expanded)
             self.plot_focus.setText(tr("Show controls" if expanded else "Expand plots"))
 
-        def set_result(self, model, fit, key, folder):
+        def set_result(self, model, fit, key, folder, *, survey_fits=None):
             self.model, self.fit, self.key = model, fit, key
             self.other = None
             self.polyline = self.profile = None
             self.cursor_row = None
-            self.figure.clear()
-            self.canvas.draw_idle()
+            self.cursor_artists = []
+            self.survey_fits = survey_fits or {}
+            self.surveys.blockSignals(True)
+            self.surveys.clear()
+            for survey in self.survey_fits:
+                self.surveys.addItem(tr(survey), survey)
+            self.surveys.blockSignals(False)
+            self.surveys.setVisible(bool(self.survey_fits))
+            self.form.labelForField(self.surveys).setVisible(bool(self.survey_fits))
+            self.fields.setMinimumHeight(190 if self.survey_fits else 45)
+            if self.survey_fits:
+                self.fit = self.survey_fits[self.surveys.currentData()]
             self.support = None
             self.support_error = ""
             try:
                 self.support = api.recorded_support(model, folder)
             except (ValueError, OSError, TypeError) as error:
                 self.support_error = str(error)
+            self.reset_lines()
+            self.resolution.setValue(max(float(model.widths.min()), float(np.ptp(model.bounds, axis=0).max()/500)))
+            # Display map without inventing an initial transect through unrelated rows.
+            self.draw_survey_map()
+
+        def reset_lines(self):
+            self.lines.blockSignals(True)
             self.lines.clear()
             self.lines.addItem(tr("All"), None)
-            if fit is not None and "line" in fit:
-                for line in dict.fromkeys(np.asarray(fit["line"]).astype(str)):
+            if self.fit is not None and "line" in self.fit:
+                for line in dict.fromkeys(np.asarray(self.fit["line"]).astype(str)):
                     self.lines.addItem(line, line)
-            if not self.line_signal_connected:
-                self.lines.currentIndexChanged.connect(self.select_line)
-                self.line_signal_connected = True
-            self.resolution.setValue(max(float(model.widths.min()), float(np.ptp(model.bounds, axis=0).max()/500)))
-            self.status.setText(tr("No support") + (" " + self.support_error if self.support_error else ""))
-            # Display map without inventing an initial transect through unrelated rows.
+            self.lines.blockSignals(False)
+
+        def draw_survey_map(self):
+            self.figure.clear()
             self.map_axis = self.figure.add_subplot(111)
-            if fit is not None:
-                self.map_axis.scatter(fit["xyz"][:, 0], fit["xyz"][:, 1], s=5)
+            if self.missing_fit_frame():
+                self.request_fit_frame()
+            else:
+                self.status.setText(tr("No support") + (" " + self.support_error if self.support_error else ""))
+            if self.fit is not None and not self.missing_fit_frame():
+                self.map_axis.scatter(self.fit["xyz"][:, 0], self.fit["xyz"][:, 1], s=5)
             self.map_axis.set_aspect("equal", adjustable="datalim")
             self.map_axis.set_xlabel("X (m)")
             self.map_axis.set_ylabel("Y (m)")
             self.canvas.draw_idle()
 
+        def missing_fit_frame(self):
+            return (self.fit is not None and self.fit.get("crs_declared") is False
+                    and not self.fit.get("crs_inferred"))
+
+        def request_fit_frame(self):
+            self.status.setText(tr("Fit frame required").format(file=self.fit["source_file"]))
+
+        def select_survey(self, *_):
+            self.fit = self.survey_fits[self.surveys.currentData()]
+            self.reset_lines()
+            if self.polyline is None:
+                self.draw_survey_map()
+            else:
+                self.apply()
+
         def select_line(self, *_):
             line = self.lines.currentData()
-            if line is not None and self.fit is not None:
+            if line is not None and self.fit is not None and not self.missing_fit_frame():
                 points = self.fit["xyz"][np.asarray(self.fit["line"]).astype(str) == line, :2]
                 # Original acquisition order, consecutive duplicates omitted only.
                 points = points[np.r_[True, np.any(np.diff(points, axis=0) != 0, axis=1)]]
@@ -206,13 +259,16 @@ def create_transect_widget(widgets, canvas_class, api, *, language="en", parent=
             try:
                 line = np.asarray(json.loads(self.vertices.text()), dtype=float)
                 api.require_metric_crs(self.model.crs, self.model.crs)
-                self.profile = None if self.fit is None else api.transect_fit(
+                missing_frame = self.missing_fit_frame()
+                self.profile = None if self.fit is None or missing_frame else api.transect_fit(
                     self.model, self.fit, line, self.tolerance.value(), line=self.lines.currentData())
                 section = self.model.section(self.key, "line", polyline=line, resolution=self.resolution.value(), max_pixels=350_000)
                 comparison = None if self.other is None else api.compare_transect(
                     self.model, self.other, self.key, line, resolution=self.resolution.value(), max_pixels=350_000)
                 self.polyline = line
                 self.render(section, comparison)
+                if missing_frame:
+                    self.request_fit_frame()
             except (ValueError, OSError, KeyError, TypeError) as error:
                 self.status.setText(str(error))
 
@@ -225,7 +281,7 @@ def create_transect_widget(widgets, canvas_class, api, *, language="en", parent=
                 hspace=.14, wspace=.12)
             self.map_axis = self.figure.add_subplot(grid[0, :2])
             self.map_axis.set_aspect("equal", adjustable="datalim")
-            if self.fit is not None:
+            if self.fit is not None and not self.missing_fit_frame():
                 xy = self.fit["xyz"][:, :2]
                 self.map_axis.scatter(xy[:, 0], xy[:, 1], s=4, color="0.65")
             self.map_axis.plot(*self.polyline.T, color="#ed8a25")
@@ -244,6 +300,8 @@ def create_transect_widget(widgets, canvas_class, api, *, language="en", parent=
                 self.profile_axis.errorbar(data["distance"], data["observed"], yerr=data["sigma"], fmt=".", label=tr("Observed"))
                 self.profile_axis.plot(data["distance"], data["predicted"], ".", label=tr("Predicted"))
                 self.profile_axis.legend(fontsize=7)
+                if self.survey_fits:
+                    self.profile_axis.set_ylabel(tr(self.surveys.currentData()), fontsize=7)
                 self.residual_axis.axhline(0, color="0.7")
                 if data["normalized"] is not None:
                     self.residual_axis.plot(data["distance"], data["normalized"], ".")
@@ -292,7 +350,7 @@ def create_transect_widget(widgets, canvas_class, api, *, language="en", parent=
                 self.support_axis.text(0, .5, tr("No support").replace("; ", ";\n"),
                                        wrap=True, fontsize=7, transform=self.support_axis.transAxes)
             count = 0 if data is None else len(data["row"])
-            status = f"N={count} · ±{self.tolerance.value():g} m · Δ={self.resolution.value():g} m · {self.key} [{section.units}]"
+            status = f"N={count} · ±{self.tolerance.value():g} m · Δ={self.resolution.value():g} m · {tr(self.key)} [{section.units}]"
             if comparison is not None and not comparison["vertical_reference_declared"]:
                 status += " · " + tr("Datum")
             self.status.setText(status)

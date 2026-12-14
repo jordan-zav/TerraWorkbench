@@ -4,7 +4,7 @@ Investigación original del 22 de octubre de 2026; estado revisado el 2 de dicie
 
 Este mapa ordena la expansión científica. No promete fechas y no convierte una
 idea en algoritmo existente. La cobertura implementada detallada está en la
-[referencia técnica](geofisica_potencial_referencia.md).
+[referencia técnica](es/potential_fields_reference.md).
 
 ## Base actual consolidada
 
@@ -30,11 +30,11 @@ idea en algoritmo existente. La cobertura implementada detallada está en la
 
 | Capacidad | Estado y contraste |
 | --- | --- |
-| Red multibase terrestre y marea | Consolidadas con **Carson Sink CG-5**. Longman (1959) y ajuste disperso ponderado sobre 883 lecturas, 19 circuitos y cuatro bases fijas. La solución tuvo 182 grados de libertad y RMS ponderado de 0,00478 mGal. Los diagnósticos de apalancamiento identifican lecturas sin redundancia, incluida la estación 2490. La comparación de gravedad observada conserva esa estación. [Recorrido Carson Sink](../guides/es/carson_sink_gravity.md) · [Datos y procedencia](../datasets/usgs_carson_sink.md) |
+| Red multibase terrestre y marea | Consolidadas con **Carson Sink CG-5**. Longman (1959) y ajuste disperso ponderado sobre 883 lecturas, 19 circuitos y cuatro bases fijas. La solución tuvo 182 grados de libertad y RMS ponderado de 0,00478 mGal. Los diagnósticos de apalancamiento identifican lecturas sin redundancia, incluida la estación 2490. La comparación de gravedad observada conserva esa estación. [Recorrido Carson Sink](../guides/es/carson_sink_gravity.md) · [Datos y procedencia](../datasets/en/usgs_carson_sink.md) |
 | Terreno TC_Omega y mínima curvatura conectada | Consolidados. Con plano a la cota de cada estación y MDE de 400 m, Carson Sink obtuvo 0,436 mGal de RMSE en 655 estaciones y 0,516 mGal en 8 479 nodos comunes de la grilla de mínima curvatura a 500 m. La huella del MDE deja fuera parte del terreno de detalle y de campo lejano del productor. **Bushveld** ejercitó el flujo regional con 3 877 estaciones. Allí el producto publicado es una perturbación geométrica con otro modelo de terreno y sirve para contrastar la perturbación a igual definición. [Guía de gravedad](../guides/es/gravity_workflow.md) · [Benchmark público](../validation/reports/public_processing_benchmark.md) |
 | Bouguer costera y marina | Consolidada desde aire libre publicado en **Monterey**. Se probó el reemplazo batimétrico de la lámina de agua y la salida hasta mínima curvatura en 254 muestras, 80 marinas, con IGPP v33 y SRTM15+. Se comprobó el signo de la losa contra la expresión analítica. La prueba de movimiento embarcado usa un caso controlado aparte. [Guía de gravedad](../guides/es/gravity_workflow.md) |
 | Eötvös aéreo | Término de Harlan (1968) contrastado en **QUEST** sobre más de un millón de muestras interiores: 0,205 mGal de RMSE ante la corrección entregada frente a 0,283 mGal con la aproximación esférica. [Guía de gravedad](../guides/es/gravity_workflow.md) · [Proyecto QUEST](https://www.geosciencebc.com/major-projects/quest/) |
-| Cadena IAEA-TECDOC-1363 y altura STP | Conectada desde ventanas con QC, tiempo vivo o muerto, fondos, radón suministrado o ascendente calibrado, stripping dependiente de despeje, atenuación y sensibilidad. **NRCan Hydraulic** cubre el recorrido instrumentado. **Tellus A9** contrasta E_HGT y el cálculo ISA con BARO, GCLEAR y TEMP. El modo de presión medida se verificó con entradas kPa y hPa equivalentes. Los tres modos están disponibles. [Guía Hydraulic y Tellus](../guides/es/hydraulic_radiometry.md) · [Ficha Tellus A9](../datasets/gsi_tellus_a9.md) |
+| Cadena IAEA-TECDOC-1363 y altura STP | Conectada desde ventanas con QC, tiempo vivo o muerto, fondos, radón suministrado o ascendente calibrado, stripping dependiente de despeje, atenuación y sensibilidad. **NRCan Hydraulic** cubre el recorrido instrumentado. **Tellus A9** contrasta E_HGT y el cálculo ISA con BARO, GCLEAR y TEMP. El modo de presión medida se verificó con entradas kPa y hPa equivalentes. Los tres modos están disponibles. [Guía Hydraulic y Tellus](../guides/es/hydraulic_radiometry.md) · [Ficha Tellus A9](../datasets/en/gsi_tellus_a9.md) |
 | Suavizado, razones y ternario RGBA | Consolidados. El filtrado previo a grilla admite Hann, media móvil y Savitzky–Golay por tramos de línea. Hydraulic demuestra Hann y razones puntuales y acumuladas con umbrales por elemento. Los ternarios de Hydraulic y Tellus A9 usan soporte común y receta embebida de tres ramas. La repetición de Hydraulic recuperó las cuatro bandas píxel por píxel. En Tellus, el contraste de interpolación y visualización parte de las concentraciones publicadas. [Guía Hydraulic y Tellus](../guides/es/hydraulic_radiometry.md) |
 | Estaciones discretas, anexado y perfiles | Consolidados en el almacén y el explorador. Carson Sink muestra estaciones por circuito y envolvente convexa sin unir ocupaciones. SurveyStore.append_file conserva filas, crea versiones inmutables y publica el anexado en una transacción verificada por pruebas. Hydraulic muestra navegación a 10 Hz y espectrometría a 1 Hz con nulos preservados, así como la comparación A/B con ejes independientes. También se ofrecen escala compartida y centrado. [Carson Sink](../guides/es/carson_sink_gravity.md) · [Hydraulic](../guides/es/hydraulic_radiometry.md) · [Bases y canales](../guides/es/database_channels.md) |
 
@@ -46,7 +46,7 @@ idea en algoritmo existente. La cobertura implementada detallada está en la
 
 ## Prioridad A — cerrar el flujo 2D de producción
 
-La [guía de procesamiento básico](../guides/basic_processing_migration.md)
+La [guía de procesamiento básico](../guides/technical/basic_processing_migration.md)
 recoge las rutas de interpolación, suavizado, filtros y exportación. El contraste
 numérico con referencias históricas sigue pendiente para TPS global/local, el
 suavizado binomial de nueve puntos y AGC RMS. El alcance inmediato excluye

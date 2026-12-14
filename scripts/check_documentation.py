@@ -1,4 +1,4 @@
-"""Validate local Markdown/HTML targets across the public documentation tree."""
+"""Validate local Markdown/HTML paths, anchors and public distribution links."""
 
 import json
 from pathlib import Path
@@ -8,15 +8,73 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 
 
+_DESTINATION = r'<([^>\n]+)>|([^\s)]+)'
+_INLINE = re.compile(r'!?\[[^\]\n]*\]\(\s*(?:' + _DESTINATION + ')')
+_DEFINITION = re.compile(r'^ {0,3}\[[^\]\n]+\]:[ \t]*(?:' + _DESTINATION + ')', re.M)
+_HTML_LINK = re.compile(r"""\b(?:src|href)\s*=\s*(?:"([^"]+)"|'([^']+)')""")
+_FENCED = re.compile(rf"^ {{0,3}}(~{{3,}}|{chr(96)}{{3,}})" +
+                     r"[^\n]*\n.*?^ {0,3}\1[ \t]*$", re.M | re.S)
+
+
+def _markdown_prose(content):
+    return _FENCED.sub("", content)
+
+
+def local_references(content):
+    """Yield (path, fragment) pairs from relative inline, reference and HTML links."""
+    prose = _markdown_prose(content)
+    for pattern in (_INLINE, _DEFINITION, _HTML_LINK):
+        for angled, bare in pattern.findall(prose):
+            target = urlsplit(angled or bare)
+            if not target.scheme and not target.netloc and (target.path or target.fragment):
+                yield unquote(target.path), unquote(target.fragment)
+
+
 def local_targets(content):
-    """Yield decoded local paths from Markdown links and HTML attributes."""
-    targets = re.findall(r"!?\[[^\]\n]*\]\(([^)\n]+)\)", content)
-    targets += re.findall(r'(?:src|href)="([^"]+)"', content)
-    for target in targets:
-        target = target.strip().strip("<>")
-        url = urlsplit(target)
-        if not url.scheme and not url.netloc and url.path:
-            yield unquote(url.path)
+    """Yield decoded local paths for callers that do not check anchors."""
+    return (path for path, _ in local_references(content) if path)
+
+
+def markdown_anchors(content):
+    prose = _markdown_prose(content)
+    anchors = set(re.findall(r"""\b(?:id|name)=["']([^"']+)["']""", prose))
+    headings = re.findall(r"^ {0,3}#{1,6}[ \t]+(.+?)\s*#*\s*$", prose, flags=re.M)
+    headings += re.findall(r"^ {0,3}(\S[^\n]*)\n {0,3}(?:=+|-+)[ \t]*$", prose, flags=re.M)
+    counts = {}
+    for heading in headings:
+        heading = re.sub(r"\[([^\]]+)\]\([^)]+\)|<[^>]+>",
+                         lambda m: m[1] or "", heading)
+        slug = re.sub(r"[^\w\s-]", "", heading.lower()).replace(" ", "-")
+        number = counts.get(slug, 0)
+        candidate = f"{slug}-{number}" if number else slug
+        while candidate in anchors:
+            number += 1
+            candidate = f"{slug}-{number}"
+        counts[slug] = number + 1
+        anchors.add(candidate)
+    return anchors
+
+
+def documentation_links(root=ROOT):
+    """Check every Markdown file under docs, including locally retained records."""
+    root = root.resolve()
+    errors, anchors = [], {}
+    docs = sorted((root / "docs").rglob("*.md"))
+    link_count = 0
+    for path in docs:
+        source = path.relative_to(root).as_posix()
+        for target, fragment in local_references(path.read_text(encoding="utf-8")):
+            link_count += 1
+            dest = (path.parent / target).resolve() if target else path
+            display = target + ("#" + fragment if fragment else "")
+            if not dest.is_relative_to(root) or not dest.exists():
+                errors.append(f"{source}: {display}")
+            elif fragment and dest.suffix.lower() == ".md":
+                if dest not in anchors:
+                    anchors[dest] = markdown_anchors(dest.read_text(encoding="utf-8"))
+                if fragment not in anchors[dest]:
+                    errors.append(f"{source}: {display}")
+    return {"documents": len(docs), "links": link_count, "errors": errors}
 
 
 def runtime_public_links(root=ROOT):

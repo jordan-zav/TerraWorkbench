@@ -16,11 +16,16 @@ Standalone Desktop installation (local build, without QGIS): [English](../deskto
 | Ground gravity and 3D inversion / Gravimetría terrestre e inversión 3D / Gravimetria terrestre e inversão 3D | [Carson Sink CG-5 / USGS 3DEP](guides/en/carson_sink_gravity.md) | [Carson Sink CG-5 / USGS 3DEP](guides/es/carson_sink_gravity.md) | [Carson Sink CG-5 / USGS 3DEP](guides/pt/carson_sink_gravity.md) |
 | Airborne gamma-ray spectrometry and RGBA ternary / Espectrometría gamma aérea y ternario RGBA / Espectrometria gama aérea e ternário RGBA | [NRCan Hydraulic / GSI Tellus A9](guides/en/hydraulic_radiometry.md) | [NRCan Hydraulic / GSI Tellus A9](guides/es/hydraulic_radiometry.md) | [NRCan Hydraulic / GSI Tellus A9](guides/pt/hydraulic_radiometry.md) |
 | Python and CLI without QGIS / Python y CLI sin QGIS / Python e CLI sem QGIS | [Headless workflows](guides/en/headless_python_cli.md) | [Flujos sin QGIS](guides/es/headless_python_cli.md) | [Fluxos sem QGIS](guides/pt/headless_python_cli.md) |
-| Editable 2D GRAV–MAG profiles / Perfiles editables / Perfis editáveis | [Forward modelling](guides/potential_forward_en.md) | [Modelado directo](guides/potential_forward_es.md) | [Modelagem direta](guides/potential_forward_pt.md) |
+| Editable 2D GRAV–MAG profiles / Perfiles editables / Perfis editáveis | [Forward modelling](guides/en/potential_forward.md) | [Modelado directo](guides/es/potential_forward.md) | [Modelagem direta](guides/pt/potential_forward.md) |
+| Survey DEM / DEM del levantamiento / MDE do levantamento | [Survey DEM and Copernicus check](guides/en/integrated_3d_scene.md#survey-dem-and-copernicus-check) | [DEM del levantamiento y control Copernicus](guides/es/integrated_3d_scene.md#dem-del-levantamiento-y-control-copernicus) | [MDE do levantamento e controle Copernicus](guides/pt/integrated_3d_scene.md#mde-do-levantamento-e-controle-copernicus) |
+| Geophysical maps and Copernicus terrain / Mapas geofísicos y terreno Copernicus / Mapas geofísicos e terreno Copernicus | [Geophysical grids and Copernicus DEM](guides/en/integrated_3d_scene.md#geophysical-grids-and-a-dem-for-the-area) | [Grillas geofísicas y DEM Copernicus](guides/es/integrated_3d_scene.md#grillas-geofísicas-y-dem-del-área) | [Grades geofísicas e MDE Copernicus](guides/pt/integrated_3d_scene.md#grades-geofísicas-e-mde-da-área) |
+| 3D export / Exportación 3D / Exportação 3D | [Share the scene](guides/en/integrated_3d_scene.md#share-the-scene) | [Compartir la escena](guides/es/integrated_3d_scene.md#compartir-la-escena) | [Compartilhar a cena](guides/pt/integrated_3d_scene.md#compartilhar-a-cena) |
+| 3D interpretation / Interpretación 3D / Interpretação 3D | [Interpret the scene](guides/en/integrated_3d_scene.md#interpret-the-scene) | [Interpretar la escena](guides/es/integrated_3d_scene.md#interpretar-la-escena) | [Interpretar a cena](guides/pt/integrated_3d_scene.md#interpretar-a-cena) |
+| Update notices / Avisos de actualización / Avisos de atualização | [Update notices](manuals/en/02_installation.md#update-notices) | [Avisos de actualización](manuals/es/02_instalacion.md#avisos-de-actualización) | [Avisos de atualização](manuals/pt/02_instalacao.md#avisos-de-atualização) |
 | 3. Look up a tool / Consultar una herramienta / Consultar uma ferramenta | [Tool reference](guides/en/tool_reference.md) | [Referencia](guides/es/tool_reference.md) | [Referência](guides/pt/tool_reference.md) |
 | 4. Read the complete manual / Leer el manual completo / Ler o manual completo | [Manual](manuals/en/README.md) | [Manual](manuals/es/README.md) | [Manual](manuals/pt/README.md) |
 
-[Python notebooks](../notebooks/README.md) / [Cuadernos Python](../notebooks/README.es.md) / [Cadernos Python](../notebooks/README.pt.md) · [Practical handbook / Fichas prácticas / Fichas práticas](handbook/README.md) · [Core API and method reference / API y métodos / API e métodos](reference/README.md)
+[Python notebooks](../notebooks/README.md) / [Cuadernos Python](../notebooks/README.es.md) / [Cadernos Python](../notebooks/README.pt.md) · [Practical handbook / Fichas prácticas / Fichas práticas](handbook/en/README.md) · [Core API and method reference / API y métodos / API e métodos](reference/README.md)
 
 
 The complete 31-chapter manual covers import, processing, inversion, uncertainty, the QGIS interface and the Core APIs. The practical handbook has shorter method cards in English, Spanish and Portuguese.
@@ -31,23 +36,23 @@ Documentation is separated by purpose:
 - [Reference](reference/README.md): method contracts, generated APIs and QGIS catalogues.
 - [Validation](validation/README.md): reports and machine-readable public summaries and permitted campaign records.
 - [Research](research/README.md): proposals and experimental scope, distinct from validated capabilities.
-- [Public benchmark datasets](datasets/README.md) / Datos públicos de referencia / Dados públicos de referência
-  - [Search Phase III / Kemess](datasets/search_phase_iii.md)
-  - [Carson Sink CG-5 / USGS 3DEP](datasets/usgs_carson_sink.md)
-  - [NRCan Hydraulic](datasets/nrcan_hydraulic.md)
-  - [GSI Tellus A9](datasets/gsi_tellus_a9.md)
+- [Public benchmark datasets](datasets/en/README.md) / Datos públicos de referencia / Dados públicos de referência
+  - [Search Phase III / Kemess](datasets/en/search_phase_iii.md)
+  - [Carson Sink CG-5 / USGS 3DEP](datasets/en/usgs_carson_sink.md)
+  - [NRCan Hydraulic](datasets/en/nrcan_hydraulic.md)
+  - [GSI Tellus A9](datasets/en/gsi_tellus_a9.md)
   - [NRCan Toodoggone](https://open.canada.ca/data/en/dataset/64d48f52-6552-53c0-a471-796c28da87f9)
-  - [Southern Africa ground gravity](datasets/southern_africa_gravity.md)
+  - [Southern Africa ground gravity](datasets/en/southern_africa_gravity.md)
 - [Legal](legal/README.md): third-party notices.
 
 The [path migration map](path_migrations.json) records the former locations. Reports retain their historical language and stated scope. Test counts are snapshots, not current release certificates.
 
 | Area | Entry points |
 | --- | --- |
-| Repository and contribution boundaries | [Repository structure](guides/repository_structure.md) |
-| Independent engine and API | [Scientific Core](guides/scientific_core.md), [Core implementation scope](research/core_expansion_implementation.md), [typed workflows](guides/core_workflows.md), [standalone acquisition](guides/standalone_acquisition.md) |
-| Survey data and import | [Workspaces](guides/survey_workspaces.md), [survey explorer](guides/survey_explorer.md), [basic processing](guides/basic_processing_migration.md), [interpolation](reference/methods/interpolation_methods.md) |
-| QGIS interface | [Workbench](guides/geophysical_workbench_gui.md), [localization](guides/localization.md), [Python API captures and evidence](guides/api_evidence.md) |
+| Repository and contribution boundaries | [Repository structure](guides/technical/repository_structure.md) |
+| Independent engine and API | [Scientific Core](guides/technical/scientific_core.md), [Core implementation scope](research/core_expansion_implementation.md), [Core workflow graphs](manuals/en/25_api_workflows.md#workflow-graphs-and-workspace-lineage), [coordinates and datums](manuals/en/03_coordinates.md) |
+| Survey data and import | [Workspaces](guides/technical/survey_workspaces.md), [survey explorer](guides/technical/survey_explorer.md), [basic processing](guides/technical/basic_processing_migration.md), [interpolation](reference/methods/interpolation_methods.md) |
+| QGIS interface | [Workbench](guides/technical/geophysical_workbench_gui.md), [localization](guides/technical/localization.md), [Python API captures and evidence](guides/technical/api_evidence.md) |
 | Potential fields | [Magnetic components](reference/methods/magnetic_component_api.md), [compact sources](reference/methods/compact_magnetics.md), [apparent properties](reference/methods/apparent_properties.md), [terrain](reference/methods/adaptive_terrain.md), [isostasy](reference/methods/isostasy.md) |
 | Calibrated radiometry, profile gravity and geostatistics | [2D extensions, contracts and validation](validation/reports/2d_extensions.md) |
 | 3D inversion expansion | [Matrix-free storage, joint artifacts and linear uncertainty](validation/reports/inversion3d_extensions.md) |
@@ -62,12 +67,12 @@ The [path migration map](path_migrations.json) records the former locations. Rep
 | Geological recovery validation | [Explicit spatial priors, body metrics and frozen multi-geometry campaign](validation/reports/voxel_recovery_validation.md) |
 | Regularization recipe compatibility | [Physical gradients and normalized cell differences](reference/methods/regularization_conventions.md) |
 | Structural interpretation | [Attributes](reference/methods/structural_attributes.md), [source depth](reference/methods/source_depth.md) |
-| Inversion | [Standalone controls](guides/standalone_inversion.md), [validation](validation/reports/inversion_validation.md), [public benchmark](validation/reports/public_inversion_benchmark.md), [resolution](validation/reports/inversion_convergence_resolution.md), [other methods](validation/reports/inversion_methods_validation.md) |
+| Inversion | [Standalone controls](guides/technical/standalone_inversion.md), [validation](validation/reports/inversion_validation.md), [public benchmark](validation/reports/public_inversion_benchmark.md), [resolution](validation/reports/inversion_convergence_resolution.md), [other methods](validation/reports/inversion_methods_validation.md) |
 | Dispersive and stacked IP | [Cole-Cole and MVI controls](reference/methods/dispersive_ip_mvi.md), [current histories](reference/methods/ip_current_history.md), [explicit stacking](reference/methods/ip_stacking.md) |
 | QA and research backlog | [Public processing campaign](validation/reports/public_processing_benchmark.md), [numerical/capacity checks](validation/reports/numerical_capacity_validation.md), [processing overlap audit](validation/reports/processing_overlap_audit.md), [research scope](research/geophysics_expansion.md), [candidate catalogue](research/geophysics_backlog.json) |
 
 The handbook source and citation manifest are documented in
-[the knowledge-base index](handbook/README.md). Original report evidence
+[the knowledge-base index](handbook/en/README.md). Original report evidence
 remains in its recorded location; these documents do not embed private surveys.
 
 Inversion viewer: [English](manuals/en/29_inversion_viewer.md) · [Español](manuals/es/29_visor_inversiones.md) · [Português](manuals/pt/29_visualizador_inversoes.md).
@@ -77,6 +82,6 @@ The version 1.1.0 inversion replay (distributed separately from this release) pr
 
 ## Release notes
 
-[TerraWorkbench 1.3.3](releases/1.3.3.en.md) · [TerraWorkbench 1.3.2](releases/1.3.2.en.md) · [TerraWorkbench 1.3.1](releases/1.3.1.en.md) · [TerraWorkbench 1.3.0](releases/1.3.0.en.md) · [TerraWorkbench 1.2.0](releases/1.2.0.md).
+[Release notes](releases/README.md)
 
 Potential structure / Estructura de potenciales / Estrutura de potenciais: [English](guides/en/potential_structure.md) · [Español](guides/es/potential_structure.md) · [Português](guides/pt/potential_structure.md).

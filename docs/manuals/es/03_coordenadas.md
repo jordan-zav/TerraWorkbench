@@ -41,7 +41,7 @@ Comprobar tamaño, transformación afín, orientación de filas, centros de píx
 
 Mantener cero como dato válido cuando corresponda. NaN y máscara no significan amplitud nula. Revisar también escala y offset de las bandas para evitar aplicar el filtro a enteros almacenados en lugar de magnitudes físicas.
 
-Fuentes: [modelo raster GDAL](https://gdal.org/en/stable/user/raster_data_model.html), [transformaciones PROJ](https://proj.org/en/stable/usage/transformation.html) y [contrato independiente de coordenadas](../../guides/standalone_acquisition.md).
+Fuentes: [modelo raster GDAL](https://gdal.org/en/stable/user/raster_data_model.html), [transformaciones PROJ](https://proj.org/en/stable/usage/transformation.html) y [contrato independiente de coordenadas](../../guides/technical/standalone_acquisition.md).
 
 ## Implementación relacionada
 
@@ -57,10 +57,10 @@ Fuentes: [modelo raster GDAL](https://gdal.org/en/stable/user/raster_data_model.
 | Campo / gradiente magnético | nT / nT/m |
 | Gravedad / contraste de densidad de inversión | mGal / g/cm3; campos nombrados kg/m3 conservan kg/m3 |
 | Susceptibilidad / MVI | susceptibilidad efectiva SI; campos explícitos _a_m en A/m no son intercambiables |
-| Dirección | grados salvo radianes explícitos; azimut de grilla horario desde norte de grilla; campo/heading geográficos usan norte verdadero y conversión explícita por convergencia |
+| Dirección | grados salvo radianes explícitos; azimut en sentido horario desde el norte de cuadrícula; campo y rumbo geográficos referidos al norte verdadero, con conversión por convergencia |
 | Residual / lag | observado menos predicho; lag positivo toma input(t + lag); falta de soporte queda null |
 
-Se conservan cabeceras históricas; alias y sidecars de columnas indican unidades. No se infieren CRS, offset temporal ni datum vertical por magnitudes plausibles. La profundidad del modelo se refiere al techo de malla, no al terreno variable.
+Se conservan cabeceras históricas; los alias y los archivos auxiliares de columnas indican las unidades. El CRS, el desfase temporal y el datum vertical se declaran a partir de los metadatos de adquisición. La profundidad del modelo se refiere al techo de malla, no al terreno variable.
 
 ![Formulario Reproyectar capa de QGIS con puntos UTM sintéticos y WGS 84 como CRS de destino.](../assets/es/release120-coordinates.png)
 

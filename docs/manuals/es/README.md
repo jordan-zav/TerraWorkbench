@@ -23,7 +23,7 @@ Las firmas exhaustivas se generan desde el código. Los docstrings originales co
 | # | Tema |
 | ---: | --- |
 | 01 | [Qué es TerraWorkbench y cómo empezar](01_inicio.md) |
-| 02 | [Instalación, dependencias y entorno](02_instalacion.md) |
+| 02 | [Instalación, dependencias y entorno](02_instalacion.md) · [Avisos de actualización](02_instalacion.md#avisos-de-actualización) |
 | 03 | [Coordenadas, unidades, alturas y convenciones](03_coordenadas.md) |
 | 04 | [Importación de texto, GRD y datos geoespaciales](04_importacion.md) |
 | 05 | [Workspaces, canales, versiones y linaje](05_bases_canales.md) |
@@ -50,7 +50,7 @@ Las firmas exhaustivas se generan desde el código. Los docstrings originales co
 | 26 | [Recursos, pruebas, empaquetado y mantenimiento](26_recursos_desarrollo.md) |
 | 27 | [Tutoriales reproducibles desde cero](27_tutoriales.md) |
 | 28 | [Evidencia científica, capítulos de resultados y publicación](28_evidencia_publicacion.md) |
-| 29 | [Cómo ver modelos de inversión](29_visor_inversiones.md) |
+| 29 | [Cómo ver modelos de inversión](29_visor_inversiones.md) · [Interpretar la escena](../../guides/es/integrated_3d_scene.md#interpretar-la-escena) · [Compartir la escena](../../guides/es/integrated_3d_scene.md#compartir-la-escena) · [Grillas geofísicas y DEM Copernicus](../../guides/es/integrated_3d_scene.md#grillas-geofísicas-y-dem-del-área) · [DEM del levantamiento y control Copernicus](../../guides/es/integrated_3d_scene.md#dem-del-levantamiento-y-control-copernicus) |
 | 30 | [Profundidad de fuentes y composiciones de campaña](30_interpretacion_mapas.md) |
 | 31 | [Lineamientos con el motor MIRAGE instalado](31_lineamientos.md) |
 
@@ -59,12 +59,12 @@ Las firmas exhaustivas se generan desde el código. Los docstrings originales co
 - [Referencia de API](../../reference/api/es.md)
 - [Inventario estructurado](../../reference/api/core_inventory.json)
 - [Notas editoriales de API](../../reference/api/notes/es.json)
-- [Catálogo QGIS](../../reference/catalogues/qgis_es.md)
+- [Catálogo QGIS](../../reference/catalogues/es/qgis.md)
 - [Fuentes y política de citas](fuentes.md)
 - [Ejemplos ejecutados](../_meta/examples.json)
 - [Capturas reales de Canadá](../_meta/captures.json)
 - [Índice general](../../README.es.md)
-- [Manual práctico](../../handbook/handbook_es.md)
+- [Manual práctico](../../handbook/es/handbook.md)
 
 ## Recursos del proyecto
 

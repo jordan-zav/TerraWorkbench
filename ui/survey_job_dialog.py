@@ -1860,16 +1860,22 @@ class SurveyJobDialog(QDialog):
         ))
         table.show()
 
-    def gravity_grid_title(self, step, plan, group_name, fallback):
-        """Describe the physical stage when a map derives from a gravity job output."""
+    @staticmethod
+    def grid_source_step(step, plan):
+        """Follow the value channel to the operation that produced the raster values."""
         by_id = {item["id"]: item for item in plan["steps"]}
         source = by_id[step["id"]]
         while source["operation"] in ("grid", "level", "microlevel", "filter"):
             ref = source["channels"].get("value", "")
             parent = ref[1:].split(".", 1)[0] if ref.startswith("@") else source["parameters"].get("grid_step")
             if parent not in by_id:
-                return fallback
+                break
             source = by_id[parent]
+        return source
+
+    def gravity_grid_title(self, step, plan, group_name, fallback):
+        """Describe the physical stage when a map derives from a gravity job output."""
+        source = self.grid_source_step(step, plan)
         operation = source["operation"]
         if operation not in ("gravity_free_air", *BOUGUER_STEPS):
             return fallback
@@ -2085,6 +2091,15 @@ class SurveyJobDialog(QDialog):
                     if raster.isValid():
                         if ternary:
                             radiometry_ui.style_ternary(raster)
+                        else:
+                            from ..qgis_plugin.georamp import apply_default_ramp, product_preset
+
+                            source = self.grid_source_step(step, plan)
+                            preset = product_preset(source["operation"])
+                            channel = source["channels"].get("value", "")
+                            preset = preset or product_preset(channel)
+                            if preset:
+                                apply_default_ramp(raster, preset=preset)
                         if group is None:
                             root = project.layerTreeRoot()
                             group = root.addGroup(unique_chain_group_name(root, group_name))

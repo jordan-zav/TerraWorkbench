@@ -5,10 +5,10 @@
 ## Download the data and start
 
 1. [Download the original Geoscience BC magnetic ASCII ZIP (2.1 GB)](https://www.geosciencebc.com/i/pdf/SearchIII/GBCR2018-02-ASCII-Magnetics.zip). The [project download page](https://www.geosciencebc.com/projects/2017-sea02/) lists it under **Deliverables → Final Deliverables → Survey Data → Magnetic Database**.
-2. Extract the three XYZ files and follow the [preparation commands](../../datasets/search_phase_iii.md) to create **Kemess_SearchIII_30km_5Hz.csv**.
+2. Extract the three XYZ files and follow the [preparation commands](../../datasets/en/search_phase_iii.md) to create **Kemess_SearchIII_30km_5Hz.csv**.
 3. In QGIS, create a TerraWorkbench survey project, choose **Database → Import → Text, CSV, XYZ or TSV**, and open that CSV in step 1.
 
-This walkthrough takes the Kemess magnetic observations through to a grid, RTP and Tilt. The screenshots use QGIS 3.44.12 with an isolated profile. The comparisons use CGG products from Geoscience BC Search Phase III. [Survey data, report and download](../../datasets/search_phase_iii.md#download-and-prepare-kemess) · [CSV preparation](../../../scripts/prepare_kemess.py)
+This walkthrough takes the Kemess magnetic observations through to a grid, RTP and Tilt. The screenshots use QGIS 3.44.12 with an isolated profile. The comparisons use CGG products from Geoscience BC Search Phase III. [Survey data, report and download](../../datasets/en/search_phase_iii.md#download-and-prepare-kemess) · [CSV preparation](../../../scripts/prepare_kemess.py)
 
 In a connected job, the operator checks the review box and clicks **OK** to add the configured step. The job runs from its main window. The QC, IGRF and leveling results are published before the next job starts. The support grid and directional microleveling run together in step 6.
 
@@ -189,7 +189,7 @@ The operator selects **ave_diu_igrf_lev_mlev** in the database and opens **Tools
 
 ## 8. Apply RTP and Tilt as separate filters
 
-Select **Kemess RMI** in the **TerraWorkbench Filter Stack**. The catalog lists each operator once. Add **RTP — Reduction to the pole (IGRF-14 / manual, stabilized)**, then **TDR — Tilt**. Open **Parameters** for each filter.
+Select **Kemess RMI** in the **TerraWorkbench Workflow**. The catalogue lists each operator once. Add **RTP — Reduction to the pole (IGRF-14 / manual, stabilized)**, then **TDR — Tilt**. Open **Parameters** for each filter.
 
 ![Filter stack with RTP followed by Tilt](../images/kemess-visual-en-08-stack.png)
 
@@ -241,7 +241,7 @@ The operator opens each original GRD via **Import > Survey grid file**. [Import 
 | Residual | **MAG_RMI** |
 | Enhanced residual | **MAGge_RMI** |
 | RTP and Tilt | **MAGge_RMI_RTP**, **MAGge_RMI_RTP_TILT** |
-| CRS, cell size and coverage | **EPSG:26909**, **50 m**, aligned centers and a common mask |
+| CRS, cell size and coverage | **EPSG:26909**, **50 m**, aligned centres and a common mask |
 
 ![Import chooser with the CGG enhanced residual selected](../images/kemess-visual-en-09-cgg-import.png)
 
@@ -250,7 +250,7 @@ The operator opens each original GRD via **Import > Survey grid file**. [Import 
 ![TerraWorkbench Tilt minus CGG Tilt for the three tested windows](../images/kemess-comparison-difference.png)
 
 
-Compare the anomalies at the same extent and scale. If a strip follows the overlap boundary, check the CRS, cell centers and NoData. The **9 × 9 km** SW window starts at **E 633620, N 6307977**.
+Compare the anomalies at the same extent and scale. If a strip follows the overlap boundary, check the CRS, cell centres and NoData. The **9 × 9 km** SW window starts at **E 633620, N 6307977**.
 
 | Tilt, common mask | SW stripe RMS | SW RMS vs CGG | Full RMS vs CGG |
 | --- | ---: | ---: | ---: |
@@ -264,7 +264,7 @@ The **750 × 2,500 m** settings retain the SW improvement and produce a smaller 
 
 ## 10. Invert and register model (MVI)
 
-This optional exercise compares the observed residual with the prediction of a flat-reference magnetic vector inversion. The operator creates a **4 × 4 km** EPSG:26909 polygon centered at **E 636772.638, N 6322926.723**, then uses **Database > Clip database by polygon** to create a new database. In the calculator, the operator creates **rmi_flights** from **ave_diu_igrf_lev_mlev** with **where(c('mask') == 0, c('ave_diu_igrf_lev_mlev'), null)** and replaces **mask** with the accepted control mask from step 5. In **Connected survey job**, the operator adds **Invert and register model**.
+This optional exercise compares the observed residual with the prediction of a flat-reference magnetic vector inversion. The operator creates a **4 × 4 km** EPSG:26909 polygon centred at **E 636772.638, N 6322926.723**, then uses **Database > Clip database by polygon** to create a new database. In the calculator, the operator creates **rmi_flights** from **ave_diu_igrf_lev_mlev** with **where(c('mask') == 0, c('ave_diu_igrf_lev_mlev'), null)** and replaces **mask** with the accepted control mask from step 5. In **Connected survey job**, the operator adds **Invert and register model**.
 
 ![MVI form with the clipped flight residual](../images/kemess-visual-en-10-mvi.png)
 
@@ -285,7 +285,7 @@ For TGA, the operator starts a separate stack from the matching RMI or RTP grid.
 
 ## 11. Open the Tilt processing history
 
-Select **Kemess RMI > RTP > TDR** in the Filter Stack and click **View processing history**. The same action is available from **TerraWorkbench** in the raster layer menu.
+Select **Kemess RMI > RTP > TDR** in the TerraWorkbench Workflow and click **View processing history**. The same action is available from **TerraWorkbench** in the raster layer menu.
 
 ![Tilt processing history with the filter parameters selected](../images/kemess-visual-en-11-history.png)
 

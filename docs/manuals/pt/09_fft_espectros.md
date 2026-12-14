@@ -14,7 +14,7 @@ prepare_fft_grid pode retirar média/plano, refletir bordas, aplicar taper fora 
 
 A janela de entrada é reutilizada ao editar parâmetros. Alterar a extensão, banda, fonte ou data de modificação do arquivo invalida esse cache de uma única janela.
 
-Ative Prévia ao vivo na Pilha de filtros. Alterações e navegação aguardam 300 ms; um único worker cancela solicitações obsoletas e publica apenas o resultado atual. Uma camada temporária Prévia representa a pilha até o filtro selecionado. F6 alterna antes/depois. Desativar a opção ou fechar o painel remove a camada. Aplicar executa toda a pilha na resolução nativa com proveniência.
+Ative Prévia ao vivo no Fluxo de trabalho TerraWorkbench. Alterações e navegação aguardam 300 ms; um único worker cancela solicitações obsoletas e publica apenas o resultado atual. Uma camada temporária Prévia representa a pilha até o filtro selecionado. F6 alterna antes/depois. Desativar a opção ou fechar o painel remove a camada. Aplicar executa toda a pilha na resolução nativa com proveniência.
 
 A leitura cobre a extensão visível com margem de observações de 50% por lado, limitada à fonte, na resolução da tela (máximo de 512 amostras por lado visível). Filtros FFT mantêm reflexão e taper; outras pilhas recebem margem adicional refletida com taper. Comprimentos regionais, cortes abruptos e RTP instável podem depender de observações externas à janela. Compare o resultado nativo antes de interpretar.
 
@@ -48,7 +48,7 @@ radial_power_spectrum e spectral_analysis oferecem PSD, agrupamento e ajustes de
 
 matched_layer_filters, Wiener e coerência/admitância usam modelos, ruído ou camadas prescritas; não descobrem sozinhos a geometria correta. Helpers históricos de preparação preservam compatibilidade de receitas; os nomes não provam equivalência com outros programas.
 
-Ver [análise espectral e alcance](../../research/core_expansion_implementation.md), [filtros radiais](../../reference/methods/magnetic_component_api.md) e [manual prático](../../handbook/handbook_pt.md).
+Ver [análise espectral e alcance](../../research/core_expansion_implementation.md), [filtros radiais](../../reference/methods/magnetic_component_api.md) e [manual prático](../../handbook/pt/handbook.md).
 
 ## Implementação relacionada
 

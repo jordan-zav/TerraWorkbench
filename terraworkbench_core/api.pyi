@@ -61,5 +61,19 @@ from .operation_jobs import run_core_job as run_core_job
 from .operation_jobs import load_core_job as load_core_job
 from .operation_workflows import validate_core_workflow as validate_core_workflow
 from .operation_workflows import run_core_workflow as run_core_workflow
+from .workflow_graph import operation_signature_ports as operation_signature_ports
+from .workflow_graph import recipe_to_workflow_graph as recipe_to_workflow_graph
+from .workflow_graph import workflow_graph_to_recipe as workflow_graph_to_recipe
+from .workflow_graph import inspect_workflow_run as inspect_workflow_run
+from .workflow_report import export_workflow_report as export_workflow_report
+from .workflow_report import run_workflow_sweep as run_workflow_sweep
+from .provenance import build_workspace_lineage_graph as build_workspace_lineage_graph
+from .provenance import filter_workspace_lineage_graph as filter_workspace_lineage_graph
+from .color_ramps import list_color_ramps as list_color_ramps
+from .color_ramps import load_georamp_recipe as load_georamp_recipe
+from .color_ramps import apply_color_ramp as apply_color_ramp
+from .rendering import render_magnetogram as render_magnetogram
+from .rendering import render_stacked_profiles as render_stacked_profiles
+from .rendering import render_map as render_map
 
-__all__ = ['SurveyStore', 'ColumnSpec', 'TextImportOptions', 'inspect_text', 'MapChannels', 'magnetic_line_corrections', 'fit_heading', 'fit_lag', 'save_calibration', 'load_calibration', 'fit_compensation', 'normalize_sensor_layout', 'sensor_gradient', 'clean_crosshatch_levels', 'microlevel_grid', 'MinimumCurvatureGridder', 'DistanceGridder', 'BidirectionalGridder', 'SincGridder', 'apply_proposals', 'euler_profile', 'werner_profile', 'spi_profile', 'run_inversion_workflow', 'InversionModel', 'Section', 'load_inversion_result', 'inversion_review', 'display_statistics', 'default_thresholds', 'display_thresholds', 'section_coordinates', 'section_distance', 'section_table', 'section_quads', 'fit_diagnostics', 'load_fit_diagnostics', 'extract_lineaments', 'MirageUnavailable', 'create_survey_job', 'validate_survey_job', 'run_survey_job', 'read_channels', 'prepare_channel_step', 'list_operations', 'operation_info', 'run_operation', 'run_core_job', 'load_core_job', 'validate_core_workflow', 'run_core_workflow']
+__all__ = ['SurveyStore', 'ColumnSpec', 'TextImportOptions', 'inspect_text', 'MapChannels', 'magnetic_line_corrections', 'fit_heading', 'fit_lag', 'save_calibration', 'load_calibration', 'fit_compensation', 'normalize_sensor_layout', 'sensor_gradient', 'clean_crosshatch_levels', 'microlevel_grid', 'MinimumCurvatureGridder', 'DistanceGridder', 'BidirectionalGridder', 'SincGridder', 'apply_proposals', 'euler_profile', 'werner_profile', 'spi_profile', 'run_inversion_workflow', 'InversionModel', 'Section', 'load_inversion_result', 'inversion_review', 'display_statistics', 'default_thresholds', 'display_thresholds', 'section_coordinates', 'section_distance', 'section_table', 'section_quads', 'fit_diagnostics', 'load_fit_diagnostics', 'extract_lineaments', 'MirageUnavailable', 'create_survey_job', 'validate_survey_job', 'run_survey_job', 'read_channels', 'prepare_channel_step', 'list_operations', 'operation_info', 'run_operation', 'run_core_job', 'load_core_job', 'validate_core_workflow', 'run_core_workflow', 'operation_signature_ports', 'recipe_to_workflow_graph', 'workflow_graph_to_recipe', 'inspect_workflow_run', 'export_workflow_report', 'run_workflow_sweep', 'build_workspace_lineage_graph', 'filter_workspace_lineage_graph']

@@ -47,7 +47,7 @@ def test_reference_rejects_uncovered_and_retired_tools(tmp_path, monkeypatch, mu
 
 def test_guides_and_manual_resolve_local_links():
     from scripts.check_documentation import local_targets
-    from scripts.package_plugin import PLUGIN_FILES, package_files
+    from scripts.package_plugin import package_files
     from scripts.public_files import read_manifest
 
     packaged = set(package_files())
@@ -64,13 +64,9 @@ def test_guides_and_manual_resolve_local_links():
     assert offline_examples <= packaged
     assert (guide_metadata - offline_examples).isdisjoint(packaged)
     assert {path.relative_to(ROOT).as_posix() for path in guide_metadata} <= manifest
-    allowed_images = {
-        path for folder in ("potential_structure", "transect")
-        for path in (guides / "assets" / folder).glob("*.png")
-    } | {ROOT / name for name in PLUGIN_FILES if name.startswith("docs/guides/images/")
-         and name.endswith(".png")}
+    offline_diagrams = {guides / "images" / name for name in ("workflow.svg", "workflow_stages.svg")}
     assert {path for path in packaged if guides in path.parents and path.suffix not in {".md", ".txt"}} == (
-        offline_examples | allowed_images
+        offline_examples | offline_diagrams
     )
     for folder in (ROOT / "docs/guides", ROOT / "docs/manuals"):
         for path in folder.rglob("*.md"):

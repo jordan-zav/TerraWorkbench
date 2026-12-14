@@ -1,8 +1,10 @@
 # Gravimetría conectada en QGIS
 
+Los preajustes **bouguer** e **isostasy** usan la paleta **blue_white_red** y unidades de mGal. **bouguer** toma por defecto los percentiles 2 y 98. **isostasy**, cuyo alias es **isobouguer**, amplía esos límites para que sean simétricos respecto de cero. Los títulos predeterminados son **Anomalía de Bouguer**, **Anomalía isostática residual** e **Intensidad magnética residual** para **rmi**.
+
 ## Descarga los datos y empieza
 
-Para el **ejercicio público de gravedad absoluta**, [descarga southern-africa-gravity.csv.xz](https://github.com/fatiando-data/southern-africa-gravity/releases/download/v1/southern-africa-gravity.csv.xz), descomprímelo y abre el CSV en **Bases de levantamientos → Importar → Texto, CSV, XYZ o TSV**. Revisa las [coordenadas y columnas](../../datasets/southern_africa_gravity.es.md) antes de ejecutar Gravedad normal. Para ocupaciones CG-5 originales, sigue el [tutorial Carson Sink](carson_sink_gravity.md).
+Para el **ejercicio público de gravedad absoluta**, [descarga southern-africa-gravity.csv.xz](https://github.com/fatiando-data/southern-africa-gravity/releases/download/v1/southern-africa-gravity.csv.xz), descomprímelo y abre el CSV en **Bases de levantamientos → Importar → Texto, CSV, XYZ o TSV**. Revisa las [coordenadas y columnas](../../datasets/es/southern_africa_gravity.md) antes de ejecutar Gravedad normal. Para ocupaciones CG-5 originales, sigue el [tutorial Carson Sink](carson_sink_gravity.md).
 
 > **Gravimetría terrestre validada con datos de campo** · En Carson Sink se reprodujo el flujo desde las lecturas CG-5 y una red multibase de 19 días hasta la anomalía de Bouguer completa. El RMSE en estaciones fue de 0,44 mGal respecto a la reducción publicada. Bushveld comprobó la reducción regional desde gravedad absoluta. La reducción costera y marina se probó desde la anomalía de aire libre publicada hasta Bouguer completa y una grilla de mínima curvatura en la bahía de Monterey, con 254 muestras de tierra y agua de los productos IGPP v33 y SRTM15+. La corrección de movimiento se comprobó con un ejemplo separado de barco. [IGPP v33](https://www.generic-mapping-tools.org/remote-datasets/earth-faa.html).
 >
@@ -311,12 +313,12 @@ La derivada muestreada abarca unos −0,111 a 0,069 mGal/m, con la misma geometr
 
 Si dominan los bordes, revisa el soporte, los huecos y el ruido de onda corta antes de interpretar la derivada.
 
-## Continuar en la Pila de filtros
+## Continuar en el Flujo de trabajo TerraWorkbench
 
-Selecciona la anomalía publicada como ráster de entrada en la **Pila de filtros**. Cada filtro de la pila toma el resultado anterior. Para obtener cuatro productos independientes, ejecuta cada filtro por separado con el mismo ráster de entrada. En un trabajo conectado, elige el mismo paso de grilla micronivelada como apoyo de cada filtro.
+Selecciona la anomalía publicada como ráster de entrada en la **Flujo de trabajo TerraWorkbench**. Cada filtro de la pila toma el resultado anterior. Para obtener cuatro productos independientes, ejecuta cada filtro por separado con el mismo ráster de entrada. En un trabajo conectado, elige el mismo paso de grilla micronivelada como apoyo de cada filtro.
 
-La Pila de filtros nombra los productos **base > filtro > filtro** con los nombres cortos de los operadores en orden de ejecución. Por ejemplo, una grilla llamada RMI produce **RMI > RTP > TDR**. Si renombras una grilla intermedia, ese nombre pasa a ser la base de los filtros siguientes. Abre **TerraWorkbench → Ver historial de procesamiento** en el menú de la capa ráster para revisar entradas, parámetros y advertencias.
+El Flujo de trabajo TerraWorkbench nombra los productos **base > filtro > filtro** con los nombres cortos de los operadores en orden de ejecución. Por ejemplo, una grilla llamada RMI produce **RMI > RTP > TDR**. Si renombras una grilla intermedia, ese nombre pasa a ser la base de los filtros siguientes. Abre **TerraWorkbench → Ver historial de procesamiento** en el menú de la capa ráster para revisar entradas, parámetros y advertencias.
 
 ## Ejemplo público con gravedad absoluta
 
-Usa [Gravimetría terrestre de África austral v1](../../datasets/southern_africa_gravity.es.md). La fuente aporta longitud, latitud, altura sobre el nivel del mar y gravedad absoluta. Declara cómo interpretas las coordenadas de origen y reproyecta a un SRC métrico adecuado antes de interpolar. En el recorte documentado de 620 filas se usa EPSG:32735, gravedad normal, aire libre, Bouguer simple y una grilla IDW de 5000 m. El CSV publicado carece de reloj del instrumento, marea y series de base. Aplica las reducciones respaldadas por los metadatos.
+Usa [Gravimetría terrestre de África austral v1](../../datasets/es/southern_africa_gravity.md). La fuente aporta longitud, latitud, altura sobre el nivel del mar y gravedad absoluta. Declara cómo interpretas las coordenadas de origen y reproyecta a un SRC métrico adecuado antes de interpolar. En el recorte documentado de 620 filas se usa EPSG:32735, gravedad normal, aire libre, Bouguer simple y una grilla IDW de 5000 m. El CSV publicado carece de reloj del instrumento, marea y series de base. Aplica las reducciones respaldadas por los metadatos.

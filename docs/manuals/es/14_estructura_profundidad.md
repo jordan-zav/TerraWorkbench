@@ -47,10 +47,10 @@ Ver [profundidad de fuentes](../../reference/methods/source_depth.md), [atributo
 | Campo / gradiente magnético | nT / nT/m |
 | Gravedad / contraste de densidad de inversión | mGal / g/cm3; campos nombrados kg/m3 conservan kg/m3 |
 | Susceptibilidad / MVI | susceptibilidad efectiva SI; campos explícitos _a_m en A/m no son intercambiables |
-| Dirección | grados salvo radianes explícitos; azimut de grilla horario desde norte de grilla; campo/heading geográficos usan norte verdadero y conversión explícita por convergencia |
+| Dirección | grados salvo radianes explícitos; azimut en sentido horario desde el norte de cuadrícula; campo y rumbo geográficos referidos al norte verdadero, con conversión por convergencia |
 | Residual / lag | observado menos predicho; lag positivo toma input(t + lag); falta de soporte queda null |
 
-Se conservan cabeceras históricas; alias y sidecars de columnas indican unidades. No se infieren CRS, offset temporal ni datum vertical por magnitudes plausibles. La profundidad del modelo se refiere al techo de malla, no al terreno variable.
+Se conservan cabeceras históricas; los alias y los archivos auxiliares de columnas indican las unidades. El CRS, el desfase temporal y el datum vertical se declaran a partir de los metadatos de adquisición. La profundidad del modelo se refiere al techo de malla, no al terreno variable.
 
 ![Formulario de profundidad por Euler con el ráster magnético sintético, el índice estructural y los controles de ventana.](../assets/es/release120-euler.png)
 

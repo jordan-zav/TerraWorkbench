@@ -133,11 +133,8 @@ def test_user_knowledge_base_is_clickable_and_packaged():
     assert "setItemWidget(item, row)" in dock
     assert len(sources["sources"]) >= 20
     assert all(source["url"].startswith("https://") for source in sources["sources"])
-    for name in (
-        "geofisica_potencial_referencia.md",
-        "potential_fields_reference_en.md",
-        "potential_fields_reference_pt.md",
-    ):
+    for locale in ("en", "es", "pt"):
+        name = f"{locale}/potential_fields_reference.md"
         assert (knowledge_root / name).is_file()
         assert f'"docs/handbook/{name}"' in packager
 
@@ -207,14 +204,26 @@ def test_standalone_geosoft_reader_requires_managed_runtime(
         preparations.append(True)
         return all(states[-1])
 
-    monkeypatch.setitem(sys.modules, "fixture.ui.dependency_dialog",
-                        SimpleNamespace(
-                            check_gdb_connector=lambda parent: True,
-                            gdb_support_state=state,
-                            gdb_dotnet_ready=lambda: True,
-                            prepare_gdb_support=prepare,
-                            confirm_gx_conversion=lambda parent: notices.append(True) or True,
-                        ))
+    from types import ModuleType
+
+    dependency = ModuleType("fixture.ui.dependency_dialog")
+    dependency.__dict__.update(
+        check_gdb_connector=lambda parent: True,
+        gdb_support_state=state,
+        gdb_dotnet_ready=lambda: True,
+        prepare_gdb_support=prepare,
+        confirm_gx_conversion=lambda parent: notices.append(True) or True,
+        dependency_directory=lambda: folder,
+        python_command=lambda: str(tmp_path / "python.exe"),
+    )
+    manager = ast.parse((ROOT / "ui/dependency_dialog.py").read_text(encoding="utf-8"))
+    managed = next(node for node in manager.body
+                   if isinstance(node, ast.FunctionDef) and node.name == "managed_conversion_runtime")
+    monkeypatch.setitem(sys.modules, dependency.__name__, dependency)
+    monkeypatch.setitem(sys.modules, "fixture.qgis_plugin.geosoft_runtime",
+                        sys.modules[GeosoftRuntime.__module__])
+    exec(compile(ast.Module(body=[managed], type_ignores=[]), "dependency_dialog", "exec"),
+         dependency.__dict__)
     namespace = {
         "__package__": "fixture.ui",
         "dependency_directory": lambda: folder,

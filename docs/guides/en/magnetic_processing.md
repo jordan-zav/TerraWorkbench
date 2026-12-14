@@ -38,7 +38,7 @@ The screenshots show the interface used for the example. Follow the control name
 
    *Historical screenshot of two runs of the same BAS magnetic recipe. The second group shows the suffix (2). Layer names reflect the earlier recipe.*
 
-The Filter Stack names products **base > filter > filter**, using short operator names in execution order. For example, a grid named RMI produces **RMI > RTP > TDR**. Renaming an intermediate grid makes that name the base for the next filters. Open **TerraWorkbench → View processing history** from the raster layer menu to check inputs, parameters and warnings.
+The TerraWorkbench Workflow names products **base > filter > filter**, using short operator names in execution order. For example, a grid named RMI produces **RMI > RTP > TDR**. Renaming an intermediate grid makes that name the base for the next filters. Open **TerraWorkbench → View processing history** from the raster layer menu to check inputs, parameters and warnings.
 
 [← Workflow index](README.md) · [Manual](../../manuals/en/README.md)
 

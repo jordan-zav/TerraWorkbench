@@ -14,7 +14,7 @@ El mapa trata las tablas sin canal de línea y las que tienen identificadores de
 
 ## Primera base desde la interfaz
 
-Abrir **Bases de datos…** en la Pila de filtros o **Bases de levantamientos…** en el menú Ráster de QGIS. Si la capa activa pertenece a un levantamiento, el explorador selecciona su base. Tras importar texto o una GDB, pulsar **Abrir base de datos** en la barra de mensajes de QGIS para abrir la base importada en su primera línea. Crear un workspace nuevo en una carpeta vacía y revisar el asistente de texto antes de aceptar.
+Abrir **Bases de datos…** en el Flujo de trabajo TerraWorkbench o **Bases de levantamientos…** en el menú Ráster de QGIS. Si la capa activa pertenece a un levantamiento, el explorador selecciona su base. Tras importar texto o una GDB, pulsar **Abrir base de datos** en la barra de mensajes de QGIS para abrir la base importada en su primera línea. Crear un workspace nuevo en una carpeta vacía y revisar el asistente de texto antes de aceptar.
 
 Al seleccionar una base se abre una hoja de solo lectura con todos los canales. Primero aparecen línea, fiducial o tiempo, X e Y. El resto conserva el orden de la base. Los encabezados muestran la unidad y un tooltip con origen, tipo y versión. El buscador y las flechas recorren las líneas en orden de aparición. El rol de línea asignado tiene prioridad sobre la detección por nombre. El botón de canal de línea permite cambiarlo. Al desplazarse, la hoja lee pequeños lotes. **Todas las filas** usa páginas y los filtros de vista existentes.
 
@@ -32,7 +32,7 @@ Selecciona una base y elige **Base de datos → Anexar a la base actual…**. Re
 
 En el asistente de texto se revisan los roles X, Y y línea opcional, y se elige el CRS de origen si falta. Con coordenadas y CRS conocidos, TerraWorkbench añade automáticamente un grupo. La acción **Añadir levantamiento al mapa…** permite regenerar el grupo con una selección filtrada o asignar las coordenadas y el CRS pendientes en un único diálogo.
 
-El grupo incluye Líneas de vuelo, Líneas de control si existen, Contorno del levantamiento y Muestras. Las etiquetas de extremo aparecen al acercarse. Muestras se carga apagada y tiene un límite de escala propio. Sin canal de línea solo se generan Muestras y Contorno del levantamiento. El GeoPackage se guarda en results del workspace. [Reglas de geometría y clasificación](../../guides/survey_map_layers.md).
+El grupo incluye Líneas de vuelo, Líneas de control si existen, Contorno del levantamiento y Muestras. Las etiquetas de extremo aparecen al acercarse. Muestras se carga apagada y tiene un límite de escala propio. Sin canal de línea solo se generan Muestras y Contorno del levantamiento. El GeoPackage se guarda en results del workspace. [Reglas de geometría y clasificación](../../guides/technical/survey_map_layers.md).
 
 Las líneas de vuelo son gris oscuro y las de control naranja oscuro. Ambas llevan halo blanco y muestran flechas en el sentido de adquisición a 1:150.000 o más cerca. Otras líneas son punteadas. El contorno tiene doble trazo, blanco y turquesa, con un brillo interior que se desvanece hacia dentro.
 
@@ -47,10 +47,12 @@ La derivación conserva versiones de entrada. Si el contenido cambió desde la r
 
 ## Inspeccionar el grafo de flujo de la base
 
-1. Selecciona una base y elige **Base de datos → Grafo de flujo…**. La misma acción está en **Canal**. Empieza con **Todos los canales** para ver la base, las versiones de los canales y las operaciones que los crearon o utilizaron.
+1. Se selecciona una base y se abre **Base de datos → Grafo de flujo…**. La misma acción está en **Canal**. **Todos los canales** muestra la base, las versiones de los canales y las operaciones que las crearon o utilizaron.
 2. Sigue las flechas desde los canales de entrada por las correcciones y columnas derivadas hasta las grillas publicadas, los filtros y las inversiones. Las exportaciones de la pila de filtros y los sombreados cargados en el proyecto QGIS también aparecen cuando su historial apunta a un producto registrado. Una inversión de observaciones puntuales sale de su canal.
 3. Haz clic en una caja para consultar su fecha y hora, parámetros, unidades, metadatos, salidas y advertencias. Abre **Registro** para leer el archivo asociado cuando esté disponible. Usa **Ajustar grafo**, el zoom y el arrastre del fondo para navegar.
 4. Elige un canal para seguir su procedencia y las operaciones que consumieron sus versiones o sus derivados. Cambia de canal para comparar parámetros y salidas entre flujos. Para editar o reutilizar una receta de canal, usa **Pipeline del canal…**.
+
+En TerraWorkbench Desktop, se selecciona una base y se abre **Levantamiento → Grafo de flujo…**. El selector de canales filtra el linaje registrado. Al seleccionar un nodo se muestran sus parámetros, sus salidas y el registro disponible.
 
 ## Publicar cálculos externos
 
@@ -64,7 +66,7 @@ La capacidad total de una base no es el límite de un filtro por tramo. El filtr
 
 Un presupuesto de arrays publicados limita su tamaño float64 combinado; no limita toda la RAM del proceso ni incluye buffers del motor. Guardar originales fuera de los archivos derivados y respaldar catálogo y Parquet de manera coherente.
 
-Ver [workspaces](../../guides/survey_workspaces.md), [explorador](../../guides/survey_explorer.md) y [contratos de evidencia](../../guides/api_evidence.md).
+Ver [workspaces](../../guides/technical/survey_workspaces.md), [explorador](../../guides/technical/survey_explorer.md) y [contratos de evidencia](../../guides/technical/api_evidence.md).
 
 ## Implementación relacionada
 
@@ -125,10 +127,10 @@ Implementación: [survey_compensation](../../../terraworkbench_core/survey_compe
 | Campo / gradiente magnético | nT / nT/m |
 | Gravedad / contraste de densidad de inversión | mGal / g/cm3; campos nombrados kg/m3 conservan kg/m3 |
 | Susceptibilidad / MVI | susceptibilidad efectiva SI; campos explícitos _a_m en A/m no son intercambiables |
-| Dirección | grados salvo radianes explícitos; azimut de grilla horario desde norte de grilla; campo/heading geográficos usan norte verdadero y conversión explícita por convergencia |
+| Dirección | grados salvo radianes explícitos; azimut en sentido horario desde el norte de cuadrícula; campo y rumbo geográficos referidos al norte verdadero, con conversión por convergencia |
 | Residual / lag | observado menos predicho; lag positivo toma input(t + lag); falta de soporte queda null |
 
-Se conservan cabeceras históricas; alias y sidecars de columnas indican unidades. No se infieren CRS, offset temporal ni datum vertical por magnitudes plausibles. La profundidad del modelo se refiere al techo de malla, no al terreno variable.
+Se conservan cabeceras históricas; los alias y los archivos auxiliares de columnas indican las unidades. El CRS, el desfase temporal y el datum vertical se declaran a partir de los metadatos de adquisición. La profundidad del modelo se refiere al techo de malla, no al terreno variable.
 
 ## Menus y operaciones por linea
 

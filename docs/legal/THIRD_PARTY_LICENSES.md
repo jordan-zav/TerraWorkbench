@@ -118,3 +118,21 @@ The full 2024.2 archive includes the Seequent Evo dependencies omitted by the mi
 ## Microsoft .NET 6 portable
 
 TerraWorkbench downloads the Microsoft .NET Runtime and Windows Desktop Runtime 6.0.36 x64 ZIPs with consent when preparing GDB support. The ZIPs are verified against the [Microsoft release metadata](https://builds.dotnet.microsoft.com/dotnet/release-metadata/6.0/releases.json) and extracted into the active QGIS profile. The runtime distribution includes the [MIT license](https://github.com/dotnet/runtime/blob/v6.0.36/LICENSE.TXT) and third-party notices, which are retained with the extracted files.
+
+## Copernicus DEM GLO-30 Public
+
+The integrated scene reads Copernicus GLO-30 Public from the AWS Open Data bucket on demand. The plugin distributes no source tiles. Cropped and reprojected GeoTIFFs retain the attribution in their metadata. The download dialog, scene legend and portable exports also carry this credit.
+
+> Produced using the Copernicus WorldDEM™-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+
+The product is a digital surface model and uses orthometric heights relative to EGM2008. Horizontal reprojection preserves those heights. Coverage depends on the public tile inventory. See the [AWS Open Data registry](https://registry.opendata.aws/copernicus-dem/) and the [distribution documentation with license link](https://copernicus-dem-30m.s3.amazonaws.com/readme.html#license).
+
+## EGM2008 vertical grid for PROJ
+
+The survey DEM and sensor clearance tools use the NGA EGM2008 global geoid
+undulation grid at 2.5 arc-minute spacing. The OSGeo PROJ-data project distributes
+the GeoTIFF us_nga_egm08_25.tif in the public domain. PROJ uses the grid to
+transform between WGS 84 ellipsoidal heights and EGM2008 orthometric heights.
+TerraWorkbench uses an installed local copy or offers to download the grid to
+the PROJ user data directory with confirmation. The grid is not bundled in the
+plugin or the public source tree. [PROJ-data attribution and license](https://cdn.proj.org/us_nga_README.txt).

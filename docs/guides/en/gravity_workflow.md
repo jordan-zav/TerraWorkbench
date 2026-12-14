@@ -1,8 +1,10 @@
 # Connected gravity in QGIS
 
+The Bouguer and residual isostatic anomaly presets use **blue_white_red** and mGal. Bouguer uses the 2nd and 98th percentiles as its automatic limits. The residual isostatic anomaly preset expands its percentile limits symmetrically about zero. These defaults apply without an overriding GeoRamp recipe or explicit limits. **isobouguer** is an alias of **isostasy**. The gravity preset titles are **Bouguer anomaly** and **Residual isostatic anomaly**. The **free_air** preset shares the Bouguer ramp and limits and uses the title **Free-air anomaly**.
+
 ## Download the data and start
 
-For the **public absolute gravity exercise**, [download southern-africa-gravity.csv.xz](https://github.com/fatiando-data/southern-africa-gravity/releases/download/v1/southern-africa-gravity.csv.xz), decompress it, and open the CSV in **Survey databases → Import → Text, CSV, XYZ or TSV**. Check the [coordinates and fields](../../datasets/southern_africa_gravity.md) before starting the normal gravity step. For raw CG-5 occupations, use the [separate Carson Sink walkthrough](carson_sink_gravity.md).
+For the **public absolute gravity exercise**, [download southern-africa-gravity.csv.xz](https://github.com/fatiando-data/southern-africa-gravity/releases/download/v1/southern-africa-gravity.csv.xz), decompress it, and open the CSV in **Survey databases → Import → Text, CSV, XYZ or TSV**. Check the [coordinates and fields](../../datasets/en/southern_africa_gravity.md) before starting the normal gravity step. For raw CG-5 occupations, use the [separate Carson Sink walkthrough](carson_sink_gravity.md).
 
 > **Land gravity validated with field data** · Carson Sink CG-5 was replayed from meter readings through a 19-day multibase network and complete Bouguer anomaly. Station CBA RMSE was 0.44 mGal against the published reduction. Bushveld tested regional reduction from absolute gravity. The coastal and marine reduction was tested from published free-air anomaly to complete Bouguer and a minimum-curvature grid at Monterey Bay, using 254 land and water samples from the IGPP v33 and SRTM15+ products. A separate controlled boat example covers motion correction. [IGPP v33](https://www.generic-mapping-tools.org/remote-datasets/earth-faa.html).
 >
@@ -67,7 +69,7 @@ Import the [17-reading network](../../../sample_data/synthetic/gravity_multibase
 
 ![Multibase settings](../images/gravity-en-network-form.png)
 
-The sparse adjustment scales past the historical dense solver limit. Inspect the number of circuits and fixed bases, degrees of freedom and inverse-variance-weighted residual RMS in mGal. A reading with leverage near 1 has no independent residual check. The workspace publishes leverage, valid station reading counts, standardized residuals and flags. A possible outlier has |r/σ| above the chosen threshold; untestable residuals have an empty flag.
+The sparse adjustment scales past the historical dense solver limit. Inspect the number of circuits and fixed bases, degrees of freedom and inverse-variance-weighted residual RMS in mGal. A reading with leverage near 1 has no independent residual check. The workspace publishes leverage, valid station reading counts, standardised residuals and flags. A possible outlier has |r/σ| above the chosen threshold; untestable residuals have an empty flag.
 
 The adjusted values at R1 and R2 are 978021.25 and 978019.75 mGal. Drifts are +0.36 and −0.18 mGal/h. The table puts reading 11 first with a +0.16 mGal residual. Flags preserve observations in the fit for review. The workspace retains all residuals, flags, and formal station errors. Select the adjusted gravity channel for free-air reduction.
 
@@ -311,12 +313,12 @@ The sampled derivative spans about −0.111 to 0.069 mGal/m, with the same grid 
 
 If the edges dominate, review support, gaps and short-wavelength noise before interpreting the derivative.
 
-## Continue in the Filter Stack
+## Continue in the TerraWorkbench Workflow
 
-Select the published anomaly as the input raster in **Filter Stack**. The stack applies successive filters to the preceding result. To obtain four independent products, run each filter from the same input raster in a separate stack execution. In a connected job, set each filter's support to the same microleveled grid step.
+Select the published anomaly as the input raster in **TerraWorkbench Workflow**. The stack applies successive filters to the preceding result. To obtain four independent products, run each filter from the same input raster in a separate stack execution. In a connected job, set each filter's support to the same microleveled grid step.
 
-The Filter Stack names products **base > filter > filter**, using short operator names in execution order. For example, a grid named RMI produces **RMI > RTP > TDR**. Renaming an intermediate grid makes that name the base for the next filters. Open **TerraWorkbench → View processing history** from the raster layer menu to check inputs, parameters and warnings.
+The TerraWorkbench Workflow names products **base > filter > filter**, using short operator names in execution order. For example, a grid named RMI produces **RMI > RTP > TDR**. Renaming an intermediate grid makes that name the base for the next filters. Open **TerraWorkbench → View processing history** from the raster layer menu to check inputs, parameters and warnings.
 
 ## Public example with absolute gravity
 
-Use [Southern Africa ground-based gravity v1](../../datasets/southern_africa_gravity.md). The source supplies longitude, latitude, sea-level height and absolute gravity. Assign the source coordinate interpretation explicitly and reproject to a suitable metre CRS before gridding. For the documented 620-row subset the recipe uses EPSG:32735, then normal gravity, free air, simple Bouguer and a 5000 m IDW grid. The published CSV has no meter-clock, tide or base series. Apply only the reductions supported by the input metadata.
+Use [Southern Africa ground-based gravity v1](../../datasets/en/southern_africa_gravity.md). The source supplies longitude, latitude, sea-level height and absolute gravity. Assign the source coordinate interpretation explicitly and reproject to a suitable metre CRS before gridding. For the documented 620-row subset the recipe uses EPSG:32735, then normal gravity, free air, simple Bouguer and a 5000 m IDW grid. The published CSV has no meter-clock, tide or base series. Apply only the reductions supported by the input metadata.

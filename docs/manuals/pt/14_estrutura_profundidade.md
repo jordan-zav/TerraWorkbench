@@ -47,7 +47,7 @@ Ver [profundidade de fontes](../../reference/methods/source_depth.md), [atributo
 | Campo / gradiente magnético | nT / nT/m |
 | Gravidade / contraste de densidade de inversão | mGal / g/cm3; campos nomeados kg/m3 mantêm kg/m3 |
 | Suscetibilidade / MVI | suscetibilidade efetiva SI; campos explícitos _a_m em A/m não são intercambiáveis |
-| Direção | graus salvo radianos explícitos; azimute de grade horário do norte de grade; campo/heading geográficos usam norte verdadeiro e conversão explícita por convergência |
+| Direção | Graus, salvo indicação explícita de radianos. O azimute de quadrícula é horário a partir do norte de quadrícula. A direção geográfica e o rumo da plataforma referem-se ao norte verdadeiro, com conversão explícita pela convergência meridiana. |
 | Residual / lag | observado menos previsto; lag positivo toma input(t + lag); falta de suporte permanece null |
 
 Cabeçalhos históricos são preservados; aliases e sidecars de colunas indicam unidades. CRS, offset temporal e datum vertical não são inferidos de magnitudes plausíveis. A profundidade do modelo refere-se ao topo da malha, não ao terreno variável.

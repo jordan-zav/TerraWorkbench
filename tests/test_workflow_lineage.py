@@ -1,4 +1,4 @@
-"""Exercise the workspace graph against a real catalogue without QGIS."""
+"""Exercise the workspace lineage catalogue and its optional QGIS canvas."""
 
 import json
 
@@ -114,3 +114,83 @@ def test_portable_filter_stack_extends_only_a_registered_branch(workspace):
     assert nodes["product:derivative"]["warnings"] == ["edge support"]
     assert nodes["product:shade"]["parameters"] == {"azimuth": 315}
     assert "product:other" not in nodes
+
+
+def test_qgis_lineage_canvas_and_channel_glide(workspace, monkeypatch):
+    monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
+    pytest.importorskip("qgis.core")
+    from test_core_workflow_graph_ui import graph_ui, qt_enum, language, set_language
+    from TerraWorkbench.ui.workflow_lineage_dialog import WorkflowLineageDialog
+    from qgis.core import QgsApplication
+    from qgis.PyQt import sip
+    from qgis.PyQt.QtCore import QPointF, QRectF, Qt
+    from qgis.PyQt.QtGui import QImage, QPainter
+
+    store, database = workspace
+    graph = provenance.build_workspace_lineage_graph(store, database)
+    existing = QgsApplication.instance()
+    app = existing or QgsApplication([], False)
+    if existing is None:
+        app.initQgis()
+    previous = language()
+    try:
+        for locale, title, all_channels in (
+            ("en", "Workflow graph…", "All channels"),
+            ("es", "Grafo de flujo…", "Todos los canales"),
+            ("pt", "Grafo de fluxo…", "Todos os canais"),
+        ):
+            set_language(locale)
+            window = WorkflowLineageDialog(graph, store.root)
+            try:
+                window.show()
+                app.processEvents()
+                view = window.view
+                assert window.windowTitle() == title
+                assert window.channels.itemText(0) == all_channels
+                for hint in ("Antialiasing", "TextAntialiasing"):
+                    assert view.renderHints() & qt_enum(QPainter, "RenderHint", hint)
+                image = QImage(100, 100, qt_enum(QImage, "Format", "Format_ARGB32"))
+                painter = QPainter(image)
+                try:
+                    painter.setRenderHints(view.renderHints())
+                    view.drawBackground(painter, QRectF(0, 0, 100, 100))
+                finally:
+                    painter.end()
+                assert image.pixelColor(20, 20) != image.pixelColor(25, 25)
+
+                key, card = max(window.cards.items(), key=lambda item: item[1].y())
+                start = card.pos()
+                assert start.y() > 0
+                channel = window.nodes[key]["channel"]
+                monkeypatch.setattr(view, "_should_animate", lambda _widget: True)
+                now = 0.0
+                monkeypatch.setattr(graph_ui, "perf_counter", lambda: now)
+                window.channels.setCurrentIndex(window.channels.findData(channel))
+                filtered = provenance.filter_workspace_lineage_graph(graph, channel)
+                assert set(window.cards) == {node["id"] for node in filtered["nodes"]}
+                card = window.cards[key]
+                assert view._layout_animation.isActive()
+                assert card.pos() == start
+                view._interpolate_layout(0.5)
+                assert card.pos() == QPointF(start.x(), start.y() / 2)
+                wire = card.wires[0]
+                assert wire.path().elementAt(3).y == card.y() + 31
+                assert view._layout_animation.timerType() == qt_enum(Qt, "TimerType", "PreciseTimer")
+                now = 0.2
+                view._layout_animation.timeout.emit()
+                assert not view._layout_animation.isActive()
+                assert card.pos() == QPointF(start.x(), 0)
+                view.zoom(0.8)
+                assert view._camera_animation.isActive()
+                window.hide()
+                assert not view._camera_animation.isActive() and not view._layout_animation.isActive()
+                window.show()
+                window.fit()
+                window.close()
+                assert not view._camera_animation.isActive()
+            finally:
+                sip.delete(window)
+    finally:
+        set_language(previous)
+        if existing is None:
+            app.exitQgis()

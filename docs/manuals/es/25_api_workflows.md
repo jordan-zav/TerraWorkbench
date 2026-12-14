@@ -1,4 +1,4 @@
-# 25. API Python, trabajos y workflows reproducibles
+# 25. API Python, trabajos y flujos reproducibles
 
 [English](../en/25_api_workflows.md) · [Español](../es/25_api_workflows.md) · [Português](../pt/25_api_fluxos.md)
 
@@ -19,11 +19,11 @@ Ejemplo de descubrimiento:
     for entrada in catalogo:
         print(entrada["id"], entrada["domain"])
 
-La cantidad de entradas no es la cantidad de métodos independientes: algunas son adaptadores de kernels o procesos relacionados. La [referencia generada](../../reference/api/es.md) relaciona todas las entradas con sus funciones y módulos.
+Core registra 127 operaciones, incluidas las tres operaciones plot. La [referencia generada](../../reference/api/es.md) vincula cada entrada con su función y módulo. La cantidad de entradas no es la cantidad de métodos independientes: algunas son adaptadores de kernels o procesos relacionados.
 
 ## Procedencia y alcance de hashes
 
-run_operation registra parámetros explícitos, hash del módulo implementador, versiones, tiempos UTC y estado. Los defaults omitidos, estado de callbacks, archivos externos y dependencias transitivas no quedan cubiertos automáticamente por el mismo hash. Una huella de contenido detecta diferencias, pero no es firma digital ni certificado científico.
+run_operation registra parámetros explícitos, hash del módulo implementador, versiones, tiempos UTC y estado. Los valores predeterminados omitidos, estado de callbacks, archivos externos y dependencias transitivas no quedan cubiertos automáticamente por el mismo hash. Una huella de contenido detecta diferencias, pero no es firma digital ni certificado científico.
 
 run_core_job requiere una carpeta de salida existente. Publica el par de manifiesto y arrays mediante una carpeta única; conserva parciales ante fallo o cancelación. load_core_job recarga y verifica la estructura tipada sin volver a ejecutar el método. Un solver con success falso queda como not_converged.
 
@@ -35,7 +35,11 @@ Las matrices se copian al entregarlas al siguiente paso. Esto protege resultados
 
 La cancelación es cooperativa; solo puede interrumpirse en puntos soportados por el kernel. Un proceso que está dentro de una llamada nativa larga no responde necesariamente de inmediato. La cadena se detiene ante fallo, cancelación o falta de convergencia y conserva evidencia parcial.
 
-Ver [workflows](../../guides/core_workflows.md), [ejemplo artificial de capa](../../../sample_data/workflows/gravity_layer.json), [ejecutor](../../../terraworkbench_core/operation_jobs.py) y [recetas](../../../terraworkbench_core/operation_workflows.py).
+Ver [workflows](../../guides/technical/core_workflows.md), [ejemplo artificial de capa](../../../sample_data/workflows/gravity_layer.json), [ejecutor](../../../terraworkbench_core/operation_jobs.py) y [recetas](../../../terraworkbench_core/operation_workflows.py).
+
+## Editor visual de procesos Core
+
+En QGIS, se abre **Ráster → TerraWorkbench → TerraWorkbench — Procesos geofísicos… → Ejecutar flujo guardado… → Editor de grafos**. En TerraWorkbench Desktop, la ruta es **Levantamiento → Grafo de procesos Core…**. Se conectan las salidas con las entradas, se valida el grafo acíclico dirigido (DAG) y se guarda la receta JSON. Los pulsos señalan las conexiones que alimentan el paso en ejecución. Al seleccionar un paso completado se muestran sus matrices de salida. Ambos editores incluyen ejemplos de capa gravimétrica, perfil magnético y variograma y kriging.
 
 ## Implementación relacionada
 
@@ -45,7 +49,7 @@ Ver [workflows](../../guides/core_workflows.md), [ejemplo artificial de capa](..
 
 ## Paquete instalado, API estable y línea de comandos
 
-La distribución terraworkbench 1.2.0 instala el import terraworkbench_core y las entradas equivalentes terraworkbench y python -m terraworkbench_core. No instala QGIS, Qt ni el plugin. Los comandos lo instalan desde PyPI en un entorno aislado; desde una copia del repositorio se usa python -m pip install . Requiere Python >=3.10, NumPy >=1.23,<3 y SciPy >=1.12,<2. SciPy 1.8 no está soportado. SimPEG y MIRAGE exigen Python >=3.11; en 3.10 los marcadores excluyen los motores, sin habilitar inversión.
+La distribución terraworkbench instala el import terraworkbench_core y las entradas equivalentes terraworkbench y python -m terraworkbench_core. No instala QGIS, Qt ni el plugin. Los comandos lo instalan desde PyPI en un entorno aislado; desde una copia del repositorio se usa python -m pip install . Requiere Python >=3.10, NumPy >=1.23,<3 y SciPy >=1.12,<2. SciPy 1.8 no está soportado. SimPEG y MIRAGE exigen Python >=3.11; en 3.10 los marcadores excluyen los motores, sin habilitar inversión.
 
     python -m pip install terraworkbench
     python -m pip install "terraworkbench[storage,tables,coordinates,kml,export,inversion,lineaments]"
@@ -154,16 +158,89 @@ Las opciones de importación usan columns como lista de ColumnSpec: [{"name":"ti
 | run PARAMS.json --operation ID --output FOLDER --input ARRAYS.npz | Operación registrada mediante run_core_job |
 | grid GRID.json | coordinates, values, cell_size, x_axis, y_axis, options opcional |
 | invert --kind susceptibility/gravity/mvi --input INPUT.npz --recipe RECIPE.json --output PATH | Arrays xyz, observed, standard_deviation; --mesh-ubc opcional |
+| info --operation ID | Metadatos y puertos de la operación |
+| graph ports / inspect-recipe / compile / inspect-run | Consultar puertos, convertir recetas a grafos, compilar grafos e inspeccionar ejecuciones |
+| lineage --workspace PATH --database ID [--channel NAME] | Linaje de la base de datos y sus canales en JSON |
+| report WORKFLOW_FOLDER --output REPORT.html [--no-figures] | HTML autónomo con grafo navegable, hashes y vistas previas PNG opcionales |
+| sweep RECIPE.json --step ID --parameter NAME --values LIST --output FOLDER | Una ejecución guardada por valor con un manifiesto del barrido |
+| ramps | Catálogo de 27 paletas con nombre |
+| render magnetogram INPUT --output FIGURE [--contours] [--hillshade] [--azimuth DEG] [--altitude DEG] | Grilla magnética escalar con contornos opcionales |
+| render profiles INPUT --output FIGURE [--xlabel LABEL] [--ylabel LABEL] | Uno o más perfiles con ejes comunes de distancia y amplitud |
+| render map INPUT --output FIGURE [--hillshade] [--azimuth DEG] [--altitude DEG] | Grilla geofísica escalar con sombreado opcional |
 
 El éxito emite un JSON en stdout y código 0; --help emite texto. Progreso, avisos y diagnóstico usan stderr. El fallo deja stdout sin JSON de resultado y emite error, message y exit_code en stderr, posiblemente después de avisos de bibliotecas. No se presupone que todo stderr sea un único JSON. Códigos: 2 argumentos/entradas, 3 dependencia opcional, 4 I/O, 5 ejecución, 130 cancelación. Las celdas no finitas son null JSON. Se conserva python -m terraworkbench_core.inversion. La inversión requiere carpeta nueva y no sobrescribe originales.
 
 Los trabajos fijan versiones y solo referencian pasos anteriores. Los trabajos conectados cubren magnetometría (incluidas susceptibilidad y MVI), gravimetría (incluidas reducción, nivelación e interpolación de grillas) y [espectrometría gamma](../../guides/es/radiometry_workflow.md) (IAEA-TECDOC-1363). Los presupuestos de salida no acotan toda la memoria del solver. Menor RMS no acepta una calibración de campo ni demuestra recuperación geológica.
 
-Para trabajar sin QGIS con terraworkbench desde PyPI, usa una versi?n con las funciones conectadas de terreno, red y radiometr?a y el extra all. Empieza con el [notebook de gravimetr?a terrestre](../../../notebooks/08_gravity_network_bouguer_inversion.ipynb) y su [script de API gravim?trica](../../../examples/manual/api/guide_gravity_workflow.py), o con el [notebook de radiometr?a a?rea](../../../notebooks/09_radiometry_iaea_ternary.ipynb) y su [script de API radiom?trica](../../../examples/manual/api/guide_radiometry_workflow.py). Los scripts usan los datos sint?ticos incluidos y escriben summary.json. Los notebooks generan sus entradas y admiten datos de campo opcionales.
+Para trabajar sin QGIS, se instala desde PyPI una versión de terraworkbench con las funciones de terreno, ajuste de redes y radiometría, mediante el extra all. Se puede comenzar con el [notebook de gravimetría terrestre](../../../notebooks/08_gravity_network_bouguer_inversion.ipynb) y su [script de API gravimétrica](../../../examples/manual/api/guide_gravity_workflow.py), o con el [notebook de radiometría aérea](../../../notebooks/09_radiometry_iaea_ternary.ipynb) y su [script de API radiométrica](../../../examples/manual/api/guide_radiometry_workflow.py). Los scripts usan los datos sintéticos incluidos y escriben summary.json. Los notebooks generan sus entradas y admiten datos de campo opcionales.
+
+## Grafos de flujos de trabajo y linaje del espacio de trabajo
+
+Consulta una operación registrada con **api.operation_signature_ports**. Convierte una receta Core en nodos y aristas con **api.recipe_to_workflow_graph(plan)**. Compila el grafo editado con **api.workflow_graph_to_recipe(graph["nodes"], graph["edges"])**. El compilador valida las conexiones dirigidas y ordena los pasos por dependencia. Después de ejecutar, **api.inspect_workflow_run(result["folder"])** lee los estados, manifiestos y descripciones de matrices guardados en disco.
+
+En el ejemplo anterior, **store**, **database** y **channel** identifican la carpeta de trabajo y su nuevo canal en nT. El grafo de linaje incluye versiones de canales, pasos de procesamiento y productos asociados. El filtro conserva los caminos que llegan al canal elegido o salen de él.
+
+    lineage = api.build_workspace_lineage_graph(store, database)
+    selected = api.filter_workspace_lineage_graph(lineage, channel)
+    print(selected["nodes"], selected["edges"])
+
+## Informes de flujos de trabajo y barridos de parámetros
+
+Exporta la ejecución guardada como un HTML autónomo. El informe enlaza los nodos del grafo con sus pasos, permite copiar hashes SHA-256 e incluye las figuras PNG disponibles. Usa **--no-figures** para omitir las vistas previas.
+
+    terraworkbench report WORKFLOW_FOLDER --output gravity-report.html
+
+El barrido reutiliza la receta y la ejecuta para cada valor. Este ejemplo cambia en metros la profundidad al techo del paso response y registra cada resultado y estado en sweep.json. Pasa **--input ARRAYS.npz** si la receta usa matrices externas.
+
+    terraworkbench sweep gravity_layer.json --step response --parameter top_depth_m --values "[5,10,20]" --output .
+
+    from pathlib import Path
+
+    recipe_json = Path("gravity_layer.json").read_text(encoding="utf-8")
+    api.export_workflow_report("WORKFLOW_FOLDER", "gravity-report.html")
+    api.run_workflow_sweep(recipe_json, ".", step_id="response",
+                           parameter="top_depth_m", values=[5, 10, 20])
+
+## Exportar figuras y reutilizar recetas GeoRamp
+
+Elige PNG, SVG o PDF mediante la extensión de salida. Instala el extra **documentation** para disponer de Matplotlib. Las grillas usan **values**, **x_axis** y **y_axis**, con una fila por y y una columna por x. Indica los centros de celda proyectados en metros. Los perfiles usan **distance** y **series**. Ambos admiten JSON y NPZ. La ruta de salida debe estar libre y su carpeta debe existir.
+
+Las funciones públicas de Python **api.render_magnetogram**, **api.render_stacked_profiles** y **api.render_map** devuelven los mismos metadatos que la CLI, incluidos formato, límites y paleta. En recetas Core, usa **plot.magnetogram**, **plot.stacked_profiles** o **plot.map** con output_path explícito. Una referencia **$result** permite graficar el resultado de un cálculo anterior.
+
+Por defecto, ambos comandos de mapas añaden un marco con coordenadas en los cuatro lados. Las marcas del eje norte se giran para facilitar la lectura. En una cuadrícula métrica, el marco incluye flecha de norte y barra de escala en metros o kilómetros. **--crs** identifica el sistema de coordenadas de entrada, **--subtitle** añade contexto y **--source** identifica la fuente. Los metadatos JSON incluyen el CRS. Si se omite, el pie indica coordenadas cartesianas locales en metros. **--no-frame** usa ejes sencillos. Los parámetros de Python son **crs**, **subtitle**, **source**, **map_frame**, **north_arrow** y **scale_bar**.
+
+El formato JSON **georamp-recipe v1** guarda puntos de color o una paleta con nombre, el estiramiento y los límites de visualización. Indica **--georamp-recipe** en magnetogram o map, o pasa **georamp_recipe** desde Python. La paleta de la receta tiene prioridad sobre la paleta indicada por nombre. Desde Python, valida los ajustes con **api.load_georamp_recipe** y genera RGBA con **api.apply_color_ramp**. Core aprovecha el paquete georamp cuando se puede importar e incluye una implementación NumPy compatible.
+
+Los comandos siguientes usan la grilla, los perfiles y la receta de color de la guía.
+
+    terraworkbench ramps
+    terraworkbench render magnetogram magnetic-grid.json --output magnetogram.png --units nT --contours --hillshade --azimuth 45 --altitude 35
+    terraworkbench render profiles survey-figures.npz --output profiles.svg
+    terraworkbench render map magnetic-grid.json --output magnetic-map.pdf --georamp-recipe signed-colors.json --units nT
+
+En magnetogramas y mapas, --hillshade activa el sombreado. Define --azimuth y --altitude en grados para controlar la dirección de la luz. Sus valores predeterminados son 315° y 45°, respectivamente.
+
+Consulta la [guía de Python y CLI sin interfaz gráfica](../../guides/es/headless_python_cli.md) para ver ejemplos ejecutables con JSON y NPZ, exportación de figuras y uso de recetas portables en Desktop y QGIS.
 
 ---
 
 [Índice](README.md) · [Anterior](24_gui_qgis.md) · [Siguiente](26_recursos_desarrollo.md)
+
+## Nortes geodésicos y opciones de lámina
+
+En **Processing → TerraWorkbench → Diseños de campaña**, **Exportar lámina geofísica** y **Exportar magnetograma** generan PNG, SVG o PDF a partir de una banda de un ráster regular sin rotación. La banda predeterminada es la primera. Los rótulos siguen el idioma de TerraWorkbench y, en modo automático, la configuración regional de QGIS. En Python se usa **language="es"** y en la CLI, **--language es**. Ambos usan inglés de forma predeterminada y conservan los títulos, subtítulos y créditos de fuente suministrados.
+
+**Orientación de página** ofrece **Automática** (valor predeterminado), **Apaisada** y **Vertical**. En Python, **page_orientation** y, en la CLI, **--page-orientation** admiten **auto**, **landscape** y **portrait**. Con el marco cartográfico activo, el modo automático elige la orientación que permite el mapa más grande conservando su proporción original. En mapas anchos, el mapa y la barra de color horizontal se centran como conjunto.
+
+El diagrama distingue el norte verdadero, el norte de cuadrícula y, si hay declinación disponible, el norte magnético. La convergencia γ se calcula en el centro del mapa con un CRS proyectado verificable. En Processing, **Fecha del levantamiento** admite AAAA-MM-DD o DD/MM/AAAA. Su valor predeterminado, **auto**, busca la fecha de adquisición o de inicio del levantamiento en los metadatos y en el XML de origen. Se prioriza una fecha de adquisición única. Si falta, se busca una fecha de inicio única. El cálculo automático omite IGRF si hay varias fechas distintas en el conjunto que tiene prioridad o si falta una fecha válida. Un campo vacío omite la consulta a IGRF. En Python y la CLI se indica una fecha completa con **survey_date** o **--survey-date** en formato AAAA-MM-DD. IGRF evalúa la declinación D a altura elipsoidal cero cuando el modelo está disponible.
+
+La declinación manual (**DECLINATION_DEG**, **declination_deg** o **--declination-deg**) tiene prioridad y se expresa en grados positivos hacia el este. **ANNUAL_CHANGE_DEG**, **annual_change_deg** o **--annual-change-deg** expresa la variación anual manual en grados por año con signo. El ángulo desde el norte de cuadrícula hasta el norte magnético es D − γ. Los rayos se dibujan de forma esquemática. En coordenadas geográficas, la escala varía con la latitud y se omite la barra de escala métrica.
+
+En Processing la selección del preajuste es automática. En Python se activa con **preset="auto"** y en la CLI, con **--preset auto**. Se intenta identificar el producto por el nombre de origen y después por el título. El ángulo de inclinación de la señal (tilt) tiene prioridad sobre la señal analítica, el gradiente horizontal y las derivadas verticales, seguidos por la anomalía residual y el campo de origen. La continuación conserva el estilo del producto de origen. Las derivadas gravimétricas usan unidades acordes con su orden cuando se identifica el campo. Las unidades explícitas tienen prioridad. En la CLI, el nombre del archivo de entrada identifica el producto para la selección automática. **--source** indica el crédito de la lámina.
+
+Los preajustes **bouguer** e **isostasy** usan la paleta **blue_white_red** y unidades de mGal. **bouguer** toma por defecto los percentiles 2 y 98. **isostasy**, cuyo alias es **isobouguer**, amplía esos límites para que sean simétricos respecto de cero. Los títulos predeterminados son **Anomalía de Bouguer**, **Anomalía isostática residual** e **Intensidad magnética residual** para **rmi**. El preajuste **free_air** usa la rampa y los límites de Bouguer y su título predeterminado es **Anomalía de aire libre**.
+
+Módulos de origen · [rendering](../../../terraworkbench_core/rendering.py), [geophysical_presets](../../../terraworkbench_core/geophysical_presets.py), [geodesy_diagram](../../../terraworkbench_core/geodesy_diagram.py), [survey_metadata_date](../../../terraworkbench_core/survey_metadata_date.py).
 
 ## Importaciones de compatibilidad
 

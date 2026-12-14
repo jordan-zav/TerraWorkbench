@@ -243,21 +243,17 @@ class ColorBar(QWidget):
         painter.setPen(self.palette().text().color())
         painter.drawText(QRectF(margin, 0, width, 18), Qt.AlignRight, self.units)
         painter.fillRect(QRectF(margin, 20, width, 10), gradient)
-        # Only rounded ticks are labelled. Exact clipping limits are available
-        # in the controls/tooltip, never squeezed beside a nearby tick.
-        previous_right = -float("inf")
+        from ..qgis_plugin.inversion_scene_image import layout_legend_ticks
+
         self.tick_rects = []
-        for value in display_ticks(low, high, 5):
-            fraction = (value-low)/(high-low)
-            label = format_display(value, trailing=False)
-            text_width = metrics.horizontalAdvance(label)+4
-            x = margin+fraction*width
-            rect = QRectF(max(0, min(self.width()-text_width, x-text_width/2)), 35, text_width, 18)
-            if rect.left() >= previous_right+6:
-                painter.drawLine(QPointF(x, 30), QPointF(x, 34))
-                painter.drawText(rect, Qt.AlignCenter, label)
-                self.tick_rects.append(rect)
-                previous_right = rect.right()
+        logarithmic = bool(self.state and self.state.logarithmic)
+        for x, left, text_width, label in layout_legend_ticks(
+            low, high, metrics, margin, width, logarithmic=logarithmic, margin=margin,
+        ):
+            rect = QRectF(left, 35, text_width, 18)
+            painter.drawLine(QPointF(x, 30), QPointF(x, 34))
+            painter.drawText(rect, Qt.AlignCenter, label)
+            self.tick_rects.append(rect)
 
 
 def plain_label(value):

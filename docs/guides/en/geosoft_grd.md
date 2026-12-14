@@ -4,7 +4,7 @@
 
 ## Download the data and start
 
-Open the [NRCan Geophysical Data viewer (Seequent DAP)](https://geophysical-data.canada.ca/Portal/Search) and search **Hydraulic**, project **413**, part **6**. Find the **125 m DEM** and obtain **BC_2004_G_Hydraulic_dem.GRD**. Drag it onto the QGIS canvas with TerraWorkbench active, then inspect the band, CRS and NoData. For the Toodoggone comparison, search **Toodoggone River**, project **273** (1997), and obtain **rtf_273.GRD** and **vd1_273.GRD** for the same import procedure. [Hydraulic metadata](../../datasets/nrcan_hydraulic.md) · [Toodoggone metadata](https://open.canada.ca/data/en/dataset/64d48f52-6552-53c0-a471-796c28da87f9)
+Open the [NRCan Geophysical Data viewer (Seequent DAP)](https://geophysical-data.canada.ca/Portal/Search) and search **Hydraulic**, project **413**, part **6**. Find the **125 m DEM** and obtain **BC_2004_G_Hydraulic_dem.GRD**. Drag it onto the QGIS canvas with TerraWorkbench active, then inspect the band, CRS and NoData. For the Toodoggone comparison, search **Toodoggone River**, project **273** (1997), and obtain **rtf_273.GRD** and **vd1_273.GRD** for the same import procedure. [Hydraulic metadata](../../datasets/en/nrcan_hydraulic.md) · [Toodoggone metadata](https://open.canada.ca/data/en/dataset/64d48f52-6552-53c0-a471-796c28da87f9)
 
 The reader accepts supported binary Geosoft GRD files. Keep the original file and its coordinate metadata.
 

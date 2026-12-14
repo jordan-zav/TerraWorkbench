@@ -6,7 +6,7 @@ Seguir las etapas numeradas. El control de calidad puede requerir volver a la ad
 
 ![Referencia de herramientas por etapa](../images/workflow_stages.svg)
 
-146 herramientas registradas; 55 también están disponibles en la pila de filtros. Cada filtro tiene una entrada con ambas rutas de acceso.
+149 herramientas registradas; 55 también están disponibles en el Flujo de trabajo TerraWorkbench. Cada filtro tiene una entrada con ambas rutas de acceso.
 
 ## 1. Importar y organizar
 
@@ -363,7 +363,7 @@ Evalúa la fórmula de gravedad normal Somigliana GRS80 en la latitud de cada ce
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | MODELO FÍSICO / GRILLA ESPACIAL |
-| Ubicación | Processing > TerraWorkbench > Correcciones y anomalías gravimétricas > 01 Gravedad normal — campo de latitud GRS80. Pila de filtros > 01 Gravedad normal — campo de latitud GRS80 |
+| Ubicación | Processing > TerraWorkbench > Correcciones y anomalías gravimétricas > 01 Gravedad normal — campo de latitud GRS80. Flujo de trabajo TerraWorkbench > 01 Gravedad normal — campo de latitud GRS80 |
 | Entradas | Ráster georreferenciado que define la malla de salida y las latitudes geográficas. |
 | Salidas | GeoTIFF: gravedad normal GRS80 (mGal). |
 | Cuándo usarla | Tras validar el SRC del ráster, crear el campo de latitud antes de reducir gravedad observada. |
@@ -376,7 +376,7 @@ Resta la gravedad normal GRS80 evaluada en el elipsoide de referencia a la latit
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | MODELO FÍSICO / GRILLA ESPACIAL |
-| Ubicación | Processing > TerraWorkbench > Correcciones y anomalías gravimétricas > 02 Reducción por latitud — Gravedad menos GRS80 en el elipsoide. Pila de filtros > 02 Reducción por latitud — Gravedad menos GRS80 en el elipsoide |
+| Ubicación | Processing > TerraWorkbench > Correcciones y anomalías gravimétricas > 02 Reducción por latitud — Gravedad menos GRS80 en el elipsoide. Flujo de trabajo TerraWorkbench > 02 Reducción por latitud — Gravedad menos GRS80 en el elipsoide |
 | Entradas | Grilla de gravedad observada (mGal), georreferencia transformable a latitud geográfica. |
 | Salidas | GeoTIFF de gravedad observada menos gravedad normal elipsoidal (mGal). |
 | Cuándo usarla | Tras comprobar posiciones geográficas, retirar variación de latitud antes de aplicar reducciones de altura y masa. |
@@ -389,7 +389,7 @@ Calcula CAA = gradiente_vertical × altura geométrica. La altura de entrada est
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | MODELO FÍSICO / GRILLA ESPACIAL |
-| Ubicación | Processing > TerraWorkbench > Correcciones y anomalías gravimétricas > 03 Corrección de aire libre. Pila de filtros > 03 Corrección de aire libre |
+| Ubicación | Processing > TerraWorkbench > Correcciones y anomalías gravimétricas > 03 Corrección de aire libre. Flujo de trabajo TerraWorkbench > 03 Corrección de aire libre |
 | Entradas | Grilla de altura geométrica (m), gradiente vertical (predeterminado 0.3086 mGal/m). |
 | Salidas | GeoTIFF: corrección aditiva de aire libre (mGal). |
 | Cuándo usarla | Tras fijar el datum de altura, calcular el término de aire libre antes de sumarlo a gravedad reducida por latitud. |
@@ -426,7 +426,7 @@ Corrección de casquete esférico Lambert/Bullard-B para elevaciones terrestres 
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | MODELO FÍSICO / GRILLA ESPACIAL |
-| Ubicación | Processing > TerraWorkbench > Correcciones y anomalías gravimétricas > 05 Corrección por curvatura terrestre — Bullard B. Pila de filtros > 05 Corrección por curvatura terrestre — Bullard B |
+| Ubicación | Processing > TerraWorkbench > Correcciones y anomalías gravimétricas > 05 Corrección por curvatura terrestre — Bullard B. Flujo de trabajo TerraWorkbench > 05 Corrección por curvatura terrestre — Bullard B |
 | Entradas | Grilla de elevación terrestre (m), densidad de corteza (kg/m³). |
 | Salidas | GeoTIFF: término de curvatura Bullard B (mGal). |
 | Cuándo usarla | Tras definir elevaciones terrestres y densidad, calcular Bullard B antes de ensamblar Bouguer completa. |
@@ -451,7 +451,7 @@ Aplica la corrección de detector no paralizable n / (1 - n tau) a la tasa n.
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | ESPACIAL / CELDA A CELDA |
-| Ubicación | Processing > TerraWorkbench > Espectrometría de rayos gamma > 07 Conteos crudos — corrección por tiempo muerto. Pila de filtros > 07 Conteos crudos — corrección por tiempo muerto |
+| Ubicación | Processing > TerraWorkbench > Espectrometría de rayos gamma > 07 Conteos crudos — corrección por tiempo muerto. Flujo de trabajo TerraWorkbench > 07 Conteos crudos — corrección por tiempo muerto |
 | Entradas | Grilla de tasa cruda n (cps), tiempo muerto del detector tau (s). |
 | Salidas | GeoTIFF: tasa corregida por tiempo muerto (cps). |
 | Cuándo usarla | Al comenzar la reducción de conteos crudos, corregir tiempo muerto antes de restar fondos. |
@@ -464,7 +464,7 @@ Calcula la diferencia entre la placa infinita de Bouguer y la atracción exacta 
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | MODELO FÍSICO / GRILLA ESPACIAL |
-| Ubicación | Processing > TerraWorkbench > Correcciones y anomalías gravimétricas > 07 Corrección de terreno — prismas DEM. Pila de filtros > 07 Corrección de terreno — prismas DEM |
+| Ubicación | Processing > TerraWorkbench > Correcciones y anomalías gravimétricas > 07 Corrección de terreno — prismas DEM. Flujo de trabajo TerraWorkbench > 07 Corrección de terreno — prismas DEM |
 | Entradas | DEM proyectado y geometría de observación (m), densidades de corteza/agua y separación del receptor. |
 | Salidas | GeoTIFF: corrección de terreno que se suma a Bouguer simple (mGal). |
 | Cuándo usarla | Tras preparar un DEM proyectado y densidad, calcular el término de terreno antes de ensamblar Bouguer completa. |
@@ -489,7 +489,7 @@ Resta fondos explícitos de aeronave, cósmico y atmosférico/radón de las tasa
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | ESPACIAL / CELDA A CELDA |
-| Ubicación | Processing > TerraWorkbench > Espectrometría de rayos gamma > 08 Conteos crudos — fondo de aeronave, cósmico y radón. Pila de filtros > 08 Conteos crudos — fondo de aeronave, cósmico y radón |
+| Ubicación | Processing > TerraWorkbench > Espectrometría de rayos gamma > 08 Conteos crudos — fondo de aeronave, cósmico y radón. Flujo de trabajo TerraWorkbench > 08 Conteos crudos — fondo de aeronave, cósmico y radón |
 | Entradas | Grilla de ventana cruda (cps), fondo de aeronave y términos cósmico/radón (cps). |
 | Salidas | GeoTIFF: tasa de ventana sin fondos (cps). |
 | Cuándo usarla | Después de corregir tiempo muerto, retirar conteos no terrestres antes de stripping y calibración de sensibilidad. |
@@ -514,7 +514,7 @@ Predice la profundidad del Moho, positiva hacia abajo, sumando a la profundidad 
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | MODELO FÍSICO / GRILLA ESPACIAL |
-| Ubicación | Processing > TerraWorkbench > Correcciones y anomalías gravimétricas > 09 Profundidad isostática del Moho de Airy. Pila de filtros > 09 Profundidad isostática del Moho de Airy |
+| Ubicación | Processing > TerraWorkbench > Correcciones y anomalías gravimétricas > 09 Profundidad isostática del Moho de Airy. Flujo de trabajo TerraWorkbench > 09 Profundidad isostática del Moho de Airy |
 | Entradas | Grilla topográfica/de basamento (m), profundidad de Moho de referencia (m), densidades de corteza y manto (kg/m³). |
 | Salidas | GeoTIFF: profundidad del Moho de Airy (m). |
 | Cuándo usarla | Tras definir densidades y carga regional, construir la interfaz Airy antes de calcular gravedad de raíces. |
@@ -539,19 +539,19 @@ Resta el offset de calibración de la tasa corregida y divide por sensibilidad d
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | ESPACIAL / CELDA A CELDA |
-| Ubicación | Processing > TerraWorkbench > Espectrometría de rayos gamma > 10 Conteos corregidos — calibración de sensibilidad. Pila de filtros > 10 Conteos corregidos — calibración de sensibilidad |
+| Ubicación | Processing > TerraWorkbench > Espectrometría de rayos gamma > 10 Conteos corregidos — calibración de sensibilidad. Flujo de trabajo TerraWorkbench > 10 Conteos corregidos — calibración de sensibilidad |
 | Entradas | Grilla de canal corregido (cps), offset (cps), sensibilidad (cps por % K o por ppm eU/eTh). |
 | Salidas | GeoTIFF: concentración calibrada (% K o ppm eU/eTh). |
 | Cuándo usarla | Tras corregir tiempo muerto, fondos, stripping y altura, convertir cps antes de productos cuantitativos K/eU/eTh. |
 | Riesgo o error común | La sensibilidad corresponde a detector, canal y geometría de calibración; el valor predeterminado no certifica unidades de concentración. |
 
-### 11 Residual isostático Airy (FFT periódica)
+### 11 Residual isostático de Airy (FFT periódica)
 
 Gravedad de raíces Airy por serie de Parker en un plano de observación constante. La grilla regional completa se repite periódicamente, incluida su media; no ajusta constantes ni rellena huecos.
 
 | Campo | Detalle |
 |---|---|
-| Ubicación | Processing > TerraWorkbench > Correcciones y anomalías gravimétricas > 11 Residual isostático Airy (FFT periódica) |
+| Ubicación | Processing > TerraWorkbench > Correcciones y anomalías gravimétricas > 11 Residual isostático de Airy (FFT periódica) |
 | Entradas | Grilla Bouguer (mGal), grillas regionales completas de basamento/agua (m), plano de observación constante y densidades Airy. |
 | Salidas | GeoTIFF: residual isostático Airy periódico (mGal). |
 | Cuándo usarla | Tras preparar una grilla regional Airy completa, comparar gravedad de raíces periódicas con Bouguer antes de elegir un modelo residual isostático. |
@@ -708,7 +708,7 @@ Calcula el efecto gravitatorio de la topografía mediante la aproximación de pl
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | MODELO FÍSICO / GRILLA ESPACIAL |
-| Ubicación | Processing > TerraWorkbench > Correcciones y anomalías gravimétricas > Corrección de lámina de Bouguer (Bullard A). Pila de filtros > Corrección de lámina de Bouguer (Bullard A) |
+| Ubicación | Processing > TerraWorkbench > Correcciones y anomalías gravimétricas > Corrección de lámina de Bouguer (Bullard A). Flujo de trabajo TerraWorkbench > Corrección de lámina de Bouguer (Bullard A) |
 | Entradas | Ráster de altura geométrica (m), densidades de corteza y agua (kg/m³). |
 | Salidas | GeoTIFF: atracción de la placa de Bouguer (mGal). |
 | Cuándo usarla | Después de la reducción de aire libre, calcular la placa antes de restarla para Bouguer simple. |
@@ -733,7 +733,7 @@ Sustituye valores atípicos por la mediana local según la desviación absoluta 
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | ESPACIAL / VENTANA LOCAL |
-| Ubicación | Processing > TerraWorkbench > Espectrometría de rayos gamma > Despike radiométrico — mediana/MAD local. Pila de filtros > Despike radiométrico — mediana/MAD local |
+| Ubicación | Processing > TerraWorkbench > Espectrometría de rayos gamma > Despike radiométrico — mediana/MAD local. Flujo de trabajo TerraWorkbench > Despike radiométrico — mediana/MAD local |
 | Entradas | Grilla radiométrica (unidades del canal), radio de vecindad (celdas), umbral en sigmas MAD. |
 | Salidas | GeoTIFF: canal radiométrico sin picos en unidades de entrada. |
 | Cuándo usarla | Tras marcar picos en QC radiométrico, probar despike antes de cocientes y realces de cambios locales. |
@@ -922,7 +922,7 @@ Remuestrea una grilla regular mediante un núcleo de interpolación sin(x)/x con
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | ESPACIAL / INTERPOLACIÓN |
-| Ubicación | Processing > TerraWorkbench > Preparación de datos de levantamiento > Interpolación de grilla sinc con ventana (Lanczos). Pila de filtros > Interpolación de grilla sinc con ventana (Lanczos) |
+| Ubicación | Processing > TerraWorkbench > Preparación de datos de levantamiento > Interpolación de grilla sinc con ventana (Lanczos). Flujo de trabajo TerraWorkbench > Interpolación de grilla sinc con ventana (Lanczos) |
 | Entradas | Ráster regular proyectado orientado al norte (U), factores enteros de expansión X/Y y soporte Lanczos en lóbulos. |
 | Salidas | GeoTIFF en una malla más fina con los mismos centros extremos y unidad de campo U. Cada espaciado de salida es el de entrada dividido por el factor de expansión respectivo. |
 | Cuándo usarla | Después de elegir una malla común de comparación, remuestrear un producto grillado antes de superponerlo u operar grillas. |
@@ -963,7 +963,7 @@ Deriva la campo potencial respecto a la altura positiva hacia arriba mediante mu
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | FRECUENCIA / FOURIER |
-| Ubicación | Processing > TerraWorkbench > Derivadas y realce de bordes > 1VD — Primera derivada vertical. Pila de filtros > 1VD — Primera derivada vertical |
+| Ubicación | Processing > TerraWorkbench > Derivadas y realce de bordes > 1VD — Primera derivada vertical. Flujo de trabajo TerraWorkbench > 1VD — Primera derivada vertical |
 | Entradas | Grilla regular proyectada de campo potencial (U); espaciado en metros. |
 | Salidas | GeoTIFF en unidades de entrada por unidad de longitud del SRC (por ejemplo, nT/m o mGal/m). |
 | Cuándo usarla | Tras grillar, examinar cambios de campo potencial en altura positiva hacia arriba antes de combinar gradientes o trazar contactos. |
@@ -976,7 +976,7 @@ Deriva la campo potencial respecto a la altura positiva hacia arriba mediante mu
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | FRECUENCIA / FOURIER |
-| Ubicación | Processing > TerraWorkbench > Derivadas y realce de bordes > 2VD — Segunda derivada vertical. Pila de filtros > 2VD — Segunda derivada vertical |
+| Ubicación | Processing > TerraWorkbench > Derivadas y realce de bordes > 2VD — Segunda derivada vertical. Flujo de trabajo TerraWorkbench > 2VD — Segunda derivada vertical |
 | Entradas | Grilla regular proyectada de campo potencial (U); espaciado en metros. |
 | Salidas | GeoTIFF en unidades de entrada por unidad de longitud del SRC al cuadrado (por ejemplo, nT/m² o mGal/m²). |
 | Cuándo usarla | Tras grillar, examinar cambios de campo potencial en altura positiva hacia arriba antes de combinar gradientes o trazar contactos. |
@@ -989,7 +989,7 @@ Reescala cada celda por RMS global dividido por RMS local, con piso RMS y gananc
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | ESPACIAL / VENTANA LOCAL |
-| Ubicación | Processing > TerraWorkbench > Estadística local y ganancia > AGC — Control automático de ganancia (RMS local). Pila de filtros > AGC — Control automático de ganancia (RMS local) |
+| Ubicación | Processing > TerraWorkbench > Estadística local y ganancia > AGC — Control automático de ganancia (RMS local). Flujo de trabajo TerraWorkbench > AGC — Control automático de ganancia (RMS local) |
 | Entradas | Grilla de campo (U), ventana cuadrada en píxeles, piso RMS y límite de ganancia. |
 | Salidas | GeoTIFF: campo con ganancia local (U nominales, amplitudes reescaladas). |
 | Cuándo usarla | Después de conservar una grilla cuantitativa, realzar anomalías locales débiles para trazado visual y comparar con los datos sin escalar. |
@@ -1002,7 +1002,7 @@ Atenúa longitudes de onda mayores que el corte con una respuesta Butterworth ra
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | FRECUENCIA / FOURIER |
-| Ubicación | Processing > TerraWorkbench > Filtros de longitud de onda > Butterworth de paso alto. Pila de filtros > Butterworth de paso alto |
+| Ubicación | Processing > TerraWorkbench > Filtros de longitud de onda > Butterworth de paso alto. Flujo de trabajo TerraWorkbench > Butterworth de paso alto |
 | Entradas | Grilla de campo completa, regular y proyectada (U); longitudes de corte en unidades de la grilla y orden n. |
 | Salidas | GeoTIFF: campo con Butterworth pasaaltos, mismas unidades U. |
 | Cuándo usarla | Retirar variación regional amplia tras grillar y antes de examinar anomalías someras. |
@@ -1015,7 +1015,7 @@ Atenúa longitudes de onda menores que el corte mediante una transición Butterw
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | FRECUENCIA / FOURIER |
-| Ubicación | Processing > TerraWorkbench > Filtros de longitud de onda > Butterworth de paso bajo. Pila de filtros > Butterworth de paso bajo |
+| Ubicación | Processing > TerraWorkbench > Filtros de longitud de onda > Butterworth de paso bajo. Flujo de trabajo TerraWorkbench > Butterworth de paso bajo |
 | Entradas | Grilla de campo completa, regular y proyectada (U); longitudes de corte en unidades de la grilla y orden n. |
 | Salidas | GeoTIFF: campo con Butterworth pasabajos, mismas unidades U. |
 | Cuándo usarla | Estimar un regional suavizado tras grillar y antes de obtener un residual por resta. |
@@ -1028,7 +1028,7 @@ Multiplica respuestas Butterworth pasaaltos y pasabajos para conservar longitude
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | FRECUENCIA / FOURIER |
-| Ubicación | Processing > TerraWorkbench > Filtros de longitud de onda > Butterworth de paso de banda. Pila de filtros > Butterworth de paso de banda |
+| Ubicación | Processing > TerraWorkbench > Filtros de longitud de onda > Butterworth de paso de banda. Flujo de trabajo TerraWorkbench > Butterworth de paso de banda |
 | Entradas | Grilla de campo completa, regular y proyectada (U); longitudes de corte en unidades de la grilla y orden n. |
 | Salidas | GeoTIFF: campo con Butterworth pasabanda, mismas unidades U. |
 | Cuándo usarla | Aislar una escala intermedia de anomalías después del grillado y antes de comparar mapas de contactos. |
@@ -1041,7 +1041,7 @@ Complementa el pasabanda Butterworth para suprimir un anillo de frecuencias espa
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | FRECUENCIA / FOURIER |
-| Ubicación | Processing > TerraWorkbench > Filtros de longitud de onda > Butterworth de rechazo de banda (notch). Pila de filtros > Butterworth de rechazo de banda (notch) |
+| Ubicación | Processing > TerraWorkbench > Filtros de longitud de onda > Butterworth de rechazo de banda (notch). Flujo de trabajo TerraWorkbench > Butterworth de rechazo de banda (notch) |
 | Entradas | Grilla de campo completa, regular y proyectada (U); longitudes de corte en unidades de la grilla y orden n. |
 | Salidas | GeoTIFF: campo con rechazo Butterworth, mismas unidades U. |
 | Cuándo usarla | Después de revisar el espectro, rechazar una banda conocida antes de interpretar las anomalías restantes. |
@@ -1066,7 +1066,7 @@ Continúa un campo potencial hacia abajo mediante ganancia espectral exponencial
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | FRECUENCIA / FOURIER |
-| Ubicación | Processing > TerraWorkbench > Continuación de campos > Continuación descendente — estabilizada. Pila de filtros > Continuación descendente — estabilizada |
+| Ubicación | Processing > TerraWorkbench > Continuación de campos > Continuación descendente — estabilizada. Flujo de trabajo TerraWorkbench > Continuación descendente — estabilizada |
 | Entradas | Grilla de campo completa y proyectada (U); distancia descendente, longitud de corte, orden y ganancia máxima. |
 | Salidas | GeoTIFF: campo continuado hacia abajo con estabilización (U). |
 | Cuándo usarla | Tras evaluar ruido y grillar, probar un descenso pequeño antes de comparar bordes de fuentes someras. |
@@ -1079,7 +1079,7 @@ Da paso a estructuras del rumbo geológico elegido mediante un coseno elevado a 
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | FRECUENCIA / FOURIER |
-| Ubicación | Processing > TerraWorkbench > Filtros direccionales > Coseno direccional — paso. Pila de filtros > Coseno direccional — paso |
+| Ubicación | Processing > TerraWorkbench > Filtros direccionales > Coseno direccional — paso. Flujo de trabajo TerraWorkbench > Coseno direccional — paso |
 | Entradas | Grilla de campo completa y proyectada (U), azimut en grados y potencia del coseno. |
 | Salidas | GeoTIFF: campo con paso direccional (U). |
 | Cuándo usarla | Tras grillar y revisar el espectro, realzar una orientación antes de comparar lineamientos. |
@@ -1092,7 +1092,7 @@ Rechaza estructuras del rumbo geológico elegido mediante el complemento de un c
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | FRECUENCIA / FOURIER |
-| Ubicación | Processing > TerraWorkbench > Filtros direccionales > Coseno direccional — rechazo. Pila de filtros > Coseno direccional — rechazo |
+| Ubicación | Processing > TerraWorkbench > Filtros direccionales > Coseno direccional — rechazo. Flujo de trabajo TerraWorkbench > Coseno direccional — rechazo |
 | Entradas | Grilla de campo completa y proyectada (U), azimut en grados y potencia del coseno. |
 | Salidas | GeoTIFF: campo con rechazo direccional (U). |
 | Cuándo usarla | Tras grillar y revisar el espectro, suprimir un artefacto direccional conocido antes de revisar estructuras residuales. |
@@ -1105,7 +1105,7 @@ Deriva el campo potencial respecto a la coordenada este mediante diferencias fin
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | ESPACIAL / DIFERENCIA FINITA |
-| Ubicación | Processing > TerraWorkbench > Derivadas y realce de bordes > DX — Derivada al este (diferencias finitas). Pila de filtros > DX — Derivada al este (diferencias finitas) |
+| Ubicación | Processing > TerraWorkbench > Derivadas y realce de bordes > DX — Derivada al este (diferencias finitas). Flujo de trabajo TerraWorkbench > DX — Derivada al este (diferencias finitas) |
 | Entradas | Grilla regular proyectada de campo potencial (U); espaciado en metros; orden de derivación n. |
 | Salidas | GeoTIFF en unidades de entrada divididas por la unidad de longitud del SRC elevada a ORDER (primer orden: nT/m o mGal/m). |
 | Cuándo usarla | Tras grillar, examinar cambios de campo potencial en coordenada este antes de combinar gradientes o trazar contactos. |
@@ -1118,7 +1118,7 @@ Deriva el campo potencial respecto a la coordenada norte mediante diferencias fi
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | ESPACIAL / DIFERENCIA FINITA |
-| Ubicación | Processing > TerraWorkbench > Derivadas y realce de bordes > DY — Derivada al norte (diferencias finitas). Pila de filtros > DY — Derivada al norte (diferencias finitas) |
+| Ubicación | Processing > TerraWorkbench > Derivadas y realce de bordes > DY — Derivada al norte (diferencias finitas). Flujo de trabajo TerraWorkbench > DY — Derivada al norte (diferencias finitas) |
 | Entradas | Grilla regular proyectada de campo potencial (U); espaciado en metros; orden de derivación n. |
 | Salidas | GeoTIFF en unidades de entrada divididas por la unidad de longitud del SRC elevada a ORDER (primer orden: nT/m o mGal/m). |
 | Cuándo usarla | Tras grillar, examinar cambios de campo potencial en coordenada norte antes de combinar gradientes o trazar contactos. |
@@ -1131,7 +1131,7 @@ Combina un pasaaltos Butterworth y un rechazo angular cosenoidal alrededor de la
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | FRECUENCIA / FOURIER |
-| Ubicación | Processing > TerraWorkbench > Filtros direccionales > Decorrugación (bandas de líneas de vuelo). Pila de filtros > Decorrugación (bandas de líneas de vuelo) |
+| Ubicación | Processing > TerraWorkbench > Filtros direccionales > Decorrugación (bandas de líneas de vuelo). Flujo de trabajo TerraWorkbench > Decorrugación (bandas de líneas de vuelo) |
 | Entradas | Grilla de campo completa (U), azimut de vuelo, longitud de corte, orden Butterworth y semiancho angular. |
 | Salidas | GeoTIFF: campo decorrugado (U). |
 | Cuándo usarla | Tras nivelar líneas y obtener una grilla preliminar, atenuar corrugación paralela al vuelo antes de cartografiar contactos. |
@@ -1144,7 +1144,7 @@ Proyecta las derivadas horizontales magnéticas sobre el azimut a como dx sen(a)
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | ESPACIAL / DIFERENCIA FINITA |
-| Ubicación | Processing > TerraWorkbench > Derivadas y realce de bordes > Derivada horizontal direccional. Pila de filtros > Derivada horizontal direccional |
+| Ubicación | Processing > TerraWorkbench > Derivadas y realce de bordes > Derivada horizontal direccional. Flujo de trabajo TerraWorkbench > Derivada horizontal direccional |
 | Entradas | Grilla de campo potencial (U), espaciado métrico y azimut (grados). |
 | Salidas | GeoTIFF en unidades de entrada por unidad de longitud del SRC (por ejemplo, nT/m o mGal/m). |
 | Cuándo usarla | Tras grillar magnetometría, probar cambios transversales a un rumbo estructural antes de cartografiar lineamientos. |
@@ -1157,7 +1157,7 @@ Multiplica el espectro del campo potencial por (-k)^n para calcular explícitame
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | FRECUENCIA / FOURIER |
-| Ubicación | Processing > TerraWorkbench > Derivadas y realce de bordes > Derivada vertical, positiva hacia arriba (FFT configurable). Pila de filtros > Derivada vertical, positiva hacia arriba (FFT configurable) |
+| Ubicación | Processing > TerraWorkbench > Derivadas y realce de bordes > Derivada vertical, positiva hacia arriba (FFT configurable). Flujo de trabajo TerraWorkbench > Derivada vertical, positiva hacia arriba (FFT configurable) |
 | Entradas | Grilla regular proyectada de campo potencial (U); espaciado en metros; orden de derivación n. |
 | Salidas | GeoTIFF: derivada de campo potencial respecto a altura positiva hacia arriba, U/m^n. Si los ejes del SRC usan otra unidad de longitud, sustituya el metro por esa unidad en la derivada o integral. |
 | Cuándo usarla | Tras grillar, examinar cambios de campo potencial en altura positiva hacia arriba antes de combinar gradientes o trazar contactos. |
@@ -1170,7 +1170,7 @@ Deriva el campo potencial respecto a la coordenada este mediante multiplicación
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | FRECUENCIA / FOURIER |
-| Ubicación | Processing > TerraWorkbench > Derivadas y realce de bordes > Derivada — Este (FFT). Pila de filtros > Derivada — Este (FFT) |
+| Ubicación | Processing > TerraWorkbench > Derivadas y realce de bordes > Derivada — Este (FFT). Flujo de trabajo TerraWorkbench > Derivada — Este (FFT) |
 | Entradas | Grilla regular proyectada de campo potencial (U); espaciado en metros; orden de derivación n. |
 | Salidas | GeoTIFF: derivada de campo potencial respecto a coordenada este, U/m^n. Si los ejes del SRC usan otra unidad de longitud, sustituya el metro por esa unidad en la derivada o integral. |
 | Cuándo usarla | Tras grillar, examinar cambios de campo potencial en coordenada este antes de combinar gradientes o trazar contactos. |
@@ -1183,7 +1183,7 @@ Deriva el campo potencial respecto a la coordenada norte mediante multiplicació
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | FRECUENCIA / FOURIER |
-| Ubicación | Processing > TerraWorkbench > Derivadas y realce de bordes > Derivada — Norte (FFT). Pila de filtros > Derivada — Norte (FFT) |
+| Ubicación | Processing > TerraWorkbench > Derivadas y realce de bordes > Derivada — Norte (FFT). Flujo de trabajo TerraWorkbench > Derivada — Norte (FFT) |
 | Entradas | Grilla regular proyectada de campo potencial (U); espaciado en metros; orden de derivación n. |
 | Salidas | GeoTIFF: derivada de campo potencial respecto a coordenada norte, U/m^n. Si los ejes del SRC usan otra unidad de longitud, sustituya el metro por esa unidad en la derivada o integral. |
 | Cuándo usarla | Tras grillar, examinar cambios de campo potencial en coordenada norte antes de combinar gradientes o trazar contactos. |
@@ -1208,7 +1208,7 @@ Ajusta espectros de potencia positivos somero y profundo Pj = Aj exp(-2 k hj) y 
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | FRECUENCIA / FOURIER |
-| Ubicación | Processing > TerraWorkbench > Separación regional–residual > Filtro adaptado (capa somera / profunda). Pila de filtros > Filtro adaptado (capa somera / profunda) |
+| Ubicación | Processing > TerraWorkbench > Separación regional–residual > Filtro adaptado (capa somera / profunda). Flujo de trabajo TerraWorkbench > Filtro adaptado (capa somera / profunda) |
 | Entradas | Grilla de campo completa y proyectada (U), profundidades somera/profunda en metros y componente elegida. |
 | Salidas | GeoTIFF: componente somera o profunda del filtro adaptado (U). |
 | Cuándo usarla | Tras revisar el espectro, separar conjuntos estadísticos someros y profundos antes de comparar regional y residual. |
@@ -1233,11 +1233,23 @@ Resta el suavizado gaussiano del campo potencial para conservar su componente de
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | FRECUENCIA / FOURIER |
-| Ubicación | Processing > TerraWorkbench > Filtros de longitud de onda > Filtro gaussiano de paso alto. Pila de filtros > Filtro gaussiano de paso alto |
+| Ubicación | Processing > TerraWorkbench > Filtros de longitud de onda > Filtro gaussiano de paso alto. Flujo de trabajo TerraWorkbench > Filtro gaussiano de paso alto |
 | Entradas | Grilla regular proyectada de campo potencial (U); longitud de onda de corte en unidades de longitud de la grilla. |
 | Salidas | GeoTIFF: componente de paso alto de campo potencial (U). |
 | Cuándo usarla | Tras grillar el campo potencial, examinar anomalías pequeñas antes de cartografiar derivadas. |
 | Riesgo o error común | El pasaaltos gaussiano también conserva ruido del campo potencial; no equivale a un corte abrupto. |
+
+### Flujo de trabajo TerraWorkbench
+
+Construye una secuencia ordenada de filtros de grilla registrados y permite conservar productos intermedios para comparación.
+
+| Campo | Detalle |
+|---|---|
+| Ubicación | Raster > TerraWorkbench > Flujo de trabajo TerraWorkbench |
+| Entradas | Ráster con unidades declaradas; lista ordenada de filtros y parámetros por paso. |
+| Salidas | Ráster final filtrado e intermedios solicitados, con unidades dependientes del operador. |
+| Cuándo usarla | Tras aceptar un campo grillado, ordenar transformaciones y realces antes de exportar la rama elegida. |
+| Riesgo o error común | El orden importa: AGC antes de transformaciones cuantitativas pierde amplitudes y derivadas repetidas amplifican ruido. |
 
 ### Fuentes equivalentes — ajustar y continuar grilla regular
 
@@ -1246,7 +1258,7 @@ Ajusta fuentes puntuales equivalentes enterradas a una grilla regular completa y
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | MODELO FÍSICO / FUENTES EQUIVALENTES |
-| Ubicación | Processing > TerraWorkbench > Continuación de campos > Fuentes equivalentes — ajustar y continuar grilla regular. Pila de filtros > Fuentes equivalentes — ajustar y continuar grilla regular |
+| Ubicación | Processing > TerraWorkbench > Continuación de campos > Fuentes equivalentes — ajustar y continuar grilla regular. Flujo de trabajo TerraWorkbench > Fuentes equivalentes — ajustar y continuar grilla regular |
 | Entradas | Grilla de campo completa y proyectada (U), altura relativa de predicción, profundidad de fuentes, amortiguamiento y agrupación. |
 | Salidas | GeoTIFF: campo predicho por fuentes equivalentes (U). |
 | Cuándo usarla | Tras validar cobertura de grilla, probar continuación regularizada antes de interpretar variaciones con altura. |
@@ -1259,7 +1271,7 @@ Integra en dirección este dividiendo coeficientes de Fourier por el número de 
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | FRECUENCIA / FOURIER |
-| Ubicación | Processing > TerraWorkbench > Integración de campos > Integración horizontal — Este. Pila de filtros > Integración horizontal — Este |
+| Ubicación | Processing > TerraWorkbench > Integración de campos > Integración horizontal — Este. Flujo de trabajo TerraWorkbench > Integración horizontal — Este |
 | Entradas | Grilla regular proyectada de derivada (U/m), ejes métricos. |
 | Salidas | GeoTIFF: campo integrado en dirección este (U), sin constante recuperada. Si los ejes del SRC usan otra unidad de longitud, sustituya el metro por esa unidad en la derivada o integral. |
 | Cuándo usarla | Después de preparar una grilla de derivada este, reconstruir su variación espacial antes de comparar con el campo original. |
@@ -1272,7 +1284,7 @@ Integra en dirección norte dividiendo coeficientes de Fourier por el número de
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | FRECUENCIA / FOURIER |
-| Ubicación | Processing > TerraWorkbench > Integración de campos > Integración horizontal — Norte. Pila de filtros > Integración horizontal — Norte |
+| Ubicación | Processing > TerraWorkbench > Integración de campos > Integración horizontal — Norte. Flujo de trabajo TerraWorkbench > Integración horizontal — Norte |
 | Entradas | Grilla regular proyectada de derivada (U/m), ejes métricos. |
 | Salidas | GeoTIFF: campo integrado en dirección norte (U), sin constante recuperada. Si los ejes del SRC usan otra unidad de longitud, sustituya el metro por esa unidad en la derivada o integral. |
 | Cuándo usarla | Después de preparar una grilla de derivada norte, reconstruir su variación espacial antes de comparar con el campo original. |
@@ -1285,7 +1297,7 @@ Aplica ponderación espectral radial 1/k, anulando el modo cero, para formar la 
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | FRECUENCIA / FOURIER |
-| Ubicación | Processing > TerraWorkbench > Integración de campos > Integración vertical (convención positiva hacia abajo). Pila de filtros > Integración vertical (convención positiva hacia abajo) |
+| Ubicación | Processing > TerraWorkbench > Integración de campos > Integración vertical (convención positiva hacia abajo). Flujo de trabajo TerraWorkbench > Integración vertical (convención positiva hacia abajo) |
 | Entradas | Grilla regular proyectada de la derivada vertical positiva hacia abajo (U/L), con L la unidad de longitud del SRC. |
 | Salidas | GeoTIFF: campo integrado verticalmente (U). |
 | Cuándo usarla | Tras revisar derivadas, integrar una grilla de gradiente vertical antes de comprobar consistencia con el campo medido. |
@@ -1298,7 +1310,7 @@ Calcula theta como acos(THDR / amplitud del gradiente total), en grados; asigna 
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | MIXTO / ESPACIAL + FRECUENCIA |
-| Ubicación | Processing > TerraWorkbench > Derivadas y realce de bordes > Mapa theta — Ángulo theta. Pila de filtros > Mapa theta — Ángulo theta |
+| Ubicación | Processing > TerraWorkbench > Derivadas y realce de bordes > Mapa theta — Ángulo theta. Flujo de trabajo TerraWorkbench > Mapa theta — Ángulo theta |
 | Entradas | Grilla de campo potencial (U), ejes proyectados regulares. |
 | Salidas | GeoTIFF: ángulo theta (grados). |
 | Cuándo usarla | Tras revisar las derivadas, usar theta para comparar el dominio horizontal y vertical del gradiente antes de trazar límites. |
@@ -1311,7 +1323,7 @@ Sustituye cada celda válida por la mediana en un disco de radio r píxeles; rad
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | ESPACIAL / VENTANA LOCAL |
-| Ubicación | Processing > TerraWorkbench > Suavizado espacial > Mediana circular (disco 2D). Pila de filtros > Mediana circular (disco 2D) |
+| Ubicación | Processing > TerraWorkbench > Suavizado espacial > Mediana circular (disco 2D). Flujo de trabajo TerraWorkbench > Mediana circular (disco 2D) |
 | Entradas | Grilla de campo (U), radio del disco en píxeles. |
 | Salidas | GeoTIFF: campo de mediana circular (U), con NoData original. |
 | Cuándo usarla | Tras localizar picos aislados de grilla, suprimirlos antes de calcular derivadas y comparar blancos estrechos con el original. |
@@ -1324,7 +1336,7 @@ Complementa una rampa cosenoidal pasabajos entre los límites de longitud de ond
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | FRECUENCIA / FOURIER |
-| Ubicación | Processing > TerraWorkbench > Filtros de longitud de onda > Paso alto con transición cosenoidal. Pila de filtros > Paso alto con transición cosenoidal |
+| Ubicación | Processing > TerraWorkbench > Filtros de longitud de onda > Paso alto con transición cosenoidal. Flujo de trabajo TerraWorkbench > Paso alto con transición cosenoidal |
 | Entradas | Grilla de campo completa, regular y proyectada (U); longitudes de corte en unidades de la grilla y límites de transición. |
 | Salidas | GeoTIFF: campo con pasaaltos cosenoidal, mismas unidades U. |
 | Cuándo usarla | Suprimir tendencias amplias tras grillar cuando se busca una transición suave acotada antes del mapa residual. |
@@ -1337,7 +1349,7 @@ Conserva longitudes de onda largas y desciende suavemente a cero en una transici
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | FRECUENCIA / FOURIER |
-| Ubicación | Processing > TerraWorkbench > Filtros de longitud de onda > Paso bajo con transición cosenoidal. Pila de filtros > Paso bajo con transición cosenoidal |
+| Ubicación | Processing > TerraWorkbench > Filtros de longitud de onda > Paso bajo con transición cosenoidal. Flujo de trabajo TerraWorkbench > Paso bajo con transición cosenoidal |
 | Entradas | Grilla de campo completa, regular y proyectada (U); longitudes de corte en unidades de la grilla y límites de transición. |
 | Salidas | GeoTIFF: campo con pasabajos cosenoidal, mismas unidades U. |
 | Cuándo usarla | Suavizar un regional grillado con límites explícitos de transición antes de compararlo con productos residuales. |
@@ -1350,23 +1362,11 @@ Conserva coeficientes de Fourier solo dentro de la banda radial elegida, con cor
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | FRECUENCIA / FOURIER |
-| Ubicación | Processing > TerraWorkbench > Filtros de longitud de onda > Paso de banda ideal. Pila de filtros > Paso de banda ideal |
+| Ubicación | Processing > TerraWorkbench > Filtros de longitud de onda > Paso de banda ideal. Flujo de trabajo TerraWorkbench > Paso de banda ideal |
 | Entradas | Grilla regular proyectada del campo (U) y longitudes de onda de corte corta y larga en unidades de longitud del SRC. |
 | Salidas | GeoTIFF: campo con pasabanda ideal, mismas unidades U. |
 | Cuándo usarla | Examinar un intervalo preciso de longitudes tras grillar y antes de evaluar sensibilidad con pasabandas suaves. |
 | Riesgo o error común | Los límites abruptos de paso crean lóbulos laterales; contactos adicionales aparentes pueden ser oscilaciones espectrales. |
-
-### Pila de filtros TerraWorkbench
-
-Construye una secuencia ordenada de filtros de grilla registrados y permite conservar productos intermedios para comparación.
-
-| Campo | Detalle |
-|---|---|
-| Ubicación | Raster > TerraWorkbench > Pila de filtros TerraWorkbench |
-| Entradas | Ráster con unidades declaradas; lista ordenada de filtros y parámetros por paso. |
-| Salidas | Ráster final filtrado e intermedios solicitados, con unidades dependientes del operador. |
-| Cuándo usarla | Tras aceptar un campo grillado, ordenar transformaciones y realces antes de exportar la rama elegida. |
-| Riesgo o error común | El orden importa: AGC antes de transformaciones cuantitativas pierde amplitudes y derivadas repetidas amplifican ruido. |
 
 ### Pseudogravedad magnética — Integración vertical tras corregir la fase
 
@@ -1375,7 +1375,7 @@ Integra una grilla magnética corregida en fase con el operador radial 1/k y un 
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | FRECUENCIA / FOURIER |
-| Ubicación | Processing > TerraWorkbench > Transformaciones del campo magnético > Pseudogravedad magnética — Integración vertical tras corregir la fase. Pila de filtros > Pseudogravedad magnética — Integración vertical tras corregir la fase |
+| Ubicación | Processing > TerraWorkbench > Transformaciones del campo magnético > Pseudogravedad magnética — Integración vertical tras corregir la fase. Flujo de trabajo TerraWorkbench > Pseudogravedad magnética — Integración vertical tras corregir la fase |
 | Entradas | Anomalía magnética regular proyectada tras RTP o una transformación equivalente a campo y magnetización verticales (nT). Indique un factor de escala en las unidades deseadas por nT·L, con L la unidad de longitud del SRC. |
 | Salidas | GeoTIFF de pseudogravedad escalada, en nT·L multiplicado por el factor indicado. |
 | Cuándo usarla | Tras RTP, compare patrones magnéticos regionales con la gravedad bajo una relación supuesta entre densidad y magnetización. |
@@ -1388,7 +1388,7 @@ Reduce una anomalía magnética a campo inductor y magnetización horizontales, 
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | FRECUENCIA / FOURIER |
-| Ubicación | Processing > TerraWorkbench > Transformaciones del campo magnético > RTE — Reducción al ecuador (IGRF-14 / manual, estabilizada). Pila de filtros > RTE — Reducción al ecuador (IGRF-14 / manual, estabilizada) |
+| Ubicación | Processing > TerraWorkbench > Transformaciones del campo magnético > RTE — Reducción al ecuador (IGRF-14 / manual, estabilizada). Flujo de trabajo TerraWorkbench > RTE — Reducción al ecuador (IGRF-14 / manual, estabilizada) |
 | Entradas | Grilla de anomalía magnética (nT); ángulos de campo y magnetización (grados), manuales o fecha/altitud IGRF; ganancia máxima. |
 | Salidas | GeoTIFF: anomalía magnética reducida al ecuador (nT). |
 | Cuándo usarla | Tras retirar el campo principal y grillar, probar reducción ecuatorial a baja inclinación antes de interpretar contactos. |
@@ -1413,7 +1413,7 @@ Recoloca los lóbulos de anomalía magnética hacia sus fuentes como si campo in
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | FRECUENCIA / FOURIER |
-| Ubicación | Processing > TerraWorkbench > Transformaciones del campo magnético > RTP — Reducción al polo (Harmonica manual). Pila de filtros > RTP — Reducción al polo (Harmonica manual) |
+| Ubicación | Processing > TerraWorkbench > Transformaciones del campo magnético > RTP — Reducción al polo (Harmonica manual). Flujo de trabajo TerraWorkbench > RTP — Reducción al polo (Harmonica manual) |
 | Entradas | Grilla de anomalía magnética (nT); ángulos de campo y magnetización (grados), solo manuales. |
 | Salidas | GeoTIFF: anomalía magnética reducida al polo (nT). |
 | Cuándo usarla | Tras grillar la anomalía y elegir direcciones manuales, recolocar lóbulos hacia sus fuentes antes de analizar gradientes. |
@@ -1426,7 +1426,7 @@ Recoloca los lóbulos de anomalía magnética hacia sus fuentes como si campo in
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | FRECUENCIA / FOURIER |
-| Ubicación | Processing > TerraWorkbench > Transformaciones del campo magnético > RTP — Reducción al polo (IGRF-14 / manual, estabilizada). Pila de filtros > RTP — Reducción al polo (IGRF-14 / manual, estabilizada) |
+| Ubicación | Processing > TerraWorkbench > Transformaciones del campo magnético > RTP — Reducción al polo (IGRF-14 / manual, estabilizada). Flujo de trabajo TerraWorkbench > RTP — Reducción al polo (IGRF-14 / manual, estabilizada) |
 | Entradas | Grilla de anomalía magnética (nT); ángulos de campo y magnetización (grados), manuales o fecha/altitud IGRF; ganancia máxima. |
 | Salidas | GeoTIFF: anomalía magnética reducida al polo (nT). |
 | Cuándo usarla | Tras grillar la anomalía, usar IGRF de la fecha o direcciones manuales para comparar un campo vertical antes de interpretar fuentes. |
@@ -1439,7 +1439,7 @@ Anula los coeficientes de Fourier dentro de una banda radial de longitudes de on
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | FRECUENCIA / FOURIER |
-| Ubicación | Processing > TerraWorkbench > Filtros de longitud de onda > Rechazo de banda ideal. Pila de filtros > Rechazo de banda ideal |
+| Ubicación | Processing > TerraWorkbench > Filtros de longitud de onda > Rechazo de banda ideal. Flujo de trabajo TerraWorkbench > Rechazo de banda ideal |
 | Entradas | Grilla regular proyectada del campo (U) y longitudes de onda de corte corta y larga en unidades de longitud del SRC. |
 | Salidas | GeoTIFF: campo con rechazo ideal, mismas unidades U. |
 | Cuándo usarla | Probar el retiro de una banda espectral delimitada tras revisar el espectro y antes de elegir un rechazo más suave. |
@@ -1452,7 +1452,7 @@ Estima el campo regional con un pasa bajos gaussiano. La longitud de onda de cor
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | FRECUENCIA / FOURIER |
-| Ubicación | Processing > TerraWorkbench > Separación regional–residual > Regional — Pasa bajos gaussiano. Pila de filtros > Regional — Pasa bajos gaussiano |
+| Ubicación | Processing > TerraWorkbench > Separación regional–residual > Regional — Pasa bajos gaussiano. Flujo de trabajo TerraWorkbench > Regional — Pasa bajos gaussiano |
 | Entradas | Grilla regular proyectada de campo potencial (U); longitud de onda de corte en unidades de longitud de la grilla. |
 | Salidas | GeoTIFF en la unidad de entrada (por ejemplo, nT o mGal). |
 | Cuándo usarla | Tras grillar el campo potencial, estimar una componente regional amplia antes de restar el residual. |
@@ -1465,7 +1465,7 @@ Resta el campo continuado hacia arriba del campo original. La respuesta es 1 −
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | FRECUENCIA / FOURIER |
-| Ubicación | Processing > TerraWorkbench > Separación regional–residual > Residual — Campo menos continuación ascendente. Pila de filtros > Residual — Campo menos continuación ascendente |
+| Ubicación | Processing > TerraWorkbench > Separación regional–residual > Residual — Campo menos continuación ascendente. Flujo de trabajo TerraWorkbench > Residual — Campo menos continuación ascendente |
 | Entradas | Grilla regular proyectada de campo potencial (U); desplazamiento de altura h en unidades de longitud de la grilla. |
 | Salidas | GeoTIFF en la unidad de entrada (por ejemplo, nT o mGal). |
 | Cuándo usarla | Tras nivelar el campo de campo potencial y elegir la altura de continuación, cartografiar contrastes someros antes de detectar bordes. |
@@ -1478,7 +1478,7 @@ Convoluciona repetidamente la grilla con el núcleo binomial normalizado de nuev
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | ESPACIAL / CONVOLUCIÓN |
-| Ubicación | Processing > TerraWorkbench > Suavizado espacial > Suavizado binomial de nueve puntos. Pila de filtros > Suavizado binomial de nueve puntos |
+| Ubicación | Processing > TerraWorkbench > Suavizado espacial > Suavizado binomial de nueve puntos. Flujo de trabajo TerraWorkbench > Suavizado binomial de nueve puntos |
 | Entradas | Grilla de campo (U), número de iteraciones de suavizado. |
 | Salidas | GeoTIFF: campo suavizado con nueve puntos (U). |
 | Cuándo usarla | Tras revisar rugosidad de escala de celda, aplicar suavizado moderado antes de obtener gradientes. |
@@ -1491,7 +1491,7 @@ Invierte la respuesta magnética de capa finita inducida como chi(k) = 2 exp(k h
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | FRECUENCIA / FOURIER |
-| Ubicación | Processing > TerraWorkbench > Transformaciones del campo magnético > Susceptibilidad magnética aparente (SI). Pila de filtros > Susceptibilidad magnética aparente (SI) |
+| Ubicación | Processing > TerraWorkbench > Transformaciones del campo magnético > Susceptibilidad magnética aparente (SI). Flujo de trabajo TerraWorkbench > Susceptibilidad magnética aparente (SI) |
 | Entradas | Grilla de anomalía magnética (nT), campo F (nT), techo h y espesor t (m), ángulos del campo y límites de ganancia. |
 | Salidas | GeoTIFF: contraste de susceptibilidad aparente de media cero (SI). |
 | Cuándo usarla | Tras corregir la anomalía y definir profundidad y espesor de una capa plana, cartografiar susceptibilidad aparente antes de invertir en 3D. |
@@ -1504,7 +1504,7 @@ Calcula atan2(DZ, THDR) con signo en grados. Usa por defecto las derivadas X/Y h
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | MIXTO O FRECUENCIA / CONFIGURABLE |
-| Ubicación | Processing > TerraWorkbench > Derivadas y realce de bordes > TDR — Tilt. Pila de filtros > TDR — Tilt |
+| Ubicación | Processing > TerraWorkbench > Derivadas y realce de bordes > TDR — Tilt. Flujo de trabajo TerraWorkbench > TDR — Tilt |
 | Entradas | Grilla regular proyectada de campo potencial (U), espaciado en metros. |
 | Salidas | GeoTIFF: ángulo tilt con signo, grados. |
 | Cuándo usarla | Tras revisar gradientes de la campo potencial, comparar contornos cero del tilt con contactos candidatos antes de modelar profundidad. |
@@ -1517,7 +1517,7 @@ Calcula el tilt horizontal magnético como atan2(THDR, abs(dz)), en grados.
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | MIXTO / ESPACIAL + FRECUENCIA |
-| Ubicación | Processing > TerraWorkbench > Derivadas y realce de bordes > TDX — Ángulo de inclinación horizontal. Pila de filtros > TDX — Ángulo de inclinación horizontal |
+| Ubicación | Processing > TerraWorkbench > Derivadas y realce de bordes > TDX — Ángulo de inclinación horizontal. Flujo de trabajo TerraWorkbench > TDX — Ángulo de inclinación horizontal |
 | Entradas | Grilla de campo potencial (U), ejes proyectados métricos. |
 | Salidas | GeoTIFF: ángulo TDX (grados). |
 | Cuándo usarla | Después de revisar gradientes, comparar máximos TDX con contactos del tilt antes de delinear bordes de fuentes. |
@@ -1530,7 +1530,7 @@ Combina tres derivadas como sqrt(dx² + dy² + dz²). En datos magnéticos es la
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | MIXTO / ESPACIAL + FRECUENCIA |
-| Ubicación | Processing > TerraWorkbench > Derivadas y realce de bordes > TGA / AS — Amplitud del gradiente total (señal analítica). Pila de filtros > TGA / AS — Amplitud del gradiente total (señal analítica) |
+| Ubicación | Processing > TerraWorkbench > Derivadas y realce de bordes > TGA / AS — Amplitud del gradiente total (señal analítica). Flujo de trabajo TerraWorkbench > TGA / AS — Amplitud del gradiente total (señal analítica) |
 | Entradas | Grilla regular proyectada de campo potencial (U), espaciado en metros. |
 | Salidas | GeoTIFF en unidades de entrada por unidad de longitud del SRC (por ejemplo, nT/m o mGal/m). |
 | Cuándo usarla | Tras revisar derivadas, comparar máximos de señal analítica con bordes de fuentes antes de interpretar contactos. |
@@ -1543,7 +1543,7 @@ Calcula la magnitud del gradiente horizontal sqrt(dx² + dy²) de la campo poten
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | ESPACIAL / DIFERENCIA FINITA |
-| Ubicación | Processing > TerraWorkbench > Derivadas y realce de bordes > THDR — Derivada horizontal total. Pila de filtros > THDR — Derivada horizontal total |
+| Ubicación | Processing > TerraWorkbench > Derivadas y realce de bordes > THDR — Derivada horizontal total. Flujo de trabajo TerraWorkbench > THDR — Derivada horizontal total |
 | Entradas | Grilla regular proyectada de campo potencial (U), espaciado en metros. |
 | Salidas | GeoTIFF en unidades de entrada por unidad de longitud del SRC (por ejemplo, nT/m o mGal/m). |
 | Cuándo usarla | Tras nivelar y grillar, comparar máximos THDR de la campo potencial con contactos de fuerte buzamiento antes de trazar límites de fuentes. |
@@ -1556,7 +1556,7 @@ Transforma una anomalía magnética a ángulos de campo destino especificados us
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | FRECUENCIA / FOURIER |
-| Ubicación | Processing > TerraWorkbench > Transformaciones del campo magnético > Transformar dirección del campo magnético. Pila de filtros > Transformar dirección del campo magnético |
+| Ubicación | Processing > TerraWorkbench > Transformaciones del campo magnético > Transformar dirección del campo magnético. Flujo de trabajo TerraWorkbench > Transformar dirección del campo magnético |
 | Entradas | Grilla de anomalía magnética (nT); ángulos del campo fuente (manuales o IGRF de la fecha), ángulos de magnetización fuente, ángulos del campo destino (grados) y ganancia máxima. |
 | Salidas | GeoTIFF: anomalía magnética transformada a direcciones especificadas de campo y magnetización (nT). |
 | Cuándo usarla | Tras preparar la anomalía, probar hipótesis de dirección, incluida remanencia, antes de decidir si la reducción al polo es defendible. |
@@ -1569,7 +1569,7 @@ Prolonga el campo hacia arriba al aplicar exp(−kh). La altura editable empieza
 | Campo | Detalle |
 |---|---|
 | Dominio numérico | FRECUENCIA / FOURIER |
-| Ubicación | Processing > TerraWorkbench > Continuación de campos > UC — Continuación ascendente. Pila de filtros > UC — Continuación ascendente |
+| Ubicación | Processing > TerraWorkbench > Continuación de campos > UC — Continuación ascendente. Flujo de trabajo TerraWorkbench > UC — Continuación ascendente |
 | Entradas | Grilla regular proyectada de campo potencial (U); desplazamiento de altura h en unidades de longitud de la grilla. |
 | Salidas | GeoTIFF en la unidad de entrada (por ejemplo, nT o mGal). |
 | Cuándo usarla | Tras grillar el campo potencial, comparar alturas para evaluar continuidad de fuentes amplias antes de interpretar el regional. |
@@ -1803,6 +1803,18 @@ Construye una composición RGB radiométrica con K rojo, eTh verde y eU azul, us
 | Cuándo usarla | Tras revisar concentraciones y corregistro, comparar dominios de color ternario antes de delimitar unidades litológicas. |
 | Riesgo o error común | El recorte percentil y la normalización cambian el significado del color; un color brillante no mide concentración absoluta. |
 
+### Agregar a la escena 3D…
+
+Abre el asistente de importación de la escena 3D integrada y muestra el formato detectado, su confianza y la acción propuesta por archivo.
+
+| Campo | Detalle |
+|---|---|
+| Ubicación | Ráster > TerraWorkbench > Agregar a la escena 3D… |
+| Entradas | Volúmenes, superficies, nubes de puntos, rásteres, vectores o tablas locales. Por archivo se revisan el CRS, la referencia vertical, las unidades y la asignación de campos. |
+| Salidas | Elementos de escena y capas de visualización guardados junto al proyecto QGIS. Para tablas de sondajes se muestran los campos que se usan en el importador externo de OpenLog. |
+| Cuándo usarla | Para reunir datos 3D en un CRS proyectado en metros. |
+| Riesgo o error común | Para comparar cotas o profundidades se requieren referencias verticales compatibles. La escena avisa cuando difieren. |
+
 ### Cargar resultado de inversión
 
 Carga un modelo de celdas de inversión guardado y crea secciones horizontales/verticales sin interpolar valores de celda.
@@ -1826,6 +1838,30 @@ Crea una composición editable de campaña desde plantilla, capas, créditos e h
 | Salidas | Composición editable de campaña con nombre en el proyecto QGIS. |
 | Cuándo usarla | Tras aceptar capas de interpretación y su orden, componer el mapa antes de exportar la entrega. |
 | Riesgo o error común | La última capa seleccionada define extensión; orden errado o créditos ausentes producen una composición engañosa. |
+
+### Exportar lámina geofísica
+
+Exporta una banda de un ráster regular sin rotación, con coordenadas geográficas o proyectadas, rótulos en el idioma de TerraWorkbench y un preajuste inferido del nombre de origen o del título.
+
+| Campo | Detalle |
+|---|---|
+| Ubicación | Processing → Diseños de campaña |
+| Entradas | Ráster, banda (primera por defecto), título opcional, orientación (automática por defecto), fecha del levantamiento y, en su caso, declinación manual y variación anual. |
+| Salidas | Una lámina geofísica en PNG, SVG o PDF. |
+| Cuándo usarla | Para exportar productos gravimétricos u otros campos escalares con ejes legibles, leyenda y metadatos técnicos. |
+| Riesgo o error común | La convergencia de cuadrícula y el diagrama de nortes requieren un CRS proyectado verificable. Se comprueban las unidades y el estilo inferido antes de usar la lámina. |
+
+### Exportar magnetograma
+
+Exporta una banda de un ráster magnético regular sin rotación, con rótulos en el idioma de TerraWorkbench y un preajuste inferido del nombre de origen o del título.
+
+| Campo | Detalle |
+|---|---|
+| Ubicación | Processing → Diseños de campaña |
+| Entradas | Ráster, banda (primera por defecto), título opcional, orientación (automática por defecto), fecha del levantamiento y, en su caso, declinación manual y variación anual. |
+| Salidas | Un magnetograma en PNG, SVG o PDF. |
+| Cuándo usarla | Para preparar una grilla de intensidad magnética residual u otro producto magnético para publicación. |
+| Riesgo o error común | IGRF requiere un CRS proyectado verificable y una fecha completa. La declinación manual tiene prioridad. La fecha automática puede quedar vacía si los metadatos son insuficientes o contradictorios. |
 
 ### Exportar paquete de composición
 
@@ -1853,7 +1889,7 @@ Abre un resultado de inversión para revisar conjuntamente secciones del modelo,
 
 ## Alias de búsqueda de filtros
 
-La pila de filtros acepta nombres, alias, abreviaturas, grupos y dominios en el idioma activo y en inglés. Usa el selector de dominio para limitar los resultados. Processing de QGIS indexa las tres listas de alias.
+El Flujo de trabajo TerraWorkbench acepta nombres, alias, abreviaturas, grupos y dominios en el idioma activo y en inglés. Usa el selector de dominio para limitar los resultados. Processing de QGIS indexa las tres listas de alias.
 
 | Filtro | EN | ES | PT |
 |---|---|---|---|

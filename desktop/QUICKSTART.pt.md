@@ -11,7 +11,7 @@ Use Python 3.10 ou posterior e os wheels Core e Desktop construídos juntos a pa
 ~~~powershell
 python -m venv desktop-env
 .\desktop-env\Scripts\Activate.ps1
-python -m pip install "./local-dist/terraworkbench-1.3.3-py3-none-any.whl" "./local-dist/terraworkbench_desktop-1.3.3-py3-none-any.whl[io]"
+python -m pip install "./local-dist/terraworkbench-1.4.0-py3-none-any.whl" "./local-dist/terraworkbench_desktop-1.4.0-py3-none-any.whl[io]"
 python -m pip check
 terraworkbench-desktop --check
 terraworkbench-desktop --lang pt --theme dark
@@ -21,7 +21,7 @@ Este percurso precisa do extra io. pip pode precisar de acesso às dependências
 
 ## 2. Carregar os exemplos CC0
 
-Escolha **Ajuda e Dados CC0 → Carregar dados de exemplo incluídos** (também na barra de ferramentas). Não fica em Arquivo. Cria ou reabre o espaço gravável CC0-synthetic no diretório local de dados da aplicação, importa cinco levantamentos CSV e abre seis rasters. O caminho aparece abaixo da árvore; depois use **Arquivo → Abrir espaço…** para reabrir essa pasta. Os originais não são editados. Repetir a carga reutiliza os levantamentos com nomes existentes; não reinicia o espaço.
+Escolha **Ajuda e Dados CC0 → Carregar dados de exemplo incluídos** (também na barra de ferramentas). Não fica em Arquivo. Cria ou reabre o espaço gravável CC0-synthetic no diretório local de dados da aplicação, importa cinco levantamentos CSV e abre seis rasters. O caminho aparece abaixo da árvore; depois use **Arquivo → Abrir espaço…** para reabrir essa pasta. Os dados originais permanecem intactos. Ao repetir a carga, o aplicativo reutiliza os levantamentos de mesmo nome.
 
 ![Menu real de exemplos em português](images/quickstart/pt-examples-menu.png)
 
@@ -52,5 +52,11 @@ Clique com o botão direito no mapa e escolha novamente **Ajustar extensão** pa
 Clique com o botão direito dentro do mapa e escolha **Exportar vista PNG**. No diálogo selecione um destino gravável como magnetic-map.png e confirme. Exporta o mapa visível, a legenda e a marca selecionada com o dobro das dimensões do canvas. Abra o PNG salvo e confira a anomalia sintética e a legenda. É uma imagem da vista, sem contrato de georreferenciamento GeoTIFF, e exclui os painéis de tabela e perfil. Oculte camadas desnecessárias e ajuste a extensão antes de exportar.
 
 ![Ação real de exportação do mapa em português](images/quickstart/pt-export-menu.png)
+
+## 6. Abrir o editor de grafos
+
+Em **Levantamento → Grafo de processos Core…**, abre-se o editor de receitas do Core. O editor permite carregar um exemplo, conectar saídas de uma operação às entradas de outra, validar o grafo e salvar a receita JSON. Para executar a receita, indica-se a pasta de saída e, quando necessário, o arquivo NPZ de entrada. Os resultados de uma etapa concluída podem ser consultados no editor.
+
+A ação **Grafo de fluxo…** do mesmo menu mostra a linhagem registrada do banco selecionado. O seletor de canais restringe a consulta a um canal e conserva as operações e os produtos relacionados. O [manual de API e fluxos](../docs/manuals/pt/25_api_fluxos.md#grafos-de-fluxos-e-linhagem-da-área-de-trabalho) detalha os dois tipos de grafo e os comandos da CLI.
 
 As figuras foram capturadas de widgets Qt reais com QT_QPA_PLATFORM=offscreen e o código-fonte revisado deste checkout e as dependências Desktop existentes. A captura confirmou a linha fonte vinculada e gravou/reabriu o PNG pelo manipulador de menu existente. Não certifica interação manual, renderização GPU nem interpretação científica.

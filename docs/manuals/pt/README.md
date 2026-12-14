@@ -5,7 +5,7 @@
 ## Baixe os dados e comece
 
 1. [Baixe o CSV de teste CC0](../../../sample_data/synthetic/synthetic_survey_points.csv) com **Download raw file** no GitHub ou abra a cópia incluída.
-2. No QGIS, escolha **Raster → TerraWorkbench → Bancos de levantamentos**, crie um workspace e abra o CSV em **Importar texto / Parquet**. Consulte o [exercício de importação](../../guides/pt/quick_start.md) para ver os controles. Use o CRS e os metadados do CSV no [README de dados de exemplo](../../../sample_data/README.md). Associe easting e northing a X/Y, line_id a Linha e EPSG:32718 ao CRS do levantamento. Execute a importa??o para desenhar as linhas.
+2. No QGIS, escolha **Raster → TerraWorkbench → Bancos de levantamentos**, crie um workspace e abra o CSV em **Importar texto / Parquet**. Consulte o [exercício de importação](../../guides/pt/quick_start.md) para ver os controles. O exercício usa o SRC e os metadados do CSV no [README de dados de exemplo](../../../sample_data/README.md). Associe easting e northing a X/Y, line_id a Linha e EPSG:32718 ao SRC do levantamento. A importação desenha as linhas.
 3. Para um levantamento real, escolha [Kemess](../../guides/pt/search_iii_kemess.md), [Carson Sink](../../guides/pt/carson_sink_gravity.md) ou [Hydraulic/Tellus A9](../../guides/pt/hydraulic_radiometry.md). Cada guia começa pelo download e pela primeira ação.
 
 Revisado em 16 de novembro de 2026 · TerraWorkbench 1.2.0.
@@ -23,7 +23,7 @@ Assinaturas completas são extraídas do código. Docstrings originais preservam
 | # | Tema |
 | ---: | --- |
 | 01 | [O que é o TerraWorkbench e como começar](01_inicio.md) |
-| 02 | [Instalação, dependências e ambiente](02_instalacao.md) |
+| 02 | [Instalação, dependências e ambiente](02_instalacao.md) · [Avisos de atualização](02_instalacao.md#avisos-de-atualização) |
 | 03 | [Coordenadas, unidades, alturas e convenções](03_coordenadas.md) |
 | 04 | [Importação de texto, GRD e dados geoespaciais](04_importacao.md) |
 | 05 | [Workspaces, canais, versões e linhagem](05_bancos_canais.md) |
@@ -50,7 +50,7 @@ Assinaturas completas são extraídas do código. Docstrings originais preservam
 | 26 | [Recursos, testes, empacotamento e manutenção](26_recursos_desenvolvimento.md) |
 | 27 | [Tutoriais reproduzíveis desde o início](27_tutoriais.md) |
 | 28 | [Evidência científica, capítulos de resultados e publicação](28_evidencias_publicacao.md) |
-| 29 | [Como visualizar modelos de inversão](29_visualizador_inversoes.md) |
+| 29 | [Como visualizar modelos de inversão](29_visualizador_inversoes.md) · [Interpretar a cena](../../guides/pt/integrated_3d_scene.md#interpretar-a-cena) · [Compartilhar a cena](../../guides/pt/integrated_3d_scene.md#compartilhar-a-cena) · [Grades geofísicas e MDE Copernicus](../../guides/pt/integrated_3d_scene.md#grades-geofísicas-e-mde-da-área) · [MDE do levantamento e controle Copernicus](../../guides/pt/integrated_3d_scene.md#mde-do-levantamento-e-controle-copernicus) |
 | 30 | [Profundidade de fontes e layouts de campanha](30_interpretacao_mapas.md) |
 | 31 | [Lineamentos com o motor MIRAGE instalado](31_lineamentos.md) |
 
@@ -59,12 +59,12 @@ Assinaturas completas são extraídas do código. Docstrings originais preservam
 - [Referência de API](../../reference/api/pt.md)
 - [Inventário estruturado](../../reference/api/core_inventory.json)
 - [Notas editoriais de API](../../reference/api/notes/pt.json)
-- [Catálogo QGIS](../../reference/catalogues/qgis_pt.md)
+- [Catálogo QGIS](../../reference/catalogues/pt/qgis.md)
 - [Fontes e política de citações](fontes.md)
 - [Exemplos executados](../_meta/examples.json)
 - [Capturas reais do Canadá](../_meta/captures.json)
 - [Índice geral](../../README.pt.md)
-- [Manual prático](../../handbook/handbook_pt.md)
+- [Manual prático](../../handbook/pt/handbook.md)
 
 ## Recursos do projeto
 

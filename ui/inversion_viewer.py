@@ -9,7 +9,7 @@ from qgis.PyQt.QtCore import Qt, QTimer, QEvent
 from qgis.PyQt.QtWidgets import (
     QDockWidget, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QComboBox,
     QDoubleSpinBox, QSlider, QLabel, QFileDialog, QCheckBox,
-    QDialog, QGridLayout, QScrollArea, QTabWidget, QSplitter,
+    QDialog, QFormLayout, QGridLayout, QScrollArea, QTabWidget, QSplitter,
 )
 from qgis.core import (
     QgsCoordinateReferenceSystem, QgsCoordinateTransform, QgsProject,
@@ -19,14 +19,14 @@ from qgis.gui import QgsMapCanvas, QgsMapToolEmitPoint, QgsMapToolIdentify, QgsR
 from qgis.PyQt.QtGui import QColor
 
 from .host_errors import host_error
-from .i18n import translate, inversion_property_label, language
+from .i18n import translate, inversion_property_label, language, text
 from .inversion_transect import CAPTIONS, create_transect_widget
 from .inversion_review import (
     ColorBar, ConvergencePlot, ComparisonDiagnostics, SectionAxis,
     fit_outcome, plain_label, review_rows, review_tooltip,
 )
 from ..terraworkbench_core.inversion_viewer import (
-    inversion_review, load_inversion_result, property_color_limits, read_processing_review,
+    inversion_review, load_fit_diagnostics, load_inversion_result, property_color_limits, read_processing_review,
     display_statistics, section_coordinates, section_distance, section_table,
     ColorState, format_display, section_exaggeration, default_color_limits,
 )
@@ -183,9 +183,10 @@ class ResidualMapTool(QgsMapToolIdentify):
 class TransectMapTool(QgsMapToolEmitPoint):
     """Capture a survey CRS polyline for the linked transect tab."""
 
-    def __init__(self, viewer):
+    def __init__(self, viewer, on_trace=None):
         super().__init__(viewer.iface.mapCanvas())
         self.viewer = viewer
+        self.on_trace = on_trace or viewer.transect.set_polyline
         self.previous = self.canvas().mapTool()
         self.points = []
         self.band = QgsRubberBand(self.canvas())
@@ -200,7 +201,11 @@ class TransectMapTool(QgsMapToolEmitPoint):
         transform = QgsCoordinateTransform(
             self.canvas().mapSettings().destinationCrs(),
             QgsCoordinateReferenceSystem(self.viewer.model.crs), QgsProject.instance())
-        survey = transform.transform(point)
+        try:
+            survey = transform.transform(point)
+        except RuntimeError as error:
+            self.viewer.status.setText(host_error(error))
+            return
         self.band.addPoint(point)
         self.points.append([survey.x(), survey.y()])
 
@@ -208,7 +213,7 @@ class TransectMapTool(QgsMapToolEmitPoint):
         points = list(self.points)
         self.viewer.stop_pick()
         if len(points) >= 2:
-            self.viewer.transect.set_polyline(points)
+            self.on_trace(points)
 
     def keyPressEvent(self, event):
         if event.key() == Qt.Key_Escape:
@@ -282,23 +287,31 @@ class InversionViewerDock(QDockWidget):
         self.transect = create_transect_widget(
             QtWidgets, FigureCanvasQTAgg, core_api, language=language(),
             parent=self, on_cursor=self.show_transect_cursor)
+        self.transect.action_buttons["Capture"].hide()
         locale = {"en": 0, "es": 1, "pt": 2}.get(language(), 0)
         self.tabs.addTab(self.transect, CAPTIONS["Transect"][locale])
         self.transect_pick_button = QPushButton(
             ("Capture transect on QGIS map", "Capturar transecto en mapa QGIS",
              "Capturar transecto no mapa QGIS")[locale], self.transect)
-        self.transect.form.addRow(self.transect_pick_button)
+        self.transect.controls_panel.layout().insertWidget(1, self.transect_pick_button)
         self.transect_pick_button.clicked.connect(self.start_transect_pick)
         self.setWidget(root)
         self.setMinimumWidth(360)
         self.choose = QPushButton(translate("Choose inversion result"))
         self.choose.clicked.connect(self.choose_result)
-        layout.addWidget(self.choose)
+        choose_row = QHBoxLayout()
+        choose_row.addWidget(self.choose)
+        choose_row.addStretch()
+        layout.addLayout(choose_row)
         self.cancel_button = QPushButton(translate("Cancel"))
         self.cancel_button.clicked.connect(self.cancel_sections)
         self.cancel_button.hide()
         root_layout.addWidget(self.cancel_button)
-        self.result_label = QLabel(translate("No result loaded"))
+        self.result_label = QLabel(text(
+            "Choose the NPZ model saved by an inversion to view its sections and diagnostics.",
+            "Elige el modelo NPZ que guardó la inversión para ver sus secciones y diagnósticos.",
+            "Escolha o modelo NPZ salvo pela inversão para ver suas seções e diagnósticos.",
+        ))
         self.result_label.setWordWrap(True)
         layout.addWidget(self.result_label)
         from .processing_history_dialog import history_label
@@ -306,20 +319,23 @@ class InversionViewerDock(QDockWidget):
         self.history_button = QPushButton(history_label())
         self.history_button.setEnabled(False)
         self.history_button.clicked.connect(self.show_processing_history)
-        layout.addWidget(self.history_button)
+        choose_row.insertWidget(1, self.history_button)
         self.three_d = QPushButton(translate("View in 3D"))
         self.three_d.setEnabled(False)
         for button in (self.three_d, self.review_button, self.compare_button):
             button.setToolTip(translate("Load an inversion result first"))
         self.three_d.clicked.connect(self.show_3d)
-        layout.addWidget(self.three_d)
         row = QHBoxLayout()
+        row.addWidget(self.three_d)
         for button, callback in ((self.review_button, self.show_review), (self.compare_button, self.choose_variant)):
             row.addWidget(button)
             button.clicked.connect(callback)
+        row.addStretch()
         layout.addLayout(row)
         self.property = QComboBox()
-        layout.addWidget(self.property)
+        property_form = QFormLayout()
+        property_form.addRow(text("Model property", "Propiedad del modelo", "Propriedade do modelo"), self.property)
+        layout.addLayout(property_form)
         self.property.currentIndexChanged.connect(self.property_changed)
         layout.addStretch()
         layout = tab("Slice")
@@ -403,7 +419,8 @@ class InversionViewerDock(QDockWidget):
         apply = QPushButton(translate("Apply color limits"))
         apply.clicked.connect(self.apply_colors)
         self.ramp = QComboBox()
-        for title, key in (("Sequential", "sequential"), ("Diverging", "diverging"), ("Geophysical", "classic"), ("Custom", "custom")):
+        for title, key in (("Sequential", "sequential"), ("Diverging", "diverging"), ("Electrical", "electrical"),
+                           ("Geophysical", "classic"), ("Custom", "custom")):
             self.ramp.addItem(translate(title), key)
         self.log_scale = QCheckBox(translate("Log scale (positive amplitudes)"))
         row = QHBoxLayout()
@@ -602,14 +619,20 @@ class InversionViewerDock(QDockWidget):
             self.color_states.clear()
             self.observations.setChecked(False)
             self.model, self.path, self.folder, self.review = model, path, folder, review
-            from ..terraworkbench_core.inversion_viewer import load_fit_diagnostics
+            self.manifest = manifest
+            transect_fit_data, survey_fits = None, {}
             try:
-                transect_fit_data = load_fit_diagnostics(folder, model_crs=model.crs)
+                if model.metadata.get("kind") == "joint":
+                    for survey in ("gravity", "magnetics"):
+                        fit = load_fit_diagnostics(folder, model_crs=model.crs, survey=survey)
+                        if fit is not None:
+                            survey_fits[survey] = fit
+                if not survey_fits:
+                    transect_fit_data = load_fit_diagnostics(folder, model_crs=model.crs)
             except (ValueError, OSError) as error:
-                transect_fit_data = None
                 self.status.setText(host_error(error))
             self.transect.set_result(model, transect_fit_data,
-                                     next(iter(model.properties)), folder)
+                                     next(iter(model.properties)), folder, survey_fits=survey_fits)
             self.history_button.setEnabled(True)
             # Persist from the first render, even before the project has a name.
             # Moving the result folder together with a relative-path QGIS project
@@ -668,16 +691,10 @@ class InversionViewerDock(QDockWidget):
         self.queue_horizontal()
         self.level_changed()
 
-    def show_3d(self):
-        from .inversion_3d import Inversion3DDialog
-        if self.model is not None:
-            dialog = next((item for item in self.scene_dialogs if not item.disposed), None)
-            if dialog is None:
-                dialog = Inversion3DDialog(self)
-                self.scene_dialogs.append(dialog)
-            dialog.setWindowTitle(translate("View in 3D"))
-            dialog.show()
-            dialog.raise_()
+    def show_3d(self, *, drape=None):
+        from ..qgis_plugin.inversion_viewer_service import open_inversion_3d
+
+        return open_inversion_3d(self, drape=drape)
 
     def property_changed(self):
         """Refresh all visible section properties and their physical color limits."""
@@ -1089,7 +1106,6 @@ class InversionViewerDock(QDockWidget):
         else:
             layout.addWidget(plain_label(translate("Convergence history not recorded")))
         note = plain_label(translate("Data fit alone does not establish model recovery or spatial resolution."))
-        note.setStyleSheet("font-size: 10px;")
         layout.addWidget(note)
         if not review["history"]:
             layout.addStretch()
@@ -1403,12 +1419,12 @@ class InversionViewerDock(QDockWidget):
         for widget in (self.section_panel, self.readout, self.status):
             widget.setVisible(visible)
 
-    def start_transect_pick(self):
+    def start_transect_pick(self, on_trace=None):
         if self.model is None or not QgsCoordinateReferenceSystem(self.model.crs).isValid():
             self.status.setText(translate("Map picking requires a valid survey CRS"))
             return
         self.stop_pick()
-        self.tool = TransectMapTool(self)
+        self.tool = TransectMapTool(self, on_trace if callable(on_trace) else None)
         self.iface.mapCanvas().setMapTool(self.tool)
 
     def probe_transect_map(self, point):

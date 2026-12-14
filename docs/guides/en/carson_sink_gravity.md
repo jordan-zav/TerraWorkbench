@@ -5,12 +5,12 @@
 ## Download the data and start
 
 1. [Download the Carson Sink 2013 gravity archive (750 MB)](https://gdr.openei.org/files/361/CarsonSink_Gravity_Study_2013.zip). Extract the 19 daily CG-5 databases from **New_2013_Survey/Data/Daily_gravity_readings**.
-2. Follow the [preparation commands and USGS 3DEP downloads](../../datasets/usgs_carson_sink.md) to produce **CarsonSink_CG5_occupations.csv** and **CarsonSink_3DEP_NAVD88.tif**. Get the separate 1200 m DEM for the Airy step. GDB extraction requires Seequent GX.
+2. Follow the [preparation commands and USGS 3DEP downloads](../../datasets/en/usgs_carson_sink.md) to produce **CarsonSink_CG5_occupations.csv** and **CarsonSink_3DEP_NAVD88.tif**. Get the separate 1200 m DEM for the Airy step. GDB extraction requires Seequent GX.
 3. In QGIS, create a survey workspace and open **CarsonSink_CG5_occupations.csv** with **Import text** in step 1.
 
 Reduce real CG-5 occupations to complete Bouguer anomaly in TerraWorkbench 1.3.0, check the result against published station values, and use a local Airy residual for a 3D density-contrast example. The screenshots use QGIS 3.44.12. The inversion uses SimPEG 0.25.2.
 
-Prepare the CSVs and the 400 m DEM using the [dataset card](../../datasets/usgs_carson_sink.md). Keep the separate 1200 m DEM for the Airy step. In the **Survey Workspace**, create a workspace and copy the prepared 400 m GeoTIFF into its root so the job can use a relative filename.
+Prepare the CSVs and the 400 m DEM using the [dataset card](../../datasets/en/usgs_carson_sink.md). Keep the separate 1200 m DEM for the Airy step. In the **Survey Workspace**, create a workspace and copy the prepared 400 m GeoTIFF into its root so the job can use a relative filename.
 
 ## 1. Import the occupations and inspect the station map
 
@@ -32,9 +32,9 @@ From the workspace, open the **Profile Viewer**. Compare the reading and **groun
 
 ![Profile Viewer with calibrated reading and orthometric height on two axes](../images/carson-visual-en-01-profiles.png)
 
-The centered profile shows deviations from each mGal channel’s mean.
+The centred profile shows deviations from each mGal channel’s mean.
 
-![Centered A/B profile for sensor reading and reading transferred to the station mark](../images/carson-visual-en-01-profiles-centered.png)
+![Centred A/B profile for sensor reading and reading transferred to the station mark](../images/carson-visual-en-01-profiles-centered.png)
 
 **You are on track if…** The workspace has **883 occupations**, and the map has **667 station IDs** and a **3,532.19 km²** convex hull in EPSG:26911. The hull includes the eligible control positions and describes the map footprint.
 
@@ -63,7 +63,7 @@ Enter the fixed-base values in mGal in the JSON field.
 
 **You are on track if…** The QC reports **19 circuits**, **4 fixed bases**, **182 degrees of freedom**, and **0.00478 mGal** weighted RMS. Station **2490** is row **828** in the prepared CSV's data order and has one reading with leverage near **1**. The table previews up to 200 prioritized rows. Find row 828 in the workspace channels if the preview omits it.
 
-**If you see this, check…** Blank standardized residuals at high leverage indicate a reading without an independent residual check. This applies to 624 single-reading stations. The example reports zero possible outliers at the chosen threshold. Use the circuit IDs and check repeated ties and anchors before changing the threshold.
+**If you see this, check…** Blank standardised residuals at high leverage indicate a reading without an independent residual check. This applies to 624 single-reading stations. The example reports zero possible outliers at the chosen threshold. Use the circuit IDs and check repeated ties and anchors before changing the threshold.
 
 ## 3. Calculate GRS80 normal gravity and verify the height reference
 
@@ -82,7 +82,7 @@ Add **Normal gravity (GRS80)** with **x** and **y**. The step derives geodetic l
 
 **You are on track if…** The vertical datum remains orthometric and the height is **ground_m**. The screenshot deliberately selects **ellipsoid_m** to show the warning.
 
-**If you see this, check…** Switch back to **ground_m** when the datum guard appears. For Carson field occupations, inserting the GPS height into this classical formula shifts the result by **−7.63 to −7.13 mGal**. An ellipsoidal gravity disturbance uses normal gravity evaluated at geometric height and is a different observable. The [dataset card](../../datasets/usgs_carson_sink.md#reference-frames-and-channels) records the GPS source reference.
+**If you see this, check…** Switch back to **ground_m** when the datum guard appears. For Carson field occupations, inserting the GPS height into this classical formula shifts the result by **−7.63 to −7.13 mGal**. An ellipsoidal gravity disturbance uses normal gravity evaluated at geometric height and is a different observable. The [dataset card](../../datasets/en/usgs_carson_sink.md#reference-frames-and-channels) records the GPS source reference.
 
 ## 4. Complete Bouguer with TC_Omega and compare against the publication
 
@@ -104,7 +104,7 @@ The job publishes the complete anomaly and its slab, terrain and curvature terms
 
 **You are on track if…** **655** pairs give **0.44 mGal RMSE** (0.4361 mGal) and a computed-minus-published mean of **−0.157 mGal**. The comparison is against the GDR station reductions using the same nominal density.
 
-**If you see this, check…** If stations fall outside the DEM or exceed the height tolerance, confirm CRS, NAVD88, coverage and cell size. The 400 m 3DEP terrain model and the published contractor terrain corrections use different sampling and support, so retain the paired differences with the result.
+**If you see this, check…** If stations fall outside the DEM or exceed the height tolerance, confirm CRS, NAVD88, coverage and cell size. The 400 m 3DEP terrain model and the published terrain corrections use different sampling and support, so retain the paired differences with the result.
 
 ## 5. Grid the anomalies, derive 1VD and remove the Airy regional field
 
@@ -147,17 +147,17 @@ The reference produces **38 stations**. Subtract the local median Airy residual 
 | Density-contrast bounds / iterations | **−0.6 to +0.6 g/cm³** / **4** requested |
 | Numerical reference | **500** cells, **400** active, normalized RMS **0.322** |
 
-Open **inversion_model.npz** in **Inversion Viewer**. Inspect the depth slices and the contrast ramp under **Color**, then **Data** for observed, predicted and residual values. The residual is observed minus predicted in mGal. On **Model**, choose **View in 3D → Voxel centers**. Enter **-0.6** as the threshold to include all active cells, set stride to **1**, then choose **View in 3D** again to open the native QGIS scene with voxel centers, mesh bounds and terrain.
+Open **inversion_model.npz** in **Inversion Viewer**. Inspect the depth slices and the contrast ramp under **Color**, then **Data** for observed, predicted and residual values. The residual is observed minus predicted in mGal. On **Model**, choose **View in 3D → Voxel centers**. Enter **-0.6** as the threshold to include all active cells, set stride to **1**, then choose **View in 3D** again to open the native QGIS scene with voxel centres, mesh bounds and terrain.
 
 ![Inversion Viewer inspecting the signed density-contrast color scale](../images/carson-visual-en-06-density.png)
 ![Inversion Viewer Data tab with observed, predicted and residual gravity](../images/carson-visual-en-06-data.png)
 
 The offscreen run opened the native view and checked its three layers. The preview below renders the same geometry independently of the native OpenGL frame.
 
-![3D preview of voxel centers, mesh bounds and terrain from the same model](../images/carson-visual-en-06-scene.png)
+![3D preview of voxel centres, mesh bounds and terrain from the same model](../images/carson-visual-en-06-scene.png)
 ![The same 38 station positions with observed, predicted and residual fields on a common mGal scale](../images/carson-comparison-inversion.png)
 
-**You are on track if…** The model uses **g/cm³**, and Data and the fit CSV use **mGal**. The three native scene layers share EPSG:26911. The inversion fits the chosen locally centered signal given its grid, bounds and uncertainty.
+**You are on track if…** The model uses **g/cm³**, and Data and the fit CSV use **mGal**. The three native scene layers share EPSG:26911. The inversion fits the chosen locally centred signal given its grid, bounds and uncertainty.
 
 **If you see this, check…** If all local values remain near −90 mGal, confirm that you subtracted the median after sampling and used the spatial Airy residual. A low normalized RMS measures fit to this subset. Interpreting density or depth requires testing sensitivity to regional removal, regularization, resolution and independent geological constraints.
 

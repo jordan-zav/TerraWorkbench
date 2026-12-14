@@ -72,7 +72,7 @@ _LOCALE_TEXT: dict[str, tuple[str, str, str]] = {
     "raster.minimum": ("Minimum", "Mínimo", "Mínimo"),
     "raster.maximum": ("Maximum", "Máximo", "Máximo"),
     "raster.hillshade": ("Hillshade", "Sombreado", "Sombreamento"),
-    "raster.azimuth": ("Azimuth (°)", "Acimut (°)", "Azimute (°)"),
+    "raster.azimuth": ("Azimuth (°)", "Azimut (°)", "Azimute (°)"),
     "raster.altitude": ("Light altitude (°)", "Elevación de la luz (°)", "Elevação da luz (°)"),
     "raster.strength": ("Shading strength", "Intensidad del sombreado", "Intensidade do sombreamento"),
     "raster.opacity": ("Opacity", "Opacidad", "Opacidade"),
@@ -498,6 +498,7 @@ _LOCALE_TEXT.update({'Capas': ('Layers', 'Capas', 'Camadas'),
                             'Estações / circuitos'),
  'Líneas de vuelo': ('Flight lines', 'Líneas de vuelo', 'Linhas de voo'),
  'Leyendo levantamiento…': ('Reading survey…', 'Leyendo levantamiento…', 'Lendo levantamento…'),
+ 'Grafo de flujo…': ('Workflow graph…', 'Grafo de flujo…', 'Grafo de fluxo…'),
  'El tamaño de bloque y el límite de caché deben ser positivos': ('Chunk size and cache limit must '
                                                                   'be positive',
                                                                   'El tamaño de bloque y el límite '
@@ -735,7 +736,7 @@ _LOCALE_TEXT.update({
                        "{count} lecturas   ·   {lo} … {hi}",
                        "{count} leituras   ·   {lo} … {hi}"),
     "shell.tables": ("Tables (*.csv *.txt *.xyz)", "Tablas (*.csv *.txt *.xyz)", "Tabelas (*.csv *.txt *.xyz)"),
-    "shell.crs_example": ("CRS (e.g. EPSG:32631)", "CRS (ej. EPSG:32631)", "SRC (ex. EPSG:32631)"),
+    "shell.crs_example": ("CRS (e.g. EPSG:32631)", "CRS (ej. EPSG:32631)", "SRC (por exemplo, EPSG:32631)"),
 })
 
 

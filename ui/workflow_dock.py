@@ -135,11 +135,7 @@ from ..qgis_plugin.data_import import (
 )
 from ..qgis_plugin.hillshade import EFFECT
 from ..embedded_qpip import dependency_directory
-from ..embedded_qpip.manager import python_command
-from ..qgis_plugin.geosoft_runtime import (
-    GeosoftRuntime,
-    find_geosoft_runtime,
-)
+from ..qgis_plugin.geosoft_runtime import find_geosoft_runtime
 from .processing_labels import (
     filter_result_name, layer_filter_lineage, short_operator_name, store_filter_lineage,
 )
@@ -1175,7 +1171,9 @@ class FilterStackDock(QDockWidget):
     dropImportFinished = pyqtSignal()
 
     def __init__(self, parent=None, *, iface=None):
-        super().__init__("TerraWorkbench — Filter Stack", parent)
+        from .quick_plot import workflow_title
+
+        super().__init__(workflow_title(), parent)
         self.setObjectName("TerraWorkbenchFilterStackDock")
         self.setMinimumWidth(320)
         self.resize(460, 820)
@@ -1200,13 +1198,13 @@ class FilterStackDock(QDockWidget):
         body = QWidget(self)
         body.setObjectName("TerraWorkbenchBody")
         layout = QVBoxLayout(body)
-        layout.setContentsMargins(10, 10, 10, 10)
+        layout.setContentsMargins(8, 8, 8, 8)
         layout.setSpacing(6)
 
         self.header = QFrame()
         self.header.setObjectName("TerraWorkbenchHeader")
         header_layout = QHBoxLayout(self.header)
-        header_layout.setContentsMargins(12, 10, 12, 10)
+        header_layout.setContentsMargins(0, 0, 0, 0)
         self.brand_icon = QLabel()
         self.brand_icon.setObjectName("TerraWorkbenchBrandIcon")
         self.brand_icon.setPixmap(QIcon(str(BRAND_ICON_PATH)).pixmap(QSize(36, 36)))
@@ -1216,11 +1214,17 @@ class FilterStackDock(QDockWidget):
         self.brand_title = QLabel("TerraWorkbench")
         self.brand_title.setObjectName("TerraWorkbenchBrandTitle")
         self.brand_subtitle = QLabel("Geophysical workflow builder")
-        self.brand_subtitle.setObjectName("TerraWorkbenchBrandSubtitle")
+        self.brand_subtitle.setWordWrap(True)
         brand_copy.addWidget(self.brand_title)
         brand_copy.addWidget(self.brand_subtitle)
         header_layout.addWidget(self.brand_icon)
         header_layout.addLayout(brand_copy, 1)
+        from .quick_plot import run_quick_plot
+
+        self.quick_plot_button = QPushButton()
+        self.quick_plot_button.clicked.connect(lambda: run_quick_plot(self))
+        self.quick_plot_button.setEnabled(self.iface is not None)
+        header_layout.addWidget(self.quick_plot_button)
         layout.addWidget(self.header)
 
         self.work_directory_button = QToolButton()
@@ -1235,13 +1239,9 @@ class FilterStackDock(QDockWidget):
         self.quick_tools.setColumnStretch(3, 1)
         self._quick_tools_wrapped = None
         self.workspace_button = QToolButton()
-        # Main entry to survey databases: highlighted so it reads as the primary action.
-        self.workspace_button.setObjectName("twDatabasesButton")
-        self.workspace_button.setStyleSheet(
-            "QToolButton#twDatabasesButton { background-color: palette(highlight);"
-            " color: palette(highlighted-text); font-weight: 600; border-radius: 3px;"
-            " padding: 3px 10px; }"
-            "QToolButton#twDatabasesButton:hover { background-color: palette(dark); }"
+        self.workspace_button.setIcon(QgsApplication.getThemeIcon("/mActionOpenTable.svg"))
+        self.workspace_button.setToolButtonStyle(
+            qt_enum(Qt, "ToolButtonStyle", "ToolButtonTextBesideIcon")
         )
         self.workspace_button.clicked.connect(lambda: self.workspaceRequested.emit("", ""))
         layout.addLayout(self.quick_tools)
@@ -1299,7 +1299,7 @@ class FilterStackDock(QDockWidget):
         )
         self.empty_stack_note.setObjectName("TerraWorkbenchEmptyState")
         self.empty_stack_note.setWordWrap(True)
-        self.empty_stack_note.setAlignment(qt_enum(Qt, "AlignmentFlag", "AlignCenter"))
+        self.empty_stack_note.setContentsMargins(4, 2, 4, 2)
         layout.addWidget(self.empty_stack_note)
         self.derivative_warning = QLabel()
         self.derivative_warning.setWordWrap(True)
@@ -1317,6 +1317,8 @@ class FilterStackDock(QDockWidget):
         self.step_list.setAcceptDrops(True)
         self.step_list.setDropIndicatorShown(True)
         layout.addWidget(self.step_list, 1)
+        self.empty_stack_space = QWidget()
+        layout.addWidget(self.empty_stack_space, 1)
 
         self.stack_actions_layout = QGridLayout()
         self.move_up_button = QToolButton()
@@ -1550,7 +1552,22 @@ class FilterStackDock(QDockWidget):
         self.save_button = QPushButton("Save stack…")
         self.run_button = QPushButton("Run stack")
         self.run_button.setObjectName("TerraWorkbenchPrimaryButton")
-        self.run_button.setMinimumHeight(34)
+        # Theme-aware emphasis: QGIS highlight colours in light and dark themes.
+        self.run_button.setStyleSheet(
+            "#TerraWorkbenchPrimaryButton { background-color: palette(highlight);"
+            " color: palette(highlighted-text); border: 1px solid palette(dark);"
+            " border-radius: 3px; padding: 4px 10px; }"
+            "#TerraWorkbenchPrimaryButton:disabled { background-color: palette(button);"
+            " color: palette(mid); }"
+        )
+        self.step_list.setStyleSheet(
+            "#TerraWorkbenchStepList::item:selected { background-color: palette(highlight);"
+            " color: palette(highlighted-text); }"
+        )
+        for widget in (self.brand_title, self.workflow_title, self.run_button):
+            font = widget.font()
+            font.setBold(True)
+            widget.setFont(font)
         self.settings_button = QPushButton("Settings…")
         self.file_grid.addWidget(self.import_button, 0, 0)
         self.file_grid.addWidget(self.knowledge_button, 0, 1)
@@ -1569,7 +1586,6 @@ class FilterStackDock(QDockWidget):
         scroll.setFrameShape(qt_enum(QFrame, "Shape", "NoFrame"))
         scroll.setWidget(body)
         self.setWidget(scroll)
-        self._apply_visual_style()
         self.algorithm_button.clicked.connect(self.show_algorithm_picker)
         self.algorithm_search.textChanged.connect(self.filter_algorithm_picker)
         self.algorithm_list.itemClicked.connect(self.choose_algorithm_item)
@@ -1600,69 +1616,6 @@ class FilterStackDock(QDockWidget):
         self.layer_combo.currentIndexChanged.connect(self._update_stack_state)
         self._update_stack_state()
 
-    def _apply_visual_style(self):
-        """Apply a restrained theme that stays legible in light and dark QGIS."""
-        dark = self.palette().window().color().lightness() < 128
-        if dark:
-            panel = "#263238"
-            border = "#455a64"
-            muted = "#b0bec5"
-            empty = "#1f292e"
-            hover = "#37474f"
-        else:
-            panel = "#f4f8f7"
-            border = "#cbd9d5"
-            muted = "#526460"
-            empty = "#f8faf9"
-            hover = "#e6f0ed"
-        self.widget().setStyleSheet(
-            f"""
-            #TerraWorkbenchHeader {{
-                background: {panel}; border: 1px solid {border};
-                border-radius: 8px;
-            }}
-            #TerraWorkbenchBrandTitle {{ font-size: 15px; font-weight: 700; }}
-            #TerraWorkbenchBrandSubtitle {{ color: {muted}; font-size: 11px; }}
-            #TerraWorkbenchSection {{
-                border: 1px solid {border}; border-radius: 7px;
-                margin-top: 7px; padding-top: 7px;
-            }}
-            #TerraWorkbenchSection::title {{
-                subcontrol-origin: margin; left: 10px; padding: 0 5px;
-                font-weight: 600;
-            }}
-            #TerraWorkbenchSectionTitle {{
-                color: {muted}; font-size: 10px; font-weight: 700;
-            }}
-            #TerraWorkbenchCountBadge {{
-                background: {panel}; border: 1px solid {border};
-                border-radius: 8px; padding: 2px 7px; color: {muted};
-            }}
-            #TerraWorkbenchEmptyState {{
-                background: {empty}; border: 1px dashed {border};
-                border-radius: 7px; padding: 12px; color: {muted};
-            }}
-            #TerraWorkbenchStepList {{
-                border: 1px solid {border}; border-radius: 6px;
-                padding: 3px; alternate-background-color: {panel};
-            }}
-            #TerraWorkbenchStepList::item {{ padding: 7px 5px; border-radius: 4px; }}
-            #TerraWorkbenchStepList::item:hover {{ background: {hover}; }}
-            #TerraWorkbenchStepList::item:selected {{ background: #147d64; color: white; }}
-            #TerraWorkbenchAlgorithmButton {{ text-align: left; padding: 5px 8px; }}
-            #TerraWorkbenchAccentButton {{ font-weight: 600; padding: 5px 9px; }}
-            #TerraWorkbenchPrimaryButton {{
-                background: #147d64; color: white; border: 1px solid #0f6853;
-                border-radius: 6px; font-weight: 700; padding: 7px 12px;
-            }}
-            #TerraWorkbenchPrimaryButton:hover {{ background: #198f73; }}
-            #TerraWorkbenchPrimaryButton:pressed {{ background: #0f6853; }}
-            #TerraWorkbenchPrimaryButton:disabled {{
-                background: {panel}; color: {muted}; border-color: {border};
-            }}
-            """
-        )
-
     def _update_stack_state(self, *_args):
         count = self.step_list.count()
         selected = self.step_list.currentRow()
@@ -1673,6 +1626,28 @@ class FilterStackDock(QDockWidget):
             ).format(count=count)
         )
         self.empty_stack_note.setVisible(count == 0)
+        self.step_list.setVisible(count > 0)
+        self.empty_stack_space.setVisible(count == 0)
+        has_raster = self.layer_combo.count() > 0
+        prerequisites = text(
+            "Load a raster using Import or choose one in the layer list.",
+            "Carga un ráster con Importar o selecciona uno en la lista de capas.",
+            "Carregue um raster com Importar ou selecione um na lista de camadas.",
+        ) if not has_raster else text(
+            "Choose a filter and add it to the list first.",
+            "Primero elige un filtro y añádelo a la lista.",
+            "Primeiro escolha um filtro e adicione-o à lista.",
+        )
+        self.run_button.setToolTip(text(
+            "Apply the filters in the order shown.",
+            "Aplica los filtros en el orden de la lista.",
+            "Aplica os filtros na ordem da lista.",
+        ) if count and has_raster else prerequisites)
+        self.history_button.setToolTip(text(
+            "Open the history of the selected layer.",
+            "Abre el historial de la capa seleccionada.",
+            "Abre o histórico da camada selecionada.",
+        ) if has_raster else prerequisites)
         layer = self._selected_raster()
         derived = bool(layer and layer.customProperty(STACK_DERIVED, False))
         repeated = False
@@ -1742,9 +1717,12 @@ class FilterStackDock(QDockWidget):
         self.languageChanged.emit()
 
     def retranslate(self):
-        self.setWindowTitle(
-            text("TerraWorkbench — Filter Stack", "TerraWorkbench — Pila de filtros")
-        )
+        from .quick_plot import quick_plot_help, quick_plot_label, workflow_title
+
+        self.setWindowTitle(workflow_title())
+        self.quick_plot_button.setText(quick_plot_label())
+        self.quick_plot_button.setToolTip(quick_plot_help())
+        self.quick_plot_button.setWhatsThis(quick_plot_help())
         if getattr(self, "_survey_notices", None):
             from .survey_workspace_dialog import translate_survey_notices
 
@@ -1752,7 +1730,7 @@ class FilterStackDock(QDockWidget):
         self.brand_subtitle.setText(
             text("Geophysical workflow builder", "Constructor de flujos geofísicos")
         )
-        self.workflow_title.setText(text("FILTER WORKFLOW", "FLUJO DE FILTROS"))
+        self.workflow_title.setText(text("Filter workflow", "Flujo de filtros", "Fluxo de filtros"))
         self.empty_stack_note.setText(
             text(
                 "No filters yet. Choose a method above, then add it to the workflow.",
@@ -2449,7 +2427,15 @@ class FilterStackDock(QDockWidget):
             )
             return None
         from ..qgis_plugin.georamp import apply_default_ramp
-        apply_default_ramp(layer)
+        preset = {
+            "synthetic_magnetic_anomaly.tif": "tmi",
+            "synthetic_gravity_anomaly.tif": "bouguer",
+            "synthetic_dem.tif": "dem",
+            "synthetic_potassium.tif": "k",
+            "synthetic_equivalent_uranium.tif": "u",
+            "synthetic_equivalent_thorium.tif": "th",
+        }.get(filename)
+        apply_default_ramp(layer, preset=preset)
         QgsProject.instance().addMapLayer(layer)
         self.refresh_layers()
         index = self.layer_combo.findData(layer.id())
@@ -2665,23 +2651,9 @@ class FilterStackDock(QDockWidget):
 
     def _managed_geosoft_runtime(self, *, confirm=True):
         """Return the managed GX runtime, which runs in QGIS' own Python."""
-        from .dependency_dialog import check_gdb_connector, confirm_gx_conversion, gdb_dotnet_ready, gdb_support_state, prepare_gdb_support
+        from .dependency_dialog import managed_conversion_runtime
 
-        if not check_gdb_connector(self):
-            return None
-
-        package, redist = gdb_support_state()
-        if package and redist and gdb_dotnet_ready():
-            if confirm and not confirm_gx_conversion(self):
-                return None
-        else:
-            if not prepare_gdb_support(self):
-                return None
-            package, redist = gdb_support_state()
-        if package and redist and gdb_dotnet_ready():
-            return GeosoftRuntime(dependency_directory(), None, Path(python_command()),
-                                  standalone=True, redist=redist)
-        return None
+        return managed_conversion_runtime(self, confirm=confirm)
 
     @staticmethod
     def _geosoft_progress_label(label, current, total, started):
@@ -3256,8 +3228,9 @@ class FilterStackDock(QDockWidget):
             self,
             text("Create analysis grid", "Crear grilla de análisis"),
             text(
-                "The GeoDatabase points are now open QGIS data. Open the gridding tool to select a channel and create a GeoTIFF for RTP/RTE and the Filter Stack?",
-                "Los puntos de GeoDatabase ya son datos abiertos de QGIS. ¿Abrir la herramienta de interpolación para elegir un canal y crear un GeoTIFF para RTP/RTE y la pila de filtros?",
+                "The GeoDatabase points are now open QGIS data. Open the gridding tool to select a channel and create a GeoTIFF for RTP/RTE in TerraWorkbench Workflow?",
+                "Los puntos de GeoDatabase ya están abiertos en QGIS. ¿Abrir la herramienta de interpolación para elegir un canal y crear un GeoTIFF para RTP/RTE en Flujo de trabajo TerraWorkbench?",
+                "Os pontos da GeoDatabase já estão abertos no QGIS. Abrir a ferramenta de interpolação para selecionar um canal e criar um GeoTIFF para RTP/RTE no Fluxo de trabalho TerraWorkbench?",
             ),
             qt_enum(QMessageBox, "StandardButton", "Yes")
             | qt_enum(QMessageBox, "StandardButton", "No"),
@@ -3408,6 +3381,26 @@ class FilterStackDock(QDockWidget):
             )
 
     def _import_error(self, error):
+        from ..qgis_plugin.dependencies import HarmonicaUnavailableError
+
+        if isinstance(error, HarmonicaUnavailableError):
+            from .dependency_dialog import open_dependency_dialog
+
+            reply = QMessageBox.question(
+                self, "TerraWorkbench", text(
+                    "QGIS could not load Harmonica to read the Geosoft grid. "
+                    "Open the TerraWorkbench dependency manager?",
+                    "QGIS no pudo cargar Harmonica para leer la grilla Geosoft. "
+                    "¿Abrir el gestor de dependencias de TerraWorkbench?",
+                    "O QGIS não conseguiu carregar o Harmonica para ler a grade Geosoft. "
+                    "Abrir o gerenciador de dependências do TerraWorkbench?",
+                ),
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if reply == QMessageBox.StandardButton.Yes:
+                open_dependency_dialog(self)
+            return
         QMessageBox.critical(
             self, "TerraWorkbench",
             text("Import failed:\n{error}", "Falló la importación:\n{error}").format(error=error),
@@ -3520,6 +3513,8 @@ class FilterStackDock(QDockWidget):
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(directory)))
 
     def _finish_import(self, source, subdataset=None, temporary=False, *, layer_name=None):
+        from ..qgis_plugin.grid_drop import style_imported_grid
+
         path = Path(source)
         QApplication.setOverrideCursor(qt_enum(Qt, "CursorShape", "WaitCursor"))
         try:
@@ -3539,14 +3534,16 @@ class FilterStackDock(QDockWidget):
                 raise QgsProcessingException("The imported GeoTIFF is not a valid QGIS raster.")
             if not native and temporary_root is not None:
                 self._mark_import(layer, temporary_root)
+            style_imported_grid(layer, path)
             QgsProject.instance().addMapLayer(layer)
             self.refresh_layers()
             self.layer_combo.setCurrentIndex(self.layer_combo.findData(layer.id()))
             return layer
         except (OSError, ValueError, QgsProcessingException) as error:
-            self._import_error(error)
+            failure = error
         finally:
             QApplication.restoreOverrideCursor()
+        self._import_error(failure)
 
     def save_imported_grid(self):
         layer = self._selected_raster()
@@ -4117,8 +4114,14 @@ class FilterStackDock(QDockWidget):
                 raise QgsProcessingException(
                     f"The final output is invalid: {final_output}"
                 )
-            from ..qgis_plugin.georamp import apply_default_ramp
-            apply_default_ramp(result_layer, steps[-1].algorithm_id)
+            from ..qgis_plugin.georamp import apply_default_ramp, apply_processing_ramp, processing_preset
+
+            for step in reversed(steps):
+                preset = processing_preset(step.algorithm_id, source_name=source_name)
+                if preset != "auto":
+                    break
+            if apply_processing_ramp(result_layer, preset, source_name=source_name) is None:
+                apply_default_ramp(result_layer, steps[-1].algorithm_id)
             if QgsSettings().value(KEY_ADD_RESULT, True, type=bool):
                 QgsProject.instance().addMapLayer(result_layer)
             QMessageBox.information(

@@ -60,7 +60,7 @@ polygon_gravity_2d utiliza cuerpos de sección X/Z positiva hacia arriba, densid
 
 Verificar latitud, datum horizontal, altura, escala instrumental, bases repetidas, deriva, término de aire libre, densidad y topografía. Examinar cada corrección por separado. Al entrar a inversión, confirmar si el vector observado está definido hacia arriba o hacia abajo y si expresa contraste respecto a un regional.
 
-Ver [reducciones y convenciones](../../guides/standalone_acquisition.md), [redes y perfiles](../../validation/reports/2d_extensions.md) y [gravedad normal de Boule](https://www.fatiando.org/boule/latest/user_guide/normal_gravity.html). Los valores por defecto de una función no sustituyen los metadatos del levantamiento.
+Ver [reducciones y convenciones](../../guides/technical/standalone_acquisition.md), [redes y perfiles](../../validation/reports/2d_extensions.md) y [gravedad normal de Boule](https://www.fatiando.org/boule/latest/user_guide/normal_gravity.html). Los valores por defecto de una función no sustituyen los metadatos del levantamiento.
 
 ## Implementación relacionada
 

@@ -39,13 +39,38 @@ Obter um ZIP validado por scripts/package_plugin.py e instalá-lo pelo mecanismo
 
 Adaptadores de GRD, GeoTIFF, FileGDB e camadas precisam de um ambiente nativo compatível. O acesso opcional à GeoDatabase Geosoft usa uma ponte de leitura/exportação; ela não é o motor numérico do Core. GeoDatabase Geosoft e Esri FileGDB são formatos distintos.
 
+## Avisos de atualização
+
+1. Ao iniciar o QGIS, o TerraWorkbench consulta em segundo plano a versão estável mais recente publicada no GitHub. A consulta é realizada uma vez por sessão. Falhas de conexão são registradas no registro de mensagens do QGIS.
+2. Quando há uma nova versão, o aviso exibe as duas versões e as notas de lançamento. **Atualizar** abre o Gerenciador de Complementos filtrado pelo TerraWorkbench quando o catálogo do QGIS associa a instalação a um repositório. **Ver versão no GitHub** abre a página de lançamento nos demais casos. A instalação é confirmada separadamente. **Lembrar mais tarde** permite que o aviso apareça em outra sessão e **Não avisar sobre esta versão** oculta o aviso até a publicação de outra versão.
+
+   ![Aviso do TerraWorkbench com notas de uma versão simulada](../assets/pt/update-notice-pt.png)
+
+   *Aviso do TerraWorkbench com uma versão simulada e um link para o GitHub.*
+
+3. Para desativar a consulta na inicialização, abre-se **Configurações… → Geral** no painel de fluxo, desmarca-se **Verificar atualizações do TerraWorkbench ao iniciar** e salvam-se as alterações. **Ajuda → TerraWorkbench → Verificar atualizações** continua disponível e usa o resultado de uma consulta já realizada na sessão.
+
+   ![Painel de fluxo do TerraWorkbench com um filtro selecionado](../assets/pt/workflow-highlight-pt.png)
+
+   *Acesso às Configurações pelo painel de fluxo de trabalho.*
+
+   ![Preferência de verificação de atualizações na aba Geral](../assets/pt/update-settings-pt.png)
+
+   *Preferência de verificação automática na aba Geral.*
+
+4. Ao abrir uma ferramenta de sondagem, o TerraWorkbench lê o catálogo que o QGIS já carregou. Se houver uma atualização do OpenLog ou do Geoscience, as versões instalada e disponível são exibidas. **Notas da versão** apresenta o histórico quando o catálogo o fornece, e **Atualizar** abre o Gerenciador filtrado pelo complemento correspondente.
+
+   ![Notas de uma atualização simulada do OpenLog na importação de sondagens](../assets/pt/update-openlog-pt.png)
+
+   *Notas de uma atualização simulada do OpenLog, abertas pela importação de sondagens.*
+
 ## Diagnóstico mínimo
 
 Verificar o executável Python real, importar somente o módulo necessário, consultar a assinatura e executar um exemplo controlado pequeno. Em falhas nativas, preservar a mensagem original e o inventário de versões. Evitar instalações repetidas sem identificar qual interpretador recebeu os pacotes.
 
 Em máquinas com recursos compartilhados, separar caches reutilizáveis de temporários por execução e evitar escritores simultâneos no mesmo workspace. A memória de uma matriz não representa o consumo total do processo.
 
-Detalhes: [Core científico](../../guides/scientific_core.md), [dependências](../../../requirements/base.txt) e [licenças de terceiros](../../legal/THIRD_PARTY_LICENSES.md).
+Detalhes: [Core científico](../../guides/technical/scientific_core.md), [dependências](../../../requirements/base.txt) e [licenças de terceiros](../../legal/THIRD_PARTY_LICENSES.md).
 
 ## Desinstalação completa
 

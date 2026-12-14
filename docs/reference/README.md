@@ -5,7 +5,7 @@
 - [English API](api/en.md)
 - [API en español](api/es.md)
 - [API em português](api/pt.md)
-- [QGIS catalogue](catalogues/qgis.md)
+- [QGIS catalogue](catalogues/README.md)
 - [Regularization conventions](methods/regularization_conventions.md)
 - [adaptive terrain](methods/adaptive_terrain.md)
 - [apparent properties](methods/apparent_properties.md)

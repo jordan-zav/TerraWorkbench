@@ -1,0 +1,27 @@
+{
+  "steps": [
+    {
+      "id": "variogram",
+      "operation": "potential.empirical_variogram",
+      "parameters": {
+        "coordinates": [[0, 0], [10, 0], [0, 10], [10, 10]],
+        "values": [0, 1, 2, 3],
+        "lag_edges_m": [0, 12, 15]
+      }
+    },
+    {
+      "id": "kriging",
+      "operation": "potential.ordinary_kriging",
+      "parameters": {
+        "coordinates": [[0, 0], [10, 0], [0, 10], [10, 10]],
+        "values": [0, 1, 2, 3],
+        "query_coordinates": [[0, 0], [5, 5], [10, 10]],
+        "model": "spherical",
+        "range_m": 15,
+        "partial_sill": {"$result": ["variogram", "semivariance", 1]},
+        "nugget": 0,
+        "neighbors": 4
+      }
+    }
+  ]
+}

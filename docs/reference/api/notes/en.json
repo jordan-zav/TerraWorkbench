@@ -1,4 +1,7 @@
 {
+  "inversion_sections.VolumeSection.coordinates": "Convert section coordinates to physical XYZ along the plane or curtain trace.",
+  "inversion_sections.VolumeSection.tiles": "Return the four XYZ corners and the sampled value for each finite tile.",
+  "inversion_sections.VolumeSection.table": "Return section abscissa, physical X, Y and Z, and sampled value for every tile centre, including NoData.",
   "_calibration.integer_budget": "Validate an integer budget against an explicit minimum. The caller identifies whether it limits cells, interactions or samples; it does not estimate total RAM.",
   "basic_processing.ThinPlateGridder.__init__": "Build TPS interpolation from coordinates and values with smoothing and global or neighbour support. Check geometry and cost before evaluation; defaults do not choose a geological scale.",
   "channel_filters.ChannelFilterOptions": "1D filter configuration: method, domain, axis, groups, sensor, continuity, window, cutoffs and budgets. Fields/defaults are listed; validate checks compatibility.",
@@ -72,5 +75,10 @@
   "text_import.csv_options": "Translate a table inspection into reader settings. Review before reuse; do not mix with the survey parser's TextImportOptions.",
   "text_import.read_text_table": "Read a table through the historical reader with optional nrows. Requires tables; whole-table loading can exceed batch-channel memory use.",
   "vector_grid_audit.polygon_samples": "Extract raster support inside a valid polygon on a north-up lattice. Review window/mask/coverage; no reprojection from an assumed CRS occurs.",
-  "vector_grid_audit.prepared_samples": "Sample precomputed polygon indices and report expected/valid cells and coverage. Indices require the same lattice; do not reuse after changing transform or shape."
+  "vector_grid_audit.prepared_samples": "Sample precomputed polygon indices and report expected/valid cells and coverage. Indices require the same lattice; do not reuse after changing transform or shape.",
+  "geodesy_diagram.NorthDirections.grid_to_magnetic_deg": "Signed angle from grid north to magnetic north in degrees, when both directions are available.",
+  "geophysical_presets.normalize_product_id": "Normalizes a product identifier for lookup in the preset catalogue.",
+  "geophysical_presets.GeophysicalPreset": "Immutable display defaults for a geophysical product.",
+  "inversion_cartography.AxisGraduation": "Geometry and values of one cage axis's graduations in model coordinates.",
+  "inversion_cartography.DrapedSurface": "Draped raster mesh and optional contours in terrain coordinates."
 }

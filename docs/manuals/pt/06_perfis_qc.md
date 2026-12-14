@@ -38,7 +38,7 @@ Filtros móveis precisam de janelas completas e deixam bordas nulas. Butterworth
 
 Deriva exige tempos e épocas consistentes. Maré, Eötvös e movimento requerem canais de velocidade e sinais compatíveis; não aplicar correções só porque existe um campo heading. Etapas aéreas não se transferem automaticamente para gravimetria terrestre estacionária.
 
-Ver [aquisição independente](../../guides/standalone_acquisition.md), [regras de canais](../../guides/survey_workspaces.md) e [SOS forward/backward do SciPy](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.sosfiltfilt.html).
+Ver [aquisição independente](../../guides/technical/standalone_acquisition.md), [regras de canais](../../guides/technical/survey_workspaces.md) e [SOS forward/backward do SciPy](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.sosfiltfilt.html).
 
 ## Implementação relacionada
 
@@ -64,7 +64,7 @@ A camada de pontos de QC conserva o canal de tempo selecionado e sua preparaçã
 | Campo / gradiente magnético | nT / nT/m |
 | Gravidade / contraste de densidade de inversão | mGal / g/cm3; campos nomeados kg/m3 mantêm kg/m3 |
 | Suscetibilidade / MVI | suscetibilidade efetiva SI; campos explícitos _a_m em A/m não são intercambiáveis |
-| Direção | graus salvo radianos explícitos; azimute de grade horário do norte de grade; campo/heading geográficos usam norte verdadeiro e conversão explícita por convergência |
+| Direção | Graus, salvo indicação explícita de radianos. O azimute de quadrícula é horário a partir do norte de quadrícula. A direção geográfica e o rumo da plataforma referem-se ao norte verdadeiro, com conversão explícita pela convergência meridiana. |
 | Residual / lag | observado menos previsto; lag positivo toma input(t + lag); falta de suporte permanece null |
 
 Cabeçalhos históricos são preservados; aliases e sidecars de colunas indicam unidades. CRS, offset temporal e datum vertical não são inferidos de magnitudes plausíveis. A profundidade do modelo refere-se ao topo da malha, não ao terreno variável.

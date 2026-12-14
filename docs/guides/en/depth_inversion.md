@@ -2,6 +2,8 @@
 
 [English](../en/depth_inversion.md) · [Español](../es/depth_inversion.md) · [Português](../pt/depth_inversion.md)
 
+The [Processing walkthrough](../../manuals/en/15_potential_field_inversion.md) uses 64 stations and covers raster-to-points preparation, mesh defaults, background progress, cancellation and result files. The [MVI and joint walkthrough](../../manuals/en/16_mvi_joint_inversion.md) uses the same input. The [viewer walkthrough](../../manuals/en/29_inversion_viewer.md) follows the saved density result through slices, diagnostics and the handoff to the integrated scene.
+
 ## Estimate source depths from a grid
 
 In QGIS with Python 3.11 or newer, open TerraWorkbench’s dependency manager, install the missing core packages and then choose **Install optional 3D inversion**. Restart QGIS and check that SimPEG, discretize and choclo are ready before running the connected job.
@@ -44,7 +46,7 @@ For a joint model, use **Joint 3D gravity–magnetics inversion (cross-gradient)
 | Model | What it estimates |
 | --- | --- |
 | **Scalar susceptibility** | Susceptibility in SI for an induced magnetization model. Check field inclination, declination and strength. |
-| **Magnetization vector (MVI)** | A vector in Cartesian components, or amplitude and angles with spherical MVI. Use it to test directional magnetization. Compare amplitudes, directions and recovery under plausible constraints. |
+| **Magnetization vector (MVI)** | A Cartesian vector in the Processing form. The spherical formulation in the Core API estimates amplitude and angles. |
 | **Gravity density contrast** | Signed density contrast in g/cm³ relative to the background reference. State the gravity component and sign explicitly. |
 | **Joint gravity–magnetic** | Density contrast and scalar susceptibility from their respective observations. Cross-gradients encourage shared structural boundaries while each dataset retains its own units and uncertainty. |
 

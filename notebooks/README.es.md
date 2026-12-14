@@ -10,11 +10,11 @@ Usa Jupyter con TerraWorkbench Core sin QGIS. Los recorridos sintéticos funcion
 4. [Interpolación a grilla y filtros de grilla](04_gridding_filters.ipynb)
 5. [Métodos de profundidad e inversión breve](05_depth_inversion.ipynb)
 6. [Recorrido completo con herramientas de base de datos y filtros espectrales](06_workflow_tour.ipynb)
-7. [Levantamiento magnético Search Phase III / Kemess](07_search_iii_kemess.ipynb) — correcciones, comparaciones con el contratista, grilla de 50 m, RTP, Tilt, TGA y una MVI pequeña.
+7. [Levantamiento magnético Search Phase III / Kemess](07_search_iii_kemess.ipynb) — correcciones, comparación con los productos de referencia, grilla de 50 m, RTP, Tilt, TGA y una MVI pequeña.
 8. [Red terrestre de estaciones, anomalía de Bouguer e inversión de densidad](08_gravity_network_bouguer_inversion.ipynb)
 9. [Radiometría aérea, reducciones IAEA y mapa ternario reproducible](09_radiometry_iaea_ternary.ipynb)
 
-Para el cuaderno 07, prepara el CSV según la [ficha del conjunto de datos](../docs/datasets/search_phase_iii.md). Configura TW_KEMESS_CSV con su ubicación o usa el nombre indicado en el cuaderno si lo abres directamente en Jupyter. Para ejecutar la suite con los datos de campo, usa la ruta absoluta. El lanzador asigna a cada kernel su propio directorio de trabajo. Si falta el CSV, el cuaderno explica cómo obtenerlo y omite los cálculos de campo. Los resultados versionados contienen solo diagnósticos agregados.
+Para el cuaderno 07, prepara el CSV según la [ficha del conjunto de datos](../docs/datasets/en/search_phase_iii.md). Configura TW_KEMESS_CSV con su ubicación o usa el nombre indicado en el cuaderno si lo abres directamente en Jupyter. Para ejecutar la suite con los datos de campo, usa la ruta absoluta. El lanzador asigna a cada kernel su propio directorio de trabajo. Si falta el CSV, el cuaderno explica cómo obtenerlo y omite los cálculos de campo. Los resultados versionados contienen solo diagnósticos agregados.
 
 Para los cuadernos 08 y 09 usa Python 3.11 o posterior y una versión de Core con los flujos conectados de terreno, red y radiometría. La versión 1.2.0.post1 de PyPI es anterior a estas funciones. Usa el primer comando para una versión publicada que las incluya o el segundo desde el checkout. Con Core compatible en el entorno del kernel puedes abrir ambos cuadernos directamente en Jupyter. Ambos generan sus entradas sintéticas.
 
@@ -22,7 +22,7 @@ Para los cuadernos 08 y 09 usa Python 3.11 o posterior y una versión de Core co
 
     python -m pip install ".[all]" nbformat nbclient ipykernel
 
-Configura juntos TW_CARSON_OCCUPATIONS_CSV y TW_CARSON_DEM_TIF para la comparación de [Carson Sink](../docs/datasets/usgs_carson_sink.md). Configura TW_HYDRAULIC_RAD_CSV para [Hydraulic](../docs/datasets/nrcan_hydraulic.md). Usa rutas absolutas para los tres archivos. Los cuadernos describen las entradas preparadas y su calibración.
+Configura juntos TW_CARSON_OCCUPATIONS_CSV y TW_CARSON_DEM_TIF para la comparación de [Carson Sink](../docs/datasets/en/usgs_carson_sink.md). Configura TW_HYDRAULIC_RAD_CSV para [Hydraulic](../docs/datasets/en/nrcan_hydraulic.md). Usa rutas absolutas para los tres archivos. Los cuadernos describen las entradas preparadas y su calibración.
 
 Desde la raíz del repositorio, ejecuta el [lanzador de cuadernos](../scripts/run_notebooks.py).
 

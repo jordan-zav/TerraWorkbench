@@ -14,7 +14,7 @@ Use Jupyter with TerraWorkbench Core, independent of QGIS. The synthetic routes 
 8. [Terrestrial station network, Bouguer anomaly and density inversion](08_gravity_network_bouguer_inversion.ipynb)
 9. [Airborne radiometry, IAEA reductions and replayable ternary map](09_radiometry_iaea_ternary.ipynb)
 
-For notebook 07, prepare the CSV as described in the [dataset card](../docs/datasets/search_phase_iii.md). Set TW_KEMESS_CSV to its location or use the filename shown in the notebook when opening it directly in Jupyter. To run the notebook suite with the field data, set TW_KEMESS_CSV to the absolute CSV path before running the command below. The runner gives each kernel its own working directory. Without it, notebook 07 explains how to get the CSV and skips the field calculations. The checked-in results contain aggregate diagnostics only.
+For notebook 07, prepare the CSV as described in the [dataset card](../docs/datasets/en/search_phase_iii.md). Set TW_KEMESS_CSV to its location or use the filename shown in the notebook when opening it directly in Jupyter. To run the notebook suite with the field data, set TW_KEMESS_CSV to the absolute CSV path before running the command below. The runner gives each kernel its own working directory. Without it, notebook 07 explains how to get the CSV and skips the field calculations. The checked-in results contain aggregate diagnostics only.
 
 For notebooks 08 and 09 use Python 3.11+ and a Core build with the connected terrain, network and radiometry features, installed with the terraworkbench[all] extras. The PyPI release 1.2.0.post1 predates these features. Use the first command for a published version with these features or the second from the checkout. With a compatible Core package installed in the kernel environment, you can open the two notebooks directly in Jupyter. Both generate their synthetic inputs.
 
@@ -22,7 +22,7 @@ For notebooks 08 and 09 use Python 3.11+ and a Core build with the connected ter
 
     python -m pip install ".[all]" nbformat nbclient ipykernel
 
-Set TW_CARSON_OCCUPATIONS_CSV and TW_CARSON_DEM_TIF together for the [Carson Sink](../docs/datasets/usgs_carson_sink.md) field comparison. Set TW_HYDRAULIC_RAD_CSV for [Hydraulic](../docs/datasets/nrcan_hydraulic.md). Use absolute paths for all three. The notebooks describe the prepared inputs and calibration.
+Set TW_CARSON_OCCUPATIONS_CSV and TW_CARSON_DEM_TIF together for the [Carson Sink](../docs/datasets/en/usgs_carson_sink.md) field comparison. Set TW_HYDRAULIC_RAD_CSV for [Hydraulic](../docs/datasets/en/nrcan_hydraulic.md). Use absolute paths for all three. The notebooks describe the prepared inputs and calibration.
 
 From the repository root, run the [notebook runner](../scripts/run_notebooks.py).
 

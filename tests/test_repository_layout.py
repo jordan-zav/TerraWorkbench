@@ -55,9 +55,10 @@ def test_installed_ui_paths_find_bundled_resources(tmp_path, monkeypatch):
     spec.loader.exec_module(module)
     assert module.PLUGIN_ROOT == installed / "TerraWorkbench"
     for relative in (
+        "assets/runtime/scene_viewer.html",
         "assets/branding/terraworkbench-logo.png",
         "assets/branding/terraworkbench-icon.png",
-        "docs/handbook/potential_fields_reference_en.md",
+        "docs/handbook/en/potential_fields_reference.md",
         "sample_data/workflows/gravity_layer.json",
         "qgis_plugin/geosoft_bridge.py",
     ):

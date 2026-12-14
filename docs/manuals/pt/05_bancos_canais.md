@@ -14,7 +14,7 @@ O mapa trata tabelas sem canal de linha e tabelas com identificadores de estaç�
 
 ## Primeira base pela interface
 
-Abrir **Bancos de dados…** na Pilha de filtros ou **Bancos de levantamentos…** no menu Raster do QGIS. Se a camada ativa pertence a um levantamento, o explorador seleciona seu banco. Após importar texto ou uma GDB, clicar em **Abrir banco de dados** na barra de mensagens do QGIS para abrir o banco importado na primeira linha. Criar um workspace em uma pasta vazia e revisar o assistente de texto antes de aceitar.
+Abrir **Bancos de dados…** no Fluxo de trabalho TerraWorkbench ou **Bancos de levantamentos…** no menu Raster do QGIS. Se a camada ativa pertence a um levantamento, o explorador seleciona seu banco. Após importar texto ou uma GDB, clicar em **Abrir banco de dados** na barra de mensagens do QGIS para abrir o banco importado na primeira linha. Criar um workspace em uma pasta vazia e revisar o assistente de texto antes de aceitar.
 
 Selecionar um banco abre uma planilha somente leitura com todos os canais. Linha, fiducial ou tempo, X e Y vêm primeiro. Os demais seguem a ordem do banco. Os cabeçalhos mostram as unidades e a dica exibe origem, tipo e versão. A busca e as setas percorrem as linhas na ordem de ocorrência. O papel de linha atribuído tem prioridade sobre a detecção pelo nome. O botão do canal de linha permite alterá-lo. A planilha lê pequenos lotes durante a rolagem. **Todas as linhas** usa páginas e os filtros de visualização existentes.
 
@@ -32,7 +32,7 @@ Selecione um banco e escolha **Banco de dados → Anexar à base atual…**. Rev
 
 No assistente de texto, revise as funções X, Y e linha opcional e escolha o SRC de origem se estiver ausente. Com as coordenadas e o SRC conhecidos, o TerraWorkbench adiciona automaticamente um grupo. A ação **Adicionar levantamento ao mapa…** permite reconstruir o grupo com uma seleção filtrada ou atribuir coordenadas e SRC em um único diálogo.
 
-O grupo inclui Linhas de voo, Linhas de controle quando disponíveis, Limite do levantamento e Amostras. Os rótulos das extremidades aparecem ao aproximar o mapa. Amostras inicia desligada e tem seu próprio limite de escala. Sem canal de linha, são criados apenas Amostras e Limite do levantamento. O GeoPackage é salvo em results do workspace. [Regras de geometria e classificação](../../guides/survey_map_layers.md).
+O grupo inclui Linhas de voo, Linhas de controle quando disponíveis, Limite do levantamento e Amostras. Os rótulos das extremidades aparecem ao aproximar o mapa. Amostras inicia desligada e tem seu próprio limite de escala. Sem canal de linha, são criados apenas Amostras e Limite do levantamento. O GeoPackage é salvo em results do workspace. [Regras de geometria e classificação](../../guides/technical/survey_map_layers.md).
 
 As linhas de voo são cinza-escuro e as de controle são laranja-escuro. Ambas têm halo branco e mostram setas no sentido de aquisição a 1:150.000 ou mais perto. As outras linhas são pontilhadas. O limite tem dois traços, branco e verde-azulado, com um brilho interno que se torna transparente.
 
@@ -52,6 +52,8 @@ A derivação conserva versões de entrada. Se o conteúdo mudou após a revisã
 3. Clique em uma caixa para consultar data e hora, parâmetros, unidades, metadados, saídas e avisos. Abra **Registro** para ler o arquivo associado quando estiver disponível. Use **Ajustar grafo**, o zoom e o arraste do fundo para navegar.
 4. Escolha um canal para seguir sua origem e as operações que consumiram suas versões ou seus derivados. Alterne entre canais para comparar parâmetros e saídas dos fluxos. Para editar ou reutilizar uma receita de canal, use **Pipeline do canal…**.
 
+No TerraWorkbench Desktop, selecione um banco e abra **Grafo de fluxo…** no menu de levantamento. Use o seletor de canais para filtrar a linhagem registrada e selecione um nó para consultar seus parâmetros, saídas e registro, quando disponível.
+
 ## Publicar cálculos externos
 
 publish_channels recebe arrays com o mesmo número de linhas da base, uma unidade por saída, versões exatas dos canais utilizados e procedência com o nome da operação. Os nomes precisam ser novos. As saídas são publicadas juntas em transação; NaN vira nulo, enquanto infinitos ou comprimentos incompatíveis são rejeitados.
@@ -64,7 +66,7 @@ A capacidade total da base difere do limite do filtro por trecho. O filtrado de 
 
 O orçamento de arrays publicados limita seu tamanho float64 combinado; não limita toda a RAM nem inclui buffers do motor. Separar originais de derivados e fazer backup coerente de catálogo e Parquet.
 
-Ver [workspaces](../../guides/survey_workspaces.md), [explorador](../../guides/survey_explorer.md) e [contratos de evidência](../../guides/api_evidence.md).
+Ver [workspaces](../../guides/technical/survey_workspaces.md), [explorador](../../guides/technical/survey_explorer.md) e [contratos de evidência](../../guides/technical/api_evidence.md).
 
 ## Implementação relacionada
 
@@ -125,7 +127,7 @@ Implementação: [survey_compensation](../../../terraworkbench_core/survey_compe
 | Campo / gradiente magnético | nT / nT/m |
 | Gravidade / contraste de densidade de inversão | mGal / g/cm3; campos nomeados kg/m3 mantêm kg/m3 |
 | Suscetibilidade / MVI | suscetibilidade efetiva SI; campos explícitos _a_m em A/m não são intercambiáveis |
-| Direção | graus salvo radianos explícitos; azimute de grade horário do norte de grade; campo/heading geográficos usam norte verdadeiro e conversão explícita por convergência |
+| Direção | Graus, salvo indicação explícita de radianos. O azimute de quadrícula é horário a partir do norte de quadrícula. A direção geográfica e o rumo da plataforma referem-se ao norte verdadeiro, com conversão explícita pela convergência meridiana. |
 | Residual / lag | observado menos previsto; lag positivo toma input(t + lag); falta de suporte permanece null |
 
 Cabeçalhos históricos são preservados; aliases e sidecars de colunas indicam unidades. CRS, offset temporal e datum vertical não são inferidos de magnitudes plausíveis. A profundidade do modelo refere-se ao topo da malha, não ao terreno variável.

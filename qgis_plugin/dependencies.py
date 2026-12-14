@@ -16,13 +16,17 @@ if LOCAL_VENDOR_DIRECTORY.is_dir():
 activate_dependency_path()
 
 
+class HarmonicaUnavailableError(QgsProcessingException):
+    """Harmonica or one of its required imports is unavailable."""
+
+
 def import_harmonica():
     """Import Harmonica only when an algorithm is executed."""
     try:
         import harmonica
     except ImportError as exc:
-        raise QgsProcessingException(
-            "Harmonica is not installed in the Python environment used by QGIS. "
+        raise HarmonicaUnavailableError(
+            "QGIS could not load Harmonica. "
             "Open TerraWorkbench's dependency manager, install the packages listed "
             "in requirements/base.txt, then restart QGIS."
         ) from exc

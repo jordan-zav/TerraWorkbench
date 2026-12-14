@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import sqlite3
 
+from qgis.core import QgsSettings
 from qgis.PyQt.QtCore import QSettings, Qt, QUrl, pyqtSignal
 from qgis.PyQt.QtGui import QDesktopServices, QPixmap
 from qgis.PyQt.QtWidgets import (
@@ -31,6 +32,7 @@ from .i18n import AUTOMATIC_LANGUAGE, language_preference, set_language, text
 from .manual_images import CACHE_LIMIT_MIB, profile_image_cache
 from ..qgis_plugin.metadata_utils import plugin_metadata, plugin_version
 from ..qgis_plugin.qgis_compat import qt_enum
+from ..qgis_plugin.update_check import AUTO_CHECK
 
 
 KEY_OUTPUT = "TerraWorkbench/defaultOutputDirectory"
@@ -96,6 +98,8 @@ class SettingsDialog(QDialog):
         form.addRow(self.confirm_clear)
         self.scientific_tooltips = QCheckBox()
         form.addRow(self.scientific_tooltips)
+        self.auto_updates = QCheckBox()
+        form.addRow(self.auto_updates)
         self.language_note = QLabel()
         form.addRow(self.language_note)
         self.clear_manual_cache = QPushButton()
@@ -295,6 +299,7 @@ class SettingsDialog(QDialog):
         from ..qgis_plugin.processing_history import full_paths
 
         self.history_full_paths.setChecked(full_paths())
+        self.auto_updates.setChecked(QgsSettings().value(AUTO_CHECK, True, type=bool))
         index = self.language_combo.findData(language_preference())
         self.language_combo.setCurrentIndex(max(0, index))
         self.output_directory.setText(
@@ -337,6 +342,7 @@ class SettingsDialog(QDialog):
         self.add_final_result.setChecked(True)
         self.history_full_paths.setChecked(False)
         self.scientific_tooltips.setChecked(True)
+        self.auto_updates.setChecked(True)
         self.geosoft_location.clear()
         self.local_data_location.clear()
 
@@ -352,6 +358,7 @@ class SettingsDialog(QDialog):
         self._settings.setValue(KEY_CONFIRM_CLEAR, self.confirm_clear.isChecked())
         self._settings.setValue(KEY_ADD_RESULT, self.add_final_result.isChecked())
         self._settings.setValue(KEY_TOOLTIPS, self.scientific_tooltips.isChecked())
+        QgsSettings().setValue(AUTO_CHECK, self.auto_updates.isChecked())
         self._settings.setValue(KEY_GEOb, self.geosoft_location.text().strip())
         self._settings.setValue(
             KEY_LOCAL_DATA, self.local_data_location.text().strip()
@@ -361,6 +368,11 @@ class SettingsDialog(QDialog):
 
     def retranslate(self):
         self.setWindowTitle(text("TerraWorkbench — Settings", "TerraWorkbench — Configuración"))
+        standard = QDialogButtonBox.StandardButton
+        self.buttons.button(standard.Save).setText(text("Save", "Guardar", "Salvar"))
+        self.buttons.button(standard.Cancel).setText(text("Cancel", "Cancelar", "Cancelar"))
+        self.buttons.button(standard.RestoreDefaults).setText(text(
+            "Restore Defaults", "Restaurar valores predeterminados", "Restaurar padrões"))
         self.tabs.setTabText(0, text("General", "General"))
         self.tabs.setTabText(1, text("Processing", "Procesamiento"))
         self.tabs.setTabText(2, text("Integrations", "Integraciones"))
@@ -374,6 +386,9 @@ class SettingsDialog(QDialog):
         self.open_inspector.setText(text("Open parameter inspector after adding a filter", "Abrir el inspector de parámetros al añadir un filtro"))
         self.confirm_clear.setText(text("Confirm before clearing the complete stack", "Confirmar antes de borrar toda la pila"))
         self.scientific_tooltips.setText(text("Show scientific tooltips and domain labels", "Mostrar ayudas científicas y etiquetas de dominio"))
+        self.auto_updates.setText(text("Check for TerraWorkbench updates at startup",
+                                       "Buscar actualizaciones de TerraWorkbench al iniciar",
+                                       "Verificar atualizações do TerraWorkbench ao iniciar"))
         self.clear_manual_cache.setText(text(
             "Clear manual image cache", "Vaciar la caché de imágenes del manual",
             "Limpar cache de imagens do manual",

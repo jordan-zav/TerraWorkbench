@@ -2,6 +2,54 @@
 
 [English](../en/29_inversion_viewer.md) · [Español](../es/29_visor_inversiones.md) · [Português](../pt/29_visualizador_inversoes.md)
 
+## Revisar a inversão gravimétrica pequena no QGIS
+
+1. Em **Raster → TerraWorkbench → Visualizador de inversões**, escolhe-se **Escolher resultado de inversão** e carrega-se inversion_model.npz junto de viewer_manifest.json. Também se pode usar o aviso ao terminar o Processamento. Em **Modelo**, confirma-se a propriedade contraste de densidade em g/cm³.
+
+   ![Modelo de densidade salvo no visualizador.](../assets/pt/inv-model-pt.png)
+
+   *Modelo de densidade salvo no visualizador.*
+
+2. Em **Corte**, escolhe-se profundidade abaixo do topo da malha ou elevação absoluta e verifica-se a camada horizontal no mapa. Em **Seção**, informa-se Y e clica-se em **XZ**, ou desenha-se uma linha. O painel vertical usa distância local e elevação física. O exagero visual preserva as elevações exportadas.
+
+   ![Controles do corte horizontal e camada no mapa.](../assets/pt/inv-slice-pt.png)
+
+   *Controles do corte horizontal e camada no mapa.*
+
+   ![Corte vertical e controles da seção.](../assets/pt/inv-section-pt.png)
+
+   *Corte vertical e controles da seção.*
+
+3. Em **Revisar inversão → Diagnósticos**, inspecionam-se RMS ponderado, χ²/N e sua meta, número de iterações e histórico da função objetivo. Uma tarefa pode terminar no limite de iterações antes de ajustar os dados à incerteza informada. Exporta-se a revisão HTML para preservar o diagnóstico e os gráficos.
+
+   ![Diagnóstico de convergência e ajuste da execução concluída.](../assets/pt/inv-review-pt.png)
+
+   *Diagnóstico de convergência e ajuste da execução concluída.*
+
+4. Em **Dados**, **Mostrar observações e resíduos (CSV)** publica as camadas de estações. Com **Selecionar resíduo no mapa**, uma estação mostra a observação, a previsão e o resíduo em mGal. O resíduo é o valor observado menos o previsto.
+
+   ![Estação selecionada na camada de resíduos gravimétricos.](../assets/pt/inv-data-pt.png)
+
+   *Estação selecionada na camada de resíduos gravimétricos.*
+
+5. Em **Transecto**, compara-se o ajuste ao longo de um traçado com o corte do modelo. O [exercício de transecto](../../guides/pt/inversion_transect.md#transecto-e-folha-da-inversão-gravimétrica-pequena) indica as coordenadas, a tolerância e a exportação da folha.
+
+6. Em **Modelo → Ver em 3D**, selecionam-se **Isosuperfícies**, mantêm-se ou ajustam-se os limiares e clica-se em **Ver em 3D**. Em **Seções do volume**, ativam-se os planos de leste, norte ou elevação. A vista ao vivo no QGIS permite girar o modelo. A figura vem da exportação de imagem do TerraWorkbench com a mesma geometria e câmera, pois o quadro nativo Qt3D fica vazio na captura sem tela.
+
+   ![Seleção de isosuperfícies e limiares.](../assets/pt/inv-3d-pt.png)
+
+   *Seleção de isosuperfícies e limiares.*
+
+   ![Representação do TerraWorkbench das isosuperfícies e de dois planos ortogonais. A vista nativa está disponível ao vivo no QGIS.](../assets/pt/inv-isosurfaces-pt.png)
+
+   *Representação do TerraWorkbench das isosuperfícies e de dois planos ortogonais. A vista nativa está disponível ao vivo no QGIS.*
+
+7. Para enviar o modelo, clica-se em **Adicionar à cena 3D integrada** no mesmo diálogo e aguarda-se a confirmação. O modelo deve compartilhar o SRC projetado em metros da cena aberta. Consulte o [guia da cena 3D integrada](../../guides/pt/integrated_3d_scene.md).
+
+   ![Confirmação de que o modelo foi adicionado à cena integrada.](../assets/pt/inv-send-pt.png)
+
+   *Confirmação de que o modelo foi adicionado à cena integrada.*
+
 ## Abrir um resultado
 
 Abra Raster → TerraWorkbench → Visualizador de inversões. Escolha o NPZ da inversão. As novas exportações de Processing de gravidade, magnetismo escalar, MVI e conjunta incluem geometria de células, máscara ativa e viewer_manifest.json junto ao NPZ. Mantenha esses arquivos juntos. A mensagem de conclusão também oferece Abrir no visualizador de inversões. Isso abre o modelo salvo sem repetir a inversão nem alterar os arquivos originais.
@@ -26,7 +74,7 @@ A revisão recupera os metadados salvos e os dados que podem ser derivados do re
 
 Gravidade mostra contraste de densidade em g/cm3. Magnetismo escalar mostra suscetibilidade efetiva em SI. Resultados conjuntos oferecem ambas as propriedades separadamente. MVI oferece amplitude de suscetibilidade equivalente e componentes cartesianas X, Y e Z em SI, além de inclinação e declinação em graus. São propriedades efetivas do modelo sob as hipóteses da inversão.
 
-X é leste da grade, Y norte da grade e Z para cima. A inclinação é positiva para baixo; a declinação é medida no sentido horário a partir do norte da grade em [0, 360). Um vetor nulo tem ângulos indefinidos (NoData); um vetor puramente vertical também tem declinação indefinida. Essas direções referem-se à grade do levantamento e não acrescentam correção de convergência para o norte verdadeiro.
+X aponta para leste, Y para o norte de quadrícula e Z para cima. A inclinação é positiva para baixo; a declinação é medida no sentido horário a partir do norte de quadrícula em [0, 360). Um vetor nulo tem ângulos indefinidos (NoData); um vetor puramente vertical também tem declinação indefinida. Essas direções referem-se à grade do levantamento e não acrescentam correção de convergência para o norte verdadeiro.
 
 ## Cortes horizontais
 
@@ -82,7 +130,7 @@ Carga, comparação e seções executam-se como tarefas canceláveis no plugin; 
 | Campo / gradiente magnético | nT / nT/m |
 | Gravidade / contraste de densidade de inversão | mGal / g/cm3; campos nomeados kg/m3 mantêm kg/m3 |
 | Suscetibilidade / MVI | suscetibilidade efetiva SI; campos explícitos _a_m em A/m não são intercambiáveis |
-| Direção | graus salvo radianos explícitos; azimute de grade horário do norte de grade; campo/heading geográficos usam norte verdadeiro e conversão explícita por convergência |
+| Direção | Graus, salvo indicação explícita de radianos. O azimute de quadrícula é horário a partir do norte de quadrícula. A direção geográfica e o rumo da plataforma referem-se ao norte verdadeiro, com conversão explícita pela convergência meridiana. |
 | Residual / lag | observado menos previsto; lag positivo toma input(t + lag); falta de suporte permanece null |
 
 Cabeçalhos históricos são preservados; aliases e sidecars de colunas indicam unidades. CRS, offset temporal e datum vertical não são inferidos de magnitudes plausíveis. A profundidade do modelo refere-se ao topo da malha, não ao terreno variável.
@@ -91,18 +139,26 @@ Cabeçalhos históricos são preservados; aliases e sidecars de colunas indicam 
 
 Escolha **Ver em 3D** após carregar um resultado. Selecione propriedade, representação e limiar e pressione **Ver em 3D** no diálogo. A câmera nativa do QGIS permite órbita, zoom e deslocamento. O painel adjunto inclui controle do percentil do limiar, opacidade, exagero vertical, seleção de representação e interruptores das camadas disponíveis. As alterações mantêm o canvas nativo e a câmera; a topologia de isosuperfícies é recalculada de forma assíncrona ao alterar o limiar. Propriedades com sinal usam escala divergente; as demais, sequencial. A legenda mostra os limites físicos.
 
-As isosuperfícies aceitam de um a oito limiares separados por vírgulas. Marching cubes interpola uma amostragem regular por célula contenedora em XYZ reais do levantamento, com Z positiva para cima. Somente cubos com oito amostras ativas finitas contribuem; as superfícies podem permanecer abertas junto a células inativas ou limites da malha. Malhas adaptativas são amostradas no espaçamento escolhido. Cubos que intersectam células inativas registradas são excluídos mesmo com espaçamento grosseiro. Isso não acrescenta resolução à inversão nem garante a topologia em escalas menores que uma célula. Limiares fora do intervalo amostrado não produzem superfície.
+As isosuperfícies aceitam de um a oito limiares separados por vírgulas. A amostragem regular usa o valor da célula que contém cada ponto XYZ do levantamento, com Z positiva para cima. O método marching cubes interpola a posição da superfície entre as amostras. Somente cubos com oito amostras ativas finitas contribuem; as superfícies podem permanecer abertas junto a células inativas ou limites da malha. Malhas adaptativas são amostradas no espaçamento escolhido. Cubos que intersectam células inativas registradas são excluídos mesmo com espaçamento grosseiro. Isso não acrescenta resolução à inversão nem garante a topologia em escalas menores que uma célula. Limiares fora do intervalo amostrado não produzem superfície.
 
 Os centros de voxels mostram células ativas com valor maior ou igual ao primeiro limiar, como cubos do tamanho visual escolhido. O passo entre células segue sua ordem armazenada; se o máximo ainda for excedido, índices equidistantes impõem o limite explícito. O diálogo informa quantidades elegíveis e exibidas. As setas MVI usam o limiar e as cores de amplitude; a direção segue X/Y/Z armazenados e o comprimento é amplitude vezes escala vetorial em m/SI. As pontas indicam a direção positiva do vetor. São vetores de suscetibilidade efetiva, não vetores de campo medidos.
 
 O exagero vertical escala a Z visual em torno do centro vertical da malha. Cada GeoPackage persistente contém camadas canônicas terminadas em _xyz com elevações originais e camadas separadas _display para a cena. As camadas visuais registram escala, pivô e fonte canônica como propriedades; não interprete sua Z exagerada como elevação do terreno. A opacidade controla superfícies e o tamanho de voxel controla os cubos. A caixa mostra os limites da malha. A topografia registrada é triangulada quando existe; resultados históricos sem XYZ do terreno não inventam terreno a partir dos receptores. Incluir seção horizontal ativa adiciona um plano colorido na elevação atual (até 100 amostras no maior eixo horizontal).
 
-O cálculo e a gravação GeoPackage rodam em tarefa cancelável. O cancelamento é cooperativo entre chamadas nativas limitadas. Limites: dois milhões de amostras regulares, 100000 triângulos de isosuperfície, 20000 células exibidas e 20000 pontos de terreno. Aumente espaçamento ou passo para malhas grandes. Fontes da cena e QML ficam em viewer-sections junto ao resultado e são restaurados com as camadas do projeto; salve o projeto QGIS para preservar sua vista 3D nativa. Mantenha GeoPackage, projeto e resultado juntos ao movê-los. Declare explicitamente um SRC projetado em metros.
+O cálculo e a gravação GeoPackage rodam em tarefa cancelável. O cancelamento é cooperativo entre chamadas nativas limitadas. Limites: dois milhões de amostras regulares, 100000 triângulos de isosuperfície, 20000 células exibidas e 20000 pontos de terreno. Aumente espaçamento ou passo para malhas grandes. As fontes da cena e os QML ficam em viewer-sections junto ao resultado. O projeto QGIS preserva as camadas exportadas, e a vista 3D nativa é reconstruída no visualizador após a reabertura. Ao mover a análise, conservam-se juntos o GeoPackage, o projeto e o resultado. Declare explicitamente um SRC projetado em metros.
 
 ![Cena nativa QGIS 3D de inversão](../assets/pt/inversion_3d.png)
 
 Cena nativa QGIS 3D renderizada por API com perfil isolado. Esta verificação de software não demonstra recuperação geológica nem usabilidade manual.
 
+
+A caixa de referência 3D mostra coordenadas leste e norte projetadas em metros, elevação ou profundidade abaixo do topo da malha e uma seta que indica o norte de quadrícula. **Fundo** oferece **Escuro** e **Branco de publicação**. A captura exporta um PNG com a pose ativa da câmera, as escalas físicas de cores e o exagero de visualização.
+
+Pela API do visualizador 3D, um raster escalar da mesma área e no SRC do modelo pode ser sobreposto ao terreno registrado com escala de cores independente e curvas de nível opcionais. A sobreposição usa o terreno onde as células válidas e o terreno coincidem, preservando as lacunas. A sobreposição e o exagero vertical atuam na visualização. As coordenadas e os valores da inversão preservam sua escala original.
+
+Módulos de origem · [inversion_cartography](../../../terraworkbench_core/inversion_cartography.py).
+
+O [módulo de estilo de raster](../../../terraworkbench_core/scene_raster_style.py) calcula o realce de cores e o sombreamento para a [cena 3D integrada](../../guides/pt/integrated_3d_scene.md).
 
 ## Exploração interativa e exportações
 
@@ -114,7 +170,7 @@ Mova o cursor sobre mapa ou seção para ler X, Y, Z do levantamento e a proprie
 
 Cor oferece rampas geofísica, sequencial e divergente, opacidade, histograma por número de células e limites dos percentis 2–98 %. A escala logarítmica mostra valores positivos; zero e negativos ficam fora do intervalo exibido. O histograma conta células, não volume. Componentes MVI com sinal mantêm limites simétricos. Esses controles alteram apenas a apresentação; não modificam valores de inversão salvos.
 
-Em 3D, escolha X, Y ou Z para o plano de corte móvel. A posição aparece imediatamente em metros, mesmo antes de movê-lo. Barras aparecem apenas para camadas de modelo e seção visíveis. O terreno sombreado tem mais contraste no fundo escuro. Vistas superior, norte, leste e isométrica e Redefinir câmera restauram enquadramentos conhecidos. A escala é avaliada no alvo da câmera e é aproximada em perspectiva. Capturar imagem 3D salva pixels Qt3D nativos, barras visíveis e escala aproximada. A captura anotada usa vínculos PyQt3D compatíveis; sem eles abre a exportação nativa do QGIS. A geometria canônica _xyz permanece intacta. O plano móvel é transitório. As atualizações conservam provedores anteriores até os carregadores nativos terminarem para fechar com segurança cortes móveis e mudanças de representação.
+Em 3D, escolha X, Y ou Z para o plano de corte móvel. A posição aparece imediatamente em metros, mesmo antes de movê-lo. Barras aparecem apenas para camadas de modelo e seção visíveis. O terreno sombreado tem mais contraste no fundo escuro. Vistas superior, norte, leste e isométrica e Redefinir câmera restauram enquadramentos conhecidos. A escala é avaliada no alvo da câmera e é aproximada em perspectiva. **Capturar imagem 3D** exporta um PNG que desenha as camadas visíveis com a projeção da câmera ativa e as funções de transferência de cor. Inclui as barras visíveis e a escala aproximada no alvo da câmera. A geometria canônica _xyz permanece intacta. O plano móvel é transitório. As atualizações conservam provedores anteriores até os carregadores nativos terminarem para fechar com segurança cortes móveis e mudanças de representação.
 
 ![Controles de cor e histograma da propriedade](../assets/pt/inversion_color.png)
 
@@ -129,7 +185,7 @@ As capturas usam o resultado salvo de demonstração Cottonwood de 50 m. Fonte: 
 [Profundidade de fontes e layouts de campanha](30_interpretacao_mapas.md)
 
 
-Cada seção é limitada a dois milhões de pixels antes da alocação; Pixel spacing ou RESOLUTION do Processing podem ser aumentados explicitamente. Amostragem mais grossa seleciona a célula contenedora sem interpolar.
+Cada seção é limitada a dois milhões de pixels antes da alocação. É possível aumentar o espaçamento entre pixels no visualizador ou pelo parâmetro RESOLUTION no Processamento. O valor de cada amostra corresponde à célula que contém o ponto.
 
 
 A opacidade do terreno começa em 45 % e tem controle próprio, independente da opacidade do modelo. Ela é mantida ao alternar isosuperfícies, voxels e setas MVI. Sem terreno registrado, o controle desabilitado explica a causa. Controles desabilitados de paleta, logaritmo e vetores também explicam seus requisitos de propriedade ou representação. A unidade de cada barra aparece acima da paleta; abaixo ficam apenas marcas arredondadas e separadas, incluindo zero em intervalos com sinal. Os limites exatos continuam disponíveis nos controles e na dica.
@@ -146,3 +202,28 @@ A comparação preserva a paleta escolhida, as classes externas do GeoRamp, a op
 
 
 O projeto QGIS conserva o modelo, as camadas exportadas da cena e as seções 2D. As janelas 3D nativas do TerraWorkbench pertencem à sessão e são omitidas ao salvar: após reabrir, abre-se o Visualizador de inversões e escolhe-se Ver em 3D para reconstruir uma vista nativa sob demanda. Isso evita a restauração insegura de fontes vetoriais nativas no QGIS 3.44.12. Projetos existentes com vistas TerraWorkbench serializadas devem ser salvos como uma nova revisão com essas vistas fechadas antes de reabrir o visualizador; o projeto original é preservado.
+
+### Seções do volume e cena integrada
+
+Em **Ver em 3D → Seções do volume**, podem-se ativar cortes independentes em X, Y e Z, conservar um lado de cada plano ou desenhar uma cortina vertical a partir de um traçado no mapa. A prancha da cortina oferece exportação PNG e CSV com coordenadas físicas. [Planos e cortinas](../../guides/pt/inversion_transect.md#planos-e-cortinas-no-visualizador-3d)
+
+[Visualizar e enviar o modelo](../../guides/pt/integrated_3d_scene.md)
+
+## Sondagens, levantamentos e terreno
+
+Em **Ver em 3D → Sondagens e contexto**, aparecem o estado de cada complemento externo e um link para seu site ou página no QGIS. O botão secundário abre o Gerenciador de Complementos do QGIS.
+
+- **OpenLog** é um complemento externo para gestão e visualização de sondagens. A edição Community é de código aberto e os recursos Premium são opcionais. O assistente de cena sugere o mapeamento de arquivos tabulares e oferece acesso às ações de importação que encontrar no complemento instalado. Em seguida, selecionam-se os traçados ou os intervalos disponibilizados como camadas vetoriais com Z. Também se pode abrir um GeoPackage com essas geometrias no QGIS e selecioná-lo no visualizador. [Site do OpenLog](https://apeiron.technology/openlog/) · [Licença](https://gitlab.com/geolandia/openlog/openlog-qgis-plugin/-/blob/main/LICENSE)
+- **Geoscience** é um complemento externo de código aberto. O comando **Desurvey Holes** calcula a trajetória a partir da boca do furo e das medições de desvio. Adicionam-se ao projeto os traçados e os resultados de intervalos ou pontos com Z. [Página do Geoscience](https://plugins.qgis.org/plugins/geoscience/) · [Manual do Geoscience](https://spatialintegration.com/help/geoscience/)
+
+Em **Camada do projeto**, seleciona-se uma camada de curvas, linhas ou pontos. São aceitas geometrias multipartes. O **Campo numérico de cor** fornece uma barra de cores própria. Seleciona-se **Adicionar camada**. **Cor única** aplica uma cor fixa. Valores ausentes no campo de cor são desenhados com a cor da extremidade inferior da escala. Para estações ou linhas de voo já importadas, usa-se o Z da geometria ou um **Campo de elevação (m)** com a cota absoluta. Em uma linha 2D, o campo atribui a mesma cota a toda a feição. São aceitas até oito camadas vetoriais, com 20.000 partes e 100.000 vértices por camada.
+
+Seleciona-se um raster de elevação em **MDE (banda 1, m)**. São amostrados até 48 × 48 nós na área do modelo e são omitidas as células com amostras ausentes. Pode-se selecionar um **Raster para sobreposição (banda 1)** e declarar as suas unidades. A sobreposição usa o MDE escolhido ou o terreno registrado no resultado. XY é reprojetado para o SRC do modelo e as elevações fornecidas são preservadas. São necessárias cotas em metros, com Z para cima, e referências verticais compatíveis entre as fontes e o modelo.
+
+![Sondagens, linha de voo e MDE sintéticos com isosuperfícies de densidade](../../guides/images/contexto-3d-sintetico-pt.png)
+
+## Exportação de blocos e isosuperfícies
+
+Em **Exportar blocos (CSV)**, são gravadas todas as células ativas com valor finito para a propriedade selecionada, na ordem do modelo. As sete colunas são **x, y, z, dx, dy, dz, valor**. XYZ é o centro do bloco e as dimensões são as larguras completas. Em **Exportar isosuperfícies (OBJ)**, são gravados os triângulos das isosuperfícies calculadas na cena, agrupados por nível. Gera-se a representação de isosuperfícies antes de exportar OBJ.
+
+Cada exportação produz um arquivo associado **.csv.json** ou **.obj.json** com o SRC, as unidades, a propriedade, a referência vertical declarada e os metadados do formato. As duas exportações preservam as coordenadas originais com exagero vertical de 1×. O JSON também registra o exagero do visualizador. A captura PNG informa o exagero aplicado à cena.

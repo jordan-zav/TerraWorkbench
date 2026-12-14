@@ -2,7 +2,7 @@
 
 [English](README.md) · [Español](README.es.md) · [Português](README.pt.md)
 
-[Início rápido do Desktop: wheels locais, mapa CC0, seleção vinculada e exportação PNG](../desktop/QUICKSTART.pt.md).
+[Início rápido do Desktop: wheels locais, mapa CC0, seleção vinculada, exportação PNG e editor de grafos](../desktop/QUICKSTART.pt.md).
 
 Instalação do Desktop independente (compilação local, sem QGIS): [English](../desktop/INSTALL.md) · [Español](../desktop/INSTALL.es.md) · [Português](../desktop/INSTALL.pt.md).
 
@@ -16,10 +16,15 @@ Instalação do Desktop independente (compilação local, sem QGIS): [English](.
 | Gravimetria terrestre e inversão 3D | [Carson Sink CG-5 / USGS 3DEP](guides/en/carson_sink_gravity.md) | [Carson Sink CG-5 / USGS 3DEP](guides/es/carson_sink_gravity.md) | [Carson Sink CG-5 / USGS 3DEP](guides/pt/carson_sink_gravity.md) |
 | Espectrometria gama aérea e mapa ternário RGBA | [NRCan Hydraulic / GSI Tellus A9](guides/en/hydraulic_radiometry.md) | [NRCan Hydraulic / GSI Tellus A9](guides/es/hydraulic_radiometry.md) | [NRCan Hydraulic / GSI Tellus A9](guides/pt/hydraulic_radiometry.md) |
 | Python e CLI sem QGIS | [Headless workflows](guides/en/headless_python_cli.md) | [Flujos sin QGIS](guides/es/headless_python_cli.md) | [Fluxos sem QGIS](guides/pt/headless_python_cli.md) |
+| MDE do levantamento | [Survey DEM and Copernicus check](guides/en/integrated_3d_scene.md#survey-dem-and-copernicus-check) | [DEM del levantamiento y control Copernicus](guides/es/integrated_3d_scene.md#dem-del-levantamiento-y-control-copernicus) | [MDE do levantamento e controle Copernicus](guides/pt/integrated_3d_scene.md#mde-do-levantamento-e-controle-copernicus) |
+| Mapas geofísicos e terreno Copernicus | [Geophysical grids and Copernicus DEM](guides/en/integrated_3d_scene.md#geophysical-grids-and-a-dem-for-the-area) | [Grillas geofísicas y DEM Copernicus](guides/es/integrated_3d_scene.md#grillas-geofísicas-y-dem-del-área) | [Grades geofísicas e MDE Copernicus](guides/pt/integrated_3d_scene.md#grades-geofísicas-e-mde-da-área) |
+| Exportação 3D | [Share the scene](guides/en/integrated_3d_scene.md#share-the-scene) | [Compartir la escena](guides/es/integrated_3d_scene.md#compartir-la-escena) | [Compartilhar a cena](guides/pt/integrated_3d_scene.md#compartilhar-a-cena) |
+| Interpretação 3D | [Interpret the scene](guides/en/integrated_3d_scene.md#interpret-the-scene) | [Interpretar la escena](guides/es/integrated_3d_scene.md#interpretar-la-escena) | [Interpretar a cena](guides/pt/integrated_3d_scene.md#interpretar-a-cena) |
+| Avisos de atualização | [Update notices](manuals/en/02_installation.md#update-notices) | [Avisos de actualización](manuals/es/02_instalacion.md#avisos-de-actualización) | [Avisos de atualização](manuals/pt/02_instalacao.md#avisos-de-atualização) |
 | 3. Consultar uma ferramenta | [Tool reference](guides/en/tool_reference.md) | [Referencia de herramientas](guides/es/tool_reference.md) | [Referência de ferramentas](guides/pt/tool_reference.md) |
 | 4. Ler o manual completo | [Manual](manuals/en/README.md) | [Manual](manuals/es/README.md) | [Manual](manuals/pt/README.md) |
 
-[Cadernos Python](../notebooks/README.pt.md) · [Manual prático](handbook/README.pt.md) · [API do núcleo e referência de métodos](reference/README.md)
+[Cadernos Python](../notebooks/README.pt.md) · [Manual prático](handbook/pt/README.md) · [API do núcleo e referência de métodos](reference/README.md)
 
 O manual completo de 31 capítulos abrange importação, processamento, inversão, incerteza, a interface do QGIS e as APIs do núcleo. O manual prático reúne fichas breves de métodos em português, inglês e espanhol.
 
@@ -27,23 +32,23 @@ O manual completo de 31 capítulos abrange importação, processamento, inversã
 - [Referência](reference/README.md) de contratos de métodos, APIs geradas e catálogos do QGIS.
 - [Validação](validation/README.md) com relatórios, resumos públicos legíveis por máquina e registros autorizados de campanhas.
 - [Pesquisa](research/README.md) com propostas e escopo experimental, separado das capacidades validadas.
-- [Dados públicos de referência](datasets/README.pt.md)
-  - [Search Phase III / Kemess](datasets/search_phase_iii.pt.md)
-  - [Carson Sink CG-5 / USGS 3DEP](datasets/usgs_carson_sink.pt.md)
-  - [NRCan Hydraulic](datasets/nrcan_hydraulic.pt.md)
-  - [GSI Tellus A9](datasets/gsi_tellus_a9.pt.md)
+- [Dados públicos de referência](datasets/pt/README.md)
+  - [Search Phase III / Kemess](datasets/pt/search_phase_iii.md)
+  - [Carson Sink CG-5 / USGS 3DEP](datasets/pt/usgs_carson_sink.md)
+  - [NRCan Hydraulic](datasets/pt/nrcan_hydraulic.md)
+  - [GSI Tellus A9](datasets/pt/gsi_tellus_a9.md)
   - [NRCan Toodoggone](https://open.canada.ca/data/en/dataset/64d48f52-6552-53c0-a471-796c28da87f9)
-  - [Gravimetria terrestre da África Austral](datasets/southern_africa_gravity.pt.md)
+  - [Gravimetria terrestre da África Austral](datasets/pt/southern_africa_gravity.md)
 - [Informações legais](legal/README.md) com avisos de terceiros.
 
 O [mapa de migração de caminhos](path_migrations.json) registra os locais anteriores. Os relatórios preservam seu idioma histórico e o escopo declarado. As contagens de testes correspondem à data de execução.
 
 | Área | Documentos |
 | --- | --- |
-| Estrutura e contribuições ao repositório | [Estrutura do repositório](guides/repository_structure.md) |
-| Motor independente e API | [Núcleo científico](guides/scientific_core.md), [escopo do núcleo](research/core_expansion_implementation.md), [fluxos com tipos explícitos](guides/core_workflows.md), [aquisição independente](guides/standalone_acquisition.md) |
-| Dados e importação de levantamentos | [Espaços de trabalho](guides/survey_workspaces.md), [explorador de levantamentos](guides/survey_explorer.md), [processamento básico](guides/basic_processing_migration.md), [interpolação](reference/methods/interpolation_methods.md) |
-| Interface do QGIS | [Bancada de trabalho](guides/geophysical_workbench_gui.md), [localização](guides/localization.md), [capturas e evidências da API Python](guides/api_evidence.md) |
+| Estrutura e contribuições ao repositório | [Estrutura do repositório](guides/technical/repository_structure.md) |
+| Motor independente e API | [Núcleo científico](guides/technical/scientific_core.md), [escopo do núcleo](research/core_expansion_implementation.md), [fluxos com tipos explícitos](guides/technical/core_workflows.md), [aquisição independente](guides/technical/standalone_acquisition.md) |
+| Dados e importação de levantamentos | [Espaços de trabalho](guides/technical/survey_workspaces.md), [explorador de levantamentos](guides/technical/survey_explorer.md), [processamento básico](guides/technical/basic_processing_migration.md), [interpolação](reference/methods/interpolation_methods.md) |
+| Interface do QGIS | [Bancada de trabalho](guides/technical/geophysical_workbench_gui.md), [localização](guides/technical/localization.md), [capturas e evidências da API Python](guides/technical/api_evidence.md) |
 | Campos potenciais | [Componentes magnéticas](reference/methods/magnetic_component_api.md), [fontes compactas](reference/methods/compact_magnetics.md), [propriedades aparentes](reference/methods/apparent_properties.md), [terreno](reference/methods/adaptive_terrain.md), [isostasia](reference/methods/isostasy.md) |
 | Radiometria calibrada, gravimetria de perfis e geoestatística | [Extensões 2D, contratos e validação](validation/reports/2d_extensions.md) |
 | Ampliação da inversão 3D | [Armazenamento sem matriz explícita, artefatos conjuntos e incerteza linear](validation/reports/inversion3d_extensions.md) |
@@ -58,11 +63,11 @@ O [mapa de migração de caminhos](path_migrations.json) registra os locais ante
 | Validação da recuperação geológica | [Informação espacial a priori explícita, métricas dos corpos e campanha congelada com várias geometrias](validation/reports/voxel_recovery_validation.md) |
 | Compatibilidade de receitas de regularização | [Gradientes físicos e diferenças normalizadas entre células](reference/methods/regularization_conventions.md) |
 | Interpretação estrutural | [Atributos](reference/methods/structural_attributes.md), [profundidade das fontes](reference/methods/source_depth.md) |
-| Inversão | [Controles independentes do QGIS](guides/standalone_inversion.md), [validação](validation/reports/inversion_validation.md), [comparação pública de referência](validation/reports/public_inversion_benchmark.md), [resolução](validation/reports/inversion_convergence_resolution.md), [outros métodos](validation/reports/inversion_methods_validation.md) |
+| Inversão | [Controles independentes do QGIS](guides/technical/standalone_inversion.md), [validação](validation/reports/inversion_validation.md), [comparação pública de referência](validation/reports/public_inversion_benchmark.md), [resolução](validation/reports/inversion_convergence_resolution.md), [outros métodos](validation/reports/inversion_methods_validation.md) |
 | Polarização induzida dispersiva e empilhada | [Cole-Cole e controles da MVI](reference/methods/dispersive_ip_mvi.md), [históricos de corrente](reference/methods/ip_current_history.md), [empilhamento explícito](reference/methods/ip_stacking.md) |
 | Controle de qualidade e linhas de pesquisa | [Campanha pública de processamento](validation/reports/public_processing_benchmark.md), [verificações numéricas e de capacidade](validation/reports/numerical_capacity_validation.md), [auditoria de sobreposição do processamento](validation/reports/processing_overlap_audit.md), [escopo da pesquisa](research/geophysics_expansion.md), [catálogo de linhas candidatas](research/geophysics_backlog.json) |
 
-A [base de conhecimento](handbook/README.pt.md) documenta a fonte e o manifesto de citações do manual prático. As evidências originais dos relatórios permanecem no local registrado. Levantamentos privados ficam fora desta documentação.
+A [base de conhecimento](handbook/pt/README.md) documenta a fonte e o manifesto de citações do manual prático. As evidências originais dos relatórios permanecem no local registrado. Levantamentos privados ficam fora desta documentação.
 
 Visualizador de inversões · [English](manuals/en/29_inversion_viewer.md) · [Español](manuals/es/29_visor_inversiones.md) · [Português](manuals/pt/29_visualizador_inversoes.md).
 
@@ -74,4 +79,4 @@ O pacote de reprodução de inversões da versão 1.1.0 é distribuído separada
 
 ## Notas da versão
 
-[TerraWorkbench 1.3.0](releases/1.3.0.pt.md) · [TerraWorkbench 1.2.0](releases/1.2.0.md).
+[Notas de versão](releases/README.md)

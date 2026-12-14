@@ -20,7 +20,7 @@ The vertical derivative requires the API's vertical convention. Do not transfer 
 
 Figure 3. An artificial periodic signal with two wavelengths. Markers show the transfer measured after processing with Core functions; the curves are not a survey or an independent engine comparison.
 
-The Filter Stack group describes the purpose. The domain in each filter's help describes its implementation. Wavelength filters include Gaussian high-pass, Butterworth, cosine roll-off and ideal band filters. Directional cosine and decorrugation are also Fourier operations. FFT continuation uses a plane-to-plane transfer, while equivalent-source continuation fits a physical model. Regional–residual separation includes Gaussian regional, field minus upward continuation, and matched filtering.
+The TerraWorkbench Workflow group describes the purpose. The domain in each filter's help describes its implementation. Wavelength filters include Gaussian high-pass, Butterworth, cosine roll-off and ideal band filters. Directional cosine and decorrugation are also Fourier operations. FFT continuation uses a plane-to-plane transfer, while equivalent-source continuation fits a physical model. Regional–residual separation includes Gaussian regional, field minus upward continuation, and matched filtering.
 
 The unified UC — Upward continuation starts at height 100. Regional — Gaussian low-pass starts at wavelength 1000. Residual — Field minus upward continuation starts at height 500. All three parameters use CRS units and are editable. Saved MAG/GRAV Processing IDs keep their omitted defaults: 500 for continuation and 5000 for the GRAV regional. Explicitly saved settings still take precedence.
 
@@ -38,7 +38,7 @@ Downward continuation increasingly amplifies short wavelengths and is unstable w
 
 The input window is cached across parameter edits. Changing the extent, band, source or file timestamp invalidates that single-window cache.
 
-Enable Live preview in the Filter Stack. Edits and map navigation debounce for 300 ms; one background worker cancels obsolete requests and publishes only the newest result. A single temporary Preview layer represents the stack through the selected filter. F6 toggles before/after. Disabling preview or closing the dock removes it. Apply executes the entire stack at native resolution with provenance.
+Enable Live preview in the TerraWorkbench Workflow. Edits and map navigation debounce for 300 ms; one background worker cancels obsolete requests and publishes only the newest result. A single temporary Preview layer represents the stack through the selected filter. F6 toggles before/after. Disabling preview or closing the dock removes it. Apply executes the entire stack at native resolution with provenance.
 
 The preview reads the visible extent with a 50% observation margin on each side, clipped to the source, at screen resolution (visible side capped at 512 samples). FFT filters retain their reflection/taper settings; other stacks receive an additional reflected and tapered margin. Regional wavelengths, sharp cutoffs and unstable RTP can require observations beyond the window. Compare the native result before interpretation.
 
@@ -48,7 +48,7 @@ radial_power_spectrum and spectral_analysis offer PSDs, binning and depth fits. 
 
 matched_layer_filters, Wiener and coherence/admittance use prescribed models, noise or layers; they do not independently discover correct geometry. Historical preparation helpers retain recipe compatibility; their names do not prove equivalence with other software.
 
-See [spectral analysis and scope](../../research/core_expansion_implementation.md), [radial filters](../../reference/methods/magnetic_component_api.md) and the [practical handbook](../../handbook/handbook_en.md).
+See [spectral analysis and scope](../../research/core_expansion_implementation.md), [radial filters](../../reference/methods/magnetic_component_api.md) and the [practical handbook](../../handbook/en/handbook.md).
 
 ## Related implementation
 

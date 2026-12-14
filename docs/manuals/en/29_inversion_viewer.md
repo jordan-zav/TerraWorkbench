@@ -2,6 +2,54 @@
 
 [English](../en/29_inversion_viewer.md) · [Español](../es/29_visor_inversiones.md) · [Português](../pt/29_visualizador_inversoes.md)
 
+## Review the small gravity run in QGIS
+
+1. **Raster → TerraWorkbench → Inversion viewer** opens the panel. **Choose inversion result** loads inversion_model.npz beside viewer_manifest.json. The offer after Processing completes opens the same result. **Model** displays density contrast in g/cm³.
+
+   ![Saved density model in the viewer.](../assets/en/inv-model-en.png)
+
+   *Saved density model in the viewer.*
+
+2. **Slice** accepts depth below the mesh top or absolute elevation and adds the horizontal slice to the map. **Section** accepts Y and **XZ** for a perpendicular cut or a drawn line for a custom section. The vertical panel uses local distance and physical elevation. Display exaggeration does not change exported elevations.
+
+   ![Horizontal slice controls and the map layer.](../assets/en/inv-slice-en.png)
+
+   *Horizontal slice controls and the map layer.*
+
+   ![Vertical section and cut controls.](../assets/en/inv-section-en.png)
+
+   *Vertical section and cut controls.*
+
+3. **Review inversion → Diagnostics** shows weighted RMS, χ²/N and its target, iteration count and recorded objective history. A completed task can reach its iteration limit before fitting the data to the stated uncertainty. The HTML export preserves the diagnostics and plots.
+
+   ![Convergence and fit diagnostics from the completed run.](../assets/en/inv-review-en.png)
+
+   *Convergence and fit diagnostics from the completed run.*
+
+4. In **Data**, **Show observations and residuals (CSV)** publishes the station layers. With **Pick residual on map**, a station shows its observed value, prediction and residual in mGal. The residual is observed minus predicted.
+
+   ![A station selected in the gravity residual layer.](../assets/en/inv-data-en.png)
+
+   *A station selected in the gravity residual layer.*
+
+5. **Transect** displays the fit along a trace above the section. The [transect exercise](../../guides/en/inversion_transect.md#transect-and-section-sheet-from-the-small-gravity-run) gives the coordinates, tolerance and section-sheet export.
+
+6. In **Model → View in 3D**, **Isosurfaces** accepts the proposed thresholds or custom values. **View in 3D** opens the native view. **Volume sections** controls easting, northing and elevation planes. The live QGIS view supports rotating the model. The figure uses TerraWorkbench’s scene image export from the same geometry and camera because the native Qt3D framebuffer is blank in a headless capture.
+
+   ![Isosurface selection and thresholds.](../assets/en/inv-3d-en.png)
+
+   *Isosurface selection and thresholds.*
+
+   ![TerraWorkbench’s rendering of the isosurfaces and two orthogonal planes. The native view is available live in QGIS.](../assets/en/inv-isosurfaces-en.png)
+
+   *TerraWorkbench’s rendering of the isosurfaces and two orthogonal planes. The native view is available live in QGIS.*
+
+7. **Add to integrated 3D scene** in the same dialog sends the selected representation and displays a confirmation. The model must share the projected metric CRS of the open scene. See the [integrated 3D scene guide](../../guides/en/integrated_3d_scene.md).
+
+   ![The same dialog confirms that the model was added to the integrated scene.](../assets/en/inv-send-en.png)
+
+   *The same dialog confirms that the model was added to the integrated scene.*
+
 ## Open a result
 
 Open Raster → TerraWorkbench → Inversion viewer. Choose the inversion NPZ. New gravity, scalar magnetic, MVI and joint Processing exports include cell geometry, the active mask and a viewer_manifest.json beside the NPZ. Keep these files together. The completion message also offers Open in inversion viewer. This opens the saved model without rerunning an inversion or changing its source files.
@@ -10,7 +58,7 @@ An old NPZ containing only model and active cannot reconstruct its mesh or coord
 
 ## Review fit and compare variants
 
-After a run, the completion message reports the fit target and whether the iteration cap was reached. Open the result and choose **Review inversion** for the full record. WRMS is the RMS of the residuals divided individually by their standard deviations. The displayed χ is WRMS squared, or mean squared standardized residual, and is compared with the displayed target. Joint results report gravity and magnetics separately and also show the solver's separate joint convergence status. A run can reach the iteration cap and still meet the fit target.
+After a run, the completion message reports the fit target and whether the iteration cap was reached. Open the result and choose **Review inversion** for the full record. WRMS is the RMS of the residuals divided individually by their standard deviations. The displayed χ is WRMS squared, or mean squared standardised residual, and is compared with the displayed target. Joint results report gravity and magnetics separately and also show the solver's separate joint convergence status. A run can reach the iteration cap and still meet the fit target.
 
 Check the standard deviations used (minimum, median and maximum), input handling for a regional or median, terrain, active-cell sizes, requested depth, vertical mesh span and property bounds. Processing fits the values supplied by the selected input field. If a regional or median was removed upstream, consult the input's provenance. Core exports can record supplied regional predictions. Historical results may have missing metadata.
 
@@ -46,7 +94,7 @@ Display magnification uses bilinear resampling only; exported cells retain their
 
 ## Colors and data checks
 
-Automatic color limits use percentiles 2–98 % of the complete finite property model, preserving one range across depths. Signed MVI X/Y/Z use ±P98 of absolute values; the sign population does not bias the bound. Outliers remain visible with saturated endpoint colors. The 2–98 % button restores this default. Comparison uses pooled complete models for a common robust range. Map, vertical section, 3D voxels, 3D section and legends share one ramp, physical range, log setting and opacity. The default is perceptually sequential for susceptibility and amplitude; signed MVI components use a zero-centered diverging RdBu ramp. Density uses a symmetric diverging default. The geophysical rainbow remains an option. Clear Automatic color limits to enter minimum and maximum, or use 2–98 % or drag the orange histogram limits. The compact Color tab keeps the main controls and histogram visible at the default dock size. Equal-valued models receive a tiny display-only interval. Labels use three significant digits and round interior ticks; saved values and CSV exports retain full precision. QML styles remain beside the GeoTIFFs.
+Automatic color limits use percentiles 2–98 % of the complete finite property model, preserving one range across depths. Signed MVI X/Y/Z use ±P98 of absolute values; the sign population does not bias the bound. Outliers remain visible with saturated endpoint colours. The 2–98 % button restores this default. Comparison uses pooled complete models for a common robust range. Map, vertical section, 3D voxels, 3D section and legends share one ramp, physical range, log setting and opacity. The default is perceptually sequential for susceptibility and amplitude; signed MVI components use a zero-centred diverging RdBu ramp. Density uses a symmetric diverging default. The geophysical rainbow remains an option. Clear Automatic color limits to enter minimum and maximum, or use 2–98 % or drag the orange histogram limits. The compact Color tab keeps the main controls and histogram visible at the default dock size. Equal-valued models receive a tiny display-only interval. Labels use three significant digits and round interior ticks; saved values and CSV exports retain full precision. QML styles remain beside the GeoTIFFs.
 
 The map and vertical section each display a color bar using the same transfer function. Signed MVI limits remain symmetric even when edited. XZ and YZ show distance from the start of the section and absolute elevation in metres; drawn sections use cumulative distance. Fit section to panel fits the model bounds by default and displays the resulting vertical exaggeration. Edit the exaggeration to use a fixed value; reactivate automatic fitting to follow panel resizing. The private display grid stretches only visual Z. Probes and exported GeoTIFF/CSV retain physical elevation.
 
@@ -89,19 +137,27 @@ Historical column names are preserved; display aliases and column sidecars carry
 
 ## Native QGIS 3D view
 
-Choose **View in 3D** after loading a result. Select a property, representation and threshold, then press **View in 3D** in the dialog. The native QGIS camera supports orbit, zoom and pan. Its companion dock provides a threshold percentile slider, opacity, vertical exaggeration, representation selection and visibility switches for the available scene layers. Changes retain the native canvas and camera; isosurface topology is recomputed asynchronously when the threshold changes. Signed properties use a diverging scale; other properties use a sequential scale. The color legend shows the physical limits.
+Choose **View in 3D** after loading a result. Select a property, representation and threshold, then press **View in 3D** in the dialog. The native QGIS camera supports orbit, zoom and pan. Its companion dock provides a threshold percentile slider, opacity, vertical exaggeration, representation selection and visibility switches for the available scene layers. Changes retain the native canvas and camera; isosurface topology is recomputed asynchronously when the threshold changes. Signed properties use a diverging scale; other properties use a sequential scale. The colour legend shows the physical limits.
 
 Isosurfaces accept one to eight comma-separated thresholds. Marching cubes interpolates a regular containing-cell sampling in real survey XYZ, positive-up Z. Only cubes with eight finite active samples contribute; surfaces may remain open at inactive cells or mesh boundaries. Adaptive meshes are sampled at the chosen spacing. Cubes intersecting recorded inactive cell boxes are excluded even with coarse spacing. This does not add inversion resolution or guarantee topology at subcell scales. Thresholds outside the sampled range produce no surface.
 
-Voxel centers show active cells with value greater than or equal to the first threshold, as cubes of the chosen display size. Cell stride is deterministic in stored cell order; if still above Maximum cells, evenly spaced indices enforce the explicit cap. The dialog reports eligible and shown counts. MVI arrows use the amplitude threshold and amplitude colors; segment direction follows stored X/Y/Z, and length is amplitude times Vector scale in m/SI. Arrowheads indicate the positive vector direction. These are effective susceptibility vectors, not measured field vectors.
+Voxel centres show active cells with value greater than or equal to the first threshold, as cubes of the chosen display size. Cell stride is deterministic in stored cell order; if still above Maximum cells, evenly spaced indices enforce the explicit cap. The dialog reports eligible and shown counts. MVI arrows use the amplitude threshold and amplitude colours; segment direction follows stored X/Y/Z, and length is amplitude times Vector scale in m/SI. Arrowheads indicate the positive vector direction. These are effective susceptibility vectors, not measured field vectors.
 
-Vertical exaggeration scales display Z about the mesh midpoint. Each persistent GeoPackage contains canonical layers ending in _xyz with unchanged survey elevations, plus separately labelled _display layers for the scene. The display layers record the scale, pivot and canonical source as custom properties; do not interpret their exaggerated Z as ground elevation. Opacity controls surfaces and voxel size controls cube size. The wire box shows the mesh bounds. Recorded topography is triangulated when present; historical exports without ground XYZ do not invent terrain from receivers. Include active horizontal section adds a sampled color plane at the current elevation (up to 100 samples per longest horizontal axis).
+Vertical exaggeration scales display Z about the mesh midpoint. Each persistent GeoPackage contains canonical layers ending in _xyz with unchanged survey elevations, plus separately labelled _display layers for the scene. The display layers record the scale, pivot and canonical source as custom properties; do not interpret their exaggerated Z as ground elevation. Opacity controls surfaces and voxel size controls cube size. The wire box shows the mesh bounds. Recorded topography is triangulated when present; historical exports without ground XYZ do not invent terrain from receivers. Include active horizontal section adds a sampled colour plane at the current elevation (up to 100 samples per longest horizontal axis).
 
-Calculation and GeoPackage writing run in a cancellable task. Cancellation is cooperative between bounded native calls. Limits are two million regular samples, 100000 surface triangles, 20000 displayed cells and 20000 terrain points. Increase spacing or stride for large meshes. Scene sources and QML remain under viewer-sections beside the result and are restored with project layers; save the QGIS project to retain its native 3D view. Keep GeoPackage, project and source result together when moving them. A projected CRS in metres must be declared explicitly.
+Calculation and GeoPackage writing run in a cancellable task. Cancellation is cooperative between bounded native calls. Limits are two million regular samples, 100000 surface triangles, 20000 displayed cells and 20000 terrain points. Increase spacing or stride for large meshes. Scene sources and QML remain under viewer-sections beside the result and are restored with the project layers. The native 3D window is rebuilt from **Inversion viewer → View in 3D** after reopening. Keep GeoPackage, project and source result together when moving them. A projected CRS in metres must be declared explicitly.
 
 ![Native QGIS 3D inversion scene](../assets/en/inversion_3d.png)
 
 Native QGIS 3D scene rendered by API with an isolated profile. This software check does not establish geological recovery or manual usability.
+
+The 3D cage shows projected eastings and northings in metres, vertical elevation or depth below the mesh top, and a grid-north arrow. **Background** defaults to **Dark** and offers **Publication white**. The capture uses the active camera pose, physical colour scales and display exaggeration.
+
+Through the 3D viewer API, a colocated scalar raster in the model CRS can be draped over the recorded terrain with an independent color scale and optional contours. The drape uses the terrain where the valid cells and terrain overlap, preserving gaps. The drape and the vertical exaggeration change the display. The underlying coordinates and inversion values retain their original scale.
+
+Source modules · [inversion_cartography](../../../terraworkbench_core/inversion_cartography.py).
+
+The [scene raster styling module](../../../terraworkbench_core/scene_raster_style.py) calculates colour stretch and shading for the [integrated 3D scene](../../guides/en/integrated_3d_scene.md).
 
 ## Interactive exploration and exports
 
@@ -113,7 +169,7 @@ Move the cursor over the map or section to read survey X, Y, Z and the stored pr
 
 Color offers integrated geophysical, sequential and diverging ramps, opacity, a cell-count histogram and 2–98 % limits. Log scale displays positive values; zero and negative values are outside its display range. Histogram counts refer to cells rather than cell volume. Signed MVI components keep symmetric limits. These controls change presentation only; they do not change saved inversion values.
 
-In 3D, choose X, Y or Z for the moving colored section plane. Its position is shown immediately in metres, including before the first movement. Legends are shown only for visible model/section layers. The shaded terrain has more contrast on the dark background. Plan, north, east and isometric views and Reset camera restore known viewpoints. Scale is evaluated at the camera target and is approximate in perspective. Capture 3D image saves native Qt3D pixels, visible color bars and an approximate scale. Annotated capture uses compatible PyQt3D bindings; otherwise the button opens native QGIS image export. Canonical _xyz geometry remains unchanged. The moving plane is transient. Display updates retain old providers until native loaders settle, so moving cuts and representation changes can be closed safely.
+In 3D, choose X, Y or Z for the moving coloured section plane. Its position is shown immediately in metres, including before the first movement. Legends are shown only for visible model/section layers. The shaded terrain has more contrast on the dark background. Plan, north, east and isometric views and Reset camera restore known viewpoints. Scale is evaluated at the camera target and is approximate in perspective. **Capture 3D image** exports a PNG by drawing the visible scene layers with the active QGIS camera projection and colour transfer functions. It includes visible colour bars and an approximate scale at the camera target. Canonical _xyz geometry remains unchanged. The moving plane is transient. Display updates retain old providers until native loaders settle, so moving cuts and representation changes can be closed safely.
 
 
 ![Color controls and property histogram](../assets/en/inversion_color.png)
@@ -135,7 +191,7 @@ Comparison retains the selected palette, external GeoRamp classes, opacity and l
 
 ![Comparison of the same preserved result to inspect the dialog and common scale](../assets/en/inversion_compare.png)
 
-![Voxel centers below semitransparent terrain](../assets/en/inversion_voxels.png)
+![Voxel centres below semitransparent terrain](../assets/en/inversion_voxels.png)
 
 ![MVI arrows colored by amplitude](../assets/en/inversion_vectors.png)
 
@@ -143,3 +199,24 @@ Comparison retains the selected palette, external GeoRamp classes, opacity and l
 
 
 QGIS projects preserve the model, exported scene layers and 2D sections. Native TerraWorkbench 3D windows are session-local and are omitted when saving: after reopening, open Inversion viewer and choose View in 3D to rebuild a native view on demand. This avoids unsafe native vector-source restoration in QGIS 3.44.12. Existing projects with serialized TerraWorkbench views should be saved as a new revision with those views closed before reopening the viewer; keep the original project.
+
+[View and send the model](../../guides/en/integrated_3d_scene.md). The [volume section guide](../../guides/en/inversion_transect.md#planes-and-curtains-in-the-3d-viewer) covers independent planes, clipping and export of a curtain as a section sheet and CSV.
+
+## Drillholes, surveys, and terrain
+
+**View in 3D → Drillholes and context** displays each external plugin’s status and links to its website or QGIS listing. The secondary button opens the QGIS Plugin Manager.
+
+- **OpenLog** is an optional QGIS plugin for managing and displaying drillhole data. Its QGIS trace and interval layers can be selected in TerraWorkbench if their geometries include Z. A GeoPackage with Z geometries can also be loaded into QGIS and selected. [OpenLog website](https://apeiron.technology/openlog/) · [Licence](https://gitlab.com/geolandia/openlog/openlog-qgis-plugin/-/blob/main/LICENSE)
+- **Geoscience** is an optional QGIS plugin that calculates drillhole trajectories from collar and downhole survey data. Its trace, interval or point layers can be used as context when they contain Z coordinates. The QGIS listing identifies releases compatible with each QGIS version. [Geoscience listing](https://plugins.qgis.org/plugins/geoscience/) · [Geoscience manual](https://spatialintegration.com/help/geoscience/)
+
+**Project layer** accepts curve, line and point layers, including multipart geometries. **Add layer** adds the selection. A **Numeric colour field** supplies a separate colour bar, with missing values using its lower endpoint. **Single colour** applies a fixed colour. For survey stations or flight lines, the viewer reads geometry Z or an **Elevation field (m)** containing absolute elevations. For a 2D line, the field assigns one elevation to the entire feature. The selector supports up to eight vector layers, with 20,000 parts and 100,000 vertices per layer.
+
+An elevation raster is selected under **DEM (band 1, m)**. Up to 48 × 48 nodes are sampled in the model footprint. Cells with missing samples are omitted. An optional **Drape raster (band 1)** and its units can be specified. The drape uses the selected DEM or terrain recorded with the result. XY is reprojected to the model CRS and the supplied elevations are preserved. Sources and model require compatible vertical references, with Z up and elevations in metres.
+
+![Synthetic drillholes, a flight line and a DEM with density contrast isosurfaces](../../guides/images/contexto-3d-sintetico-en.png)
+
+## Block and isosurface export
+
+**Export blocks (CSV)** saves every active cell with a finite value for the current property in model order. The seven columns are **x, y, z, dx, dy, dz, valor**, where **valor** is the property value. XYZ gives the block centre and the dimensions are full widths. **Export isosurfaces (OBJ)** writes one group of computed triangles per level. OBJ export requires a generated isosurface representation.
+
+Each export produces a **.csv.json** or **.obj.json** sidecar with the CRS, units, property, declared vertical reference, and format metadata. Both exports use original coordinates with 1× vertical exaggeration. The JSON also records the viewer exaggeration. A PNG capture shows the exaggeration applied to the scene.

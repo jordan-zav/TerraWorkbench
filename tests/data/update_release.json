@@ -1,0 +1,7 @@
+{
+  "tag_name": "v1.10.0",
+  "draft": false,
+  "prerelease": false,
+  "html_url": "https://github.com/jordan-zav/TerraWorkbench/releases/tag/v1.10.0",
+  "body": "## Highlights\n\n- Adds workflow exports.\n- Improves the 3D viewer.\n\n[Documentation](https://github.com/jordan-zav/TerraWorkbench)"
+}

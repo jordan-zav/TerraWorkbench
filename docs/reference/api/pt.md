@@ -8,7 +8,7 @@ Documento gerado do código. Assinaturas, IDs e docstrings originais preservam i
 
 [API / CLI](../../manuals/pt/25_api_fluxos.md#package-api)
 
-123 módulo · 644 definições · 124 operações registradas.
+138 módulo · 738 definições · 127 operações registradas.
 
 | Módulo | Capítulo | Definições | Operações registradas |
 | --- | --- | ---: | ---: |
@@ -27,6 +27,7 @@ Documento gerado do código. Assinaturas, IDs e docstrings originais preservam i
 | channel_operations | [05](../../manuals/pt/05_bancos_canais.md) | 5 | 0 |
 | classic_style | [09](../../manuals/pt/09_fft_espectros.md) | 5 | 0 |
 | cli | [25](../../manuals/pt/25_api_fluxos.md) | 1 | 0 |
+| color_ramps | [25](../../manuals/pt/25_api_fluxos.md) | 3 | 0 |
 | compact_magnetics | [10](../../manuals/pt/10_magnetometria.md) | 2 | 2 |
 | complex_calibration | [20](../../manuals/pt/20_em_mt.md) | 2 | 2 |
 | coordinates | [03](../../manuals/pt/03_coordenadas.md) | 1 | 1 |
@@ -43,7 +44,9 @@ Documento gerado do código. Assinaturas, IDs e docstrings originais preservam i
 | filter_recipes | [09](../../manuals/pt/09_fft_espectros.md) | 2 | 0 |
 | flexure | [12](../../manuals/pt/12_terreno_isostasia.md) | 2 | 2 |
 | gdb_archive | [04](../../manuals/pt/04_importacao.md) | 6 | 0 |
+| geodesy_diagram | [25](../../manuals/pt/25_api_fluxos.md) | 5 | 0 |
 | geomagnetism | [10](../../manuals/pt/10_magnetometria.md) | 7 | 1 |
+| geophysical_presets | [25](../../manuals/pt/25_api_fluxos.md) | 7 | 0 |
 | geostatistics | [07](../../manuals/pt/07_nivelamento_interpolacao.md) | 2 | 2 |
 | gravity_corrections | [11](../../manuals/pt/11_gravimetria.md) | 17 | 0 |
 | gravity_network | [11](../../manuals/pt/11_gravimetria.md) | 2 | 2 |
@@ -55,9 +58,11 @@ Documento gerado do código. Assinaturas, IDs e docstrings originais preservam i
 | harmonica_filters | [09](../../manuals/pt/09_fft_espectros.md) | 5 | 0 |
 | host_helpers | [25](../../manuals/pt/25_api_fluxos.md) | 3 | 0 |
 | inversion | [15](../../manuals/pt/15_inversao_potenciais.md) | 12 | 0 |
+| inversion_cartography | [29](../../manuals/pt/29_visualizador_inversoes.md) | 6 | 0 |
 | inversion_diagnostics | [17](../../manuals/pt/17_resolucao_incerteza.md) | 4 | 2 |
 | inversion_evidence | [17](../../manuals/pt/17_resolucao_incerteza.md) | 3 | 0 |
-| inversion_scene | [29](../../manuals/pt/29_visualizador_inversoes.md) | 10 | 0 |
+| inversion_scene | [29](../../manuals/pt/29_visualizador_inversoes.md) | 11 | 0 |
+| inversion_sections | [29](../../manuals/pt/29_visualizador_inversoes.md) | 9 | 0 |
 | inversion_viewer | [29](../../manuals/pt/29_visualizador_inversoes.md) | 35 | 0 |
 | inversion_workflows | [15](../../manuals/pt/15_inversao_potenciais.md) | 5 | 0 |
 | ip_stacking | [19](../../manuals/pt/19_ip_sip.md) | 2 | 2 |
@@ -100,6 +105,12 @@ Documento gerado do código. Assinaturas, IDs e docstrings originais preservam i
 | radon_corrections | [13](../../manuals/pt/13_radiometria.md) | 3 | 3 |
 | recovery_metrics | [17](../../manuals/pt/17_resolucao_incerteza.md) | 1 | 1 |
 | regularization_profiles | [15](../../manuals/pt/15_inversao_potenciais.md) | 1 | 0 |
+| rendering | [25](../../manuals/pt/25_api_fluxos.md) | 3 | 3 |
+| scene_drop_detect | [29](../../manuals/pt/29_visualizador_inversoes.md) | 8 | 0 |
+| scene_drop_read | [29](../../manuals/pt/29_visualizador_inversoes.md) | 11 | 0 |
+| scene_export | [29](../../manuals/pt/29_visualizador_inversoes.md) | 4 | 0 |
+| scene_interpretation | [29](../../manuals/pt/29_visualizador_inversoes.md) | 8 | 0 |
+| scene_raster_style | [29](../../manuals/pt/29_visualizador_inversoes.md) | 9 | 0 |
 | self_potential | [21](../../manuals/pt/21_potencial_espontaneo.md) | 3 | 3 |
 | self_potential_pde | [21](../../manuals/pt/21_potencial_espontaneo.md) | 2 | 2 |
 | source_depth | [14](../../manuals/pt/14_estrutura_profundidade.md) | 9 | 6 |
@@ -113,6 +124,7 @@ Documento gerado do código. Assinaturas, IDs e docstrings originais preservam i
 | survey_compensation | [05](../../manuals/pt/05_bancos_canais.md) | 4 | 0 |
 | survey_correction_pipeline | [06](../../manuals/pt/06_perfis_qc.md) | 3 | 0 |
 | survey_corrections | [06](../../manuals/pt/06_perfis_qc.md) | 14 | 0 |
+| survey_dem | [29](../../manuals/pt/29_visualizador_inversoes.md) | 12 | 0 |
 | survey_explorer | [05](../../manuals/pt/05_bancos_canais.md) | 4 | 0 |
 | survey_grid_pipeline | [07](../../manuals/pt/07_nivelamento_interpolacao.md) | 1 | 0 |
 | survey_job_gravity | [05](../../manuals/pt/05_bancos_canais.md) | 5 | 0 |
@@ -120,6 +132,7 @@ Documento gerado do código. Assinaturas, IDs e docstrings originais preservam i
 | survey_job_radiometry | [13](../../manuals/pt/13_radiometria.md) | 7 | 0 |
 | survey_jobs | [05](../../manuals/pt/05_bancos_canais.md) | 8 | 0 |
 | survey_map | [05](../../manuals/pt/05_bancos_canais.md) | 7 | 0 |
+| survey_metadata_date | [25](../../manuals/pt/25_api_fluxos.md) | 2 | 0 |
 | survey_processing | [07](../../manuals/pt/07_nivelamento_interpolacao.md) | 1 | 0 |
 | survey_profile_edits | [05](../../manuals/pt/05_bancos_canais.md) | 13 | 0 |
 | survey_properties | [05](../../manuals/pt/05_bancos_canais.md) | 3 | 0 |
@@ -134,6 +147,8 @@ Documento gerado do código. Assinaturas, IDs e docstrings originais preservam i
 | vector_grid_audit | [23](../../manuals/pt/23_integracao_experimentos.md) | 3 | 0 |
 | waveform_processing | [22](../../manuals/pt/22_ondas_sondagens.md) | 10 | 10 |
 | well_log_io | [22](../../manuals/pt/22_ondas_sondagens.md) | 2 | 2 |
+| workflow_graph | [25](../../manuals/pt/25_api_fluxos.md) | 4 | 0 |
+| workflow_report | [25](../../manuals/pt/25_api_fluxos.md) | 2 | 0 |
 | worms | [31](../../manuals/pt/31_lineamentos.md) | 2 | 1 |
 
 ## __init__
@@ -737,6 +752,37 @@ axes in metres; no domain, cell size or CRS is inferred.
     main(argv: list[str] | None=None)
 
 Return a process exit code and emit JSON for subcommand requests.
+
+
+## color_ramps
+
+GeoRamp v1 recipes and NumPy colour mapping, independent of GUI hosts.
+
+[Fonte](../../../terraworkbench_core/color_ramps.py) · [Capítulo](../../manuals/pt/25_api_fluxos.md)
+
+### list_color_ramps
+
+    list_color_ramps()
+
+Return the sorted names of the built-in GeoRamp palettes.
+
+### load_georamp_recipe
+
+    load_georamp_recipe(recipe: str | Path | dict)
+
+Validate a v1 recipe dict, JSON document or UTF-8 JSON file.
+
+### apply_color_ramp
+
+    apply_color_ramp(values, *, ramp=None, recipe=None, georamp_recipe=None, stretch=None, vmin=_UNSET, vmax=_UNSET, percentiles=_UNSET, symmetric_zero: bool | None=None, preset: str | None=None, units: str | None=None, invert=False, nodata=None, alpha=255)
+
+Map a 2D grid to uint8 RGBA, with transparent invalid cells.
+
+Explicit arguments override preset defaults, including None for automatic
+bounds or a full-range percentile calculation. GeoRamp recipes retain
+their palette, method and limits precedence over ordinary colour options.
+When omitted, symmetric_zero follows the preset unless a bound is explicit.
+Set it to True to expand automatic limits about zero.
 
 
 ## compact_magnetics
@@ -1399,6 +1445,52 @@ Record the immutable source identity and conversion software versions.
 Add a verified archive to an existing SurveyStore without changing its API.
 
 
+## geodesy_diagram
+
+North directions at the centre of a projected map sheet.
+
+[Fonte](../../../terraworkbench_core/geodesy_diagram.py) · [Capítulo](../../manuals/pt/25_api_fluxos.md)
+
+### resolve_crs
+
+    resolve_crs(crs)
+
+Resolve standard CRS definitions and labels prefixed by an authority code.
+
+### NorthDirections
+
+    class NorthDirections
+
+Convergence and declination clockwise from true north, in degrees.
+
+Campos anotados na classe:
+
+    convergence_deg: float
+    declination_deg: float | None = None
+    annual_change_deg: float | None = None
+    model_date: str | None = None
+
+### NorthDirections.grid_to_magnetic_deg
+
+    NorthDirections.grid_to_magnetic_deg(self)
+
+Ângulo com sinal do norte de quadrícula ao norte magnético em graus, quando ambas as direções estão disponíveis.
+
+Nota editorial baseada na implementação; não é nova validação científica.
+
+### north_directions
+
+    north_directions(crs, x, y, *, survey_date=None, declination_deg=None, annual_change_deg=None)
+
+Evaluate directions at a projected map centre, with optional IGRF at h=0 km.
+
+### draw_north_diagram
+
+    draw_north_diagram(figure, directions, position, *, language='en')
+
+Draw a schematic vector diagram in the reserved right-hand footer.
+
+
 ## geomagnetism
 
 IGRF on geodetic longitude/latitude and height in km, returning ENU nT.
@@ -1462,6 +1554,72 @@ IGRF at one geodetic location: total/horizontal nT, declination/inclination degr
 Longitude is east positive, height is geodetic km, inclination is down
 positive. Shares IGRF epoch/budget validation and magnetic_elements;
 retains the scalar math rounding historically used by Processing RTP/RTE.
+
+
+## geophysical_presets
+
+Display defaults for scalar geophysical products.
+
+[Fonte](../../../terraworkbench_core/geophysical_presets.py) · [Capítulo](../../manuals/pt/25_api_fluxos.md)
+
+### GeophysicalPreset
+
+    class GeophysicalPreset
+
+Valores padrão de visualização de um produto geofísico, como paleta, unidade e critério de limites de cor.
+
+Nota editorial baseada na implementação; não é nova validação científica.
+
+Campos anotados na classe:
+
+    ramp: str = 'classic_geophysics'
+    stretch: str = 'equal_area'
+    vmin: float | None = None
+    vmax: float | None = None
+    percentiles: tuple[float, float] | None = (2.0, 98.0)
+    symmetric_zero: bool = False
+    units: str = ''
+
+### infer_geophysical_preset
+
+    infer_geophysical_preset(name_or_path, *, data=None, default=None)
+
+Return the highest-priority product in a filename or label.
+
+Supply finite values or a masked array for tilt unit inference. Use NaN
+or a mask for NoData. Continuation tokens leave the underlying field intact.
+
+### residual_geophysical_preset
+
+    residual_geophysical_preset(name_or_path)
+
+Choose the signed residual style using the input field's gravity context.
+
+### inferred_product_units
+
+    inferred_product_units(name_or_path, preset)
+
+Return context-dependent display units when the name identifies a gravity derivative.
+
+### normalize_product_id
+
+    normalize_product_id(name: str)
+
+Normaliza um identificador de produto para buscá-lo no catálogo de predefinições.
+
+Nota editorial baseada na implementação; não é nova validação científica.
+
+### get_geophysical_preset
+
+    get_geophysical_preset(name: str)
+
+Resolve a product name or alias and return its immutable defaults.
+
+### geophysical_preset_title
+
+    geophysical_preset_title(name: str, *, language: str='en')
+
+Return the localized default cartographic title for a product name or alias.
 
 
 ## geostatistics
@@ -2231,6 +2389,84 @@ an empty value leaves coordinates unspecified without guessing a location.
 Headless entry point using an NPZ survey and a JSON numerical recipe.
 
 
+## inversion_cartography
+
+Survey-coordinate annotations and a scalar grid draped on recorded terrain.
+
+[Fonte](../../../terraworkbench_core/inversion_cartography.py) · [Capítulo](../../manuals/pt/29_visualizador_inversoes.md)
+
+### AxisGraduation
+
+    class AxisGraduation
+
+Geometria e valores das marcas de um eixo da caixa de referência 3D em coordenadas do modelo.
+
+Nota editorial baseada na implementação; não é nova validação científica.
+
+Campos anotados na classe:
+
+    name: str
+    marks: np.ndarray
+    values: tuple
+    title_anchor: np.ndarray
+    along: tuple
+    outward: tuple
+    decimals: int
+
+### cage_graduations
+
+    cage_graduations(bounds, vertical_axis='elevation')
+
+Graduations at world XYZ anchors, with physical Z-up or mesh-top depth labels.
+
+### grid_north
+
+    grid_north(bounds)
+
+Return the shaft and head at base elevation, oriented in projected +Y.
+
+### DrapeGrid
+
+    class DrapeGrid
+
+Rectilinear node values indexed [northing, easting] in the model CRS.
+
+X/Y must increase. NaN nodes mark gaps. Contours are explicit physical levels.
+The caller supplies the grid in the model CRS, with no automatic reprojection.
+
+Campos anotados na classe:
+
+    x: np.ndarray
+    y: np.ndarray
+    values: np.ndarray
+    name: str
+    units: str
+    contour_levels: tuple = ()
+
+### DrapedSurface
+
+    class DrapedSurface
+
+Triângulos coloridos do raster sobreposto ao terreno e curvas de nível opcionais, expressos nas coordenadas do modelo.
+
+Nota editorial baseada na implementação; não é nova validação científica.
+
+Campos anotados na classe:
+
+    vertices: np.ndarray
+    faces: np.ndarray
+    values: np.ndarray
+    contours: tuple
+    name: str
+    units: str
+
+### drape_on_terrain
+
+    drape_on_terrain(grid, terrain, *, limit=50000, cancel=None)
+
+Interpolate the scalar grid on its overlap with the recorded terrain TIN.
+
+
 ## inversion_diagnostics
 
 Small-problem linear sensitivity diagnostics, not nonlinear certainty.
@@ -2367,6 +2603,12 @@ Deterministic cell-order stride, then explicit evenly spaced cap.
 
 Return selected active centers, physical attributes and sampling counts.
 
+### block_faces
+
+    block_faces(model, property, threshold, *, limit, cancel=None)
+
+Triangulate the physical dimensions of selected axis-aligned cells.
+
 ### vector_glyphs
 
     vector_glyphs(model, threshold, *, scale=1.0, **kwargs)
@@ -2396,9 +2638,91 @@ Triangulate recorded terrain XYZ only, never infer ground from receivers.
 
 ### build_scene
 
-    build_scene(model, property, representation, levels, *, resolution=None, stride=1, limit=20000, vector_scale=1.0, cancel=None)
+    build_scene(model, property, representation, levels, *, resolution=None, stride=1, limit=20000, vector_scale=1.0, vertical_axis='elevation', drape=None, terrain_override=None, cancel=None)
 
 Build plain arrays only; callers create host layers after task completion.
+
+
+## inversion_sections
+
+Sampling and clipping in projected model coordinates, with physical Z up.
+
+[Fonte](../../../terraworkbench_core/inversion_sections.py) · [Capítulo](../../manuals/pt/29_visualizador_inversoes.md)
+
+### interpolate_volume
+
+    interpolate_volume(model, key, points)
+
+Trilinear interpolation where the eight local centres form a valid stencil.
+
+Inside active cells, use the containing value where a stencil meets the mesh
+boundary, an inactive cell or a change in cell size. Outside active support
+and at undefined angles the result is NaN. Angles retain their cell values.
+
+### VolumeSection
+
+    class VolumeSection
+
+Tile edges and sampled centres shared by exports and the live 3D scene.
+
+Campos anotados na classe:
+
+    plane: str
+    u: np.ndarray
+    v: np.ndarray
+    values: np.ndarray
+    coordinate: float = None
+    trace: np.ndarray = None
+    vertices: np.ndarray = None
+    azimuths: np.ndarray = None
+
+### VolumeSection.coordinates
+
+    VolumeSection.coordinates(self, u, v)
+
+Converte as coordenadas da seção em XYZ físicos sobre o plano ou o traçado da cortina.
+
+Nota editorial baseada na implementação; não é nova validação científica.
+
+### VolumeSection.tiles
+
+    VolumeSection.tiles(self)
+
+Retorna os quatro cantos XYZ e o valor amostrado de cada célula com valor finito.
+
+Nota editorial baseada na implementação; não é nova validação científica.
+
+### VolumeSection.table
+
+    VolumeSection.table(self)
+
+Retorna a abscissa da seção, X, Y e Z físicos e o valor amostrado no centro de cada célula, incluindo NoData.
+
+Nota editorial baseada na implementação; não é nova validação científica.
+
+### volume_section
+
+    volume_section(model, key, plane, coordinate=None, *, trace=None, resolution=None, max_tiles=10000)
+
+Sample a plane or curtain, preserving every polyline bend as a tile edge.
+
+### display_elevation
+
+    display_elevation(z, pivot, exaggeration)
+
+Scale display geometry about the supplied physical vertical pivot.
+
+### clip_face
+
+    clip_face(points, axis, coordinate, side, *, closed=False)
+
+Clip one point, line segment or convex polygon to a half-space.
+
+### clip_half_space
+
+    clip_half_space(points, distance, *, closed=False)
+
+Clip using signed distances evaluated at the original vertices.
 
 
 ## inversion_viewer
@@ -2511,9 +2835,9 @@ Empty and constant inputs retain a finite, nonzero transfer interval.
 
 ### display_ticks
 
-    display_ticks(low, high, count=5)
+    display_ticks(low, high, count=5, *, match_count=True)
 
-Round interior physical ticks (1, 2, 5 steps), excluding raw endpoints.
+Round physical ticks to convenient steps within the requested range.
 
 ### ColorState
 
@@ -2633,12 +2957,13 @@ Predictions must have the same datum/regional treatment as observed values.
 
 ### load_fit_diagnostics
 
-    load_fit_diagnostics(folder, *, model_crs='')
+    load_fit_diagnostics(folder, *, model_crs='', survey=None)
 
 Read saved fit.npz, self-contained model NPZ or CSV; never run a solver.
 
 Prefer predicted_total; predicted_residual requires the recorded regional.
 Missing fit data returns None, while malformed recorded arrays raise errors.
+Select "gravity" or "magnetics" to read only that joint Processing fit.
 
 ### require_metric_crs
 
@@ -3862,8 +4187,8 @@ Function contract for the future per-process information panel.
 
 Execute an implemented operation with input/source hashes and versions.
 
-No files are created and no data values enter the provenance envelope.
-Caller owns result storage. A hash identifies exact explicit inputs, not
+Plot operations write their figure to the explicit output path. No data
+values enter the provenance envelope. A hash identifies explicit inputs, not
 omitted defaults, external files, callback state or the entire dependency
 tree. Failed/cancelled operations raise; solver success=False is explicitly
 recorded as not_converged, never a completed numerical solve.
@@ -4987,6 +5312,379 @@ SimPEG's data-misfit normalization. L2 and frozen L1 derivatives are checked
 against independently generated historical-library snapshots.
 
 
+## rendering
+
+Headless publication figures for scalar grids and traverse profiles.
+
+[Fonte](../../../terraworkbench_core/rendering.py) · [Capítulo](../../manuals/pt/25_api_fluxos.md)
+
+| Operação | Função | Domínio | Extra opcional |
+| --- | --- | --- | --- |
+| plot.magnetogram | render_magnetogram | space | base |
+| plot.map | render_map | space | base |
+| plot.stacked_profiles | render_stacked_profiles | distance | base |
+
+### render_magnetogram
+
+    render_magnetogram(values, x_axis, y_axis, output_path, *, title=None, units=None, ramp=None, georamp_recipe=None, stretch=None, vmin=_UNSET, vmax=_UNSET, percentiles=_UNSET, symmetric_zero: bool | None=None, preset: str | None=None, contours=False, hillshade: bool=False, azimuth_deg: float=315.0, altitude_deg: float=45.0, dpi=300, fmt=None, crs=None, subtitle=None, source=None, product_name=None, north_arrow=True, survey_date=None, declination_deg=None, annual_change_deg=None, scale_bar=True, map_frame=True, page_orientation='auto', language='en')
+
+Render a magnetic grid with optional contours and directional hillshade.
+
+Without a GeoRamp recipe, stretch defaults to "equal_area".
+With preset="auto", infer from product_name (or source if omitted), then title, and values.
+If title is omitted, use the preset title when available.
+Language selects generated labels (en, es, pt). Supplied titles, subtitles
+and source names are used verbatim.
+Axes keep their input coordinates. Geographic sheets omit a single metric
+scale. Use a geographic CRS or "Longitude/latitude" for degrees without a
+known datum. Local coordinates and unrecognized CRS labels assume metres.
+A verified projected CRS shows grid convergence. Supply an ISO survey date
+for IGRF at zero ellipsoidal height, or pass an east-positive declination and
+optional signed annual change in degrees per year.
+With map_frame enabled, page_orientation can be "auto", "landscape", or
+"portrait". Automatic sheets fit the largest map at its original aspect.
+
+### render_stacked_profiles
+
+    render_stacked_profiles(distance, series, output_path, *, title='Stacked Profiles', xlabel='Distance (m)', ylabel='Amplitude', labels=None, zero_line=True, dpi=300, fmt=None)
+
+Overlay one or more profiles on a shared distance and amplitude scale.
+
+### render_map
+
+    render_map(values, x_axis, y_axis, output_path, *, title=None, units=None, ramp=None, georamp_recipe=None, stretch=None, vmin=_UNSET, vmax=_UNSET, percentiles=_UNSET, symmetric_zero: bool | None=None, preset: str | None=None, hillshade=False, azimuth_deg=315.0, altitude_deg=45.0, dpi=300, fmt=None, crs=None, subtitle=None, source=None, product_name=None, north_arrow=True, survey_date=None, declination_deg=None, annual_change_deg=None, scale_bar=True, map_frame=True, page_orientation='auto', language='en')
+
+Render a geophysical grid, with optional illumination from compass azimuth.
+
+Without a GeoRamp recipe, stretch defaults to "linear".
+With preset="auto", infer from product_name (or source if omitted), then title, and values.
+If title is omitted, use the preset title when available.
+Language selects generated labels (en, es, pt). Supplied titles, subtitles
+and source names are used verbatim.
+Axes keep their input coordinates. Geographic sheets omit a single metric
+scale. Use a geographic CRS or "Longitude/latitude" for degrees without a
+known datum. Local coordinates and unrecognized CRS labels assume metres.
+A verified projected CRS shows grid convergence. Supply an ISO survey date
+for IGRF at zero ellipsoidal height, or pass an east-positive declination and
+optional signed annual change in degrees per year.
+With map_frame enabled, page_orientation can be "auto", "landscape", or
+"portrait". Automatic sheets fit the largest map at its original aspect.
+
+
+## scene_drop_detect
+
+Bounded, QGIS-independent inspection of files offered to the 3D scene.
+
+[Fonte](../../../terraworkbench_core/scene_drop_detect.py) · [Capítulo](../../manuals/pt/29_visualizador_inversoes.md)
+
+### Table
+
+    class Table
+
+Sampled table schema, proposed column roles and case-folded hole identifiers.
+
+Campos anotados na classe:
+
+    columns: tuple
+    delimiter: str | None
+    mapping: dict
+    role: str
+    holes: frozenset = frozenset()
+
+### Detection
+
+    class Detection
+
+A detected dataset, its companion paths and provisional import metadata.
+
+Campos anotados na classe:
+
+    kind: str
+    paths: tuple
+    confidence: str = 'high'
+    tables: tuple = ()
+    metadata: dict = field(default_factory=dict)
+    cells: int | None = None
+    issue: str = ''
+
+### Detection.path
+
+    Detection.path(self)
+
+Return the primary path that identifies the dataset.
+
+### normalize
+
+    normalize(value)
+
+Case-fold a field or unit name and discard non-ASCII alphanumerics.
+
+### metadata_for
+
+    metadata_for(path)
+
+Read the interchange or inversion JSON sidecar, within a fixed budget.
+
+### table_rows
+
+    table_rows(lines, delimiter)
+
+Yield quoted delimited rows or whitespace-separated rows.
+
+### inspect_table
+
+    inspect_table(path)
+
+Infer a schema and import role from a bounded sample of a text table.
+
+### detect_files
+
+    detect_files(paths)
+
+Return one proposal per dataset, coalescing explicitly dropped companions.
+
+
+## scene_drop_read
+
+Array readers and display budgets for interchange datasets.
+
+[Fonte](../../../terraworkbench_core/scene_drop_read.py) · [Capítulo](../../manuals/pt/29_visualizador_inversoes.md)
+
+### Attribute
+
+    class Attribute
+
+Canonical attribute name, physical units and input conversion factor.
+
+Campos anotados na classe:
+
+    name: str
+    units: str
+    factor: float = 1.0
+
+### attribute_for
+
+    attribute_for(name, units='', density='')
+
+Canonicalize scalar values and keep the density interpretation explicit.
+
+### table_values
+
+    table_values(path, table, columns, *, cancel=None, attributes=None)
+
+Read chosen numeric columns while preserving quoted CSV and row identity.
+
+### lattice
+
+    lattice(axes, sizes, values, *, budget=CELL_BUDGET)
+
+Subsample a tensor grid before creating its cell boxes and spatial index.
+
+### read_ubc
+
+    read_ubc(model, mesh)
+
+Reuse the discretize UBC readers used by the inversion pipeline.
+
+### read_voxet
+
+    read_voxet(detection, property_id='')
+
+Read a bounded axis-aligned Voxet lattice and its selected float32 property.
+
+### read_volume
+
+    read_volume(detection, options, cancel=None)
+
+Read a supported volume into the canonical inversion model representation.
+
+### volume_model
+
+    volume_model(centers, widths, values, attribute, options, *, cancel=None)
+
+Build a bounded, metre-based volume with a mask for finite active cells.
+
+### canonical_xyz
+
+    canonical_xyz(points, options)
+
+Convert the vertical column to metres with positive Z upward.
+
+### read_surface
+
+    read_surface(path, kind, *, cancel=None)
+
+Read triangular GOCAD TSurf or polygonal Wavefront OBJ geometry.
+
+### mesh_lod
+
+    mesh_lod(points, triangles, *, budget=FACE_BUDGET, cancel=None)
+
+Coalesce nearby vertices and remove collapsed and duplicate faces.
+
+
+## scene_export
+
+Interchange exports in canonical model coordinates.
+
+[Fonte](../../../terraworkbench_core/scene_export.py) · [Capítulo](../../manuals/pt/29_visualizador_inversoes.md)
+
+### PortableLayer
+
+    class PortableLayer
+
+One layer of unindexed points, segments or triangles in source XYZ metres.
+
+Campos anotados na classe:
+
+    name: str
+    mode: int
+    xyz: np.ndarray
+    rgba: np.ndarray
+    exaggeration: float = 1.0
+    pivot_z: float = 0.0
+    extras: dict | None = None
+    texture_png: bytes | None = None
+    uv: np.ndarray | None = None
+
+### export_portable_scene
+
+    export_portable_scene(path, layers, frame, *, template=None, language='en', max_bytes=PORTABLE_MAX_BYTES, cancel=None, progress=None)
+
+Write GLB or embed it in a single HTML template, publishing atomically.
+
+### export_blocks
+
+    export_blocks(path, model, property, *, scene_exaggeration=1.0, cancel=None)
+
+Write every active cell with a finite property, in source cell order.
+
+### export_isosurfaces
+
+    export_isosurfaces(path, model, property, surfaces, *, scene_exaggeration=1.0, cancel=None)
+
+Write indexed Wavefront OBJ triangles with a group per isovalue.
+
+
+## scene_interpretation
+
+Geometry for interpreting a scene in Cartesian survey coordinates.
+
+[Fonte](../../../terraworkbench_core/scene_interpretation.py) · [Capítulo](../../manuals/pt/29_visualizador_inversoes.md)
+
+### ray_triangles
+
+    ray_triangles(origin, direction, triangles)
+
+Return forward ray parameters, with infinity for misses.
+
+### terrain_elevations
+
+    terrain_elevations(xy, triangles, *, cancel=None)
+
+Intersect vertical rays with the uppermost terrain face. Gaps are NaN.
+
+### distances
+
+    distances(first, second)
+
+Return spatial and horizontal distance, then signed elevation change.
+
+### flight_posts
+
+    flight_posts(points, ground)
+
+Return posts at stations covered by terrain.
+
+### profile_segments
+
+    profile_segments(traces, baseline, units_per_metre, *, stride=1, max_lines=40, cancel=None)
+
+Yield both edges of each profile panel, splitting at missing samples.
+
+### curtain_faces
+
+    curtain_faces(base, curve)
+
+Split a profile panel at baseline crossings, then triangulate it.
+
+### plane_cut
+
+    plane_cut(first, second)
+
+Keep the left side of an oriented XY line.
+
+### scale_distance
+
+    scale_distance(units)
+
+Round down to a readable 1, 2 or 5 interval.
+
+
+## scene_raster_style
+
+Scalar raster classification and colour calculations for scene maps.
+
+[Fonte](../../../terraworkbench_core/scene_raster_style.py) · [Capítulo](../../manuals/pt/29_visualizador_inversoes.md)
+
+### raster_product
+
+    raster_product(name, units='')
+
+Classify a grid from product tokens and band units without reading its values.
+
+### stretch
+
+    stretch(values, mode)
+
+Return normalized cells and a piecewise linear transfer in physical units.
+
+### hillshade
+
+    hillshade(values, dx, dy, azimuth=315.0, altitude=45.0, intensity=0.55)
+
+Return a colour multiplier on north-up cells, with neutral NoData.
+
+dx and dy are positive scene distances. The flat-surface illumination
+is the neutral point so a uniform surface keeps the underlying colours.
+
+### relief_nodes
+
+    relief_nodes(values, base, exaggeration)
+
+Interpolate valid cell centres to shared corners for continuous relief.
+
+### sample_terrain
+
+    sample_terrain(x, y, triangles, checkpoint=lambda: None)
+
+Interpolate triangular terrain on the raster cell centres.
+
+### raster_cells_on_terrain
+
+    raster_cells_on_terrain(nodes, values, triangles, *, offset=0.0, checkpoint=lambda: None)
+
+Preserve raster-cell colours while interpolating Z from a coarser DEM mesh.
+
+### sampled_drape
+
+    sampled_drape(nodes, values, triangles, *, offset=0.0, anchors=None, keep_nodata=False, checkpoint=lambda: None)
+
+Use one colour sample per terrain face when cell clipping is too dense.
+
+### texture_uv
+
+    texture_uv(xy, extent)
+
+Map scene XY to raster UV with its origin at the upper-left pixel edge.
+
+### mask_drape_faces
+
+    mask_drape_faces(triangles, valid, extent)
+
+Clip triangles to valid texture cells while retaining planar terrain Z.
+
+
 ## self_potential
 
 Prescribed electrical sources and reference networks, not fluid-flow inference.
@@ -5878,6 +6576,85 @@ time must be shared across all lines of a survey, not reset per line.
 Earliest retained survey time in seconds, shared by every line.
 
 
+## survey_dem
+
+Terrain, residuals and clearance from survey observations in metres.
+
+[Fonte](../../../terraworkbench_core/survey_dem.py) · [Capítulo](../../manuals/pt/29_visualizador_inversoes.md)
+
+### GeoidUnavailable
+
+    class GeoidUnavailable
+
+The required local EGM2008 operation is unavailable.
+
+### local_geoid_operation
+
+    local_geoid_operation(source, target, *, names=None)
+
+Find a strict PROJ operation backed by identifiable local grid files.
+
+### egm2008_operation
+
+    egm2008_operation()
+
+Select the local WGS 84 ellipsoid to EGM2008 height operation.
+
+### egm2008_height
+
+    egm2008_height(xy, z, crs, reference, undulation=None)
+
+Use the declared height reference and preserve missing input heights.
+
+### orthometric_height
+
+    orthometric_height(height, undulation)
+
+Convert ellipsoidal h to EGM2008 height H using H = h − N.
+
+### terrain_observations
+
+    terrain_observations(height, altimeter=None)
+
+Use a terrain channel directly, or subtract a nonnegative range from sensor Z.
+
+### isolated_spikes
+
+    isolated_spikes(xy, terrain, groups, floor)
+
+Flag isolated residuals against adjacent stations on the same ordered line.
+
+### line_mask_distance
+
+    line_mask_distance(query, xy, groups, radius, *, cancel=None)
+
+Return exact distances within the search radius to survey tracks or stations.
+
+### grid_terrain
+
+    grid_terrain(xy, values, groups, cell, radius, *, cancel=None)
+
+Interpolate with TerraWorkbench IDW and blank cells beyond survey support.
+
+### residual_statistics
+
+    residual_statistics(values)
+
+Summarize finite signed differences and flag a possible near-constant offset.
+
+### clearance_statistics
+
+    clearance_statistics(sensor, reference, groups, threshold, *, tracks=None)
+
+Compute signed clearance and contiguous below-threshold runs per ordered line.
+
+### blend_terrain
+
+    blend_terrain(survey, reference, distance, radius)
+
+Feather supported terrain to the reference using a smooth distance weight.
+
+
 ## survey_explorer
 
 Read-only paged tables and bounded profile previews, without a GUI host.
@@ -6212,6 +6989,25 @@ Campos anotados na classe:
     degenerate_buffer_m: float
     concavity: float = 0.3
     stations: bool = False
+
+
+## survey_metadata_date
+
+Find complete acquisition dates in raster metadata and XML sidecars.
+
+[Fonte](../../../terraworkbench_core/survey_metadata_date.py) · [Capítulo](../../manuals/pt/25_api_fluxos.md)
+
+### parse_survey_date
+
+    parse_survey_date(value)
+
+Accept complete dates, including the compact dates used by XYZ channels.
+
+### survey_metadata_date
+
+    survey_metadata_date(source=None, *metadata)
+
+Prefer an acquisition day, then a documented start day; reject conflicts.
 
 
 ## survey_processing
@@ -7100,6 +7896,56 @@ Shape must match the original matrix and depth column is immutable here.
 Caller must update geometry/header indexing through a separate explicit
 workflow when resampling depth. Writes LAS 2.0 unwrapped decoded text;
 formatting/comments may be normalized, not a byte-identical round trip.
+
+
+## workflow_graph
+
+Inspect registered operation ports, edit workflow DAGs and review saved runs.
+
+[Fonte](../../../terraworkbench_core/workflow_graph.py) · [Capítulo](../../manuals/pt/25_api_fluxos.md)
+
+### operation_signature_ports
+
+    operation_signature_ports(operation_id: str)
+
+Describe keyword inputs and literal return keys without calling the operation.
+
+### recipe_to_workflow_graph
+
+    recipe_to_workflow_graph(plan: dict)
+
+Extract editable nodes, bindings and deterministic coordinates from a recipe.
+
+### workflow_graph_to_recipe
+
+    workflow_graph_to_recipe(nodes: list[dict], edges: list[dict], *, strip_unwired_refs: bool=True)
+
+Compile an edited graph, using node order to break topological ties.
+
+### inspect_workflow_run
+
+    inspect_workflow_run(workflow_folder: str | Path)
+
+Summarize a saved workflow from its manifests and verified array archives.
+
+
+## workflow_report
+
+Export saved workflows and run parameter sweeps without a GUI.
+
+[Fonte](../../../terraworkbench_core/workflow_report.py) · [Capítulo](../../manuals/pt/25_api_fluxos.md)
+
+### export_workflow_report
+
+    export_workflow_report(workflow_folder: str | Path, output_html: str | Path, *, title: str='TerraWorkbench Workflow Report', embed_figures: bool=True)
+
+Write a standalone HTML report for a completed or partial workflow.
+
+### run_workflow_sweep
+
+    run_workflow_sweep(recipe_json: str | dict, output_root: str | Path, *, step_id: str, parameter: str, values: list, input_npz: str | Path | None=None, cancel=None, progress=None)
+
+Run a workflow per value and include any unpublished partial runs.
 
 
 ## worms

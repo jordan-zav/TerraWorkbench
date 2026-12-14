@@ -39,13 +39,38 @@ Obtener un ZIP validado con scripts/package_plugin.py y cargarlo con el mecanism
 
 Los adaptadores de GRD, GeoTIFF, FileGDB y capas requieren un runtime nativo compatible. El acceso opcional a una GeoDatabase Geosoft usa su puente de lectura/exportación, no constituye el motor numérico del Core. Una GeoDatabase Geosoft y una Esri FileGDB no son el mismo formato.
 
+## Avisos de actualización
+
+1. Al iniciar QGIS, TerraWorkbench consulta la última versión estable publicada en GitHub en segundo plano. La consulta se realiza una vez por sesión. Si la conexión falla, el resultado queda en el Registro de mensajes de QGIS.
+2. Cuando hay una versión nueva, se muestran ambas versiones y las notas del lanzamiento. **Actualizar** abre el Administrador de complementos filtrado en TerraWorkbench si el catálogo de QGIS asocia la instalación a un repositorio. **Ver release en GitHub** abre la página del lanzamiento en los demás casos. La instalación se confirma por separado. **Recordar después** permite volver a ver el aviso en otra sesión y **No avisar de esta versión** lo omite hasta que se publique otra.
+
+   ![Aviso de TerraWorkbench con las notas de una versión simulada](../assets/es/update-notice-es.png)
+
+   *Aviso de TerraWorkbench con un lanzamiento simulado y acceso al Administrador de complementos.*
+
+3. Para desactivar la consulta al iniciar, se abre **Configuración… → General** en el panel de flujo, se desmarca **Buscar actualizaciones de TerraWorkbench al iniciar** y se guardan los cambios. **Ayuda → TerraWorkbench → Buscar actualizaciones** sigue disponible y usa el resultado de la sesión si ya se realizó una consulta.
+
+   ![Panel de flujo de TerraWorkbench con un filtro seleccionado](../assets/es/workflow-highlight-es.png)
+
+   *Acceso a Configuración desde el panel de flujo de trabajo.*
+
+   ![Preferencia de búsqueda de actualizaciones en la pestaña General](../assets/es/update-settings-es.png)
+
+   *Preferencia de consulta automática en la pestaña General.*
+
+4. Al abrir una herramienta de sondajes, TerraWorkbench revisa el catálogo que QGIS ya cargó. Si ofrece una actualización de OpenLog o Geoscience, se muestran las versiones. **Notas de la versión** presenta el historial cuando el catálogo lo incluye, y **Actualizar** abre el Administrador filtrado en el complemento correspondiente.
+
+   ![Notas de una actualización simulada de OpenLog en la importación de sondajes](../assets/es/update-openlog-es.png)
+
+   *Notas de una actualización simulada de OpenLog desde la importación de sondajes.*
+
 ## Diagnóstico mínimo
 
 Verificar el ejecutable Python real, importar únicamente el módulo necesario, consultar su firma y ejecutar un ejemplo sintético pequeño. Si falla una biblioteca nativa, conservar el mensaje original y el inventario de versiones. Evitar instalar paquetes repetidamente sin identificar qué Python recibió la instalación.
 
 En equipos con recursos compartidos, separar cachés reutilizables de temporales por ejecución y evitar dos procesos escribiendo el mismo workspace. La memoria de una matriz no representa el consumo total del programa.
 
-Detalles en [Core científico](../../guides/scientific_core.md), [dependencias](../../../requirements/base.txt) y [licencias de terceros](../../legal/THIRD_PARTY_LICENSES.md).
+Detalles en [Core científico](../../guides/technical/scientific_core.md), [dependencias](../../../requirements/base.txt) y [licencias de terceros](../../legal/THIRD_PARTY_LICENSES.md).
 
 ## Desinstalación completa
 

@@ -61,7 +61,7 @@ def forbidden_path(relative):
         or any(p in (".git", ".devresources", "local_private") for p in parts)
         or parts[-1].casefold() in {"agents.md", "devresources_run.cmd"}
         or parts[:2] == ("docs", "publication")
-        or parts[:2] == ("docs", "development")
+        or parts[:2] in (("docs", "development"), ("docs", "_para_borrar"))
         or parts[0] == "reproducibility"
         or parts[:2] == ("sample_data", "nrcan")
         or (parts[:2] == (".github", "workflows") and relative not in {

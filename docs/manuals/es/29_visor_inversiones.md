@@ -2,6 +2,54 @@
 
 [English](../en/29_inversion_viewer.md) · [Español](../es/29_visor_inversiones.md) · [Português](../pt/29_visualizador_inversoes.md)
 
+## Revisar la inversión gravimétrica pequeña en QGIS
+
+1. En **Ráster → TerraWorkbench → Visor de inversiones** se elige **Elegir resultado de inversión** y se carga inversion_model.npz junto con viewer_manifest.json. También se puede usar el aviso que aparece al terminar Procesos. En **Modelo** se comprueba que la propiedad sea contraste de densidad en g/cm³.
+
+   ![Modelo de densidad guardado en el visor.](../assets/es/inv-model-es.png)
+
+   *Modelo de densidad guardado en el visor.*
+
+2. En **Corte** se elige profundidad bajo el techo de la malla o cota absoluta y se comprueba la capa horizontal en el mapa. En **Sección** se indica Y y se pulsa **XZ**, o se dibuja una línea. El panel vertical usa distancia local y cota física. La exageración visual conserva las cotas exportadas.
+
+   ![Controles del corte horizontal y capa en el mapa.](../assets/es/inv-slice-es.png)
+
+   *Controles del corte horizontal y capa en el mapa.*
+
+   ![Corte vertical y controles de sección.](../assets/es/inv-section-es.png)
+
+   *Corte vertical y controles de sección.*
+
+3. En **Revisar inversión → Diagnósticos** se revisan el RMS ponderado, χ²/N y su meta, el número de iteraciones y el historial de la función objetivo. Una tarea puede terminar al alcanzar el límite de iteraciones antes de ajustar a la incertidumbre declarada. Se exporta la revisión HTML para conservar el diagnóstico y los gráficos.
+
+   ![Diagnóstico de convergencia y ajuste de la ejecución terminada.](../assets/es/inv-review-es.png)
+
+   *Diagnóstico de convergencia y ajuste de la ejecución terminada.*
+
+4. En **Datos**, **Mostrar observaciones y residuos (CSV)** publica las capas de estaciones. Con **Seleccionar residuo en el mapa**, una estación muestra la observación, la predicción y el residuo en mGal. El residuo se calcula como observado menos predicho.
+
+   ![Estación seleccionada en la capa de residuos gravimétricos.](../assets/es/inv-data-es.png)
+
+   *Estación seleccionada en la capa de residuos gravimétricos.*
+
+5. En **Transecto** se compara el ajuste a lo largo de una traza con el corte del modelo. En el [ejercicio de transecto](../../guides/es/inversion_transect.md#transecto-y-lámina-de-la-inversión-gravimétrica-pequeña) se indican las coordenadas, la tolerancia y la exportación de la lámina.
+
+6. En **Modelo → Ver en 3D** se elige **Isosuperficies**, se mantienen o ajustan los umbrales y se pulsa **Ver en 3D**. En **Secciones del volumen** se activan planos de este, norte o cota. En QGIS se puede girar el modelo en vivo. La figura procede de la exportación de imagen de TerraWorkbench con la misma geometría y cámara, ya que el fotograma nativo Qt3D queda vacío en la captura sin pantalla.
+
+   ![Selección de isosuperficies y umbrales.](../assets/es/inv-3d-es.png)
+
+   *Selección de isosuperficies y umbrales.*
+
+   ![Representación de TerraWorkbench de las isosuperficies y dos planos ortogonales. La vista nativa está disponible en vivo en QGIS.](../assets/es/inv-isosurfaces-es.png)
+
+   *Representación de TerraWorkbench de las isosuperficies y dos planos ortogonales. La vista nativa está disponible en vivo en QGIS.*
+
+7. Para enviar el modelo se pulsa **Añadir a la escena 3D integrada** en el mismo diálogo y se espera la confirmación. El modelo debe compartir el SRC proyectado en metros de la escena abierta. Véase la [guía de la escena 3D integrada](../../guides/es/integrated_3d_scene.md).
+
+   ![Confirmación de que el modelo se añadió a la escena integrada.](../assets/es/inv-send-es.png)
+
+   *Confirmación de que el modelo se añadió a la escena integrada.*
+
 ## Abrir un resultado
 
 Abra Ráster → TerraWorkbench → Visor de inversiones. Elija el NPZ de la inversión. Las nuevas exportaciones de Processing de gravedad, magnetismo escalar, MVI y conjunta incluyen geometría de celdas, máscara activa y viewer_manifest.json junto al NPZ. Conserve estos archivos juntos. El mensaje de finalización también ofrece Abrir en el visor de inversiones. Esto abre el modelo guardado sin repetir la inversión ni modificar los archivos originales.
@@ -18,7 +66,7 @@ La pestaña Ajuste de datos muestra observado y predicho con una misma escala f�
 
 Elija **Comparar variantes** y seleccione otra ejecución del mismo levantamiento. El visor usa la propiedad elegida y la misma cota absoluta, extensión de mapa y escala de color. Ambos resultados deben tener la misma propiedad, unidades y SRC del levantamiento, y la cota debe estar dentro de las dos mallas. La pestaña Diagnósticos compara incertidumbre, profundidad y otros datos registrados en una tabla completa común; la pestaña Convergencia muestra los gráficos por iteración. Los WRMS calculados con incertidumbres distintas usan denominadores diferentes.
 
-La revisión recupera los metadatos guardados y los datos que pueden derivarse del resultado. Una malla rectangular deducida de la geometría de celdas no identifica la clase de malla del solver original. Los valores ausentes aparecen como un guion con tooltip explicativo; la profundidad solicitada se distingue del intervalo vertical de la malla.
+La revisión recupera los metadatos guardados y los datos que pueden derivarse del resultado. Una malla rectangular deducida de la geometría de celdas no identifica la clase de malla del solver original. Los valores ausentes aparecen como un guion con texto de ayuda emergente; la profundidad solicitada se distingue del intervalo vertical de la malla.
 
 ![Revisión de una inversión con ajuste y convergencia](../assets/es/inversion_review.png)
 
@@ -82,10 +130,10 @@ Carga, comparación y cortes se ejecutan como tareas cancelables en el plugin; l
 | Campo / gradiente magnético | nT / nT/m |
 | Gravedad / contraste de densidad de inversión | mGal / g/cm3; campos nombrados kg/m3 conservan kg/m3 |
 | Susceptibilidad / MVI | susceptibilidad efectiva SI; campos explícitos _a_m en A/m no son intercambiables |
-| Dirección | grados salvo radianes explícitos; azimut de grilla horario desde norte de grilla; campo/heading geográficos usan norte verdadero y conversión explícita por convergencia |
+| Dirección | grados salvo radianes explícitos; azimut en sentido horario desde el norte de cuadrícula; campo y rumbo geográficos referidos al norte verdadero, con conversión por convergencia |
 | Residual / lag | observado menos predicho; lag positivo toma input(t + lag); falta de soporte queda null |
 
-Se conservan cabeceras históricas; alias y sidecars de columnas indican unidades. No se infieren CRS, offset temporal ni datum vertical por magnitudes plausibles. La profundidad del modelo se refiere al techo de malla, no al terreno variable.
+Se conservan cabeceras históricas; los alias y los archivos auxiliares de columnas indican las unidades. El CRS, el desfase temporal y el datum vertical se declaran a partir de los metadatos de adquisición. La profundidad del modelo se refiere al techo de malla, no al terreno variable.
 
 ## Vista 3D nativa de QGIS
 
@@ -97,12 +145,20 @@ Los centros de vóxeles muestran celdas activas con valor mayor o igual al prime
 
 La exageración vertical escala la Z visual respecto al centro vertical de la malla. Cada GeoPackage persistente contiene capas canónicas terminadas en _xyz con elevaciones originales y capas separadas _display para la escena. Las capas visuales registran escala, pivote y fuente canónica como propiedades; no interprete su Z exagerada como elevación del terreno. La opacidad controla superficies y el tamaño de vóxel controla los cubos. La caja muestra los límites de malla. La topografía registrada se triangula si existe; los resultados históricos sin XYZ del terreno no inventan terreno a partir de receptores. Incluir corte horizontal activo añade un plano coloreado a la elevación actual (hasta 100 muestras en el eje horizontal más largo).
 
-El cálculo y la escritura GeoPackage corren en una tarea cancelable. La cancelación es cooperativa entre llamadas nativas acotadas. Límites: dos millones de muestras regulares, 100000 triángulos de isosuperficie, 20000 celdas mostradas y 20000 puntos de terreno. Aumente espaciado o paso para mallas grandes. Las fuentes de escena y QML quedan en viewer-sections junto al resultado y se restauran con las capas del proyecto; guarde el proyecto QGIS para conservar su vista 3D nativa. Mantenga juntos GeoPackage, proyecto y resultado al trasladarlos. Debe declarar explícitamente un CRS proyectado en metros.
+El cálculo y la escritura GeoPackage corren en una tarea cancelable. La cancelación es cooperativa entre llamadas nativas acotadas. Límites: dos millones de muestras regulares, 100 000 triángulos de isosuperficie, 20 000 celdas mostradas y 20 000 puntos de terreno. Aumente espaciado o paso para mallas grandes. Las fuentes de escena y QML quedan en viewer-sections junto al resultado y se restauran con las capas del proyecto; el proyecto QGIS guarda las capas exportadas. La vista 3D nativa se reconstruye desde el visor al reabrir el proyecto. Se mantienen juntos el GeoPackage, el proyecto y el resultado al trasladarlos. Se requiere un CRS proyectado declarado en metros.
 
 ![Escena nativa QGIS 3D de inversión](../assets/es/inversion_3d.png)
 
 Escena nativa QGIS 3D renderizada mediante API con perfil aislado. Esta comprobación de software no demuestra recuperación geológica ni usabilidad manual.
 
+
+El marco graduado de la escena 3D muestra las coordenadas este y norte proyectadas en metros, la cota o la profundidad bajo el techo de la malla y una flecha del norte de cuadrícula. **Fondo** ofrece **Oscuro** y **Blanco de publicación**. La captura exporta un PNG con la pose activa de la cámara, las escalas físicas de color y la exageración de visualización.
+
+Mediante la API del visor 3D, se puede proyectar sobre el terreno registrado un ráster escalar del mismo emplazamiento y en el CRS del modelo, con escala de color independiente y curvas de nivel opcionales. Se representan las celdas válidas que coinciden con el terreno y se conservan los huecos. La proyección del ráster y la exageración vertical se aplican a la vista. Las coordenadas y valores de inversión conservan su escala original.
+
+Módulos de origen · [inversion_cartography](../../../terraworkbench_core/inversion_cartography.py).
+
+El [estilo de rásteres en la escena](../../../terraworkbench_core/scene_raster_style.py) calcula el estirado de color y el sombreado para la [escena 3D integrada](../../guides/es/integrated_3d_scene.md).
 
 ## Exploración interactiva y exportaciones
 
@@ -114,7 +170,7 @@ Mueva el cursor sobre mapa o sección para leer X, Y, Z del levantamiento y la p
 
 Color ofrece rampas geofísica, secuencial y divergente, opacidad, histograma por número de celdas y límites de percentiles 2–98 %. La escala logarítmica muestra valores positivos; cero y negativos quedan fuera del rango mostrado. El histograma cuenta celdas, no volumen. Las componentes MVI con signo mantienen límites simétricos. Estos controles afectan solo la presentación; no modifican valores de inversión guardados.
 
-En 3D, elija X, Y o Z para el plano de corte móvil. Su posición aparece inmediatamente en metros, incluso antes de moverlo. Solo se muestran barras para las capas de modelo y sección visibles. El terreno sombreado tiene más contraste sobre el fondo oscuro. Las vistas planta, norte, este e isométrica y Restablecer cámara recuperan encuadres conocidos. La escala se evalúa en el objetivo de cámara y es aproximada en perspectiva. Capturar imagen 3D guarda píxeles Qt3D nativos, barras visibles y escala aproximada. La captura anotada usa enlaces PyQt3D compatibles; en su ausencia abre la exportación nativa de QGIS. La geometría canónica _xyz permanece intacta. El plano móvil es transitorio. Las actualizaciones conservan los proveedores anteriores hasta que terminan los cargadores nativos para cerrar con seguridad los cortes móviles y cambios de representación.
+En 3D se pueden activar los planos Este, Norte y Elevación o Profundidad bajo el techo de la malla. Su posición aparece inmediatamente en metros, incluso antes de moverlo. Solo se muestran barras para las capas de modelo y sección visibles. El terreno sombreado tiene más contraste sobre el fondo oscuro. Las vistas planta, norte, este e isométrica y Restablecer cámara recuperan encuadres conocidos. La escala se evalúa en el objetivo de cámara y es aproximada en perspectiva. **Capturar imagen 3D** exporta un PNG que dibuja las capas visibles con la proyección de la cámara activa y las funciones de transferencia de color. Incluye las barras visibles y la escala aproximada en el objetivo de cámara. La geometría original conserva sus coordenadas. Los planos móviles se regeneran al recuperar la escena integrada. Las actualizaciones conservan los proveedores anteriores hasta que terminan los cargadores nativos para cerrar con seguridad los cortes móviles y cambios de representación.
 
 ![Controles de color e histograma de propiedad](../assets/es/inversion_color.png)
 
@@ -143,3 +199,24 @@ La comparación conserva la paleta elegida, las clases externas de GeoRamp, la o
 
 
 El proyecto QGIS conserva el modelo, las capas exportadas de la escena y las secciones 2D. Las ventanas 3D nativas de TerraWorkbench pertenecen a la sesión y se omiten al guardar: tras reabrir, se abre el Visor de inversiones y se elige Ver en 3D para reconstruir una vista nativa bajo demanda. Así se evita la restauración insegura de fuentes vectoriales nativas en QGIS 3.44.12. Los proyectos existentes con vistas TerraWorkbench serializadas deben guardarse como una revisión nueva con esas vistas cerradas antes de reabrir el visor; se conserva el proyecto original.
+
+## Sondajes, levantamientos y terreno
+
+En **Ver en 3D → Sondajes y contexto** se muestra el estado de cada complemento externo y un enlace a su sitio web o ficha en QGIS. El botón secundario abre el Administrador de complementos de QGIS.
+
+- **OpenLog** ofrece visualización y gestión de sondajes. La edición abierta usa GPL-2.0 o posterior y hay funciones de pago opcionales. Se seleccionan las capas de trazas o intervalos disponibles en QGIS. También se admite abrir un GeoPackage con geometrías Z y seleccionar sus capas. [Sitio web de OpenLog](https://apeiron.technology/openlog/) · [Licencia](https://gitlab.com/geolandia/openlog/openlog-qgis-plugin/-/blob/main/LICENSE)
+- **Geoscience** ofrece herramientas de cálculo de trayectorias de sondaje y secciones 2D. En su menú se ejecuta **Desurvey Holes** y se agregan al proyecto las trazas y las salidas de intervalos o puntos con Z. [Ficha de Geoscience](https://plugins.qgis.org/plugins/geoscience/) · [Manual de Geoscience](https://spatialintegration.com/help/geoscience/)
+
+En **Capa del proyecto** se elige una capa de curvas o líneas, puntos o sus variantes multiparte. Se selecciona un **Campo numérico de color** para mostrar una barra propia y se pulsa **Añadir capa**. Con **Color único** se usa un color fijo. Los valores ausentes del campo de color se dibujan con el color del extremo inferior de la escala. Para estaciones o líneas de vuelo ya importadas se utiliza la Z de la geometría o se elige un **Campo de elevación (m)** con la cota absoluta. Para una línea 2D el campo asigna una cota a toda la entidad. Se admiten hasta ocho capas, con 20 000 partes y 100 000 vértices por capa.
+
+En **MDE (banda 1, m)** se elige un ráster de elevación. Se muestrea una malla de hasta 48 × 48 nodos dentro del área del modelo y se omiten las celdas con muestras sin datos. En **Ráster sobre el terreno (banda 1)** se puede elegir otro ráster y declarar sus unidades. El ráster se proyecta sobre el MDE elegido o el terreno registrado en el resultado. Se reproyecta XY al CRS del modelo y se conserva la elevación aportada. Se requieren cotas en metros con Z hacia arriba y una referencia vertical compatible entre las fuentes y el modelo.
+
+![Sondajes, línea de vuelo y MDE sintéticos junto a las isosuperficies de densidad](../../guides/images/contexto-3d-sintetico-es.png)
+
+## Exportación de bloques e isosuperficies
+
+En **Exportar bloques (CSV)** se guardan todas las celdas activas con valor finito para la propiedad vigente, en el orden del modelo. Las siete columnas son **x, y, z, dx, dy, dz, valor**. XYZ corresponde al centro del bloque y las dimensiones son anchos completos. En **Exportar isosuperficies (OBJ)** se guardan los triángulos de las isosuperficies calculadas en la escena, agrupados por nivel. Para habilitar la exportación OBJ se genera primero la representación de isosuperficies.
+
+Cada exportación genera un archivo adjunto, **.csv.json** o **.obj.json**, con el CRS, las unidades, la propiedad, la referencia vertical declarada y los metadatos del formato. Ambas exportaciones usan coordenadas originales con exageración vertical 1×. El JSON también registra la exageración de la vista. En la captura PNG se muestra la exageración aplicada en el visor.
+
+La [guía de la escena 3D integrada](../../guides/es/integrated_3d_scene.md) explica la importación, las vistas, los recortes y la recuperación. La [guía de transecto](../../guides/es/inversion_transect.md#planos-y-cortinas-del-visor-3d) muestra la construcción de cortinas y las exportaciones de sección.

@@ -2,6 +2,8 @@
 
 [English](../en/headless_python_cli.md) · [Español](../es/headless_python_cli.md) · [Português](../pt/headless_python_cli.md)
 
+Los informes de flujo de trabajo HTML usan rótulos en inglés. La ayuda de la CLI y los títulos predeterminados de perfiles también están en inglés. La opción de idioma de la CLI localiza los rótulos generados en mapas y magnetogramas.
+
 Ejecuta flujos versionados en terminal, servidor o cuaderno con la [distribución TerraWorkbench en PyPI](https://pypi.org/project/terraworkbench/). El paquete se instala como **terraworkbench** y se importa como **terraworkbench_core**.
 
 ## 1. Instalar y comprobar los motores
@@ -26,6 +28,7 @@ Para una instalación más amplia, elige el extra all.
 | **harmonica** | Harmonica para modelado y correcciones de campos potenciales |
 | **inversion** | SimPEG, discretize y choclo para modelado 3D |
 | **lineaments** | MIRAGE para extraer lineamientos |
+| **documentation** | Matplotlib para exportar figuras sin interfaz gráfica |
 | **all** | Todos los extras salvo **native-export**, de instalación separada |
 | **export** | Rasterio y Fiona para exportar rásteres y vectores portables |
 
@@ -222,6 +225,191 @@ Ejecuta el bloque en la misma carpeta con el núcleo 1.3. Lee los metadatos del 
                               text_options=api.TextImportOptions(**raw),
                               allow_missing_channels=True)
     print(added["rows_added"], manifest)
+
+## 6. Inspeccionar DAG de workflows y linaje sin interfaz gráfica
+
+Core registra 127 operaciones, incluidas plot.magnetogram, plot.stacked_profiles y plot.map. Usa info --operation para consultar los metadatos y graph ports para ver las entradas obligatorias, los valores predeterminados y las claves de resultados conocidas.
+
+Descarga la [receta de la capa gravimétrica](../../../sample_data/workflows/gravity_layer.json) como **gravity_layer.json** en tu carpeta de trabajo. Calcula la respuesta de una capa y pasa la grilla predicha a un segundo paso. Puedes inspeccionar la receta y el grafo sin ejecutar las operaciones.
+
+    terraworkbench info --operation potential.layer_response
+    terraworkbench graph ports potential.layer_response
+    terraworkbench graph inspect-recipe gravity_layer.json > gravity-graph.json
+    terraworkbench graph compile gravity-graph.json --output gravity-compiled.json
+    terraworkbench run gravity-compiled.json --output .
+    terraworkbench graph inspect-run WORKFLOW_FOLDER
+
+**inspect-recipe** devuelve los nodos, las aristas y el orden de ejecución. Una arista de resultado indica la clave del paso anterior y el parámetro que la consume. **compile** valida las conexiones y guarda una receta nueva en orden de dependencias. **run** crea una subcarpeta única dentro de la carpeta de salida existente. Sustituye **WORKFLOW_FOLDER** por la carpeta exacta devuelta por run. **inspect-run** muestra el estado de los pasos, los hashes de los manifiestos y las dimensiones de las matrices resultantes.
+
+Para el linaje, sustituye **DATABASE_ID** por el ID de **import-result.json** del paso 2. El primer comando muestra el historial de esa base de datos. El segundo conserva los antecedentes y descendientes del canal bouguer. Omite el filtro para ver los demás canales y ramas.
+
+    terraworkbench lineage --workspace workspace --database DATABASE_ID
+    terraworkbench lineage --workspace workspace --database DATABASE_ID --channel bouguer
+
+Las mismas llamadas de API sirven en un cuaderno o script. El ejemplo usa la receta de la capa gravimétrica y la carpeta de trabajo del paso 2. El DAG describe el cálculo previsto. El linaje sigue las versiones de canales, los pasos ejecutados y los productos registrados.
+
+    from pathlib import Path
+    import json
+    from terraworkbench_core import api
+
+    plan = json.loads(Path("gravity_layer.json").read_text(encoding="utf-8"))
+    ports = api.operation_signature_ports("potential.layer_response")
+    print(ports["inputs"], ports["known_outputs"])
+    graph = api.recipe_to_workflow_graph(plan)
+    print(graph["order"], graph["edges"])
+    compiled = api.workflow_graph_to_recipe(graph["nodes"], graph["edges"])
+    run = api.run_core_workflow(json.dumps(compiled), ".")
+    print(api.inspect_workflow_run(run["folder"])["status"])
+
+    catalogue_id = json.loads(Path("import-result.json").read_text(
+        encoding="utf-8-sig"))["database_id"]
+    store = api.SurveyStore("workspace")
+    lineage = api.build_workspace_lineage_graph(store, catalogue_id)
+    print(api.filter_workspace_lineage_graph(lineage, "bouguer")["edges"])
+
+### Generar informes y barrer un parámetro
+
+Exporta la ejecución guardada como un HTML autónomo. El informe enlaza los nodos del grafo con sus pasos, permite copiar hashes SHA-256 e incluye las figuras PNG disponibles. Usa **--no-figures** para omitir las vistas previas.
+
+    terraworkbench report WORKFLOW_FOLDER --output gravity-report.html
+
+El barrido reutiliza la receta y la ejecuta para cada valor. Este ejemplo cambia en metros la profundidad al techo del paso response y registra cada resultado y estado en sweep.json. Pasa **--input ARRAYS.npz** si la receta usa matrices externas.
+
+    terraworkbench sweep gravity_layer.json --step response --parameter top_depth_m --values "[5,10,20]" --output .
+
+## 7. Exportar magnetogramas, perfiles apilados y mapas
+
+Instala el extra **documentation** para disponer de Matplotlib. Usa PNG para figuras ráster con una resolución definida y SVG o PDF para texto y líneas escalables. Una grilla escalar puede conservar una imagen ráster dentro de un archivo vectorial. La resolución predeterminada es de 300 ppp.
+
+    python -m pip install "terraworkbench[documentation]"
+
+Guarda el siguiente bloque como **make_figures.py** y ejecuta **python make_figures.py** en tu carpeta de trabajo. Genera una grilla magnética sintética, dos perfiles sobre un eje de distancia común y una receta GeoRamp. También produce una figura de cada tipo con la API pública de Python.
+
+    from pathlib import Path
+    import json
+    import numpy as np
+    from terraworkbench_core import api
+
+    x = [500000, 500025, 500050]
+    y = [5100000, 5100025, 5100050]
+    values = [[-8, -2, 3], [-4, 5, 8], [0, 3, 10]]
+    distance = [0, 25, 50]
+    series = [[-8, -2, 3], [-4, 5, 8]]
+    grid = {"values": values, "x_axis": x, "y_axis": y}
+    recipe = {
+        "format": "georamp-recipe", "version": 1, "ramp": "blue_white_red",
+        "method": "linear", "render": "continuous", "invert": False,
+        "band": 1, "bins": 39, "sigma": 2, "shift_log": False,
+        "compact_legend": False, "manual_limits": [-10, 10]
+    }
+
+    Path("magnetic-grid.json").write_text(json.dumps(grid), encoding="utf-8")
+    Path("signed-colors.json").write_text(json.dumps(recipe), encoding="utf-8")
+    np.savez("survey-figures.npz", **grid, distance=distance, series=series)
+
+    print(api.render_magnetogram(values, x, y, "magnetogram-python.png",
+                                 contours=True, dpi=300))
+    print(api.render_stacked_profiles(distance, series, "profiles-python.svg",
+                                      labels=["L1", "L2"], ylabel="Amplitude (nT)"))
+    print(api.render_map(values, x, y, "map-python.pdf", units="nT",
+                         georamp_recipe="signed-colors.json", hillshade=True))
+
+En la grilla, cada fila corresponde a una coordenada y, y cada columna a una coordenada x. Indica los centros de celda proyectados en metros, en orden estrictamente ascendente o descendente. Proyecta o transforma las coordenadas antes de graficar. Para los perfiles, indica una serie o varias filas con un valor por distancia, o un objeto JSON que asocie rótulos de leyenda con series. null en JSON y NaN en NPZ indican huecos. Los metadatos JSON opcionales son descriptivos. Define el título, las unidades y los rótulos de ejes mediante las opciones de la figura.
+
+Los tres renderizadores aceptan ambos formatos de entrada. Estos comandos reutilizan los archivos generados por el script. Elige un nombre de salida que esté libre dentro de una carpeta existente.
+
+    terraworkbench render magnetogram magnetic-grid.json --output magnetogram.png --ramp classic_geophysics --title "Magnetic anomaly" --units nT --contours --hillshade --azimuth 45 --altitude 35 --dpi 300 --subtitle "Residual field" --source "Synthetic grid"
+    terraworkbench render profiles survey-figures.npz --output profiles.svg --title "Traverse profiles" --xlabel "Distance (m)" --ylabel "Amplitude (nT)" --dpi 300
+    terraworkbench render map magnetic-grid.json --output magnetic-map.pdf --georamp-recipe signed-colors.json --hillshade --title "Magnetic map" --units nT --dpi 300
+
+En magnetogramas y mapas, --hillshade activa el sombreado. Define --azimuth y --altitude en grados para controlar la dirección de la luz. Sus valores predeterminados son 315° y 45°, respectivamente.
+
+Por defecto, ambos comandos de mapas añaden un marco con coordenadas en los cuatro lados. Las marcas del eje norte se giran para facilitar la lectura. En una cuadrícula métrica, el marco incluye flecha de norte y barra de escala en metros o kilómetros. **--crs** identifica el sistema de coordenadas de entrada, **--subtitle** añade contexto y **--source** identifica la fuente. Los metadatos JSON incluyen el CRS. Si se omite, el pie indica coordenadas cartesianas locales en metros. **--no-frame** usa ejes sencillos. Los parámetros de Python son **crs**, **subtitle**, **source**, **map_frame**, **north_arrow** y **scale_bar**.
+
+Pasa **--georamp-recipe** para reutilizar la paleta y el estiramiento de un archivo JSON GeoRamp v1.
+
+El magnetograma usa classic_geophysics y nT de forma predeterminada. Los perfiles comparten ejes y usan tab10 para los colores de las líneas. El mapa usa viridis con la etiqueta de unidades vacía. El sombreado realza los gradientes de la grilla suministrada y cambia sus colores de presentación. Para un mapa gravimétrico, indica mGal y usa la grilla de gravedad correspondiente.
+
+El JSON resultante incluye la ruta, el formato, los límites de color o amplitud y la paleta. En PNG también se indican las dimensiones en píxeles. Reutilizar un nombre de figura existente produce un error de E/S. Revisa ejes, unidades y límites de color antes de incorporar la figura a un informe.
+
+### Exportar desde una receta Core encadenada
+
+Guarda el bloque como **figures-workflow.json**. Usa el NPZ creado arriba. El paso del mapa recibe la respuesta gravimétrica predicha por el paso de modelado anterior. El magnetograma y los perfiles usan datos sintéticos que representan observaciones guardadas en el NPZ. Las rutas de las figuras se interpretan desde la carpeta actual. Elige archivos distintos a los de las exportaciones previas y a la carpeta del trabajo.
+
+    {
+      "steps": [
+        {
+          "id": "response",
+          "operation": "potential.layer_response",
+          "parameters": {"values": [[-50, 100, -50], [-50, 100, -50], [-50, 100, -50]],
+                         "spacing": [25, 25], "kind": "density",
+                         "top_depth_m": 10, "thickness_m": 50}
+        },
+        {
+          "id": "map",
+          "operation": "plot.map",
+          "parameters": {"values": {"$result": ["response", "predicted"]},
+                         "x_axis": {"$array": "x_axis"}, "y_axis": {"$array": "y_axis"},
+                         "output_path": "gravity-workflow.pdf", "units": "mGal"}
+        },
+        {
+          "id": "magnetogram",
+          "operation": "plot.magnetogram",
+          "parameters": {"values": {"$array": "values"}, "x_axis": {"$array": "x_axis"},
+                         "y_axis": {"$array": "y_axis"}, "output_path": "mag-workflow.png",
+                         "georamp_recipe": "signed-colors.json", "contours": true}
+        },
+        {
+          "id": "profiles",
+          "operation": "plot.stacked_profiles",
+          "parameters": {"distance": {"$array": "distance"}, "series": {"$array": "series"},
+                         "output_path": "profiles-workflow.svg", "ylabel": "Amplitude (nT)"}
+        }
+      ]
+    }
+
+Ejecuta la receta guardada desde la carpeta que contiene el NPZ y la receta de color.
+
+    terraworkbench run figures-workflow.json --input survey-figures.npz --output .
+
+### Nortes geodésicos y opciones de lámina
+
+En **Processing → TerraWorkbench → Diseños de campaña**, **Exportar lámina geofísica** y **Exportar magnetograma** generan PNG, SVG o PDF a partir de una banda de un ráster regular sin rotación. La banda predeterminada es la primera. Los rótulos siguen el idioma de TerraWorkbench y, en modo automático, la configuración regional de QGIS. En Python se usa **language="es"** y en la CLI, **--language es**. Ambos usan inglés de forma predeterminada y conservan los títulos, subtítulos y créditos de fuente suministrados.
+
+**Orientación de página** ofrece **Automática** (valor predeterminado), **Apaisada** y **Vertical**. En Python, **page_orientation** y, en la CLI, **--page-orientation** admiten **auto**, **landscape** y **portrait**. Con el marco cartográfico activo, el modo automático elige la orientación que permite el mapa más grande conservando su proporción original. En mapas anchos, el mapa y la barra de color horizontal se centran como conjunto.
+
+El diagrama distingue el norte verdadero, el norte de cuadrícula y, si hay declinación disponible, el norte magnético. La convergencia γ se calcula en el centro del mapa con un CRS proyectado verificable. En Processing, **Fecha del levantamiento** admite AAAA-MM-DD o DD/MM/AAAA. Su valor predeterminado, **auto**, busca la fecha de adquisición o de inicio del levantamiento en los metadatos y en el XML de origen. Se prioriza una fecha de adquisición única. Si falta, se busca una fecha de inicio única. El cálculo automático omite IGRF si hay varias fechas distintas en el conjunto que tiene prioridad o si falta una fecha válida. Un campo vacío omite la consulta a IGRF. En Python y la CLI se indica una fecha completa con **survey_date** o **--survey-date** en formato AAAA-MM-DD. IGRF evalúa la declinación D a altura elipsoidal cero cuando el modelo está disponible.
+
+La declinación manual (**DECLINATION_DEG**, **declination_deg** o **--declination-deg**) tiene prioridad y se expresa en grados positivos hacia el este. **ANNUAL_CHANGE_DEG**, **annual_change_deg** o **--annual-change-deg** expresa la variación anual manual en grados por año con signo. El ángulo desde el norte de cuadrícula hasta el norte magnético es D − γ. Los rayos se dibujan de forma esquemática. En coordenadas geográficas, la escala varía con la latitud y se omite la barra de escala métrica.
+
+En Processing la selección del preajuste es automática. En Python se activa con **preset="auto"** y en la CLI, con **--preset auto**. Se intenta identificar el producto por el nombre de origen y después por el título. El ángulo de inclinación de la señal (tilt) tiene prioridad sobre la señal analítica, el gradiente horizontal y las derivadas verticales, seguidos por la anomalía residual y el campo de origen. La continuación conserva el estilo del producto de origen. Las derivadas gravimétricas usan unidades acordes con su orden cuando se identifica el campo. Las unidades explícitas tienen prioridad. En la CLI, el nombre del archivo de entrada identifica el producto para la selección automática. **--source** indica el crédito de la lámina.
+
+Los preajustes **bouguer** e **isostasy** usan la paleta **blue_white_red** y unidades de mGal. **bouguer** toma por defecto los percentiles 2 y 98. **isostasy**, cuyo alias es **isobouguer**, amplía esos límites para que sean simétricos respecto de cero. Los títulos predeterminados son **Anomalía de Bouguer**, **Anomalía isostática residual** e **Intensidad magnética residual** para **rmi**. El preajuste **free_air** usa la rampa y los límites de Bouguer y su título predeterminado es **Anomalía de aire libre**.
+
+## 8. Compartir paletas y recetas portables de GeoRamp
+
+[GeoRamp](https://github.com/jordan-zav/GeoRamp) es el proyecto complementario para la representación científica con color. Core incluye 27 paletas, entre ellas classic_geophysics e intense_geophysics para imágenes magnéticas, blue_white_red para anomalías con signo, viridis para campos secuenciales y terrain para elevación. Ejecuta **terraworkbench ramps** o llama a **api.list_color_ramps()** para consultar los nombres disponibles en tu entorno.
+
+Un JSON **georamp-recipe v1** guarda el nombre de la paleta o sus puntos de color personalizados, el estiramiento, la inversión y el modo continuo o discreto. El ejemplo fija los límites en −10 y 10. Para comparar campañas, usa las mismas unidades físicas y los mismos límites fijos. Sin receta, los renderizadores de grillas usan por defecto los percentiles 2 y 98. La paleta de la receta tiene prioridad sobre --ramp.
+
+La CLI y el Core de Python usan los módulos de Python de **georamp** para las definiciones de paletas, la validación y las funciones auxiliares compatibles cuando se pueden importar. Core incluye un motor NumPy compatible para uso autónomo. Carga la receta con **api.load_georamp_recipe** y aplica el color con **api.apply_color_ramp** a una matriz 2D para obtener RGBA de tipo uint8, con transparencia en las celdas sin datos.
+
+    from terraworkbench_core import api
+
+    recipe = api.load_georamp_recipe("signed-colors.json")
+    colors = api.apply_color_ramp([[-8, 0, 8]], recipe=recipe)
+    print(colors["rgba"].shape, colors["vmin"], colors["vmax"])
+
+Instala GeoRamp por separado para editar y exportar recetas. En un entorno con su paquete Python, también puedes validar directamente la configuración guardada.
+
+    from pathlib import Path
+    import json
+    from georamp import recipes
+
+    print(recipes.validate_recipe(json.loads(Path("signed-colors.json").read_text(
+        encoding="utf-8")))
+
+En TerraWorkbench Desktop, el motor de visualización acepta nombres de paletas y rutas a recetas GeoRamp mediante **ColormapSpec**. Algunos nombres de Desktop conservan sus tablas de color históricas. Para aplicar una receta portable en QGIS, activa el complemento, abre **Ajustar colores (GeoRamp)** para el ráster y carga el JSON en el diálogo de GeoRamp. Si GeoRamp está ausente, TerraWorkbench puede aplicar su estilo habitual de QGIS a los productos de una sola banda. Conserva la receta junto a los datos y la figura para reutilizarla.
 
 ## Continuar con ejemplos y cuadernos
 

@@ -6,7 +6,7 @@ Follow the numbered stages. Quality checks may require returning to acquisition 
 
 ![Tool reference by workflow stage](../images/workflow_stages.svg)
 
-146 registered tools; 55 are also available in Filter Stack. Each filter has one entry with both access paths.
+149 registered tools; 55 are also available in TerraWorkbench Workflow. Each filter has one entry with both access paths.
 
 ## 1. Import and organize
 
@@ -363,7 +363,7 @@ Evaluates the Somigliana GRS80 normal-gravity formula at each raster-cell latitu
 | Field | Details |
 |---|---|
 | Numerical domain | PHYSICAL MODEL / SPATIAL GRID |
-| Location | Processing > TerraWorkbench > Gravity corrections and anomalies > 01 Normal gravity — GRS80 latitude field. Filter Stack > 01 Normal gravity — GRS80 latitude field |
+| Location | Processing > TerraWorkbench > Gravity corrections and anomalies > 01 Normal gravity — GRS80 latitude field. TerraWorkbench Workflow > 01 Normal gravity — GRS80 latitude field |
 | Inputs | Georeferenced input raster defining the output lattice and geographic latitudes. |
 | Outputs | GeoTIFF: GRS80 normal gravity (mGal). |
 | When to use | After validating the raster CRS, create the latitude field before reducing observed gravity. |
@@ -376,7 +376,7 @@ Subtracts GRS80 normal gravity evaluated on the reference ellipsoid at each cell
 | Field | Details |
 |---|---|
 | Numerical domain | PHYSICAL MODEL / SPATIAL GRID |
-| Location | Processing > TerraWorkbench > Gravity corrections and anomalies > 02 Latitude reduction — Gravity minus ellipsoidal GRS80. Filter Stack > 02 Latitude reduction — Gravity minus ellipsoidal GRS80 |
+| Location | Processing > TerraWorkbench > Gravity corrections and anomalies > 02 Latitude reduction — Gravity minus ellipsoidal GRS80. TerraWorkbench Workflow > 02 Latitude reduction — Gravity minus ellipsoidal GRS80 |
 | Inputs | Observed-gravity grid (mGal), georeferencing convertible to geographic latitude. |
 | Outputs | GeoTIFF: observed gravity minus ellipsoidal normal gravity (mGal). |
 | When to use | After checking geographic positions, remove latitude variation before applying height and mass reductions. |
@@ -389,7 +389,7 @@ Calculates FAC = vertical_gradient × geometric height. Input height is metres a
 | Field | Details |
 |---|---|
 | Numerical domain | PHYSICAL MODEL / SPATIAL GRID |
-| Location | Processing > TerraWorkbench > Gravity corrections and anomalies > 03 Free-air correction. Filter Stack > 03 Free-air correction |
+| Location | Processing > TerraWorkbench > Gravity corrections and anomalies > 03 Free-air correction. TerraWorkbench Workflow > 03 Free-air correction |
 | Inputs | Geometric height grid (m), vertical gradient (default 0.3086 mGal/m). |
 | Outputs | GeoTIFF: additive free-air correction (mGal). |
 | When to use | After fixing the height datum, calculate the free-air term before adding it to latitude-reduced gravity. |
@@ -426,7 +426,7 @@ Lambert/Bullard-B spherical-cap correction for non-negative land elevation. The 
 | Field | Details |
 |---|---|
 | Numerical domain | PHYSICAL MODEL / SPATIAL GRID |
-| Location | Processing > TerraWorkbench > Gravity corrections and anomalies > 05 Earth curvature correction — Bullard B. Filter Stack > 05 Earth curvature correction — Bullard B |
+| Location | Processing > TerraWorkbench > Gravity corrections and anomalies > 05 Earth curvature correction — Bullard B. TerraWorkbench Workflow > 05 Earth curvature correction — Bullard B |
 | Inputs | Land elevation grid (m), crust density (kg/m³). |
 | Outputs | GeoTIFF: Bullard B curvature term (mGal). |
 | When to use | After defining land elevations and density, compute Bullard B before assembling complete Bouguer. |
@@ -451,7 +451,7 @@ Applies the non-paralyzable detector correction n / (1 - n tau) to count rate n.
 | Field | Details |
 |---|---|
 | Numerical domain | SPATIAL / CELLWISE GRID |
-| Location | Processing > TerraWorkbench > Gamma-ray spectrometry > 07 Raw counts — dead-time correction. Filter Stack > 07 Raw counts — dead-time correction |
+| Location | Processing > TerraWorkbench > Gamma-ray spectrometry > 07 Raw counts — dead-time correction. TerraWorkbench Workflow > 07 Raw counts — dead-time correction |
 | Inputs | Raw count-rate grid n (cps), detector dead time tau (s). |
 | Outputs | GeoTIFF: dead-time-corrected count rate (cps). |
 | When to use | At the start of raw-count reduction, correct dead time before subtracting backgrounds. |
@@ -464,7 +464,7 @@ Computes the difference between the infinite Bouguer plate and the exact rectang
 | Field | Details |
 |---|---|
 | Numerical domain | PHYSICAL MODEL / SPATIAL GRID |
-| Location | Processing > TerraWorkbench > Gravity corrections and anomalies > 07 Terrain correction — DEM prisms. Filter Stack > 07 Terrain correction — DEM prisms |
+| Location | Processing > TerraWorkbench > Gravity corrections and anomalies > 07 Terrain correction — DEM prisms. TerraWorkbench Workflow > 07 Terrain correction — DEM prisms |
 | Inputs | Projected DEM and observation geometry (m), crust/water densities and clearance. |
 | Outputs | GeoTIFF: terrain correction to add to simple Bouguer (mGal). |
 | When to use | After preparing a projected DEM and density, calculate the terrain term before assembling complete Bouguer. |
@@ -489,7 +489,7 @@ Subtracts explicit aircraft, cosmic and atmospheric/radon backgrounds from raw c
 | Field | Details |
 |---|---|
 | Numerical domain | SPATIAL / CELLWISE GRID |
-| Location | Processing > TerraWorkbench > Gamma-ray spectrometry > 08 Raw counts — aircraft, cosmic and radon background. Filter Stack > 08 Raw counts — aircraft, cosmic and radon background |
+| Location | Processing > TerraWorkbench > Gamma-ray spectrometry > 08 Raw counts — aircraft, cosmic and radon background. TerraWorkbench Workflow > 08 Raw counts — aircraft, cosmic and radon background |
 | Inputs | Raw-window grid (cps), aircraft background and cosmic/radon terms (cps). |
 | Outputs | GeoTIFF: background-subtracted window rate (cps). |
 | When to use | After dead-time correction, remove non-terrestrial counts before spectral stripping and sensitivity calibration. |
@@ -502,7 +502,7 @@ Predicts depth-positive Moho as reference depth plus elevation multiplied by cru
 | Field | Details |
 |---|---|
 | Numerical domain | PHYSICAL MODEL / SPATIAL GRID |
-| Location | Processing > TerraWorkbench > Gravity corrections and anomalies > 09 Airy isostatic Moho depth. Filter Stack > 09 Airy isostatic Moho depth |
+| Location | Processing > TerraWorkbench > Gravity corrections and anomalies > 09 Airy isostatic Moho depth. TerraWorkbench Workflow > 09 Airy isostatic Moho depth |
 | Inputs | Topographic/basement grid (m), reference Moho depth (m), crust and mantle densities (kg/m³). |
 | Outputs | GeoTIFF: Airy Moho depth (m). |
 | When to use | After defining densities and regional loading, construct the Airy interface before calculating root gravity. |
@@ -539,7 +539,7 @@ Subtracts the calibration offset from corrected count rate and divides by survey
 | Field | Details |
 |---|---|
 | Numerical domain | SPATIAL / CELLWISE GRID |
-| Location | Processing > TerraWorkbench > Gamma-ray spectrometry > 10 Corrected counts — sensitivity calibration. Filter Stack > 10 Corrected counts — sensitivity calibration |
+| Location | Processing > TerraWorkbench > Gamma-ray spectrometry > 10 Corrected counts — sensitivity calibration. TerraWorkbench Workflow > 10 Corrected counts — sensitivity calibration |
 | Inputs | Corrected channel grid (cps), offset (cps), sensitivity (cps per % K or per ppm eU/eTh). |
 | Outputs | GeoTIFF: calibrated concentration (% K or ppm eU/eTh). |
 | When to use | After dead-time, background, stripping and height corrections, convert cps before quantitative K/eU/eTh products. |
@@ -624,7 +624,7 @@ Calculates the gravitational effect of topography using the infinite Bouguer pla
 | Field | Details |
 |---|---|
 | Numerical domain | PHYSICAL MODEL / SPATIAL GRID |
-| Location | Processing > TerraWorkbench > Gravity corrections and anomalies > Bouguer slab correction (Bullard A). Filter Stack > Bouguer slab correction (Bullard A) |
+| Location | Processing > TerraWorkbench > Gravity corrections and anomalies > Bouguer slab correction (Bullard A). TerraWorkbench Workflow > Bouguer slab correction (Bullard A) |
 | Inputs | Geometric height raster (m), crust and water densities (kg/m³). |
 | Outputs | GeoTIFF: Bouguer slab attraction (mGal). |
 | When to use | After free-air reduction, compute the slab term before simple Bouguer subtraction. |
@@ -793,7 +793,7 @@ Replaces outliers by the local median using a median absolute deviation rule on 
 | Field | Details |
 |---|---|
 | Numerical domain | SPATIAL / LOCAL WINDOW |
-| Location | Processing > TerraWorkbench > Gamma-ray spectrometry > Radiometric despike — local median/MAD. Filter Stack > Radiometric despike — local median/MAD |
+| Location | Processing > TerraWorkbench > Gamma-ray spectrometry > Radiometric despike — local median/MAD. TerraWorkbench Workflow > Radiometric despike — local median/MAD |
 | Inputs | Radiometric grid (channel units), neighbourhood radius (cells), MAD-sigma threshold. |
 | Outputs | GeoTIFF: despiked radiometric channel in input units. |
 | When to use | After radiometric QC flags spikes, test despiking before ratios and derivative-like enhancements. |
@@ -844,7 +844,7 @@ Subtracts the infinite-plate attraction from the free-air anomaly.
 | Location | Tools > Connected survey job… > Simple Bouguer anomaly |
 | Inputs | Free-air anomaly, ground height in m, and rock/water densities in kg/m³. Coastal mode also uses positive-down water depth in metres. |
 | Outputs | Simple Bouguer anomaly and plate term in mGal. |
-| When to use | Review the density-dependent reduction before optional terrain modeling. |
+| When to use | Review the density-dependent reduction before optional terrain modelling. |
 | Risk or common error | Strong local relief can dominate an infinite-plate reduction. |
 
 ### Synchronized sensor gradient
@@ -946,7 +946,7 @@ Resamples a regular grid with a windowed sin(x)/x interpolation kernel.
 | Field | Details |
 |---|---|
 | Numerical domain | SPATIAL / INTERPOLATION |
-| Location | Processing > TerraWorkbench > Survey data preparation > Windowed sinc grid interpolation (Lanczos). Filter Stack > Windowed sinc grid interpolation (Lanczos) |
+| Location | Processing > TerraWorkbench > Survey data preparation > Windowed sinc grid interpolation (Lanczos). TerraWorkbench Workflow > Windowed sinc grid interpolation (Lanczos) |
 | Inputs | Regular north-up projected raster (U), independent integer expansion factors X/Y and Lanczos support in lobes. |
 | Outputs | GeoTIFF on a finer lattice with the same sample-centre endpoints and field unit U. Each output spacing is the corresponding input spacing divided by its expansion factor. |
 | When to use | After choosing a common comparison lattice, resample a gridded product before overlay or grid arithmetic. |
@@ -963,7 +963,7 @@ Differentiates the potential field along positive upward height by Fourier multi
 | Field | Details |
 |---|---|
 | Numerical domain | FREQUENCY / FOURIER |
-| Location | Processing > TerraWorkbench > Derivatives and edge enhancement > 1VD — First vertical derivative. Filter Stack > 1VD — First vertical derivative |
+| Location | Processing > TerraWorkbench > Derivatives and edge enhancement > 1VD — First vertical derivative. TerraWorkbench Workflow > 1VD — First vertical derivative |
 | Inputs | Regular projected potential-field grid (U); spacing in metres. |
 | Outputs | GeoTIFF in input units per CRS length unit (for example nT/m or mGal/m). |
 | When to use | After gridding the potential field, examine changes along positive upward height before combining gradients or tracing contacts. |
@@ -976,7 +976,7 @@ Differentiates the potential field along positive upward height by Fourier multi
 | Field | Details |
 |---|---|
 | Numerical domain | FREQUENCY / FOURIER |
-| Location | Processing > TerraWorkbench > Derivatives and edge enhancement > 2VD — Second vertical derivative. Filter Stack > 2VD — Second vertical derivative |
+| Location | Processing > TerraWorkbench > Derivatives and edge enhancement > 2VD — Second vertical derivative. TerraWorkbench Workflow > 2VD — Second vertical derivative |
 | Inputs | Regular projected potential-field grid (U); spacing in metres. |
 | Outputs | GeoTIFF in input units per squared CRS length unit (for example nT/m² or mGal/m²). |
 | When to use | After gridding the potential field, examine changes along positive upward height before combining gradients or tracing contacts. |
@@ -989,7 +989,7 @@ Rescales each cell by global RMS divided by local RMS, with an RMS floor and max
 | Field | Details |
 |---|---|
 | Numerical domain | SPATIAL / LOCAL WINDOW |
-| Location | Processing > TerraWorkbench > Local statistics and gain > AGC — Automatic gain control (local RMS). Filter Stack > AGC — Automatic gain control (local RMS) |
+| Location | Processing > TerraWorkbench > Local statistics and gain > AGC — Automatic gain control (local RMS). TerraWorkbench Workflow > AGC — Automatic gain control (local RMS) |
 | Inputs | Field grid (U), square window in pixels, RMS floor and gain limit. |
 | Outputs | GeoTIFF: locally gain-controlled field (nominal U, amplitudes rescaled). |
 | When to use | After preserving a quantitative field grid, enhance weak local anomalies for visual tracing before comparison with unscaled data. |
@@ -1002,7 +1002,7 @@ Inverts the induced finite-layer magnetic response as chi(k) = 2 exp(k h) T_RTP(
 | Field | Details |
 |---|---|
 | Numerical domain | FREQUENCY / FOURIER |
-| Location | Processing > TerraWorkbench > Magnetic field transformations > Apparent magnetic susceptibility (SI). Filter Stack > Apparent magnetic susceptibility (SI) |
+| Location | Processing > TerraWorkbench > Magnetic field transformations > Apparent magnetic susceptibility (SI). TerraWorkbench Workflow > Apparent magnetic susceptibility (SI) |
 | Inputs | Magnetic anomaly grid (nT), field F (nT), layer top h and thickness t (m), field angles and gain limits. |
 | Outputs | GeoTIFF: zero-mean apparent susceptibility contrast (SI). |
 | When to use | After anomaly correction and defining a flat layer depth and thickness, map apparent susceptibility before full 3D inversion. |
@@ -1015,7 +1015,7 @@ Multiplies Butterworth high- and low-pass responses to retain wavelengths betwee
 | Field | Details |
 |---|---|
 | Numerical domain | FREQUENCY / FOURIER |
-| Location | Processing > TerraWorkbench > Wavelength filters > Butterworth band-pass. Filter Stack > Butterworth band-pass |
+| Location | Processing > TerraWorkbench > Wavelength filters > Butterworth band-pass. TerraWorkbench Workflow > Butterworth band-pass |
 | Inputs | Complete regular projected field grid (U); cutoff wavelengths in grid length units and order n. |
 | Outputs | GeoTIFF: Butterworth bandpass field, same units U. |
 | When to use | Isolate an intermediate anomaly scale after gridding, before comparing contact maps. |
@@ -1028,7 +1028,7 @@ Attenuates wavelengths longer than the cutoff with a radial Butterworth response
 | Field | Details |
 |---|---|
 | Numerical domain | FREQUENCY / FOURIER |
-| Location | Processing > TerraWorkbench > Wavelength filters > Butterworth high-pass. Filter Stack > Butterworth high-pass |
+| Location | Processing > TerraWorkbench > Wavelength filters > Butterworth high-pass. TerraWorkbench Workflow > Butterworth high-pass |
 | Inputs | Complete regular projected field grid (U); cutoff wavelengths in grid length units and order n. |
 | Outputs | GeoTIFF: Butterworth high-pass field, same units U. |
 | When to use | Remove broad regional variation after gridding, before inspecting shallow anomalies. |
@@ -1041,7 +1041,7 @@ Attenuates wavelengths shorter than the cutoff using a smooth radial Butterworth
 | Field | Details |
 |---|---|
 | Numerical domain | FREQUENCY / FOURIER |
-| Location | Processing > TerraWorkbench > Wavelength filters > Butterworth low-pass. Filter Stack > Butterworth low-pass |
+| Location | Processing > TerraWorkbench > Wavelength filters > Butterworth low-pass. TerraWorkbench Workflow > Butterworth low-pass |
 | Inputs | Complete regular projected field grid (U); cutoff wavelengths in grid length units and order n. |
 | Outputs | GeoTIFF: Butterworth low-pass field, same units U. |
 | When to use | Estimate a smoothed regional field after gridding, before subtracting a residual. |
@@ -1054,7 +1054,7 @@ Complements the Butterworth bandpass response to suppress an annulus of spatial 
 | Field | Details |
 |---|---|
 | Numerical domain | FREQUENCY / FOURIER |
-| Location | Processing > TerraWorkbench > Wavelength filters > Butterworth notch (band reject). Filter Stack > Butterworth notch (band reject) |
+| Location | Processing > TerraWorkbench > Wavelength filters > Butterworth notch (band reject). TerraWorkbench Workflow > Butterworth notch (band reject) |
 | Inputs | Complete regular projected field grid (U); cutoff wavelengths in grid length units and order n. |
 | Outputs | GeoTIFF: Butterworth notch field, same units U. |
 | When to use | After inspecting the spectrum, reject a known wavelength band before interpreting the remaining anomalies. |
@@ -1067,7 +1067,7 @@ Replaces each valid cell by the median within a disk of pixel-radius r; radius o
 | Field | Details |
 |---|---|
 | Numerical domain | SPATIAL / LOCAL WINDOW |
-| Location | Processing > TerraWorkbench > Spatial smoothing > Circular median (2D disk). Filter Stack > Circular median (2D disk) |
+| Location | Processing > TerraWorkbench > Spatial smoothing > Circular median (2D disk). TerraWorkbench Workflow > Circular median (2D disk) |
 | Inputs | Field grid (U), disk radius in pixels. |
 | Outputs | GeoTIFF: circular-median field (U), original NoData preserved. |
 | When to use | After locating isolated grid spikes, suppress them before derivative calculation while comparing narrow targets with the original. |
@@ -1092,7 +1092,7 @@ Complements a cosine low-pass ramp between the long and short wavelength limits.
 | Field | Details |
 |---|---|
 | Numerical domain | FREQUENCY / FOURIER |
-| Location | Processing > TerraWorkbench > Wavelength filters > Cosine roll-off high-pass. Filter Stack > Cosine roll-off high-pass |
+| Location | Processing > TerraWorkbench > Wavelength filters > Cosine roll-off high-pass. TerraWorkbench Workflow > Cosine roll-off high-pass |
 | Inputs | Complete regular projected field grid (U); cutoff wavelengths in grid length units and transition limits. |
 | Outputs | GeoTIFF: cosine high-pass field, same units U. |
 | When to use | Suppress broad trends after gridding when a bounded smooth transition is preferred before residual mapping. |
@@ -1105,7 +1105,7 @@ Retains long wavelengths and rolls smoothly to zero across a cosine transition b
 | Field | Details |
 |---|---|
 | Numerical domain | FREQUENCY / FOURIER |
-| Location | Processing > TerraWorkbench > Wavelength filters > Cosine roll-off low-pass. Filter Stack > Cosine roll-off low-pass |
+| Location | Processing > TerraWorkbench > Wavelength filters > Cosine roll-off low-pass. TerraWorkbench Workflow > Cosine roll-off low-pass |
 | Inputs | Complete regular projected field grid (U); cutoff wavelengths in grid length units and transition limits. |
 | Outputs | GeoTIFF: cosine low-pass field, same units U. |
 | When to use | Smooth a gridded regional field with explicit transition limits before comparison with residual products. |
@@ -1118,7 +1118,7 @@ Differentiates the potential field along easting by finite differences, with der
 | Field | Details |
 |---|---|
 | Numerical domain | SPATIAL / FINITE DIFFERENCE |
-| Location | Processing > TerraWorkbench > Derivatives and edge enhancement > DX — Easting derivative (finite differences). Filter Stack > DX — Easting derivative (finite differences) |
+| Location | Processing > TerraWorkbench > Derivatives and edge enhancement > DX — Easting derivative (finite differences). TerraWorkbench Workflow > DX — Easting derivative (finite differences) |
 | Inputs | Regular projected potential field grid (U); spacing in metres; derivative order n. |
 | Outputs | GeoTIFF in input units divided by the CRS length unit raised to ORDER (first order: nT/m or mGal/m). |
 | When to use | After gridding the potential field, examine changes along easting before combining gradients or tracing contacts. |
@@ -1131,7 +1131,7 @@ Differentiates the potential field along northing by finite differences, with de
 | Field | Details |
 |---|---|
 | Numerical domain | SPATIAL / FINITE DIFFERENCE |
-| Location | Processing > TerraWorkbench > Derivatives and edge enhancement > DY — Northing derivative (finite differences). Filter Stack > DY — Northing derivative (finite differences) |
+| Location | Processing > TerraWorkbench > Derivatives and edge enhancement > DY — Northing derivative (finite differences). TerraWorkbench Workflow > DY — Northing derivative (finite differences) |
 | Inputs | Regular projected potential field grid (U); spacing in metres; derivative order n. |
 | Outputs | GeoTIFF in input units divided by the CRS length unit raised to ORDER (first order: nT/m or mGal/m). |
 | When to use | After gridding the potential field, examine changes along northing before combining gradients or tracing contacts. |
@@ -1144,7 +1144,7 @@ Combines a Butterworth high-pass and an angular cosine notch around the flight-l
 | Field | Details |
 |---|---|
 | Numerical domain | FREQUENCY / FOURIER |
-| Location | Processing > TerraWorkbench > Directional filters > Decorrugation (flight-line stripes). Filter Stack > Decorrugation (flight-line stripes) |
+| Location | Processing > TerraWorkbench > Directional filters > Decorrugation (flight-line stripes). TerraWorkbench Workflow > Decorrugation (flight-line stripes) |
 | Inputs | Complete field grid (U), flight azimuth, cutoff wavelength, Butterworth order and angular half-width. |
 | Outputs | GeoTIFF: decorrugated field (U). |
 | When to use | After line leveling and preliminary gridding, attenuate flight-parallel corrugation before contact mapping. |
@@ -1157,7 +1157,7 @@ Differentiates the potential field along easting by Fourier multiplication, with
 | Field | Details |
 |---|---|
 | Numerical domain | FREQUENCY / FOURIER |
-| Location | Processing > TerraWorkbench > Derivatives and edge enhancement > Derivative — easting (FFT). Filter Stack > Derivative — easting (FFT) |
+| Location | Processing > TerraWorkbench > Derivatives and edge enhancement > Derivative — easting (FFT). TerraWorkbench Workflow > Derivative — easting (FFT) |
 | Inputs | Regular projected potential field grid (U); spacing in metres; derivative order n. |
 | Outputs | GeoTIFF: potential field derivative along easting, U/m^n. If the CRS axes use another length unit, substitute that unit for metres in the derivative or integral. |
 | When to use | After gridding the potential field, examine changes along easting before combining gradients or tracing contacts. |
@@ -1170,7 +1170,7 @@ Differentiates the potential field along northing by Fourier multiplication, wit
 | Field | Details |
 |---|---|
 | Numerical domain | FREQUENCY / FOURIER |
-| Location | Processing > TerraWorkbench > Derivatives and edge enhancement > Derivative — northing (FFT). Filter Stack > Derivative — northing (FFT) |
+| Location | Processing > TerraWorkbench > Derivatives and edge enhancement > Derivative — northing (FFT). TerraWorkbench Workflow > Derivative — northing (FFT) |
 | Inputs | Regular projected potential field grid (U); spacing in metres; derivative order n. |
 | Outputs | GeoTIFF: potential field derivative along northing, U/m^n. If the CRS axes use another length unit, substitute that unit for metres in the derivative or integral. |
 | When to use | After gridding the potential field, examine changes along northing before combining gradients or tracing contacts. |
@@ -1195,7 +1195,7 @@ Passes structures along the chosen geological strike using a powered cosine arou
 | Field | Details |
 |---|---|
 | Numerical domain | FREQUENCY / FOURIER |
-| Location | Processing > TerraWorkbench > Directional filters > Directional cosine — pass. Filter Stack > Directional cosine — pass |
+| Location | Processing > TerraWorkbench > Directional filters > Directional cosine — pass. TerraWorkbench Workflow > Directional cosine — pass |
 | Inputs | Complete projected field grid (U), azimuth in degrees and cosine power. |
 | Outputs | GeoTIFF: directional pass field (U). |
 | When to use | After gridding and checking the spectrum, enhance a selected orientation before lineament comparison. |
@@ -1208,7 +1208,7 @@ Rejects structures along the chosen geological strike using the complement of a 
 | Field | Details |
 |---|---|
 | Numerical domain | FREQUENCY / FOURIER |
-| Location | Processing > TerraWorkbench > Directional filters > Directional cosine — reject. Filter Stack > Directional cosine — reject |
+| Location | Processing > TerraWorkbench > Directional filters > Directional cosine — reject. TerraWorkbench Workflow > Directional cosine — reject |
 | Inputs | Complete projected field grid (U), azimuth in degrees and cosine power. |
 | Outputs | GeoTIFF: directional reject field (U). |
 | When to use | After gridding and checking the spectrum, suppress a known directional artifact before reviewing residual structures. |
@@ -1221,7 +1221,7 @@ Projects horizontal derivatives onto azimuth a as dx sin(a) + dy cos(a).
 | Field | Details |
 |---|---|
 | Numerical domain | SPATIAL / FINITE DIFFERENCE |
-| Location | Processing > TerraWorkbench > Derivatives and edge enhancement > Directional horizontal derivative. Filter Stack > Directional horizontal derivative |
+| Location | Processing > TerraWorkbench > Derivatives and edge enhancement > Directional horizontal derivative. TerraWorkbench Workflow > Directional horizontal derivative |
 | Inputs | Potential-field grid (U), metric spacing and azimuth (degrees). |
 | Outputs | GeoTIFF in input units per CRS length unit (for example nT/m or mGal/m). |
 | When to use | After gridding, test changes across a chosen structural trend before mapping lineaments. |
@@ -1234,7 +1234,7 @@ Continues a potential field downward using capped exponential spectral gain mult
 | Field | Details |
 |---|---|
 | Numerical domain | FREQUENCY / FOURIER |
-| Location | Processing > TerraWorkbench > Field continuation > Downward continuation — stabilized. Filter Stack > Downward continuation — stabilized |
+| Location | Processing > TerraWorkbench > Field continuation > Downward continuation — stabilized. TerraWorkbench Workflow > Downward continuation — stabilized |
 | Inputs | Complete projected field grid (U); downward distance, low-pass wavelength, order and maximum gain. |
 | Outputs | GeoTIFF: stabilized downward-continued field (U). |
 | When to use | After noise assessment and gridding, test a small downward displacement before comparing shallow-source edges. |
@@ -1247,7 +1247,7 @@ Fits buried equivalent point sources to a complete regular field grid and predic
 | Field | Details |
 |---|---|
 | Numerical domain | PHYSICAL MODEL / EQUIVALENT SOURCES |
-| Location | Processing > TerraWorkbench > Field continuation > Equivalent sources — fit and continue regular grid. Filter Stack > Equivalent sources — fit and continue regular grid |
+| Location | Processing > TerraWorkbench > Field continuation > Equivalent sources — fit and continue regular grid. TerraWorkbench Workflow > Equivalent sources — fit and continue regular grid |
 | Inputs | Complete projected field grid (U), relative prediction height, source depth, damping and grouping. |
 | Outputs | GeoTIFF: equivalent-source predicted field (U). |
 | When to use | After validating grid coverage, test regularized continuation before interpreting variations with height. |
@@ -1260,7 +1260,7 @@ Subtracts Gaussian smoothing from the potential field to retain its short-wavele
 | Field | Details |
 |---|---|
 | Numerical domain | FREQUENCY / FOURIER |
-| Location | Processing > TerraWorkbench > Wavelength filters > Gaussian high-pass filter. Filter Stack > Gaussian high-pass filter |
+| Location | Processing > TerraWorkbench > Wavelength filters > Gaussian high-pass filter. TerraWorkbench Workflow > Gaussian high-pass filter |
 | Inputs | Regular projected potential field grid (U); cutoff wavelength in grid length units. |
 | Outputs | GeoTIFF: high component of potential field (U). |
 | When to use | After gridding the potential field, inspect small anomalies before derivative mapping. |
@@ -1285,7 +1285,7 @@ Integrates along easting by dividing Fourier coefficients by the corresponding i
 | Field | Details |
 |---|---|
 | Numerical domain | FREQUENCY / FOURIER |
-| Location | Processing > TerraWorkbench > Field integration > Horizontal integration — easting. Filter Stack > Horizontal integration — easting |
+| Location | Processing > TerraWorkbench > Field integration > Horizontal integration — easting. TerraWorkbench Workflow > Horizontal integration — easting |
 | Inputs | Regular projected derivative grid (U/m), metric axes. |
 | Outputs | GeoTIFF: field integrated along easting (U), with unresolved constant. If the CRS axes use another length unit, substitute that unit for metres in the derivative or integral. |
 | When to use | After preparing a easting derivative grid, reconstruct its spatial variation before comparing with the original field. |
@@ -1298,7 +1298,7 @@ Integrates along northing by dividing Fourier coefficients by the corresponding 
 | Field | Details |
 |---|---|
 | Numerical domain | FREQUENCY / FOURIER |
-| Location | Processing > TerraWorkbench > Field integration > Horizontal integration — northing. Filter Stack > Horizontal integration — northing |
+| Location | Processing > TerraWorkbench > Field integration > Horizontal integration — northing. TerraWorkbench Workflow > Horizontal integration — northing |
 | Inputs | Regular projected derivative grid (U/m), metric axes. |
 | Outputs | GeoTIFF: field integrated along northing (U), with unresolved constant. If the CRS axes use another length unit, substitute that unit for metres in the derivative or integral. |
 | When to use | After preparing a northing derivative grid, reconstruct its spatial variation before comparing with the original field. |
@@ -1311,7 +1311,7 @@ Sets Fourier coefficients inside a radial wavelength band to zero and retains th
 | Field | Details |
 |---|---|
 | Numerical domain | FREQUENCY / FOURIER |
-| Location | Processing > TerraWorkbench > Wavelength filters > Ideal band reject. Filter Stack > Ideal band reject |
+| Location | Processing > TerraWorkbench > Wavelength filters > Ideal band reject. TerraWorkbench Workflow > Ideal band reject |
 | Inputs | Regular projected field grid (U) and short and long cutoff wavelengths in CRS length units. |
 | Outputs | GeoTIFF: ideal band reject field, same units U. |
 | When to use | Test removal of a sharply bounded spectral band after spectrum inspection, before choosing a smoother rejection. |
@@ -1324,7 +1324,7 @@ Retains Fourier coefficients only inside the selected radial wavelength band, wi
 | Field | Details |
 |---|---|
 | Numerical domain | FREQUENCY / FOURIER |
-| Location | Processing > TerraWorkbench > Wavelength filters > Ideal band-pass. Filter Stack > Ideal band-pass |
+| Location | Processing > TerraWorkbench > Wavelength filters > Ideal band-pass. TerraWorkbench Workflow > Ideal band-pass |
 | Inputs | Regular projected field grid (U) and short and long cutoff wavelengths in CRS length units. |
 | Outputs | GeoTIFF: ideal bandpass field, same units U. |
 | When to use | Inspect a precisely bounded wavelength range after gridding, before testing sensitivity to smoother bandpass filters. |
@@ -1337,7 +1337,7 @@ Integrates a phase-corrected magnetic grid with the radial 1/k operator and an e
 | Field | Details |
 |---|---|
 | Numerical domain | FREQUENCY / FOURIER |
-| Location | Processing > TerraWorkbench > Magnetic field transformations > Magnetic pseudogravity — Vertical integration after phase correction. Filter Stack > Magnetic pseudogravity — Vertical integration after phase correction |
+| Location | Processing > TerraWorkbench > Magnetic field transformations > Magnetic pseudogravity — Vertical integration after phase correction. TerraWorkbench Workflow > Magnetic pseudogravity — Vertical integration after phase correction |
 | Inputs | Regular projected magnetic anomaly after RTP or an equivalent transform to vertical field and magnetization (nT). Supply a scale factor in the desired units per nT·L, where L is the CRS length unit. |
 | Outputs | GeoTIFF: scaled pseudogravity, nT·L times the supplied scale factor. |
 | When to use | After RTP, compare regional magnetic patterns with gravity under an assumed density-to-magnetization relationship. |
@@ -1350,7 +1350,7 @@ Fits positive shallow/deep power spectra Pj = Aj exp(-2 k hj) and weights the ch
 | Field | Details |
 |---|---|
 | Numerical domain | FREQUENCY / FOURIER |
-| Location | Processing > TerraWorkbench > Regional–residual separation > Matched filter (shallow / deep layer). Filter Stack > Matched filter (shallow / deep layer) |
+| Location | Processing > TerraWorkbench > Regional–residual separation > Matched filter (shallow / deep layer). TerraWorkbench Workflow > Matched filter (shallow / deep layer) |
 | Inputs | Complete projected field grid (U), shallow/deep depths in metres and selected component. |
 | Outputs | GeoTIFF: matched shallow or deep component (U). |
 | When to use | After spectral QC, separate statistical shallow and deep ensembles before comparing regional and residual maps. |
@@ -1363,7 +1363,7 @@ Repeatedly convolves the grid with the normalized nine-point binomial kernel to 
 | Field | Details |
 |---|---|
 | Numerical domain | SPATIAL / CONVOLUTION |
-| Location | Processing > TerraWorkbench > Spatial smoothing > Nine-point binomial smoothing. Filter Stack > Nine-point binomial smoothing |
+| Location | Processing > TerraWorkbench > Spatial smoothing > Nine-point binomial smoothing. TerraWorkbench Workflow > Nine-point binomial smoothing |
 | Inputs | Field grid (U), number of smoothing iterations. |
 | Outputs | GeoTIFF: nine-point smoothed field (U). |
 | When to use | After inspecting cell-scale roughness, apply modest smoothing before deriving gradients. |
@@ -1376,7 +1376,7 @@ Reduces a magnetic anomaly to horizontal inducing field and magnetization, retai
 | Field | Details |
 |---|---|
 | Numerical domain | FREQUENCY / FOURIER |
-| Location | Processing > TerraWorkbench > Magnetic field transformations > RTE — Reduction to the equator (IGRF-14 / manual, stabilized). Filter Stack > RTE — Reduction to the equator (IGRF-14 / manual, stabilized) |
+| Location | Processing > TerraWorkbench > Magnetic field transformations > RTE — Reduction to the equator (IGRF-14 / manual, stabilized). TerraWorkbench Workflow > RTE — Reduction to the equator (IGRF-14 / manual, stabilized) |
 | Inputs | Magnetic anomaly grid (nT); field and magnetization angles (degrees), manual or IGRF date/altitude settings; maximum gain. |
 | Outputs | GeoTIFF: magnetic anomaly reduced to the equator (nT). |
 | When to use | After main-field removal and gridding, test equatorial reduction at low inclination before contact interpretation. |
@@ -1401,7 +1401,7 @@ Repositions magnetic anomaly lobes toward their sources as if the inducing field
 | Field | Details |
 |---|---|
 | Numerical domain | FREQUENCY / FOURIER |
-| Location | Processing > TerraWorkbench > Magnetic field transformations > RTP — Reduction to the pole (IGRF-14 / manual, stabilized). Filter Stack > RTP — Reduction to the pole (IGRF-14 / manual, stabilized) |
+| Location | Processing > TerraWorkbench > Magnetic field transformations > RTP — Reduction to the pole (IGRF-14 / manual, stabilized). TerraWorkbench Workflow > RTP — Reduction to the pole (IGRF-14 / manual, stabilized) |
 | Inputs | Magnetic anomaly grid (nT); field and magnetization angles (degrees), manual or IGRF date/altitude settings; maximum gain. |
 | Outputs | GeoTIFF: magnetic anomaly reduced to the pole (nT). |
 | When to use | After anomaly gridding, use survey-date IGRF or manual directions to form a vertical-field comparison before source interpretation. |
@@ -1414,7 +1414,7 @@ Repositions magnetic anomaly lobes toward their sources as if the inducing field
 | Field | Details |
 |---|---|
 | Numerical domain | FREQUENCY / FOURIER |
-| Location | Processing > TerraWorkbench > Magnetic field transformations > RTP — Reduction to the pole (manual Harmonica). Filter Stack > RTP — Reduction to the pole (manual Harmonica) |
+| Location | Processing > TerraWorkbench > Magnetic field transformations > RTP — Reduction to the pole (manual Harmonica). TerraWorkbench Workflow > RTP — Reduction to the pole (manual Harmonica) |
 | Inputs | Magnetic anomaly grid (nT); field and magnetization angles (degrees), manual only. |
 | Outputs | GeoTIFF: magnetic anomaly reduced to the pole (nT). |
 | When to use | After magnetic anomaly gridding and choosing manual directions, reposition anomaly lobes toward their sources before gradient analysis. |
@@ -1427,7 +1427,7 @@ Estimates the regional field by a Gaussian low-pass. The editable cutoff wavelen
 | Field | Details |
 |---|---|
 | Numerical domain | FREQUENCY / FOURIER |
-| Location | Processing > TerraWorkbench > Regional–residual separation > Regional — Gaussian low-pass. Filter Stack > Regional — Gaussian low-pass |
+| Location | Processing > TerraWorkbench > Regional–residual separation > Regional — Gaussian low-pass. TerraWorkbench Workflow > Regional — Gaussian low-pass |
 | Inputs | Regular projected potential field grid (U); cutoff wavelength in grid length units. |
 | Outputs | GeoTIFF in the input unit (for example nT or mGal). |
 | When to use | After gridding the potential field, estimate a broad regional component before residual subtraction. |
@@ -1440,7 +1440,7 @@ Subtracts the upward-continued field from the original. The transfer is 1 − ex
 | Field | Details |
 |---|---|
 | Numerical domain | FREQUENCY / FOURIER |
-| Location | Processing > TerraWorkbench > Regional–residual separation > Residual — Field minus upward continuation. Filter Stack > Residual — Field minus upward continuation |
+| Location | Processing > TerraWorkbench > Regional–residual separation > Residual — Field minus upward continuation. TerraWorkbench Workflow > Residual — Field minus upward continuation |
 | Inputs | Regular projected potential-field grid (U); height displacement h in grid length units. |
 | Outputs | GeoTIFF in the input unit (for example nT or mGal). |
 | When to use | After leveling the potential field and choosing a continuation height, map shallow contrasts before edge detection. |
@@ -1453,7 +1453,7 @@ Computes signed atan2(DZ, THDR) in degrees. Uses the historical Harmonica X/Y de
 | Field | Details |
 |---|---|
 | Numerical domain | MIXED OR FREQUENCY / CONFIGURABLE |
-| Location | Processing > TerraWorkbench > Derivatives and edge enhancement > TDR — Tilt. Filter Stack > TDR — Tilt |
+| Location | Processing > TerraWorkbench > Derivatives and edge enhancement > TDR — Tilt. TerraWorkbench Workflow > TDR — Tilt |
 | Inputs | Regular projected potential-field grid (U), spacing in metres. |
 | Outputs | GeoTIFF: signed tilt angle, degrees. |
 | When to use | After checking gradients, compare tilt zero contours with candidate contacts before depth modelling. |
@@ -1466,7 +1466,7 @@ Computes horizontal tilt as atan2(THDR, abs(dz)), in degrees.
 | Field | Details |
 |---|---|
 | Numerical domain | MIXED / SPATIAL + FREQUENCY |
-| Location | Processing > TerraWorkbench > Derivatives and edge enhancement > TDX — Horizontal tilt angle. Filter Stack > TDX — Horizontal tilt angle |
+| Location | Processing > TerraWorkbench > Derivatives and edge enhancement > TDX — Horizontal tilt angle. TerraWorkbench Workflow > TDX — Horizontal tilt angle |
 | Inputs | Potential-field grid (U), projected metric axes. |
 | Outputs | GeoTIFF: TDX angle (degrees). |
 | When to use | After checking gradients, compare TDX highs with tilt contacts before outlining source edges. |
@@ -1479,7 +1479,7 @@ Combines three derivatives as sqrt(dx² + dy² + dz²). For magnetic data this i
 | Field | Details |
 |---|---|
 | Numerical domain | MIXED / SPATIAL + FREQUENCY |
-| Location | Processing > TerraWorkbench > Derivatives and edge enhancement > TGA / AS — Total gradient amplitude (analytic signal). Filter Stack > TGA / AS — Total gradient amplitude (analytic signal) |
+| Location | Processing > TerraWorkbench > Derivatives and edge enhancement > TGA / AS — Total gradient amplitude (analytic signal). TerraWorkbench Workflow > TGA / AS — Total gradient amplitude (analytic signal) |
 | Inputs | Regular projected potential-field grid (U), spacing in metres. |
 | Outputs | GeoTIFF in input units per CRS length unit (for example nT/m or mGal/m). |
 | When to use | After derivative QC, compare total gradient amplitude (analytic signal) maxima with source edges before building a contact interpretation. |
@@ -1492,19 +1492,19 @@ Computes horizontal gradient magnitude sqrt(dx² + dy²) of the potential field,
 | Field | Details |
 |---|---|
 | Numerical domain | SPATIAL / FINITE DIFFERENCE |
-| Location | Processing > TerraWorkbench > Derivatives and edge enhancement > THDR — Total horizontal derivative. Filter Stack > THDR — Total horizontal derivative |
+| Location | Processing > TerraWorkbench > Derivatives and edge enhancement > THDR — Total horizontal derivative. TerraWorkbench Workflow > THDR — Total horizontal derivative |
 | Inputs | Regular projected potential-field grid (U), spacing in metres. |
 | Outputs | GeoTIFF in input units per CRS length unit (for example nT/m or mGal/m). |
 | When to use | After leveling and gridding, compare THDR maxima with steep contacts before tracing source boundaries. |
 | Risk or common error | THDR peaks can shift with remanence, dipping contacts and source interference; a ridge is not an exact contact trace. |
 
-### TerraWorkbench Filter Stack
+### TerraWorkbench Workflow
 
 Builds an ordered sequence of registered grid filters and can retain intermediate products for comparison.
 
 | Field | Details |
 |---|---|
-| Location | Raster > TerraWorkbench > TerraWorkbench Filter Stack |
+| Location | Raster > TerraWorkbench > TerraWorkbench Workflow |
 | Inputs | Input raster with declared units; ordered filter list and per-step parameters. |
 | Outputs | Final filtered raster and requested intermediate rasters with operator-dependent units. |
 | When to use | After accepting a gridded field, arrange transforms and enhancements before exporting the chosen branch. |
@@ -1517,7 +1517,7 @@ Computes theta as acos(THDR / total gradient amplitude), in degrees; zero amplit
 | Field | Details |
 |---|---|
 | Numerical domain | MIXED / SPATIAL + FREQUENCY |
-| Location | Processing > TerraWorkbench > Derivatives and edge enhancement > Theta map — Theta angle. Filter Stack > Theta map — Theta angle |
+| Location | Processing > TerraWorkbench > Derivatives and edge enhancement > Theta map — Theta angle. TerraWorkbench Workflow > Theta map — Theta angle |
 | Inputs | Potential-field grid (U), regular projected axes. |
 | Outputs | GeoTIFF: theta angle (degrees). |
 | When to use | After derivative QC, use theta to compare horizontal and vertical gradient dominance before tracing boundaries. |
@@ -1530,7 +1530,7 @@ Transforms a magnetic anomaly to specified target field angles using explicit so
 | Field | Details |
 |---|---|
 | Numerical domain | FREQUENCY / FOURIER |
-| Location | Processing > TerraWorkbench > Magnetic field transformations > Transform magnetic field direction. Filter Stack > Transform magnetic field direction |
+| Location | Processing > TerraWorkbench > Magnetic field transformations > Transform magnetic field direction. TerraWorkbench Workflow > Transform magnetic field direction |
 | Inputs | Magnetic anomaly grid (nT); source field angles (manual or survey-date IGRF), source magnetization angles, target field angles (degrees) and maximum gain. |
 | Outputs | GeoTIFF: magnetic anomaly transformed to specified field and magnetization directions (nT). |
 | When to use | After anomaly preparation, test direction hypotheses, including remanence, before deciding whether a pole reduction is defensible. |
@@ -1543,7 +1543,7 @@ Continues the field upward by applying exp(−kh). The editable height defaults 
 | Field | Details |
 |---|---|
 | Numerical domain | FREQUENCY / FOURIER |
-| Location | Processing > TerraWorkbench > Field continuation > UC — Upward continuation. Filter Stack > UC — Upward continuation |
+| Location | Processing > TerraWorkbench > Field continuation > UC — Upward continuation. TerraWorkbench Workflow > UC — Upward continuation |
 | Inputs | Regular projected potential field grid (U); height displacement h in grid length units. |
 | Outputs | GeoTIFF in the input unit (for example nT or mGal). |
 | When to use | After gridding the potential field, compare several heights to assess broad source continuity before regional interpretation. |
@@ -1556,7 +1556,7 @@ Multiplies the potential-field spectrum by (-k)^n to compute the upward-positive
 | Field | Details |
 |---|---|
 | Numerical domain | FREQUENCY / FOURIER |
-| Location | Processing > TerraWorkbench > Derivatives and edge enhancement > Vertical derivative, upward positive (configurable FFT). Filter Stack > Vertical derivative, upward positive (configurable FFT) |
+| Location | Processing > TerraWorkbench > Derivatives and edge enhancement > Vertical derivative, upward positive (configurable FFT). TerraWorkbench Workflow > Vertical derivative, upward positive (configurable FFT) |
 | Inputs | Regular projected potential field grid (U); spacing in metres; derivative order n. |
 | Outputs | GeoTIFF: potential field derivative along positive upward height, U/m^n. If the CRS axes use another length unit, substitute that unit for metres in the derivative or integral. |
 | When to use | After gridding the potential field, examine changes along positive upward height before combining gradients or tracing contacts. |
@@ -1569,7 +1569,7 @@ Applies radial 1/k spectral weighting, with the zero mode suppressed, to form th
 | Field | Details |
 |---|---|
 | Numerical domain | FREQUENCY / FOURIER |
-| Location | Processing > TerraWorkbench > Field integration > Vertical integration (downward-positive convention). Filter Stack > Vertical integration (downward-positive convention) |
+| Location | Processing > TerraWorkbench > Field integration > Vertical integration (downward-positive convention). TerraWorkbench Workflow > Vertical integration (downward-positive convention) |
 | Inputs | Regular projected grid of the downward-positive vertical derivative (U/L), where L is the CRS length unit. |
 | Outputs | GeoTIFF: vertically integrated field (U). |
 | When to use | After derivative QC, integrate a vertical-gradient grid before checking consistency with the measured field. |
@@ -1803,6 +1803,18 @@ Builds a radiometric RGB composite with K red, eTh green and eU blue, using perc
 | When to use | After concentration QC and co-registration, compare ternary colour domains before outlining lithological units. |
 | Risk or common error | Percentile clipping and proportion normalization change colour meaning; a bright colour is not an absolute concentration measurement. |
 
+### Add to 3D scene…
+
+Opens the import wizard for the integrated 3D scene.
+
+| Field | Details |
+|---|---|
+| Location | Raster > TerraWorkbench > Add to 3D scene… |
+| Inputs | Local volumes, meshes, rasters, vector layers or tables with coordinates, units and a vertical reference. |
+| Outputs | Scene entries and their display layers, stored alongside the QGIS project. |
+| When to use | To assemble 3D datasets in a common projected CRS. |
+| Risk or common error | Check the CRS and vertical reference for every file before comparing depths or elevations. |
+
 ### Create campaign layout
 
 Creates an editable campaign layout from a template, map layers, credits and processing history.
@@ -1826,6 +1838,30 @@ Exports a selected campaign layout as PNG or PDF into a new package folder with 
 | Outputs | Map document, JSON package manifest and recorded checksum in the new folder. |
 | When to use | After reviewing map extent, legend and credits in the editable layout, export the final map package. |
 | Risk or common error | Export records the current layout state; the manifest checksum proves file identity, not cartographic correctness. |
+
+### Export geophysical map sheet
+
+Exports the selected band of a regular, unrotated raster as a geophysical map sheet. Labels follow the TerraWorkbench language. The source filename or optional title supplies the name used to infer a product style.
+
+| Field | Details |
+|---|---|
+| Location | Processing Toolbox → TerraWorkbench → Campaign layouts |
+| Inputs | Raster and band (band 1 by default), optional title and page orientation (Automatic by default). The survey date defaults to auto, which uses acquisition metadata if available. Manual declination and its annual change are optional. |
+| Outputs | A PNG, SVG or PDF geophysical sheet. |
+| When to use | To export gravity or other scalar grids with coordinate ticks, a colour bar and grid metadata. |
+| Risk or common error | Grid convergence and magnetic north require a verifiable projected CRS. Geographic sheets label longitude and latitude and indicate that scale varies with latitude. |
+
+### Export magnetogram
+
+Exports the selected band of a regular, unrotated magnetic raster as a magnetogram. Labels follow the TerraWorkbench language. The source filename or optional title supplies the name used to infer a product style.
+
+| Field | Details |
+|---|---|
+| Location | Processing Toolbox → TerraWorkbench → Campaign layouts |
+| Inputs | Magnetic raster and band (band 1 by default), optional title and page orientation (Automatic by default). The survey date defaults to auto, which uses acquisition metadata if available. Manual declination and its annual change are optional. |
+| Outputs | A PNG, SVG or PDF magnetogram. |
+| When to use | To prepare a residual magnetic intensity or other magnetic grid for publication. |
+| Risk or common error | A modelled magnetic north arrow requires a complete survey date, available IGRF coefficients and a resolvable projected CRS. A manual declination overrides the model. |
 
 ### Inversion viewer
 
@@ -1853,7 +1889,7 @@ Loads a saved inversion cell model and creates horizontal/vertical sections with
 
 ## Filter search aliases
 
-The Filter Stack accepts names, aliases, abbreviations, groups and domains in the active language and English. Use the domain selector to narrow the results. QGIS Processing indexes the three alias lists.
+TerraWorkbench Workflow accepts names, aliases, abbreviations, groups and domains in the active language and English. Use the domain selector to narrow the results. QGIS Processing indexes the three alias lists.
 
 | Filter | EN | ES | PT |
 |---|---|---|---|

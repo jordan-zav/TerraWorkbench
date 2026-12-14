@@ -138,6 +138,6 @@ def test_georamp_present_and_absent_use_public_plugin_interface(monkeypatch):
         dialog=SimpleNamespace(layer_combo=Combo(), palette_combo=Combo()),
     )
     assert bridge.open_georamp(
-        iface, layer, "reduction_to_pole", plugins={"georamp": plugin}
+        iface, layer, "upward_continuation", plugins={"georamp": plugin}
     )
     assert calls[-4:] == ["preview-layer", 2, "classic_geophysics", 2]

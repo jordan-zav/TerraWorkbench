@@ -9,19 +9,19 @@
 | 3. Tool lookup / Consulta de herramientas / Consulta de ferramentas | [Tool reference](en/tool_reference.md) | [Referencia](es/tool_reference.md) | [Referência](pt/tool_reference.md) |
 | 4. Complete manual / Manual completo / Manual completo | [Manual](../manuals/en/README.md) | [Manual](../manuals/es/README.md) | [Manual](../manuals/pt/README.md) |
 
-[Core notebooks / Cuadernos del núcleo / Cadernos do núcleo](../../notebooks/README.md) · [Practical handbook / Fichas prácticas / Fichas práticas](../handbook/README.md)
+[Core notebooks / Cuadernos del núcleo / Cadernos do núcleo](../../notebooks/README.md) · [Practical handbook / Fichas prácticas / Fichas práticas](../handbook/en/README.md)
 
-- [Survey workspaces and channels](survey_workspaces.md)
-- [Survey explorer](survey_explorer.md)
-- [Basic processing](basic_processing_migration.md)
-- [Core workflows](core_workflows.md)
-- [QGIS workbench](geophysical_workbench_gui.md)
-- [Languages](localization.md)
-- [API captures and evidence](api_evidence.md)
+- [Survey workspaces and channels](technical/survey_workspaces.md)
+- [Survey explorer](technical/survey_explorer.md)
+- [Basic processing](technical/basic_processing_migration.md)
+- [Core workflows](technical/core_workflows.md)
+- [QGIS workbench](technical/geophysical_workbench_gui.md)
+- [Languages](technical/localization.md)
+- [API captures and evidence](technical/api_evidence.md)
 
-## Current release contract
+## Reference for version 1.2.0
 
-The 1.2.0 [release notes](../releases/1.2.0.md) and [package guide](../manuals/en/25_api_workflows.md) describe current behavior. Dated extraction, validation and handoff reports are historical evidence at their recorded revisions. Counts and test outcomes in those reports do not certify the current release or geological recovery.
+The 1.2.0 [release notes](../releases/en/1.2.0.md) and [package guide](../manuals/en/25_api_workflows.md) document version 1.2.0. Dated extraction, validation and handoff reports are historical evidence at their recorded revisions. Counts and test outcomes in those reports do not certify the current release or geological recovery.
 
 ## Illustrated workflows
 
@@ -31,18 +31,10 @@ Connected airborne, ground and coastal gravity / Gravimetría aérea, terrestre 
 
 Connected airborne radiometry / Radiometría aérea conectada / Radiometria aérea conectada · [English](en/radiometry_workflow.md) · [Español](es/radiometry_workflow.md) · [Português](pt/radiometry_workflow.md) · [Capture provenance](images/radiometry-provenance.json).
 
-Search III / Kemess — [English](en/search_iii_kemess.md) · [Español](es/search_iii_kemess.md) · [Português](pt/search_iii_kemess.md) · [Dataset](../datasets/search_phase_iii.md).
+Search III / Kemess — [English](en/search_iii_kemess.md) · [Español](es/search_iii_kemess.md) · [Português](pt/search_iii_kemess.md) · [Dataset](../datasets/en/search_phase_iii.md).
 
 Tool reference by workflow stage: [English](en/tool_reference.md) · [Español](es/tool_reference.md) · [Português](pt/tool_reference.md). [Nine-stage workflow diagram](images/workflow_stages.svg).
 
-## Technical guides
+## Technical guides / Guías técnicas / Guias técnicas
 
-- [Repository structure and release packaging](repository_structure.md)
-- [Scientific Core](scientific_core.md)
-- [Standalone acquisition](standalone_acquisition.md)
-- [Standalone inversion](standalone_inversion.md)
-- [Geosoft GDB open archive](gdb_open_archive.md)
-- [Survey map layers](survey_map_layers.md)
-- [Acquisition and workspace continuity](acquisition_workspace.md)
-- [Source depth and campaign layouts](flow_g06_g07.md)
-- [Gridding parameters by method](gridding_parameters.md)
+[Technical guides / Guías técnicas / Guias técnicas](technical/README.md)

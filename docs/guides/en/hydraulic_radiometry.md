@@ -5,10 +5,10 @@
 ## Download the data and start
 
 1. **Hydraulic.** Open the [NRCan Geophysical Data viewer (Seequent DAP)](https://geophysical-data.canada.ca/Portal/Search) and search for **Hydraulic**, project **413**, part **6**. In the viewer select **GDB Point Data – Final** to obtain **BC_2004_G_Hydraulic - GDB Point Data - Final.gdb**. The catalogue record identifies the survey; the viewer supplies the numerical files.
-2. Follow the [GX export and CSV preparation](../../datasets/nrcan_hydraulic.md) to create **Hydraulic.csv** and **Hydraulic-1Hz.csv**. Create a TerraWorkbench survey project in QGIS, then import **Hydraulic.csv** in step 1.
-3. **Tellus A9 comparison.** [Download the XYZ archive](https://gsi.geodata.gov.ie/downloads/Geophysics/Data/GSI_Tellus_A9_RAD_DATA_2022.zip) and [official grids](https://gsi.geodata.gov.ie/downloads/Geophysics/Data/GSI_Tellus_A9_RAD_GRIDS_2022.zip). Open **RAD_A9_2022_WEB.XYZ** as **Geosoft XYZ sections** in EPSG:2157, following [the Tellus import notes](../../datasets/gsi_tellus_a9.md); use the official grids in the comparison.
+2. Follow the [GX export and CSV preparation](../../datasets/en/nrcan_hydraulic.md) to create **Hydraulic.csv** and **Hydraulic-1Hz.csv**. Create a TerraWorkbench survey project in QGIS, then import **Hydraulic.csv** in step 1.
+3. **Tellus A9 comparison.** [Download the XYZ archive](https://gsi.geodata.gov.ie/downloads/Geophysics/Data/GSI_Tellus_A9_RAD_DATA_2022.zip) and [official grids](https://gsi.geodata.gov.ie/downloads/Geophysics/Data/GSI_Tellus_A9_RAD_GRIDS_2022.zip). Open **RAD_A9_2022_WEB.XYZ** as **Geosoft XYZ sections** in EPSG:2157, following [the Tellus import notes](../../datasets/en/gsi_tellus_a9.md); use the official grids in the comparison.
 
-Follow the NRCan Hydraulic survey from instrument windows to a connected K–eTh–eU map. QGIS 3.44.12 captures use the actual survey. Download the original database and prepare both CSVs before starting. [Hydraulic data and preparation](../../datasets/nrcan_hydraulic.md#download-and-prepare-hydraulic-radiometry) · [Tellus A9 reference](../../datasets/gsi_tellus_a9.md)
+Follow the NRCan Hydraulic survey from instrument windows to a connected K–eTh–eU map. QGIS 3.44.12 captures use the actual survey. Download the original database and prepare both CSVs before starting. [Hydraulic data and preparation](../../datasets/en/nrcan_hydraulic.md#download-and-prepare-hydraulic-radiometry) · [Tellus A9 reference](../../datasets/en/gsi_tellus_a9.md)
 
 ## 1. Import the navigation and gamma observations
 
@@ -86,7 +86,7 @@ Import **Hydraulic-1Hz.csv** as a separate database with the same CRS, roles and
 
 ![Concentrations and dose-rate sensitivities](../images/hydraulic-visual-en-03-concentration.png)
 
-**You are on track if…** Calibrated K/eU/eTh give **r = 0.9959 / 0.9965 / 0.9954** against **F_POT / F_URA / F_THO** on **12 548** paired samples. Use the dose outputs in nGy/h. The agreement uses supplied radon and the **110 m** narrative recipe. [DB413TR and Hydraulic data](../../datasets/nrcan_hydraulic.md#download-and-prepare-hydraulic-radiometry) · [IAEA-TECDOC-1363, chapter 5](https://www-pub.iaea.org/MTCD/Publications/PDF/te_1363_web.pdf)
+**You are on track if…** Calibrated K/eU/eTh give **r = 0.9959 / 0.9965 / 0.9954** against **F_POT / F_URA / F_THO** on **12 548** paired samples. Use the dose outputs in nGy/h. The agreement uses supplied radon and the **110 m** narrative recipe. [DB413TR and Hydraulic data](../../datasets/en/nrcan_hydraulic.md#download-and-prepare-hydraulic-radiometry) · [IAEA-TECDOC-1363, chapter 5](https://www-pub.iaea.org/MTCD/Publications/PDF/te_1363_web.pdf)
 
 **If you see this, check…** For very large corrections verify the m, ms and cps units and the **110 m** reference. **BALT** and **BARO** report altitude. For measured pressure use a pressure observation. For upward-detector radon use aircraft-specific calibration.
 
@@ -146,6 +146,6 @@ In the same job, add **Level with accepted controls** separately for each calibr
 
 ### Compare with Tellus A9
 
-The A9 flight archive has **251 233** samples in **EPSG:2157**. Start from the released **C_POT_DLU**, **C_THO_DLU** and **C_URA_DLU** to check gridding independently of instrument corrections. IDW at the official **50 m** cell centres gives **r = 0.9903 / 0.9924 / 0.9979** for K / eTh / eU. The figure renders both sets of grids on their shared support with physical limits from P2–P98 of the official grids. In **Ternary image — K/eTh/eU**, enter limits of **0.585–2.018 %**, **2.558–10.733 ppm** and **0.328–1.472 ppm** in K, eTh, eU order to approximate that stretch. [Tellus A9 download, height cuts and licence](../../datasets/gsi_tellus_a9.md)
+The A9 flight archive has **251 233** samples in **EPSG:2157**. Start from the released **C_POT_DLU**, **C_THO_DLU** and **C_URA_DLU** to check gridding independently of instrument corrections. IDW at the official **50 m** cell centres gives **r = 0.9903 / 0.9924 / 0.9979** for K / eTh / eU. The figure renders both sets of grids on their shared support with physical limits from P2–P98 of the official grids. In **Ternary image — K/eTh/eU**, enter limits of **0.585–2.018 %**, **2.558–10.733 ppm** and **0.328–1.472 ppm** in K, eTh, eU order to approximate that stretch. [Tellus A9 download, height cuts and licence](../../datasets/en/gsi_tellus_a9.md)
 
 ![Tellus ternaries from official 50 m grids and from IDW of final line concentrations](../images/tellus-ternary-comparison.png)

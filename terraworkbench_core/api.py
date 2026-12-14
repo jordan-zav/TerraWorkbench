@@ -85,6 +85,20 @@ _EXPORTS = {
     "load_core_job": ("operation_jobs", "load_core_job"),
     "validate_core_workflow": ("operation_workflows", "validate_core_workflow"),
     "run_core_workflow": ("operation_workflows", "run_core_workflow"),
+    "operation_signature_ports": ("workflow_graph", "operation_signature_ports"),
+    "recipe_to_workflow_graph": ("workflow_graph", "recipe_to_workflow_graph"),
+    "workflow_graph_to_recipe": ("workflow_graph", "workflow_graph_to_recipe"),
+    "inspect_workflow_run": ("workflow_graph", "inspect_workflow_run"),
+    "export_workflow_report": ("workflow_report", "export_workflow_report"),
+    "run_workflow_sweep": ("workflow_report", "run_workflow_sweep"),
+    "build_workspace_lineage_graph": ("provenance", "build_workspace_lineage_graph"),
+    "filter_workspace_lineage_graph": ("provenance", "filter_workspace_lineage_graph"),
+    "list_color_ramps": ("color_ramps", "list_color_ramps"),
+    "load_georamp_recipe": ("color_ramps", "load_georamp_recipe"),
+    "apply_color_ramp": ("color_ramps", "apply_color_ramp"),
+    "render_magnetogram": ("rendering", "render_magnetogram"),
+    "render_stacked_profiles": ("rendering", "render_stacked_profiles"),
+    "render_map": ("rendering", "render_map"),
 }
 __all__ = list(_EXPORTS)
 

@@ -41,7 +41,7 @@ Check dimensions, affine transform, row orientation, pixel centres and NoData. A
 
 Retain zero as a valid measurement where appropriate. NaN and masks do not mean zero amplitude. Also inspect band scale and offset to avoid filtering stored integers instead of physical quantities.
 
-Sources: [GDAL raster model](https://gdal.org/en/stable/user/raster_data_model.html), [PROJ transformations](https://proj.org/en/stable/usage/transformation.html) and the [standalone coordinate contract](../../guides/standalone_acquisition.md).
+Sources: [GDAL raster model](https://gdal.org/en/stable/user/raster_data_model.html), [PROJ transformations](https://proj.org/en/stable/usage/transformation.html) and the [standalone coordinate contract](../../guides/technical/standalone_acquisition.md).
 
 ## Related implementation
 

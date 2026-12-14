@@ -22,7 +22,7 @@ Los conteos y estados de las secciones siguientes corresponden a sus fechas.
 ## Extraccion y operadores del 26 de octubre de 2026
 
 Se agregaron API directas de QC, IGRF, terreno y reproyeccion horizontal:
-[contratos y limites](../guides/standalone_acquisition.md). Los adaptadores historicos
+[contratos y limites](../guides/technical/standalone_acquisition.md). Los adaptadores historicos
 se conservan. El terreno finito sigue siendo de coste cuadratico; no se
 declara resuelto todo el procesamiento regional. Hay una alternativa de
 [atraccion adaptativa del DEM en estaciones](../reference/methods/adaptive_terrain.md), con
@@ -66,7 +66,7 @@ vinculo con una propuesta. Un vinculo significa cobertura parcial, no cierre
 de toda la propuesta. Los kernels historicos conservan sus importaciones.
 
 El centro de procesos permite ejecutar recetas de varios pasos mediante
-[workflows del Core](../guides/core_workflows.md), con referencias explicitas a resultados
+[workflows del Core](../guides/technical/core_workflows.md), con referencias explicitas a resultados
 anteriores, publicacion atomica y detencion ante fallos o falta de convergencia.
 
     from terraworkbench_core.operations import list_operations, run_operation

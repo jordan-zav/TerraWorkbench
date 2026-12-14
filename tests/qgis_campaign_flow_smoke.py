@@ -108,7 +108,7 @@ def verify_catalogues(app, provider_class, i18n, output):
             if not hasattr(a, 'legacy_id')
         ]
         baseline = json.loads(
-            (CATALOGUE / f"qgis_{locale}.json").read_text(encoding="utf-8")
+            (CATALOGUE / locale / "qgis.json").read_text(encoding="utf-8")
         )
         live = {entry["id"]: entry for entry in entries}
         for expected in baseline["algorithms"]:

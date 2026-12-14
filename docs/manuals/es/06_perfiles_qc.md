@@ -38,7 +38,7 @@ Los filtros móviles necesitan ventanas completas y dejan bordes nulos. El Butte
 
 La deriva exige tiempos y épocas consistentes. Marea, Eötvös y movimiento requieren convenciones de signo y canales de velocidad compatibles; no aplicar correcciones por simple disponibilidad de un campo llamado heading. En gravedad terrestre estacionaria estos pasos no se trasladan automáticamente desde un flujo aéreo.
 
-Ver [adquisición independiente](../../guides/standalone_acquisition.md), [reglas de canales](../../guides/survey_workspaces.md) y [SOS forward/backward de SciPy](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.sosfiltfilt.html).
+Ver [adquisición independiente](../../guides/technical/standalone_acquisition.md), [reglas de canales](../../guides/technical/survey_workspaces.md) y [SOS forward/backward de SciPy](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.sosfiltfilt.html).
 
 ## Implementación relacionada
 
@@ -64,10 +64,10 @@ La capa de puntos de QC conserva el canal de tiempo seleccionado y su preparaci�
 | Campo / gradiente magnético | nT / nT/m |
 | Gravedad / contraste de densidad de inversión | mGal / g/cm3; campos nombrados kg/m3 conservan kg/m3 |
 | Susceptibilidad / MVI | susceptibilidad efectiva SI; campos explícitos _a_m en A/m no son intercambiables |
-| Dirección | grados salvo radianes explícitos; azimut de grilla horario desde norte de grilla; campo/heading geográficos usan norte verdadero y conversión explícita por convergencia |
+| Dirección | grados salvo radianes explícitos; azimut en sentido horario desde el norte de cuadrícula; campo y rumbo geográficos referidos al norte verdadero, con conversión por convergencia |
 | Residual / lag | observado menos predicho; lag positivo toma input(t + lag); falta de soporte queda null |
 
-Se conservan cabeceras históricas; alias y sidecars de columnas indican unidades. No se infieren CRS, offset temporal ni datum vertical por magnitudes plausibles. La profundidad del modelo se refiere al techo de malla, no al terreno variable.
+Se conservan cabeceras históricas; los alias y los archivos auxiliares de columnas indican las unidades. El CRS, el desfase temporal y el datum vertical se declaran a partir de los metadatos de adquisición. La profundidad del modelo se refiere al techo de malla, no al terreno variable.
 
 ---
 

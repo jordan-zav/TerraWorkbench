@@ -1,4 +1,7 @@
 {
+  "inversion_sections.VolumeSection.coordinates": "Converte as coordenadas da seção em XYZ físicos sobre o plano ou o traçado da cortina.",
+  "inversion_sections.VolumeSection.tiles": "Retorna os quatro cantos XYZ e o valor amostrado de cada célula com valor finito.",
+  "inversion_sections.VolumeSection.table": "Retorna a abscissa da seção, X, Y e Z físicos e o valor amostrado no centro de cada célula, incluindo NoData.",
   "_calibration.integer_budget": "Valida orçamento inteiro com mínimo explícito. O chamador identifica células, interações ou amostras; não estima a RAM total.",
   "basic_processing.ThinPlateGridder.__init__": "Prepara TPS com coordenadas, valores, suavização e suporte global ou por vizinhos. Conferir geometria e custo; defaults não escolhem escala geológica.",
   "channel_filters.ChannelFilterOptions": "Configuração de filtro 1D: método, domínio, eixo, grupos, sensor, continuidade, janela, cortes e orçamentos. Campos/defaults são listados; validate verifica compatibilidade.",
@@ -72,5 +75,10 @@
   "text_import.csv_options": "Transforma inspeção tabular em opções do leitor. Revisar antes de reutilizar; não misturar com TextImportOptions de surveys.",
   "text_import.read_text_table": "Lê tabela pelo leitor histórico com nrows opcional. Exige tables; carregar tudo pode consumir mais memória que canais por lotes.",
   "vector_grid_audit.polygon_samples": "Extrai suporte raster em polígono válido sobre grade norte-acima. Revisar janela/máscara/cobertura; não reprojeta a partir de SRC presumido.",
-  "vector_grid_audit.prepared_samples": "Amostra índices poligonais preparados e informa células esperadas/válidas e cobertura. Exige mesmo lattice; não reutilizar após mudar transformação ou forma."
+  "vector_grid_audit.prepared_samples": "Amostra índices poligonais preparados e informa células esperadas/válidas e cobertura. Exige mesmo lattice; não reutilizar após mudar transformação ou forma.",
+  "geodesy_diagram.NorthDirections.grid_to_magnetic_deg": "Ângulo com sinal do norte de quadrícula ao norte magnético em graus, quando ambas as direções estão disponíveis.",
+  "geophysical_presets.normalize_product_id": "Normaliza um identificador de produto para buscá-lo no catálogo de predefinições.",
+  "geophysical_presets.GeophysicalPreset": "Valores padrão de visualização de um produto geofísico, como paleta, unidade e critério de limites de cor.",
+  "inversion_cartography.AxisGraduation": "Geometria e valores das marcas de um eixo da caixa de referência 3D em coordenadas do modelo.",
+  "inversion_cartography.DrapedSurface": "Triângulos coloridos do raster sobreposto ao terreno e curvas de nível opcionais, expressos nas coordenadas do modelo."
 }

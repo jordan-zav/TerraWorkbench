@@ -344,6 +344,9 @@ class TerraWorkbenchMainWindow(QMainWindow):
                self._potential_forward)
         action(survey, ("Import observations…", "Importar observaciones…", "Importar observações…"), self._import)
         action(survey, ("Connected jobs…", "Trabajos conectados…", "Trabalhos conectados…"), self._survey)
+        action(survey, ("Workflow graph…", "Grafo de flujo…", "Grafo de fluxo…"), self._workspace_lineage)
+        action(survey, ("Core workflow graph…", "Grafo de procesos Core…", "Grafo de processos Core…"),
+               self._core_workflow, True)
         for key, names in (
             ("mag", ("Magnetometry", "Magnetometría", "Magnetometria")),
             ("grav", ("Gravity", "Gravimetría", "Gravimetria")),
@@ -392,6 +395,17 @@ class TerraWorkbenchMainWindow(QMainWindow):
                            "Revisão de inversão por transecto…"), lambda: self._knowledge(query="transect"))
         action(help_menu, ("Load bundled examples", "Cargar datos de ejemplo incluidos", "Carregar dados de exemplo incluídos"),
                self.load_examples, True)
+
+    def _workspace_lineage(self):
+        if self.database and workspace_panel:
+            self.workspace_view._show_lineage()
+        else:
+            self._message(tr('Select a survey database.'))
+
+    def _core_workflow(self):
+        from .workflows.core_workflow_studio import CoreWorkflowStudioDialog
+
+        return self._show(CoreWorkflowStudioDialog(self))
 
     def _potential_forward(self):
         from .potential_forward import open_editor
@@ -660,7 +674,8 @@ class TerraWorkbenchMainWindow(QMainWindow):
         return archive
 
     def _pick_raster(self):
-        path, _ = QFileDialog.getOpenFileName(self, "Raster", "", "GeoTIFF (*.tif *.tiff)")
+        title = self.trio("Open raster…", "Abrir ráster…", "Abrir raster…")
+        path, _ = QFileDialog.getOpenFileName(self, title, "", "GeoTIFF (*.tif *.tiff)")
         if path:
             self.open_raster(path)
 

@@ -32,3 +32,33 @@ El panel de soporte permanece indisponible salvo que el run incluya transect_sup
 Para un run lineal fijo que cumpla el contrato, entrega el resultado sin modificar de stochastic_linear_resolution a save_transect_support, junto con la tolerancia CG real y la declaración explícita fixed_unconstrained_linear. El auxiliar crea el registro ligado una sola vez y no sobrescribe otro existente. Conserva en la procedencia el operador de sensibilidad, regularización, desviaciones estándar de datos, beta y orden de parámetros para reproducir el cálculo.
 
 Las capturas y pruebas sintéticas comprueban el software. No demuestran recuperación geológica, QC de campo ni corrección del datum vertical de entradas externas.
+
+## Transecto y lámina de la inversión gravimétrica pequeña
+
+1. En el visor de QGIS se carga la [inversión gravimétrica](../../manuals/es/15_inversion_potencial.md). En **Transecto** se indica [[453250, 8646150], [453950, 8646150]] en **Vértices XY (JSON)**. Se fijan la tolerancia en 50 m y el espaciado en 100 m y se pulsa **Aplicar**. Aparecen las ocho observaciones de esa línea y el corte vertical.
+
+   ![Ajuste gravimétrico y corte del modelo a lo largo del transecto de 700 m.](../images/inv-transect-es.png)
+
+   *Ajuste gravimétrico y corte del modelo a lo largo del transecto de 700 m.*
+
+2. En **Modelo → Ver en 3D → Secciones del volumen** se pulsa **Dibujar cortina en mapa QGIS**. Se añaden los dos vértices de la traza y se termina con clic derecho. Se abre **Lámina de sección**. Los controles de exportación PNG y CSV en el panel de secciones conservan la lámina anotada y los valores muestreados en coordenadas físicas.
+
+   ![Lámina de la cortina con distancia acumulada, cota y ubicación de la traza.](../images/inv-sheet-es.png)
+
+   *Lámina de la cortina con distancia acumulada, cota y ubicación de la traza.*
+
+## Planos y cortinas del visor 3D
+
+En **Ver en 3D → Secciones del volumen** se activan por separado los planos Este, Norte y Elevación. En el eje vertical también se puede mostrar la profundidad bajo el techo de la malla. Cada deslizador indica la coordenada física de su plano. Con uno o varios recortes activos se conserva la intersección de los lados elegidos. El recorte actúa sobre las caras de las isosuperficies, los segmentos de las flechas MVI y los centros de los vóxeles, según la representación. El marco, el terreno y las secciones tienen controles de visibilidad propios.
+
+![Tres planos ortogonales de susceptibilidad en Cottonwood](../images/cottonwood-3d-planes-es.png)
+
+Con **Dibujar cortina en el mapa de QGIS** se marcan los vértices de la traza. El botón derecho finaliza el dibujo y Esc lo cancela. QGIS transforma los vértices al CRS proyectado en metros del modelo. La cortina sigue los quiebres de la traza y comparte la rampa, los límites de color y la opacidad del visor.
+
+![Cortina vertical de Cottonwood junto a las isosuperficies](../images/cottonwood-3d-curtain-es.png)
+
+**Lámina de sección** muestra la distancia proyectada acumulada, la elevación física, la exageración vertical, la barra de color, los vértices y los azimuts medidos en sentido horario desde el norte de cuadrícula. El minimapa ubica la traza respecto de la malla. El PNG usa el idioma de TerraWorkbench. El CSV contiene las columnas **distance**, **x**, **y**, **z** y **value**. Su JSON adjunto registra el CRS, las unidades, la exageración vertical, los vértices, las distancias y los azimuts.
+
+![Lámina de Cottonwood con elevación física y ubicación de la traza](../images/cottonwood-3d-section-sheet-es.png)
+
+El muestreo es trilineal donde los centros vecinos activos forman una cuadrícula local regular. En los bordes y en las transiciones entre tamaños de celda se usa el valor de la celda que contiene la muestra. Las direcciones de magnetización conservan los valores de celda. Fuera del volumen activo, el PNG muestra un fondo tramado y el campo **value** queda vacío en el CSV. La exageración vertical se aplica a la presentación. El CSV conserva las elevaciones físicas.

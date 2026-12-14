@@ -14,7 +14,7 @@ Use Jupyter com TerraWorkbench Core sem QGIS. Os percursos sintéticos funcionam
 8. [Rede terrestre de estações, anomalia de Bouguer e inversão de densidade](08_gravity_network_bouguer_inversion.ipynb)
 9. [Radiometria aérea, reduções IAEA e mapa ternário reproduzível](09_radiometry_iaea_ternary.ipynb)
 
-Para o notebook 07, prepare o CSV conforme a [ficha do conjunto de dados](../docs/datasets/search_phase_iii.md). Defina TW_KEMESS_CSV com a localização do arquivo ou use o nome indicado no notebook se o abrir diretamente no Jupyter. Para executar a suíte com dados de campo, use o caminho absoluto. O executor atribui um diretório de trabalho a cada kernel. Se o CSV estiver ausente, o notebook explica como obtê-lo e pula os cálculos de campo. Os resultados versionados contêm somente diagnósticos agregados.
+Para o notebook 07, prepare o CSV conforme a [ficha do conjunto de dados](../docs/datasets/en/search_phase_iii.md). Defina TW_KEMESS_CSV com a localização do arquivo ou use o nome indicado no notebook se o abrir diretamente no Jupyter. Para executar a suíte com dados de campo, use o caminho absoluto. O executor atribui um diretório de trabalho a cada kernel. Se o CSV estiver ausente, o notebook explica como obtê-lo e pula os cálculos de campo. Os resultados versionados contêm somente diagnósticos agregados.
 
 Para os notebooks 08 e 09 use Python 3.11 ou posterior e uma versão do Core com os fluxos conectados de terreno, rede e radiometria. A versão 1.2.0.post1 do PyPI é anterior a esses recursos. Use o primeiro comando para uma versão publicada que os inclua ou o segundo a partir do checkout. Com um Core compatível no ambiente do kernel, abra os dois notebooks diretamente no Jupyter. Ambos geram suas entradas sintéticas.
 
@@ -22,7 +22,7 @@ Para os notebooks 08 e 09 use Python 3.11 ou posterior e uma versão do Core com
 
     python -m pip install ".[all]" nbformat nbclient ipykernel
 
-Defina TW_CARSON_OCCUPATIONS_CSV e TW_CARSON_DEM_TIF em conjunto para a comparação de [Carson Sink](../docs/datasets/usgs_carson_sink.md). Defina TW_HYDRAULIC_RAD_CSV para [Hydraulic](../docs/datasets/nrcan_hydraulic.md). Use caminhos absolutos para os três arquivos. Os notebooks descrevem as entradas preparadas e a calibração.
+Defina TW_CARSON_OCCUPATIONS_CSV e TW_CARSON_DEM_TIF em conjunto para a comparação de [Carson Sink](../docs/datasets/en/usgs_carson_sink.md). Defina TW_HYDRAULIC_RAD_CSV para [Hydraulic](../docs/datasets/en/nrcan_hydraulic.md). Use caminhos absolutos para os três arquivos. Os notebooks descrevem as entradas preparadas e a calibração.
 
 A partir da raiz do repositório, execute o [executor de notebooks](../scripts/run_notebooks.py).
 

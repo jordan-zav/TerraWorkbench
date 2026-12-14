@@ -19,7 +19,7 @@ Discovery example:
     for entrada in catalogo:
         print(entrada["id"], entrada["domain"])
 
-Entry count is not independent-method count: some entries adapt kernels or related processes. The [generated reference](../../reference/api/en.md) links entries to functions and modules.
+Core registers 127 operations, including the three plot operations. The [generated reference](../../reference/api/en.md) links entries to functions and modules. Entry count is not independent-method count: some entries adapt kernels or related processes.
 
 ## Provenance and hash scope
 
@@ -35,7 +35,11 @@ Arrays are copied between steps to protect prior results, potentially increasing
 
 Cancellation is cooperative and only available at kernel-supported checkpoints. A long native call may not respond immediately. A chain stops on failure, cancellation or nonconvergence and retains partial evidence.
 
-See [workflows](../../guides/core_workflows.md), [artificial layer recipe](../../../sample_data/workflows/gravity_layer.json), [job runner](../../../terraworkbench_core/operation_jobs.py) and [workflow implementation](../../../terraworkbench_core/operation_workflows.py).
+See [workflows](../../guides/technical/core_workflows.md), [artificial layer recipe](../../../sample_data/workflows/gravity_layer.json), [job runner](../../../terraworkbench_core/operation_jobs.py) and [workflow implementation](../../../terraworkbench_core/operation_workflows.py).
+
+## Visual Core workflow builder
+
+In QGIS, choose **Run saved workflow…** in the process centre and open **Graph builder**. In TerraWorkbench Desktop, choose **Core workflow graph…** from the Survey menu. Connect output ports to inputs, validate the directed acyclic graph (DAG) and save the JSON recipe. The canvas adapts to 60–240 Hz displays, and pulses mark connections feeding a running step. Select a completed step to inspect its output arrays. Both editors include gravity layer, magnetic profile, and variogram and kriging sample recipes.
 
 ## Related implementation
 
@@ -45,7 +49,7 @@ See [workflows](../../guides/core_workflows.md), [artificial layer recipe](../..
 
 ## Installed package, stable API and command line
 
-The distribution terraworkbench 1.2.0 installs the import terraworkbench_core and two equivalent command entries: terraworkbench and python -m terraworkbench_core. It does not install QGIS, Qt or the plugin. Install from PyPI in an isolated Python environment. From a source checkout, use python -m pip install . Base requirements are Python >=3.10, NumPy >=1.23,<3 and SciPy >=1.12,<2. SciPy 1.8 is unsupported. SimPEG and MIRAGE require Python >=3.11; on 3.10 the extra markers exclude those engines rather than making inversion available.
+The distribution terraworkbench installs the import terraworkbench_core and two equivalent command entries: terraworkbench and python -m terraworkbench_core. It does not install QGIS, Qt or the plugin. Install from PyPI in an isolated Python environment. From a source checkout, use python -m pip install . Base requirements are Python >=3.10, NumPy >=1.23,<3 and SciPy >=1.12,<2. SciPy 1.8 is unsupported. SimPEG and MIRAGE require Python >=3.11; on 3.10 the extra markers exclude those engines rather than making inversion available.
 
     python -m pip install terraworkbench
     python -m pip install "terraworkbench[storage,tables,coordinates,kml,export,inversion,lineaments]"
@@ -89,7 +93,7 @@ ValueError/TypeError describe invalid inputs; ImportError indicates missing/inco
 
 ## Self-contained API example
 
-[Standalone scripts for the manual and guides](../../../examples/manual/api/README.md) use the bundled datasets with the installed package. For text files, inspect_text returns a dictionary of format suggestions. Build TextImportOptions with explicit ColumnSpec entries before passing the options to SurveyStore.import_file. A connected filter step with a QGIS catalog algorithm ID requires a host grid_filter_runner. Standalone recipes can use a Core grid product or call apply_proposals.
+[Standalone scripts for the manual and guides](../../../examples/manual/api/README.md) use the bundled datasets with the installed package. For text files, inspect_text returns a dictionary of format suggestions. Build TextImportOptions with explicit ColumnSpec entries before passing the options to SurveyStore.import_file. A connected filter step with a QGIS catalogue algorithm ID requires a host grid_filter_runner. Standalone recipes can use a Core grid product or call apply_proposals.
 
 With storage installed, the following complete block runs in a new folder without QGIS or external data. It imports 30 artificial samples, publishes raw minus reference as a versioned nT channel, checks values 98–127, writes a full-axis grid request and executes a small registered workflow. This arithmetic reference is synthetic, not a physical base-station calibration. The real BAS procedure follows in chapter 27.
 
@@ -154,6 +158,15 @@ Import options use columns as a list of ColumnSpec objects, for example [{"name"
 | run PARAMS.json --operation ID --output FOLDER --input ARRAYS.npz | Registered operation through run_core_job |
 | grid GRID.json | coordinates, values, cell_size, x_axis, y_axis, optional options |
 | invert --kind susceptibility/gravity/mvi --input INPUT.npz --recipe RECIPE.json --output PATH | xyz, observed, standard_deviation arrays; optional --mesh-ubc |
+| info --operation ID | Operation metadata and ports |
+| graph ports / inspect-recipe / compile / inspect-run | Inspect ports, convert recipes to graphs, compile graphs and inspect saved runs |
+| lineage --workspace PATH --database ID [--channel NAME] | Database and channel lineage as JSON |
+| report WORKFLOW_FOLDER --output REPORT.html [--no-figures] | Self-contained HTML with a linked graph, hashes and optional PNG previews |
+| sweep RECIPE.json --step ID --parameter NAME --values LIST --output FOLDER | One saved run per value with a sweep manifest |
+| ramps | Catalogue of 27 named palettes |
+| render magnetogram INPUT --output FIGURE [--contours] [--hillshade] [--azimuth DEG] [--altitude DEG] | Scalar magnetic grid, optional contours |
+| render profiles INPUT --output FIGURE [--xlabel LABEL] [--ylabel LABEL] | One or more profiles on shared distance and amplitude axes |
+| render map INPUT --output FIGURE [--hillshade] [--azimuth DEG] [--altitude DEG] | Scalar geophysical grid, optional hillshade |
 
 Success emits one JSON document on stdout and exit 0; --help emits text. Progress, warnings and diagnostics use stderr. Failure leaves stdout without result JSON and writes an error diagnostic containing error, message and exit_code to stderr, possibly after library warnings. The whole stderr stream need not be one JSON object. Codes are 2 invalid arguments/input, 3 optional dependency, 4 I/O, 5 execution, 130 cancellation. Non-finite grid cells are JSON null. The historical python -m terraworkbench_core.inversion entry remains. Inversion requires a new output folder; source data are not overwritten.
 
@@ -161,10 +174,72 @@ Jobs pin versions and permit references only to earlier steps. Connected jobs co
 
 For headless users installing terraworkbench from PyPI, use a release that includes the connected terrain, network and radiometry features with the all extra. Start with the [terrestrial gravity notebook](../../../notebooks/08_gravity_network_bouguer_inversion.ipynb) and its [gravity API script](../../../examples/manual/api/guide_gravity_workflow.py), or the [airborne radiometry notebook](../../../notebooks/09_radiometry_iaea_ternary.ipynb) and its [radiometry API script](../../../examples/manual/api/guide_radiometry_workflow.py). The scripts use the bundled synthetic data and write summary.json. The notebooks generate their own inputs and accept optional field data.
 
----
+## Workflow graphs and workspace lineage
 
-[Contents](README.md) · [Previous](24_qgis_gui.md) · [Next](26_development_resources.md)
+Use **api.operation_signature_ports** to inspect a registered operation. Convert a Core recipe to nodes and edges with **api.recipe_to_workflow_graph(plan)**. Compile the edited graph with **api.workflow_graph_to_recipe(graph["nodes"], graph["edges"])**. The compiler validates the directed connections and orders steps by dependency. After a run, **api.inspect_workflow_run(result["folder"])** reads step states, manifests and array descriptions from disk.
+
+In the example above, **store**, **database** and **channel** already identify the workspace and its new nT channel. The lineage graph contains channel versions, processing steps and associated products. The filter retains paths leading to or from the chosen channel.
+
+    lineage = api.build_workspace_lineage_graph(store, database)
+    selected = api.filter_workspace_lineage_graph(lineage, channel)
+    print(selected["nodes"], selected["edges"])
+
+## Workflow report and parameter sweeps
+
+Export the saved run as a self-contained HTML file. The report links graph nodes to their steps, provides copy buttons for SHA-256 hashes and embeds available PNG figures. Use **--no-figures** to omit previews.
+
+    terraworkbench report WORKFLOW_FOLDER --output gravity-report.html
+
+The sweep reuses the recipe and runs it once per supplied value. This example changes the response step's top depth in metres and records each result and status in sweep.json. Pass **--input ARRAYS.npz** for recipes with external arrays.
+
+    terraworkbench sweep gravity_layer.json --step response --parameter top_depth_m --values "[5,10,20]" --output .
+
+    from pathlib import Path
+
+    recipe_json = Path("gravity_layer.json").read_text(encoding="utf-8")
+    api.export_workflow_report("WORKFLOW_FOLDER", "gravity-report.html")
+    api.run_workflow_sweep(recipe_json, ".", step_id="response",
+                           parameter="top_depth_m", values=[5, 10, 20])
+
+## Export publication figures and reuse GeoRamp recipes
+
+Choose PNG, SVG or PDF by output extension. Install the **documentation** extra for Matplotlib. Grid inputs use **values**, **x_axis** and **y_axis**, with rows indexed by y and columns by x. Supply projected cell centres in metres. Profiles use **distance** and **series**. Both JSON and NPZ are accepted. The output path must be new, and its parent directory must exist.
+
+The public Python functions **api.render_magnetogram**, **api.render_stacked_profiles** and **api.render_map** return the same metadata as the CLI, including format, limits and palette. In Core workflow recipes, use **plot.magnetogram**, **plot.stacked_profiles** or **plot.map** with an explicit output_path. A **$result** reference can feed the plot from an earlier calculation.
+
+Both map commands frame the grid by default. A projected grid has coordinate ticks on all four sides, rotated northings, a north diagram when the CRS resolves and a metric scale bar. **--crs** identifies the existing grid coordinates and is included in the JSON metadata. Without a CRS label, the footer identifies a local Cartesian grid in metres. **--subtitle** adds map context, and **--source** credits the data. **--no-frame** selects simple plot axes. The corresponding Python options are **crs**, **subtitle**, **source**, **map_frame**, **north_arrow** and **scale_bar**.
+
+The **georamp-recipe v1** JSON format stores colour stops or a named palette, stretch and display limits. Set **--georamp-recipe** on magnetogram or map, or pass **georamp_recipe** from Python. The recipe palette takes priority over the named ramp. Python scripts can validate settings with **api.load_georamp_recipe** and generate RGBA with **api.apply_color_ramp**. Core works with the companion georamp package when importable and includes a compatible NumPy implementation.
+
+The following commands use the grid, profiles and colour recipe from the guide.
+
+    terraworkbench ramps
+    terraworkbench render magnetogram magnetic-grid.json --output magnetogram.png --units nT --contours --hillshade --azimuth 45 --altitude 35
+    terraworkbench render profiles survey-figures.npz --output profiles.svg
+    terraworkbench render map magnetic-grid.json --output magnetic-map.pdf --georamp-recipe signed-colors.json --units nT
+
+For magnetograms and maps, --hillshade enables shading. Set --azimuth and --altitude in degrees to control the light direction. The defaults are 315° and 45°, respectively.
+
+See the [headless Python and CLI guide](../../guides/en/headless_python_cli.md) for runnable JSON and NPZ examples, figure exports, and the use of portable recipes in Desktop and QGIS.
+
+## Geodetic norths and sheet options
+
+Processing exports the selected raster band with **Export geophysical map sheet** or **Export magnetogram** under **Campaign layouts**. Generated labels follow the TerraWorkbench language setting, which follows the QGIS locale in automatic mode. Python uses **language="en"**, **"es"** or **"pt"**. The CLI uses **--language**. The default for Python and CLI is English. Explicit titles, subtitles and source credits are preserved.
+
+The default orientation fits the largest map frame at the grid's original aspect ratio. **page_orientation** in Python and **--page-orientation** in the CLI accept **auto**, **landscape** and **portrait**. Wide sheets centre the map and its horizontal colour bar as a group between the heading and footer.
+
+A resolved projected CRS gives grid convergence γ (true north to grid north) at the map centre. With IGRF coefficients available and a complete survey date (**survey_date** in Python or **--survey-date** in the CLI, in YYYY-MM-DD), the diagram adds magnetic declination D (true north to magnetic north) at zero ellipsoidal height and shows its modelled annual change. In Processing, **auto** uses a documented acquisition or survey start date from raster metadata or accompanying XML. The Processing and QGIS Graph builder date fields also accept DD/MM/YYYY. Conflicting acquisition dates or blank input leave the Processing sheet without a modelled declination. Manual declination (**declination_deg** or **--declination-deg**) takes precedence. Clockwise angles are positive. **annual_change_deg** or **--annual-change-deg** records the signed annual change for a manual declination. The grid-to-magnetic angle is D − γ, wrapped to [−180°, 180°). The rays are schematic. Geographic sheets show longitude and latitude and label the latitude-dependent scale. An unresolved CRS leaves the local grid arrow and omits the geodetic diagram.
+
+Python **preset="auto"** and CLI **--preset auto** enable the same style inference used in Processing. The data source name is tried first, followed by the supplied title. Within a name, tilt angle takes precedence over other derivative products, such as total gradient amplitude (analytic signal), total horizontal derivative and vertical derivatives. Residuals and the underlying field follow. Continuation keeps the style of the underlying product. A recognised gravity field name gives gravity units at the corresponding derivative order. Explicit units take precedence. When using the CLI, the input filename supplies the product name for inference. **--source** supplies the credit on the sheet.
+
+The Bouguer and residual isostatic anomaly presets use **blue_white_red** and mGal. Bouguer uses the 2nd and 98th percentiles as its automatic limits. The residual isostatic anomaly preset expands its percentile limits symmetrically about zero. These defaults apply without an overriding GeoRamp recipe or explicit limits. **isobouguer** is an alias of **isostasy**. The preset titles are **Bouguer anomaly**, **Residual isostatic anomaly** and, for RMI, **Residual magnetic intensity**. The **free_air** preset uses the Bouguer colour ramp and limits and defaults to the title **Free-air anomaly**.
+
+Source modules · [rendering](../../../terraworkbench_core/rendering.py), [geophysical_presets](../../../terraworkbench_core/geophysical_presets.py), [geodesy_diagram](../../../terraworkbench_core/geodesy_diagram.py), [survey_metadata_date](../../../terraworkbench_core/survey_metadata_date.py).
 
 ## Compatibility imports
 
 - [Compatibility import paths](../../../compat/README.md)
+
+---
+
+[Contents](README.md) · [Previous](24_qgis_gui.md) · [Next](26_development_resources.md)

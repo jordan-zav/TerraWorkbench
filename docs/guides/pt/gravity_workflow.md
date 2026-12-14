@@ -1,8 +1,10 @@
 # Gravimetria conectada no QGIS
 
+As predefinições de Bouguer e de anomalia isostática residual usam **blue_white_red** e mGal. Bouguer usa os percentis 2 e 98. A predefinição isostática amplia esses limites simetricamente em torno de zero na ausência de limites explícitos. **isobouguer** é um alias de **isostasy**. Os títulos padrão distinguem **Anomalia de Bouguer** e **Anomalia isostática residual**. RMI usa **Intensidade magnética residual**.
+
 ## Baixe os dados e comece
 
-Para o **exercício público de gravidade absoluta**, [baixe southern-africa-gravity.csv.xz](https://github.com/fatiando-data/southern-africa-gravity/releases/download/v1/southern-africa-gravity.csv.xz), descompacte e abra o CSV em **Bancos de levantamentos → Importar → Texto, CSV, XYZ ou TSV**. Confira as [coordenadas e colunas](../../datasets/southern_africa_gravity.pt.md) antes de executar Gravidade normal. Para ocupações CG-5 originais, siga o [tutorial Carson Sink](carson_sink_gravity.md).
+Para o **exercício público de gravidade absoluta**, [baixe southern-africa-gravity.csv.xz](https://github.com/fatiando-data/southern-africa-gravity/releases/download/v1/southern-africa-gravity.csv.xz), descompacte e abra o CSV em **Bancos de levantamentos → Importar → Texto, CSV, XYZ ou TSV**. Confira as [coordenadas e colunas](../../datasets/pt/southern_africa_gravity.md) antes de executar Gravidade normal. Para ocupações CG-5 originais, siga o [tutorial Carson Sink](carson_sink_gravity.md).
 
 > **Gravimetria terrestre validada com dados de campo** · Em Carson Sink, o fluxo foi reproduzido desde as leituras CG-5 e uma rede multibase de 19 dias até a anomalia Bouguer completa. O RMSE nas estações foi de 0,44 mGal frente à redução publicada. Bushveld verificou a redução regional desde a gravidade absoluta. A redução costeira e marinha foi testada desde a anomalia ar livre publicada até Bouguer completa e uma grade de mínima curvatura na baía de Monterey, com 254 amostras terrestres e aquáticas dos produtos IGPP v33 e SRTM15+. Um exemplo separado de embarcação verifica a correção de movimento. [IGPP v33](https://www.generic-mapping-tools.org/remote-datasets/earth-faa.html).
 >
@@ -311,12 +313,12 @@ A derivada amostrada abrange cerca de −0,111 a 0,069 mGal/m, com a mesma geome
 
 Se as bordas dominarem, revise o suporte, as lacunas e o ruído de onda curta antes de interpretar a derivada.
 
-## Continuar na Pilha de filtros
+## Continuar no Fluxo de trabalho TerraWorkbench
 
-Selecione a anomalia publicada como raster de entrada na **Pilha de filtros**. Cada filtro da pilha usa o resultado anterior. Para obter quatro produtos independentes, execute cada filtro separadamente a partir do mesmo raster de entrada. Em um trabalho conectado, escolha a mesma etapa de grade micronivelada como apoio de cada filtro.
+Selecione a anomalia publicada como raster de entrada na **Fluxo de trabalho TerraWorkbench**. Cada filtro da pilha usa o resultado anterior. Para obter quatro produtos independentes, execute cada filtro separadamente a partir do mesmo raster de entrada. Em um trabalho conectado, escolha a mesma etapa de grade micronivelada como apoio de cada filtro.
 
-A Pilha de filtros nomeia os produtos **base > filtro > filtro** com os nomes curtos dos operadores na ordem de execução. Uma grade chamada RMI, por exemplo, gera **RMI > RTP > TDR**. Ao renomear uma grade intermediária, esse nome vira a base dos filtros seguintes. Abra **TerraWorkbench → Ver histórico de processamento** no menu da camada raster para conferir entradas, parâmetros e avisos.
+O Fluxo de trabalho TerraWorkbench nomeia os produtos **base > filtro > filtro** com os nomes curtos dos operadores na ordem de execução. Uma grade chamada RMI, por exemplo, gera **RMI > RTP > TDR**. Ao renomear uma grade intermediária, esse nome vira a base dos filtros seguintes. Abra **TerraWorkbench → Ver histórico de processamento** no menu da camada raster para conferir entradas, parâmetros e avisos.
 
 ## Exemplo público com gravidade absoluta
 
-Use [Gravidade terrestre da África Austral v1](../../datasets/southern_africa_gravity.pt.md). A fonte fornece longitude, latitude, altitude sobre o nível do mar e gravidade absoluta. Declare a interpretação das coordenadas de origem e reprojete para um SRC métrico adequado antes de interpolar. No recorte documentado de 620 linhas usa-se EPSG:32735, gravidade normal, ar livre, Bouguer simples e uma grade IDW de 5000 m. O CSV publicado não tem relógio do instrumento, maré e séries de base. Aplique as reduções apoiadas pelos metadados.
+Use [Gravidade terrestre da África Austral v1](../../datasets/pt/southern_africa_gravity.md). A fonte fornece longitude, latitude, altitude sobre o nível do mar e gravidade absoluta. Declare a interpretação das coordenadas de origem e reprojete para um SRC métrico adequado antes de interpolar. No recorte documentado de 620 linhas usa-se EPSG:32735, gravidade normal, ar livre, Bouguer simples e uma grade IDW de 5000 m. O CSV publicado não tem relógio do instrumento, maré e séries de base. Aplique as reduções apoiadas pelos metadados.

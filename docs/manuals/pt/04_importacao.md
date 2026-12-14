@@ -85,7 +85,7 @@ A Esri FileGDB contém camadas ou tabelas acessíveis pelo ambiente geoespacial 
 
 A importação foi revisada quando coincidem contagens esperadas, colunas críticas, unidades, coordenadas e valores amostrados. Separar erros de sintaxe de valores fisicamente improváveis: ambos precisam de tratamento, mas não da mesma correção.
 
-Leituras: [workspaces](../../guides/survey_workspaces.md), [importadores e arquitetura](../../guides/scientific_core.md) e [modelo GDAL](https://gdal.org/en/stable/user/raster_data_model.html).
+Leituras: [workspaces](../../guides/technical/survey_workspaces.md), [importadores e arquitetura](../../guides/technical/scientific_core.md) e [modelo GDAL](https://gdal.org/en/stable/user/raster_data_model.html).
 
 ## Implementação relacionada
 
@@ -107,7 +107,7 @@ Durante a inicialização e a abertura, o GX tem até 60 segundos em cada etapa 
 
 Abrir cópia aberta de levantamento aceita archive.json, catalog.sqlite ou Parquet e carrega as observações. Aplicam-se os mesmos limites do mapa automático. A API também aceita a pasta. Cópias abertas funcionam sem Geosoft ou Seequent ID. O CSV legado continua disponível e omite parte dos metadados.
 
-[Esquema, verificação, CLI e termos](../../guides/gdb_open_archive.md).
+[Esquema, verificação, CLI e termos](../../guides/technical/gdb_open_archive.md).
 
 ## Gestão de bancos e canais
 

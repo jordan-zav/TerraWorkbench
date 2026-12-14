@@ -28,7 +28,9 @@ from ..qgis_plugin.raster_io import (
     to_regular_data_array,
     restore_raster_order,
 )
-from ..qgis_plugin.georamp import installed_georamp, open_georamp
+from ..qgis_plugin.georamp import (
+    PRESET_PROPERTY, apply_default_ramp, installed_georamp, open_georamp, product_preset,
+)
 from ..terraworkbench_core.live_preview import LatestRequest, preview_window
 from .i18n import text
 
@@ -551,16 +553,18 @@ class LivePreview(QObject):
             return
         grid, self.elapsed = result
         self.last_cache_hit = self.worker.cache_hit
-        renderer = self.layer.renderer().clone() if self.layer else None
+        steps = self.dock.steps()[: self.dock.step_list.currentRow() + 1]
+        algorithm_id = steps[-1].algorithm_id if steps else ""
+        preset = product_preset(algorithm_id)
+        same_preset = self.layer and self.layer.customProperty(PRESET_PROPERTY) == preset
+        renderer = self.layer.renderer().clone() if same_preset else None
         previous_path = self.path
         self.path = "/vsimem/tw-live-" + uuid.uuid4().hex + ".tif"
         write_geotiff(self.path, grid.values, grid, "Live preview", grid.nodata)
         if self.layer is None:
             self.layer_default_name = text("Preview", "Vista previa", "Prévia")
             self.layer = QgsRasterLayer(self.path, self.layer_default_name)
-            from ..qgis_plugin.georamp import apply_default_ramp
-            steps = self.dock.steps()[: self.dock.step_list.currentRow() + 1]
-            apply_default_ramp(self.layer, steps[-1].algorithm_id if steps else "")
+            apply_default_ramp(self.layer, algorithm_id)
             self.layer.setCustomProperty("TerraWorkbench/livePreview", True)
             self.layer.setFlags(self.layer.flags() & ~QgsRasterLayer.Removable)
             QgsProject.instance().addMapLayer(self.layer)
@@ -577,6 +581,9 @@ class LivePreview(QObject):
             self.layer.setDataSource(self.path, self.layer.name(), "gdal")
             if renderer:
                 self.layer.setRenderer(renderer)
+            else:
+                self.layer.removeCustomProperty(PRESET_PROPERTY)
+                apply_default_ramp(self.layer, algorithm_id)
         if gdal.VSIStatL(previous_path):
             gdal.Unlink(previous_path)
         self.compare()

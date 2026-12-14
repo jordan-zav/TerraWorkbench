@@ -36,13 +36,13 @@ El tratamiento de vecinos faltantes debe ser el de la operación concreta. No re
 
 grid_tools contiene herramientas direccionales, mosaicos y filtrado direccional wavelet. Registrar azimut, escalas, familia wavelet, extensión de bordes y valores de ganancia. Un filtrado de textura de vuelo no identifica automáticamente ruido: la geología puede compartir su orientación.
 
-El mosaico debe resolver explícitamente superposición, precedencia, lattice, CRS y ausencias. No combinar productos con amplitudes incompatibles como si fueran observaciones equivalentes. Una costura suave puede ocultar una diferencia de datum.
+El mosaico debe resolver explícitamente superposición, precedencia, retícula de muestreo, CRS y ausencias. No combinar productos con amplitudes incompatibles como si fueran observaciones equivalentes. Una costura suave puede ocultar una diferencia de datum.
 
 ## Qué revisar en una salida
 
 Medir rango, media, dispersión, fracción finita y amplitud retirada. Comparar perfiles que crucen rasgos a varias orientaciones. Si el filtro cambia unidades o normaliza amplitudes, indicarlo en el canal y en la leyenda. Separar una imagen para exploración de la señal usada en modelado.
 
-Para parámetros exactos consultar la [referencia de API](../../reference/api/es.md), el [catálogo del proveedor](../../reference/catalogues/qgis_es.md) y [las advertencias del manual práctico](../../handbook/handbook_es.md).
+Para parámetros exactos consultar la [referencia de API](../../reference/api/es.md), el [catálogo del proveedor](../../reference/catalogues/es/qgis.md) y [las advertencias del manual práctico](../../handbook/es/handbook.md).
 
 ## Implementación relacionada
 

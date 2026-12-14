@@ -1,0 +1,29 @@
+{
+  "steps": [
+    {
+      "id": "magnetic_response",
+      "operation": "potential.layer_response",
+      "parameters": {
+        "kind": "susceptibility",
+        "values": [[0, 0.01, 0.02, 0], [0, 0.01, 0.02, 0], [0, 0.01, 0.02, 0]],
+        "spacing": [25, 25],
+        "top_depth_m": 10,
+        "thickness_m": 30,
+        "field_nt": 45000,
+        "inclination": 55,
+        "declination": 10
+      }
+    },
+    {
+      "id": "low_pass",
+      "operation": "potential.radial_filter",
+      "parameters": {
+        "values": {"$result": ["magnetic_response", "predicted"]},
+        "spacing": [25, 25],
+        "wavenumbers_rad_per_m": [0, 0.06, 0.12],
+        "gains": [1, 1, 0],
+        "max_abs_gain": 1
+      }
+    }
+  ]
+}

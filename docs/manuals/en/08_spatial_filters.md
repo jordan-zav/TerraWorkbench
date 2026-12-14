@@ -2,11 +2,11 @@
 
 [English](../en/08_spatial_filters.md) · [Español](../es/08_filtros_espaciales.md) · [Português](../pt/08_filtros_espaciais.md)
 
-## Filter Stack search
+## TerraWorkbench Workflow search
 
 Open the filter selector and type a name, alias, abbreviation, group or domain. The selector matches words in the active language and in English, regardless of case or accents. ASIG finds the single TGA / AS filter for magnetic and gravity grids. The QGIS Processing Toolbox also indexes these terms. [Filter aliases in EN, ES and PT](../../guides/en/tool_reference.md#filter-search-aliases).
 
-Filter Stack products read the unit of the selected band. For a projected grid in metres, field products retain nT or mGal, first derivatives use nT/m or mGal/m, and 2VD uses nT/m² or mGal/m². Tilt, TDX and theta are in degrees. Without a field unit, the export labels it input unit, with the appropriate length denominator for a derivative.
+TerraWorkbench Workflow products read the unit of the selected band. For a projected grid in metres, field products retain nT or mGal, first derivatives use nT/m or mGal/m, and 2VD uses nT/m² or mGal/m². Tilt, TDX and theta are in degrees. Without a field unit, the export labels it input unit, with the appropriate length denominator for a derivative.
 
 ## Layer names
 
@@ -42,7 +42,7 @@ A mosaic must explicitly resolve overlap, precedence, lattice, CRS and missing d
 
 Measure range, mean, spread, finite fraction and removed amplitude. Compare profiles crossing features in several directions. If a filter changes units or normalises amplitudes, state it in channel metadata and legends. Separate exploration imagery from the signal used for modelling.
 
-For exact parameters see the [API reference](../../reference/api/en.md), [provider catalogue](../../reference/catalogues/qgis_en.md) and [practical-handbook cautions](../../handbook/handbook_en.md).
+For exact parameters see the [API reference](../../reference/api/en.md), [provider catalogue](../../reference/catalogues/en/qgis.md) and [practical-handbook cautions](../../handbook/en/handbook.md).
 
 ## Related implementation
 

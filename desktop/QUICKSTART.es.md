@@ -11,7 +11,7 @@ Usa Python 3.10 o posterior y los wheels Core y Desktop construidos juntos desde
 ~~~powershell
 python -m venv desktop-env
 .\desktop-env\Scripts\Activate.ps1
-python -m pip install "./local-dist/terraworkbench-1.3.3-py3-none-any.whl" "./local-dist/terraworkbench_desktop-1.3.3-py3-none-any.whl[io]"
+python -m pip install "./local-dist/terraworkbench-1.4.0-py3-none-any.whl" "./local-dist/terraworkbench_desktop-1.4.0-py3-none-any.whl[io]"
 python -m pip check
 terraworkbench-desktop --check
 terraworkbench-desktop --lang es --theme dark
@@ -29,6 +29,8 @@ El levantamiento seleccionado synthetic_survey_points tiene 2304 filas. Sus coor
 
 Para una importación independiente, elige primero **Archivo → Nuevo espacio…** en una carpeta vacía escribible y luego **Levantamiento → Importar observaciones…**. Revisa separador, cabecera, roles de canales y CRS completo antes de aceptar. La importación no está en Archivo. Este recorrido no necesita una importación adicional.
 
+Al arrastrar archivos a Desktop, la cola admite GRD, bases GDB de Geosoft y archivos abiertos TWArchive. Si GDAL no puede abrir un GRD de Oasis montaj, el lector de Harmonica intenta convertirlo a un GeoTIFF temporal. La conversión conserva el archivo original.
+
 ## 3. Leer el mapa y las capas
 
 Usa **Vista → Capas / Espacio de trabajo / Perfiles** si falta un panel; arrastra sus divisores para leer nombres y filas. En Capas, deja marcados synthetic_magnetic_anomaly y synthetic_survey_points y desmarca los demás rásteres. Selecciona synthetic_magnetic_anomaly para inspeccionar la rampa viridis, el estiramiento P2–P98 y la opacidad. Las casillas controlan la visibilidad; arrastrar entradas cambia el orden de dibujo. Haz clic derecho en el mapa y elige **Ajustar extensión** para encuadrar los datos visibles.
@@ -38,6 +40,8 @@ La carga incluida ya envía synthetic_survey_points al mapa y los perfiles. Para
 ![Ráster magnético sintético, capas y perfil](images/quickstart/es-map-layers.png)
 
 Los menús, controles, encabezados y mensajes de la GUI siguen --lang en/es/pt. Usa Idioma para cambiar en vivo: se conservan el levantamiento, canales, ejes y fila de tabla enlazada seleccionados. Se preservan los archivos, identificadores de canales, unidades y datos científicos. Los cuadros estándar de Qt usan las traducciones del Qt instalado cuando están disponibles; los cuadros nativos del sistema y los diagnósticos de motores pueden usar su propio idioma.
+
+Con una base seleccionada, **Levantamiento → Grafo de flujo…** muestra el historial registrado de operaciones y versiones de canales. **Levantamiento → Grafo de procesos Core…** abre el editor de recetas JSON para conectar puertos, validar dependencias y ejecutar los pasos del núcleo.
 
 ## 4. Enlazar una muestra entre tabla, perfil y mapa
 

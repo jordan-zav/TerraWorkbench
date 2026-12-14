@@ -20,10 +20,13 @@ def resources():
     root = HERE.parent
     # Explicit public files: never recursively copy the repository documentation.
     public = set((root / "public_manifest.txt").read_text(encoding="utf-8").splitlines())
-    names = [f"docs/handbook/handbook_{lang}.md" for lang in ("en", "es", "pt")]
+    names = [f"docs/handbook/{lang}/handbook.md" for lang in ("en", "es", "pt")]
     names += [f"docs/guides/{lang}/potential_structure.md" for lang in ("en", "es", "pt")]
     sample_manifest = "sample_data/synthetic/manifest.json"
     names += ["sample_data/README.md", sample_manifest]
+    names += [f"sample_data/workflows/{name}" for name in (
+        "gravity_layer.json", "magnetic_profile_chain.json", "variogram_kriging_chain.json",
+    )]
     manifest = json.loads((root / sample_manifest).read_text(encoding="utf-8"))
     names += [f"sample_data/synthetic/{name}" for name in manifest["files"]]
     names += ["desktop/README.md"]
@@ -32,7 +35,7 @@ def resources():
         "__init__.py", "geosoft_bridge.py", "gdb_archive_gx.py", "geosoft_runtime.py",
         "gx_runtime_setup.py", "gx_runtime_check.py", "metadata_utils.py", "geosoft_grid.py", "grid_drop.py",
     )]
-    names += [f"docs/guides/potential_forward_{lang}.md" for lang in ("en", "es", "pt")]
+    names += [f"docs/guides/{lang}/potential_forward.md" for lang in ("en", "es", "pt")]
     names += [f"docs/guides/images/potential-forward-desktop-{lang}.png" for lang in ("en", "es", "pt")]
     names += ["docs/validation/measured_gradiometry_inventory.md"]
     names += ["ui/inversion_transect.py"]

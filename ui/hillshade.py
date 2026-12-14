@@ -210,6 +210,7 @@ class HillshadeActions:
             intensity.addItem(f"× {multiplier:g}", multiplier)
         intensity.setCurrentIndex(intensity.findData(style.intensity))
         palette = QComboBox(dialog)
+        palette.addItem(text("Product default", "Predeterminada del producto", "Padrão do produto"), "product")
         palette.addItem(text("Classic geophysics", "Geofísica clásica"), "classic")
         palette.addItem(text("Grayscale", "Escala de grises"), "gray")
         palette.setCurrentIndex(palette.findData(style.palette))

@@ -62,6 +62,20 @@ def _scalar_grid(data: np.ndarray, mask: np.ndarray) -> np.ndarray:
     return data
 
 
+def _decode_scalar(data, nodata, scale, offset):
+    if scale == 1 and offset == 0:
+        return data, nodata
+    data = data.astype(np.float64, copy=False)
+    # The reader already masked the packed sentinel. Keep it out of the
+    # decoded value domain, where the same number may be a valid sample.
+    return data * scale + offset, np.nan if nodata is not None else None
+
+
+def _unit_tag(tags):
+    tags = {key.casefold(): value for key, value in tags.items()}
+    return tags.get("unittype") or tags.get("units", "")
+
+
 def _color_grid(data: np.ndarray, mask: np.ndarray) -> np.ndarray:
     data = np.moveaxis(data, 0, -1)
     if not mask.all():
@@ -98,10 +112,11 @@ def _rasterio_read(path: Path, max_dim: int) -> tuple:
         return _scalar_grid(data, mask), False, tuple(src.bounds)
 
     with rasterio.open(path) as src:
-        tags = src.tags(1)
-        unit = tags.get("UNITTYPE") or src.units[0] or src.tags().get("UNITTYPE", "")
+        band_tags = src.tags(1)
+        tags = src.tags()
+        unit = band_tags.get("UNITTYPE") or src.units[0] or _unit_tag(band_tags) or _unit_tag(tags)
         crs = src.crs.to_string() if src.crs else ""
-        history = _history(path, _RasterioMetadata(src), src.tags())
+        history = _history(path, _RasterioMetadata(src), tags)
         transform = src.transform
         if transform.b or transform.d or transform.a <= 0 or transform.e >= 0:
             if not src.crs:
@@ -120,7 +135,10 @@ def _rasterio_read(path: Path, max_dim: int) -> tuple:
                     data, colored, bounds = read(aligned)
         else:
             data, colored, bounds = read(src)
-        return data, bounds, crs, unit, src.nodata, colored, history
+        nodata = src.nodata
+        if not colored:
+            data, nodata = _decode_scalar(data, nodata, src.scales[0], src.offsets[0])
+        return data, bounds, crs, unit, nodata, colored, history
 
 
 def _gdal_read(path: Path, max_dim: int) -> tuple:
@@ -130,9 +148,11 @@ def _gdal_read(path: Path, max_dim: int) -> tuple:
     if src is None:
         raise ValueError(f"Could not open raster: {path}")
     band = src.GetRasterBand(1)
-    unit = band.GetUnitType() or band.GetMetadataItem("UNITTYPE") or ""
+    tags = src.GetMetadata() or {}
+    unit = band.GetUnitType() or _unit_tag(band.GetMetadata() or {}) or _unit_tag(tags)
     nodata = band.GetNoDataValue()
-    history = _history(path, src, src.GetMetadata() or {})
+    scale, offset = band.GetScale(), band.GetOffset()
+    history = _history(path, src, tags)
     crs = src.GetProjection() or ""
     srs = src.GetSpatialRef()
     if srs is not None and srs.GetAuthorityName(None) and srs.GetAuthorityCode(None):
@@ -159,6 +179,9 @@ def _gdal_read(path: Path, max_dim: int) -> tuple:
     else:
         mask = band.GetMaskBand().ReadAsArray(buf_xsize=w, buf_ysize=h) != 0
         data = _scalar_grid(band.ReadAsArray(buf_xsize=w, buf_ysize=h), mask)
+        data, nodata = _decode_scalar(
+            data, nodata, 1 if scale is None else scale, 0 if offset is None else offset,
+        )
     if dy > 0:
         data = np.ascontiguousarray(data[::-1])
     return data, bounds, crs, unit, nodata, colored, history

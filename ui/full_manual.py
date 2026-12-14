@@ -345,7 +345,7 @@ class FullManualWidget(QWidget):
             migrated = self.path_migrations.get(path.relative_to(PLUGIN_ROOT).as_posix())
             if migrated in self.public_files:
                 destination = (PLUGIN_ROOT / migrated).resolve()
-                if PLUGIN_ROOT in destination.parents and destination.is_file():
+                if PLUGIN_ROOT in destination.parents:
                     return destination
         return path
 

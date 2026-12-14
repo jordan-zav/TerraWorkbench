@@ -34,6 +34,8 @@ def build(records):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--merge-ref", action="append", default=[])
+    parser.add_argument("--file", action="append", default=[])
+    parser.add_argument("--ui-source", action="append", default=[])
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     if args.merge_ref:
@@ -42,6 +44,9 @@ def main():
         )) for ref in args.merge_ref]
     else:
         records = [json.loads((ROOT / RECORD).read_text(encoding="utf-8"))]
+    if args.file or args.ui_source:
+        records.append({"files": dict.fromkeys(args.file), "ui_sources_sha256_lf": dict.fromkeys(args.ui_source),
+                        "scope": records[0]["scope"]})
     content = build(records)
     if args.check:
         if (ROOT / RECORD).read_text(encoding="utf-8") != content:

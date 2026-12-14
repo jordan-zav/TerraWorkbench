@@ -14,7 +14,7 @@ Survey maps treat tables without a line channel, and tables with station IDs or 
 
 ## Your first database in the interface
 
-Open **Databases…** in the Filter Stack or **Survey databases…** in QGIS's Raster menu. If the active layer belongs to a survey, the explorer selects that database. After importing text or a GDB, click **Open database** in the QGIS message bar to open the imported database at its first line. Create a new workspace in an empty folder and review the text import wizard before accepting.
+Open **Databases…** in the TerraWorkbench Workflow or **Survey databases…** in QGIS's Raster menu. If the active layer belongs to a survey, the explorer selects that database. After importing text or a GDB, click **Open database** in the QGIS message bar to open the imported database at its first line. Create a new workspace in an empty folder and review the text import wizard before accepting.
 
 Selecting a database opens a read-only sheet with every channel. Line, fiducial or time, X and Y come first. Remaining channels follow the database order. Headers show units and a tooltip with the source, type and version. The line search and arrows follow acquisition row order. An assigned line role takes precedence over name detection. Use the line channel button to override it. The line is read in small batches as you scroll. **All rows** uses paginated results and the existing view filters.
 
@@ -32,7 +32,7 @@ Select one database and choose **Database → Append to current database…**. R
 
 In the text import assistant, review the X, Y and optional line roles and select the source CRS if it is missing. When coordinates and CRS are known, TerraWorkbench adds a survey group automatically. Select a database and choose **Add survey to map…** to rebuild it from a filtered selection or to assign missing coordinates and CRS in a single dialog.
 
-The group contains Flight lines, Tie lines when present, Survey boundary and Samples. Endpoint labels appear as the map is zoomed in. Samples starts switched off and has its own scale limit. A database without a line channel receives only Samples and Survey boundary. The GeoPackage is saved under the workspace results directory. [Map geometry and classification rules](../../guides/survey_map_layers.md).
+The group contains Flight lines, Tie lines when present, Survey boundary and Samples. Endpoint labels appear as the map is zoomed in. Samples starts switched off and has its own scale limit. A database without a line channel receives only Samples and Survey boundary. The GeoPackage is saved under the workspace results directory. [Map geometry and classification rules](../../guides/technical/survey_map_layers.md).
 
 Flight lines are dark gray and tie lines are dark orange. Both have a white halo and show arrows in acquisition direction at 1:150,000 or closer. Other lines are dotted. The boundary uses white and teal strokes with a subtle inward fade.
 
@@ -48,9 +48,11 @@ Derivation retains input versions. If content changed after recipe review, stop 
 ## Inspect the database workflow graph
 
 1. Select one database and choose **Database → Workflow graph…**. The same action is available under **Channel**. Start with **All channels** to see the database, channel versions and the operations that produced or consumed them.
-2. Follow the arrows from input channels through corrections and derived columns to published grids, filters and inversions. Filter Stack exports and hillshades loaded in the QGIS project also appear when their recorded history points to a registered product. An inversion that consumes point observations branches from its channel.
+2. Follow the arrows from input channels through corrections and derived columns to published grids, filters and inversions. TerraWorkbench Workflow exports and hillshades loaded in the QGIS project also appear when their recorded history points to a registered product. An inversion that consumes point observations branches from its channel.
 3. Click a box to inspect its timestamp, parameters, units, metadata, outputs and warnings. Open **Log** to read the associated file when available. Use **Fit graph**, zoom and drag the background to navigate.
 4. Choose a channel to keep its upstream path and the operations downstream of its versions. Switch channels to compare parameters and outputs across workflows. For editing or reusing a channel recipe, use **Channel pipeline…**.
+
+In TerraWorkbench Desktop, select a database and open **Workflow graph…** from the Survey menu. Use the channel selector to filter the recorded lineage and select a node to inspect its parameters, outputs and available log.
 
 ## Publishing external calculations
 
@@ -64,7 +66,7 @@ Total database capacity differs from a filter's per-run limit. Channel filtering
 
 The published-array budget bounds their combined float64 size; it is not a process RAM limit and excludes engine buffers. Keep originals separate from derived files and back up catalogue and Parquet coherently.
 
-See [workspaces](../../guides/survey_workspaces.md), [explorer](../../guides/survey_explorer.md) and [evidence contracts](../../guides/api_evidence.md).
+See [workspaces](../../guides/technical/survey_workspaces.md), [explorer](../../guides/technical/survey_explorer.md) and [evidence contracts](../../guides/technical/api_evidence.md).
 
 ## Related implementation
 
@@ -78,7 +80,7 @@ Check the channels to display. Each track has its own vertical scale. Choose fid
 
 Click to select one sample or left drag to select an interval. Edit the active track with **Dummy**, **Undo**, and **Redo**. **Interpolate** fills bounded gaps on the current axis using linear or Akima interpolation. Without a selection it considers the entire line. Akima requires five distinct valid positions. Statistics use every sample in the interval.
 
-Use **Tools** to preview spikes with a five-sample window and either a MAD multiplier or an absolute threshold in channel units. Apply the preview to mark those samples dummy. The centered fourth difference highlights rapid changes in acquisition order. **Save channel** publishes edits across the visited lines of the active channel under a new name and records the source, versions and operations in the catalogue. Other samples retain their source values.
+Use **Tools** to preview spikes with a five-sample window and either a MAD multiplier or an absolute threshold in channel units. Apply the preview to mark those samples dummy. The centred fourth difference highlights rapid changes in acquisition order. **Save channel** publishes edits across the visited lines of the active channel under a new name and records the source, versions and operations in the catalogue. Other samples retain their source values.
 
 ## Connected jobs and acquisition calibration
 

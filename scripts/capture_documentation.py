@@ -32,22 +32,21 @@ def export_catalogue(provider, language, destination):
         for algorithm in sorted(provider.algorithms(), key=lambda item: item.id())
         if not hasattr(algorithm, "legacy_id")
     ]
-    target = Path(destination)
+    target = Path(destination) / language
     target.mkdir(parents=True, exist_ok=True)
     record = {
         "qgis_version": Qgis.QGIS_VERSION,
         "locale": language,
-        "scope": "Actual provider inventory, not numerical or field validation",
+        "scope": {
+            "en": "Actual provider inventory, not numerical or field validation",
+            "es": "Inventario de algoritmos y parámetros registrados en el proveedor de QGIS",
+            "pt": "Inventário do provedor ativo; não constitui validação numérica ou de campo",
+        }[language],
         "algorithms": catalog,
     }
-    (target / ("qgis_" + language + ".json")).write_text(
+    (target / "qgis.json").write_text(
         json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    if language == "en":
-        (target / "qgis.json").write_text(
-            json.dumps(record, ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8",
-        )
     labels = {
         "es": (
             "Catálogo real del proveedor QGIS",
@@ -79,9 +78,10 @@ def export_catalogue(provider, language, destination):
     lines = [
         "# " + labels[0],
         "",
-        "[English](qgis_en.md) · [Español](qgis_es.md) · [Português](qgis_pt.md)",
+        " · ".join(f"[{label}]({'qgis.md' if locale == language else f'../{locale}/qgis.md'})"
+                   for locale, label in (("en", "English"), ("es", "Español"), ("pt", "Português"))),
         "",
-        f"[{labels[1]}](../../manuals/{language}/README.md)",
+        f"[{labels[1]}](../../../manuals/{language}/README.md)",
         "",
         "QGIS "
         + Qgis.QGIS_VERSION
@@ -109,7 +109,7 @@ def export_catalogue(provider, language, destination):
         + " |"
         for item in catalog
     ]
-    (target / ("qgis_" + language + ".md")).write_text(
+    (target / "qgis.md").write_text(
         "\n".join(lines) + "\n", encoding="utf-8"
     )
 

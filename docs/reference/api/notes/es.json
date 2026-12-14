@@ -1,4 +1,7 @@
 {
+  "inversion_sections.VolumeSection.coordinates": "Convierte las coordenadas de sección a XYZ físicos sobre el plano o la traza de la cortina.",
+  "inversion_sections.VolumeSection.tiles": "Devuelve las cuatro esquinas XYZ y el valor muestreado de cada tesela con valor finito.",
+  "inversion_sections.VolumeSection.table": "Devuelve la abscisa de sección, X, Y y Z físicos y el valor muestreado en cada centro de tesela, incluido NoData.",
   "_calibration.integer_budget": "Valida un presupuesto entero con un mínimo explícito. Se usa para celdas, interacciones o muestras según la operación; el nombre del argumento identifica la magnitud limitada. No estima memoria total.",
   "basic_processing.ThinPlateGridder.__init__": "Construye el interpolador TPS a partir de coordenadas y valores, con smoothing y soporte global o por vecinos. Revisar coste y geometría antes de evaluar consultas; los parámetros por defecto no seleccionan una escala geológica.",
   "channel_filters.ChannelFilterOptions": "Configuración de filtro 1D: método, dominio, eje, grupos, sensor, continuidad, ventana, cortes y presupuestos. Los campos y defaults se enumeran debajo; validate comprueba compatibilidad.",
@@ -72,5 +75,10 @@
   "text_import.csv_options": "Traduce el resultado de inspección tabular a opciones del lector. Verificar sus valores antes de reutilizarlos en otro archivo; no mezclarlo con TextImportOptions del parser de surveys.",
   "text_import.read_text_table": "Lee una tabla mediante el lector histórico con nrows opcional. Requiere el extra tables; cargar toda la tabla puede consumir más RAM que el procesamiento de canales por lotes.",
   "vector_grid_audit.polygon_samples": "Extrae soporte raster dentro de una geometría poligonal válida sobre una grilla norte-arriba. Revisa ventana, máscara y cobertura; no reproyecta el polígono a partir de un CRS supuesto.",
-  "vector_grid_audit.prepared_samples": "Muestrea con índices poligonales ya preparados y resume celdas esperadas, válidas y fracción de cobertura. La preparación debe corresponder al mismo lattice; no reutilizarla tras cambiar transformación o forma."
+  "vector_grid_audit.prepared_samples": "Muestrea con índices poligonales ya preparados y resume celdas esperadas, válidas y fracción de cobertura. La preparación debe corresponder al mismo lattice; no reutilizarla tras cambiar transformación o forma.",
+  "geodesy_diagram.NorthDirections.grid_to_magnetic_deg": "Ángulo con signo del norte de cuadrícula al norte magnético en grados, cuando ambas direcciones están disponibles.",
+  "geophysical_presets.normalize_product_id": "Normaliza un identificador de producto para buscarlo en el catálogo de preajustes.",
+  "geophysical_presets.GeophysicalPreset": "Valores predeterminados inmutables para la representación de un producto geofísico.",
+  "inversion_cartography.AxisGraduation": "Geometría y valores de las marcas de un eje de la jaula en coordenadas del modelo.",
+  "inversion_cartography.DrapedSurface": "Malla del ráster drapeado y curvas opcionales en las coordenadas del terreno."
 }

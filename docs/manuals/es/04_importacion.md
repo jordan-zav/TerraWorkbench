@@ -85,7 +85,7 @@ Esri FileGDB contiene capas o tablas accesibles mediante el stack geoespacial co
 
 La carga se considera revisada cuando coinciden conteos esperados, columnas críticas, unidades, coordenadas y valores muestreados. Separar errores de sintaxis de valores físicamente improbables: ambos requieren tratamiento, pero no la misma corrección.
 
-Lecturas: [workspaces](../../guides/survey_workspaces.md), [importadores y arquitectura](../../guides/scientific_core.md), [modelo GDAL](https://gdal.org/en/stable/user/raster_data_model.html).
+Lecturas: [workspaces](../../guides/technical/survey_workspaces.md), [importadores y arquitectura](../../guides/technical/scientific_core.md), [modelo GDAL](https://gdal.org/en/stable/user/raster_data_model.html).
 
 ## Implementación relacionada
 
@@ -107,7 +107,7 @@ Durante el arranque y la apertura, GX dispone de hasta 60 segundos por etapa cro
 
 Abrir copia abierta de levantamiento acepta archive.json, catalog.sqlite o Parquet y carga las observaciones. Se aplican los mismos límites del mapa automático. La API también acepta la carpeta. Las copias abiertas funcionan sin Geosoft ni Seequent ID. El CSV heredado sigue disponible y omite parte de los metadatos.
 
-[Esquema, verificación, CLI y términos](../../guides/gdb_open_archive.md).
+[Esquema, verificación, CLI y términos](../../guides/technical/gdb_open_archive.md).
 
 ## Gestión de bases y canales
 

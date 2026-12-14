@@ -459,6 +459,13 @@
       "operations",
       "operation_jobs",
       "operation_workflows",
+      "workflow_graph",
+      "workflow_report",
+      "color_ramps",
+      "rendering",
+      "geophysical_presets",
+      "geodesy_diagram",
+      "survey_metadata_date",
       "host_helpers",
       "api",
       "cli",
@@ -523,7 +530,15 @@
     "modules": [
       "potential_forward",
       "inversion_viewer",
-      "inversion_scene"
+      "inversion_scene",
+      "inversion_sections",
+      "scene_export",
+      "scene_interpretation",
+      "survey_dem",
+      "scene_drop_detect",
+      "scene_drop_read",
+      "inversion_cartography",
+      "scene_raster_style"
     ],
     "titles": {
       "en": "Viewing inversion models",

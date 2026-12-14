@@ -99,6 +99,10 @@ def explore_controls(dock, folder):
     for index in range(6):
         dock.tabs.setCurrentIndex(index)
         app.processEvents()
+    section_index = next(i for i in range(dock.tabs.count())
+                         if dock.tabs.widget(i).isAncestorOf(dock.export_image))
+    dock.tabs.setCurrentIndex(section_index)
+    app.processEvents()
     dock.layers["xy"].setName("Interpreted depth slice")
     dock.next_depth.click()
     dock.previous_depth.click()
@@ -306,7 +310,8 @@ def processing_review(output):
         assert review["terrain"] == "flat" and review["regional_treatment"] == "input"
         assert review["requested_depth"] == 200 and review["bounds"]
         assert all(uncertainty == [0.01, 0.01, 0.01] for uncertainty in review["uncertainties"].values())
-        assert len(review["fits"]) == len(review["uncertainties"])
+        expected_fits = {"gravity", "magnetics"} if alg.name().startswith("invert_joint") else {""}
+        assert {row[0] for row in review["fits"]} == review["uncertainties"].keys() == expected_fits
         records[alg.name()] = {key: review[key] for key in ("fits", "history", "target_met", "iteration_limit")}
     return records
 

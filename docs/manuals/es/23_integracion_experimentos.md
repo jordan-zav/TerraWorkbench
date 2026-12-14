@@ -4,7 +4,7 @@
 
 ## Alinear antes de combinar
 
-stack_layers, rgb_composite, pca_fusion y anomaly_coincidence permiten apilar o comparar productos. Se necesitan CRS, lattice, escala, máscara y unidades compatibles. La normalización altera la contribución relativa de una variable: una PCA sobre nT y mGal sin un criterio explícito de escala puede representar principalmente la unidad de mayor varianza numérica.
+stack_layers, rgb_composite, pca_fusion y anomaly_coincidence permiten apilar o comparar productos. Se necesitan CRS, retícula de muestreo, escala, máscara y unidades compatibles. La normalización altera la contribución relativa de una variable: una PCA sobre nT y mGal sin un criterio explícito de escala puede representar principalmente la unidad de mayor varianza numérica.
 
 shift_without_wrap desplaza un array sin recuperar por el borde opuesto valores que salieron del dominio. No equivale a reproyección, ajuste de trayectoria o registro subpíxel con incertidumbre. Cualquier búsqueda de desplazamiento debe validarse con puntos o rasgos independientes.
 

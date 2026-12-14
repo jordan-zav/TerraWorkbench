@@ -8,19 +8,25 @@ Scope: these are interface tutorials, not scientific or field validation. Review
 - [Databases, lines and channels](database_channels.md) — 5 screenshots
 - [Magnetic processing with a saved recipe](magnetic_processing.md) — 7 screenshots
 - [Grid a survey channel](gridding.md) — 8 screenshots
-- [Source depth and inversion](depth_inversion.md) — 7 screenshots
+- [Source depth and inversion](depth_inversion.md) — Screenshots and defaults for a small QGIS run
 - [Inversion transect, vertical A/B/B−A and support](inversion_transect.md)
+- [Integrated 3D scene](integrated_3d_scene.md)
+- [Survey DEM and Copernicus check](integrated_3d_scene.md#survey-dem-and-copernicus-check)
+  - [Geophysical grids and a DEM for the area](integrated_3d_scene.md#geophysical-grids-and-a-dem-for-the-area)
+  - [Share the scene as HTML or glTF](integrated_3d_scene.md#share-the-scene)
+  - [Interpret the scene](integrated_3d_scene.md#interpret-the-scene)
+- [Update notices](../../manuals/en/02_installation.md#update-notices)
 - [Headless workflows with Python and the CLI](headless_python_cli.md)
 - [Import and preserve a Geosoft GRD](geosoft_grd.md) — 5 screenshots
 
 - [Process Search Phase III magnetics at Kemess](search_iii_kemess.md)
 
-  [Geoscience BC download page](https://www.geosciencebc.com/projects/2017-sea02/) · [Which ZIP to download and how to prepare the Kemess CSV](../../datasets/search_phase_iii.md#download-and-prepare-kemess)
+  [Geoscience BC download page](https://www.geosciencebc.com/projects/2017-sea02/) · [Which ZIP to download and how to prepare the Kemess CSV](../../datasets/en/search_phase_iii.md#download-and-prepare-kemess)
 
 - [Connected airborne, ground and coastal gravity in QGIS](gravity_workflow.md)
-- [Carson Sink CG-5 ground gravity and 3D density inversion](carson_sink_gravity.md) · [Dataset](../../datasets/usgs_carson_sink.md) · [Preparer](../../../scripts/prepare_carson_sink.py)
+- [Carson Sink CG-5 ground gravity and 3D density inversion](carson_sink_gravity.md) · [Dataset](../../datasets/en/usgs_carson_sink.md) · [Preparer](../../../scripts/prepare_carson_sink.py)
 - [Connected airborne radiometry and ternary maps in QGIS](radiometry_workflow.md)
-- [Airborne radiometry at Hydraulic and Tellus A9](hydraulic_radiometry.md) · [Hydraulic](../../datasets/nrcan_hydraulic.md#download-and-prepare-hydraulic-radiometry) · [Tellus A9](../../datasets/gsi_tellus_a9.md) · [Preparer](../../../scripts/prepare_hydraulic_radiometry.py)
+- [Airborne radiometry at Hydraulic and Tellus A9](hydraulic_radiometry.md) · [Hydraulic](../../datasets/en/nrcan_hydraulic.md#download-and-prepare-hydraulic-radiometry) · [Tellus A9](../../datasets/en/gsi_tellus_a9.md) · [Preparer](../../../scripts/prepare_hydraulic_radiometry.py)
 
 ![TerraWorkbench workflow](../images/workflow.svg)
 
@@ -29,3 +35,6 @@ Scope: these are interface tutorials, not scientific or field validation. Review
 [Tool reference by workflow stage](tool_reference.md) · [Workflow diagram](../images/workflow_stages.svg)
 
 [Continuation worms and source-depth robustness](potential_structure.md).
+
+- [Editable 2D GRAV–MAG profiles](potential_forward.md)
+- [Technical guides](../technical/README.md)

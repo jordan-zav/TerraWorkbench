@@ -1,9 +1,40 @@
 # Historial de cambios
 
+## Próxima entrega
+
+- El panel **Flujo de trabajo TerraWorkbench** incorpora **Lámina rápida**. Exporta rásteres de una banda o interpola capas de puntos y líneas por mínima curvatura multinivel. El PNG usa el estilo del producto, el idioma elegido, la orientación automática y la fecha documentada del levantamiento cuando está disponible.
+- El visor de inversiones incorpora tres planos de sección independientes, recorte por semiespacios y cortinas verticales sobre trazas dibujadas en el mapa. Se exportan láminas PNG, muestras CSV con metadatos JSON, bloques CSV e isosuperficies OBJ.
+- El contexto 3D admite sondajes, estaciones, líneas de vuelo y un modelo digital de elevación con un ráster proyectado sobre su superficie. El selector detecta posibles capas de sondajes y muestra el estado y los enlaces de OpenLog y Geoscience.
+- La escena 3D integrada reúne varios modelos y capas bajo una cámara común, con control de visibilidad, umbrales, opacidad y rampas por elemento. Guarda el estado en el proyecto QGIS y exporta PNG con rótulos, escalas de color y leyendas de tamaño.
+- La escena incorpora vistas predefinidas y guardadas, caja de recorte XYZ, luz direccional, superficies apiladas con desplazamiento vertical, mapas sobre planos horizontales o verticales, tamaño de puntos según atributo y cintas de falla según buzamiento. La animación exporta órbitas o recorridos de vistas como secuencias PNG o MP4 mediante FFmpeg.
+- El importador por arrastre y su asistente reconocen volúmenes, mallas, superficies, rásteres, nubes de puntos y tablas de puntos o bloques. Permiten revisar el formato detectado, la asignación de campos, el CRS, las unidades y la referencia vertical por archivo. Para geometrías compatibles se admite la transformación vertical mediante una cuadrícula local de geoide de PROJ.
+- El visor 3D encola los cambios, aplica límites de visualización y ofrece recuperación en modo seguro. El panel permite copiar el diagnóstico de la sesión.
+- La documentación se organiza por idioma y tipo de recurso. Se actualizaron los índices, las rutas de los manuales y la referencia de herramientas. El lector de QGIS conserva redirecciones para rutas anteriores y carga en línea las figuras ráster de la documentación.
+
+## 1.4.0 — 2026-12-13
+
+- Los magnetogramas y mapas sin interfaz incorporan marco cartográfico, coordenadas en cuatro lados, flecha de norte, escala y metadatos GeoRamp.
+- Los comandos report y sweep exportan HTML interactivo autónomo y guardan ejecuciones independientes para cada valor de un parámetro.
+- QGIS mejora las ayudas de trazado y la exportación de informes de flujos de trabajo y figuras desde el visor de perfiles.
+- Los estilos de producto siguen la prioridad de los filtros. Bouguer y la anomalía isostática residual usan blue_white_red. El alias isobouguer selecciona el preajuste de anomalía isostática residual.
+- Las láminas geofísicas y los magnetogramas comparten rótulos en español, inglés y portugués, orientación automática de página y un diagrama geodésico con convergencia de cuadrícula y declinación magnética opcional. El mapa ancho y su barra de color se centran como conjunto.
+- El visor 3D de inversiones en QGIS incorpora un marco graduado, norte de cuadrícula, fondo blanco de publicación y proyección de un ráster sobre el terreno.
+- QGIS y TerraWorkbench Desktop construyen, validan y ejecutan grafos acíclicos dirigidos de flujos del núcleo. Las herramientas de grafo de la CLI inspeccionan puertos de operaciones, recetas y ejecuciones guardadas, o compilan un grafo en una receta. El linaje del espacio de trabajo sigue las versiones de canales, los pasos ejecutados y los productos registrados.
+- La escena integrada incorpora identificación de elementos, mediciones de distancia y profundidad, líneas de vuelo a la altura del sensor, perfiles apilados, cortes del terreno y una barra de escala.
+- La escena exporta un binario glTF (GLB) y un visor HTML interactivo autónomo con nombres de capas localizados y graduaciones legibles. La exportación de puntos a LAS o LAZ conserva el SRC y las elevaciones originales e incluye estaciones de vuelo y centros de celdas activas del modelo.
+- Los rásteres RGB y las grillas geofísicas se muestran sobre el terreno, en planos fijos o flotantes, o como superficies 2,5D. Las capas 2D de QGIS admiten elevación nativa y drapeado. La ecualización de histograma y el sombreado mejoran el contraste. La textura del drapeado se muestrea de forma independiente de la malla del terreno.
+- La escena descarga Copernicus GLO-30 para el área. El DEM del levantamiento resta la altura radar de la cota GPS, contrasta el resultado con Copernicus e informa la separación del sensor respecto a la superficie. Una grilla local de PROJ convierte alturas elipsoidales WGS 84 a EGM2008. También se puede introducir una ondulación geoidal local conocida.
+- Los transectos de inversión conjunta llevan un SRC declarado y recuperan perfiles anteriores. El peso de acoplamiento se muestra en notación científica y la revisión separa el ajuste gravimétrico del resumen conjunto.
+- La escena se guarda y reabre sin aumentar repetidamente el XML del proyecto QGIS y libera los diálogos 3D reemplazados al recargar. La interfaz simplificada usa los colores del tema de QGIS y mejora el contraste en temas oscuros.
+- TerraWorkbench puede comprobar actualizaciones al iniciar QGIS y muestra las notas de la versión. Las herramientas de sondajes informan de las actualizaciones de OpenLog y Geoscience disponibles en el catálogo de QGIS.
+- Los manuales en español, inglés y portugués incluyen capturas verificadas de inversiones, transectos conjuntos y el visor 3D integrado.
+
+[Notas completas de la versión 1.4.0](https://github.com/jordan-zav/TerraWorkbench/blob/v1.4.0/docs/releases/es/1.4.0.md)
+
 ## 1.3.3 — 2026-12-08
 
-- Incorpora importación por arrastre en cola en QGIS y Desktop para .gdb Geosoft (detectando copias .twarchive verificadas existentes sin iniciar GX), .twarchive, .gxf, .xyz de líneas y viewer_manifest.json.
-- Añade accesos contextuales en capas de levantamiento para abrir directo la base o los perfiles, y el Grafo de flujo interactivo por base y canal con documentación actualizada en EN/ES/PT.
+- QGIS y Desktop admiten el arrastre en cola de .grd, .gdb Geosoft y .twarchive, con detección de copias .twarchive verificadas sin iniciar GX. QGIS admite también .gxf, .xyz de líneas y viewer_manifest.json.
+- Añade accesos contextuales en capas de levantamiento para abrir la base o los perfiles y consultar el grafo interactivo de flujo por base y canal.
 
 ## 1.3.2 — 2026-12-03
 
@@ -15,7 +46,7 @@ Los nombres de los capítulos corresponden al idioma. El lector de QGIS sigue la
 
 ## 1.3.0 — 2026-12-03
 
-Consulta las [notas de la 1.3.0](docs/releases/1.3.0.es.md).
+Consulta las [notas de la 1.3.0](docs/releases/es/1.3.0.md).
 
 ## 1.2.0 — 2026-12-01
 
@@ -53,7 +84,7 @@ El atajo **RTP + Tilt** calcula ambos rásteres con hasta 10 km de datos
 disponibles alrededor de la extensión solicitada. Las diferencias centrales
 son opcionales para las derivadas horizontales. El filtro Tilt independiente
 ofrece ambas convenciones de signo. La nivelación de cruces admite un peso
-entre líneas vecinas de vuelos distintos. El grideo bidireccional acepta un
+entre líneas vecinas de vuelos distintos. La interpolación bidireccional acepta un
 canal de gradiente transversal medido en nT/m con mezcla fija del 25 % y usa
 PCHIP cuando faltan medidas.
 
@@ -66,13 +97,13 @@ El tutorial de Search Phase III cubre el flujo de Kemess en inglés, español y 
 La fachada estable es terraworkbench_core.api; se permiten adiciones compatibles en 1.x. Retiradas o cambios incompatibles requieren una versión mayor y al menos una versión menor previa con DeprecationWarning. Se explicitan unidades, componentes retiradas con signo y procedencia. La edición de perfiles genera versiones; la tabla no edita celdas originales.
 
 La importación GDB por lotes informa el progreso y admite cancelación. El lector
-GX limita la espera y avisa si se necesita iniciar sesión. El grideo lee el
+GX limita la espera y avisa si se necesita iniciar sesión. La interpolación lee el
 almacén directamente. La importación de texto detecta el tiempo numérico y
 sugiere unidades. El QC de vuelo prepara más rápido los puntos del mapa, incluye
 el tiempo y cuenta las banderas por prueba. La comparación de perfiles admite
 canales sin unidades declaradas y ofrece un modo de diferencia. Las capas
 filtradas llevan en el nombre la grilla de entrada y la cadena de filtros.
-El grideo sugiere una distancia de máscara y el RTP IGRF automático usa la fecha
+La interpolación sugiere una distancia de máscara y el RTP IGRF automático usa la fecha
 del levantamiento cuando está disponible.
 
 ### Correcciones

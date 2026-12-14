@@ -43,6 +43,8 @@ def arguments():
     parser.add_argument("--extract-all", action="store_true")
     parser.add_argument("--max-lines", type=int)
     parser.add_argument("--open-archive", action="store_true")
+    parser.add_argument("--voxel", action="store_true")
+    parser.add_argument("--depth", action="store_true")
     return parser.parse_args()
 
 
@@ -111,12 +113,30 @@ def csv_coordinate_fields(channels, wkt):
     )
 
 
+def voxel_arrays(source, output, depth):
+    """Use GX's native 3D row reader in the isolated conversion process."""
+    from qgis_plugin.gdb_archive_gx import gx_context_options, gx_working_directory
+
+    _, gx = import_gxpy()
+    from geosoft.gxpy.vox import Vox
+
+    options = gx_context_options()
+    with gx_working_directory(options), gx.GXpy(**options), Vox.open(str(source)) as voxel:
+        voxel.is_depth = depth
+        values = voxel.np(dtype=np.float32).transpose(2, 1, 0)
+        np.savez(output, values=values, x=voxel.locations_x, y=voxel.locations_y, z=voxel.locations_z,
+                 dx=voxel.cells_x, dy=voxel.cells_y, dz=voxel.cells_z)
+    return 0
+
+
 def main():
     activate_managed_packages()
     options = arguments()
     options.input = options.input.resolve()
     options.output = options.output.resolve()
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    if options.voxel:
+        return voxel_arrays(options.input, options.output, options.depth)
     if options.open_archive:
         from functools import partial
         from qgis_plugin.gdb_archive_gx import convert_gdb_archive, gx_archive_reader

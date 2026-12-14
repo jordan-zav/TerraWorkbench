@@ -6,6 +6,7 @@ import json
 import csv
 import uuid
 from html import escape
+from tempfile import mkdtemp
 from threading import Event
 import weakref
 
@@ -245,10 +246,12 @@ class SurveyWorkspaceDialog(QDialog):
             button = self._translated_widget(QPushButton, *labels)
             button.clicked.connect(callback)
             buttons.addWidget(button)
+        buttons.addStretch()
+        analysis = QHBoxLayout()
         self.path_label = self._result_label(
-            "Choose a working folder",
-            "Elige una carpeta de trabajo",
-            "Escolha uma pasta de trabalho",
+            "Create or open a project to organize and import survey files.",
+            "Crea o abre un proyecto para organizar e importar archivos de levantamiento.",
+            "Crie ou abra um projeto para organizar e importar arquivos de levantamento.",
         )
         self.path_label.setWordWrap(True)
         processes = self._translated_widget(
@@ -258,15 +261,21 @@ class SurveyWorkspaceDialog(QDialog):
             "Todos os processos geofísicos…",
         )
         processes.clicked.connect(self.show_processes)
-        buttons.addWidget(processes)
+        analysis.insertWidget(0, processes)
         grid = self._translated_widget(
             QPushButton,
             "Grid selected channel…",
             "Crear grilla del canal seleccionado…",
             "Gerar grade do canal selecionado…",
         )
+        self._bind_text(
+            grid.setToolTip,
+            "Select one survey database and the numeric channel to grid.",
+            "Selecciona una base de levantamiento y el canal numérico que quieres convertir en grilla.",
+            "Selecione um banco de levantamento e o canal numérico a converter em grade.",
+        )
         grid.clicked.connect(self.grid_selected_channel)
-        buttons.addWidget(grid)
+        analysis.insertWidget(1, grid)
         analyze = self._translated_widget(
             QPushButton, "Analyze channel", "Analizar canal", "Analisar canal"
         )
@@ -378,8 +387,10 @@ class SurveyWorkspaceDialog(QDialog):
             )
         analyze.setMenu(menu)
         self._analysis_menu = menu
-        buttons.addWidget(analyze)
+        analysis.addWidget(analyze)
+        analysis.addStretch()
         body.addWidget(self.path_label)
+        body.addLayout(analysis)
         geometry_tools = QHBoxLayout()
         self.crs_label = QLabel()
         self.crs_label.setWordWrap(True)
@@ -445,7 +456,10 @@ class SurveyWorkspaceDialog(QDialog):
         filter_layout = QVBoxLayout(self.filter_panel)
         filter_layout.setContentsMargins(0, 0, 0, 0)
         self.filter_toggle.toggled.connect(self.filter_panel.setVisible)
-        view.addWidget(self.filter_toggle)
+        filter_row = QHBoxLayout()
+        filter_row.addWidget(self.filter_toggle)
+        filter_row.addStretch()
+        view.addLayout(filter_row)
         view.addWidget(self.filter_panel)
         self.filter_panel.hide()
         filtering.addWidget(
@@ -862,7 +876,7 @@ class SurveyWorkspaceDialog(QDialog):
             (("−", "−", "−"), lambda: self.profile_plot.zoom(1.25)),
             (("Fit", "Ajustar", "Ajustar"), self.profile_plot.fit),
             (
-                ("Save view PNG…", "Guardar vista PNG…", "Salvar vista PNG…"),
+                ("Export profile…", "Exportar perfil…", "Exportar perfil…"),
                 self.export_profile_view,
             ),
         ):
@@ -978,6 +992,8 @@ class SurveyWorkspaceDialog(QDialog):
             lambda: self.coordinates(mode=1), "reproject")
         base.addAction(self._channel_actions["to_qgis"])
         base.addAction(self._channel_actions["workflow_lineage"])
+        from .survey_dem_dialog import survey_dem_title
+        base.addAction(survey_dem_title(), self._open_survey_dem)
 
         line = self.workspace_menus["line"]
         add(line, ("Choose line…", "Elegir línea…", "Escolher linha…"), lambda: self.line_selector.showPopup(), "choose_line")
@@ -1493,6 +1509,15 @@ class SurveyWorkspaceDialog(QDialog):
             "{count:,} linhas · somente leitura",
         ).format(count=ends[-1]))
         self._refresh_sheet_profile()
+
+    def _open_survey_dem(self):
+        from .integrated_scene import IntegratedScene
+        from .survey_dem_dialog import open_survey_dem
+
+        if self.iface is None or self.store is None:
+            return
+        ids = self.selected_databases()
+        open_survey_dem(self.iface, IntegratedScene.current(self.iface), (self.store, ids[0] if len(ids) == 1 else None))
 
     def _open_line_profiles(self):
         ids = self.selected_databases()
@@ -2447,7 +2472,9 @@ class SurveyWorkspaceDialog(QDialog):
     def export_profile_view(self):
         if not self.profile_plot.profile:
             return
-        path, _ = QFileDialog.getSaveFileName(
+        publication_png = "PNG 300 dpi (*.png)"
+        screen_png = tr("Screen PNG (*.png)", "Captura PNG (*.png)", "Captura PNG (*.png)")
+        path, selected_filter = QFileDialog.getSaveFileName(
             self,
             tr(
                 "Save displayed profile",
@@ -2455,16 +2482,109 @@ class SurveyWorkspaceDialog(QDialog):
                 "Salvar perfil exibido",
             ),
             "profile.png",
-            "PNG (*.png)",
+            f"{publication_png};;SVG (*.svg);;PDF (*.pdf);;{screen_png}",
         )
-        if path and not self.profile_plot.grab().save(path, "PNG"):
+        if not path:
+            return
+        target = Path(path)
+        fmt = target.suffix.lower().lstrip(".")
+        if selected_filter == screen_png or (
+            fmt not in {"svg", "pdf"}
+            and selected_filter not in {publication_png, "SVG (*.svg)", "PDF (*.pdf)"}
+        ):
+            if not self.profile_plot.grab().save(path, "PNG"):
+                self.fail(
+                    tr(
+                        "Could not save the profile view.",
+                        "No se pudo guardar la vista del perfil.",
+                        "Não foi possível salvar a vista do perfil.",
+                    )
+                )
+            return
+
+        if fmt not in {"svg", "pdf"}:
+            fmt = {"SVG (*.svg)": "svg", "PDF (*.pdf)": "pdf"}.get(selected_filter, "png")
+        changed_suffix = target.suffix.lower() != f".{fmt}"
+        if changed_suffix:
+            target = target.with_suffix(f".{fmt}")
+        overwrite = target.exists()
+        # The save dialog only confirms the filename it returns.
+        if changed_suffix and overwrite:
+            yes = qt_enum(QMessageBox, "StandardButton", "Yes")
+            no = qt_enum(QMessageBox, "StandardButton", "No")
+            if QMessageBox.question(
+                self,
+                tr("Replace file?", "¿Reemplazar archivo?", "Substituir arquivo?"),
+                tr(
+                    "Replace the existing file {path}?",
+                    "¿Reemplazar el archivo existente {path}?",
+                    "Substituir o arquivo existente {path}?",
+                ).format(path=target),
+                yes | no,
+                no,
+            ) != yes:
+                return
+        try:
+            self._render_profile_export(target, fmt, overwrite=overwrite)
+        except (ImportError, OSError, RuntimeError, ValueError) as error:
             self.fail(
                 tr(
-                    "Could not save the profile view.",
-                    "No se pudo guardar la vista del perfil.",
-                    "Não foi possível salvar a vista do perfil.",
+                    "Could not export the profile.",
+                    "No se pudo exportar el perfil.",
+                    "Não foi possível exportar o perfil.",
                 )
+                + f"\n{error}"
             )
+
+    def _render_profile_export(self, target, fmt, *, overwrite):
+        import numpy as np
+
+        from ..terraworkbench_core.rendering import render_stacked_profiles
+
+        plot = self.profile_plot
+        segments = [segment for segment in plot.profile["segments"] if len(segment["x"])]
+        if not segments:
+            raise ValueError(
+                tr("The profile has no samples.", "El perfil no tiene muestras.", "O perfil não tem amostras.")
+            )
+
+        # Give each segment its own slice of the common axis and leave a NaN
+        # between slices so the renderer preserves gaps and sample order.
+        size = sum(len(segment["x"]) for segment in segments) + len(segments) - 1
+        distance = np.empty(size)
+        labels = dict.fromkeys(segment["label"] for segment in segments)
+        series = {label: np.full(size, np.nan) for label in labels}
+        start = 0
+        for segment in segments:
+            if start:
+                distance[start] = distance[start - 1]
+                start += 1
+            stop = start + len(segment["x"])
+            distance[start:stop] = segment["x"]
+            series[segment["label"]][start:stop] = segment["y"]
+            start = stop
+
+        # The core renderer creates files exclusively. Stage a replacement
+        # beside the confirmed target so a rendering failure leaves it intact.
+        staging = Path(mkdtemp(prefix=".profile-", dir=target.parent)) if overwrite else None
+        output = staging / target.name if staging else target
+        try:
+            render_stacked_profiles(
+                distance,
+                series,
+                output,
+                title=tr("Channel profile", "Perfil de canal", "Perfil de canal"),
+                xlabel=plot.x_label,
+                ylabel=plot.y_label,
+                dpi=300,
+                fmt=fmt,
+            )
+            if staging:
+                output.replace(target)
+        finally:
+            if staging:
+                output.unlink(missing_ok=True)
+                staging.rmdir()
 
     def calculate(self):
         self.database_tool("calculator")

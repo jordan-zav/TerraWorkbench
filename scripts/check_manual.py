@@ -177,7 +177,7 @@ def check():
     identifiers = None
     for locale in LOCALES:
         catalog = json.loads(
-            (ROOT / f"docs/reference/catalogues/qgis_{locale}.json").read_text(
+            (ROOT / "docs/reference/catalogues" / locale / "qgis.json").read_text(
                 encoding="utf-8"
             )
         )

@@ -33,7 +33,7 @@ class ShadeStyle:
     azimuth: float = 315
     altitude: float = 45
     intensity: float = 1
-    palette: str = "classic"
+    palette: str = "product"
 
     @classmethod
     def from_layer(cls, layer):
@@ -123,9 +123,15 @@ def smooth_zoomed_in(layer):
         layer.setResamplingStage(stage)
 
 
-def apply_effect(source, shade, style, statistics):
-    low, high, factor = statistics
-    colors = CLASSIC if style.palette == "classic" else ("#000000", "#ffffff")
+def _apply_source_colors(source, style, low, high):
+    from .georamp import PRESET_PROPERTY, apply_default_ramp
+
+    preset = source.customProperty(PRESET_PROPERTY, "")
+    if preset:
+        ramp = {"classic": "classic_geophysics", "gray": "grayscale"}.get(style.palette)
+        apply_default_ramp(source, preset=preset, ramp=ramp)
+        return
+    colors = ("#000000", "#ffffff") if style.palette == "gray" else CLASSIC
     ramp = QgsColorRampShader(low, high)
     ramp.setColorRampItemList([
         QgsColorRampShader.ColorRampItem(float(value), QColor(color), f"{value:.4g}")
@@ -137,6 +143,11 @@ def apply_effect(source, shade, style, statistics):
     renderer.setClassificationMin(low)
     renderer.setClassificationMax(high)
     source.setRenderer(renderer)
+
+
+def apply_effect(source, shade, style, statistics):
+    low, high, factor = statistics
+    _apply_source_colors(source, style, low, high)
     hill = QgsHillshadeRenderer(shade.dataProvider(), 1, style.azimuth, style.altitude)
     hill.setZFactor(factor * style.intensity)
     shade.setRenderer(hill)

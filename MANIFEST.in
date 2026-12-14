@@ -2,6 +2,7 @@ include LICENSE pyproject.toml
 exclude README* CHANGELOG* CITATION.cff metadata.txt
 recursive-include terraworkbench_core *.py *.pyi py.typed
 prune tests
+# Core sdist excludes every documentation tree, including the local archive.
 prune docs
 prune reproducibility
 prune sample_data

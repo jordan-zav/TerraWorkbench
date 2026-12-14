@@ -41,7 +41,7 @@ Verificar dimensões, transformação afim, orientação das linhas, centros de 
 
 Manter zero como dado válido quando pertinente. NaN e máscara não significam amplitude nula. Conferir também escala e offset das bandas para não filtrar inteiros armazenados em vez de grandezas físicas.
 
-Fontes: [modelo raster GDAL](https://gdal.org/en/stable/user/raster_data_model.html), [transformações PROJ](https://proj.org/en/stable/usage/transformation.html) e [contrato independente de coordenadas](../../guides/standalone_acquisition.md).
+Fontes: [modelo raster GDAL](https://gdal.org/en/stable/user/raster_data_model.html), [transformações PROJ](https://proj.org/en/stable/usage/transformation.html) e [contrato independente de coordenadas](../../guides/technical/standalone_acquisition.md).
 
 ## Implementação relacionada
 
@@ -57,7 +57,7 @@ Fontes: [modelo raster GDAL](https://gdal.org/en/stable/user/raster_data_model.h
 | Campo / gradiente magnético | nT / nT/m |
 | Gravidade / contraste de densidade de inversão | mGal / g/cm3; campos nomeados kg/m3 mantêm kg/m3 |
 | Suscetibilidade / MVI | suscetibilidade efetiva SI; campos explícitos _a_m em A/m não são intercambiáveis |
-| Direção | graus salvo radianos explícitos; azimute de grade horário do norte de grade; campo/heading geográficos usam norte verdadeiro e conversão explícita por convergência |
+| Direção | Graus, salvo indicação explícita de radianos. O azimute de quadrícula é horário a partir do norte de quadrícula. A direção geográfica e o rumo da plataforma referem-se ao norte verdadeiro, com conversão explícita pela convergência meridiana. |
 | Residual / lag | observado menos previsto; lag positivo toma input(t + lag); falta de suporte permanece null |
 
 Cabeçalhos históricos são preservados; aliases e sidecars de colunas indicam unidades. CRS, offset temporal e datum vertical não são inferidos de magnitudes plausíveis. A profundidade do modelo refere-se ao topo da malha, não ao terreno variável.

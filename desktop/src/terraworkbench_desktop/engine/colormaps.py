@@ -2,9 +2,16 @@
 
 from functools import lru_cache
 from math import cos, radians, sin
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import numpy as np
+
+from terraworkbench_core.color_ramps import (
+    apply_color_ramp,
+    list_color_ramps,
+    load_georamp_recipe,
+)
 
 from ..contracts import ColormapSpec
 
@@ -24,9 +31,39 @@ _NODES = {
 }
 
 
-@lru_cache(maxsize=len(_NODES))
-def get_lut(name: str) -> np.ndarray:
-    """Return an immutable 256 × 4 uint8 lookup table."""
+_GEORAMP_NAMES = frozenset(list_color_ramps())
+
+
+def georamp_lut(name_or_recipe: str | Path | dict) -> np.ndarray:
+    """Preview a GeoRamp palette or recipe as an immutable 256-entry RGBA LUT."""
+    if isinstance(name_or_recipe, str) and name_or_recipe in _GEORAMP_NAMES:
+        result = apply_color_ramp(
+            np.linspace(0, 1, 256)[None, :], ramp=name_or_recipe, vmin=0, vmax=1
+        )
+    else:
+        recipe = load_georamp_recipe(name_or_recipe)
+        domain = recipe["manual_limits"]
+        if domain is None:
+            domain = (1, 2) if recipe["method"] == "log_linear" else (0, 1)
+        result = apply_color_ramp(np.linspace(*domain, num=256)[None, :], recipe=recipe)
+    lut = result["rgba"][0]
+    lut.flags.writeable = False
+    return lut
+
+
+def _is_recipe_path(name):
+    return isinstance(name, Path) or name.lower().endswith(".json")
+
+
+def get_lut(name: str | Path) -> np.ndarray:
+    """Return an immutable 256-entry RGBA LUT, preferring historical palettes."""
+    return georamp_lut(name) if _is_recipe_path(name) else _named_lut(name)
+
+
+@lru_cache(maxsize=len(_NODES.keys() | _GEORAMP_NAMES))
+def _named_lut(name: str) -> np.ndarray:
+    if name not in _NODES and name in _GEORAMP_NAMES:
+        return georamp_lut(name)
     anchors = np.array([tuple(bytes.fromhex(color)) for color in _NODES[name].split()])
     positions = np.linspace(0, 255, len(anchors))
     lut = np.full((256, 4), 255, dtype=np.uint8)
@@ -142,7 +179,16 @@ def render_rgba_buffer(
     dx: float = 1.0, dy: float = 1.0,
 ) -> tuple[np.ndarray, float, float]:
     """Render a scalar grid or RGB(A) byte-valued colors into RGBA8888."""
-    if data.ndim == 2:
+    if data.ndim == 2 and _is_recipe_path(spec.name):
+        good = _valid(data, nodata)
+        recipe = load_georamp_recipe(spec.name)
+        recipe["invert"] ^= spec.reverse
+        result = apply_color_ramp(
+            data, recipe=recipe, vmin=spec.vmin, vmax=spec.vmax, nodata=nodata
+        )
+        rgba, lo, hi = result["rgba"], result["vmin"], result["vmax"]
+        z = data
+    elif data.ndim == 2:
         good = _valid(data, nodata)
         equalize = spec.stretch in {"equalize", "histogram"}
         sample = (

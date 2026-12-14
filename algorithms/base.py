@@ -54,7 +54,7 @@ class ProcessingAlgorithmBase(QgsProcessingAlgorithm):
             self.configure_raster_destination(parameters, name, context, output)
         return output
 
-    def configure_raster_destination(self, parameters, name, context, output):
+    def configure_raster_destination(self, parameters, name, context, output, *, source_name=None):
         definition = parameters.get(name)
         details = context.layerToLoadOnCompletionDetails(output)
         if isinstance(definition, QgsProcessingOutputLayerDefinition) and definition.destinationName:
@@ -64,6 +64,15 @@ class ProcessingAlgorithmBase(QgsProcessingAlgorithm):
         else:
             details.name = Path(output).stem
         details.forceName = True
+        self.configure_product_style(context, details, name, source_name)
+
+    def configure_product_style(self, context, details, name, source_name=None):
+        from ..qgis_plugin.georamp import attach_preset_postprocessor, processing_preset
+
+        if details.postProcessor() is None:
+            preset = processing_preset(self.id(), name, source_name=source_name)
+            if preset is not None:
+                attach_preset_postprocessor(details, preset, source_name=source_name, context=context)
 
     def _uses_temporary_output(self, parameters, name):
         definition = parameters.get(name, self.parameterDefinition(name).defaultValue())
@@ -142,8 +151,10 @@ class RasterAlgorithmBase(ProcessingAlgorithmBase):
     def configure_raster_destination(self, parameters, name, context, output):
         from ..ui.processing_labels import filter_result_name, layer_filter_lineage, short_operator_name
 
-        super().configure_raster_destination(parameters, name, context, output)
         source = self.parameterAsRasterLayer(parameters, self.INPUT, context)
+        super().configure_raster_destination(
+            parameters, name, context, output, source_name=source.name() if source is not None else None,
+        )
         if source is None:
             return
         label = (short_operator_name(self.displayName()) if name == self.OUTPUT

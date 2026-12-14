@@ -1332,7 +1332,7 @@ _PT_EXACT.update({
 
 
 _BASIC_PROCESSING_TRANSLATIONS = {
-    "11 Airy isostatic residual (periodic FFT)": ("11 Residual isostático Airy (FFT periódica)", "11 Residual isostático Airy (FFT periódica)"),
+    "11 Airy isostatic residual (periodic FFT)": ("11 Residual isostático de Airy (FFT periódica)", "11 Residual isostático de Airy (FFT periódica)"),
     "Regional basement/topobathymetry (m; band 1; periodic domain)": ("Basamento/topobatimetría regional (m; banda 1; dominio periódico)", "Embasamento/topobatimetria regional (m; banda 1; domínio periódico)"),
     "Constant observation height above model datum (m)": ("Altura constante de observación sobre el datum del modelo (m)", "Altura constante de observação sobre o datum do modelo (m)"),
     "FFT series term tolerance (mGal)": ("Tolerancia por término de la serie FFT (mGal)", "Tolerância por termo da série FFT (mGal)"),
@@ -1649,10 +1649,10 @@ _ES.update({key: value[0] for key, value in _FILTER_TRANSLATIONS.items()})
 _PT_EXACT.update({key: value[1] for key, value in _FILTER_TRANSLATIONS.items()})
 
 
-def translate(source):
+def translate(source, *, language_code=None):
     """Translate a Processing/UI source string using the active language."""
     value = str(source)
-    current = language()
+    current = language_code or language()
     if current == "es":
         return _ES.get(value, value)
     if current == "pt":
@@ -1725,22 +1725,71 @@ _ES.update({'Pixel spacing (m; 0 = native)': 'Espaciado de píxel (m; 0 = nativo
 _PT_EXACT.update({'Pixel spacing (m; 0 = native)': 'Espaçamento de pixel (m; 0 = nativo)'})
 
 
-def inversion_property_label(key):
+def inversion_property_label(key, language_code=None):
     """Present stable model property identifiers in the current interface language."""
     labels = {
-        "density": translate("Density contrast"),
-        "susceptibility": translate("Susceptibility"),
-        "amplitude": translate("MVI amplitude"),
-        "x": translate("MVI X component"),
-        "y": translate("MVI Y component"),
-        "z": translate("MVI Z component"),
-        "inclination": translate("MVI inclination"),
-        "declination": translate("MVI declination"),
+        "elevation": "Elevation",
+        "density": "Density contrast",
+        "susceptibility": "Susceptibility",
+        "resistivity": "Resistivity",
+        "conductivity": "Conductivity",
+        "amplitude": "MVI amplitude",
+        "x": "MVI X component",
+        "y": "MVI Y component",
+        "z": "MVI Z component",
+        "inclination": "MVI inclination",
+        "declination": "MVI declination",
     }
-    return labels.get(key, key)
+    return translate(labels[key], language_code=language_code) if key in labels else key
+
+
+_ES.update({"Resistivity": "Resistividad", "Conductivity": "Conductividad", "Electrical": "Eléctrica"})
+_ES.update({
+    "Invalid section polyline": "La sección requiere una traza válida.",
+    "Invalid section plane or coordinate": "El plano de sección o su coordenada no es válido.",
+    "Section exceeds tile limit": "La sección supera el límite de celdas de visualización.",
+    "Resolution must be finite and positive": "La resolución debe ser finita y positiva.",
+    "Fault ribbon requires a dip of 1–90°, azimuth of 0–360° and positive depth": (
+        "La cinta de falla requiere un buzamiento de 1 a 90°, un azimut de 0 a 360° y una profundidad positiva."
+    ),
+    "The fault traces did not form usable faces": "Las trazas de falla no produjeron caras válidas.",
+})
+_PT_EXACT.update({
+    "Resistivity": "Resistividade",
+    "Conductivity": "Condutividade",
+    "Electrical": "Elétrica",
+    "Invalid section polyline": "O traçado da seção é inválido.",
+    "Invalid section plane or coordinate": "O plano ou a coordenada da seção é inválido.",
+    "Section exceeds tile limit": "A seção excede o limite de células de amostragem.",
+    "Resolution must be finite and positive": "A resolução deve ser finita e positiva.",
+    "Invalid vertical exaggeration": "O exagero vertical é inválido.",
+    "No isosurfaces to export": "Não há isossuperfícies para exportar.",
+    "Fault ribbon requires a dip of 1–90°, azimuth of 0–360° and positive depth":
+        "A faixa de falha requer mergulho entre 1° e 90°, azimute entre 0° e 360° e profundidade positiva.",
+    "The fault traces did not form usable faces": "Os traços de falha não formaram faces válidas.",
+})
 
 
 _VIEWER_MESSAGES = {
+    "Volume sections": ("Secciones del volumen", "Seções do volume"),
+    "Volume clipping": ("Recorte del volumen", "Recorte do volume"),
+    "Full volume": ("Volumen completo", "Volume completo"),
+    "Keep lower side": ("Conservar coordenadas menores", "Manter coordenadas menores"),
+    "Keep upper side": ("Conservar coordenadas mayores", "Manter coordenadas maiores"),
+    "Keep below": ("Conservar debajo", "Manter abaixo"),
+    "Keep above": ("Conservar encima", "Manter acima"),
+    "Draw curtain on QGIS map": ("Dibujar cortina en el mapa de QGIS", "Desenhar cortina no mapa do QGIS"),
+    "Show curtain": ("Mostrar cortina", "Mostrar cortina"),
+    "Section sheet": ("Lámina de sección", "Prancha de seção"),
+    "Export section PNG": ("Exportar sección PNG", "Exportar seção em PNG"),
+    "Click vertices on the map. Right-click to finish, or press Esc to cancel.": (
+        "Los vértices se marcan en el mapa. El botón derecho finaliza la traza y Esc la cancela.",
+        "O clique no mapa adiciona um vértice. O botão direito finaliza o traçado e Esc cancela o desenho.",
+    ),
+    "The curtain requires a valid trace with at least two distinct points.": (
+        "La cortina requiere una traza válida con al menos dos puntos distintos.",
+        "A cortina requer um traçado válido com pelo menos dois pontos distintos.",
+    ),
     "Observed data": ("Datos observados", "Dados observados"),
     "Residuals": ("Residuos", "Resíduos"),
     "Color minimum exceeds maximum": ("El mínimo de color supera el máximo", "O mínimo de cor excede o máximo"),
@@ -2364,9 +2413,40 @@ _ES.update({key: value[0] for key, value in _VIEWER_PRO_MESSAGES.items()})
 _PT_EXACT.update({key: value[1] for key, value in _VIEWER_PRO_MESSAGES.items()})
 
 
+_VIEWER_CARTOGRAPHY = {
+    "Dark": ("Oscuro", "Escuro"),
+    "Background": ("Fondo", "Fundo"),
+    "Drape intersection limit exceeded": ("Se superó el límite de intersecciones del drapeado", "O limite de interseções do recobrimento foi excedido"),
+    "Drape triangle limit exceeded": ("Se superó el límite de triángulos del drapeado", "O limite de triângulos do recobrimento foi excedido"),
+    "Drape contour segment limit exceeded": ("Se superó el límite de segmentos de contorno", "O limite de segmentos de contorno foi excedido"),
+    "Publication white": ("Blanco de publicación", "Branco de publicação"),
+    "Vertical axis": ("Eje vertical", "Eixo vertical"),
+    "Easting": ("Este", "Leste"),
+    "Northing": ("Norte", "Norte"),
+    "Elevation": ("Elevación", "Elevação"),
+    "Depth": ("Profundidad", "Profundidade"),
+    "Depth below mesh top": ("Profundidad bajo el techo de la malla", "Profundidade abaixo do topo da malha"),
+    "Draped grid": ("Grilla sobre el terreno", "Grade sobre o terreno"),
+    "Drape contours": ("Curvas de la grilla", "Curvas da grade"),
+    "Coordinate ticks": ("Marcas de coordenadas", "Marcas de coordenadas"),
+    "Coordinate labels": ("Etiquetas de coordenadas", "Rótulos de coordenadas"),
+    "Grid north": ("Norte de cuadrícula", "Norte de quadrícula"),
+    "3D inversion model": ("Modelo de inversión 3D", "Modelo de inversão 3D"),
+    "Draping requires recorded terrain": ("La grilla requiere terreno registrado", "A grade exige terreno registrado"),
+    "Invalid drape grid": ("Grilla de recubrimiento inválida", "Grade de recobrimento inválida"),
+    "Drape grid node limit exceeded": ("La grilla supera el límite de nodos", "A grade excede o limite de nós"),
+    "Provide up to 32 finite contour levels": ("Indique hasta 32 niveles finitos de contorno", "Informe até 32 níveis finitos de contorno"),
+    "No drape triangles overlap recorded terrain": ("La grilla no se solapa con el terreno registrado", "A grade não se sobrepõe ao terreno registrado"),
+}
+_ES.update({key: value[0] for key, value in _VIEWER_CARTOGRAPHY.items()})
+_PT_EXACT.update({key: value[1] for key, value in _VIEWER_CARTOGRAPHY.items()})
+
+
 def inversion_scene_part_label(key):
     labels = {"isosurfaces":"Isosurfaces", "voxels":"Voxel centers", "vectors":"MVI arrows",
-              "section":"Section", "terrain":"Terrain", "mesh_box":"Mesh box"}
+              "section":"Section", "terrain":"Terrain", "mesh_box":"Mesh box",
+              "mesh_ticks": "Coordinate ticks", "cage_labels": "Coordinate labels", "north_arrow": "Grid north",
+              "drape": "Draped grid", "drape_contours": "Drape contours"}
     return translate(labels.get(key,key))
 
 
@@ -2500,6 +2580,21 @@ _PT_EXACT.update({
     'H=1-B_HP(k) C(delta), where C=cos(pi delta/(2 w))^2 inside angular half-width w about the flight-line normal and zero outside. Azimuth is clockwise from grid north. Use to suppress short-wavelength acquisition stripes parallel to flight lines. Inspect the removed component: parallel geological features may also be lost.': 'H=1-B_HP(k) C(delta), com C=cos(pi delta/(2 w))^2 dentro da semilargura angular w em torno da normal ao voo e zero fora. Azimute horário desde o norte da grade. Suprime faixas de aquisição de comprimento de onda curto paralelas ao voo. Revise a componente removida: feições geológicas paralelas também podem ser perdidas.',
     'P_j=A_j exp(-2 k h_j); H_j=P_j/(P_shallow+P_deep). Positive layer powers are fitted to the radial spectrum. Zero depths request linear log-power fits to its high/low thirds; inspect those statistical depths before interpretation. Use for regional/residual separation of independent source ensembles. Overlapping spectra and correlated geology prevent exact separation. Spector and Grant (1970), doi:10.1190/1.1440092; Syberg (1972), doi:10.1111/j.1365-2478.1972.tb00619.x.': 'P_j=A_j exp(-2 k h_j); H_j=P_j/(P_rasa+P_profunda). Ajusta potências positivas ao espectro radial. Profundidades zero solicitam ajustes lineares do logaritmo da potência nos terços alto e baixo; revise estas profundidades estatísticas antes de interpretar. Separa regional e residual de conjuntos independentes. Sobreposição espectral e geologia correlacionada impedem separação exata. Spector e Grant (1970), doi:10.1190/1.1440092; Syberg (1972), doi:10.1111/j.1365-2478.1972.tb00619.x.',
 })
+
+for _source, _es, _pt in (
+    ("Inversion cancelled.", "Inversión cancelada.", "Inversão cancelada."),
+    ("Inversion is compute intensive. The active-cell limit guards against oversized meshes.",
+     "La inversión requiere cómputo intensivo. El límite de celdas activas restringe el tamaño de la malla.",
+     "A inversão exige processamento intenso. O limite de células ativas restringe o tamanho da malha."),
+    ("Inversion completed. Active cells: {cells}. Normalized RMS: {rms:.4g}.",
+     "Inversión terminada. Celdas activas: {cells}. RMS normalizado: {rms:.4g}.",
+     "Inversão concluída. Células ativas: {cells}. RMS normalizado: {rms:.4g}."),
+    ("Joint inversion completed. Active cells: {cells}. Gravity nRMS: {gravity:.4g}. Magnetics nRMS: {magnetics:.4g}.",
+     "Inversión conjunta terminada. Celdas activas: {cells}. RMS normalizado de gravedad: {gravity:.4g}. RMS normalizado magnético: {magnetics:.4g}.",
+     "Inversão conjunta concluída. Células ativas: {cells}. RMS normalizado da gravidade: {gravity:.4g}. RMS normalizado magnético: {magnetics:.4g}."),
+):
+    _ES[_source] = _es
+    _PT_EXACT[_source] = _pt
 
 # Gravity reduction datum labels and help.
 for _source, _es, _pt in (

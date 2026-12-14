@@ -24,6 +24,13 @@ class TerraWorkbenchPlugin:
     """Register the TerraWorkbench Processing provider."""
 
     def __init__(self, iface):
+        # Register 3D renderer factories before QgsProject deserializes layers.
+        try:
+            from qgis._3d import Qgs3D
+        except ImportError:
+            pass
+        else:
+            Qgs3D.initialize()
         self.iface = iface
         self.provider = None
         self.history_action = None
@@ -46,6 +53,11 @@ class TerraWorkbenchPlugin:
         self._survey_layer_tree = None
         self._scene_save_policy = False
         self._saved_inversion_path = None
+        self._integrated_scene_state = None
+        self.scene_drop_action = None
+        self._updates = self._update_menu = self._update_menu_item = None
+        self._integrated_restore = QTimer(iface.mainWindow(), singleShot=True)
+        self._integrated_restore.timeout.connect(self._restore_integrated_scene)
 
     def initProcessing(self):
         if self.provider is None:
@@ -58,6 +70,16 @@ class TerraWorkbenchPlugin:
         # approve installation before opening the workbench itself.
         show_dependency_dialog(self.iface.mainWindow())
         self.initProcessing()
+        self._register_updates()
+        if self.scene_drop_action is None:
+            self.scene_drop_action = QAction(self.iface.mainWindow())
+            def add_files():
+                from ..ui.integrated_scene import IntegratedScene
+                from ..ui.scene_drop_dialog import choose_scene_files
+
+                choose_scene_files(self.iface, IntegratedScene.resume(self.iface))
+            self.scene_drop_action.triggered.connect(add_files)
+            self.iface.addPluginToRasterMenu("TerraWorkbench", self.scene_drop_action)
         if self.potential_forward_action is None:
             from ..ui.i18n import language
             labels = {"en": "2D GRAV–MAG profile model…", "es": "Modelo de perfil GRAV–MAG 2D…",
@@ -74,6 +96,8 @@ class TerraWorkbenchPlugin:
             project.writeProject.connect(self._prepare_project_save)
             project.readProject.connect(self._remember_inversion_path)
             project.aboutToBeCleared.connect(self._forget_inversion_path)
+            project.cleared.connect(self._release_project_view_document)
+            project.projectSaved.connect(self._detach_saved_project_views)
             self._remember_inversion_path()
             self._scene_save_policy = True
         from .inversion_viewer_service import register_viewer
@@ -98,7 +122,7 @@ class TerraWorkbenchPlugin:
             )
             self._register_drops()
             self.filter_stack_action = self.filter_stack_dock.toggleViewAction()
-            self.filter_stack_action.setText("TerraWorkbench Filter Stack")
+            self.filter_stack_action.setText(self.filter_stack_dock.windowTitle())
             self.filter_stack_action.setIcon(QIcon(str(BRAND_ICON_PATH)))
             self.iface.addPluginToRasterMenu("TerraWorkbench", self.filter_stack_action)
             self.iface.addToolBarIcon(self.filter_stack_action)
@@ -138,10 +162,22 @@ class TerraWorkbenchPlugin:
             self.iface.mapCanvas().selectionChanged.connect(self._profile_map_selection)
             self.retranslate()
 
+    def _register_updates(self):
+        if self._updates is not None:
+            return
+        from .update_check import UpdateCheck
+
+        self._updates = UpdateCheck(self.iface)
+        if hasattr(self.iface, "helpMenu") and (help_menu := self.iface.helpMenu()) is not None:
+            self._update_menu = help_menu.addMenu("TerraWorkbench")
+            self._update_menu_item = self._update_menu.addAction("")
+            self._update_menu_item.triggered.connect(lambda: self._updates.check(manual=True))
+        self._updates.schedule()
+
     def _register_drops(self):
         from functools import partial
 
-        from .grid_drop import SequentialDropQueue, create_drop_handler
+        from .grid_drop import SequentialDropQueue, create_drop_handler, style_native_grids
 
         dock = self.filter_stack_dock
         self._drop_queue = queue = SequentialDropQueue(
@@ -156,6 +192,7 @@ class TerraWorkbenchPlugin:
             open_inversion=partial(queue.enqueue, self.show_inversion_viewer),
         )
         self.iface.registerCustomDropHandler(self.grid_drop_handler)
+        QgsProject.instance().legendLayersAdded.connect(style_native_grids)
 
     def _open_dropped_gdb(self, path):
         from qgis.PyQt.QtWidgets import QMessageBox
@@ -175,12 +212,12 @@ class TerraWorkbenchPlugin:
             dialog.setWindowTitle("TerraWorkbench")
             dialog.setText(text(
                 "A verified open archive is available. Open it immediately without GX, or convert the GDB again?",
-                "Hay una copia abierta verificada. ?Desea abrirla de inmediato sin GX o reconvertir el GDB?",
-                "H? uma c?pia aberta verificada. Deseja abri-la agora sem GX ou converter o GDB novamente?",
+                "Hay una copia abierta verificada. Se puede abrir sin GX o volver a convertir el GDB.",
+                "Há uma cópia aberta verificada. É possível abri-la sem GX ou converter o GDB novamente.",
             ))
             dialog.setInformativeText(str(archive.parent))
             open_copy = dialog.addButton(
-                text("Open copy", "Abrir copia", "Abrir c?pia"),
+                text("Open copy", "Abrir copia", "Abrir cópia"),
                 qt_enum(QMessageBox, "ButtonRole", "AcceptRole"),
             )
             reconvert = dialog.addButton(
@@ -244,8 +281,8 @@ class TerraWorkbenchPlugin:
             if len(models) != 1:
                 self.iface.messageBar().pushWarning("TerraWorkbench", text(
                     "The viewer manifest must be beside exactly one inversion model.",
-                    "El manifiesto del visor debe estar junto a un ?nico modelo de inversi?n.",
-                    "O manifesto do visualizador deve estar ao lado de um ?nico modelo de invers?o.",
+                    "El manifiesto del visor debe estar en la misma carpeta que un único modelo de inversión.",
+                    "O manifesto do visualizador deve estar na mesma pasta que um único modelo de inversão.",
                 ))
                 return
             path = models[0]
@@ -306,6 +343,12 @@ class TerraWorkbenchPlugin:
             apply_layer_history(layer)
 
     def retranslate(self):
+        if self._update_menu_item is not None:
+            self._update_menu_item.setText(text("Check for updates", "Buscar actualizaciones",
+                                                "Verificar atualizações"))
+        if self.scene_drop_action is not None:
+            self.scene_drop_action.setText(text(
+                "Add to 3D scene…", "Agregar a la escena 3D…", "Adicionar à cena 3D…"))
         if self.potential_forward_action is not None:
             from ..ui.i18n import language
             labels = {"en": "2D GRAV–MAG profile model…", "es": "Modelo de perfil GRAV–MAG 2D…",
@@ -353,9 +396,9 @@ class TerraWorkbenchPlugin:
                 )
             )
         if self.filter_stack_action is not None:
-            self.filter_stack_action.setText(
-                text("TerraWorkbench Filter Stack", "Pila de filtros TerraWorkbench")
-            )
+            from ..ui.quick_plot import workflow_title
+
+            self.filter_stack_action.setText(workflow_title())
         if self.knowledge_action is not None:
             self.knowledge_action.setText(
                 text(
@@ -469,7 +512,7 @@ class TerraWorkbenchPlugin:
                 except (OSError, ValueError):
                     continue
         dock.status.setText(tr("Open a survey database to view its profiles.",
-                               "Abre una base de levantamientos para ver sus perfiles.",
+                               "Para ver los perfiles se requiere una base de levantamientos abierta.",
                                "Abra um banco de levantamentos para ver seus perfis."))
         self._focus_profiles()
 
@@ -553,14 +596,79 @@ class TerraWorkbenchPlugin:
         self._saved_inversion_path = (
             Path(project.pathResolver().readPath(saved)).resolve() if exists and saved else None
         )
+        if _document is not None:
+            from .integrated_scene_project import keep_native_view_document, read_scene_state
+            from .scene_session import SceneSession
+
+            if not _document.documentElement().firstChildElement("mapViewDocks3D").firstChildElement("view").isNull():
+                keep_native_view_document(project, _document)
+            self._integrated_restore.stop()
+            self._integrated_scene_state = None
+            try:
+                self._integrated_scene_state = read_scene_state(_document)
+                if self._integrated_scene_state is not None or SceneSession.recovery() is not None:
+                    self._integrated_restore.start(0)
+            except (TypeError, ValueError) as error:
+                self._integrated_scene_warning(error)
 
     def _forget_inversion_path(self):
         self._saved_inversion_path = None
+        self._close_integrated_scene()
+
+    def _release_project_view_document(self):
+        QgsProject.instance()._tw_native_view_document = None
+
+    def _detach_saved_project_views(self):
+        from qgis.PyQt.QtXml import QDomDocument
+        from .integrated_scene_project import detach_native_views
+
+        detach_native_views(QgsProject.instance(), QDomDocument())
+
+    def _integrated_scene_warning(self, error):
+        self.iface.messageBar().pushWarning(
+            "TerraWorkbench", text("Could not restore the integrated 3D scene",
+                                  "No se pudo restaurar la escena 3D integrada",
+                                  "Não foi possível restaurar a cena 3D integrada") + f" · {error}")
+
+    def _restore_integrated_scene(self):
+        project = QgsProject.instance()
+        dirty = project.isDirty()
+        try:
+            from ..ui.integrated_scene import IntegratedScene
+
+            IntegratedScene.restore_project(self.iface, self._integrated_scene_state)
+        except (ImportError, TypeError, KeyError, ValueError, RuntimeError, OSError) as error:
+            self._integrated_scene_warning(error)
+        finally:
+            project.setDirty(dirty)
+
+    def _close_integrated_scene(self):
+        self._integrated_restore.stop()
+        self._integrated_scene_state = None
+        self.iface.mainWindow().tw_closed_integrated_state = None
+        from .integrated_scene_project import active_scene
+
+        scene = active_scene(self.iface)
+        if scene is not None:
+            scene.shutdown()
+        self.iface.mainWindow().tw_closed_integrated_state = None
 
     def _prepare_project_save(self, document):
         """Rebase the result when Save As changes the project's directory."""
         from .inversion_scene import omit_saved_inversion_views
         omit_saved_inversion_views(document)
+        from .integrated_scene_project import active_scene, rebase_closed_scene, write_scene_state
+
+        scene = active_scene(self.iface)
+        closed = getattr(self.iface.mainWindow(), "tw_closed_integrated_state", None)
+        if scene is not None:
+            state = scene.snapshot()
+        elif closed is not None:
+            state = rebase_closed_scene(closed, QgsProject.instance().pathResolver())
+        else:
+            state = self._integrated_scene_state
+        if state is not None:
+            write_scene_state(document, state)
         viewer = self.inversion_viewer
         source = viewer.path if viewer is not None and viewer.model is not None else self._saved_inversion_path
         if source is not None:
@@ -570,6 +678,23 @@ class TerraWorkbenchPlugin:
             self._saved_inversion_path = Path(source)
 
     def unload(self):
+        if self._updates is not None:
+            self._updates.close()
+            self._updates = None
+        if self._update_menu is not None:
+            self._update_menu.menuAction().setVisible(False)
+            self._update_menu.deleteLater()
+            self._update_menu = self._update_menu_item = None
+        if self.scene_drop_action is not None:
+            self.iface.removePluginRasterMenu("TerraWorkbench", self.scene_drop_action)
+            self.scene_drop_action.deleteLater()
+            self.scene_drop_action = None
+        from qgis.PyQt import sip
+        from qgis.core import QgsTask
+
+        task = getattr(self.iface.mainWindow(), "tw_scene_import", None)
+        if isinstance(task, QgsTask) and not sip.isdeleted(task):
+            task.cancel()
         if self.potential_forward_dialog is not None:
             self.potential_forward_dialog.close()
             self.potential_forward_dialog.deleteLater()
@@ -587,10 +712,13 @@ class TerraWorkbenchPlugin:
             self._survey_layer_tree.contextMenuAboutToShow.disconnect(self._add_survey_layer_actions)
             self._survey_layer_tree = None
         if self._scene_save_policy:
+            self._close_integrated_scene()
             project = QgsProject.instance()
             project.writeProject.disconnect(self._prepare_project_save)
             project.readProject.disconnect(self._remember_inversion_path)
             project.aboutToBeCleared.disconnect(self._forget_inversion_path)
+            project.cleared.disconnect(self._release_project_view_document)
+            project.projectSaved.disconnect(self._detach_saved_project_views)
             self._scene_save_policy = False
         from .inversion_viewer_service import register_viewer
         register_viewer(None)
@@ -598,6 +726,9 @@ class TerraWorkbenchPlugin:
             self._drop_queue.close()
             self.filter_stack_dock.dropImportFinished.disconnect(self._drop_queue.resume)
             self._drop_queue = None
+            from .grid_drop import style_native_grids
+
+            QgsProject.instance().legendLayersAdded.disconnect(style_native_grids)
             self.iface.unregisterCustomDropHandler(self.grid_drop_handler)
             self.grid_drop_handler = None
         if self.inversion_viewer is not None:

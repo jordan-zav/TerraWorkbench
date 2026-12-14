@@ -4,6 +4,7 @@ from html import escape
 
 from .i18n import language
 from .knowledge_content import chapter_text, chapter_html
+from .sheet_north import north_parameters, sheet_presentation_parameters
 
 DOMAIN_TITLES = {
     "space/model-parameter": (
@@ -688,6 +689,9 @@ OPERATION_TITLES = {
         "Profundidad de investigación por modelo de referencia",
         "Profundidade de investigação por modelo de referência",
     ),
+    "plot.magnetogram": ("Magnetogram", "Magnetograma", "Magnetograma"),
+    "plot.stacked_profiles": ("Stacked profiles", "Perfiles apilados", "Perfis empilhados"),
+    "plot.map": ("Geophysical map", "Mapa geofísico", "Mapa geofísico"),
 }
 
 CHAPTER_BY_FAMILY = {
@@ -714,6 +718,7 @@ CHAPTER_BY_FAMILY = {
     "inversion": "inversion",
     "potential": "gridding",
     "spectra": "depth",
+    "plot": "gridding",
 }
 
 
@@ -722,6 +727,21 @@ def operation_title(operation_id):
 
 
 OPERATION_NOTES = {
+    "plot.magnetogram": (
+        "Render a magnetic grid using cell-center coordinates in metres. Set the magnetic units and use the same color limits when comparing surveys. Contours are optional.",
+        "Representa una grilla magnética con coordenadas de centro de celda en metros. Indica las unidades magnéticas y usa los mismos límites de color al comparar levantamientos. Los contornos son opcionales.",
+        "Represente uma grade magnética com coordenadas dos centros das células em metros. Defina as unidades magnéticas e use os mesmos limites de cor ao comparar levantamentos. As curvas de nível são opcionais.",
+    ),
+    "plot.stacked_profiles": (
+        "Overlay one or more profiles on a shared distance axis. Provide one value per distance for each profile and label the series and amplitude units.",
+        "Superpone uno o más perfiles en un eje de distancia común. Proporciona un valor por distancia para cada perfil e identifica las series y las unidades de amplitud.",
+        "Sobreponha um ou mais perfis em um eixo de distância comum. Forneça um valor por distância para cada perfil e identifique as séries e as unidades de amplitude.",
+    ),
+    "plot.map": (
+        "Render a scalar grid using cell-center coordinates in metres. Set the units and color ramp for the mapped quantity. Optional hillshade uses the chosen illumination azimuth and altitude.",
+        "Representa una grilla escalar con coordenadas de centro de celda en metros. Define las unidades y la rampa de color de la magnitud representada. El sombreado opcional usa el acimut y la altura de iluminación elegidos.",
+        "Represente uma grade escalar com coordenadas dos centros das células em metros. Defina as unidades e a rampa de cores da grandeza representada. O sombreamento opcional usa o azimute e a altura de iluminação escolhidos.",
+    ),
     "inversion.spatial_constraints": (
         "Support/depth windows are caller-supplied hypotheses. Hard mode fixes the outside background; soft mode adds regularization weights. Membership uses cell centers. Cartesian MVI limits constrain components, not amplitude or angular cones.",
         "Las ventanas de soporte/profundidad son hipótesis aportadas por el usuario. El modo duro fija el fondo exterior; el modo suave añade pesos de regularización. La pertenencia usa centros de celda. Los límites MVI restringen componentes, no amplitud ni conos angulares.",
@@ -815,6 +835,12 @@ def operation_guidance(operation_id):
 
 def operation_guidance_html(operation_id):
     text = chapter_html(CHAPTER_BY_FAMILY[operation_id.split(".")[0]], language())
+    if operation_id in {"plot.map", "plot.magnetogram"}:
+        fields = "".join(
+            f"<li>{escape(label)} (<code>{key}</code>). {escape(help_text)}</li>"
+            for key, label, help_text in (*north_parameters(), *sheet_presentation_parameters())
+        )
+        text = f"<ul>{fields}</ul>{text}"
     notes = OPERATION_NOTES.get(operation_id)
     return (
         text + "<p>" + escape(notes[("en", "es", "pt").index(language())]) + "</p>"

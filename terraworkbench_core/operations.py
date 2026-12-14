@@ -20,6 +20,9 @@ import scipy
 
 # id: module, function, domain, related backlog candidate, optional extra.
 _OPERATIONS = {
+    "plot.magnetogram": ("rendering", "render_magnetogram", "space", None, None),
+    "plot.stacked_profiles": ("rendering", "render_stacked_profiles", "distance", None, None),
+    "plot.map": ("rendering", "render_map", "space", None, None),
     "potential.profile_forward": (
         "potential_forward", "forward_profile", "space", "POT-10", None,
     ),
@@ -809,7 +812,7 @@ def list_operations():
             "related_backlog_candidate": value[3],
             "optional_extra": value[4],
             "validation": "synthetic_tests_only",
-            "backlog_coverage": "partial",
+            "backlog_coverage": "partial" if value[3] else "not_applicable",
         }
         for key, value in _OPERATIONS.items()
     ]
@@ -867,6 +870,8 @@ def _input_digest(parameters):
                 digest.update(chunk.tobytes())
         elif isinstance(value, np.generic):
             visit(value.item())
+        elif isinstance(value, Path):
+            visit(str(value))
         elif isinstance(value, dict):
             digest.update(b"dict{")
             for key in sorted(value, key=lambda k: (type(k).__name__, str(k))):
@@ -908,8 +913,8 @@ def _input_digest(parameters):
 def run_operation(operation_id, **parameters):
     """Execute an implemented operation with input/source hashes and versions.
 
-    No files are created and no data values enter the provenance envelope.
-    Caller owns result storage. A hash identifies exact explicit inputs, not
+    Plot operations write their figure to the explicit output path. No data
+    values enter the provenance envelope. A hash identifies explicit inputs, not
     omitted defaults, external files, callback state or the entire dependency
     tree. Failed/cancelled operations raise; solver success=False is explicitly
     recorded as not_converged, never a completed numerical solve.
@@ -944,6 +949,8 @@ def run_operation(operation_id, **parameters):
         libraries[engine_package] = version(engine_package)
     if info["module"].endswith(".adaptive_terrain"):
         libraries["numba"] = version("numba")
+    if info["module"].endswith(".rendering"):
+        libraries["matplotlib"] = version("matplotlib")
     return {
         "result": result,
         "provenance": {

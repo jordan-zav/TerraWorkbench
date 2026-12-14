@@ -39,6 +39,31 @@ Obtain a ZIP validated by scripts/package_plugin.py and install it using QGIS's 
 
 GRD, GeoTIFF, FileGDB and layer adapters require a compatible native runtime. Optional Geosoft GeoDatabase access uses its read/export bridge; that bridge is not the Core numerical engine. A Geosoft GeoDatabase and an Esri FileGDB are different formats.
 
+## Update notices
+
+1. When QGIS starts, TerraWorkbench checks GitHub for the latest stable release in the background. It makes one request per session. Connection failures are recorded in the QGIS Message Log.
+2. When a new release is available, the notice displays both versions and the release notes. **Update** opens the Plugin Manager filtered to TerraWorkbench if the QGIS catalogue associates the installation with a repository. **View release on GitHub** opens the release page in other cases. Installation is confirmed separately. **Remind me later** allows the notice to return in another session, while **Do not notify for this version** hides the notice until another version is published.
+
+   ![TerraWorkbench notice with simulated release notes](../assets/en/update-notice-en.png)
+
+   *TerraWorkbench notice with a simulated release and a link to GitHub.*
+
+3. To turn off startup checks, open **Settings… → General** in the workflow panel, clear **Check for TerraWorkbench updates at startup**, and save. **Help → TerraWorkbench → Check for updates** remains available and uses the result of any check already made in the session.
+
+   ![TerraWorkbench workflow panel with a selected filter](../assets/en/workflow-highlight-en.png)
+
+   *Settings button in the workflow panel.*
+
+   ![Update check preference on the General tab](../assets/en/update-settings-en.png)
+
+   *Automatic update check preference on the General tab.*
+
+4. When a drillhole tool opens, TerraWorkbench reads the catalogue QGIS has already loaded. If it offers an OpenLog or Geoscience update, the installed and available versions are displayed. **Release notes** shows the changelog when the catalogue provides one, and **Update** opens the Plugin Manager filtered to the relevant plugin.
+
+   ![Simulated OpenLog release notes in the drillhole import workflow](../assets/en/update-openlog-en.png)
+
+   *Simulated OpenLog release notes opened from drillhole import.*
+
 ## Complete uninstallation
 
 First open the TerraWorkbench dependency manager and select **Remove dependencies and preferences**. Review the exact active-profile folder, file count, total bytes and settings keys, then confirm. Restart QGIS as instructed; if the plugin remains installed it will ask to reinstall dependencies. To uninstall completely, remove TerraWorkbench through QGIS's **Manage and Install Plugins** after the cleanup.
@@ -51,7 +76,7 @@ Check the actual Python executable, import only the required module, inspect its
 
 On shared-resource machines, separate reusable caches from per-run temporaries and avoid concurrent writers to one workspace. Matrix memory is not total process memory.
 
-Details: [scientific Core](../../guides/scientific_core.md), [dependencies](../../../requirements/base.txt) and [third-party licences](../../legal/THIRD_PARTY_LICENSES.md).
+Details: [scientific Core](../../guides/technical/scientific_core.md), [dependencies](../../../requirements/base.txt) and [third-party licences](../../legal/THIRD_PARTY_LICENSES.md).
 
 ## 1.2.0 operating contract
 

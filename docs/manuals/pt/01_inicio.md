@@ -46,7 +46,7 @@ O cache guarda até 32 MiB de imagens por perfil do QGIS. Em **Configurações �
 | QC | Controles de integridade e qualidade das observações |
 | Validação | Evidência de atendimento a critérios definidos para um uso |
 
-Consultar também a [estrutura do repositório](../../guides/repository_structure.md) e a [manual prático](../../handbook/handbook_pt.md).
+Consultar também a [estrutura do repositório](../../guides/technical/repository_structure.md) e a [manual prático](../../handbook/pt/handbook.md).
 
 ## Implementação relacionada
 

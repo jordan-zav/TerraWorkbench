@@ -5,6 +5,12 @@ import re
 
 import numpy as np
 
+# Desktop reuses this reader from the checkout and from its bundled resources.
+if __package__ == "qgis_plugin" or __package__.endswith("._resources.qgis_plugin"):
+    from terraworkbench_core.survey_metadata_date import survey_metadata_date
+else:
+    from ..terraworkbench_core.survey_metadata_date import survey_metadata_date
+
 
 def read_sidecar_metadata(source):
     """Read useful Geosoft XML metadata while tolerating namespaces and variants."""
@@ -12,7 +18,8 @@ def read_sidecar_metadata(source):
     candidates = (Path(str(source) + ".xml"), source.with_suffix(".xml"))
     xml_path = next((path for path in candidates if path.is_file()), None)
     if xml_path is None:
-        return {}
+        day = survey_metadata_date(source)
+        return {"TW_SURVEY_DATE": day.isoformat()} if day else {}
     # Keep first-run setup available on hosts which do not yet have this
     # managed dependency. Never fall back to an unsafe XML parser.
     try:
@@ -41,7 +48,6 @@ def read_sidecar_metadata(source):
         "SURVEY_START": (
             "surveystartdate",
             "survey_start_date",
-            "start_date",
             "survey_start",
         ),
         "SURVEY_END": ("surveyenddate", "survey_end_date", "end_date", "survey_end"),
@@ -60,6 +66,10 @@ def read_sidecar_metadata(source):
         match = re.search(r"\bEPSG\D{0,8}(\d{4,6})\b", " ".join(values.values()), re.I)
         if match:
             metadata["EPSG"] = match.group(1)
+    if day := survey_metadata_date(source):
+        metadata["TW_SURVEY_DATE"] = day.isoformat()
+    else:
+        metadata.pop("SURVEY_START", None)
     return metadata
 
 

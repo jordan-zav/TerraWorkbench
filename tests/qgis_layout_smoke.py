@@ -57,10 +57,12 @@ def overflow(window):
     return problems
 
 
-def main():
-    QgsApplication.setPrefixPath(os.environ["QGIS_PREFIX_PATH"], True)
-    app = QgsApplication([], False)
-    app.initQgis()
+def main(app=None):
+    owns_app = app is None
+    if owns_app:
+        QgsApplication.setPrefixPath(os.environ["QGIS_PREFIX_PATH"], True)
+        app = QgsApplication([], False)
+        app.initQgis()
     if os.name == "nt":
         QFontDatabase.addApplicationFont(
             str(Path(os.environ["WINDIR"]) / "Fonts/arial.ttf")
@@ -191,7 +193,8 @@ def main():
             settings.setValue(LANGUAGE_KEY, previous)
         QgsProject.instance().clear()
         QgsApplication.processingRegistry().removeProvider(provider)
-        app.exitQgis()
+        if owns_app:
+            app.exitQgis()
 
 
 if __name__ == "__main__":

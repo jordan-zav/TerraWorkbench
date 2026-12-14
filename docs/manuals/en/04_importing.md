@@ -85,7 +85,7 @@ An Esri FileGDB contains layers or tables accessible through a compatible geospa
 
 An import is reviewed when expected counts, critical columns, units, coordinates and sampled values agree. Distinguish syntax errors from physically implausible values: both need treatment, but not the same correction.
 
-Further reading: [workspaces](../../guides/survey_workspaces.md), [importers and architecture](../../guides/scientific_core.md) and [GDAL model](https://gdal.org/en/stable/user/raster_data_model.html).
+Further reading: [workspaces](../../guides/technical/survey_workspaces.md), [importers and architecture](../../guides/technical/scientific_core.md) and [GDAL model](https://gdal.org/en/stable/user/raster_data_model.html).
 
 ## Related implementation
 
@@ -107,7 +107,7 @@ During startup and opening, GX has up to 60 seconds for each timed stage. If acc
 
 Open converted survey archive accepts archive.json, catalog.sqlite or Parquet and loads the observations. The same automatic map limits apply. The API also accepts the folder. Open archives work without Geosoft or a Seequent ID. Legacy CSV remains available and omits some metadata.
 
-[Schema, verification, CLI and terms](../../guides/gdb_open_archive.md).
+[Schema, verification, CLI and terms](../../guides/technical/gdb_open_archive.md).
 
 ## Database and channel management
 

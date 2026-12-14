@@ -44,7 +44,7 @@ No filtro **TDR — Tilt** independente, seleciona-se a convenção de sinal ver
 
 magnetic_dipole_field e fit_magnetic_dipoles fornecem cálculo direto e ajuste local de posições/momentos. Exigem geometria, intervalos iniciais, limites e observações suficientes. Um dipolo ajustado não classifica UXO nem determina risco, material ou idade. Verificar a aproximação frente ao tamanho do objeto e à distância do sensor.
 
-Ver [componentes magnéticas](../../reference/methods/magnetic_component_api.md), [fontes compactas](../../reference/methods/compact_magnetics.md), [contratos de aquisição](../../guides/standalone_acquisition.md) e [fontes metodológicas](../../research/PAPER_BACKED_MAGNETIC_METHODS.md).
+Ver [componentes magnéticas](../../reference/methods/magnetic_component_api.md), [fontes compactas](../../reference/methods/compact_magnetics.md), [contratos de aquisição](../../guides/technical/standalone_acquisition.md) e [fontes metodológicas](../../research/PAPER_BACKED_MAGNETIC_METHODS.md).
 
 RTP e RTE são transformações do campo magnético. A pseudogravidade magnética aplica integração vertical escalonada a uma anomalia reduzida à vertical, como o resultado da RTP. A RTE mantém direções horizontais. Informe a pseudogravidade em unidades interpretativas de escala, a menos que haja calibração independente em unidades de gravidade.
 
@@ -62,11 +62,11 @@ DX, DY, 1VD, 2VD, THDR e TGA / AS se aplicam a qualquer campo potencial. TDR —
 
 ## Suscetibilidade magnética aparente (SI)
 
-Modelo de camada induzida finita: chi(k)=2 exp(k h) T_RTP(k)/[F (1-exp(-k t))], k em rad/m, F em nT, t=1 m por padrão. Para RTP use inclinação 90 e declinação 0; para TMI informe ángulos desde o norte da grade para RTP interna. Saída SI de contraste com média zero. Use para uma camada plana conhecida; remanência, espessura incerta e inclinações baixas enviesam o resultado. Os ganhos RTP e descendente são limitados separadamente. Blakely (1995), Potential Theory in Gravity and Magnetic Applications.
+Modelo de camada induzida finita: chi(k)=2 exp(k h) T_RTP(k)/[F (1-exp(-k t))], k em rad/m, F em nT, t=1 m por padrão. Para RTP use inclinação 90 e declinação 0; para TMI, informam-se os ângulos relativos ao norte de quadrícula para a RTP interna. Saída SI de contraste com média zero. Use para uma camada plana conhecida; remanência, espessura incerta e inclinações baixas enviesam o resultado. Os ganhos RTP e descendente são limitados separadamente. Blakely (1995), Potential Theory in Gravity and Magnetic Applications.
 
 ## Decorrugação (faixas das linhas de voo)
 
-H=1-B_HP(k) C(delta), com C=cos(pi delta/(2 w))^2 dentro da semilargura angular w em torno da normal ao voo e zero fora. Azimute horário desde o norte da grade. Suprime faixas de aquisição de comprimento de onda curto paralelas ao voo. Revise a componente removida: feições geológicas paralelas também podem ser perdidas.
+H=1-B_HP(k) C(delta), com C=cos(pi delta/(2 w))^2 dentro da semilargura angular w em torno da normal ao voo e zero fora. O azimute é medido no sentido horário a partir do norte de quadrícula. Suprime faixas de aquisição de comprimento de onda curto paralelas ao voo. Revise a componente removida: feições geológicas paralelas também podem ser perdidas.
 
 ## Filtro casado (camada rasa / profunda)
 

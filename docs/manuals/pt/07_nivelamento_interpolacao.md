@@ -53,7 +53,7 @@ Aplicar depois das correções principais e do nivelamento de cruzamentos, para 
 
 Preservar separadamente correções por linha, superfície aplicada e produto final. Aparência mais suave não basta como critério de aceitação.
 
-Detalhes: [interpolação](../../reference/methods/interpolation_methods.md), [pipeline básico](../../guides/basic_processing_migration.md), [fontes equivalentes e métodos](../../research/core_expansion_implementation.md) e [extensões geoestatísticas](../../validation/reports/2d_extensions.md).
+Detalhes: [interpolação](../../reference/methods/interpolation_methods.md), [pipeline básico](../../guides/technical/basic_processing_migration.md), [fontes equivalentes e métodos](../../research/core_expansion_implementation.md) e [extensões geoestatísticas](../../validation/reports/2d_extensions.md).
 
 Em um levantamento sintético com espaçamento de 200 m entre linhas e células de 25 m, o par 750 × 2 500 m reduziu o RMS das faixas em 90,0% e preservou de 91,7% a 98,4% do pico verdadeiro dos alvos compactos de 300 a 1 200 m. O lineamento a 4° da direção do voo reteve 76,3% do pico. Os antigos valores fixos de 100 × 1 000 m reduziram as faixas em apenas 0,2% nesse espaçamento. Um alvo de 150 m entre linhas de voo chegou à grade de apoio com 34,2% do pico verdadeiro, o que evidencia o efeito da amostragem transversal.
 
@@ -86,7 +86,7 @@ Gerar grade do canal selecionado abre um formulário cujos parâmetros mudam con
 
 ## Histórico de processamento e privacidade
 
-Abra TerraWorkbench → Ver histórico de processamento no menu da camada. O histórico também está disponível em Bancos de levantamentos, Pilha de filtros e no visualizador de inversão. Selecione uma etapa para ver os rótulos, as opções e as unidades dos parâmetros, junto com os avisos e o registro local. O resumo copiado, o relatório exportado e Propriedades da camada → Informação no QGIS também mostram parâmetros legíveis. Marque **Mostrar nomes internos** para consultar os identificadores e valores registrados no visualizador, no resumo e no relatório. O JSON exportado sempre conserva os identificadores e valores registrados.
+Abra TerraWorkbench → Ver histórico de processamento no menu da camada. O histórico também está disponível em Bancos de levantamentos, Fluxo de trabalho TerraWorkbench e no visualizador de inversão. Selecione uma etapa para ver os rótulos, as opções e as unidades dos parâmetros, junto com os avisos e o registro local. O resumo copiado, o relatório exportado e Propriedades da camada → Informação no QGIS também mostram parâmetros legíveis. Marque **Mostrar nomes internos** para consultar os identificadores e valores registrados no visualizador, no resumo e no relatório. O JSON exportado sempre conserva os identificadores e valores registrados.
 
 ![Histórico de processamento com os parâmetros legíveis do TDR](../assets/pt/processing-history.png)
 

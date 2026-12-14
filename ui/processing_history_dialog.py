@@ -119,9 +119,9 @@ class ProcessingHistoryDialog(QDialog):
             self.recipe_button.clicked.connect(lambda: recipe_callback(value))
         if not self.recipe_button.isEnabled():
             reason = (text(
-                "Open the raster history from the layer or Filter Stack to load a recipe.",
-                "Abre el historial del ráster desde la capa o la pila de filtros para cargar una receta.",
-                "Abra o histórico do raster pela camada ou pela pilha de filtros para carregar uma receita.",
+                "Open the raster history from the layer or TerraWorkbench Workflow to load a recipe.",
+                "Abre el historial del ráster desde la capa o el Flujo de trabajo TerraWorkbench para cargar una receta.",
+                "Abra o histórico do raster pela camada ou pelo Fluxo de trabalho TerraWorkbench para carregar uma receita.",
             ) if has_filters else text(
                 "This history has no filter steps.", "Este historial no contiene pasos de filtro.",
                 "Este histórico não contém etapas de filtro.",

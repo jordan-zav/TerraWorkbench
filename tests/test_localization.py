@@ -110,7 +110,7 @@ def test_detailed_methods_are_equivalent_and_visible_in_each_language():
 def test_portable_handbooks_match_the_ui_source():
     exporter = load_file("tw_handbook_export", ROOT / "scripts/export_handbook.py")
     for locale in ("en", "es", "pt"):
-        path = ROOT / "docs/handbook" / f"handbook_{locale}.md"
+        path = ROOT / "docs/handbook" / locale / "handbook.md"
         text = path.read_text(encoding="utf-8")
         assert text == exporter.render(locale)
         assert "\x60" not in text and "\u00b4" not in text

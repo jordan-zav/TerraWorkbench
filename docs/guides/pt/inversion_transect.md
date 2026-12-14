@@ -32,3 +32,33 @@ O painel de suporte permanece indisponível sem transect_support.json ligado por
 Para um run linear fixo que cumpra o contrato, passe o resultado inalterado de stochastic_linear_resolution a save_transect_support, com a tolerância CG real e a declaração explícita fixed_unconstrained_linear. O auxiliar cria o registro vinculado uma vez e recusa sobrescrever um registro existente. Preserve na proveniência o operador de sensibilidade, regularização, desvios padrão dos dados, beta e ordem dos parâmetros para reproduzir o cálculo.
 
 As capturas e os testes sintéticos verificam o software. Não comprovam recuperação geológica, QC de campo nem correção do datum vertical dos dados externos.
+
+## Transecto e folha da inversão gravimétrica pequena
+
+1. No visualizador do QGIS, carrega-se a [inversão gravimétrica](../../manuals/pt/15_inversao_potenciais.md). Em **Transecto**, informa-se [[453250, 8646150], [453950, 8646150]] em **Vértices XY (JSON)**. Configuram-se tolerância de 50 m e espaçamento de 100 m e clica-se em **Aplicar**. Aparecem as oito observações dessa linha e o corte vertical.
+
+   ![Ajuste gravimétrico e corte do modelo ao longo do transecto de 700 m.](../images/inv-transect-pt.png)
+
+   *Ajuste gravimétrico e corte do modelo ao longo do transecto de 700 m.*
+
+2. Em **Modelo → Ver em 3D → Seções do volume**, clica-se em **Desenhar cortina no mapa QGIS**. Acrescentam-se os dois vértices do traçado e termina-se com o botão direito. Abre-se **Prancha de seção**. Os controles de exportação PNG e CSV no painel de seções preservam a folha anotada e os valores amostrados em coordenadas físicas.
+
+   ![Folha da cortina com distância acumulada, elevação e localização do traçado.](../images/inv-sheet-pt.png)
+
+   *Folha da cortina com distância acumulada, elevação e localização do traçado.*
+
+## Planos e cortinas no visualizador 3D
+
+Em **Ver em 3D → Seções do volume**, ativam-se de forma independente os planos Leste, Norte e Elevação. O eixo vertical também pode indicar profundidade abaixo do topo da malha. Cada controle deslizante mostra a coordenada física do plano. Pode-se exibir o volume completo ou manter um dos lados de cada plano ativo. Com vários recortes, conserva-se a interseção dos lados escolhidos. O recorte atua sobre as faces das isossuperfícies, os segmentos das setas e os centros dos voxels. A moldura, o terreno e as seções têm controles próprios de visibilidade.
+
+![Três planos ortogonais de suscetibilidade em Cottonwood](../images/cottonwood-3d-planes-pt.png)
+
+Com **Desenhar cortina no mapa do QGIS**, marcam-se os vértices do traçado. O botão direito finaliza o desenho e Esc o cancela. O QGIS transforma os vértices para o SRC projetado em metros declarado pelo modelo. A cortina acompanha as inflexões do traçado e compartilha a rampa de cores, os limites e a opacidade do visualizador.
+
+![Cortina vertical de Cottonwood junto às isossuperfícies](../images/cottonwood-3d-curtain-pt.png)
+
+A **Prancha de seção** apresenta distância projetada acumulada, elevação física, exagero vertical, barra de cores, vértices e azimute de quadrícula, medido no sentido horário a partir do norte da quadrícula. O minimapa localiza o traçado em relação à malha. Os rótulos da prancha seguem o idioma do TerraWorkbench. A exportação oferece a prancha PNG e um CSV com as colunas distance, x, y, z e value. O JSON associado ao CSV registra o SRC, as unidades, o exagero, os vértices e os azimutes.
+
+![Prancha de Cottonwood com rótulos em espanhol, elevação física e localização do traçado](../images/cottonwood-3d-section-sheet-pt.png)
+
+A amostragem é trilinear quando os centros das células ativas vizinhas formam uma grade local regular. Nos limites ou nas transições de tamanho, usa-se o valor da célula que contém a amostra. Para a inclinação e a declinação MVI, usa-se o valor da célula. Fora do volume ativo, o PNG mostra um fundo hachurado e o CSV deixa o valor vazio. O exagero vertical afeta a apresentação e o CSV conserva as elevações físicas.

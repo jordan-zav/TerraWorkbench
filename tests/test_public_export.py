@@ -31,12 +31,15 @@ def test_plugin_keeps_runtime_index_and_public_export_keeps_provenance(tmp_path)
     assert excluded <= set(files)
     for relative in excluded:
         assert (tmp_path / "public" / relative).read_bytes() == (ROOT / relative).read_bytes()
-    assert not any(p.startswith("docs/development/") for p in files)
+    assert not any(p.startswith(("docs/development/", "docs/_para_borrar/")) for p in files)
     destinations = runtime_public_links(tmp_path / "public")
     guide = "docs/guides/en/gravity_workflow.md"
     assert guide in included and guide not in destinations
     assert destinations["docs/manuals/assets/en/release120-gravity.png"].startswith(
         "https://raw.githubusercontent.com/"
+    )
+    assert destinations["docs/reference/catalogues/en/qgis.md"] == (
+        "https://github.com/jordan-zav/TerraWorkbench/blob/v1.4.0/docs/reference/catalogues/en/qgis.md"
     )
     for relative, url in destinations.items():
         parsed = urlsplit(url)
@@ -66,6 +69,14 @@ def test_plugin_document_urls_follow_one_public_tag_setting(monkeypatch):
     )
     assert _paths.public_document_url("docs/missing.md", manifest) is None
 
+    relative = "docs/reference/catalogues/en/qgis.md"
+    monkeypatch.setattr(
+        _paths, "PUBLIC_DOCS_BASE_URL", "https://github.com/jordan-zav/TerraWorkbench/blob/v1.3.1/"
+    )
+    assert _paths.public_document_url(relative, {relative}) == (
+        "https://github.com/jordan-zav/TerraWorkbench/blob/v1.3.1/docs/reference/catalogues/qgis_en.md"
+    )
+
 
 @pytest.mark.parametrize("cells,percent", [(9, 1), (100, 10), (123, 17.5), (10000, 35)])
 def test_equivalent_source_holdout_matches_previous_implementation(cells, percent):
@@ -89,7 +100,10 @@ def test_public_zip_rejects_unlisted_editorial_and_local_content(tmp_path, monke
     files = set(read_manifest(ROOT))
     with ZipFile(archive) as bundle:
         assert all(name.removeprefix("TerraWorkbench/") in files for name in bundle.namelist())
-        assert not any(("docs/" + "publication/") in name for name in bundle.namelist())
+        docs = [Path(name) for name in bundle.namelist() if name.startswith("TerraWorkbench/docs/")]
+        assert docs
+        assert not [path for path in docs if path.suffix.lower() in {".png", ".jpg", ".jpeg"}]
+        assert not any(path.parts[2] in {"publication", "development", "_para_borrar"} for path in docs)
     with ZipFile(archive, "a") as bundle:
         bundle.writestr("TerraWorkbench/docs/" + "publication/draft.md", b"private draft")
         bundle.writestr("TerraWorkbench/unlisted.txt", ("N" + ":/private/session").encode())
@@ -122,7 +136,7 @@ def test_public_export_resolves_imports_and_retains_confirmed_tellus(tmp_path):
     "reproducibility/esi-replay-v1/README.md", "reproducibility/esi-replay-v2/README.md",
     "scripts/validate_hydraulic_backend.py", "scripts/validate_hydraulic_connected.py",
     "docs/development/private-handover.md",
-    "docs/development/repository_structure.md",
+    "docs/_para_borrar/development/repository_structure.md",
 ])
 def test_manifest_refuses_forbidden_paths_even_if_added_by_accident(tmp_path, entry):
     (tmp_path / "public_manifest.txt").write_text(entry + "\n", encoding="utf-8")

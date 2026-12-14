@@ -1,8 +1,34 @@
 # Changelog
 
+## 1.4.0 — 2026-12-13
+
+- Headless magnetograms and geophysical maps gain cartographic frames, four-sided coordinates, a north arrow, a scale bar and GeoRamp metadata.
+- The report and sweep commands export interactive standalone HTML and save independent workflow runs across parameter values.
+- QGIS improves plot guidance, workflow report export and publication exports from the profile viewer.
+- Product styles follow filter priority. Bouguer and residual isostatic anomalies use blue_white_red. The isobouguer alias selects the residual isostatic anomaly preset.
+- Geophysical sheets and magnetograms share English, Spanish and Portuguese labels, automatic page orientation and a geodetic north diagram with grid convergence and optional magnetic declination. Wide sheets centre the map and its horizontal colour bar as a group.
+- The QGIS 3D inversion viewer adds a graduated cage, a grid-north arrow and a publication-white background. Its API accepts a raster for draping over recorded terrain.
+- QGIS and TerraWorkbench Desktop build, validate and run Core workflow DAGs. Command-line graph tools inspect operation ports, recipes and saved runs or compile a graph into a recipe. Workspace lineage follows recorded channel versions, processing steps and products.
+- **TerraWorkbench Workflow** includes **Quick Plot**. It exports a regular single-band raster as a PNG sheet or grids survey points and line vertices by multilevel minimum curvature, adds the styled GeoTIFF to QGIS and opens the sheet.
+- The 3D inversion viewer adds independent Easting, Northing and Elevation or Depth planes, volume clipping and a curtain drawn on the QGIS map. It exports a section sheet and sampled section data, model blocks as CSV and isosurfaces as OBJ. Context can include drillhole traces, flight lines, a DEM and draped rasters. The viewer reports the availability of the optional OpenLog and Geoscience QGIS plugins and links to their resources.
+- The integrated QGIS 3D scene combines multiple results and imported geometry, with project persistence and native QGIS 3D layers. Scene controls include preset and named camera views, a model-coordinate clip box, directional lighting, individually offset surfaces, raster maps on planes, attribute-scaled points and fault ribbons. Orbits and saved-view tours export PNG frames and can use FFmpeg to encode MP4.
+- The 3D file import wizard identifies volume, surface, point, point-cloud and drillhole inputs. It supports per-file field mapping and spatial references, flags mixed vertical references and offers a local PROJ geoid conversion for supported inputs. For drillhole tables, it prepares field assignments for the external OpenLog importer.
+- Queued scene updates, bounded display geometry, safe-mode recovery and a diagnostic report support repeated scene changes and recovery after an unexpected exit.
+- The English, Spanish and Portuguese manuals, guides, dataset notes, handbooks and release notes use language-specific paths. The QGIS manual reader resolves previous paths, and documentation distinguishes bundled figures from figures fetched from the public source.
+- The integrated scene adds feature identification, distance and depth measurements, sensor-height flight lines, stacked profiles, terrain sections and a scale bar.
+- The scene exports a glTF binary (GLB) and a standalone interactive HTML viewer with localized layer names and readable axis ticks. Point export writes LAS or LAZ with the scene CRS and original elevations, including flight stations and active model-cell centres.
+- RGB rasters and geophysical grids appear as terrain drapes, fixed or floating planes, or 2.5D surfaces. QGIS 2D layers can use native elevation and draping. Histogram equalization and hillshade improve contrast, and the draped texture is sampled independently of the terrain mesh.
+- The scene downloads Copernicus GLO-30 for the area. The survey DEM subtracts radar height from GPS elevation, checks the result against Copernicus and reports sensor clearance. A local PROJ grid converts WGS 84 ellipsoidal heights to EGM2008. A known local geoid undulation can also be entered.
+- Joint inversion transects carry a declared CRS and recover older profiles. The coupling weight uses scientific notation, and the inversion review separates the gravity fit from the joint summary.
+- The scene saves and reopens without repeated growth of the QGIS project XML and releases replaced 3D dialogs when reloaded. A simplified interface uses QGIS theme colours and improves contrast in dark themes.
+- TerraWorkbench can check for updates when QGIS starts and shows release notes. Drillhole tools report available OpenLog and Geoscience updates through the QGIS catalogue.
+- The English, Spanish and Portuguese manuals include verified screenshots for inversion, joint transects and the integrated 3D viewer.
+
+[Full 1.4.0 release notes](https://github.com/jordan-zav/TerraWorkbench/blob/v1.4.0/docs/releases/en/1.4.0.md)
+
 ## 1.3.3 — 2026-12-08
 
-- Added queued drag-and-drop import in QGIS and Desktop for Geosoft .gdb (detecting existing verified .twarchive copies without launching GX), .twarchive, .gxf, line .xyz and viewer_manifest.json.
+- Added queued drag-and-drop import in QGIS and Desktop for Geosoft .grd, .gdb (detecting existing verified .twarchive copies without launching GX) and .twarchive. The QGIS queue also accepts .gxf, line .xyz and viewer_manifest.json.
 - Added survey layer context shortcuts to jump straight to the database or profiles, and the interactive database/channel Workflow graph with updated EN/ES/PT documentation.
 
 ## 1.3.2 — 2026-12-03
@@ -15,7 +41,7 @@ Manual chapter paths now match the language. The QGIS reader follows the new rou
 
 ## 1.3.0 — 2026-12-03
 
-See the [1.3.0 release notes](docs/releases/1.3.0.en.md).
+See the [1.3.0 release notes](docs/releases/en/1.3.0.md).
 
 ## 1.2.0 — 2026-12-01
 
@@ -30,7 +56,7 @@ See the [1.3.0 release notes](docs/releases/1.3.0.en.md).
 - Added read-only survey properties with import metadata, coverage, channel inventory and JSON/CSV export (EN/ES/PT).
 
 - Inversion viewer and linked map profiles: Model/Slice/Section/Color/Data tabs, XYZ/property probes, depth playback, variant comparison and GeoTIFF/PNG/SVG/CSV exports. Recorded-fit review includes observed/predicted/residual maps, normalized residuals, parity plots and portable HTML reports.
-- Native QGIS 3D inversion scenes: bounded isosurfaces, sampled voxel centers, MVI arrows, mesh bounds, terrain and movable sections. Persistent GeoPackage scenes, cancellable tasks and explicit display exaggeration preserve canonical model values and coordinates.
+- Native QGIS 3D inversion scenes: bounded isosurfaces, sampled voxel centres, MVI arrows, mesh bounds, terrain and movable sections. Persistent GeoPackage scenes, cancellable tasks and explicit display exaggeration preserve canonical model values and coordinates.
 - 69 filters, including apparent susceptibility, flight-line decorrugation and a matched filter for shallow/deep source separation, with documented assumptions and limits. Directional DWT and live previews complement the filter stack.
 - Oasis-style survey databases with 45 reviewed tools: Geosoft XYZ section import, immutable channel versions, persistent formats/units, channel operations, line renumbering/reversal/clipping/resampling, projected distance/speed and channel-labelled CSV reports. Proprietary GDB access remains optional and separately licensed.
 - Reference for 142 tools in English, Spanish and Portuguese, updated guides and runnable notebooks. The standalone terraworkbench 1.2.0 distribution retains the terraworkbench_core import, stable API facade and CLI.

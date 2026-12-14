@@ -9,7 +9,8 @@ import pytest
 from terraworkbench_core import __version__, api
 
 
-COMMANDS = ("info", "import", "validate", "run", "grid", "invert")
+COMMANDS = ("info", "graph", "report", "sweep", "lineage", "ramps", "render",
+            "import", "run", "validate", "grid", "invert")
 TOPICS = "Magnetics | Gravity | Radiometrics | 3D Inversion"
 
 
@@ -65,7 +66,7 @@ def test_info():
     ("run", "the following arguments are required: recipe"),
     ("invert", "the following arguments are required: --kind, --input, --recipe, --output"),
     ("unknown", "argument command: invalid choice: 'unknown' "
-     "(choose from 'info', 'import', 'run', 'validate', 'grid', 'invert')"),
+     f"(choose from {', '.join(map(repr, COMMANDS))})"),
 ])
 def test_invalid_command_arguments(command, message):
     result = call(command)

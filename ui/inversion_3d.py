@@ -10,12 +10,17 @@ from qgis.PyQt.QtWidgets import (
 )
 from qgis.PyQt.QtCore import Qt, QEvent, QTimer
 
-from .i18n import translate, inversion_property_label, inversion_scene_part_label
+from .i18n import text, translate, inversion_property_label, inversion_scene_part_label
 from .host_errors import host_error
 from .inversion_viewer import CompactValueSpinBox
-from ..terraworkbench_core.inversion_scene import build_scene, SceneCancelled
+from .inversion_3d_context import ContextDialog, ContextLegend, ContextSelection, context_label
+from .inversion_3d_export import add_exports
+from .inversion_scene_sections import SceneSections
+from ..terraworkbench_core.inversion_scene import SceneCancelled
 from ..terraworkbench_core.inversion_viewer import default_thresholds, display_thresholds, format_display
-from ..qgis_plugin.inversion_scene import write_scene, load_scene, open_canvas
+from ..qgis_plugin.inversion_scene import build_display_record, load_scene, open_canvas
+from ..qgis_plugin.inversion_cartography import CAGE_PARTS, apply_scene_theme
+from ..qgis_plugin.scene_render_queue import scene_edit
 
 
 def scene_legend(parent, record, model, layers, canvas=None):
@@ -65,19 +70,37 @@ def scene_legend(parent, record, model, layers, canvas=None):
         scales.append(scale(low, high, colors))
     else:
         section_title = None
+    drape_title = label("")
+    drape_bar = ColorBar()
+    layout.addWidget(drape_bar)
+    context_legend = ContextLegend()
+    layout.addWidget(context_legend)
+    current_record = record
     dock.color_bars = scales
+
+    def refresh_drape(current_record):
+        drape_title.setText(current_record.get("drape_name") or "")
+        if current_record.get("drape_state") is not None:
+            drape_bar.set_state(current_record["drape_state"], current_record["drape_units"])
+
     def visibility():
         parts = {layer.customProperty("TerraWorkbench/scenePart") for layer in
                  getattr(canvas, "tw_visible_layers", layers)}
         scales[0].setVisible(bool(parts & {"voxels", "vectors", "isosurfaces"}))
+        drape_title.setVisible("drape" in parts)
+        drape_bar.setVisible("drape" in parts)
         if section_title is not None:
             section_title.setVisible("section" in parts)
             scales[1].setVisible("section" in parts)
+        context_legend.update_scales(current_record, parts)
     dock.refresh_visibility = visibility
     def refresh(new_record):
+        nonlocal current_record
+        current_record = new_record
         property_label.setText(inversion_property_label(new_record["property"]))
         for bar in scales:
             bar.set_state(scene_color_state(new_record, model), new_record["units"])
+        refresh_drape(new_record)
         visibility()
     dock.refresh_scene = refresh
     if canvas is not None:
@@ -94,6 +117,7 @@ def scene_legend(parent, record, model, layers, canvas=None):
     viewer = parent.findChild(QDockWidget, "TerraWorkbenchInversionViewer")
     if viewer is not None and not viewer.isFloating():
         parent.tabifyDockWidget(viewer, dock)
+    refresh_drape(record)
     visibility()
     dock.show()
     dock.raise_()
@@ -103,9 +127,10 @@ def scene_legend(parent, record, model, layers, canvas=None):
 class SceneControls(QWidget):
     """Interactive controls on the existing native canvas; canonical XYZ is untouched."""
 
-    def __init__(self, canvas, record, model, layers):
+    def __init__(self, canvas, record, model, layers, *, scene=None):
         super().__init__()
         self.canvas, self.record, self.model, self.layers = canvas, record, model, layers
+        self.scene = scene
         self.alive = True
         form = QFormLayout(self)
         form.setRowWrapPolicy(QFormLayout.WrapLongRows)
@@ -145,42 +170,31 @@ class SceneControls(QWidget):
         self.terrain_opacity.setEnabled(has_terrain)
         self.terrain_opacity.setToolTip(translate("Terrain opacity is independent of model opacity") if has_terrain else translate("Terrain was not recorded for this result"))
         form.addRow(translate("Terrain opacity (%)"), self.terrain_opacity)
-        self.terrain_opacity.valueChanged.connect(self.update_terrain_opacity)
+        self.terrain_opacity.valueChanged.connect(lambda _value: self.update_terrain_opacity())
         self.exaggeration = Inversion3DDialog.number(record["exaggeration"],.1,20.)
         form.addRow(translate("Vertical exaggeration"), self.exaggeration)
         self.exaggeration.editingFinished.connect(self.update_exaggeration)
+        self.theme = QComboBox()
+        self.theme.addItem(translate("Dark"), "dark")
+        self.theme.addItem(translate("Publication white"), "light")
+        self.theme.setCurrentIndex(self.theme.findData(record.get("theme", "dark")))
+        self.theme.currentIndexChanged.connect(self.update_theme)
+        form.addRow(translate("Background"), self.theme)
         self.visibility = {}
-        for key in ("isosurfaces","voxels","vectors","section","terrain","mesh_box"):
+        for key in ("isosurfaces", "voxels", "vectors", "terrain", "drape", "drape_contours", "mesh_box"):
             check = QCheckBox(inversion_scene_part_label(key))
             present = any(layer.customProperty("TerraWorkbench/scenePart") == key for layer in layers)
             check.setChecked(present)
-            check.setEnabled(present or key == "section")
-            check.setToolTip(translate("Choose this representation to generate its layer") if not present and key != "section" else "")
+            check.setEnabled(present)
+            check.setToolTip(translate("Choose this representation to generate its layer") if not present else "")
             if not present and key == "terrain":
                 check.setToolTip(translate("Terrain was not recorded for this result"))
             check.toggled.connect(self.update_visibility)
             self.visibility[key] = check
-            form.addRow(check)
-        self.plane = QComboBox()
-        self.plane.addItems(["X", "Y", "Z"])
-        self.plane.setCurrentIndex(2)
-        self.position = QSlider(Qt.Horizontal)
-        self.position.setRange(1,999)
-        self.position.setValue(500)
-        if record.get("section_z") is not None:
-            low,high = model.bounds[:,2]
-            self.position.setValue(round(1000*(record["section_z"]-low)/(high-low)))
-        self.plane_label = QLabel()
-        self.update_plane_label()
-        form.addRow(translate("Moving section plane"),self.plane)
-        form.addRow(self.position)
-        form.addRow(self.plane_label)
-        self.plane_timer = QTimer(self)
-        self.plane_timer.setSingleShot(True)
-        self.plane_timer.setInterval(180)
-        self.plane_timer.timeout.connect(self.update_plane)
-        self.position.valueChanged.connect(self.queue_plane)
-        self.plane.currentIndexChanged.connect(self.queue_plane)
+            if scene is None:
+                form.addRow(check)
+        self.sections = SceneSections(self)
+        form.addRow(self.sections)
         self.view = QComboBox()
         for title,key in (("Isometric","iso"),("Plan view","top"),("North view","north"),("East view","east")):
             self.view.addItem(translate(title),key)
@@ -192,19 +206,45 @@ class SceneControls(QWidget):
         self.capture = QPushButton(translate("Capture 3D image"))
         self.capture.clicked.connect(lambda: self.capture_image())
         form.addRow(self.capture)
+        self.context = QPushButton(context_label())
+        self.context.clicked.connect(self.change_context)
+        form.addRow(self.context)
+        add_exports(form, self)
         self.scale_label = QLabel()
         self.scale_label.setWordWrap(True)
         form.addRow(self.scale_label)
         from ..qgis_plugin.inversion_scene import camera_controller
         camera_controller(canvas).cameraChanged.connect(self.update_scale)
-        self.reset_camera()
+        if scene is None:
+            self.reset_camera()
+        self.sections.queue()
 
     def stop(self):
+        if not self.alive:
+            return
         self.alive = False
         self.threshold_timer.stop()
-        self.plane_timer.stop()
+        from qgis.PyQt import sip
+        from ..qgis_plugin.inversion_scene import camera_controller
+
+        if not sip.isdeleted(self.canvas):
+            try:
+                camera_controller(self.canvas).cameraChanged.disconnect(self.update_scale)
+            except (TypeError, RuntimeError):
+                pass
+        self.sections.stop()
+
+    def change_context(self):
+        if self.scene is not None:
+            return self.scene.configure_context(self)
+        dialog = self.prepare_dialog()
+        if dialog is not None and dialog.configure_context():
+            dialog.threshold.setText(", ".join(f"{v:.17g}" for v in self.record["display_thresholds"]))
+            dialog.start(reuse=self.canvas)
 
     def change_representation(self):
+        if self.scene is not None:
+            return self.update_threshold()
         dialog = self.prepare_dialog()
         if dialog is not None:
             dialog.start(reuse=self.canvas)
@@ -225,35 +265,57 @@ class SceneControls(QWidget):
             if name in options:
                 control.setValue(options[name])
         dialog.exaggeration.setValue(self.exaggeration.value())
+        dialog.vertical_axis.setCurrentIndex(dialog.vertical_axis.findData(self.record["vertical_axis"]))
         dialog.opacity.setValue(self.opacity.value()/100)
         dialog.section.setChecked(False)
         return dialog
 
+    def visible_layers(self):
+        from qgis.PyQt import sip
+        visible = []
+        for layer in self.layers:
+            if sip.isdeleted(layer):
+                continue
+            part = layer.customProperty("TerraWorkbench/scenePart")
+            key = "mesh_box" if part in CAGE_PARTS else part
+            if part in self.record.get("context", {}):
+                visible.append(layer)
+            elif key in self.visibility and self.visibility[key].isChecked():
+                visible.append(self.sections.model_layer(layer))
+        visible.extend(self.sections.visible_layers())
+        return visible
+
     def update_visibility(self):
         if not self.alive:
             return
-        from qgis.PyQt import sip
-        if self.visibility["section"].isChecked() and not any(layer.customProperty("TerraWorkbench/scenePart") == "section" for layer in self.layers):
-            self.update_plane()
-            return
-        visible = [layer for layer in self.layers if not sip.isdeleted(layer) and
-                   layer.customProperty("TerraWorkbench/scenePart", "") in self.visibility and
-                   self.visibility[layer.customProperty("TerraWorkbench/scenePart")].isChecked()]
+        if self.scene is not None:
+            return self.scene.refresh_layers()
+        visible = self.visible_layers()
         self.canvas.mapSettings().setLayers(visible)
         self.canvas.tw_visible_layers = visible
         legend = getattr(self.canvas, "tw_legend", None)
         if legend is not None:
             legend.refresh_visibility()
 
+    def update_theme(self):
+        if self.alive:
+            if self.scene is not None:
+                self.scene.set_theme(self.theme.currentData())
+            else:
+                apply_scene_theme(self.canvas, self.record, self.layers, self.theme.currentData())
+
     def update_threshold(self):
         if not self.alive:
             return
-        values = self.model.properties[self.record["property"]]
+        key = self.scene.target_property(self) if self.scene is not None else self.record["property"]
+        values = self.model.properties[key]
         surface = self.representation.currentData() == "surfaces"
         levels = display_thresholds(values,self.threshold.value(),surfaces=surface)
         threshold = levels[-1]
-        name = inversion_property_label(self.record['property'])
+        name = inversion_property_label(key)
         self.threshold_label.setText(f"{'|'+name+'|' if surface else name} ≥ {format_display(threshold, trailing=False)} {self.record['units']}")
+        if self.scene is not None:
+            return self.scene.rebuild(self, levels)
         dialog = self.prepare_dialog()
         if dialog is not None:
             dialog.threshold.setText(", ".join(f"{v:.17g}" for v in levels))
@@ -263,11 +325,16 @@ class SceneControls(QWidget):
                 if layer.customProperty("TerraWorkbench/scenePart") in ("voxels","vectors"):
                     layer.setSubsetString(f'"value" >= {threshold:.17g}')
                     layer.trigger3DUpdate()
+            self.sections.clip_key = None
+            self.sections.refresh()
 
     def update_opacity(self):
         if not self.alive:
             return
         from dataclasses import replace
+        if self.scene is not None:
+            from ..qgis_plugin.inversion_scene import scene_color_state
+            return self.apply_color_state(replace(scene_color_state(self.record, self.model), opacity=self.opacity.value()/100))
         dialog = getattr(self.canvas, "tw_dialog", None)
         if dialog is not None and not dialog.viewer.applying_palette:
             viewer = dialog.viewer
@@ -278,6 +345,7 @@ class SceneControls(QWidget):
                 viewer.opacity.blockSignals(False)
             viewer.publish_color_state(state)
 
+    @scene_edit
     def update_terrain_opacity(self):
         if not self.alive:
             return
@@ -289,6 +357,7 @@ class SceneControls(QWidget):
             if layer.customProperty("TerraWorkbench/scenePart") == "terrain":
                 set_terrain_opacity(layer, value)
 
+    @scene_edit
     def apply_color_state(self, state):
         from ..qgis_plugin.inversion_scene import restyle_scene_layer
         self.record["color_state"] = state
@@ -298,23 +367,18 @@ class SceneControls(QWidget):
         self.opacity.blockSignals(False)
         for layer in self.layers:
             restyle_scene_layer(layer, state)
-        self.canvas.tw_legend.refresh_scene(self.record)
+        self.sections.apply_color_state(state)
+        if self.scene is not None:
+            self.scene.apply_opacity_options(self)
+            self.scene.refresh_layers()
+        else:
+            self.canvas.tw_legend.refresh_scene(self.record)
 
-    def update_plane_label(self):
-        axis = self.plane.currentIndex()
-        lo, hi = self.model.bounds[:, axis]
-        coordinate = float(lo+(hi-lo)*self.position.value()/1000)
-        distance = f"{coordinate / 1000:.3f}".rstrip("0").rstrip(".") + " km" if abs(coordinate) >= 10000 else f"{coordinate:.0f} m"
-        self.plane_label.setText(f"{self.plane.currentText()} = {distance}")
-        return axis, coordinate
-
-    def queue_plane(self):
-        self.update_plane_label()
-        self.plane_timer.start()
-
-    def update_exaggeration(self):
+    def update_exaggeration(self, *, shared=False):
         if not self.alive:
             return
+        if self.scene is not None and not shared:
+            return self.scene.set_exaggeration(self.exaggeration.value())
         from qgis.core import QgsGeometry
         from qgis.PyQt.QtGui import QTransform
         ve = self.exaggeration.value()
@@ -335,39 +399,24 @@ class SceneControls(QWidget):
                 layer.saveNamedStyle(self.record["path"]+f".{part}.qml")
             layer.trigger3DUpdate()
         self.record["exaggeration"] = ve
-        if self.visibility["section"].isChecked():
-            self.update_plane()
-
-    def update_plane(self):
-        if not self.alive:
-            return
-        from ..qgis_plugin.inversion_scene import moving_section_layer
-        axis, coordinate = self.update_plane_label()
-        if not self.visibility["section"].isChecked():
-            return
-        layer = moving_section_layer(self.model,self.record,axis,coordinate)
-        from qgis.core import QgsProject
-        old = [item for item in self.layers if item.customProperty("TerraWorkbench/scenePart") == "section"]
-        if old:
-            layer.setName(old[0].name())
-        self.layers[:] = [item for item in self.layers if item not in old]+[layer]
-        QgsProject.instance().addMapLayer(layer, False)
-        self.visibility["section"].setEnabled(True)
-        self.update_visibility()
-        from ..qgis_plugin.inversion_scene import retire_scene_layers
-        retire_scene_layers(self.canvas, old)
+        self.sections.refresh()
 
     def reset_camera(self):
         if not self.alive:
             return
         from ..qgis_plugin.inversion_scene import camera_controller
         from qgis.core import QgsVector3D
-        span = np.ptp(self.model.bounds,axis=0).copy()
+        bounds = self.scene.bounds() if self.scene is not None else self.model.bounds
+        span = np.ptp(bounds,axis=0).copy()
         span[2] *= self.record["exaggeration"]
         distance = float(np.linalg.norm(span)*1.55)
         pitch,heading = {"iso":(62.,32.),"top":(0.,0.),"north":(90.,0.),"east":(90.,90.)}[self.view.currentData()]
         controller = camera_controller(self.canvas)
-        center = QgsVector3D(*map(float,self.model.bounds.mean(axis=0)))
+        center = bounds.mean(axis=0)
+        if self.scene is not None:
+            pivot = self.record["pivot"]
+            center[2] = pivot+(center[2]-pivot)*self.record["exaggeration"]
+        center = QgsVector3D(*map(float,center))
         if hasattr(controller,"setLookingAtMapPoint"):
             controller.setLookingAtMapPoint(center,distance,pitch,heading)
         else:
@@ -386,19 +435,12 @@ class SceneControls(QWidget):
         if not self.alive:
             return
         if path is None:
-            import importlib.util
-            if importlib.util.find_spec("PyQt5.Qt3DRender") is None:
-                from ..qgis_plugin.inversion_scene import native_image_action
-                action = native_image_action(self.canvas)
-                if action is not None:
-                    action.trigger()
-                    return
             path,_ = QFileDialog.getSaveFileName(self,translate("Capture 3D image"),"","PNG (*.png)")
         if path:
             from ..qgis_plugin.inversion_scene import capture_scene_image
             try:
                 return capture_scene_image(self.canvas,path)
-            except (ImportError,OSError,RuntimeError) as error:
+            except (OSError, RuntimeError, ValueError) as error:
                 self.scale_label.setText(host_error(error))
 
 
@@ -409,6 +451,9 @@ class Inversion3DDialog(QDialog):
         super().__init__(viewer)
         self.viewer, self.model = viewer, viewer.model
         self.task = None
+        self.drape = None
+        self.context_selection = ContextSelection()
+        self.context_snapshot = ((), None, None)
         self.canvases = []
         self.disposed = False
         # Release native Qt3D views before the host tears down its providers.
@@ -419,7 +464,7 @@ class Inversion3DDialog(QDialog):
         form = QFormLayout(self)
         self.property = QComboBox()
         for key in self.model.properties:
-            self.property.addItem(f"{inversion_property_label(key)} ({self.model.units[key]})", key)
+            self.property.addItem(f"{inversion_property_label(key)} ({self.model.units[key].replace('g/cm3', 'g/cm³')})", key)
         self.property.setCurrentIndex(self.property.findData(viewer.property.currentData()))
         form.addRow(translate("Property"), self.property)
         self.kind = QComboBox()
@@ -431,6 +476,10 @@ class Inversion3DDialog(QDialog):
         form.addRow(translate("Thresholds (comma separated; up to 8)"), self.threshold)
         self.exaggeration = self.number(1., .1, 20.)
         form.addRow(translate("Vertical exaggeration"), self.exaggeration)
+        self.vertical_axis = QComboBox()
+        self.vertical_axis.addItem(translate("Elevation"), "elevation")
+        self.vertical_axis.addItem(translate("Depth below mesh top"), "depth")
+        form.addRow(translate("Vertical axis"), self.vertical_axis)
         self.spacing = self.number(float(self.model.widths.min()), .001, 1e9)
         form.addRow(translate("Sampling spacing (m)"), self.spacing)
         self.stride = QSpinBox()
@@ -449,18 +498,32 @@ class Inversion3DDialog(QDialog):
         form.addRow(translate("Surface opacity"), self.opacity)
         self.section = QCheckBox(translate("Include active horizontal section"))
         form.addRow(self.section)
+        context = QPushButton(context_label())
+        context.clicked.connect(self.configure_context)
+        form.addRow(context)
         self.status = QLabel(translate("3D limits: 2 million samples, 100000 triangles, 20000 cells. Sampling does not add model resolution."))
         self.status.setWordWrap(True)
         form.addRow(self.status)
         self.apply = QPushButton(translate("View in 3D"))
         self.apply.clicked.connect(self.start)
         form.addRow(self.apply)
+        self.integrate = QPushButton(text("Add to integrated 3D scene", "Añadir a la escena 3D integrada", "Adicionar à cena 3D integrada"))
+        self.integrate.clicked.connect(lambda: self.start(integrated=True))
+        form.addRow(self.integrate)
         cancel = QPushButton(translate("Cancel"))
         cancel.clicked.connect(self.cancel)
         form.addRow(cancel)
         self.property.currentIndexChanged.connect(self.defaults)
         self.kind.currentIndexChanged.connect(self.defaults)
         self.defaults()
+
+    def configure_context(self):
+        dialog = ContextDialog(self, self.context_selection)
+        if dialog.exec() != QDialog.Accepted:
+            return False
+        self.context_selection = dialog.selection
+        self.context_snapshot = dialog.snapshot
+        return True
 
     @staticmethod
     def number(value, low, high):
@@ -491,12 +554,12 @@ class Inversion3DDialog(QDialog):
             self.apply.setEnabled(True)
             self.status.setText(translate("Cancelled"))
 
-    def start(self, checked=False, *, reuse=None):
+    def start(self, checked=False, *, reuse=None, integrated=False):
         if self.disposed:
             return
         if self.task:
             self.cancel()
-        if reuse is None:
+        if reuse is None and not integrated:
             from qgis.PyQt import sip
             reuse = next((canvas for _, canvas in reversed(self.canvases) if not sip.isdeleted(canvas)), None)
         model = self.model
@@ -514,8 +577,43 @@ class Inversion3DDialog(QDialog):
         key, kind = self.property.currentData(), self.kind.currentData()
         options = dict(resolution=self.spacing.value(), stride=self.stride.value(), limit=self.limit.value(),
                        vector_scale=self.vector_scale.value())
+        vertical_axis = self.vertical_axis.currentData()
         ve, opacity, size = self.exaggeration.value(), self.opacity.value(), self.size.value()
+        pivot, scene, skipped = None, None, []
+        if integrated:
+            from .integrated_scene import IntegratedScene, model_crs_error
+            try:
+                scene = IntegratedScene.resume(self.viewer.iface)
+            except (TypeError, KeyError, ValueError, RuntimeError, OSError) as error:
+                self.status.setText(host_error(error))
+                return
+            if scene is not None:
+                if crs != scene.canvas.mapSettings().crs():
+                    self.status.setText(model_crs_error())
+                    return
+                ve, pivot = scene.controls.record["exaggeration"], scene.controls.record["pivot"]
+        context, terrain, raster_drape = self.context_snapshot
+        selection = self.context_selection
         from dataclasses import replace
+        if integrated and not selection.vectors and scene is None:
+            from ..qgis_plugin.integrated_scene_project import drillhole_color_fields, drillhole_layers
+            from ..qgis_plugin.scene_context import vector_context
+
+            detected, snapshots, skipped = [], [], []
+            for layer in list(drillhole_layers(QgsProject.instance()))[:8]:
+                for field in (*drillhole_color_fields(layer), ""):
+                    try:
+                        snapshot = vector_context(layer, crs, field=field, category="drillholes")
+                    except (ValueError, RuntimeError):
+                        continue
+                    snapshots.append(snapshot)
+                    detected.append((layer.id(), field, ""))
+                    break
+                else:
+                    skipped.append(layer.name())
+            selection = replace(selection, vectors=tuple(detected))
+            context = tuple(snapshots)
+        drape = raster_drape if raster_drape is not None else self.drape
         state = replace(self.viewer.color_state(key), opacity=opacity)
         self.viewer.publish_color_state(state)
         if self.viewer.property.currentData() == key:
@@ -523,15 +621,10 @@ class Inversion3DDialog(QDialog):
             self.viewer.opacity.setValue(round(opacity*100))
             self.viewer.opacity.blockSignals(False)
         section_z = None
-        section_limits = None
         if self.section.isChecked():
             section_z = self.viewer.level.value()
             if self.viewer.mode.currentIndex() == 0:
                 section_z = model.bounds[1, 2]-section_z
-            section_layer = self.viewer.layers.get("xy")
-            if section_layer and section_layer.customProperty("TerraWorkbench/property") == key:
-                renderer = section_layer.renderer()
-                section_limits = (renderer.classificationMin(), renderer.classificationMax())
         # Leave room for SQLite's journal suffix in deep Windows workspaces.
         # write_scene still rejects an existing destination or staging file.
         path = self.viewer.output / ("scene-"+uuid.uuid4().hex[:16]+".gpkg")
@@ -539,16 +632,11 @@ class Inversion3DDialog(QDialog):
         self.status.setText(translate("Building 3D scene…"))
 
         def work(task):
-            scene = build_scene(model, key, kind, levels, cancel=task.isCanceled, **options)
-            record = write_scene(scene, model, path, exaggeration=ve, section_z=section_z,
-                                 section_limits=section_limits, cancel=task.isCanceled)
-            record["controls"] = dict(options,voxel_size=size)
-            record["color_state"] = state
-            record["section_limits"] = state.limits
-            record["display_thresholds"] = list(levels)
-            if kind != "surfaces":
-                record["selection_threshold"] = levels[0]
-            return record
+            return build_display_record(
+                model, key, kind, levels, path, context=context, terrain=terrain, drape=drape,
+                vertical_axis=vertical_axis, exaggeration=ve, pivot=pivot, section_z=section_z,
+                controls=dict(options, voxel_size=size), cancel=task.isCanceled,
+            )
 
         def finished(error, record=None):
             if self.task is not task:
@@ -563,6 +651,24 @@ class Inversion3DDialog(QDialog):
                 return
             try:
                 record["color_state"] = self.viewer.color_state(record["property"])
+                if integrated and record["color_state"].ramp != "custom":
+                    scale = record["color_state"]
+                    valid_levels = [level for level in levels if level > 0 or not scale.logarithmic]
+                    if valid_levels:
+                        low, high = scale.limits
+                        record["color_state"] = scale.with_limits((min(low, *valid_levels), max(high, *valid_levels)))
+                record["section_limits"] = record["color_state"].limits
+                if integrated:
+                    from .integrated_scene import IntegratedScene
+                    panel = IntegratedScene.add_result(self.viewer.iface, model, record, self.viewer.path,
+                                                       selection, manifest=getattr(self.viewer, "manifest", None))
+                    if scene is None and not self.context_selection.vectors and skipped:
+                        panel.status.setText(text("Context layers skipped", "Capas de contexto omitidas",
+                                                  "Camadas de contexto ignoradas") + " · " + ", ".join(skipped))
+                    self.status.setText(text("Added to the integrated scene.", "Añadido a la escena integrada.",
+                                             "Adicionado à cena integrada."))
+                    return
+                record["theme"] = reuse.tw_legend.controls.theme.currentData() if reuse is not None else "dark"
                 record["terrain_opacity"] = reuse.tw_legend.controls.terrain_opacity.value()/100 if reuse is not None else .45
                 group = next((item for item in self.viewer.group.findGroups()
                               if item.customProperty("TerraWorkbench/sceneGroup", False)
@@ -595,6 +701,10 @@ class Inversion3DDialog(QDialog):
                     if record["property"] == controls.record["property"]:
                         record["section_limits"] = controls.record.get("section_limits")
                     controls.record = record
+                    controls.sections.set_initial_elevation()
+                    controls.terrain_opacity.setEnabled(any(
+                        layer.customProperty("TerraWorkbench/scenePart") == "terrain" for layer in layers
+                    ))
                     controls.threshold_label.setText(
                         ("≥ " if record.get("selection_threshold") is not None else "")+
                         ", ".join(format_display(value, trailing=False) for value in record["display_thresholds"])+f" {record['units']}")
@@ -602,15 +712,14 @@ class Inversion3DDialog(QDialog):
                     for key,check in controls.visibility.items():
                         present = any(layer.customProperty("TerraWorkbench/scenePart") == key for layer in layers)
                         check.blockSignals(True)
-                        check.setChecked((present or check.isChecked()) if key == "section" else
-                                         present and (check.isChecked() if key in old_parts else True))
-                        check.setEnabled(present or key == "section")
-                        check.setToolTip(translate("Choose this representation to generate its layer") if not present and key != "section" else "")
+                        check.setChecked(present and (check.isChecked() if key in old_parts else True))
+                        check.setEnabled(present)
+                        check.setToolTip(translate("Choose this representation to generate its layer") if not present else "")
                         check.blockSignals(False)
                     controls.update_opacity()
                     if record["exaggeration"] != controls.exaggeration.value():
                         controls.update_exaggeration()
-                    controls.update_visibility()
+                    controls.sections.refresh()
                     from ..qgis_plugin.inversion_scene import retire_scene_layers
                     retire_scene_layers(reuse, old)
                 sampling = record["sampling"]
@@ -642,6 +751,9 @@ class Inversion3DDialog(QDialog):
                 self.viewer.iface.closeMapCanvas3D(name)
         self.canvases.clear()
         self.close()
+        # Reloading the viewer replaces this dialog. The dock otherwise
+        # retains the hidden child and its previous model indefinitely.
+        self.deleteLater()
 
     def eventFilter(self, watched, event):
         if watched is self.viewer.iface.mainWindow() and event.type() == QEvent.Close:

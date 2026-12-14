@@ -244,8 +244,9 @@ def check_packaged_guides(reader, network, folder):
     expected = sorted(p.relative_to(source_guides) for p in source_guides.rglob("*.md"))
     assert len(expected) > 40
     assert sorted(p.relative_to(packaged_guides) for p in packaged_guides.rglob("*.md")) == expected
-    assert (packaged_guides / "assets/transect/qgis-linked-en.png").is_file()
-    assert (packaged_guides / "assets/potential_structure/walkthrough-links-en.png").is_file()
+    assert (packaged_guides / "assets/transect/example/A/viewer_manifest.json").is_file()
+    assert (packaged_guides / "assets/potential_structure/walkthrough-lines.json").is_file()
+    assert not any(p.suffix.lower() in {".png", ".jpg", ".jpeg"} for p in (ROOT / "docs").rglob("*"))
     reader.hide()
     with patch.object(full_manual.QDesktopServices, "openUrl") as opened:
         for relative in expected:
@@ -255,6 +256,11 @@ def check_packaged_guides(reader, network, folder):
         reader.load_document(ROOT / "docs/manuals/_meta/coverage.json")
         assert json.loads(reader.browser.toPlainText())
         opened.assert_not_called()
+    with patch.object(full_manual.QDesktopServices, "openUrl") as opened:
+        reader.load_document(ROOT / "docs/manuals/en/README.md")
+        old_catalogue = "../../reference/catalogues/qgis_en.md"
+        reader.open_link(QUrl(old_catalogue))
+        assert opened.call_args.args[0].toString() == PUBLIC_DOCS_BASE_URL + "docs/reference/catalogues/en/qgis.md"
     print(f"All {len(expected)} Markdown guides opened from the ZIP")
 
     browser = reader.browser

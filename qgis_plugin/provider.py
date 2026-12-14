@@ -9,6 +9,7 @@ from .metadata_utils import plugin_version
 from ..algorithms.survey_job import SurveyJobAlgorithm
 from ..algorithms.directional_dwt import DirectionalDwtAlgorithm
 from ..algorithms.campaign_layout import CreateCampaignLayoutAlgorithm, ExportCampaignLayoutAlgorithm
+from ..algorithms.map_sheet import ExportMagnetogramAlgorithm, ExportMapSheetAlgorithm
 from ..algorithms.source_depth import EulerLayerAlgorithm, SpiLayerAlgorithm, WernerLayerAlgorithm
 from ..algorithms.potential_structure import ConnectWormsAlgorithm
 from ..algorithms.inversion_viewer import LoadInversionResultAlgorithm
@@ -212,6 +213,8 @@ class TerraWorkbenchProvider(QgsProcessingProvider):
         self.addAlgorithm(SpiLayerAlgorithm())
         self.addAlgorithm(CreateCampaignLayoutAlgorithm())
         self.addAlgorithm(ExportCampaignLayoutAlgorithm())
+        self.addAlgorithm(ExportMapSheetAlgorithm())
+        self.addAlgorithm(ExportMagnetogramAlgorithm())
         self.addAlgorithm(MagneticSusceptibilityInversionAlgorithm())
         self.addAlgorithm(MagneticVectorInversionAlgorithm())
         self.addAlgorithm(JointGravityMagneticInversionAlgorithm())

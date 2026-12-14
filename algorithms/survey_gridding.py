@@ -44,6 +44,7 @@ from ..qgis_plugin.processing_history import attach
 from ..terraworkbench_core.provenance import sidecar, workspace_document
 from ..terraworkbench_core.gridding_parameters import AUTOMATIC_BLANKING, BLANKING_PARAMETERS, METHOD_PARAMETERS
 from ..terraworkbench_core.survey_store import SurveyStore
+from ..terraworkbench_core.survey_metadata_date import survey_metadata_date
 from ..compat.basic_processing import ThinPlateGridder
 from ..terraworkbench_core.gridding_methods import (
     DistanceGridder,
@@ -91,10 +92,11 @@ class SurveyStoreGridSource:
         self.filters = descriptor["filters"]
         self.versions = descriptor["versions"]
         self.date_field = descriptor.get("date_field")
-        self.rows = next((row["rows"] for row in self.store.databases()
-                          if row["id"] == self.database), 0)
+        database = next((row for row in self.store.databases() if row["id"] == self.database), {})
+        self.rows = database.get("rows", 0)
         if not self.rows:
             raise ValueError("The survey database has no observations.")
+        self.metadata = json.loads(database["metadata"])
 
     def sourceCrs(self):
         return self.crs
@@ -767,6 +769,8 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
         if dated:
             dataset.SetMetadataItem("SURVEY_START", min(dated).isoformat())
             dataset.SetMetadataItem("SURVEY_END", max(dated).isoformat())
+        elif isinstance(source, SurveyStoreGridSource) and (day := survey_metadata_date(None, source.metadata)):
+            dataset.SetMetadataItem("TW_SURVEY_DATE", day.isoformat())
         if line_spacing is not None:
             dataset.SetMetadataItem("FLIGHT_LINE_SPACING", str(line_spacing))
         if tps is not None:

@@ -74,6 +74,27 @@ def gdb_dotnet_ready():
     return dotnet_root(dependency_directory() / "_gx_runtime") is not None
 
 
+def managed_conversion_runtime(parent, *, confirm=True):
+    """Use the same Connector, Seequent ID and redistributable flow for GX files."""
+    from pathlib import Path
+
+    from ..qgis_plugin.geosoft_runtime import GeosoftRuntime
+
+    if not check_gdb_connector(parent):
+        return None
+    package, redist = gdb_support_state()
+    if package and redist and gdb_dotnet_ready():
+        if confirm and not confirm_gx_conversion(parent):
+            return None
+    elif prepare_gdb_support(parent):
+        package, redist = gdb_support_state()
+    else:
+        return None
+    if package and redist and gdb_dotnet_ready():
+        return GeosoftRuntime(dependency_directory(), None, Path(python_command()), standalone=True, redist=redist)
+    return None
+
+
 def confirm_gx_conversion(parent=None, *, prepare=False, runtime_missing=True, dotnet_missing=False, package_missing=True):
     """Show the factual Seequent notice until the user chooses not to see it."""
     settings = QSettings()

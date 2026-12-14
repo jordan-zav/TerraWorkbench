@@ -214,6 +214,8 @@ def load_inversion_result(path, manifest=None):
     for name, keys, unit in (
         ("density", ("density_contrast_g_cm3", "density", "density_active", "gravity"), "g/cm3"),
         ("susceptibility", ("susceptibility_si", "susceptibility", "susceptibility_active"), "SI"),
+        ("resistivity", ("resistivity_ohm_m", "resistivity"), "ohm·m"),
+        ("conductivity", ("conductivity_s_m", "conductivity"), "S/m"),
     ):
         key = next((key for key in keys if key in arrays), None)
         if key:
@@ -284,10 +286,14 @@ def inversion_review(model, folder):
     ):
         wrms = solver.get("weighted_rms" + ("_" + name if name else ""),
                           metadata.get(fallback, metadata.get("weighted_rms") if not name else None))
-        if wrms is None and not name and data is not None:
-            wrms = data["wrms"]
         if isinstance(wrms, (int, float)) and np.isfinite(wrms):
             fits.append((name, wrms, wrms**2, 1.0 if name else target))
+    if not fits and data is not None and data["wrms"] is not None:
+        # Joint reports already identify each survey. The first fit file cannot
+        # supply an aggregate residual for those surveys.
+        wrms = data["wrms"]
+        if np.isfinite(wrms):
+            fits.append(("", wrms, wrms**2, target))
     target_met = solver.get("target_reached", solver.get("unit_weighted_rms_met"))
     if target_met is None and fits and all(row[3] is not None for row in fits):
         target_met = all(chi <= goal for _, _, chi, goal in fits)
@@ -394,19 +400,30 @@ def default_color_limits(key, values, *, logarithmic=False):
     return property_color_limits(key, limits=np.percentile(finite, [2, 98]))
 
 
-def display_ticks(low, high, count=5):
-    """Round interior physical ticks (1, 2, 5 steps), excluding raw endpoints."""
+def display_ticks(low, high, count=5, *, match_count=True):
+    """Round physical ticks to convenient steps within the requested range."""
     if not np.isfinite([low, high]).all() or high <= low or count < 2:
         raise ValueError("Invalid tick range")
     step = (high-low)/(count-1)
     power = 10.**np.floor(np.log10(step))
-    step = min((1., 2., 4., 5., 10.), key=lambda v: abs(np.log(v/(step/power))))*power
-    first = np.ceil(low/step-1e-12)*step
-    return [float(round(v/step)*step) for v in np.arange(first, high+step*1e-9, step)]
+    def tick_indices(interval):
+        return int(np.ceil(low / interval - 1e-12)), int(np.floor(high / interval + 1e-12))
+
+    def score(interval):
+        first, last = tick_indices(interval)
+        count_error = abs(last - first + 1 - count) if match_count else 0
+        return count_error, abs(np.log(interval / step))
+
+    interval = min((v * power for v in (1., 2., 2.5, 4., 5., 10.)), key=score)
+    first, last = tick_indices(interval)
+    return [index * float(interval) for index in range(first, last + 1)]
 
 
 SEQUENTIAL_COLORS = ("#440154", "#3b528b", "#21918c", "#5ec962", "#fde725")
 DIVERGING_COLORS = ("#2166ac", "#67a9cf", "#f7f7f7", "#ef8a62", "#b2182b")
+ELECTRICAL_COLORS = ("#311047", "#642881", "#a556b2", "#d886d6", "#ffdae9")
+DEFAULT_RAMPS = {"density": "diverging", "x": "diverging", "y": "diverging", "z": "diverging",
+                 "resistivity": "electrical", "conductivity": "electrical"}
 # An optional rainbow, never the initial model presentation.
 RAINBOW_COLORS = (
     "#0000ff", "#0055ff", "#007fff", "#00aaff", "#00d4ff", "#00e9ff", "#00ffff",
@@ -439,7 +456,7 @@ class ColorState:
         if self.property == "density" and self.ramp == "diverging":
             low, high = property_color_limits("x", limits=(low, high))
         object.__setattr__(self, "limits", (low, high))
-        if self.ramp not in ("sequential", "diverging", "classic", "custom"):
+        if self.ramp not in ("sequential", "diverging", "electrical", "classic", "custom"):
             raise ValueError("Invalid color ramp")
         if not np.isfinite(self.opacity) or not 0 <= self.opacity <= 1:
             raise ValueError("Invalid opacity")
@@ -462,7 +479,7 @@ class ColorState:
             raise ValueError("Log scale requires positive amplitudes")
         resolved = default_color_limits(key, finite, logarithmic=logarithmic) if limits is None else limits
         return cls(key, property_color_limits(key, limits=resolved),
-                   ramp or ("diverging" if key in ("x", "y", "z", "density") else "sequential"),
+                   ramp or DEFAULT_RAMPS.get(key, "sequential"),
                    logarithmic, opacity)
 
     def with_limits(self, limits):
@@ -491,7 +508,7 @@ class ColorState:
         """Hex colors for the common palette or externally supplied stops."""
         return tuple(s[1] for s in self.stops) if self.stops else {
             "sequential": SEQUENTIAL_COLORS, "diverging": DIVERGING_COLORS,
-            "classic": RAINBOW_COLORS, "custom": SEQUENTIAL_COLORS}[self.ramp]
+            "electrical": ELECTRICAL_COLORS, "classic": RAINBOW_COLORS, "custom": SEQUENTIAL_COLORS}[self.ramp]
 
     @classmethod
     def from_shader(cls, key, limits, stops, *, discrete=False, logarithmic=False, opacity=1.):
@@ -721,18 +738,57 @@ def _recorded_fit(path, xyz, observed, predicted, sigma, crs=""):
     return result
 
 
-def load_fit_diagnostics(folder, *, model_crs=""):
+_JOINT_FIT_COLUMNS = {"gravity": "gravity_predicted", "magnetics": "magnetic_predicted"}
+_PROJECTED_POSITIVE_UP = "projected metres; positive-up z"
+
+
+def _legacy_joint_fit_crs(path, result, run):
+    """Recognize a Processing fit using its run format, predictions and mesh footprint."""
+    survey = path.name.removesuffix("_observed_predicted_residual.csv")
+    prediction_key = _JOINT_FIT_COLUMNS.get(survey)
+    model = path.parent / "joint_inversion_model.npz"
+    crs = run.get("crs", "")
+    if (prediction_key is None or not model.is_file() or not isinstance(crs, str) or not crs
+            or run.get("schema") != "terraworkbench-inversion-viewer-1"
+            or run.get("kind") != "joint" or run.get("coordinates") != _PROJECTED_POSITIVE_UP):
+        return ""
+    with np.load(model, allow_pickle=False) as archive:
+        if not {prediction_key, "cell_centers", "cell_widths"} <= set(archive.files):
+            return ""
+        prediction = archive[prediction_key]
+        # NumPy wrote the CSV values with enough digits to recover their source dtype.
+        csv_prediction = result["predicted"]
+        if np.issubdtype(prediction.dtype, np.floating):
+            csv_prediction = csv_prediction.astype(prediction.dtype)
+        if not np.array_equal(prediction, csv_prediction):
+            return ""
+        centers, widths = archive["cell_centers"], archive["cell_widths"]
+        if centers.ndim != 2 or centers.shape[1] != 3 or widths.shape != centers.shape or not len(centers):
+            return ""
+        centers, widths = centers[:, :2], widths[:, :2]
+        lower, upper = (centers - widths/2).min(axis=0), (centers + widths/2).max(axis=0)
+    xy = result["xyz"][:, :2]
+    return crs if np.all((xy >= lower) & (xy <= upper)) else ""
+
+
+def load_fit_diagnostics(folder, *, model_crs="", survey=None):
     """Read saved fit.npz, self-contained model NPZ or CSV; never run a solver.
 
     Prefer predicted_total; predicted_residual requires the recorded regional.
     Missing fit data returns None, while malformed recorded arrays raise errors.
+    Select "gravity" or "magnetics" to read only that joint Processing fit.
     """
     import csv
     folder = Path(folder)
-    manifest = folder / "viewer_manifest.json"
-    if not model_crs and manifest.is_file():
-        model_crs = json.loads(manifest.read_text(encoding="utf-8")).get("crs", "")
-    for path in [folder/name for name in ("fit.npz", "inversion_model.npz", "joint_inversion_model.npz", "model.npz")]:
+    if survey is not None and survey not in _JOINT_FIT_COLUMNS:
+        raise ValueError("Joint fit survey must be gravity or magnetics")
+    manifest = next((folder / name for name in ("viewer_manifest.json", "run.json")
+                     if (folder / name).is_file()), None)
+    run = json.loads(manifest.read_text(encoding="utf-8-sig")) if manifest is not None else {}
+    model_crs = model_crs or run.get("crs", "")
+    npz_names = () if survey is not None else ("fit.npz", "inversion_model.npz", "joint_inversion_model.npz", "model.npz")
+    for name in npz_names:
+        path = folder / name
         if not path.is_file():
             continue
         with np.load(path, allow_pickle=False) as archive:
@@ -743,18 +799,35 @@ def load_fit_diagnostics(folder, *, model_crs=""):
                 predicted = archive["predicted_residual"]+archive["regional"]
             if predicted is not None:
                 sigma = next((archive[key] for key in ("standard_deviation", "sigma") if key in archive), None)
+                legacy_csv = folder / "observed_predicted_residual.csv"
+                if sigma is None and path.name == "inversion_model.npz" and legacy_csv.is_file():
+                    with legacy_csv.open(encoding="utf-8-sig", newline="") as stream:
+                        reader = csv.DictReader(stream)
+                        columns = ("x", "y", "z", "observed", "predicted", "standard_deviation")
+                        if set(columns) <= set(reader.fieldnames or ()):
+                            try:
+                                fit_rows = np.array([[row[key] for key in columns] for row in reader], dtype=float)
+                            except (TypeError, ValueError):
+                                fit_rows = np.empty((0, len(columns)))
+                            samples = np.column_stack((archive["xyz"], archive["observed"], predicted))
+                            if fit_rows.ndim == 2 and np.array_equal(fit_rows[:, :-1], samples):
+                                sigma = fit_rows[:, -1]
                 # Standalone historical fits can use local coordinates even when the
                 # model is georeferenced. Never infer a translation from magnitudes.
                 crs = model_crs if {"cell_centers", "cell_widths", "active"} <= set(archive.files) else ""
                 if "crs" in archive:
                     crs = str(archive["crs"].item())
                 result = _recorded_fit(path, archive["xyz"], archive["observed"], predicted, sigma, crs)
-                result["crs_declared"] = bool(crs)
+                result["crs_declared"] = result["frame_declared"]
                 for key in ("observation_id", "line"):
                     if key in archive:
                         result[key] = np.array(archive[key], copy=True).astype(str)
                 return result
-    for path in sorted(folder.glob("*.csv")):
+    csv_paths = (sorted(folder.glob("*.csv")) if survey is None else
+                 [folder / f"{survey}_observed_predicted_residual.csv"])
+    for path in csv_paths:
+        if not path.is_file():
+            continue
         with path.open(encoding="utf-8-sig", newline="") as stream:
             reader = csv.DictReader(stream)
             fields = set(reader.fieldnames or ())
@@ -765,16 +838,28 @@ def load_fit_diagnostics(folder, *, model_crs=""):
         declared_crs = {r["crs"] for r in records} if "crs" in fields else set()
         if len(declared_crs) > 1:
             raise ValueError("Recorded fit CSV has mixed CRS")
-        csv_crs = next(iter(declared_crs), "")
+        csv_crs = next(iter(declared_crs), "") or ""
+        columns = path.with_suffix(".columns.json")
+        if columns.is_file():
+            metadata = json.loads(columns.read_text(encoding="utf-8-sig"))
+            sidecar_crs = metadata.get("crs", "")
+            if not isinstance(sidecar_crs, str):
+                raise ValueError("Invalid fit CRS in column metadata")
+            if csv_crs and sidecar_crs and csv_crs != sidecar_crs:
+                require_metric_crs(csv_crs, sidecar_crs)
+            csv_crs = csv_crs or sidecar_crs
+        sigma_key = next((key for key in ("standard_deviation", "sigma") if key in fields), None)
         result = _recorded_fit(path, [[r[k] for k in ("x","y","z")] for r in records],
                                [r["observed"] for r in records], [r[prediction] for r in records],
-                               [r["sigma"] for r in records] if "sigma" in fields else None,
-                               csv_crs or model_crs)
+                               [r[sigma_key] for r in records] if sigma_key else None,
+                               csv_crs)
         for key in ("observation_id", "line"):
             if key in fields:
                 result[key] = np.asarray([r[key] for r in records])
-        # Legacy CSV display can inherit the model CRS; a transect may not.
-        result["crs_declared"] = bool(csv_crs or (folder / "fit_frame.json").is_file())
+        result["crs_declared"] = result["frame_declared"]
+        if not result["crs_declared"]:
+            inferred = _legacy_joint_fit_crs(path, result, run)
+            result.update(crs=inferred or model_crs, crs_inferred=bool(inferred))
         return result
     return None
 
@@ -803,8 +888,10 @@ def transect_fit(model, fit, polyline, tolerance, *, line=None):
     """
     if fit is None:
         raise ValueError("Data fit unavailable")
-    if fit.get("crs_declared") is False:
-        raise ValueError("Recorded fit coordinate CRS/frame required for transect")
+    if fit.get("crs_declared") is False and not fit.get("crs_inferred"):
+        source = fit.get("source_file", "Fit CSV")
+        raise ValueError(f"{source}: Recorded fit coordinate CRS/frame required for transect. "
+                         "Specify the survey CRS in the CSV crs column or its .columns.json metadata.")
     require_metric_crs(model.crs, fit.get("crs", ""))
     vertices = np.asarray(polyline, dtype=float)
     if (vertices.ndim != 2 or vertices.shape[1] != 2 or len(vertices) < 2

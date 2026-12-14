@@ -5,10 +5,10 @@
 ## Descarga los datos y empieza
 
 1. **Hydraulic.** Abre el [visor de datos geofísicos de NRCan (Seequent DAP)](https://geophysical-data.canada.ca/Portal/Search) y busca **Hydraulic**, proyecto **413**, parte **6**. En el visor elige **GDB Point Data – Final** para obtener **BC_2004_G_Hydraulic - GDB Point Data - Final.gdb**. La ficha de catálogo identifica el levantamiento. Los archivos numéricos se obtienen en el visor.
-2. Sigue la [exportación GX y preparación de los CSV](../../datasets/nrcan_hydraulic.es.md) para generar **Hydraulic.csv** y **Hydraulic-1Hz.csv**. Crea un proyecto de levantamiento en TerraWorkbench e importa **Hydraulic.csv** en el paso 1.
-3. **Comparación Tellus A9.** [Descarga el ZIP XYZ](https://gsi.geodata.gov.ie/downloads/Geophysics/Data/GSI_Tellus_A9_RAD_DATA_2022.zip) y las [grillas oficiales](https://gsi.geodata.gov.ie/downloads/Geophysics/Data/GSI_Tellus_A9_RAD_GRIDS_2022.zip). Abre **RAD_A9_2022_WEB.XYZ** como **secciones Geosoft XYZ** en EPSG:2157, según las [instrucciones de importación de Tellus](../../datasets/gsi_tellus_a9.es.md); usa las grillas oficiales en la comparación.
+2. Sigue la [exportación GX y preparación de los CSV](../../datasets/es/nrcan_hydraulic.md) para generar **Hydraulic.csv** y **Hydraulic-1Hz.csv**. Crea un proyecto de levantamiento en TerraWorkbench e importa **Hydraulic.csv** en el paso 1.
+3. **Comparación Tellus A9.** [Descarga el ZIP XYZ](https://gsi.geodata.gov.ie/downloads/Geophysics/Data/GSI_Tellus_A9_RAD_DATA_2022.zip) y las [grillas oficiales](https://gsi.geodata.gov.ie/downloads/Geophysics/Data/GSI_Tellus_A9_RAD_GRIDS_2022.zip). Abre **RAD_A9_2022_WEB.XYZ** como **secciones Geosoft XYZ** en EPSG:2157, según las [instrucciones de importación de Tellus](../../datasets/es/gsi_tellus_a9.md); usa las grillas oficiales en la comparación.
 
-Sigue el levantamiento Hydraulic de NRCan desde las ventanas instrumentales hasta el mapa conectado K–eTh–eU. Las capturas de QGIS 3.44.12 usan el levantamiento real. Descarga la GDB original y prepara ambos CSV antes de empezar. [Datos de Hydraulic y preparación](../../datasets/nrcan_hydraulic.es.md#download-and-prepare-hydraulic-radiometry) · [Referencia Tellus A9](../../datasets/gsi_tellus_a9.es.md)
+Sigue el levantamiento Hydraulic de NRCan desde las ventanas instrumentales hasta el mapa conectado K–eTh–eU. Las capturas de QGIS 3.44.12 usan el levantamiento real. Descarga la GDB original y prepara ambos CSV antes de empezar. [Datos de Hydraulic y preparación](../../datasets/es/nrcan_hydraulic.md#download-and-prepare-hydraulic-radiometry) · [Referencia Tellus A9](../../datasets/es/gsi_tellus_a9.md)
 
 ## 1. Importar la navegación y las observaciones gamma
 
@@ -86,7 +86,7 @@ Importa **Hydraulic-1Hz.csv** como otra base con las mismas unidades, roles y CR
 
 ![Sensibilidades de concentración y tasa de dosis](../images/hydraulic-visual-es-03-concentration.png)
 
-**Vas bien si…** K/eU/eTh calibrados alcanzan **r = 0,9959 / 0,9965 / 0,9954** frente a **F_POT / F_URA / F_THO** en **12 548** pares. La dosis se expresa en nGy/h. El acuerdo corresponde al radón suministrado y a la receta narrativa de **110 m**. [DB413TR y datos Hydraulic](../../datasets/nrcan_hydraulic.es.md#download-and-prepare-hydraulic-radiometry) · [IAEA-TECDOC-1363, capítulo 5](https://www-pub.iaea.org/MTCD/Publications/PDF/te_1363_web.pdf)
+**Vas bien si…** K/eU/eTh calibrados alcanzan **r = 0,9959 / 0,9965 / 0,9954** frente a **F_POT / F_URA / F_THO** en **12 548** pares. La dosis se expresa en nGy/h. El acuerdo corresponde al radón suministrado y a la receta narrativa de **110 m**. [DB413TR y datos Hydraulic](../../datasets/es/nrcan_hydraulic.md#download-and-prepare-hydraulic-radiometry) · [IAEA-TECDOC-1363, capítulo 5](https://www-pub.iaea.org/MTCD/Publications/PDF/te_1363_web.pdf)
 
 **Si ves esto, revisa…** Para correcciones muy grandes, verifica m, ms y cps y la referencia de **110 m**. **BALT** y **BARO** son altitudes. El modo de presión medida requiere una observación de presión. El detector ascendente requiere calibración de la aeronave.
 
@@ -107,7 +107,7 @@ Añade **Razones de radioelementos** después de concentraciones y vincula K, eU
 
 **Si ves esto, revisa…** Inspecciona denominadores cercanos a cero y cómo cambia el soporte. El archivo usa cero para razones rechazadas y TerraWorkbench deja celdas vacías por defecto. Coteja máscaras equivalentes y registra ambas recetas.
 
-## 5. Suavizar en línea y grillar cada elemento
+## 5. Suavizar a lo largo de las líneas e interpolar cada elemento
 
 Añade **Interpolar todo el levantamiento** y selecciona una concentración. Aplica **Hann** en línea antes de interpolar para controlar el aliasing según [IAEA §7.3](https://www-pub.iaea.org/MTCD/Publications/PDF/te_1363_web.pdf). Coteja con el filtro en **Ninguno**. Repite con K, eU y eTh según corresponda. **IDW** permite revisar rápidamente el soporte con un radio finito. Usa una distancia de blanqueo positiva para **Mínima curvatura**.
 
@@ -146,6 +146,6 @@ En el mismo trabajo, agrega **Nivelar con controles aceptados** para cada elemen
 
 ### Cotejar con Tellus A9
 
-El archivo A9 tiene **251 233** muestras en **EPSG:2157**. Usa las concentraciones publicadas **C_POT_DLU**, **C_THO_DLU** y **C_URA_DLU** para evaluar la interpolación con independencia de la corrección instrumental. IDW en los centros oficiales de **50 m** obtiene **r = 0,9903 / 0,9924 / 0,9979** para K / eTh / eU. La figura muestra ambos ternarios sobre el mismo soporte con cotas físicas derivadas del P2–P98 de las grillas oficiales. En **Imagen ternaria — K/eTh/eU**, indica **0,585–2,018 %**, **2,558–10,733 ppm** y **0,328–1,472 ppm** en orden K, eTh, eU para aproximar ese realce. [Descarga, cortes de altura y licencia de Tellus A9](../../datasets/gsi_tellus_a9.es.md)
+El archivo A9 tiene **251 233** muestras en **EPSG:2157**. Usa las concentraciones publicadas **C_POT_DLU**, **C_THO_DLU** y **C_URA_DLU** para evaluar la interpolación con independencia de la corrección instrumental. IDW en los centros oficiales de **50 m** obtiene **r = 0,9903 / 0,9924 / 0,9979** para K / eTh / eU. La figura muestra ambos ternarios sobre el mismo soporte con cotas físicas derivadas del P2–P98 de las grillas oficiales. En **Imagen ternaria — K/eTh/eU**, indica **0,585–2,018 %**, **2,558–10,733 ppm** y **0,328–1,472 ppm** en orden K, eTh, eU para aproximar ese realce. [Descarga, cortes de altura y licencia de Tellus A9](../../datasets/es/gsi_tellus_a9.md)
 
 ![Ternarios Tellus de las grillas oficiales y del IDW de concentraciones finales](../images/tellus-ternary-comparison.png)

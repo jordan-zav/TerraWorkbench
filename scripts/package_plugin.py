@@ -31,20 +31,11 @@ REQUIRED_METADATA = (
 
 PLUGIN_FILES = (
     "docs/validation/measured_gradiometry_inventory.md",
-    "docs/guides/images/potential-forward-desktop-en.png",
-    "docs/guides/images/potential-forward-desktop-es.png",
-    "docs/guides/images/potential-forward-desktop-pt.png",
-    "docs/guides/images/potential-forward-qgis-en.png",
-    "docs/guides/images/potential-forward-qgis-es.png",
-    "docs/guides/images/potential-forward-qgis-pt.png",
     "docs/guides/assets/potential_structure/walkthrough-lines.json",
     "docs/guides/assets/potential_structure/walkthrough-werner.tif",
     "docs/guides/assets/potential_structure/walkthrough-profile.json",
     "terraworkbench_core/potential_forward.py",
     "ui/potential_forward_editor.py",
-    "docs/guides/potential_forward_en.md",
-    "docs/guides/potential_forward_es.md",
-    "docs/guides/potential_forward_pt.md",
     "algorithms/potential_structure.py",
     "terraworkbench_core/worms.py",
     "terraworkbench_core/depth_robustness.py",
@@ -64,8 +55,71 @@ PLUGIN_FILES = (
     "ui/channel_operation_dialog.py",
     "ui/channel_histogram_dialog.py",
     "ui/inversion_3d.py",
+    "ui/integrated_scene.py",
+    "ui/scene_view_tools.py",
+    "ui/scene_animation.py",
+    "ui/scene_drop_dialog.py",
+    "ui/scene_dem_dialog.py",
+    "ui/scene_element_style.py",
+    "ui/scene_layer_elevation.py",
+    "ui/scene_map_dialog.py",
+    "ui/scene_map_edit.py",
+    "ui/scene_map_style.py",
+    "ui/scene_panel_actions.py",
+    "ui/scene_portable_export.py",
+    "ui/scene_point_export.py",
+    "ui/scene_flight.py",
+    "ui/scene_interpretation.py",
+    "ui/scene_terrain_cut.py",
+    "ui/survey_dem_dialog.py",
+    "ui/survey_dem_report.py",
+    "assets/runtime/scene_viewer.html",
+    "ui/inversion_3d_context.py",
+    "ui/inversion_3d_export.py",
+    "ui/drillhole_plugins.py",
+    "ui/update_dialog.py",
+    "qgis_plugin/plugin_catalog.py",
+    "qgis_plugin/update_check.py",
+    "qgis_plugin/update_release.py",
     "qgis_plugin/inversion_scene.py",
+    "qgis_plugin/integrated_scene_project.py",
+    "qgis_plugin/inversion_scene_image.py",
+    "qgis_plugin/inversion_cartography.py",
+    "qgis_plugin/scene_context.py",
+    "qgis_plugin/scene_flight.py",
+    "qgis_plugin/scene_identify.py",
+    "qgis_plugin/survey_dem.py",
+    "qgis_plugin/survey_dem_raster.py",
+    "qgis_plugin/survey_dem_source.py",
+    "qgis_plugin/scene_clip_box.py",
+    "qgis_plugin/scene_drop_import.py",
+    "qgis_plugin/scene_dem.py",
+    "qgis_plugin/scene_drop_gx.py",
+    "qgis_plugin/scene_faults.py",
+    "qgis_plugin/scene_planar.py",
+    "qgis_plugin/scene_point_export.py",
+    "qgis_plugin/scene_texture.py",
+    "qgis_plugin/scene_element_style.py",
+    "qgis_plugin/scene_layer_elevation.py",
+    "qgis_plugin/scene_map_drape.py",
+    "qgis_plugin/scene_map_render.py",
+    "qgis_plugin/scene_raster_kind.py",
+    "qgis_plugin/scene_raster_style.py",
+    "qgis_plugin/scene_vector_z.py",
+    "qgis_plugin/scene_point_scale.py",
+    "qgis_plugin/scene_render_queue.py",
+    "qgis_plugin/scene_session.py",
     "terraworkbench_core/inversion_scene.py",
+    "terraworkbench_core/inversion_cartography.py",
+    "terraworkbench_core/scene_drop_detect.py",
+    "terraworkbench_core/scene_drop_read.py",
+    "terraworkbench_core/scene_export.py",
+    "terraworkbench_core/scene_interpretation.py",
+    "terraworkbench_core/scene_raster_style.py",
+    "terraworkbench_core/survey_dem.py",
+    "terraworkbench_core/inversion_sections.py",
+    "ui/inversion_scene_sections.py",
+    "ui/inversion_section_sheet.py",
     "algorithms/directional_dwt.py",
     "embedded_qpip/diagnostics.py",
     "qgis_plugin/output_transaction.py",
@@ -75,6 +129,12 @@ PLUGIN_FILES = (
     "ui/quantities.py",
     "terraworkbench_core/api.py",
     "terraworkbench_core/api.pyi",
+    "terraworkbench_core/workflow_graph.py",
+    "terraworkbench_core/workflow_report.py",
+    "terraworkbench_core/color_ramps.py",
+    "terraworkbench_core/geophysical_presets.py",
+    "terraworkbench_core/rendering.py",
+    "terraworkbench_core/geodesy_diagram.py",
     "terraworkbench_core/cli.py",
     "terraworkbench_core/__main__.py",
     "terraworkbench_core/py.typed",
@@ -97,6 +157,8 @@ PLUGIN_FILES = (
     "ui/inversion_viewer.py",
     "ui/inversion_transect.py",
     "ui/inversion_review.py",
+    "ui/inversion_weight.py",
+    "ui/numeric_widgets.py",
     "qgis_plugin/inversion_layers.py",
     "qgis_plugin/inversion_viewer_service.py",
     "qgis_plugin/campaign_layout.py",
@@ -119,6 +181,7 @@ PLUGIN_FILES = (
     "ui/_paths.py",
     "ui/live_preview.py",
     "qgis_plugin/georamp.py",
+    "qgis_plugin/quick_plot_options.py",
     "__init__.py",
     "metadata.txt",
     "qgis_plugin/metadata_utils.py",
@@ -172,6 +235,7 @@ PLUGIN_FILES = (
     "ui/process_centre.py",
     "ui/core_job_dialog.py",
     "ui/core_workflow_dialog.py",
+    "ui/core_workflow_graph_dialog.py",
     "ui/core_parameter_form.py",
     "ui/depth_grid_parameter_form.py",
     "ui/raster_stage_review.py",
@@ -187,6 +251,7 @@ PLUGIN_FILES = (
     "ui/dependency_dialog.py",
     "ui/settings_dialog.py",
     "ui/workflow_dock.py",
+    "ui/quick_plot.py",
     "ui/hillshade.py",
     "qgis_plugin/data_import.py",
     "qgis_plugin/geosoft_runtime.py",
@@ -205,12 +270,15 @@ PLUGIN_FILES = (
 )
 
 RUNTIME_DOC_FILES = (
-    "docs/handbook/geofisica_potencial_referencia.md",
-    "docs/handbook/potential_fields_reference_en.md",
-    "docs/handbook/potential_fields_reference_pt.md",
+    "docs/handbook/es/potential_fields_reference.md",
+    "docs/handbook/en/potential_fields_reference.md",
+    "docs/handbook/pt/potential_fields_reference.md",
     "docs/manuals/README.md",
     "docs/manuals/_meta/coverage.json",
     "docs/path_migrations.json",
+    "docs/published_paths_v1.3.1.json",
+    "docs/guides/images/workflow.svg",
+    "docs/guides/images/workflow_stages.svg",
 )
 
 
@@ -225,6 +293,8 @@ EMBEDDED_QPIP_FILES = (
 
 SAMPLE_FILES = (
     "sample_data/workflows/gravity_layer.json",
+    "sample_data/workflows/magnetic_profile_chain.json",
+    "sample_data/workflows/variogram_kriging_chain.json",
     "sample_data/README.md",
     "sample_data/synthetic/manifest.json",
     "sample_data/synthetic/gravity_workflow.csv",
@@ -314,31 +384,36 @@ def runtime_document(relative: str) -> bool:
         or path.parts[:3] == ("docs", "manuals", "assets") and path.suffix == ".svg"
         or path.parts[:2] == ("docs", "guides")
         and path.suffix in (".md", ".txt")
-        or path.parts[:4] == ("docs", "guides", "assets", "potential_structure")
-        and path.suffix == ".png"
         or path.parts[:4] == ("docs", "guides", "assets", "transect")
-        and path.suffix in (".png", ".npz", ".json")
+        and path.suffix in (".npz", ".json")
     )
 
 
-def package_files() -> list[Path]:
+def package_files(*, include_doc_images: bool = True) -> list[Path]:
     # The public source manifest is authoritative, including in a private checkout.
     try:
         from scripts.public_files import read_manifest
     except ModuleNotFoundError:
         from public_files import read_manifest
 
-    return [
-        ROOT / relative
-        for relative in read_manifest(ROOT)
-        if relative in PLUGIN_FILES
-        or relative in SAMPLE_FILES
-        or relative.startswith(("algorithms/", "terraworkbench_core/", "compat/",
-                                "qgis_plugin/", "ui/", "embedded_qpip/", "assets/",
-                                "requirements/"))
-        or runtime_document(relative)
-        or relative == "public_manifest.txt"
-    ]
+    included = []
+    for relative in read_manifest(ROOT):
+        if relative.startswith("docs/"):
+            suffix = PurePosixPath(relative).suffix.lower()
+            if suffix in {".png", ".jpg", ".jpeg", ".gif", ".webp"}:
+                continue
+            if not include_doc_images and suffix in {
+                ".svg", ".svgz", ".tif", ".tiff", ".bmp", ".avif", ".ico",
+            }:
+                continue
+        if (relative in PLUGIN_FILES or relative in SAMPLE_FILES
+                or relative.startswith(("algorithms/", "terraworkbench_core/", "compat/",
+                                        "qgis_plugin/", "ui/", "embedded_qpip/", "assets/",
+                                        "requirements/"))
+                or runtime_document(relative)
+                or relative == "public_manifest.txt"):
+            included.append(ROOT / relative)
+    return included
 
 
 def validate_source() -> list[str]:
@@ -448,7 +523,9 @@ def missing_internal_imports() -> list[str]:
     return errors
 
 
-def validate_archive(archive: Path, expected_version: str) -> list[str]:
+def validate_archive(
+    archive: Path, expected_version: str, *, include_doc_images: bool = True,
+) -> list[str]:
     try:
         from scripts.public_files import content_findings, forbidden_path, read_manifest
     except ModuleNotFoundError:
@@ -458,7 +535,7 @@ def validate_archive(archive: Path, expected_version: str) -> list[str]:
     manifest = set(read_manifest(ROOT))
     expected_entries = {
         str(PurePosixPath(PLUGIN_ID) / source.relative_to(ROOT).as_posix())
-        for source in package_files()
+        for source in package_files(include_doc_images=include_doc_images)
     }
     with ZipFile(archive) as bundle:
         entries = set(bundle.namelist())
@@ -493,7 +570,9 @@ def validate_archive(archive: Path, expected_version: str) -> list[str]:
     return errors
 
 
-def build_archive(output_dir: Path | None = None) -> Path:
+def build_archive(
+    output_dir: Path | None = None, *, include_doc_images: bool = True,
+) -> Path:
     version = current_version()
     output_dir = DIST_DIR if output_dir is None else output_dir
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -502,7 +581,7 @@ def build_archive(output_dir: Path | None = None) -> Path:
         archive.unlink()
 
     with ZipFile(archive, "w", compression=ZIP_DEFLATED, compresslevel=9) as bundle:
-        for source in package_files():
+        for source in package_files(include_doc_images=include_doc_images):
             archive_name = (
                 PurePosixPath(PLUGIN_ID) / source.relative_to(ROOT).as_posix()
             )
@@ -522,6 +601,11 @@ def main() -> None:
     parser.add_argument("--interactive", action="store_true", help="prompt for version")
     parser.add_argument("--version", help="set the package version non-interactively")
     parser.add_argument("--output-dir", type=Path, help="write the ZIP to this directory")
+    parser.add_argument(
+        "--no-doc-images",
+        action="store_true",
+        help="omit all documentation images, including SVG diagrams and guide TIFF files",
+    )
     parser.add_argument(
         "--check-only",
         action="store_true",
@@ -547,8 +631,9 @@ def main() -> None:
     if args.check_only:
         return
 
-    archive = build_archive(args.output_dir)
-    errors = validate_archive(archive, version)
+    include_doc_images = not args.no_doc_images
+    archive = build_archive(args.output_dir, include_doc_images=include_doc_images)
+    errors = validate_archive(archive, version, include_doc_images=include_doc_images)
     if errors:
         archive.unlink(missing_ok=True)
         fail(errors)

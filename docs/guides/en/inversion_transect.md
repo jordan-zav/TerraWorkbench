@@ -32,3 +32,33 @@ The support panel remains unavailable unless the run supplies a transect_support
 For a qualifying fixed linear run, pass the unchanged stochastic_linear_resolution result to save_transect_support with the actual CG tolerance and an explicit fixed_unconstrained_linear declaration. The helper creates the bound record once and refuses to overwrite an existing one. Keep the sensitivity operator, regularization, data standard deviations, beta and model parameter order in the run provenance so the calculation can be reproduced.
 
 The sample screenshots and tests check software behavior. They do not establish geological recovery, field QC or vertical datum correctness of an external input.
+
+## Transect and section sheet from the small gravity run
+
+1. Load the [gravity run](../../manuals/en/15_potential_field_inversion.md) into the QGIS viewer. In **Transect**, enter [[453250, 8646150], [453950, 8646150]] under **Vertices XY (JSON)**. Set tolerance to 50 m and sample spacing to 100 m. Click **Apply**. The eight observations on that line appear in the fit panel with the vertical section.
+
+   ![Gravity data fit and model section along the 700 m trace.](../images/inv-transect-en.png)
+
+   *Gravity data fit and model section along the 700 m trace.*
+
+2. In **Model → View in 3D → Volume sections**, click **Draw curtain on QGIS map**. Add the two vertices of the trace and finish with a right-click. Open **Section sheet**. Use its PNG and CSV export controls in the Volume sections panel to preserve the annotated sheet and physical sampled values.
+
+   ![Section sheet exported from the curtain, with cumulative distance, elevation and the trace inset.](../images/inv-sheet-en.png)
+
+   *Section sheet exported from the curtain, with cumulative distance, elevation and the trace inset.*
+
+## Planes and curtains in the 3D viewer
+
+**View in 3D → Volume sections** provides independent controls for the **Easting**, **Northing** and **Elevation** or **Depth below mesh top** planes. Each slider displays the physical plane coordinate. An active plane can retain the full volume or one side of the plane. Multiple cuts retain the intersection of the chosen sides. The cuts trim isosurface faces and arrow segments. In the voxel-centre representation, the cut acts on each symbol's centre. The cage, terrain and sections retain their own visibility controls.
+
+![Three orthogonal susceptibility planes at Cottonwood](../images/cottonwood-3d-planes-en.png)
+
+**Draw curtain on QGIS map** starts trace digitising. A click adds a vertex, a right-click finishes the trace and Esc cancels it. QGIS transforms the vertices into the projected CRS in metres declared by the model. The curtain follows the bends in the trace and shares the viewer's colour ramp, limits and opacity.
+
+![Cottonwood vertical curtain alongside the isosurfaces](../images/cottonwood-3d-curtain-en.png)
+
+The **Section sheet** shows cumulative projected distance, physical elevation, vertical exaggeration, a colour bar, trace vertices and azimuths measured clockwise from grid north. The inset map locates the trace relative to the mesh. Labels follow the TerraWorkbench language setting. The viewer exports the PNG sheet and a CSV with distance, x, y, z and value columns. The JSON file alongside the CSV records the CRS, units, exaggeration, vertices and azimuths.
+
+![Cottonwood section sheet showing physical elevation and the trace location](../images/cottonwood-3d-section-sheet-en.png)
+
+Sampling is trilinear where neighbouring active centres form a regular local grid. At its boundaries or at changes in cell size, sampling uses the value of the containing cell. MVI directions retain their cell values. Outside the active volume, the PNG uses a hatched background and the CSV leaves the value blank. Vertical exaggeration affects the display, and the CSV retains physical elevations.

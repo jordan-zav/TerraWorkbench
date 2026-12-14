@@ -29,7 +29,7 @@ El solver multinivel tiene un límite predeterminado de 500 000 nodos de trabajo
 | Kriging ordinario | Variograma, vecinos, nugget | Modelo estadístico debe justificarse |
 | Fuentes equivalentes | Profundidad de fuentes y damping | Problema físico regularizado, no interpolación neutra |
 
-Reducir el tamaño de celda puede mejorar la representación visual sin aumentar resolución física. Definir extensión, origen y celda antes de comparar productos. Para una comparación numérica, las dos grillas necesitan exactamente el mismo lattice o un remuestreo documentado.
+Reducir el tamaño de celda puede mejorar la representación visual sin aumentar resolución física. Definir extensión, origen y celda antes de comparar productos. Para una comparación numérica, las dos grillas necesitan exactamente la misma retícula de muestreo o un remuestreo documentado.
 
 ## Gridding de líneas de vuelo
 
@@ -53,7 +53,7 @@ Se usa después de correcciones principales y nivelación de cruces, para tratar
 
 Las correcciones por línea, superficie aplicada y producto final deben conservarse como salidas distintas. Un aspecto más suave no es un criterio suficiente de aceptación.
 
-Detalles en [interpolación](../../reference/methods/interpolation_methods.md), [pipeline básico](../../guides/basic_processing_migration.md), [fuentes equivalentes y métodos](../../research/core_expansion_implementation.md) y [extensiones de geostatística](../../validation/reports/2d_extensions.md).
+Detalles en [interpolación](../../reference/methods/interpolation_methods.md), [pipeline básico](../../guides/technical/basic_processing_migration.md), [fuentes equivalentes y métodos](../../research/core_expansion_implementation.md) y [extensiones de geostatística](../../validation/reports/2d_extensions.md).
 
 En un levantamiento sintético con líneas cada 200 m y celdas de 25 m, el par 750 × 2 500 m redujo el RMS de las franjas un 90,0 % y conservó entre el 91,7 % y el 98,4 % del pico verdadero de los blancos compactos de 300 a 1 200 m. El lineamiento a 4° del vuelo retuvo el 76,3 % de su pico. Los antiguos valores fijos de 100 × 1 000 m redujeron las franjas solo un 0,2 % para ese espaciamiento. Un blanco de 150 m situado entre vuelos llegó a la grilla de apoyo con el 34,2 % del pico verdadero, lo que muestra la dependencia del muestreo transversal.
 
@@ -69,11 +69,11 @@ En un trabajo magnético conectado, se abre la etapa de nivelación de cruces de
 
 ![Formulario de nivelación conectada con peso cero y máscara de controles revisados pendiente.](../assets/es/release120-level.png)
 
-## Grideo con gradiente transversal medido
+## Interpolación con gradiente transversal medido
 
 Se selecciona la interpolación bidireccional de líneas de vuelo y **Gradiente transversal medido (mezcla del 25 %)**. Se elige un canal numérico en nT/m, como **transgrad** en Search Phase III. El algoritmo alinea el signo del gradiente con el campo grideado. Donde hay mediciones, el 25 % de la pendiente transversal procede del gradiente medido y el 75 % de PCHIP. Si falta la medida, se usa la pendiente de PCHIP. Sin un canal de gradiente se puede elegir PCHIP directamente. Se excluyen las líneas de control y se ajustan las distancias de máscara y hueco al levantamiento.
 
-![Formulario de grideo bidireccional para puntos de Kemess, con mag_rmi, transgrad medido, celda de 50 m y exclusión de líneas de control.](../../guides/images/kemess-es-transgrad.png)
+![Formulario de interpolación bidireccional para puntos de Kemess, con mag_rmi, transgrad medido, celda de 50 m y exclusión de líneas de control.](../../guides/images/kemess-es-transgrad.png)
 
 ![Grilla de Kemess en el lienzo de QGIS, con celda de 50 m y gradiente transversal medido.](../assets/shared/release120-gridding-map.png)
 
@@ -86,7 +86,7 @@ Crear grilla del canal seleccionado abre un formulario con parámetros que cambi
 
 ## Historial de procesamiento y privacidad
 
-Abre TerraWorkbench → Ver historial de procesamiento desde el menú contextual de la capa. También puedes abrir el historial desde Bases de levantamientos, Pila de filtros y el visor de inversión. Selecciona un paso para ver las etiquetas, las opciones y las unidades de sus parámetros, junto con los avisos y el registro local. El resumen copiado, el informe exportado y Propiedades de capa → Información de QGIS también muestran los parámetros legibles. Activa **Mostrar nombres internos** para consultar los identificadores y valores registrados en el visor, el resumen y el informe. El JSON exportado siempre conserva los identificadores y valores registrados.
+Abre TerraWorkbench → Ver historial de procesamiento desde el menú contextual de la capa. También puedes abrir el historial desde Bases de levantamientos, Flujo de trabajo TerraWorkbench y el visor de inversión. Selecciona un paso para ver las etiquetas, las opciones y las unidades de sus parámetros, junto con los avisos y el registro local. El resumen copiado, el informe exportado y Propiedades de capa → Información de QGIS también muestran los parámetros legibles. Activa **Mostrar nombres internos** para consultar los identificadores y valores registrados en el visor, el resumen y el informe. El JSON exportado siempre conserva los identificadores y valores registrados.
 
 ![Historial de procesamiento con los parámetros legibles de TDR](../assets/es/processing-history.png)
 

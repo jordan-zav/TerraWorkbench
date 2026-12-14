@@ -2,6 +2,8 @@
 
 [English](../en/depth_inversion.md) · [Español](../es/depth_inversion.md) · [Português](../pt/depth_inversion.md)
 
+O [exercício no Processamento](../../manuals/pt/15_inversao_potenciais.md) usa 64 estações e abrange a conversão de raster em pontos, valores da malha, progresso em segundo plano, cancelamento e arquivos de saída. O [exercício MVI e conjunto](../../manuals/pt/16_mvi_conjunta.md) usa a mesma entrada. O [exercício do visualizador](../../manuals/pt/29_visualizador_inversoes.md) acompanha os cortes, o diagnóstico e o envio do resultado à cena integrada.
+
 ## Estimar profundidades de fontes a partir de uma grade
 
 No QGIS com Python 3.11 ou posterior, abra o gerenciador de dependências do TerraWorkbench, instale os pacotes base ausentes e escolha **Instalar inversão 3D opcional**. Reinicie o QGIS e verifique se SimPEG, discretize e choclo estão disponíveis antes de executar o trabalho conectado.
@@ -44,7 +46,7 @@ Para o modelo conjunto, use **Inversão 3D conjunta de gravidade e magnetismo (g
 | Modelo | O que estima |
 | --- | --- |
 | **Susceptibilidade escalar** | Susceptibilidade em SI para magnetização induzida. Confira inclinação, declinação e intensidade do campo. |
-| **Vetor de magnetização (MVI)** | Um vetor em componentes cartesianas ou amplitude e ângulos na MVI esférica. Permite testar a magnetização direcional. Compare amplitudes, direções e recuperação com restrições plausíveis. |
+| **Vetor de magnetização (MVI)** | Um vetor cartesiano no formulário do Processamento. A formulação esférica na API do núcleo estima amplitude e ângulos. |
 | **Contraste de densidade gravimétrico** | Contraste com sinal em g/cm³ em relação ao fundo de referência. Declare a componente e o sinal da gravidade. |
 | **Conjunta gravidade–magnetismo** | Contraste de densidade e susceptibilidade escalar a partir de suas respectivas observações. Os gradientes cruzados favorecem limites estruturais comuns e cada conjunto mantém suas unidades e incertezas. |
 

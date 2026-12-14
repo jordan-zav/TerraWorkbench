@@ -2,6 +2,8 @@
 
 [English](../en/headless_python_cli.md) · [Español](../es/headless_python_cli.md) · [Português](../pt/headless_python_cli.md)
 
+Workflow reports produced by the HTML exporter use English labels. CLI help and default profile titles are also in English. The CLI language option localizes generated labels on maps and magnetograms.
+
 Run versioned surveys in a terminal, server or notebook with the [TerraWorkbench distribution on PyPI](https://pypi.org/project/terraworkbench/). The distribution is **terraworkbench**, and the Python import is **terraworkbench_core**.
 
 ## 1. Install and check the engines
@@ -26,6 +28,7 @@ For a broader installation, choose the all extra.
 | **harmonica** | Harmonica for potential-field modelling and corrections |
 | **inversion** | SimPEG, discretize and choclo for 3D modelling |
 | **lineaments** | MIRAGE lineament extraction |
+| **documentation** | Matplotlib for headless figure export |
 | **all** | All extras except the separately installed **native-export** |
 | **export** | Rasterio and Fiona for portable raster and vector output |
 
@@ -222,6 +225,189 @@ Run this from the same folder with the 1.3 core. It reads the GeoTIFF metadata w
                               text_options=api.TextImportOptions(**raw),
                               allow_missing_channels=True)
     print(added["rows_added"], manifest)
+
+## 6. Inspect workflow DAGs and workspace lineage without a GUI
+
+Core registers 127 operations, including plot.magnetogram, plot.stacked_profiles and plot.map. Use info --operation for the operation metadata and graph ports for the required inputs, defaults and known result keys.
+
+Download the [gravity layer recipe](../../../sample_data/workflows/gravity_layer.json) as **gravity_layer.json** in your working folder. It models a layer response and passes the predicted grid to a second step. The recipe and graph can be inspected without executing either operation.
+
+    terraworkbench info --operation potential.layer_response
+    terraworkbench graph ports potential.layer_response
+    terraworkbench graph inspect-recipe gravity_layer.json > gravity-graph.json
+    terraworkbench graph compile gravity-graph.json --output gravity-compiled.json
+    terraworkbench run gravity-compiled.json --output .
+    terraworkbench graph inspect-run WORKFLOW_FOLDER
+
+**inspect-recipe** emits nodes, edges and execution order. A result edge records the upstream key and the downstream parameter that consumes it. **compile** validates the connections and writes a new recipe in dependency order. **run** creates a unique subfolder in the existing output directory. Replace **WORKFLOW_FOLDER** with the exact folder returned by run. **inspect-run** reports step status, manifest hashes and result array shapes.
+
+For lineage, replace **DATABASE_ID** with the ID in **import-result.json** from step 2. The first command shows the workspace history for that database. The second keeps the ancestry and descendants of the bouguer channel. Omit the filter to see other channels and branches.
+
+    terraworkbench lineage --workspace workspace --database DATABASE_ID
+    terraworkbench lineage --workspace workspace --database DATABASE_ID --channel bouguer
+
+The same API calls work in a notebook or script. This example uses the gravity layer recipe and the workspace from step 2. The workflow DAG describes planned computation. Workspace lineage follows recorded channel versions, processing steps and registered products.
+
+    from pathlib import Path
+    import json
+    from terraworkbench_core import api
+
+    plan = json.loads(Path("gravity_layer.json").read_text(encoding="utf-8"))
+    ports = api.operation_signature_ports("potential.layer_response")
+    print(ports["inputs"], ports["known_outputs"])
+    graph = api.recipe_to_workflow_graph(plan)
+    print(graph["order"], graph["edges"])
+    compiled = api.workflow_graph_to_recipe(graph["nodes"], graph["edges"])
+    run = api.run_core_workflow(json.dumps(compiled), ".")
+    print(api.inspect_workflow_run(run["folder"])["status"])
+
+    catalogue_id = json.loads(Path("import-result.json").read_text(
+        encoding="utf-8-sig"))["database_id"]
+    store = api.SurveyStore("workspace")
+    lineage = api.build_workspace_lineage_graph(store, catalogue_id)
+    print(api.filter_workspace_lineage_graph(lineage, "bouguer")["edges"])
+
+### Report saved runs and sweep a parameter
+
+Export the saved run as a self-contained HTML file. The report links graph nodes to their steps, provides copy buttons for SHA-256 hashes and embeds available PNG figures. Use **--no-figures** to omit previews.
+
+    terraworkbench report WORKFLOW_FOLDER --output gravity-report.html
+
+The sweep reuses the recipe and runs it once per supplied value. This example changes the response step's top depth in metres and records each result and status in sweep.json. Pass **--input ARRAYS.npz** for recipes with external arrays.
+
+    terraworkbench sweep gravity_layer.json --step response --parameter top_depth_m --values "[5,10,20]" --output .
+
+## 7. Export magnetograms, stacked profiles and maps
+
+Install the **documentation** extra for Matplotlib. Use PNG for raster figures with a specified resolution and SVG or PDF for scalable text and lines. A scalar grid drawn in a vector file can still contain raster imagery. The default is 300 dpi.
+
+    python -m pip install "terraworkbench[documentation]"
+
+Save the following as **make_figures.py** and run **python make_figures.py** in your working folder. It writes a small synthetic magnetic grid, two profiles on a shared distance axis and a GeoRamp recipe. It also produces one figure of each type through the public Python API.
+
+    from pathlib import Path
+    import json
+    import numpy as np
+    from terraworkbench_core import api
+
+    x = [500000, 500025, 500050]
+    y = [5100000, 5100025, 5100050]
+    values = [[-8, -2, 3], [-4, 5, 8], [0, 3, 10]]
+    distance = [0, 25, 50]
+    series = [[-8, -2, 3], [-4, 5, 8]]
+    grid = {"values": values, "x_axis": x, "y_axis": y}
+    recipe = {
+        "format": "georamp-recipe", "version": 1, "ramp": "blue_white_red",
+        "method": "linear", "render": "continuous", "invert": False,
+        "band": 1, "bins": 39, "sigma": 2, "shift_log": False,
+        "compact_legend": False, "manual_limits": [-10, 10]
+    }
+
+    Path("magnetic-grid.json").write_text(json.dumps(grid), encoding="utf-8")
+    Path("signed-colors.json").write_text(json.dumps(recipe), encoding="utf-8")
+    np.savez("survey-figures.npz", **grid, distance=distance, series=series)
+
+    print(api.render_magnetogram(values, x, y, "magnetogram-python.png",
+                                 contours=True, dpi=300))
+    print(api.render_stacked_profiles(distance, series, "profiles-python.svg",
+                                      labels=["L1", "L2"], ylabel="Amplitude (nT)"))
+    print(api.render_map(values, x, y, "map-python.pdf", units="nT",
+                         georamp_recipe="signed-colors.json", hillshade=True))
+
+Grids have one row per y coordinate and one column per x coordinate. Supply projected cell centres in metres in strictly increasing or decreasing order. Project or transform your coordinates before plotting. For profiles, supply one series or several rows with one value per distance, or use a JSON object mapping legend labels to series. JSON null and NPZ NaN mark gaps. Optional JSON metadata is descriptive. Use figure options to set titles, units and axis labels.
+
+Either input format works for any of the three render actions. These commands reuse the files created by the script. Choose an unused output path in an existing folder.
+
+    terraworkbench render magnetogram magnetic-grid.json --output magnetogram.png --ramp classic_geophysics --title "Magnetic anomaly" --units nT --contours --hillshade --azimuth 45 --altitude 35 --dpi 300 --subtitle "Residual field" --source "Synthetic grid"
+    terraworkbench render profiles survey-figures.npz --output profiles.svg --title "Traverse profiles" --xlabel "Distance (m)" --ylabel "Amplitude (nT)" --dpi 300
+    terraworkbench render map magnetic-grid.json --output magnetic-map.pdf --georamp-recipe signed-colors.json --hillshade --title "Magnetic map" --units nT --dpi 300
+
+For magnetograms and maps, --hillshade enables shading. Set --azimuth and --altitude in degrees to control the light direction. The defaults are 315° and 45°, respectively.
+
+Both map commands frame the grid by default. A projected grid has coordinate ticks on all four sides, rotated northings, a north diagram when the CRS resolves and a metric scale bar. **--crs** identifies the existing grid coordinates and is included in the JSON metadata. Without a CRS label, the footer identifies a local Cartesian grid in metres. **--subtitle** adds map context, and **--source** credits the data. **--no-frame** selects simple plot axes. The corresponding Python options are **crs**, **subtitle**, **source**, **map_frame**, **north_arrow** and **scale_bar**.
+
+Pass **--georamp-recipe** to reuse the palette and stretch from a GeoRamp v1 JSON file.
+
+Magnetogram defaults are classic_geophysics and nT. Profiles share the same axes and use tab10 for line colours. Map defaults are viridis and an empty unit label. Hillshade emphasizes gradients of the supplied grid and changes its display colours. For a gravity map, set units to mGal and use the corresponding gravity grid.
+
+The JSON result gives the output path, format, colour or amplitude limits and palette. Pixel dimensions are reported for PNG. Reusing an existing figure filename returns an I/O error. Review axis values, units and colour limits before a figure goes into a report.
+
+### Export from a chained Core recipe
+
+Save this block as **figures-workflow.json**. It uses the NPZ created above. The map step receives the predicted gravity response from the earlier modelling step. The magnetogram and profile steps use measured-style synthetic inputs from the NPZ. Figure paths are relative to the current directory. Keep them distinct from the job folder and from earlier exports.
+
+    {
+      "steps": [
+        {
+          "id": "response",
+          "operation": "potential.layer_response",
+          "parameters": {"values": [[-50, 100, -50], [-50, 100, -50], [-50, 100, -50]],
+                         "spacing": [25, 25], "kind": "density",
+                         "top_depth_m": 10, "thickness_m": 50}
+        },
+        {
+          "id": "map",
+          "operation": "plot.map",
+          "parameters": {"values": {"$result": ["response", "predicted"]},
+                         "x_axis": {"$array": "x_axis"}, "y_axis": {"$array": "y_axis"},
+                         "output_path": "gravity-workflow.pdf", "units": "mGal"}
+        },
+        {
+          "id": "magnetogram",
+          "operation": "plot.magnetogram",
+          "parameters": {"values": {"$array": "values"}, "x_axis": {"$array": "x_axis"},
+                         "y_axis": {"$array": "y_axis"}, "output_path": "mag-workflow.png",
+                         "georamp_recipe": "signed-colors.json", "contours": true}
+        },
+        {
+          "id": "profiles",
+          "operation": "plot.stacked_profiles",
+          "parameters": {"distance": {"$array": "distance"}, "series": {"$array": "series"},
+                         "output_path": "profiles-workflow.svg", "ylabel": "Amplitude (nT)"}
+        }
+      ]
+    }
+
+Run the saved recipe from the folder containing the NPZ and the colour recipe.
+
+    terraworkbench run figures-workflow.json --input survey-figures.npz --output .
+
+### Geodetic norths and sheet options
+
+Processing exports the selected raster band with **Export geophysical map sheet** or **Export magnetogram** under **Campaign layouts**. Generated labels follow the TerraWorkbench language setting, which follows the QGIS locale in automatic mode. Python uses **language="en"**, **"es"** or **"pt"**. The CLI uses **--language**. The default for Python and CLI is English. Explicit titles, subtitles and source credits are preserved.
+
+The default orientation fits the largest map frame at the grid's original aspect ratio. **page_orientation** in Python and **--page-orientation** in the CLI accept **auto**, **landscape** and **portrait**. Wide sheets centre the map and its horizontal colour bar as a group between the heading and footer.
+
+A resolved projected CRS gives grid convergence γ (true north to grid north) at the map centre. With IGRF coefficients available and a complete survey date (**survey_date** in Python or **--survey-date** in the CLI, in YYYY-MM-DD), the diagram adds magnetic declination D (true north to magnetic north) at zero ellipsoidal height and shows its modelled annual change. In Processing, **auto** uses a documented acquisition or survey start date from raster metadata or accompanying XML. The Processing and QGIS Graph builder date fields also accept DD/MM/YYYY. Conflicting acquisition dates or blank input leave the Processing sheet without a modelled declination. Manual declination (**declination_deg** or **--declination-deg**) takes precedence. Clockwise angles are positive. **annual_change_deg** or **--annual-change-deg** records the signed annual change for a manual declination. The grid-to-magnetic angle is D − γ, wrapped to [−180°, 180°). The rays are schematic. Geographic sheets show longitude and latitude and label the latitude-dependent scale. An unresolved CRS leaves the local grid arrow and omits the geodetic diagram.
+
+Python **preset="auto"** and CLI **--preset auto** enable the same style inference used in Processing. The data source name is tried first, followed by the supplied title. Within a name, tilt angle takes precedence over other derivative products, such as total gradient amplitude (analytic signal), total horizontal derivative and vertical derivatives. Residuals and the underlying field follow. Continuation keeps the style of the underlying product. A recognised gravity field name gives gravity units at the corresponding derivative order. Explicit units take precedence. When using the CLI, the input filename supplies the product name for inference. **--source** supplies the credit on the sheet.
+
+The Bouguer and residual isostatic anomaly presets use **blue_white_red** and mGal. Bouguer uses the 2nd and 98th percentiles as its automatic limits. The residual isostatic anomaly preset expands its percentile limits symmetrically about zero. These defaults apply without an overriding GeoRamp recipe or explicit limits. **isobouguer** is an alias of **isostasy**. The preset titles are **Bouguer anomaly**, **Residual isostatic anomaly** and, for RMI, **Residual magnetic intensity**. The **free_air** preset uses the Bouguer colour ramp and limits and defaults to the title **Free-air anomaly**.
+
+## 8. Share GeoRamp palettes and portable recipes
+
+[GeoRamp](https://github.com/jordan-zav/GeoRamp) is the companion project for scientific colour mapping. The Core catalogue includes 27 palettes such as classic_geophysics and intense_geophysics for magnetic imagery, blue_white_red for signed anomalies, viridis for sequential fields and terrain for elevation. Run **terraworkbench ramps** or call **api.list_color_ramps()** to inspect the names available in your environment.
+
+A **georamp-recipe v1** JSON file saves a palette name or custom colour stops, the stretch, inversion and continuous or discrete display settings. The example uses fixed bounds of −10 and 10. Use the same physical units and fixed bounds when comparing surveys. Without a recipe or a preset-specific override, grid renderers use the 2nd and 98th percentiles by default. The recipe palette takes precedence over --ramp.
+
+CLI and Python Core use the installed **georamp** Python modules for palette definitions, recipe validation and supported helpers when they are importable. Core includes a compatible NumPy engine for standalone use. Load the recipe with **api.load_georamp_recipe** and map a 2D array with **api.apply_color_ramp** to get uint8 RGBA, with transparent cells for missing data.
+
+    from terraworkbench_core import api
+
+    recipe = api.load_georamp_recipe("signed-colors.json")
+    colors = api.apply_color_ramp([[-8, 0, 8]], recipe=recipe)
+    print(colors["rgba"].shape, colors["vmin"], colors["vmax"])
+
+Install GeoRamp independently to edit and export recipes. In an environment with the GeoRamp Python package installed, you can also validate the saved settings directly.
+
+    from pathlib import Path
+    import json
+    from georamp import recipes
+
+    print(recipes.validate_recipe(json.loads(Path("signed-colors.json").read_text(
+        encoding="utf-8")))
+
+In TerraWorkbench Desktop, the display engine accepts built-in palette names and GeoRamp recipe paths through **ColormapSpec**. Some established Desktop names retain their historical lookup tables. To apply a portable recipe in QGIS, enable the companion plugin, open **Adjust colours (GeoRamp)** for the raster and load the JSON in the GeoRamp dialog. If GeoRamp is absent, TerraWorkbench can still style single-band products with its default QGIS renderer. Keep the recipe with your data and figure for reuse.
 
 ## Continue with examples and notebooks
 

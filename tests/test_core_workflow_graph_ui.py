@@ -1,0 +1,490 @@
+"""Offscreen QGIS tests for visual recipe editing and execution."""
+
+import importlib.util
+import json
+import os
+from pathlib import Path
+import sys
+from time import monotonic
+
+import pytest
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+pytest.importorskip("qgis.core")
+
+from qgis.core import QgsApplication
+from qgis.PyQt import sip
+from qgis.PyQt.QtCore import QPoint, QPointF, QRectF, Qt, QTimer
+from qgis.PyQt.QtGui import QWheelEvent
+from qgis.PyQt.QtTest import QTest
+from qgis.PyQt.QtWidgets import QComboBox, QListWidget, QPlainTextEdit, QPushButton
+
+ROOT = Path(__file__).resolve().parents[1]
+# The feature worktree does not have the installed plugin's directory name.
+if "TerraWorkbench" not in sys.modules:
+    spec = importlib.util.spec_from_file_location(
+        "TerraWorkbench",
+        ROOT / "__init__.py",
+        submodule_search_locations=[str(ROOT)],
+    )
+    plugin = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = plugin
+    spec.loader.exec_module(plugin)
+
+from TerraWorkbench.qgis_plugin.qgis_compat import qt_enum  # noqa: E402
+from TerraWorkbench.terraworkbench_core import workflow_graph  # noqa: E402
+from TerraWorkbench.ui.core_presentation import domain_label, operation_title  # noqa: E402
+from TerraWorkbench.ui import core_workflow_graph_dialog as graph_ui  # noqa: E402
+from TerraWorkbench.ui.core_workflow_dialog import CoreWorkflowDialog  # noqa: E402
+from TerraWorkbench.ui.core_workflow_graph_dialog import CoreWorkflowGraphDialog, _wg  # noqa: E402
+from TerraWorkbench.ui.i18n import language, set_language  # noqa: E402
+
+
+RESPONSE = "potential.layer_response"
+RECOVER = "potential.apparent_property"
+SAMPLE = ROOT / "sample_data" / "workflows" / "gravity_layer.json"
+
+
+@pytest.fixture(scope="session")
+def app():
+    current = QgsApplication.instance()
+    if current is not None:
+        yield current
+        return
+    application = QgsApplication([], False)
+    application.initQgis()
+    yield application
+    application.exitQgis()
+
+
+@pytest.fixture
+def dialog(app):
+    previous = language()
+    instances = []
+
+    def create(locale, cls=CoreWorkflowDialog):
+        set_language(locale)
+        window = cls()
+        instances.append(window)
+        return window
+
+    yield create
+    for window in instances:
+        if window.worker is not None:
+            window.cancel()
+            window.worker.wait(30000)
+            app.processEvents()
+        sip.delete(window)
+    set_language(previous)
+
+
+def _wait(window, app):
+    deadline = monotonic() + 30
+    while window.worker is not None and monotonic() < deadline:
+        app.processEvents()
+        QTest.qWait(5)
+    assert window.worker is None
+
+
+def _recipe():
+    return json.loads(SAMPLE.read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize(
+    ("locale", "builder", "parameters", "badge"),
+    [
+        ("en", "Graph builder", "Step & Parameters", "Completed"),
+        ("es", "Editor de grafos", "Paso y parámetros", "Completado"),
+        ("pt", "Editor de grafos", "Etapa e parâmetros", "Concluído"),
+    ],
+)
+def test_visual_workflow(dialog, app, tmp_path, locale, builder, parameters, badge):
+    window = dialog(locale, CoreWorkflowGraphDialog if locale == "pt" else CoreWorkflowDialog)
+    graph = window.graph
+    assert window.workflow_tabs.tabText(0) == builder
+    assert graph.tabs.tabText(0).replace("&&", "&") == parameters
+    assert isinstance(window.steps, QListWidget)
+    for name in (
+        "recipe_path",
+        "input_path",
+        "output_path",
+        "status",
+        "run_button",
+        "cancel_button",
+        "controls",
+        "load_recipe",
+        "start",
+        "cancel",
+        "progress",
+    ):
+        assert getattr(window, name) is not None
+
+    plan = _recipe()
+    response, recover = plan["steps"]
+    literals = recover["parameters"].copy()
+    literals.pop("values")
+    graph.add_step(RECOVER, "recover", literals)
+    graph.add_step(RESPONSE, "response", response["parameters"])
+    assert graph.plan is None
+    assert window.recipe_text is None
+    graph.search.setText(RESPONSE)
+    groups = [graph.palette.topLevelItem(i) for i in range(graph.palette.topLevelItemCount())]
+    visible = [group for group in groups if not group.isHidden()]
+    assert len(visible) == 1
+    assert visible[0].text(0) == domain_label(graph.nodes["response"]["domain"])
+    choices = [visible[0].child(i) for i in range(visible[0].childCount())]
+    assert [item.text(0) for item in choices if not item.isHidden()] == [operation_title(RESPONSE)]
+
+    edge = graph.connect("response", "recover", "values", ["predicted"])
+    assert graph.validation.text() == "1. response → 2. recover"
+    assert json.loads(window.recipe_text) == plan
+    assert json.loads(graph.recipe_preview.toPlainText()) == plan
+    assert window.steps.count() == 2
+    assert operation_title(RESPONSE) in window.steps.item(0).text()
+    assert not window.recipe_path.text()
+    graph.rename_step("response", "renamed")
+    assert graph.plan["steps"][1]["parameters"]["values"] == {"$result": ["renamed", "predicted"]}
+    graph.rename_step("renamed", "response")
+    with pytest.raises(ValueError):
+        graph.connect("recover", "response", "values", ["contrast"])
+    graph.unwire(edge)
+    assert graph.plan is None
+    graph.connect("response", "recover", "values", ["predicted"])
+
+    window.resize(900, 640)
+    window.show()
+    app.processEvents()
+    assert window.width() <= 902 and window.height() <= 642
+    window.output_path.setText(str(tmp_path))
+    window.start()
+    _wait(window, app)
+    assert window.result is not None, window.status.text()
+    assert graph.node_status == {"response": "completed", "recover": "completed"}
+    assert graph.cards["recover"].badge.text() == badge
+    summary = _wg.inspect_workflow_run(window.result["folder"])
+    assert summary == graph.run_summary
+    assert summary["status"] == "completed"
+    predicted = next(
+        array for array in summary["steps"]["response"]["arrays"] if array["name"] == "array_0000"
+    )
+    assert predicted["shape"] == [3, 3]
+    assert predicted["dtype"] == "float64"
+    assert predicted["min"] < predicted["max"]
+    assert predicted["nbytes"] == 72
+    graph.select_node("response")
+    assert "float64" in graph.outputs.toPlainText()
+    assert "predicted" in graph.outputs.toPlainText()
+
+    window.load_recipe(SAMPLE)
+    assert window.recipe_path.text() == str(SAMPLE)
+    assert json.loads(window.recipe_text) == plan
+    assert len(graph.cards) == 2 and len(graph.wires) == 1
+    bad = tmp_path / "duplicate.json"
+    bad.write_text('{"steps":[],"steps":[]}', encoding="utf-8")
+    with pytest.raises(ValueError):
+        window.load_recipe(bad)
+    assert json.loads(window.recipe_text) == plan
+
+
+def test_drag_wire_delete_and_external_array(dialog, app):
+    window = dialog("en")
+    graph = window.graph
+    plan = _recipe()
+    response, recover = plan["steps"]
+    recover["parameters"].pop("values")
+    graph.add_step(RESPONSE, "response", response["parameters"])
+    graph.add_step(RECOVER, "recover", recover["parameters"])
+    window.show()
+    app.processEvents()
+    graph.arrange()
+    view = graph.view
+    start = view.mapFromScene(graph.cards["response"].outputs["predicted"].scenePos())
+    end = view.mapFromScene(graph.cards["recover"].inputs["values"].scenePos())
+    left = qt_enum(Qt, "MouseButton", "LeftButton")
+    QTest.mousePress(view.viewport(), left, pos=start)
+    QTest.mouseMove(view.viewport(), end)
+    QTest.mouseRelease(view.viewport(), left, pos=end)
+    assert len(graph.wires) == 1
+    graph.scene.clearSelection()
+    graph.wires[0].setSelected(True)
+    QTest.keyClick(view, qt_enum(Qt, "Key", "Key_Delete"))
+    assert not graph.edges
+    external = graph.add_external_array("observations")
+    assert external == "$array:observations"
+    graph.connect(external, "recover", "values")
+    recipe = graph.plan
+    assert recipe["steps"][1]["parameters"]["values"] == {"$array": "observations"}
+    graph.load_plan(recipe)
+    assert graph.plan == recipe
+    assert graph.edges[0]["kind"] == "array"
+
+
+def test_partial_workflow_inspection(dialog, app, tmp_path):
+    window = dialog("en")
+    plan = _recipe()
+    plan["steps"][1]["parameters"]["kind"] = "invalid"
+    window.graph.load_plan(plan)
+    window.output_path.setText(str(tmp_path))
+    window.start()
+    _wait(window, app)
+    assert window.result is None
+    assert window.graph.node_status == {"response": "completed", "recover": "failed"}
+    assert window.graph.run_summary["status"] == "partial"
+    assert window.graph._run_folder.endswith(".partial")
+    assert "response" in window.graph.run_summary["steps"]
+    window.graph.select_node("response")
+    assert "float64" in window.graph.outputs.toPlainText()
+
+
+def test_connect_and_edit_in_inspector(dialog, app):
+    window = dialog("en")
+    graph = window.graph
+    plan = _recipe()
+    graph.load_plan(plan)
+    graph.unwire(graph.edges[0]["id"])
+    graph.select_node("recover")
+
+    def choose_ports():
+        modal = app.activeModalWidget()
+        fields = {field.accessibleName(): field for field in modal.findChildren(QComboBox)}
+        fields["Output key or JSON path"].setEditText('["predicted", 0]')
+        fields["Target parameter"].setCurrentText("values")
+        next(
+            button for button in modal.findChildren(QPushButton) if button.text() == "Connect"
+        ).click()
+
+    connect = next(
+        button
+        for button in graph.step_panel.findChildren(QPushButton)
+        if button.text() == "Connect…"
+    )
+    QTimer.singleShot(0, choose_ports)
+    connect.click()
+    assert graph.edges[0]["output_path"] == ["predicted", 0]
+    editor = graph.step_panel.findChild(QPlainTextEdit)
+    parameters = json.loads(editor.toPlainText())
+    assert "values" not in parameters
+    parameters["background"] = 10
+    editor.setPlainText(json.dumps(parameters))
+    next(
+        button
+        for button in graph.step_panel.findChildren(QPushButton)
+        if button.text() == "Apply parameters"
+    ).click()
+    compiled = json.loads(window.recipe_text)["steps"][1]["parameters"]
+    assert compiled["background"] == 10
+    assert compiled["values"] == {"$result": ["response", "predicted", 0]}
+
+
+@pytest.mark.parametrize("filename", [
+    "gravity_layer.json", "magnetic_profile_chain.json", "variogram_kriging_chain.json",
+])
+def test_core_workflow_samples(dialog, app, tmp_path, filename):
+    assert _wg is workflow_graph
+    window = dialog("en")
+    path = SAMPLE.with_name(filename)
+    plan = json.loads(path.read_text(encoding="utf-8"))
+    window.load_recipe(path)
+    assert window.graph.plan == plan
+    assert window.graph.edges == workflow_graph.recipe_to_workflow_graph(plan)["edges"]
+    window.output_path.setText(str(tmp_path))
+    window.start()
+    _wait(window, app)
+    assert window.result is not None, window.status.text()
+    assert window.graph.run_summary == workflow_graph.inspect_workflow_run(window.result["folder"])
+    assert window.graph.run_summary["status"] == "completed"
+    assert set(window.graph.node_status.values()) == {"completed"}
+    assert not window.graph._pulse_timer.isActive()
+
+
+@pytest.mark.parametrize("hz, interval", [(60, 17), (120, 8), (144, 7), (180, 6), (240, 4)])
+def test_refresh_interval(hz, interval):
+    class Screen:
+        def refreshRate(self):
+            return hz
+
+    class Widget:
+        def screen(self):
+            return Screen()
+
+    assert graph_ui._refresh_interval_ms(Widget()) == interval
+    assert graph_ui._refresh_interval_ms(None, override_hz=hz) == interval
+
+
+@pytest.mark.parametrize("interval", [1 / 60, 1 / 144, 1 / 240])
+def test_pulse_lifecycle_and_cubic_points(dialog, app, monkeypatch, interval):
+    window = dialog("en")
+    graph = window.graph
+    graph.load_plan(_recipe())
+    timer = graph._pulse_timer
+    graph.running("response")
+    assert not timer.isActive()
+    window.show()
+    app.processEvents()
+    assert not timer.isActive()
+    now = 0.0
+    monkeypatch.setattr(graph_ui, "perf_counter", lambda: now)
+    monkeypatch.setattr(graph.view, "_should_animate", lambda widget: widget.isVisible())
+    monkeypatch.setattr(graph_ui, "_refresh_interval_ms", lambda widget: 7)
+    graph._sync_pulse_timer()
+    assert timer.isActive() and timer.interval() == 7
+    assert timer.timerType() == qt_enum(Qt, "TimerType", "PreciseTimer")
+    graph.running("recover")
+    wire = graph.wires[0]
+    graph._pulse_phase = 0.0
+    previous = wire.pulse_points(0)
+    for frame in range(round(0.5 / interval)):
+        now = (frame + 1) * interval
+        timer.timeout.emit()
+        points = wire.pulse_points(graph._pulse_phase)
+        assert points == tuple(wire.curve.pointAtPercent(graph._pulse_phase + offset)
+                               for offset in (0, 0.5))
+        assert all(point.x() > old.x() for point, old in zip(points, previous))
+        assert graph._pulse_phase == pytest.approx(now * 0.85)
+        previous = points
+    assert graph._pulse_phase == pytest.approx(0.425)
+    now += 1.0
+    timer.timeout.emit()
+    assert graph._pulse_phase == pytest.approx(0.51)
+    # Exercise the active node and wire painters on the actual viewport.
+    assert not graph.view.viewport().grab().isNull()
+    graph.finish_execution()
+    assert not timer.isActive()
+    graph.running("recover")
+    graph.finish_execution(failed=True)
+    assert not timer.isActive()
+    graph.running("recover")
+    window.hide()
+    assert not timer.isActive()
+    window.show()
+    assert timer.isActive()
+    window.close()
+    assert not timer.isActive() and not graph._fit_timer.isActive()
+
+
+def test_destroying_visible_graph_stops_its_qt_objects(app, monkeypatch):
+    window = CoreWorkflowDialog()
+    graph = window.graph
+    graph.load_plan(_recipe())
+    window.show()
+    app.processEvents()
+    view = graph.view
+    monkeypatch.setattr(view, "_should_animate", lambda _widget: True)
+    graph.running("recover")
+    card = graph.cards["recover"]
+    view.animate_layout({card: card.pos() + QPointF(0, 50)})
+    view.zoom(1.25)
+    timer = graph._pulse_timer
+    camera, layout = view._camera_animation, view._layout_animation
+    assert timer.isActive()
+    assert camera.isActive() and layout.isActive()
+    timer_states, animation_states = [], []
+    graph.destroyed.connect(lambda: timer_states.append(timer.isActive()))
+    view.destroyed.connect(lambda: animation_states.append((camera.isActive(), layout.isActive())))
+    sip.delete(window)
+    assert timer_states == [False]
+    assert animation_states == [(False, False)]
+    assert all(sip.isdeleted(obj) for obj in (timer, camera, layout))
+
+
+def test_layout_glide_camera_and_magnetic_snap(dialog, app, monkeypatch):
+    window = dialog("en")
+    graph = window.graph
+    graph.load_plan(_recipe())
+    window.show()
+    app.processEvents()
+    view = graph.view
+    assert not view._should_animate(view)
+    source = graph.cards["response"].outputs["predicted"]
+    target_card = graph.cards["recover"]
+    target = target_card.inputs["values"]
+    point = view.mapFromScene(target.scenePos())
+    assert view.nearest_input(source, point) is not target  # Already wired.
+    graph.unwire(graph.edges[0]["id"])
+    source = graph.cards["response"].outputs["predicted"]
+    target_card = graph.cards["recover"]
+    target = target_card.inputs["values"]
+    point = view.mapFromScene(target.scenePos())
+    assert view.nearest_input(source, point + QPoint(16, 0)) is target
+    assert view.nearest_input(source, point + QPoint(30, 0)) is None
+    own_input = graph.cards["response"].inputs["values"]
+    assert view.nearest_input(source, view.mapFromScene(own_input.scenePos())) is None
+    QTest.mousePress(view.viewport(), qt_enum(Qt, "MouseButton", "LeftButton"),
+                     pos=view.mapFromScene(source.scenePos()))
+    view._preview_at(point + QPoint(16, 0))
+    assert view.snap_target is target
+    assert view.preview.path().currentPosition() == target.scenePos()
+    QTest.mouseRelease(view.viewport(), qt_enum(Qt, "MouseButton", "LeftButton"),
+                       pos=point + QPoint(16, 0))
+    assert view.snap_target is None
+
+    target_card = graph.cards["recover"]
+    target = target_card.pos()
+    start = target + QPointF(0, 160)
+    target_card.setPos(start)
+    monkeypatch.setattr(view, "_should_animate", lambda _widget: True)
+    now = 0.0
+    interval_ms = 4
+    monkeypatch.setattr(graph_ui, "perf_counter", lambda: now)
+    monkeypatch.setattr(graph_ui, "_refresh_interval_ms", lambda widget: interval_ms)
+    graph.arrange()
+    layout = view._layout_animation
+    assert layout.isActive()
+    assert layout.timerType() == qt_enum(Qt, "TimerType", "PreciseTimer")
+    assert layout.interval() == 4
+    now = 0.1
+    layout.timeout.emit()
+    assert target_card.pos() == start + (target - start) * 0.875
+    view._interpolate_layout(0.5)
+    assert target_card.pos() == (start + target) / 2
+    wire = graph.wires[0]
+    assert wire.curve.currentPosition() == target_card.inputs["values"].scenePos() - QPointF(7, 0)
+    now = 0.2
+    layout.timeout.emit()
+    assert target_card.pos() == target and not layout.isActive()
+    interval_ms = 8
+    now = 0.0
+    graph.zoom(100)
+    assert view._camera_animation.isActive()
+    assert view._camera_animation.interval() == 8
+    assert view._camera_animation.timerType() == qt_enum(Qt, "TimerType", "PreciseTimer")
+    now = 0.18
+    view._camera_animation.timeout.emit()
+    assert view.transform().m11() == 3.0
+    assert not view._camera_animation.isActive()
+    now = 0.0
+    graph.zoom(0.001)
+    now = 0.18
+    view._camera_animation.timeout.emit()
+    assert view.transform().m11() == 0.25
+    graph.fit()
+    graph.hide()
+    assert not view._camera_animation.isActive() and not view._layout_animation.isActive()
+    assert target_card.pos() == target
+
+
+def test_wheel_zoom_keeps_cursor_anchor_during_animation(dialog, app, monkeypatch):
+    window = dialog("en")
+    window.show()
+    app.processEvents()
+    view = window.graph.view
+    view.scene().setSceneRect(QRectF(-2000, -2000, 4000, 4000))
+    view.centerOn(0, 0)
+    point = view.viewport().rect().center() + QPoint(35, 55)
+    origin = view.mapToScene(point)
+    event = QWheelEvent(
+        QPointF(point), QPointF(view.viewport().mapToGlobal(point)), QPoint(), QPoint(0, 120),
+        qt_enum(Qt, "MouseButton", "NoButton"), qt_enum(Qt, "KeyboardModifier", "NoModifier"),
+        qt_enum(Qt, "ScrollPhase", "NoScrollPhase"), False,
+    )
+    monkeypatch.setattr(view, "_should_animate", lambda _widget: True)
+    now = 0.0
+    monkeypatch.setattr(graph_ui, "perf_counter", lambda: now)
+    view.wheelEvent(event)
+    view.wheelEvent(event)
+    assert event.isAccepted()
+    for frame in (60, 120, 180):
+        now = frame / 1000
+        view._camera_animation.timeout.emit()
+        assert (view.mapToScene(point) - origin).manhattanLength() <= 3
+    assert view.transform().m11() == 1.25**2

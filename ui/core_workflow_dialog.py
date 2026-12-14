@@ -1,4 +1,4 @@
-"""Review and execute a saved multi-process recipe without blocking QGIS."""
+"""Build, review and execute a Core workflow without blocking QGIS."""
 
 import json
 from pathlib import Path
@@ -13,15 +13,14 @@ from qgis.PyQt.QtWidgets import (
     QListWidget,
     QFileDialog,
     QMessageBox,
+    QTabWidget,
 )
 
 from ._paths import PLUGIN_ROOT
 from .core_presentation import operation_title
-from .parameter_json import read_parameter_json
 from ..qgis_plugin.dependencies import activate_dependency_path
 from .survey_workspace_dialog import tr, StoreWorker
 from ..terraworkbench_core.operation_workflows import (
-    validate_core_workflow,
     run_core_workflow,
 )
 
@@ -30,28 +29,27 @@ class CoreWorkflowDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
         activate_dependency_path()
+        from .core_workflow_graph_dialog import CoreWorkflowGraphWidget
+
         self.worker = None
         self.close_requested = False
         self.recipe_text = None
         self.result = None
-        self.setWindowTitle(
-            tr("Process workflow", "Workflow de procesos", "Fluxo de processos")
-        )
-        self.resize(840, 550)
+        self._partial_folder = None
+        self.setWindowTitle(tr("Process workflow", "Flujo de trabajo", "Fluxo de processos"))
+        self.resize(1180, 700)
         layout = QVBoxLayout(self)
         note = QLabel(
             tr(
-                "Load a saved recipe, review its ordered steps and choose an output folder. Each step keeps its results and processing history. A failed or nonconverged step stops the workflow; incomplete folders are retained for review.",
-                "Carga una receta guardada, revisa el orden de sus pasos y elige una carpeta de salida. Cada paso conserva resultados e historial. Un paso fallido o sin converger detiene el workflow; las carpetas incompletas se conservan para revisión.",
-                "Carregue uma receita salva, revise a ordem das etapas e escolha uma pasta de saída. Cada etapa mantém resultados e histórico. Uma etapa com falha ou sem convergência interrompe o fluxo; pastas incompletas são mantidas para revisão.",
+                "Build a graph or load a recipe, then choose an output folder.",
+                "Construye un grafo o carga una receta y elige una carpeta de salida.",
+                "Monte um grafo ou carregue uma receita e escolha uma pasta de saída.",
             )
         )
         note.setWordWrap(True)
         layout.addWidget(note)
         self.controls = []
-        self.recipe_path = self._path(
-            layout, tr("Recipe", "Receta", "Receita"), self.choose_recipe
-        )
+        self.recipe_path = self._path(layout, tr("Recipe", "Receta", "Receita"), self.choose_recipe)
         self.recipe_path.setReadOnly(True)
         self.input_path = self._path(
             layout,
@@ -68,21 +66,35 @@ class CoreWorkflowDialog(QDialog):
             self.choose_output,
         )
         self.steps = QListWidget()
-        layout.addWidget(self.steps, 1)
+        self.workflow_tabs = QTabWidget()
+        self.graph = CoreWorkflowGraphWidget()
+        self.workflow_tabs.addTab(
+            self.graph, tr("Graph builder", "Editor de grafos", "Editor de grafos")
+        )
+        self.workflow_tabs.addTab(
+            self.steps, tr("Ordered steps", "Pasos en orden", "Etapas em ordem")
+        )
+        layout.addWidget(self.workflow_tabs, 1)
         self.status = QLabel()
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
         actions = QHBoxLayout()
-        self.run_button = QPushButton(
-            tr("Run workflow", "Ejecutar workflow", "Executar fluxo")
-        )
+        self.run_button = QPushButton(tr("Run workflow", "Ejecutar flujo", "Executar fluxo"))
         self.run_button.clicked.connect(self.start)
         actions.addWidget(self.run_button)
         self.cancel_button = QPushButton(tr("Cancel", "Cancelar", "Cancelar"))
         self.cancel_button.clicked.connect(self.cancel)
         self.cancel_button.setEnabled(False)
         actions.addWidget(self.cancel_button)
+        self.save_recipe_button = QPushButton(
+            tr("Save recipe…", "Guardar receta…", "Salvar receita…")
+        )
+        self.save_recipe_button.clicked.connect(self.graph.save_recipe)
+        self.save_recipe_button.setEnabled(False)
+        actions.addWidget(self.save_recipe_button)
         layout.addLayout(actions)
+        self.graph.recipe_changed.connect(self._sync_recipe)
+        self.graph.recipe_path_changed.connect(self.recipe_path.setText)
 
     def _path(self, layout, label, action):
         row = QHBoxLayout()
@@ -115,30 +127,37 @@ class CoreWorkflowDialog(QDialog):
     def load_recipe(self, path):
         if self.worker is not None:
             raise ValueError("Workflow is already running")
-        plan, text = read_parameter_json(path, None)
-        validate_core_workflow(plan)
-        labels = [
-            f"{index + 1}. {operation_title(step['operation'])} · {step['id']}"
-            for index, step in enumerate(plan["steps"])
-        ]
+        self.graph.load_recipe(path)
+
+    def _sync_recipe(self, plan):
+        labels = (
+            []
+            if plan is None
+            else [
+                f"{index + 1}. {operation_title(step['operation'])} · {step['id']}"
+                for index, step in enumerate(plan["steps"])
+            ]
+        )
         self.steps.clear()
         self.steps.addItems(labels)
-        self.recipe_text = text
-        self.recipe_path.setText(str(path))
-        self.result = None
-        self.status.setText(tr("Recipe ready", "Receta lista", "Receita pronta"))
+        self.recipe_text = None if plan is None else json.dumps(plan, indent=2, ensure_ascii=False)
+        self.save_recipe_button.setEnabled(plan is not None and self.worker is None)
+        if self.worker is None:
+            if not self.graph.run_summary:
+                self.result = None
+            self.status.setText(
+                tr("Recipe ready", "Receta lista", "Receita pronta")
+                if plan
+                else self.graph.validation.text()
+            )
 
     def choose_input(self):
-        path, _ = QFileDialog.getOpenFileName(
-            self, self.windowTitle(), "", "NPZ (*.npz)"
-        )
+        path, _ = QFileDialog.getOpenFileName(self, self.windowTitle(), "", "NPZ (*.npz)")
         if path:
             self.input_path.setText(path)
 
     def choose_output(self):
-        path = QFileDialog.getExistingDirectory(
-            self, self.windowTitle(), self.output_path.text()
-        )
+        path = QFileDialog.getExistingDirectory(self, self.windowTitle(), self.output_path.text())
         if path:
             self.output_path.setText(path)
 
@@ -164,19 +183,29 @@ class CoreWorkflowDialog(QDialog):
             self.output_path.text(),
         )
         self.result = None
-        self.worker = StoreWorker(
-            lambda cancel, progress: run_core_workflow(
-                text, output, input_npz=source, cancel=cancel, progress=progress
-            ),
-            self,
-        )
+        self._partial_folder = None
+        self.graph.reset_execution()
+
+        def execute(cancel, progress):
+            try:
+                return run_core_workflow(
+                    text, output, input_npz=source, cancel=cancel, progress=progress
+                )
+            except (RuntimeError, InterruptedError) as error:
+                _, marker, retained = str(error).rpartition("unpublished workflow retained at ")
+                if marker:
+                    self._partial_folder = retained
+                raise
+
+        self.worker = StoreWorker(execute, self)
         self.worker.completed.connect(self.completed)
         self.worker.failed.connect(self.failed)
         self.worker.cancelled.connect(self.cancelled)
         self.worker.progress.connect(self.progress)
         self.worker.finished.connect(self.finished)
-        for widget in self.controls + [self.run_button]:
+        for widget in self.controls + [self.run_button, self.save_recipe_button]:
             widget.setEnabled(False)
+        self.graph.set_editable(False)
         self.cancel_button.setEnabled(True)
         self.status.setText(tr("Running…", "Ejecutando…", "Executando…"))
         self.worker.start()
@@ -190,34 +219,52 @@ class CoreWorkflowDialog(QDialog):
                 for step in plan["steps"]
                 if message == "Executing " + step["id"] + " (" + step["operation"] + ")"
             )
+            self.graph.running(current["id"])
             self.status.setText(
                 tr("Executing: ", "Ejecutando: ", "Executando: ")
                 + operation_title(current["operation"])
             )
-        except (StopIteration, ValueError):
+        except (StopIteration, TypeError, ValueError):
             self.status.setText(message)
 
     def completed(self, result):
         self.result = result
         self.status.setText(
-            tr("Workflow saved: ", "Workflow guardado: ", "Fluxo salvo: ")
-            + result["folder"]
+            tr("Workflow saved: ", "Flujo guardado: ", "Fluxo salvo: ") + result["folder"]
         )
+        self._inspect_run(result["folder"])
 
     def failed(self, error):
         self.status.setText(
-            tr("Workflow incomplete: ", "Workflow incompleto: ", "Fluxo incompleto: ")
-            + error
+            tr("Workflow incomplete: ", "Flujo incompleto: ", "Fluxo incompleto: ") + error
         )
+        self._inspect_run(self._partial_folder, failed=True)
 
     def cancelled(self):
         self.status.setText(
             tr(
                 "Workflow cancelled; no completed workflow published",
-                "Workflow cancelado; no se publicó como completo",
+                "Flujo cancelado. La ejecución quedó incompleta.",
                 "Fluxo cancelado; não publicado como completo",
             )
         )
+        self._inspect_run(self._partial_folder, failed=True)
+
+    def _inspect_run(self, folder, *, failed=False):
+        try:
+            self.graph.finish_execution(folder, failed=failed)
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            self.status.setText(
+                self.status.text()
+                + "\n"
+                + tr(
+                    "Could not inspect outputs",
+                    "No se pudieron inspeccionar las salidas",
+                    "Não foi possível inspecionar as saídas",
+                )
+                + f" · {error}"
+            )
+        self.graph.tabs.setCurrentWidget(self.graph.outputs)
 
     def cancel(self):
         if self.worker is not None:
@@ -228,6 +275,8 @@ class CoreWorkflowDialog(QDialog):
         self.worker = None
         for widget in self.controls + [self.run_button]:
             widget.setEnabled(True)
+        self.graph.set_editable(True)
+        self.save_recipe_button.setEnabled(self.graph.plan is not None)
         self.cancel_button.setEnabled(False)
         if self.close_requested:
             self.close()

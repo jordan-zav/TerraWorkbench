@@ -6,13 +6,14 @@ from pathlib import Path
 import re
 
 # Other .grd formats that QGIS/GDAL already open natively keep their own reader.
-_SURFER_HEADERS = (b"DSAA", b"DSBB", b"DSRB")
+_NATIVE_GRID_HEADERS = (b"DSAA", b"DSBB", b"DSRB", b"CDF\x01", b"CDF\x02", b"CDF\x05",
+                        b"\x89HDF\r\n\x1a\n")
 GEOSOFT_GDB_SIGNATURE = b"!CBD"
 INVERSION_MODEL_NAMES = ("inversion_model.npz", "joint_inversion_model.npz", "model.npz")
 
 
 def is_geosoft_grd(path):
-    """Return True for a .grd file that is not a Surfer or Esri ASCII grid."""
+    """Recognize .grd candidates for Harmonica, excluding native raster formats."""
     path = Path(path)
     if path.suffix.casefold() != ".grd" or not path.is_file():
         return False
@@ -22,7 +23,9 @@ def is_geosoft_grd(path):
     except OSError:
         return False
     prefix = head.removeprefix(b"\xef\xbb\xbf").lstrip()
-    return len(head) >= 4 and not (head.startswith(_SURFER_HEADERS) or prefix.lower().startswith(b"ncol"))
+    return len(head) >= 4 and not (
+        head.startswith(_NATIVE_GRID_HEADERS) or prefix.lower().startswith(b"ncol")
+    )
 
 
 def is_geosoft_gdb(path):
@@ -122,6 +125,36 @@ def find_existing_open_archive(gdb_path, extra_dirs=()):
         if is_open_archive(manifest):
             return manifest
     return None
+
+
+def style_imported_grid(layer, source):
+    """Apply automatic styling without interrupting a successful import."""
+    from .georamp import apply_inferred_ramp
+
+    try:
+        return apply_inferred_ramp(layer, source)
+    except (ValueError, RuntimeError) as error:
+        from qgis.core import Qgis, QgsMessageLog
+
+        QgsMessageLog.logMessage(str(error), "TerraWorkbench", Qgis.MessageLevel.Warning)
+        return None
+
+
+def style_native_grids(layers):
+    """Style grids loaded by QGIS's own GRD/GXF reader in the default renderer."""
+    from qgis.core import QgsRasterLayer
+
+    from .georamp import PRESET_PROPERTY
+
+    for layer in layers:
+        if not isinstance(layer, QgsRasterLayer) or not layer.isValid():
+            continue
+        source = layer.source().split("|", 1)[0]
+        renderer = layer.renderer()
+        if (Path(source).suffix.casefold() in {".grd", ".gxf"}
+                and renderer is not None and renderer.type() == "singlebandgray"
+                and not layer.customProperty(PRESET_PROPERTY, "")):
+            style_imported_grid(layer, source)
 
 
 class SequentialDropQueue:

@@ -5,10 +5,10 @@
 ## Descarga los datos y empieza
 
 1. [Descarga el ZIP magnético ASCII original de Geoscience BC (2,1 GB)](https://www.geosciencebc.com/i/pdf/SearchIII/GBCR2018-02-ASCII-Magnetics.zip). En la [página oficial](https://www.geosciencebc.com/projects/2017-sea02/) figura en **Deliverables → Final Deliverables → Survey Data → Magnetic Database**.
-2. Extrae los tres XYZ y sigue los [comandos de preparación](../../datasets/search_phase_iii.es.md) para generar **Kemess_SearchIII_30km_5Hz.csv**.
+2. Extrae los tres XYZ y sigue los [comandos de preparación](../../datasets/es/search_phase_iii.md) para generar **Kemess_SearchIII_30km_5Hz.csv**.
 3. En QGIS, crea un proyecto de levantamiento en TerraWorkbench, entra en **Base de datos → Importar → Texto, CSV, XYZ o TSV** y abre ese CSV en el paso 1.
 
-El recorrido lleva el recorte magnético Kemess de las observaciones a una grilla, RTP y Tilt. Las capturas corresponden a QGIS 3.44.12 con un perfil aislado. Las comparaciones usan productos CGG de Search Phase III, Geoscience BC. [Datos, informe y descarga](../../datasets/search_phase_iii.es.md#download-and-prepare-kemess) · [Preparación del CSV](../../../scripts/prepare_kemess.py)
+El recorrido lleva el recorte magnético Kemess de las observaciones a una grilla, RTP y Tilt. Las capturas corresponden a QGIS 3.44.12 con un perfil aislado. Las comparaciones usan productos CGG de Search Phase III, Geoscience BC. [Datos, informe y descarga](../../datasets/es/search_phase_iii.md#download-and-prepare-kemess) · [Preparación del CSV](../../../scripts/prepare_kemess.py)
 
 En cada formulario del trabajo conectado se marca la revisión y se pulsa **Aceptar** para añadir el paso. El trabajo se ejecuta desde su ventana principal. QC, IGRF y nivelación se publican antes de pasar al siguiente trabajo. La grilla de apoyo y la micronivelación se ejecutan juntas en el paso 6.
 
@@ -187,7 +187,7 @@ En la base se selecciona **ave_diu_igrf_lev_mlev**. En **Herramientas > Crear gr
 
 ## 8. Aplicar RTP y Tilt como dos filtros
 
-Selecciona **Kemess RMI** en la **Pila de filtros TerraWorkbench**. El catálogo muestra cada operador una vez. Añade **RTP — Reducción al polo (IGRF-14 / manual, estabilizada)** y luego **TDR — Tilt**. Abre **Parámetros** para cada filtro.
+Selecciona **Kemess RMI** en la **Flujo de trabajo TerraWorkbench**. El catálogo muestra cada operador una vez. Añade **RTP — Reducción al polo (IGRF-14 / manual, estabilizada)** y luego **TDR — Tilt**. Abre **Parámetros** para cada filtro.
 
 ![Pila con RTP seguido de Tilt](../images/kemess-visual-es-08-stack.png)
 
@@ -283,7 +283,7 @@ Para TGA se usa una pila separada desde el RMI o RTP que corresponda a la refere
 
 ## 11. Abrir el historial de procesamiento de Tilt
 
-Selecciona **Kemess RMI > RTP > TDR** en la Pila de filtros y pulsa **Ver historial de procesamiento**. La misma acción está en **TerraWorkbench** en el menú de la capa ráster.
+Selecciona **Kemess RMI > RTP > TDR** en el Flujo de trabajo TerraWorkbench y pulsa **Ver historial de procesamiento**. La misma acción está en **TerraWorkbench** en el menú de la capa ráster.
 
 ![Historial de procesamiento de Tilt con los parámetros del filtro seleccionados](../images/kemess-visual-es-11-history.png)
 

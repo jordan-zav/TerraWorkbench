@@ -138,6 +138,8 @@ class TextImportDialog(QDialog):
         self.notice.setWordWrap(True)
         layout.addWidget(self.notice)
         form = QGridLayout()
+        form.setHorizontalSpacing(12)
+        form.setVerticalSpacing(6)
         layout.addLayout(form)
         self.encoding = QComboBox()
         self.encoding.setEditable(True)
@@ -171,6 +173,11 @@ class TextImportDialog(QDialog):
             self.delimiter.addItem(tr(*labels), value)
         self.header = QSpinBox()
         self.header.setRange(0, 1000000)
+        self.header.setToolTip(tr(
+            "Use the line number shown in the source preview. Enter 0 if the file has no header.",
+            "Usa el número que aparece en el texto numerado. Escribe 0 si el archivo no tiene encabezado.",
+            "Use o número que aparece no texto numerado. Digite 0 se o arquivo não tiver cabeçalho.",
+        ))
         self.data = QSpinBox()
         self.data.setRange(1, 1000001)
         self.decimal = QComboBox()
@@ -403,6 +410,20 @@ class TextImportDialog(QDialog):
     def update_mode(self):
         self.delimiter.setEnabled(self.mode.currentData() == "delimited")
         self.widths.setEnabled(self.mode.currentData() == "fixed")
+        self.delimiter.setToolTip(tr(
+            "Choose the character that separates columns in delimited files.",
+            "Elige el carácter que separa las columnas en los archivos delimitados.",
+            "Escolha o caractere que separa as colunas nos arquivos delimitados.",
+        ) if self.delimiter.isEnabled() else tr(
+            "This control is available when the format is Delimited.",
+            "Este control está disponible con el formato Delimitado.",
+            "Este controle está disponível com o formato Delimitado.",
+        ))
+        self.widths.setToolTip(tr(
+            "Enter column widths in characters, separated by commas, for fixed-width files.",
+            "Para el ancho fijo, ingresa los anchos de columna en caracteres, separados por comas.",
+            "Para largura fixa, informe as larguras das colunas em caracteres, separadas por vírgulas.",
+        ))
 
     def configuration(self, include_columns=True):
         widths = (

@@ -153,7 +153,7 @@ class ProcessCentre(QDialog):
         self.workflows.setText(
             tr(
                 "Run saved workflow…",
-                "Ejecutar workflow guardado…",
+                "Ejecutar flujo guardado…",
                 "Executar fluxo salvo…",
             )
         )

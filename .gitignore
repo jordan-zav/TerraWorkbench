@@ -7,5 +7,6 @@ build/
 0.7
 *.log
 sample_data/local_private/
+_para_borrar/
 
 AGENTS.md

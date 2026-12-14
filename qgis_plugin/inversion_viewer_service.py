@@ -19,6 +19,25 @@ def register_viewer(callback):
         _messages.clear()
 
 
+def open_inversion_3d(viewer, *, drape=None):
+    """Open settings for the loaded result, optionally supplying a core DrapeGrid."""
+    from ..ui.i18n import translate
+    from ..ui.inversion_3d import Inversion3DDialog
+
+    if viewer.model is None:
+        return None
+    dialog = next((item for item in viewer.scene_dialogs if not item.disposed), None)
+    if dialog is None:
+        dialog = Inversion3DDialog(viewer)
+        viewer.scene_dialogs.append(dialog)
+    if drape is not None:
+        dialog.drape = drape
+    dialog.setWindowTitle(translate("View in 3D"))
+    dialog.show()
+    dialog.raise_()
+    return dialog
+
+
 def offer_result(folder):
     """Offer a nonmodal open button after a completed inversion, if QGIS has UI."""
     if _open_viewer is None:

@@ -38,7 +38,7 @@ Moving filters need complete windows and leave null edges. Butterworth uses forw
 
 Drift requires consistent times and epochs. Tide, Eötvös and motion corrections need compatible velocity channels and sign conventions; do not apply them merely because a heading field exists. These airborne steps do not automatically transfer to stationary land gravity.
 
-See [standalone acquisition](../../guides/standalone_acquisition.md), [channel rules](../../guides/survey_workspaces.md) and [SciPy forward/backward SOS](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.sosfiltfilt.html).
+See [standalone acquisition](../../guides/technical/standalone_acquisition.md), [channel rules](../../guides/technical/survey_workspaces.md) and [SciPy forward/backward SOS](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.sosfiltfilt.html).
 
 ## Related implementation
 

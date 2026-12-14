@@ -32,7 +32,7 @@ Units and trend restoration depend on the product. Preserve a corrected, unenhan
 
 magnetic_dipole_field and fit_magnetic_dipoles provide forward and local position/moment fitting. They require geometry, initial ranges, bounds and enough observations. A fitted dipole does not classify UXO or establish hazard, material or age. Check the dipole approximation against object size and sensor distance.
 
-See [magnetic components](../../reference/methods/magnetic_component_api.md), [compact sources](../../reference/methods/compact_magnetics.md), [acquisition contracts](../../guides/standalone_acquisition.md) and [method sources](../../research/PAPER_BACKED_MAGNETIC_METHODS.md).
+See [magnetic components](../../reference/methods/magnetic_component_api.md), [compact sources](../../reference/methods/compact_magnetics.md), [acquisition contracts](../../guides/technical/standalone_acquisition.md) and [method sources](../../research/PAPER_BACKED_MAGNETIC_METHODS.md).
 
 RTP and RTE are magnetic field transformations. Magnetic pseudogravity applies scaled vertical integration to a vertically reduced anomaly such as an RTP result. RTE leaves horizontal directions. Report pseudogravity as an interpretive scaled quantity unless independently calibrated to gravity units.
 
@@ -72,4 +72,4 @@ H=1-B_HP(k) C(delta), where C=cos(pi delta/(2 w))^2 inside angular half-width w 
 
 P_j=A_j exp(-2 k h_j); H_j=P_j/(P_shallow+P_deep). Positive layer powers are fitted to the radial spectrum. Zero depths request linear log-power fits to its high/low thirds; inspect those statistical depths before interpretation. Use for regional/residual separation of independent source ensembles. Overlapping spectra and correlated geology prevent exact separation. Spector and Grant (1970), doi:10.1190/1.1440092; Syberg (1972), doi:10.1111/j.1365-2478.1972.tb00619.x.
 
-TGA / AS is the preferred name for total gradient amplitude (analytic signal), sqrt(DX² + DY² + DZ²). For magnetic data this is the conventional 3D analytic-signal amplitude; the naming follows Nabighian (1972), Roest et al. (1992) and Li (2006). Derivative noise and 3D magnetization effects remain. New catalog steps use total_gradient_amplitude. Saved mag_as Processing IDs, AS product keys and explicit historical output names still work.
+TGA / AS is the preferred name for total gradient amplitude (analytic signal), sqrt(DX² + DY² + DZ²). For magnetic data this is the conventional 3D analytic-signal amplitude; the naming follows Nabighian (1972), Roest et al. (1992) and Li (2006). Derivative noise and 3D magnetisation effects remain. New catalogue steps use total_gradient_amplitude. Saved mag_as Processing IDs, AS product keys and explicit historical output names still work.

@@ -71,6 +71,47 @@ def test_manual_ships_text_and_small_offline_diagrams():
     assert not any(name.startswith("docs/manuals/assets/") and not name.endswith(".svg") for name in included)
 
 
+def test_packaged_markdown_images_have_public_urls_or_bundled_svg():
+    from urllib.parse import quote
+
+    from scripts.check_documentation import local_targets
+    from scripts.public_files import read_manifest
+    from ui._paths import INLINE_IMAGE_SUFFIXES, PUBLIC_DOCS_BASE_URL, public_inline_image_url
+
+    manifest = set(read_manifest(ROOT))
+    packaged = set(package_files())
+    raw_base = PUBLIC_DOCS_BASE_URL.replace("github.com", "raw.githubusercontent.com").replace("/blob/", "/")
+    count = 0
+    for source in sorted(packaged):
+        if source.suffix != ".md" or not source.is_relative_to(ROOT / "docs"):
+            continue
+        for target in local_targets(source.read_text(encoding="utf-8")):
+            image = (source.parent / target).resolve()
+            suffix = image.suffix.lower()
+            if suffix not in INLINE_IMAGE_SUFFIXES | {".svg"}:
+                continue
+            relative = image.relative_to(ROOT).as_posix()
+            assert image.is_file() and relative in manifest, (source, target)
+            if suffix == ".svg":
+                assert image in packaged, (source, target)
+            else:
+                assert public_inline_image_url(relative, manifest) == raw_base + quote(relative, safe="/")
+                count += 1
+    assert count > 700
+
+
+def test_all_docs_have_valid_relative_links_and_markdown_anchors():
+    from scripts.check_documentation import documentation_links
+    from scripts.public_files import read_manifest
+
+    result = documentation_links()
+    public_docs = [path for path in read_manifest(ROOT)
+                   if path.startswith("docs/") and path.endswith(".md")]
+    assert result["documents"] >= len(public_docs)
+    assert result["links"] > 4000
+    assert not result["errors"], result["errors"]
+
+
 def test_translation_manifest_detects_source_drift(tmp_path, monkeypatch):
     import json
     from scripts import build_manual_localization as localization

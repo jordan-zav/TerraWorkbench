@@ -96,7 +96,12 @@ def validate(output, files, report_dir, *, verify_only=False):
         report["privacy_findings"].extend(content_findings(relative, (output / relative).read_bytes()))
     report["copied_files_exactly_manifest"] = sorted(p.relative_to(output).as_posix() for p in output.rglob("*") if p.is_file()) == sorted(files)
     env = os.environ.copy()
-    env.update(PYTHONPATH=str(output), PYTHONDONTWRITEBYTECODE="1", PYTHONPYCACHEPREFIX=str(report_dir / "pycache"),
+    dependency_paths = [
+        entry for entry in env.get("PYTHONPATH", "").split(os.pathsep)
+        if entry and Path(entry).resolve() != ROOT
+    ]
+    env.update(PYTHONPATH=os.pathsep.join([str(output), *dependency_paths]),
+               PYTHONDONTWRITEBYTECODE="1", PYTHONPYCACHEPREFIX=str(report_dir / "pycache"),
                NUMBA_CACHE_DIR=str(report_dir / "numba-cache"), MPLCONFIGDIR=str(report_dir / "matplotlib"),
                RUFF_CACHE_DIR=str(report_dir / "ruff-cache"), TEMP=str(report_dir), TMP=str(report_dir),
                OMP_NUM_THREADS="2", OPENBLAS_NUM_THREADS="2", MKL_NUM_THREADS="2", NUMBA_NUM_THREADS="2")

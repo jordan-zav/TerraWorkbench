@@ -58,6 +58,6 @@
 <text x="60" y="1410" font-size="19">9. Saída e mapas</text>
 <text x="60" y="1445" font-size="17">Inversion viewer · Campaign layout · Export</text>
 <text x="40" y="1515" font-size="17">* Grid first (5), inspect stripes, return to microleveling (4) if required.</text>
-<text x="40" y="1545" font-size="17">* Grillar primero (5), revisar bandas y volver a micronivelación (4) si corresponde.</text>
+<text x="40" y="1545" font-size="17">* Interpolar (5), revisar las bandas y volver a la micronivelación (4) si corresponde.</text>
 <text x="40" y="1575" font-size="17">* Interpolar primeiro (5), revisar faixas e retornar ao micronivelamento (4) quando necessário.</text>
 </g></svg>

@@ -9,7 +9,8 @@ from itertools import product
 
 import numpy as np
 from scipy.spatial import Delaunay
-from skimage.measure import marching_cubes
+
+from .inversion_cartography import cage_graduations, drape_on_terrain, grid_north
 
 
 class SceneCancelled(Exception):
@@ -52,6 +53,16 @@ def voxels(model, property, threshold, **kwargs):
     ids, sampling = selected_cells(model, property, threshold, **kwargs)
     return {"points": model.centers[ids].copy(), "values": model.properties[property][ids].copy(),
             "indices": ids, "sampling": sampling}
+
+
+def block_faces(model, property, threshold, *, limit, cancel=None):
+    """Triangulate the physical dimensions of selected axis-aligned cells."""
+    ids, _ = selected_cells(model, property, threshold, limit=limit, cancel=cancel)
+    corners = np.array(list(product((-0.5, 0.5), repeat=3)))
+    faces = np.array(((0, 1, 3), (0, 3, 2), (4, 6, 7), (4, 7, 5), (0, 4, 5), (0, 5, 1),
+                      (2, 3, 7), (2, 7, 6), (0, 2, 6), (0, 6, 4), (1, 5, 7), (1, 7, 3)))
+    vertices = model.centers[ids, None, :] + corners * model.widths[ids, None, :]
+    return [(points[faces], model.properties[property][i], i) for points, i in zip(vertices, ids)]
 
 
 def vector_glyphs(model, threshold, *, scale=1., **kwargs):
@@ -116,6 +127,8 @@ def isosurfaces(model, property, levels, *, resolution=None, max_samples=2_000_0
         return []
     finite = grid[valid]
     grid[~valid] = float(finite.min())
+    from skimage.measure import marching_cubes
+
     surfaces, total = [], 0
     for level in levels:
         checkpoint(cancel)
@@ -154,24 +167,33 @@ def terrain_surface(points, *, limit=20000, cancel=None):
 
 
 def build_scene(model, property, representation, levels, *, resolution=None, stride=1,
-                limit=20000, vector_scale=1., cancel=None):
+                limit=20000, vector_scale=1., vertical_axis="elevation", drape=None,
+                terrain_override=None, cancel=None):
     """Build plain arrays only; callers create host layers after task completion."""
     levels = list(levels)
     if not levels:
         raise ValueError("At least one threshold is required")
     scene = {"box": mesh_box(model), "property": property, "units": model.units[property],
-             "surfaces": [], "voxels": None, "vectors": None, "terrain": None}
+             "surfaces": [], "voxels": None, "vectors": None, "terrain": None, "drape": None,
+             "graduations": tuple(cage_graduations(model.bounds, vertical_axis)),
+             "north": grid_north(model.bounds), "vertical_axis": vertical_axis}
     if representation == "surfaces":
         scene["surfaces"] = isosurfaces(model, property, levels, resolution=resolution, cancel=cancel)
     elif representation == "voxels":
         scene["voxels"] = voxels(model, property, levels[0], stride=stride, limit=limit, cancel=cancel)
+    elif representation == "blocks":
+        scene["blocks"] = block_faces(model, property, levels[0], limit=limit, cancel=cancel)
     elif representation == "vectors":
         scene["vectors"] = vector_glyphs(model, levels[0], scale=vector_scale, stride=stride, limit=limit, cancel=cancel)
         scene["property"], scene["units"] = "amplitude", model.units["amplitude"]
     else:
         raise ValueError("Unknown representation")
     terrain = getattr(model, "terrain", None)
-    if terrain is not None:
+    if terrain_override is not None:
+        scene["terrain"] = terrain_override
+    elif terrain is not None:
         scene["terrain"] = terrain_surface(terrain, cancel=cancel)
     checkpoint(cancel)
+    if drape is not None:
+        scene["drape"] = drape_on_terrain(drape, scene["terrain"], cancel=cancel)
     return scene

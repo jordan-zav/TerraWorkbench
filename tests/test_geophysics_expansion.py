@@ -528,9 +528,13 @@ def test_catalog_has_real_callables_and_valid_backlog_links():
     }
     for row in list_operations():
         info = operation_info(row["id"])
-        assert row["related_backlog_candidate"] in candidate_ids
+        if row["id"] in {"plot.magnetogram", "plot.stacked_profiles", "plot.map"}:
+            assert row["related_backlog_candidate"] is None
+            assert info["backlog_coverage"] == "not_applicable"
+        else:
+            assert row["related_backlog_candidate"] in candidate_ids
+            assert info["backlog_coverage"] == "partial"
         assert info["documentation"]
-        assert info["backlog_coverage"] == "partial"
         assert info["validation"] == "synthetic_tests_only"
         assert isinstance(info["signature"], str)
         assert inspect.isfunction(

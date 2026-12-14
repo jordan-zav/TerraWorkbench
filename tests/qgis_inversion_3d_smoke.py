@@ -48,6 +48,7 @@ spec.loader.exec_module(package)
 
 from TerraWorkbench.terraworkbench_core.inversion_viewer import load_inversion_result  # noqa: E402
 from TerraWorkbench.terraworkbench_core.inversion_scene import build_scene  # noqa: E402
+from TerraWorkbench.terraworkbench_core.inversion_cartography import DrapeGrid  # noqa: E402
 from TerraWorkbench.qgis_plugin.inversion_scene import write_scene, load_scene, open_canvas  # noqa: E402
 from TerraWorkbench.qgis_plugin.inversion_scene import scene_ramp, ramp_color  # noqa: E402
 from TerraWorkbench.ui.inversion_viewer import InversionViewerDock  # noqa: E402
@@ -243,6 +244,11 @@ def main():
     maximum = float(np.nanmax(dock.model.properties["amplitude"]))
     dialog.threshold.setText(f"{.25*maximum:.2g}, {.5*maximum:.2g}")
     dialog.section.setChecked(True)
+    lo, hi = dock.model.terrain[:, :2].min(axis=0), dock.model.terrain[:, :2].max(axis=0)
+    grid = DrapeGrid(np.linspace(lo[0], hi[0], 6), np.linspace(lo[1], hi[1], 6),
+                     np.add.outer(np.arange(6.), np.arange(6.)), "Drape test", "nT", (3.,))
+    assert dock.show_3d(drape=grid) is dialog
+    dialog.vertical_axis.setCurrentIndex(dialog.vertical_axis.findData("depth"))
     dialog.start()
     wait_until(lambda: dialog.task is None)
     assert len(dialog.canvases) == 1, dialog.status.text()
@@ -258,6 +264,25 @@ def main():
     assert section_layer.renderer().ranges()[0].lowerValue() == reference.classificationMin()
     assert section_layer.renderer().ranges()[-1].upperValue() == reference.classificationMax()
     records.append({"case": "multiple-isosurfaces", "image": "multiple-isosurfaces-3d.png", "ui_task": True})
+    controls = canvas.tw_legend.controls
+    cartography = {"mesh_ticks", "cage_labels", "north_arrow", "drape", "drape_contours"}
+    parts = {layer.customProperty("TerraWorkbench/scenePart") for layer in canvas.mapSettings().layers()}
+    assert cartography <= parts
+    controls.theme.setCurrentIndex(controls.theme.findData("light"))
+    assert canvas.mapSettings().backgroundColor().name() == "#ffffff"
+    controls.visibility["mesh_box"].setChecked(False)
+    assert not any(layer.customProperty("TerraWorkbench/scenePart") in {"mesh_ticks", "cage_labels", "north_arrow"}
+                   for layer in canvas.mapSettings().layers())
+    controls.visibility["mesh_box"].setChecked(True)
+    path = output / "publication-cartography.png"
+    assert controls.capture_image(path) == path
+    publication = QImage(str(path))
+    assert publication.pixelColor(0, 0).name() == "#ffffff"
+    assert publication.text("Font") == "Arial"
+    assert controls.record["vertical_axis"] == "depth"
+    records.append({"case": "cartography", "image": path.name, "theme": "light", "drape": True,
+                    "contours": True, "depth_axis": True, "cage_visibility": True})
+    dialog.drape = None
     # Repeated opens update the same canvas and result group.
     first_canvas = canvas
     dock.show_3d()
@@ -322,10 +347,9 @@ def main():
             wait_until(lambda: time.monotonic()-start > .5)
             wait_until(lambda: dialog.task is None)
             assert dialog.canvases[-1][1] is canvas and len(dialog.canvases) == 1
-            controls.visibility["section"].setChecked(True)
             for axis in range(3):
-                controls.plane.setCurrentIndex(axis)
-                controls.position.setValue(300+axis*200)
+                controls.sections.checks[axis].setChecked(True)
+                controls.sections.positions[axis].setValue(300+axis*200)
                 start=time.monotonic()
                 wait_until(lambda: time.monotonic()-start > .4)
             path=output/"vectors-controls-export.png"

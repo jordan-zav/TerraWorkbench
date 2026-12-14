@@ -3,17 +3,67 @@
 from collections import defaultdict, deque
 import json
 
-from qgis.PyQt.QtCore import QPointF, Qt
-from qgis.PyQt.QtGui import QBrush, QColor, QPainterPath, QPen, QPolygonF
+from qgis.PyQt.QtCore import QPointF, QRectF, Qt
+from qgis.PyQt.QtGui import QBrush, QColor, QPen
 from qgis.PyQt.QtWidgets import (
-    QComboBox, QDialog, QGraphicsItem, QGraphicsScene, QGraphicsView, QHBoxLayout,
-    QLabel, QPlainTextEdit, QPushButton, QSplitter, QTabWidget, QVBoxLayout,
+    QComboBox, QDialog, QGraphicsItem, QGraphicsPathItem, QGraphicsScene, QGraphicsSimpleTextItem,
+    QGraphicsView, QHBoxLayout, QLabel, QPlainTextEdit, QPushButton, QSplitter, QTabWidget,
+    QVBoxLayout,
 )
 
 from ..qgis_plugin.processing_history import locate_log
 from ..qgis_plugin.qgis_compat import qt_enum
 from ..terraworkbench_core.provenance import filter_workspace_lineage_graph
+from .core_workflow_graph_dialog import _GraphCard, _GraphView, _curve
 from .i18n import text
+
+
+class _LineageCard(_GraphCard):
+    def __init__(self, key, title, kind, font_metrics):
+        super().__init__(0, 0, 212, 62)
+        self.wires = []
+        self.setData(0, key)
+        self.setZValue(1)
+        self.setToolTip(title)
+        self.setPen(QPen(QColor("#426582")))
+        self.setBrush(QBrush(QColor("#edf4fa")))
+        for flag in ("ItemIsSelectable", "ItemSendsGeometryChanges"):
+            self.setFlag(qt_enum(QGraphicsItem, "GraphicsItemFlag", flag))
+        for caption, offset in ((kind, 6), (title, 31)):
+            label = QGraphicsSimpleTextItem(
+                font_metrics.elidedText(
+                    caption, qt_enum(Qt, "TextElideMode", "ElideRight"), 194,
+                ),
+                self,
+            )
+            label.setPos(9, offset)
+            label.setBrush(QBrush(QColor("#173550")))
+            label.setAcceptedMouseButtons(qt_enum(Qt, "MouseButton", "NoButton"))
+
+    def itemChange(self, change, value):
+        if change == qt_enum(QGraphicsItem, "GraphicsItemChange", "ItemPositionHasChanged"):
+            for wire in self.wires:
+                wire.reposition()
+        return super().itemChange(change, value)
+
+
+class _LineageWire(QGraphicsPathItem):
+    def __init__(self, source, target):
+        super().__init__()
+        self.source, self.target = source, target
+        self.setPen(QPen(QColor("#546f84"), 1.5))
+        source.wires.append(self)
+        target.wires.append(self)
+        self.reposition()
+
+    def reposition(self):
+        start = self.source.mapToScene(self.source.rect().topRight() + QPointF(0, 31))
+        end = self.target.mapToScene(QPointF(0, 31))
+        path = _curve(start, end)
+        path.moveTo(end + QPointF(-8, -4))
+        path.lineTo(end)
+        path.lineTo(end + QPointF(-8, 4))
+        self.setPath(path)
 
 
 class WorkflowLineageDialog(QDialog):
@@ -23,6 +73,7 @@ class WorkflowLineageDialog(QDialog):
         super().__init__(parent)
         self.graph, self.folder = graph, folder
         self.nodes = {node["id"]: node for node in graph["nodes"]}
+        self.cards = {}
         self.labels = {
             "database": text("Database", "Base de datos", "Banco de dados"),
             "channel": text("Channel", "Canal", "Canal"),
@@ -48,8 +99,8 @@ class WorkflowLineageDialog(QDialog):
             self.channels.addItem(channel, channel)
         controls.addWidget(self.channels, 1)
         for caption, callback in (
-            (text("Zoom in", "Acercar", "Ampliar"), lambda: self.view.scale(1.25, 1.25)),
-            (text("Zoom out", "Alejar", "Reduzir"), lambda: self.view.scale(0.8, 0.8)),
+            (text("Zoom in", "Acercar", "Ampliar"), lambda: self.view.zoom(1.25)),
+            (text("Zoom out", "Alejar", "Reduzir"), lambda: self.view.zoom(0.8)),
             (text("Fit graph", "Ajustar grafo", "Ajustar grafo"), self.fit),
         ):
             button = QPushButton(caption)
@@ -58,7 +109,8 @@ class WorkflowLineageDialog(QDialog):
         splitter = QSplitter(self)
         layout.addWidget(splitter, 1)
         self.scene = QGraphicsScene(self)
-        self.view = QGraphicsView(self.scene, self)
+        self.view = _GraphView(self.scene, self)
+        self.view._layout_animation.finished.connect(self._update_bounds)
         self.view.setDragMode(qt_enum(QGraphicsView, "DragMode", "ScrollHandDrag"))
         self.view.setAccessibleName(self.windowTitle())
         splitter.addWidget(self.view)
@@ -80,8 +132,12 @@ class WorkflowLineageDialog(QDialog):
         self.draw()
 
     def draw(self):
+        self.view.stop_layout()
+        previous = {key: card.pos() for key, card in self.cards.items()}
         graph = filter_workspace_lineage_graph(self.graph, self.channels.currentData())
+        self.scene.blockSignals(True)
         self.scene.clear()
+        self.cards.clear()
         nodes = {node["id"]: node for node in graph["nodes"]}
         incoming = dict.fromkeys(nodes, 0)
         outgoing = defaultdict(list)
@@ -99,52 +155,45 @@ class WorkflowLineageDialog(QDialog):
                     pending.append(target)
 
         positions, rows = {}, defaultdict(int)
-        width, height = 212, 62
+        bounds = QRectF()
         for key, node in nodes.items():
             column = depth[key]
-            x, y = column * 274, rows[column] * 86
+            position = QPointF(column * 274, rows[column] * 86)
             rows[column] += 1
-            positions[key] = (x, y)
-            box = self.scene.addRect(x, y, width, height, QPen(QColor("#426582")),
-                                     QBrush(QColor("#edf4fa")))
-            box.setData(0, key)
-            box.setZValue(1)
-            box.setFlag(qt_enum(QGraphicsItem, "GraphicsItemFlag", "ItemIsSelectable"))
-            box.setToolTip(node["title"])
             kind = self.labels[node["kind"]]
             if node["kind"] == "channel":
                 kind += f" · v{node['metadata']['number']}"
-            for caption, offset in ((kind, 6), (node["title"], 31)):
-                label = self.scene.addSimpleText(caption)
-                label.setParentItem(box)
-                label.setPos(x + 9, y + offset)
-                label.setBrush(QBrush(QColor("#173550")))
-                label.setAcceptedMouseButtons(qt_enum(Qt, "MouseButton", "NoButton"))
-                label.setText(self.fontMetrics().elidedText(
-                    caption, qt_enum(Qt, "TextElideMode", "ElideRight"), width - 18,
-                ))
-            if key == graph["root"]:
-                box.setSelected(True)
+            card = self.cards[key] = _LineageCard(key, node["title"], kind, self.fontMetrics())
+            self.scene.addItem(card)
+            card.setPos(previous.get(key, position))
+            positions[card] = position
+            bounds = bounds.united(card.boundingRect().translated(position))
 
-        pen = QPen(QColor("#546f84"))
         for edge in graph["edges"]:
-            x, y = positions[edge["source"]]
-            tx, ty = positions[edge["target"]]
-            start, end = QPointF(x + width, y + height / 2), QPointF(tx, ty + height / 2)
-            mid = (start.x() + end.x()) / 2
-            path = QPainterPath(start)
-            path.cubicTo(QPointF(mid, start.y()), QPointF(mid, end.y()), end)
-            self.scene.addPath(path, pen)
-            self.scene.addPolygon(
-                QPolygonF([end, end + QPointF(-8, -4), end + QPointF(-8, 4)]),
-                pen, QBrush(pen.color()),
-            )
+            self.scene.addItem(_LineageWire(self.cards[edge["source"]], self.cards[edge["target"]]))
+        if graph["root"] in self.cards:
+            self.cards[graph["root"]].setSelected(True)
+        self.scene.blockSignals(False)
+        self.show_selection()
+        self.view.animate_layout(positions)
+        self._update_bounds()
+        if self.view._layout_animation.isActive():
+            self.scene.setSceneRect(self.scene.sceneRect().united(bounds.adjusted(-16, -16, 16, 16)))
+
+    def _update_bounds(self):
         self.scene.setSceneRect(self.scene.itemsBoundingRect().adjusted(-16, -16, 16, 16))
-        self.view.resetTransform()
-        self.view.centerOn(0, 0)
 
     def fit(self):
-        self.view.fitInView(self.scene.sceneRect(), qt_enum(Qt, "AspectRatioMode", "KeepAspectRatio"))
+        self.view.fit(self.scene.sceneRect())
+
+    def hideEvent(self, event):
+        self.view.stop_animations()
+        self._update_bounds()
+        super().hideEvent(event)
+
+    def closeEvent(self, event):
+        self.view.stop_animations()
+        super().closeEvent(event)
 
     def show_selection(self):
         selected = self.scene.selectedItems()

@@ -5,12 +5,12 @@
 ## Baixe os dados e comece
 
 1. [Baixe o ZIP gravimétrico Carson Sink 2013 (750 MB)](https://gdr.openei.org/files/361/CarsonSink_Gravity_Study_2013.zip). Extraia os 19 bancos diários CG-5 de **New_2013_Survey/Data/Daily_gravity_readings**.
-2. Siga os [comandos de preparação e os downloads USGS 3DEP](../../datasets/usgs_carson_sink.pt.md) para gerar **CarsonSink_CG5_occupations.csv** e **CarsonSink_3DEP_NAVD88.tif**. Baixe também o DEM separado de 1200 m para o passo de Airy. A extração GDB requer Seequent GX.
+2. Siga os [comandos de preparação e os downloads USGS 3DEP](../../datasets/pt/usgs_carson_sink.md) para gerar **CarsonSink_CG5_occupations.csv** e **CarsonSink_3DEP_NAVD88.tif**. Baixe também o DEM separado de 1200 m para o passo de Airy. A extração GDB requer Seequent GX.
 3. No QGIS, crie um workspace de levantamento e abra **CarsonSink_CG5_occupations.csv** com **Importar texto** no passo 1.
 
 Reduza ocupações reais CG-5 até a anomalia Bouguer completa no TerraWorkbench 1.3.0, compare com as estações publicadas e inverta o residual Airy local para obter contraste de densidade 3D. As capturas foram feitas no QGIS 3.44.12. A inversão usa SimPEG 0.25.2.
 
-Prepare os CSVs e o MDE de 400 m conforme a [ficha do conjunto de dados](../../datasets/usgs_carson_sink.pt.md). Mantenha também o MDE de 1200 m para Airy. No **Espaço de levantamento**, crie um espaço de trabalho e copie o GeoTIFF preparado de 400 m para a raiz desse espaço para usar um caminho relativo.
+Prepare os CSVs e o MDE de 400 m conforme a [ficha do conjunto de dados](../../datasets/pt/usgs_carson_sink.md). Mantenha também o MDE de 1200 m para Airy. No **Espaço de levantamento**, crie um espaço de trabalho e copie o GeoTIFF preparado de 400 m para a raiz desse espaço para usar um caminho relativo.
 
 ## 1. Importe as ocupações e inspecione o mapa de estações
 
@@ -82,7 +82,7 @@ Adicione **Gravidade normal (GRS80)** com **x** e **y**. A etapa deriva a latitu
 
 **Você está no caminho certo se…** O datum permanece ortométrico e a altura é **ground_m**. A captura seleciona **ellipsoid_m** de propósito para mostrar o aviso.
 
-**Se vir isto, verifique…** Se o aviso aparecer, volte para **ground_m**. Nas ocupações de campo de Carson, a substituição pela altura GPS muda a anomalia ar livre entre **−7,63 e −7,13 mGal**. A perturbação elipsoidal é outra grandeza e avalia a gravidade normal à altura geométrica. A [ficha do conjunto de dados](../../datasets/usgs_carson_sink.pt.md#reference-frames-and-channels) registra a referência da altura GPS.
+**Se vir isto, verifique…** Se o aviso aparecer, volte para **ground_m**. Nas ocupações de campo de Carson, a substituição pela altura GPS muda a anomalia ar livre entre **−7,63 e −7,13 mGal**. A perturbação elipsoidal é outra grandeza e avalia a gravidade normal à altura geométrica. A [ficha do conjunto de dados](../../datasets/pt/usgs_carson_sink.md#reference-frames-and-channels) registra a referência da altura GPS.
 
 ## 4. Calcule Bouguer completa com TC_Omega e compare as estações
 
@@ -104,7 +104,7 @@ O trabalho publica a anomalia completa e os termos de placa, terreno e curvatura
 
 **Você está no caminho certo se…** Os **655** pares dão **0,44 mGal de RMSE** (0,4361 mGal) e diferença média calculada menos publicada de **−0,157 mGal**. A referência GDR usa a mesma densidade nominal.
 
-**Se vir isto, verifique…** Se alguma estação está fora do MDE ou da tolerância, confira SRC, NAVD88, cobertura e tamanho da célula. O terreno USGS 3DEP de 400 m e a correção publicada pela contratada usam amostragem e suporte distintos. Guarde as diferenças junto ao resultado.
+**Se vir isto, verifique…** Se alguma estação está fora do MDE ou da tolerância, confira SRC, NAVD88, cobertura e tamanho da célula. O MDE USGS 3DEP de 400 m e a correção de terreno publicada com o levantamento usam amostragem e suporte distintos. Guarde as diferenças junto ao resultado.
 
 ## 5. Gere a grade, calcule 1VD e remova o regional Airy
 

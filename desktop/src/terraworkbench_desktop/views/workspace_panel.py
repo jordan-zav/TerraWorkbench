@@ -568,6 +568,7 @@ class WorkspaceExplorerWidget(QWidget):
             ('Calculadora de canales', self._calculate),
             ('Estadísticas e histograma', self._stats),
             ('Propiedades del levantamiento', self._show_properties),
+            ('Grafo de flujo…', self._show_lineage),
         )
         controls = QHBoxLayout()
         for button in (create_button, open_button, self.import_button):
@@ -739,6 +740,32 @@ class WorkspaceExplorerWidget(QWidget):
             QMessageBox.information(self, tr('Propiedades del levantamiento'), summary)
 
         self._load(lambda store, database, _channel: _properties(store, database), show)
+
+    def _show_lineage(self):
+        from terraworkbench_core.provenance import build_workspace_lineage_graph
+        from .lineage_graph_dialog import WorkspaceLineageDialog
+
+        if self.store is None or self._selection()[0] is None:
+            self.message.setText(tr('Select a survey database.'))
+            return
+        layers = getattr(getattr(self._host, "map", None), "layers", {})
+        histories = tuple(
+            history for layer in layers.values()
+            if isinstance(history := getattr(layer, "provenance", None), dict)
+            and history.get("product") and history.get("steps")
+        )
+
+        def load(store, database, channel):
+            graph = build_workspace_lineage_graph(
+                store, database["id"], product_histories=histories,
+            )
+            return graph, store.root, channel
+
+        def show(result):
+            graph, folder, channel = result
+            self._dialog(WorkspaceLineageDialog(graph, folder, initial_channel=channel, parent=self))
+
+        self._load(load, show)
 
     def connect_views(self, canvas, profile, table=None):
         """Connect navigator outputs and link cursors without feedback loops."""

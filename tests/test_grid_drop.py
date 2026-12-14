@@ -41,6 +41,13 @@ def test_geosoft_grd_is_claimed_and_other_grids_are_left_to_qgis(tmp_path):
     assert not is_geosoft_grd(tmp_path / "missing.grd")
 
 
+@pytest.mark.parametrize("header", [b"CDF\x01", b"CDF\x02", b"CDF\x05", b"\x89HDF\r\n\x1a\n"])
+def test_netcdf_grd_is_left_to_native_raster_reader(tmp_path, header):
+    grid = tmp_path / "relief.grd"
+    grid.write_bytes(header + bytes(504))
+    assert not is_geosoft_grd(grid)
+
+
 def test_geosoft_gdb_is_claimed_and_esri_or_other_gdb_are_left_to_qgis(tmp_path):
     geosoft_lower = tmp_path / "survey.gdb"
     geosoft_lower.write_bytes(b"!CBD" + bytes(60))

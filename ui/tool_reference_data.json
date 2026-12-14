@@ -39,7 +39,7 @@
       "title": "Tool reference by workflow stage",
       "intro": "Follow the numbered stages. Quality checks may require returning to acquisition or corrections. Microleveling acts on a preliminary grid: grid first, inspect the stripes, then return to stage 4 if needed. Source-depth estimates guide the assumptions for inversion. In generic grid entries, U denotes the input field unit (for example nT or mGal); k is radial angular wavenumber. Heights and wavelengths must use the grid-axis length unit.",
       "index": "Guides",
-      "count": "{count} registered tools; {filters} are also available in Filter Stack. Each filter has one entry with both access paths.",
+      "count": "{count} registered tools; {filters} are also available in TerraWorkbench Workflow. Each filter has one entry with both access paths.",
       "field": "Field",
       "detail": "Details",
       "path": "Location",
@@ -52,7 +52,7 @@
       "title": "Referencia de herramientas por etapa",
       "intro": "Seguir las etapas numeradas. El control de calidad puede requerir volver a la adquisición o las correcciones. La micronivelación actúa sobre una grilla preliminar: grillar primero, revisar las bandas y volver a la etapa 4 si corresponde. Las estimaciones de profundidad orientan los supuestos de la inversión. En las fichas de grilla genéricas, U representa la unidad del campo de entrada (por ejemplo nT o mGal); k es el número de onda angular radial. Alturas y longitudes de onda deben usar la unidad de longitud de los ejes de grilla.",
       "index": "Guías",
-      "count": "{count} herramientas registradas; {filters} también están disponibles en la pila de filtros. Cada filtro tiene una entrada con ambas rutas de acceso.",
+      "count": "{count} herramientas registradas; {filters} también están disponibles en el Flujo de trabajo TerraWorkbench. Cada filtro tiene una entrada con ambas rutas de acceso.",
       "field": "Campo",
       "detail": "Detalle",
       "path": "Ubicación",
@@ -65,7 +65,7 @@
       "title": "Referência de ferramentas por etapa",
       "intro": "Seguir as etapas numeradas. O controle de qualidade pode exigir retorno à aquisição ou às correções. O micronivelamento atua em uma grade preliminar: interpolar primeiro, inspecionar as faixas e retornar à etapa 4 quando necessário. As estimativas de profundidade orientam as hipóteses da inversão. Nas fichas de grade genéricas, U representa a unidade do campo de entrada (por exemplo nT ou mGal); k é o número de onda angular radial. Alturas e comprimentos de onda devem usar a unidade de comprimento dos eixos da grade.",
       "index": "Guias",
-      "count": "{count} ferramentas registradas; {filters} também estão disponíveis na pilha de filtros. Cada filtro possui uma entrada com ambos os caminhos de acesso.",
+      "count": "{count} ferramentas registradas; {filters} também estão disponíveis no Fluxo de trabalho TerraWorkbench. Cada filtro possui uma entrada com ambos os caminhos de acesso.",
       "field": "Campo",
       "detail": "Detalhe",
       "path": "Localização",
@@ -76,6 +76,70 @@
     }
   },
   "tools": {
+    "processing:ExportMapSheetAlgorithm": {
+      "stage": 9,
+      "filter_stack": false,
+      "algorithm_id": "terraworkbench:export_map_sheet",
+      "en": {
+        "name": "Export geophysical map sheet",
+        "path": "Processing Toolbox → TerraWorkbench → Campaign layouts",
+        "description": "Exports the selected band of a regular, unrotated raster as a geophysical map sheet. Labels follow the TerraWorkbench language. The source filename or optional title supplies the name used to infer a product style.",
+        "inputs": "Raster and band (band 1 by default), optional title and page orientation (Automatic by default). The survey date defaults to auto, which uses acquisition metadata if available. Manual declination and its annual change are optional.",
+        "outputs": "A PNG, SVG or PDF geophysical sheet.",
+        "when": "To export gravity or other scalar grids with coordinate ticks, a colour bar and grid metadata.",
+        "risk": "Grid convergence and magnetic north require a verifiable projected CRS. Geographic sheets label longitude and latitude and indicate that scale varies with latitude."
+      },
+      "es": {
+        "name": "Exportar lámina geofísica",
+        "path": "Processing → Diseños de campaña",
+        "description": "Exporta una banda de un ráster regular sin rotación, con coordenadas geográficas o proyectadas, rótulos en el idioma de TerraWorkbench y un preajuste inferido del nombre de origen o del título.",
+        "inputs": "Ráster, banda (primera por defecto), título opcional, orientación (automática por defecto), fecha del levantamiento y, en su caso, declinación manual y variación anual.",
+        "outputs": "Una lámina geofísica en PNG, SVG o PDF.",
+        "when": "Para exportar productos gravimétricos u otros campos escalares con ejes legibles, leyenda y metadatos técnicos.",
+        "risk": "La convergencia de cuadrícula y el diagrama de nortes requieren un CRS proyectado verificable. Se comprueban las unidades y el estilo inferido antes de usar la lámina."
+      },
+      "pt": {
+        "name": "Exportar prancha geofísica",
+        "path": "Caixa de Ferramentas de Processamento → TerraWorkbench → Layouts de campanha → Exportar prancha geofísica",
+        "description": "Exporta uma banda de um raster regular, sem rotação, com coordenadas geográficas ou projetadas. Os rótulos seguem o idioma do TerraWorkbench. O estilo é inferido do nome de origem ou do título.",
+        "inputs": "Raster regular sem rotação, banda (padrão 1), título opcional e orientação (padrão Automática). A data do levantamento usa auto por padrão. A declinação manual e sua variação anual são opcionais.",
+        "outputs": "Uma prancha geofísica em PNG, SVG ou PDF.",
+        "when": "Para exportar produtos gravimétricos ou outros campos escalares com eixos legíveis, legenda e metadados técnicos.",
+        "risk": "O diagrama de nortes requer um SRC projetado verificável. Em coordenadas geográficas, os eixos indicam longitude e latitude, e a prancha informa que a escala varia com a latitude."
+      }
+    },
+    "processing:ExportMagnetogramAlgorithm": {
+      "stage": 9,
+      "filter_stack": false,
+      "algorithm_id": "terraworkbench:export_magnetogram",
+      "en": {
+        "name": "Export magnetogram",
+        "path": "Processing Toolbox → TerraWorkbench → Campaign layouts",
+        "description": "Exports the selected band of a regular, unrotated magnetic raster as a magnetogram. Labels follow the TerraWorkbench language. The source filename or optional title supplies the name used to infer a product style.",
+        "inputs": "Magnetic raster and band (band 1 by default), optional title and page orientation (Automatic by default). The survey date defaults to auto, which uses acquisition metadata if available. Manual declination and its annual change are optional.",
+        "outputs": "A PNG, SVG or PDF magnetogram.",
+        "when": "To prepare a residual magnetic intensity or other magnetic grid for publication.",
+        "risk": "A modelled magnetic north arrow requires a complete survey date, available IGRF coefficients and a resolvable projected CRS. A manual declination overrides the model."
+      },
+      "es": {
+        "name": "Exportar magnetograma",
+        "path": "Processing → Diseños de campaña",
+        "description": "Exporta una banda de un ráster magnético regular sin rotación, con rótulos en el idioma de TerraWorkbench y un preajuste inferido del nombre de origen o del título.",
+        "inputs": "Ráster, banda (primera por defecto), título opcional, orientación (automática por defecto), fecha del levantamiento y, en su caso, declinación manual y variación anual.",
+        "outputs": "Un magnetograma en PNG, SVG o PDF.",
+        "when": "Para preparar una grilla de intensidad magnética residual u otro producto magnético para publicación.",
+        "risk": "IGRF requiere un CRS proyectado verificable y una fecha completa. La declinación manual tiene prioridad. La fecha automática puede quedar vacía si los metadatos son insuficientes o contradictorios."
+      },
+      "pt": {
+        "name": "Exportar magnetograma",
+        "path": "Caixa de Ferramentas de Processamento → TerraWorkbench → Layouts de campanha → Exportar magnetograma",
+        "description": "Exporta uma banda de raster magnético regular, sem rotação, com estilo inferido do nome de origem ou do título. Os rótulos seguem o idioma do TerraWorkbench e o diagrama de nortes depende da referência espacial.",
+        "inputs": "Raster regular sem rotação, banda (padrão 1), título opcional e orientação (padrão Automática). A data do levantamento usa auto por padrão. A declinação manual e sua variação anual são opcionais.",
+        "outputs": "Um magnetograma em PNG, SVG ou PDF.",
+        "when": "Para preparar uma grade de intensidade magnética residual ou outro produto magnético para publicação.",
+        "risk": "A declinação do IGRF requer data completa, modelo disponível e SRC projetado verificável. A declinação manual tem prioridade. A data automática depende de metadados de aquisição ou de início do levantamento."
+      }
+    },
     "processing:AiryIsostaticAnomalyAlgorithm": {
       "stage": 3,
       "filter_stack": false,
@@ -101,10 +165,10 @@
       "pt": {
         "name": "10 Anomalia residual isostática de Airy",
         "path": "Processing > TerraWorkbench > Correções e anomalias gravimétricas > 10 Anomalia residual isostática de Airy",
-        "description": "Subtrai de Bouguer a gravidade de raízes Airy cartesianas finitas. As alturas de observação devem alinhar com Bouguer; o embasamento regional independente pode ser maior e mais grosso no mesmo CRS métrico.",
-        "inputs": "Grade Bouguer (mGal), alturas de observação e grades regionais de embasamento/água (m), densidades de crosta/manto/água.",
+        "description": "Subtrai de Bouguer a gravidade de raízes de Airy cartesianas finitas. As alturas de observação devem alinhar com Bouguer; o embasamento regional independente pode ser maior e mais grosso no mesmo CRS métrico.",
+        "inputs": "Grade de Bouguer (mGal), alturas de observação e grades regionais de embasamento/água (m), densidades de crosta/manto/água.",
         "outputs": "GeoTIFF: resíduo isostático Airy de raízes finitas (mGal).",
-        "when": "Após a redução de Bouguer completa e um modelo Airy, revisar o suporte regional finito antes de interpretar resíduos isostáticos.",
+        "when": "Após a redução de Bouguer completa e um modelo de Airy, revisar o suporte regional finito antes de interpretar resíduos isostáticos.",
         "risk": "A extensão regional finita omite atração de raízes externas; Bouguer e alturas de observação devem compartilhar referência vertical."
       }
     },
@@ -122,8 +186,8 @@
         "risk": "Periodic repetition, including the mean load, differs from finite roots; the Parker series requires its convergence checks."
       },
       "es": {
-        "name": "11 Residual isostático Airy (FFT periódica)",
-        "path": "Processing > TerraWorkbench > Correcciones y anomalías gravimétricas > 11 Residual isostático Airy (FFT periódica)",
+        "name": "11 Residual isostático de Airy (FFT periódica)",
+        "path": "Processing > TerraWorkbench > Correcciones y anomalías gravimétricas > 11 Residual isostático de Airy (FFT periódica)",
         "description": "Gravedad de raíces Airy por serie de Parker en un plano de observación constante. La grilla regional completa se repite periódicamente, incluida su media; no ajusta constantes ni rellena huecos.",
         "inputs": "Grilla Bouguer (mGal), grillas regionales completas de basamento/agua (m), plano de observación constante y densidades Airy.",
         "outputs": "GeoTIFF: residual isostático Airy periódico (mGal).",
@@ -131,10 +195,10 @@
         "risk": "La repetición periódica, incluida la carga media, difiere de raíces finitas; la serie de Parker requiere comprobar convergencia."
       },
       "pt": {
-        "name": "11 Residual isostático Airy (FFT periódica)",
-        "path": "Processing > TerraWorkbench > Correções e anomalias gravimétricas > 11 Residual isostático Airy (FFT periódica)",
-        "description": "Gravidade de raízes Airy pela série de Parker em um plano de observação constante. A grade regional completa se repete periodicamente, incluindo sua média; não ajusta constantes nem preenche lacunas.",
-        "inputs": "Grade Bouguer (mGal), grades regionais completas de embasamento/água (m), plano de observação constante e densidades Airy.",
+        "name": "11 Residual isostático de Airy (FFT periódica)",
+        "path": "Processing > TerraWorkbench > Correções e anomalias gravimétricas > 11 Residual isostático de Airy (FFT periódica)",
+        "description": "Gravidade de raízes de Airy pela série de Parker em um plano de observação constante. A grade regional completa se repete periodicamente, incluindo sua média; não ajusta constantes nem preenche lacunas.",
+        "inputs": "Grade de Bouguer (mGal), grades regionais completas de embasamento/água (m), plano de observação constante e densidades Airy.",
         "outputs": "GeoTIFF: resíduo isostático Airy periódico (mGal).",
         "when": "Após preparar uma grade regional Airy completa, comparar gravidade de raízes periódicas com Bouguer antes de escolher um modelo residual isostático.",
         "risk": "A repetição periódica, incluindo a carga média, difere de raízes finitas; a série de Parker exige verificar convergência."
@@ -146,7 +210,7 @@
       "algorithm_id": "terraworkbench:airy_isostatic_moho",
       "en": {
         "name": "09 Airy isostatic Moho depth",
-        "path": "Processing > TerraWorkbench > Gravity corrections and anomalies > 09 Airy isostatic Moho depth. Filter Stack > 09 Airy isostatic Moho depth",
+        "path": "Processing > TerraWorkbench > Gravity corrections and anomalies > 09 Airy isostatic Moho depth. TerraWorkbench Workflow > 09 Airy isostatic Moho depth",
         "description": "Predicts depth-positive Moho as reference depth plus elevation multiplied by crust density divided by the mantle–crust density contrast. This local Airy model uses a single signed elevation grid.",
         "inputs": "Topographic/basement grid (m), reference Moho depth (m), crust and mantle densities (kg/m³).",
         "outputs": "GeoTIFF: Airy Moho depth (m).",
@@ -155,7 +219,7 @@
       },
       "es": {
         "name": "09 Profundidad isostática del Moho de Airy",
-        "path": "Processing > TerraWorkbench > Correcciones y anomalías gravimétricas > 09 Profundidad isostática del Moho de Airy. Pila de filtros > 09 Profundidad isostática del Moho de Airy",
+        "path": "Processing > TerraWorkbench > Correcciones y anomalías gravimétricas > 09 Profundidad isostática del Moho de Airy. Flujo de trabajo TerraWorkbench > 09 Profundidad isostática del Moho de Airy",
         "description": "Predice la profundidad del Moho, positiva hacia abajo, sumando a la profundidad de referencia la elevación multiplicada por la densidad cortical y dividida por el contraste manto–corteza. Este modelo local de Airy usa una sola grilla de elevación con signo.",
         "inputs": "Grilla topográfica/de basamento (m), profundidad de Moho de referencia (m), densidades de corteza y manto (kg/m³).",
         "outputs": "GeoTIFF: profundidad del Moho de Airy (m).",
@@ -164,7 +228,7 @@
       },
       "pt": {
         "name": "09 Profundidade isostática do Moho de Airy",
-        "path": "Processing > TerraWorkbench > Correções e anomalias gravimétricas > 09 Profundidade isostática do Moho de Airy. Pilha de filtros > 09 Profundidade isostática do Moho de Airy",
+        "path": "Processing > TerraWorkbench > Correções e anomalias gravimétricas > 09 Profundidade isostática do Moho de Airy. Fluxo de trabalho TerraWorkbench > 09 Profundidade isostática do Moho de Airy",
         "description": "Estima a profundidade do Moho, positiva para baixo, somando à profundidade de referência a elevação multiplicada pela densidade crustal e dividida pelo contraste manto–crosta. Este modelo local de Airy usa uma única grade de elevação com sinal.",
         "inputs": "Grade topográfica/de embasamento (m), profundidade do Moho de referência (m), densidades da crosta e manto (kg/m³).",
         "outputs": "GeoTIFF: profundidade do Moho de Airy (m).",
@@ -196,7 +260,7 @@
       "algorithm_id": "terraworkbench:apparent_susceptibility",
       "en": {
         "name": "Apparent magnetic susceptibility (SI)",
-        "path": "Processing > TerraWorkbench > Magnetic field transformations > Apparent magnetic susceptibility (SI). Filter Stack > Apparent magnetic susceptibility (SI)",
+        "path": "Processing > TerraWorkbench > Magnetic field transformations > Apparent magnetic susceptibility (SI). TerraWorkbench Workflow > Apparent magnetic susceptibility (SI)",
         "description": "Inverts the induced finite-layer magnetic response as chi(k) = 2 exp(k h) T_RTP(k) / [F (1-exp(-k t))], with separate gain limits.",
         "inputs": "Magnetic anomaly grid (nT), field F (nT), layer top h and thickness t (m), field angles and gain limits.",
         "outputs": "GeoTIFF: zero-mean apparent susceptibility contrast (SI).",
@@ -205,7 +269,7 @@
       },
       "es": {
         "name": "Susceptibilidad magnética aparente (SI)",
-        "path": "Processing > TerraWorkbench > Transformaciones del campo magnético > Susceptibilidad magnética aparente (SI). Pila de filtros > Susceptibilidad magnética aparente (SI)",
+        "path": "Processing > TerraWorkbench > Transformaciones del campo magnético > Susceptibilidad magnética aparente (SI). Flujo de trabajo TerraWorkbench > Susceptibilidad magnética aparente (SI)",
         "description": "Invierte la respuesta magnética de capa finita inducida como chi(k) = 2 exp(k h) T_RTP(k) / [F (1-exp(-k t))], con límites de ganancia separados.",
         "inputs": "Grilla de anomalía magnética (nT), campo F (nT), techo h y espesor t (m), ángulos del campo y límites de ganancia.",
         "outputs": "GeoTIFF: contraste de susceptibilidad aparente de media cero (SI).",
@@ -214,7 +278,7 @@
       },
       "pt": {
         "name": "Suscetibilidade magnética aparente (SI)",
-        "path": "Processing > TerraWorkbench > Transformações do campo magnético > Suscetibilidade magnética aparente (SI). Pilha de filtros > Suscetibilidade magnética aparente (SI)",
+        "path": "Processing > TerraWorkbench > Transformações do campo magnético > Suscetibilidade magnética aparente (SI). Fluxo de trabalho TerraWorkbench > Suscetibilidade magnética aparente (SI)",
         "description": "Inverte a resposta magnética de camada finita induzida como chi(k) = 2 exp(k h) T_RTP(k) / [F (1-exp(-k t))], com limites de ganho separados.",
         "inputs": "Grade de anomalia magnética (nT), campo F (nT), topo h e espessura t (m), ângulos do campo e limites de ganho.",
         "outputs": "GeoTIFF: contraste de suscetibilidade aparente de média zero (SI).",
@@ -275,7 +339,7 @@
       "algorithm_id": "terraworkbench:automatic_gain_control",
       "en": {
         "name": "AGC — Automatic gain control (local RMS)",
-        "path": "Processing > TerraWorkbench > Local statistics and gain > AGC — Automatic gain control (local RMS). Filter Stack > AGC — Automatic gain control (local RMS)",
+        "path": "Processing > TerraWorkbench > Local statistics and gain > AGC — Automatic gain control (local RMS). TerraWorkbench Workflow > AGC — Automatic gain control (local RMS)",
         "description": "Rescales each cell by global RMS divided by local RMS, with an RMS floor and maximum gain; the mean is not removed.",
         "inputs": "Field grid (U), square window in pixels, RMS floor and gain limit.",
         "outputs": "GeoTIFF: locally gain-controlled field (nominal U, amplitudes rescaled).",
@@ -284,7 +348,7 @@
       },
       "es": {
         "name": "AGC — Control automático de ganancia (RMS local)",
-        "path": "Processing > TerraWorkbench > Estadística local y ganancia > AGC — Control automático de ganancia (RMS local). Pila de filtros > AGC — Control automático de ganancia (RMS local)",
+        "path": "Processing > TerraWorkbench > Estadística local y ganancia > AGC — Control automático de ganancia (RMS local). Flujo de trabajo TerraWorkbench > AGC — Control automático de ganancia (RMS local)",
         "description": "Reescala cada celda por RMS global dividido por RMS local, con piso RMS y ganancia máxima; no retira la media.",
         "inputs": "Grilla de campo (U), ventana cuadrada en píxeles, piso RMS y límite de ganancia.",
         "outputs": "GeoTIFF: campo con ganancia local (U nominales, amplitudes reescaladas).",
@@ -293,7 +357,7 @@
       },
       "pt": {
         "name": "AGC — Controle automático de ganho (RMS local)",
-        "path": "Processing > TerraWorkbench > Estatística local e ganho > AGC — Controle automático de ganho (RMS local). Pilha de filtros > AGC — Controle automático de ganho (RMS local)",
+        "path": "Processing > TerraWorkbench > Estatística local e ganho > AGC — Controle automático de ganho (RMS local). Fluxo de trabalho TerraWorkbench > AGC — Controle automático de ganho (RMS local)",
         "description": "Reescala cada célula pela RMS global dividida pela RMS local, com piso RMS e ganho máximo; não remove a média.",
         "inputs": "Grade de campo (U), janela quadrada em pixels, piso RMS e limite de ganho.",
         "outputs": "GeoTIFF: campo com ganho local (U nominais, amplitudes reescaladas).",
@@ -354,7 +418,7 @@
       "algorithm_id": "terraworkbench:bouguer_correction",
       "en": {
         "name": "Bouguer slab correction (Bullard A)",
-        "path": "Processing > TerraWorkbench > Gravity corrections and anomalies > Bouguer slab correction (Bullard A). Filter Stack > Bouguer slab correction (Bullard A)",
+        "path": "Processing > TerraWorkbench > Gravity corrections and anomalies > Bouguer slab correction (Bullard A). TerraWorkbench Workflow > Bouguer slab correction (Bullard A)",
         "description": "Calculates the gravitational effect of topography using the infinite Bouguer plate approximation implemented by Harmonica. Input heights must be geometric heights in metres; output units are mGal.",
         "inputs": "Geometric height raster (m), crust and water densities (kg/m³).",
         "outputs": "GeoTIFF: Bouguer slab attraction (mGal).",
@@ -363,7 +427,7 @@
       },
       "es": {
         "name": "Corrección de lámina de Bouguer (Bullard A)",
-        "path": "Processing > TerraWorkbench > Correcciones y anomalías gravimétricas > Corrección de lámina de Bouguer (Bullard A). Pila de filtros > Corrección de lámina de Bouguer (Bullard A)",
+        "path": "Processing > TerraWorkbench > Correcciones y anomalías gravimétricas > Corrección de lámina de Bouguer (Bullard A). Flujo de trabajo TerraWorkbench > Corrección de lámina de Bouguer (Bullard A)",
         "description": "Calcula el efecto gravitatorio de la topografía mediante la aproximación de placa infinita de Bouguer implementada por Harmonica. Las alturas de entrada deben ser geométricas y estar en metros; la salida está en mGal.",
         "inputs": "Ráster de altura geométrica (m), densidades de corteza y agua (kg/m³).",
         "outputs": "GeoTIFF: atracción de la placa de Bouguer (mGal).",
@@ -372,7 +436,7 @@
       },
       "pt": {
         "name": "Correção da lâmina de Bouguer (Bullard A)",
-        "path": "Processing > TerraWorkbench > Correções e anomalias gravimétricas > Correção da lâmina de Bouguer (Bullard A). Pilha de filtros > Correção da lâmina de Bouguer (Bullard A)",
+        "path": "Processing > TerraWorkbench > Correções e anomalias gravimétricas > Correção da lâmina de Bouguer (Bullard A). Fluxo de trabalho TerraWorkbench > Correção da lâmina de Bouguer (Bullard A)",
         "description": "Calcula o efeito gravitacional da topografia pela aproximação da placa infinita de Bouguer implementada pelo Harmonica. As alturas devem ser geométricas e expressas em metros; a saída é em mGal.",
         "inputs": "Raster de altura geométrica (m), densidades de crosta e água (kg/m³).",
         "outputs": "GeoTIFF: atração da placa de Bouguer (mGal).",
@@ -403,7 +467,7 @@
       "algorithm_id": "terraworkbench:bullard_b_curvature",
       "en": {
         "name": "05 Earth curvature correction — Bullard B",
-        "path": "Processing > TerraWorkbench > Gravity corrections and anomalies > 05 Earth curvature correction — Bullard B. Filter Stack > 05 Earth curvature correction — Bullard B",
+        "path": "Processing > TerraWorkbench > Gravity corrections and anomalies > 05 Earth curvature correction — Bullard B. TerraWorkbench Workflow > 05 Earth curvature correction — Bullard B",
         "description": "Lambert/Bullard-B spherical-cap correction for non-negative land elevation. The polynomial is density-scaled from 2670 kg/m³.",
         "inputs": "Land elevation grid (m), crust density (kg/m³).",
         "outputs": "GeoTIFF: Bullard B curvature term (mGal).",
@@ -412,7 +476,7 @@
       },
       "es": {
         "name": "05 Corrección por curvatura terrestre — Bullard B",
-        "path": "Processing > TerraWorkbench > Correcciones y anomalías gravimétricas > 05 Corrección por curvatura terrestre — Bullard B. Pila de filtros > 05 Corrección por curvatura terrestre — Bullard B",
+        "path": "Processing > TerraWorkbench > Correcciones y anomalías gravimétricas > 05 Corrección por curvatura terrestre — Bullard B. Flujo de trabajo TerraWorkbench > 05 Corrección por curvatura terrestre — Bullard B",
         "description": "Corrección de casquete esférico Lambert/Bullard-B para elevaciones terrestres no negativas. El polinomio se escala por densidad desde 2670 kg/m³.",
         "inputs": "Grilla de elevación terrestre (m), densidad de corteza (kg/m³).",
         "outputs": "GeoTIFF: término de curvatura Bullard B (mGal).",
@@ -421,7 +485,7 @@
       },
       "pt": {
         "name": "05 Correção da curvatura terrestre — Bullard B",
-        "path": "Processing > TerraWorkbench > Correções e anomalias gravimétricas > 05 Correção da curvatura terrestre — Bullard B. Pilha de filtros > 05 Correção da curvatura terrestre — Bullard B",
+        "path": "Processing > TerraWorkbench > Correções e anomalias gravimétricas > 05 Correção da curvatura terrestre — Bullard B. Fluxo de trabalho TerraWorkbench > 05 Correção da curvatura terrestre — Bullard B",
         "description": "Correção de calota esférica Lambert/Bullard B para elevação terrestre não negativa. O polinômio é escalonado em densidade a partir de 2670 kg/m³.",
         "inputs": "Grade de elevação terrestre (m), densidade da crosta (kg/m³).",
         "outputs": "GeoTIFF: termo de curvatura Bullard B (mGal).",
@@ -450,7 +514,7 @@
       "algorithm_id": "terraworkbench:butterworth_bandpass",
       "en": {
         "name": "Butterworth band-pass",
-        "path": "Processing > TerraWorkbench > Wavelength filters > Butterworth band-pass. Filter Stack > Butterworth band-pass",
+        "path": "Processing > TerraWorkbench > Wavelength filters > Butterworth band-pass. TerraWorkbench Workflow > Butterworth band-pass",
         "description": "Multiplies Butterworth high- and low-pass responses to retain wavelengths between two cutoffs, with order n controlling transition steepness.",
         "inputs": "Complete regular projected field grid (U); cutoff wavelengths in grid length units and order n.",
         "outputs": "GeoTIFF: Butterworth bandpass field, same units U.",
@@ -459,7 +523,7 @@
       },
       "es": {
         "name": "Butterworth de paso de banda",
-        "path": "Processing > TerraWorkbench > Filtros de longitud de onda > Butterworth de paso de banda. Pila de filtros > Butterworth de paso de banda",
+        "path": "Processing > TerraWorkbench > Filtros de longitud de onda > Butterworth de paso de banda. Flujo de trabajo TerraWorkbench > Butterworth de paso de banda",
         "description": "Multiplica respuestas Butterworth pasaaltos y pasabajos para conservar longitudes de onda entre dos cortes; el orden n controla la pendiente de transición.",
         "inputs": "Grilla de campo completa, regular y proyectada (U); longitudes de corte en unidades de la grilla y orden n.",
         "outputs": "GeoTIFF: campo con Butterworth pasabanda, mismas unidades U.",
@@ -468,7 +532,7 @@
       },
       "pt": {
         "name": "Butterworth passa-banda",
-        "path": "Processing > TerraWorkbench > Filtros por comprimento de onda > Butterworth passa-banda. Pilha de filtros > Butterworth passa-banda",
+        "path": "Processing > TerraWorkbench > Filtros por comprimento de onda > Butterworth passa-banda. Fluxo de trabalho TerraWorkbench > Butterworth passa-banda",
         "description": "Multiplica respostas Butterworth passa-altas e passa-baixas para conservar comprimentos de onda entre dois cortes; a ordem n controla a inclinação da transição.",
         "inputs": "Grade de campo completa, regular e projetada (U); comprimentos de corte nas unidades da grade e ordem n.",
         "outputs": "GeoTIFF: campo com Butterworth passa-banda, mesmas unidades U.",
@@ -497,7 +561,7 @@
       "algorithm_id": "terraworkbench:butterworth_highpass",
       "en": {
         "name": "Butterworth high-pass",
-        "path": "Processing > TerraWorkbench > Wavelength filters > Butterworth high-pass. Filter Stack > Butterworth high-pass",
+        "path": "Processing > TerraWorkbench > Wavelength filters > Butterworth high-pass. TerraWorkbench Workflow > Butterworth high-pass",
         "description": "Attenuates wavelengths longer than the cutoff with a radial Butterworth response of order n.",
         "inputs": "Complete regular projected field grid (U); cutoff wavelengths in grid length units and order n.",
         "outputs": "GeoTIFF: Butterworth high-pass field, same units U.",
@@ -506,7 +570,7 @@
       },
       "es": {
         "name": "Butterworth de paso alto",
-        "path": "Processing > TerraWorkbench > Filtros de longitud de onda > Butterworth de paso alto. Pila de filtros > Butterworth de paso alto",
+        "path": "Processing > TerraWorkbench > Filtros de longitud de onda > Butterworth de paso alto. Flujo de trabajo TerraWorkbench > Butterworth de paso alto",
         "description": "Atenúa longitudes de onda mayores que el corte con una respuesta Butterworth radial de orden n.",
         "inputs": "Grilla de campo completa, regular y proyectada (U); longitudes de corte en unidades de la grilla y orden n.",
         "outputs": "GeoTIFF: campo con Butterworth pasaaltos, mismas unidades U.",
@@ -515,7 +579,7 @@
       },
       "pt": {
         "name": "Butterworth passa-alta",
-        "path": "Processing > TerraWorkbench > Filtros por comprimento de onda > Butterworth passa-alta. Pilha de filtros > Butterworth passa-alta",
+        "path": "Processing > TerraWorkbench > Filtros por comprimento de onda > Butterworth passa-alta. Fluxo de trabalho TerraWorkbench > Butterworth passa-alta",
         "description": "Atenua comprimentos de onda maiores que o corte com uma resposta Butterworth radial de ordem n.",
         "inputs": "Grade de campo completa, regular e projetada (U); comprimentos de corte nas unidades da grade e ordem n.",
         "outputs": "GeoTIFF: campo com Butterworth passa-altas, mesmas unidades U.",
@@ -545,7 +609,7 @@
       "algorithm_id": "terraworkbench:butterworth_lowpass",
       "en": {
         "name": "Butterworth low-pass",
-        "path": "Processing > TerraWorkbench > Wavelength filters > Butterworth low-pass. Filter Stack > Butterworth low-pass",
+        "path": "Processing > TerraWorkbench > Wavelength filters > Butterworth low-pass. TerraWorkbench Workflow > Butterworth low-pass",
         "description": "Attenuates wavelengths shorter than the cutoff using a smooth radial Butterworth roll-off of order n.",
         "inputs": "Complete regular projected field grid (U); cutoff wavelengths in grid length units and order n.",
         "outputs": "GeoTIFF: Butterworth low-pass field, same units U.",
@@ -554,7 +618,7 @@
       },
       "es": {
         "name": "Butterworth de paso bajo",
-        "path": "Processing > TerraWorkbench > Filtros de longitud de onda > Butterworth de paso bajo. Pila de filtros > Butterworth de paso bajo",
+        "path": "Processing > TerraWorkbench > Filtros de longitud de onda > Butterworth de paso bajo. Flujo de trabajo TerraWorkbench > Butterworth de paso bajo",
         "description": "Atenúa longitudes de onda menores que el corte mediante una transición Butterworth radial suave de orden n.",
         "inputs": "Grilla de campo completa, regular y proyectada (U); longitudes de corte en unidades de la grilla y orden n.",
         "outputs": "GeoTIFF: campo con Butterworth pasabajos, mismas unidades U.",
@@ -563,7 +627,7 @@
       },
       "pt": {
         "name": "Butterworth passa-baixa",
-        "path": "Processing > TerraWorkbench > Filtros por comprimento de onda > Butterworth passa-baixa. Pilha de filtros > Butterworth passa-baixa",
+        "path": "Processing > TerraWorkbench > Filtros por comprimento de onda > Butterworth passa-baixa. Fluxo de trabalho TerraWorkbench > Butterworth passa-baixa",
         "description": "Atenua comprimentos de onda menores que o corte por uma transição Butterworth radial suave de ordem n.",
         "inputs": "Grade de campo completa, regular e projetada (U); comprimentos de corte nas unidades da grade e ordem n.",
         "outputs": "GeoTIFF: campo com Butterworth passa-baixas, mesmas unidades U.",
@@ -593,7 +657,7 @@
       "algorithm_id": "terraworkbench:butterworth_notch",
       "en": {
         "name": "Butterworth notch (band reject)",
-        "path": "Processing > TerraWorkbench > Wavelength filters > Butterworth notch (band reject). Filter Stack > Butterworth notch (band reject)",
+        "path": "Processing > TerraWorkbench > Wavelength filters > Butterworth notch (band reject). TerraWorkbench Workflow > Butterworth notch (band reject)",
         "description": "Complements the Butterworth bandpass response to suppress an annulus of spatial frequencies.",
         "inputs": "Complete regular projected field grid (U); cutoff wavelengths in grid length units and order n.",
         "outputs": "GeoTIFF: Butterworth notch field, same units U.",
@@ -602,7 +666,7 @@
       },
       "es": {
         "name": "Butterworth de rechazo de banda (notch)",
-        "path": "Processing > TerraWorkbench > Filtros de longitud de onda > Butterworth de rechazo de banda (notch). Pila de filtros > Butterworth de rechazo de banda (notch)",
+        "path": "Processing > TerraWorkbench > Filtros de longitud de onda > Butterworth de rechazo de banda (notch). Flujo de trabajo TerraWorkbench > Butterworth de rechazo de banda (notch)",
         "description": "Complementa el pasabanda Butterworth para suprimir un anillo de frecuencias espaciales.",
         "inputs": "Grilla de campo completa, regular y proyectada (U); longitudes de corte en unidades de la grilla y orden n.",
         "outputs": "GeoTIFF: campo con rechazo Butterworth, mismas unidades U.",
@@ -611,7 +675,7 @@
       },
       "pt": {
         "name": "Butterworth notch (rejeita-faixa)",
-        "path": "Processing > TerraWorkbench > Filtros por comprimento de onda > Butterworth notch (rejeita-faixa). Pilha de filtros > Butterworth notch (rejeita-faixa)",
+        "path": "Processing > TerraWorkbench > Filtros por comprimento de onda > Butterworth notch (rejeita-faixa). Fluxo de trabalho TerraWorkbench > Butterworth notch (rejeita-faixa)",
         "description": "Complementa o passa-banda Butterworth para suprimir um anel de frequências espaciais.",
         "inputs": "Grade de campo completa, regular e projetada (U); comprimentos de corte nas unidades da grade e ordem n.",
         "outputs": "GeoTIFF: campo com rejeição Butterworth, mesmas unidades U.",
@@ -641,7 +705,7 @@
       "algorithm_id": "terraworkbench:circular_median",
       "en": {
         "name": "Circular median (2D disk)",
-        "path": "Processing > TerraWorkbench > Spatial smoothing > Circular median (2D disk). Filter Stack > Circular median (2D disk)",
+        "path": "Processing > TerraWorkbench > Spatial smoothing > Circular median (2D disk). TerraWorkbench Workflow > Circular median (2D disk)",
         "description": "Replaces each valid cell by the median within a disk of pixel-radius r; radius one uses four axial neighbours and the centre.",
         "inputs": "Field grid (U), disk radius in pixels.",
         "outputs": "GeoTIFF: circular-median field (U), original NoData preserved.",
@@ -650,7 +714,7 @@
       },
       "es": {
         "name": "Mediana circular (disco 2D)",
-        "path": "Processing > TerraWorkbench > Suavizado espacial > Mediana circular (disco 2D). Pila de filtros > Mediana circular (disco 2D)",
+        "path": "Processing > TerraWorkbench > Suavizado espacial > Mediana circular (disco 2D). Flujo de trabajo TerraWorkbench > Mediana circular (disco 2D)",
         "description": "Sustituye cada celda válida por la mediana en un disco de radio r píxeles; radio uno usa cuatro vecinos axiales y el centro.",
         "inputs": "Grilla de campo (U), radio del disco en píxeles.",
         "outputs": "GeoTIFF: campo de mediana circular (U), con NoData original.",
@@ -659,7 +723,7 @@
       },
       "pt": {
         "name": "Mediana circular (disco 2D)",
-        "path": "Processing > TerraWorkbench > Suavização espacial > Mediana circular (disco 2D). Pilha de filtros > Mediana circular (disco 2D)",
+        "path": "Processing > TerraWorkbench > Suavização espacial > Mediana circular (disco 2D). Fluxo de trabalho TerraWorkbench > Mediana circular (disco 2D)",
         "description": "Substitui cada célula válida pela mediana em um disco de raio r pixels; raio um usa quatro vizinhos axiais e o centro.",
         "inputs": "Grade de campo (U), raio do disco em pixels.",
         "outputs": "GeoTIFF: campo de mediana circular (U), com NoData original.",
@@ -710,7 +774,7 @@
       "pt": {
         "name": "08 Anomalia Bouguer completa — terrestre",
         "path": "Processing > TerraWorkbench > Correções e anomalias gravimétricas > 08 Anomalia Bouguer completa — terrestre",
-        "description": "Forma a anomalia Bouguer completa terrestre como observada - normal GRS80 + ar livre - placa Bouguer + terreno - Bullard B. As entradas devem ser rasters alinhados.",
+        "description": "Forma a anomalia de Bouguer completa terrestre como observada - normal GRS80 + ar livre - placa de Bouguer + terreno - Bullard B. As entradas devem ser rasters alinhados.",
         "inputs": "Grade alinhada de gravidade observada (mGal), elevações/MDE (m), densidade e ajustes de terreno/curvatura.",
         "outputs": "GeoTIFF: anomalia de Bouguer completa terrestre (mGal).",
         "when": "Após revisar gravidade normal, ar livre, placa, terreno e curvatura, montar a anomalia terrestre antes da análise regional.",
@@ -802,7 +866,7 @@
       "algorithm_id": "terraworkbench:cosine_rolloff_highpass",
       "en": {
         "name": "Cosine roll-off high-pass",
-        "path": "Processing > TerraWorkbench > Wavelength filters > Cosine roll-off high-pass. Filter Stack > Cosine roll-off high-pass",
+        "path": "Processing > TerraWorkbench > Wavelength filters > Cosine roll-off high-pass. TerraWorkbench Workflow > Cosine roll-off high-pass",
         "description": "Complements a cosine low-pass ramp between the long and short wavelength limits.",
         "inputs": "Complete regular projected field grid (U); cutoff wavelengths in grid length units and transition limits.",
         "outputs": "GeoTIFF: cosine high-pass field, same units U.",
@@ -811,7 +875,7 @@
       },
       "es": {
         "name": "Paso alto con transición cosenoidal",
-        "path": "Processing > TerraWorkbench > Filtros de longitud de onda > Paso alto con transición cosenoidal. Pila de filtros > Paso alto con transición cosenoidal",
+        "path": "Processing > TerraWorkbench > Filtros de longitud de onda > Paso alto con transición cosenoidal. Flujo de trabajo TerraWorkbench > Paso alto con transición cosenoidal",
         "description": "Complementa una rampa cosenoidal pasabajos entre los límites de longitud de onda larga y corta.",
         "inputs": "Grilla de campo completa, regular y proyectada (U); longitudes de corte en unidades de la grilla y límites de transición.",
         "outputs": "GeoTIFF: campo con pasaaltos cosenoidal, mismas unidades U.",
@@ -820,7 +884,7 @@
       },
       "pt": {
         "name": "Passa-alta com transição cossenoidal",
-        "path": "Processing > TerraWorkbench > Filtros por comprimento de onda > Passa-alta com transição cossenoidal. Pilha de filtros > Passa-alta com transição cossenoidal",
+        "path": "Processing > TerraWorkbench > Filtros por comprimento de onda > Passa-alta com transição cossenoidal. Fluxo de trabalho TerraWorkbench > Passa-alta com transição cossenoidal",
         "description": "Complementa uma rampa cossenoidal passa-baixas entre os limites de comprimento de onda longo e curto.",
         "inputs": "Grade de campo completa, regular e projetada (U); comprimentos de corte nas unidades da grade e limites de transição.",
         "outputs": "GeoTIFF: campo com passa-altas cossenoidal, mesmas unidades U.",
@@ -850,7 +914,7 @@
       "algorithm_id": "terraworkbench:cosine_rolloff_lowpass",
       "en": {
         "name": "Cosine roll-off low-pass",
-        "path": "Processing > TerraWorkbench > Wavelength filters > Cosine roll-off low-pass. Filter Stack > Cosine roll-off low-pass",
+        "path": "Processing > TerraWorkbench > Wavelength filters > Cosine roll-off low-pass. TerraWorkbench Workflow > Cosine roll-off low-pass",
         "description": "Retains long wavelengths and rolls smoothly to zero across a cosine transition between two limits.",
         "inputs": "Complete regular projected field grid (U); cutoff wavelengths in grid length units and transition limits.",
         "outputs": "GeoTIFF: cosine low-pass field, same units U.",
@@ -859,7 +923,7 @@
       },
       "es": {
         "name": "Paso bajo con transición cosenoidal",
-        "path": "Processing > TerraWorkbench > Filtros de longitud de onda > Paso bajo con transición cosenoidal. Pila de filtros > Paso bajo con transición cosenoidal",
+        "path": "Processing > TerraWorkbench > Filtros de longitud de onda > Paso bajo con transición cosenoidal. Flujo de trabajo TerraWorkbench > Paso bajo con transición cosenoidal",
         "description": "Conserva longitudes de onda largas y desciende suavemente a cero en una transición cosenoidal entre dos límites.",
         "inputs": "Grilla de campo completa, regular y proyectada (U); longitudes de corte en unidades de la grilla y límites de transición.",
         "outputs": "GeoTIFF: campo con pasabajos cosenoidal, mismas unidades U.",
@@ -868,7 +932,7 @@
       },
       "pt": {
         "name": "Passa-baixa com transição cossenoidal",
-        "path": "Processing > TerraWorkbench > Filtros por comprimento de onda > Passa-baixa com transição cossenoidal. Pilha de filtros > Passa-baixa com transição cossenoidal",
+        "path": "Processing > TerraWorkbench > Filtros por comprimento de onda > Passa-baixa com transição cossenoidal. Fluxo de trabalho TerraWorkbench > Passa-baixa com transição cossenoidal",
         "description": "Conserva comprimentos de onda longos e decresce suavemente a zero em uma transição cossenoidal entre dois limites.",
         "inputs": "Grade de campo completa, regular e projetada (U); comprimentos de corte nas unidades da grade e limites de transição.",
         "outputs": "GeoTIFF: campo com passa-baixas cossenoidal, mesmas unidades U.",
@@ -962,7 +1026,7 @@
       "algorithm_id": "terraworkbench:decorrugation",
       "en": {
         "name": "Decorrugation (flight-line stripes)",
-        "path": "Processing > TerraWorkbench > Directional filters > Decorrugation (flight-line stripes). Filter Stack > Decorrugation (flight-line stripes)",
+        "path": "Processing > TerraWorkbench > Directional filters > Decorrugation (flight-line stripes). TerraWorkbench Workflow > Decorrugation (flight-line stripes)",
         "description": "Combines a Butterworth high-pass and an angular cosine notch around the flight-line normal to suppress short cross-line wavelengths.",
         "inputs": "Complete field grid (U), flight azimuth, cutoff wavelength, Butterworth order and angular half-width.",
         "outputs": "GeoTIFF: decorrugated field (U).",
@@ -971,7 +1035,7 @@
       },
       "es": {
         "name": "Decorrugación (bandas de líneas de vuelo)",
-        "path": "Processing > TerraWorkbench > Filtros direccionales > Decorrugación (bandas de líneas de vuelo). Pila de filtros > Decorrugación (bandas de líneas de vuelo)",
+        "path": "Processing > TerraWorkbench > Filtros direccionales > Decorrugación (bandas de líneas de vuelo). Flujo de trabajo TerraWorkbench > Decorrugación (bandas de líneas de vuelo)",
         "description": "Combina un pasaaltos Butterworth y un rechazo angular cosenoidal alrededor de la normal al vuelo para suprimir longitudes transversales cortas.",
         "inputs": "Grilla de campo completa (U), azimut de vuelo, longitud de corte, orden Butterworth y semiancho angular.",
         "outputs": "GeoTIFF: campo decorrugado (U).",
@@ -980,12 +1044,12 @@
       },
       "pt": {
         "name": "Decorrugação (faixas das linhas de voo)",
-        "path": "Processing > TerraWorkbench > Filtros direcionais > Decorrugação (faixas das linhas de voo). Pilha de filtros > Decorrugação (faixas das linhas de voo)",
+        "path": "Processing > TerraWorkbench > Filtros direcionais > Decorrugação (faixas das linhas de voo). Fluxo de trabalho TerraWorkbench > Decorrugação (faixas das linhas de voo)",
         "description": "Combina um passa-altas Butterworth e uma rejeição angular cossenoidal em torno da normal ao voo para suprimir comprimentos transversais curtos.",
         "inputs": "Grade de campo completa (U), azimute de voo, comprimento de corte, ordem Butterworth e semilargura angular.",
         "outputs": "GeoTIFF: campo decorrugado (U).",
         "when": "Após nivelar linhas e obter uma grade preliminar, atenuar corrugação paralela ao voo antes de mapear contatos.",
-        "risk": "A decorrugação pode remover geologia paralela às linhas; comparar a componente removida e verificar o azimute desde o norte da grade."
+        "risk": "A decorrugação pode remover geologia paralela às linhas; comparar a componente removida e verificar o azimute a partir do norte de quadrícula."
       },
       "aliases": {
         "en": [
@@ -1015,7 +1079,7 @@
       "algorithm_id": "terraworkbench:derivative_easting",
       "en": {
         "name": "DX — Easting derivative (finite differences)",
-        "path": "Processing > TerraWorkbench > Derivatives and edge enhancement > DX — Easting derivative (finite differences). Filter Stack > DX — Easting derivative (finite differences)",
+        "path": "Processing > TerraWorkbench > Derivatives and edge enhancement > DX — Easting derivative (finite differences). TerraWorkbench Workflow > DX — Easting derivative (finite differences)",
         "description": "Differentiates the potential field along easting by finite differences, with derivative order n.",
         "inputs": "Regular projected potential field grid (U); spacing in metres; derivative order n.",
         "outputs": "GeoTIFF in input units divided by the CRS length unit raised to ORDER (first order: nT/m or mGal/m).",
@@ -1024,7 +1088,7 @@
       },
       "es": {
         "name": "DX — Derivada al este (diferencias finitas)",
-        "path": "Processing > TerraWorkbench > Derivadas y realce de bordes > DX — Derivada al este (diferencias finitas). Pila de filtros > DX — Derivada al este (diferencias finitas)",
+        "path": "Processing > TerraWorkbench > Derivadas y realce de bordes > DX — Derivada al este (diferencias finitas). Flujo de trabajo TerraWorkbench > DX — Derivada al este (diferencias finitas)",
         "description": "Deriva el campo potencial respecto a la coordenada este mediante diferencias finitas, con orden de derivación n.",
         "inputs": "Grilla regular proyectada de campo potencial (U); espaciado en metros; orden de derivación n.",
         "outputs": "GeoTIFF en unidades de entrada divididas por la unidad de longitud del SRC elevada a ORDER (primer orden: nT/m o mGal/m).",
@@ -1033,7 +1097,7 @@
       },
       "pt": {
         "name": "DX — Derivada para leste (diferenças finitas)",
-        "path": "Processing > TerraWorkbench > Derivadas e realce de bordas > DX — Derivada para leste (diferenças finitas). Pilha de filtros > DX — Derivada para leste (diferenças finitas)",
+        "path": "Processing > TerraWorkbench > Derivadas e realce de bordas > DX — Derivada para leste (diferenças finitas). Fluxo de trabalho TerraWorkbench > DX — Derivada para leste (diferenças finitas)",
         "description": "Deriva o campo potencial em relação à coordenada leste por diferenças finitas, com ordem de derivação n.",
         "inputs": "Grade regular projetada de campo potencial (U); espaçamento em metros; ordem de derivação n.",
         "outputs": "GeoTIFF em unidades de entrada divididas pela unidade de comprimento do SRC elevada a ORDER (primeira ordem: nT/m ou mGal/m).",
@@ -1066,7 +1130,7 @@
       "algorithm_id": "terraworkbench:derivative_northing",
       "en": {
         "name": "DY — Northing derivative (finite differences)",
-        "path": "Processing > TerraWorkbench > Derivatives and edge enhancement > DY — Northing derivative (finite differences). Filter Stack > DY — Northing derivative (finite differences)",
+        "path": "Processing > TerraWorkbench > Derivatives and edge enhancement > DY — Northing derivative (finite differences). TerraWorkbench Workflow > DY — Northing derivative (finite differences)",
         "description": "Differentiates the potential field along northing by finite differences, with derivative order n.",
         "inputs": "Regular projected potential field grid (U); spacing in metres; derivative order n.",
         "outputs": "GeoTIFF in input units divided by the CRS length unit raised to ORDER (first order: nT/m or mGal/m).",
@@ -1075,7 +1139,7 @@
       },
       "es": {
         "name": "DY — Derivada al norte (diferencias finitas)",
-        "path": "Processing > TerraWorkbench > Derivadas y realce de bordes > DY — Derivada al norte (diferencias finitas). Pila de filtros > DY — Derivada al norte (diferencias finitas)",
+        "path": "Processing > TerraWorkbench > Derivadas y realce de bordes > DY — Derivada al norte (diferencias finitas). Flujo de trabajo TerraWorkbench > DY — Derivada al norte (diferencias finitas)",
         "description": "Deriva el campo potencial respecto a la coordenada norte mediante diferencias finitas, con orden de derivación n.",
         "inputs": "Grilla regular proyectada de campo potencial (U); espaciado en metros; orden de derivación n.",
         "outputs": "GeoTIFF en unidades de entrada divididas por la unidad de longitud del SRC elevada a ORDER (primer orden: nT/m o mGal/m).",
@@ -1084,7 +1148,7 @@
       },
       "pt": {
         "name": "DY — Derivada para norte (diferenças finitas)",
-        "path": "Processing > TerraWorkbench > Derivadas e realce de bordas > DY — Derivada para norte (diferenças finitas). Pilha de filtros > DY — Derivada para norte (diferenças finitas)",
+        "path": "Processing > TerraWorkbench > Derivadas e realce de bordas > DY — Derivada para norte (diferenças finitas). Fluxo de trabalho TerraWorkbench > DY — Derivada para norte (diferenças finitas)",
         "description": "Deriva o campo potencial em relação à coordenada norte por diferenças finitas, com ordem de derivação n.",
         "inputs": "Grade regular projetada de campo potencial (U); espaçamento em metros; ordem de derivação n.",
         "outputs": "GeoTIFF em unidades de entrada divididas pela unidade de comprimento do SRC elevada a ORDER (primeira ordem: nT/m ou mGal/m).",
@@ -1117,7 +1181,7 @@
       "algorithm_id": "terraworkbench:directional_cosine_pass",
       "en": {
         "name": "Directional cosine — pass",
-        "path": "Processing > TerraWorkbench > Directional filters > Directional cosine — pass. Filter Stack > Directional cosine — pass",
+        "path": "Processing > TerraWorkbench > Directional filters > Directional cosine — pass. TerraWorkbench Workflow > Directional cosine — pass",
         "description": "Passes structures along the chosen geological strike using a powered cosine around the normal Fourier direction.",
         "inputs": "Complete projected field grid (U), azimuth in degrees and cosine power.",
         "outputs": "GeoTIFF: directional pass field (U).",
@@ -1126,7 +1190,7 @@
       },
       "es": {
         "name": "Coseno direccional — paso",
-        "path": "Processing > TerraWorkbench > Filtros direccionales > Coseno direccional — paso. Pila de filtros > Coseno direccional — paso",
+        "path": "Processing > TerraWorkbench > Filtros direccionales > Coseno direccional — paso. Flujo de trabajo TerraWorkbench > Coseno direccional — paso",
         "description": "Da paso a estructuras del rumbo geológico elegido mediante un coseno elevado a una potencia alrededor de la dirección normal de Fourier.",
         "inputs": "Grilla de campo completa y proyectada (U), azimut en grados y potencia del coseno.",
         "outputs": "GeoTIFF: campo con paso direccional (U).",
@@ -1135,7 +1199,7 @@
       },
       "pt": {
         "name": "Cosseno direcional — passagem",
-        "path": "Processing > TerraWorkbench > Filtros direcionais > Cosseno direcional — passagem. Pilha de filtros > Cosseno direcional — passagem",
+        "path": "Processing > TerraWorkbench > Filtros direcionais > Cosseno direcional — passagem. Fluxo de trabalho TerraWorkbench > Cosseno direcional — passagem",
         "description": "Dá passagem a estruturas da direção geológica escolhida por um cosseno elevado a uma potência em torno da direção normal de Fourier.",
         "inputs": "Grade de campo completa e projetada (U), azimute em graus e potência do cosseno.",
         "outputs": "GeoTIFF: campo com passagem direcional (U).",
@@ -1167,7 +1231,7 @@
       "algorithm_id": "terraworkbench:directional_cosine_reject",
       "en": {
         "name": "Directional cosine — reject",
-        "path": "Processing > TerraWorkbench > Directional filters > Directional cosine — reject. Filter Stack > Directional cosine — reject",
+        "path": "Processing > TerraWorkbench > Directional filters > Directional cosine — reject. TerraWorkbench Workflow > Directional cosine — reject",
         "description": "Rejects structures along the chosen geological strike using the complement of a powered cosine around the normal Fourier direction.",
         "inputs": "Complete projected field grid (U), azimuth in degrees and cosine power.",
         "outputs": "GeoTIFF: directional reject field (U).",
@@ -1176,7 +1240,7 @@
       },
       "es": {
         "name": "Coseno direccional — rechazo",
-        "path": "Processing > TerraWorkbench > Filtros direccionales > Coseno direccional — rechazo. Pila de filtros > Coseno direccional — rechazo",
+        "path": "Processing > TerraWorkbench > Filtros direccionales > Coseno direccional — rechazo. Flujo de trabajo TerraWorkbench > Coseno direccional — rechazo",
         "description": "Rechaza estructuras del rumbo geológico elegido mediante el complemento de un coseno elevado a una potencia alrededor de la dirección normal de Fourier.",
         "inputs": "Grilla de campo completa y proyectada (U), azimut en grados y potencia del coseno.",
         "outputs": "GeoTIFF: campo con rechazo direccional (U).",
@@ -1185,7 +1249,7 @@
       },
       "pt": {
         "name": "Cosseno direcional — rejeição",
-        "path": "Processing > TerraWorkbench > Filtros direcionais > Cosseno direcional — rejeição. Pilha de filtros > Cosseno direcional — rejeição",
+        "path": "Processing > TerraWorkbench > Filtros direcionais > Cosseno direcional — rejeição. Fluxo de trabalho TerraWorkbench > Cosseno direcional — rejeição",
         "description": "Rejeita estruturas da direção geológica escolhida pelo complemento de um cosseno elevado a uma potência em torno da direção normal de Fourier.",
         "inputs": "Grade de campo completa e projetada (U), azimute em graus e potência do cosseno.",
         "outputs": "GeoTIFF: campo com rejeição direcional (U).",
@@ -1249,7 +1313,7 @@
       "algorithm_id": "terraworkbench:downward_continuation",
       "en": {
         "name": "Downward continuation — stabilized",
-        "path": "Processing > TerraWorkbench > Field continuation > Downward continuation — stabilized. Filter Stack > Downward continuation — stabilized",
+        "path": "Processing > TerraWorkbench > Field continuation > Downward continuation — stabilized. TerraWorkbench Workflow > Downward continuation — stabilized",
         "description": "Continues a potential field downward using capped exponential spectral gain multiplied by a Butterworth low-pass stabilizer.",
         "inputs": "Complete projected field grid (U); downward distance, low-pass wavelength, order and maximum gain.",
         "outputs": "GeoTIFF: stabilized downward-continued field (U).",
@@ -1258,7 +1322,7 @@
       },
       "es": {
         "name": "Continuación descendente — estabilizada",
-        "path": "Processing > TerraWorkbench > Continuación de campos > Continuación descendente — estabilizada. Pila de filtros > Continuación descendente — estabilizada",
+        "path": "Processing > TerraWorkbench > Continuación de campos > Continuación descendente — estabilizada. Flujo de trabajo TerraWorkbench > Continuación descendente — estabilizada",
         "description": "Continúa un campo potencial hacia abajo mediante ganancia espectral exponencial limitada y un estabilizador Butterworth pasabajos.",
         "inputs": "Grilla de campo completa y proyectada (U); distancia descendente, longitud de corte, orden y ganancia máxima.",
         "outputs": "GeoTIFF: campo continuado hacia abajo con estabilización (U).",
@@ -1267,7 +1331,7 @@
       },
       "pt": {
         "name": "Continuação descendente — estabilizada",
-        "path": "Processing > TerraWorkbench > Continuação de campos > Continuação descendente — estabilizada. Pilha de filtros > Continuação descendente — estabilizada",
+        "path": "Processing > TerraWorkbench > Continuação de campos > Continuação descendente — estabilizada. Fluxo de trabalho TerraWorkbench > Continuação descendente — estabilizada",
         "description": "Continua um campo potencial para baixo com ganho espectral exponencial limitado e um estabilizador Butterworth passa-baixas.",
         "inputs": "Grade de campo completa e projetada (U); distância descendente, comprimento de corte, ordem e ganho máximo.",
         "outputs": "GeoTIFF: campo continuado para baixo com estabilização (U).",
@@ -1329,7 +1393,7 @@
       "algorithm_id": "terraworkbench:equivalent_source_continuation",
       "en": {
         "name": "Equivalent sources — fit and continue regular grid",
-        "path": "Processing > TerraWorkbench > Field continuation > Equivalent sources — fit and continue regular grid. Filter Stack > Equivalent sources — fit and continue regular grid",
+        "path": "Processing > TerraWorkbench > Field continuation > Equivalent sources — fit and continue regular grid. TerraWorkbench Workflow > Equivalent sources — fit and continue regular grid",
         "description": "Fits buried equivalent point sources to a complete regular field grid and predicts on the same horizontal lattice at a relative height.",
         "inputs": "Complete projected field grid (U), relative prediction height, source depth, damping and grouping.",
         "outputs": "GeoTIFF: equivalent-source predicted field (U).",
@@ -1338,7 +1402,7 @@
       },
       "es": {
         "name": "Fuentes equivalentes — ajustar y continuar grilla regular",
-        "path": "Processing > TerraWorkbench > Continuación de campos > Fuentes equivalentes — ajustar y continuar grilla regular. Pila de filtros > Fuentes equivalentes — ajustar y continuar grilla regular",
+        "path": "Processing > TerraWorkbench > Continuación de campos > Fuentes equivalentes — ajustar y continuar grilla regular. Flujo de trabajo TerraWorkbench > Fuentes equivalentes — ajustar y continuar grilla regular",
         "description": "Ajusta fuentes puntuales equivalentes enterradas a una grilla regular completa y predice en la misma malla horizontal a una altura relativa.",
         "inputs": "Grilla de campo completa y proyectada (U), altura relativa de predicción, profundidad de fuentes, amortiguamiento y agrupación.",
         "outputs": "GeoTIFF: campo predicho por fuentes equivalentes (U).",
@@ -1347,7 +1411,7 @@
       },
       "pt": {
         "name": "Fontes equivalentes — ajustar e continuar grade regular",
-        "path": "Processing > TerraWorkbench > Continuação de campos > Fontes equivalentes — ajustar e continuar grade regular. Pilha de filtros > Fontes equivalentes — ajustar e continuar grade regular",
+        "path": "Processing > TerraWorkbench > Continuação de campos > Fontes equivalentes — ajustar e continuar grade regular. Fluxo de trabalho TerraWorkbench > Fontes equivalentes — ajustar e continuar grade regular",
         "description": "Ajusta fontes pontuais equivalentes enterradas a uma grade regular completa e prevê na mesma malha horizontal em uma altura relativa.",
         "inputs": "Grade de campo completa e projetada (U), altura relativa de previsão, profundidade das fontes, amortecimento e agrupamento.",
         "outputs": "GeoTIFF: campo previsto por fontes equivalentes (U).",
@@ -1411,7 +1475,7 @@
       "algorithm_id": "terraworkbench:fft_derivative_easting",
       "en": {
         "name": "Derivative — easting (FFT)",
-        "path": "Processing > TerraWorkbench > Derivatives and edge enhancement > Derivative — easting (FFT). Filter Stack > Derivative — easting (FFT)",
+        "path": "Processing > TerraWorkbench > Derivatives and edge enhancement > Derivative — easting (FFT). TerraWorkbench Workflow > Derivative — easting (FFT)",
         "description": "Differentiates the potential field along easting by Fourier multiplication, with derivative order n.",
         "inputs": "Regular projected potential field grid (U); spacing in metres; derivative order n.",
         "outputs": "GeoTIFF: potential field derivative along easting, U/m^n. If the CRS axes use another length unit, substitute that unit for metres in the derivative or integral.",
@@ -1420,7 +1484,7 @@
       },
       "es": {
         "name": "Derivada — Este (FFT)",
-        "path": "Processing > TerraWorkbench > Derivadas y realce de bordes > Derivada — Este (FFT). Pila de filtros > Derivada — Este (FFT)",
+        "path": "Processing > TerraWorkbench > Derivadas y realce de bordes > Derivada — Este (FFT). Flujo de trabajo TerraWorkbench > Derivada — Este (FFT)",
         "description": "Deriva el campo potencial respecto a la coordenada este mediante multiplicación de Fourier, con orden de derivación n.",
         "inputs": "Grilla regular proyectada de campo potencial (U); espaciado en metros; orden de derivación n.",
         "outputs": "GeoTIFF: derivada de campo potencial respecto a coordenada este, U/m^n. Si los ejes del SRC usan otra unidad de longitud, sustituya el metro por esa unidad en la derivada o integral.",
@@ -1429,7 +1493,7 @@
       },
       "pt": {
         "name": "Derivada — leste (FFT)",
-        "path": "Processing > TerraWorkbench > Derivadas e realce de bordas > Derivada — leste (FFT). Pilha de filtros > Derivada — leste (FFT)",
+        "path": "Processing > TerraWorkbench > Derivadas e realce de bordas > Derivada — leste (FFT). Fluxo de trabalho TerraWorkbench > Derivada — leste (FFT)",
         "description": "Deriva o campo potencial em relação à coordenada leste por multiplicação de Fourier, com ordem de derivação n.",
         "inputs": "Grade regular projetada de campo potencial (U); espaçamento em metros; ordem de derivação n.",
         "outputs": "GeoTIFF: derivada de campo potencial em relação a coordenada leste, U/m^n. Se os eixos do SRC usarem outra unidade de comprimento, substitua o metro por essa unidade na derivada ou integral.",
@@ -1459,7 +1523,7 @@
       "algorithm_id": "terraworkbench:fft_derivative_northing",
       "en": {
         "name": "Derivative — northing (FFT)",
-        "path": "Processing > TerraWorkbench > Derivatives and edge enhancement > Derivative — northing (FFT). Filter Stack > Derivative — northing (FFT)",
+        "path": "Processing > TerraWorkbench > Derivatives and edge enhancement > Derivative — northing (FFT). TerraWorkbench Workflow > Derivative — northing (FFT)",
         "description": "Differentiates the potential field along northing by Fourier multiplication, with derivative order n.",
         "inputs": "Regular projected potential field grid (U); spacing in metres; derivative order n.",
         "outputs": "GeoTIFF: potential field derivative along northing, U/m^n. If the CRS axes use another length unit, substitute that unit for metres in the derivative or integral.",
@@ -1468,7 +1532,7 @@
       },
       "es": {
         "name": "Derivada — Norte (FFT)",
-        "path": "Processing > TerraWorkbench > Derivadas y realce de bordes > Derivada — Norte (FFT). Pila de filtros > Derivada — Norte (FFT)",
+        "path": "Processing > TerraWorkbench > Derivadas y realce de bordes > Derivada — Norte (FFT). Flujo de trabajo TerraWorkbench > Derivada — Norte (FFT)",
         "description": "Deriva el campo potencial respecto a la coordenada norte mediante multiplicación de Fourier, con orden de derivación n.",
         "inputs": "Grilla regular proyectada de campo potencial (U); espaciado en metros; orden de derivación n.",
         "outputs": "GeoTIFF: derivada de campo potencial respecto a coordenada norte, U/m^n. Si los ejes del SRC usan otra unidad de longitud, sustituya el metro por esa unidad en la derivada o integral.",
@@ -1477,7 +1541,7 @@
       },
       "pt": {
         "name": "Derivada — norte (FFT)",
-        "path": "Processing > TerraWorkbench > Derivadas e realce de bordas > Derivada — norte (FFT). Pilha de filtros > Derivada — norte (FFT)",
+        "path": "Processing > TerraWorkbench > Derivadas e realce de bordas > Derivada — norte (FFT). Fluxo de trabalho TerraWorkbench > Derivada — norte (FFT)",
         "description": "Deriva o campo potencial em relação à coordenada norte por multiplicação de Fourier, com ordem de derivação n.",
         "inputs": "Grade regular projetada de campo potencial (U); espaçamento em metros; ordem de derivação n.",
         "outputs": "GeoTIFF: derivada de campo potencial em relação a coordenada norte, U/m^n. Se os eixos do SRC usarem outra unidade de comprimento, substitua o metro por essa unidade na derivada ou integral.",
@@ -1507,7 +1571,7 @@
       "algorithm_id": "terraworkbench:fft_derivative_upward",
       "en": {
         "name": "Vertical derivative, upward positive (configurable FFT)",
-        "path": "Processing > TerraWorkbench > Derivatives and edge enhancement > Vertical derivative, upward positive (configurable FFT). Filter Stack > Vertical derivative, upward positive (configurable FFT)",
+        "path": "Processing > TerraWorkbench > Derivatives and edge enhancement > Vertical derivative, upward positive (configurable FFT). TerraWorkbench Workflow > Vertical derivative, upward positive (configurable FFT)",
         "description": "Multiplies the potential-field spectrum by (-k)^n to compute the upward-positive vertical derivative explicitly.",
         "inputs": "Regular projected potential field grid (U); spacing in metres; derivative order n.",
         "outputs": "GeoTIFF: potential field derivative along positive upward height, U/m^n. If the CRS axes use another length unit, substitute that unit for metres in the derivative or integral.",
@@ -1516,7 +1580,7 @@
       },
       "es": {
         "name": "Derivada vertical, positiva hacia arriba (FFT configurable)",
-        "path": "Processing > TerraWorkbench > Derivadas y realce de bordes > Derivada vertical, positiva hacia arriba (FFT configurable). Pila de filtros > Derivada vertical, positiva hacia arriba (FFT configurable)",
+        "path": "Processing > TerraWorkbench > Derivadas y realce de bordes > Derivada vertical, positiva hacia arriba (FFT configurable). Flujo de trabajo TerraWorkbench > Derivada vertical, positiva hacia arriba (FFT configurable)",
         "description": "Multiplica el espectro del campo potencial por (-k)^n para calcular explícitamente la derivada vertical positiva hacia arriba.",
         "inputs": "Grilla regular proyectada de campo potencial (U); espaciado en metros; orden de derivación n.",
         "outputs": "GeoTIFF: derivada de campo potencial respecto a altura positiva hacia arriba, U/m^n. Si los ejes del SRC usan otra unidad de longitud, sustituya el metro por esa unidad en la derivada o integral.",
@@ -1525,7 +1589,7 @@
       },
       "pt": {
         "name": "Derivada vertical, positiva para cima (FFT configurável)",
-        "path": "Processing > TerraWorkbench > Derivadas e realce de bordas > Derivada vertical, positiva para cima (FFT configurável). Pilha de filtros > Derivada vertical, positiva para cima (FFT configurável)",
+        "path": "Processing > TerraWorkbench > Derivadas e realce de bordas > Derivada vertical, positiva para cima (FFT configurável). Fluxo de trabalho TerraWorkbench > Derivada vertical, positiva para cima (FFT configurável)",
         "description": "Multiplica o espectro do campo potencial por (-k)^n para calcular explicitamente a derivada vertical positiva para cima.",
         "inputs": "Grade regular projetada de campo potencial (U); espaçamento em metros; ordem de derivação n.",
         "outputs": "GeoTIFF: derivada de campo potencial em relação a altura positiva para cima, U/m^n. Se os eixos do SRC usarem outra unidade de comprimento, substitua o metro por essa unidade na derivada ou integral.",
@@ -1555,7 +1619,7 @@
       "algorithm_id": "terraworkbench:field_direction_transform",
       "en": {
         "name": "Transform magnetic field direction",
-        "path": "Processing > TerraWorkbench > Magnetic field transformations > Transform magnetic field direction. Filter Stack > Transform magnetic field direction",
+        "path": "Processing > TerraWorkbench > Magnetic field transformations > Transform magnetic field direction. TerraWorkbench Workflow > Transform magnetic field direction",
         "description": "Transforms a magnetic anomaly to specified target field angles using explicit source field and magnetization directions, with capped spectral gain.",
         "inputs": "Magnetic anomaly grid (nT); source field angles (manual or survey-date IGRF), source magnetization angles, target field angles (degrees) and maximum gain.",
         "outputs": "GeoTIFF: magnetic anomaly transformed to specified field and magnetization directions (nT).",
@@ -1564,7 +1628,7 @@
       },
       "es": {
         "name": "Transformar dirección del campo magnético",
-        "path": "Processing > TerraWorkbench > Transformaciones del campo magnético > Transformar dirección del campo magnético. Pila de filtros > Transformar dirección del campo magnético",
+        "path": "Processing > TerraWorkbench > Transformaciones del campo magnético > Transformar dirección del campo magnético. Flujo de trabajo TerraWorkbench > Transformar dirección del campo magnético",
         "description": "Transforma una anomalía magnética a ángulos de campo destino especificados usando direcciones explícitas de campo y magnetización de fuente, con ganancia espectral limitada.",
         "inputs": "Grilla de anomalía magnética (nT); ángulos del campo fuente (manuales o IGRF de la fecha), ángulos de magnetización fuente, ángulos del campo destino (grados) y ganancia máxima.",
         "outputs": "GeoTIFF: anomalía magnética transformada a direcciones especificadas de campo y magnetización (nT).",
@@ -1573,7 +1637,7 @@
       },
       "pt": {
         "name": "Transformar a direção do campo magnético",
-        "path": "Processing > TerraWorkbench > Transformações do campo magnético > Transformar a direção do campo magnético. Pilha de filtros > Transformar a direção do campo magnético",
+        "path": "Processing > TerraWorkbench > Transformações do campo magnético > Transformar a direção do campo magnético. Fluxo de trabalho TerraWorkbench > Transformar a direção do campo magnético",
         "description": "Transforma uma anomalia magnética para ângulos de campo de destino especificados usando direções explícitas do campo e magnetização da fonte, com ganho espectral limitado.",
         "inputs": "Grade de anomalia magnética (nT); ângulos do campo de origem (manuais ou IGRF da data), ângulos de magnetização da fonte, ângulos do campo de destino (graus) e ganho máximo.",
         "outputs": "GeoTIFF: anomalia magnética transformada a direções especificadas de campo e magnetização (nT).",
@@ -1659,7 +1723,7 @@
         "description": "Subtrai gravidade normal GRS80 da observada e adiciona o termo linear de altura de ar livre.",
         "inputs": "Raster de gravidade observada (mGal), altura geométrica (m), gradiente de ar livre (mGal/m).",
         "outputs": "GeoTIFF: anomalia de ar livre (mGal).",
-        "when": "Após revisar latitude e altura, formar anomalia de ar livre antes de subtrair atração da massa Bouguer.",
+        "when": "Após revisar latitude e altura, formar anomalia de ar livre antes de subtrair atração da massa de Bouguer.",
         "risk": "A aproximação linear de altura não remove massa topográfica e deve usar a referência geométrica declarada."
       },
       "aliases": {
@@ -1684,7 +1748,7 @@
       "algorithm_id": "terraworkbench:free_air_correction",
       "en": {
         "name": "03 Free-air correction",
-        "path": "Processing > TerraWorkbench > Gravity corrections and anomalies > 03 Free-air correction. Filter Stack > 03 Free-air correction",
+        "path": "Processing > TerraWorkbench > Gravity corrections and anomalies > 03 Free-air correction. TerraWorkbench Workflow > 03 Free-air correction",
         "description": "Calculates FAC = vertical_gradient × geometric height. Input height is metres and output is mGal; the default gradient is 0.3086 mGal/m.",
         "inputs": "Geometric height grid (m), vertical gradient (default 0.3086 mGal/m).",
         "outputs": "GeoTIFF: additive free-air correction (mGal).",
@@ -1693,7 +1757,7 @@
       },
       "es": {
         "name": "03 Corrección de aire libre",
-        "path": "Processing > TerraWorkbench > Correcciones y anomalías gravimétricas > 03 Corrección de aire libre. Pila de filtros > 03 Corrección de aire libre",
+        "path": "Processing > TerraWorkbench > Correcciones y anomalías gravimétricas > 03 Corrección de aire libre. Flujo de trabajo TerraWorkbench > 03 Corrección de aire libre",
         "description": "Calcula CAA = gradiente_vertical × altura geométrica. La altura de entrada está en metros y la salida en mGal; el gradiente predeterminado es 0.3086 mGal/m.",
         "inputs": "Grilla de altura geométrica (m), gradiente vertical (predeterminado 0.3086 mGal/m).",
         "outputs": "GeoTIFF: corrección aditiva de aire libre (mGal).",
@@ -1702,7 +1766,7 @@
       },
       "pt": {
         "name": "03 Correção de ar livre",
-        "path": "Processing > TerraWorkbench > Correções e anomalias gravimétricas > 03 Correção de ar livre. Pilha de filtros > 03 Correção de ar livre",
+        "path": "Processing > TerraWorkbench > Correções e anomalias gravimétricas > 03 Correção de ar livre. Fluxo de trabalho TerraWorkbench > 03 Correção de ar livre",
         "description": "Calcula CAL = gradiente_vertical × altura geométrica. A altura de entrada está em metros e a saída em mGal; o gradiente padrão é 0,3086 mGal/m.",
         "inputs": "Grade de altura geométrica (m), gradiente vertical (padrão 0.3086 mGal/m).",
         "outputs": "GeoTIFF: correção aditiva de ar livre (mGal).",
@@ -1734,7 +1798,7 @@
       "algorithm_id": "terraworkbench:gaussian_highpass",
       "en": {
         "name": "Gaussian high-pass filter",
-        "path": "Processing > TerraWorkbench > Wavelength filters > Gaussian high-pass filter. Filter Stack > Gaussian high-pass filter",
+        "path": "Processing > TerraWorkbench > Wavelength filters > Gaussian high-pass filter. TerraWorkbench Workflow > Gaussian high-pass filter",
         "description": "Subtracts Gaussian smoothing from the potential field to retain its short-wavelength component.",
         "inputs": "Regular projected potential field grid (U); cutoff wavelength in grid length units.",
         "outputs": "GeoTIFF: high component of potential field (U).",
@@ -1743,7 +1807,7 @@
       },
       "es": {
         "name": "Filtro gaussiano de paso alto",
-        "path": "Processing > TerraWorkbench > Filtros de longitud de onda > Filtro gaussiano de paso alto. Pila de filtros > Filtro gaussiano de paso alto",
+        "path": "Processing > TerraWorkbench > Filtros de longitud de onda > Filtro gaussiano de paso alto. Flujo de trabajo TerraWorkbench > Filtro gaussiano de paso alto",
         "description": "Resta el suavizado gaussiano del campo potencial para conservar su componente de longitud de onda corta.",
         "inputs": "Grilla regular proyectada de campo potencial (U); longitud de onda de corte en unidades de longitud de la grilla.",
         "outputs": "GeoTIFF: componente de paso alto de campo potencial (U).",
@@ -1752,7 +1816,7 @@
       },
       "pt": {
         "name": "Filtro gaussiano passa-alta",
-        "path": "Processing > TerraWorkbench > Filtros por comprimento de onda > Filtro gaussiano passa-alta. Pilha de filtros > Filtro gaussiano passa-alta",
+        "path": "Processing > TerraWorkbench > Filtros por comprimento de onda > Filtro gaussiano passa-alta. Fluxo de trabalho TerraWorkbench > Filtro gaussiano passa-alta",
         "description": "Subtrai a suavização gaussiana do campo potencial para conservar sua componente de comprimento de onda curto.",
         "inputs": "Grade regular projetada de campo potencial (U); comprimento de onda de corte em unidades de comprimento da grade.",
         "outputs": "GeoTIFF: componente passa-altas de campo potencial (U).",
@@ -1782,7 +1846,7 @@
       "algorithm_id": "terraworkbench:gaussian_lowpass",
       "en": {
         "name": "Regional — Gaussian low-pass",
-        "path": "Processing > TerraWorkbench > Regional–residual separation > Regional — Gaussian low-pass. Filter Stack > Regional — Gaussian low-pass",
+        "path": "Processing > TerraWorkbench > Regional–residual separation > Regional — Gaussian low-pass. TerraWorkbench Workflow > Regional — Gaussian low-pass",
         "description": "Estimates the regional field by a Gaussian low-pass. The editable cutoff wavelength defaults to 1000 CRS units.",
         "inputs": "Regular projected potential field grid (U); cutoff wavelength in grid length units.",
         "outputs": "GeoTIFF in the input unit (for example nT or mGal).",
@@ -1791,7 +1855,7 @@
       },
       "es": {
         "name": "Regional — Pasa bajos gaussiano",
-        "path": "Processing > TerraWorkbench > Separación regional–residual > Regional — Pasa bajos gaussiano. Pila de filtros > Regional — Pasa bajos gaussiano",
+        "path": "Processing > TerraWorkbench > Separación regional–residual > Regional — Pasa bajos gaussiano. Flujo de trabajo TerraWorkbench > Regional — Pasa bajos gaussiano",
         "description": "Estima el campo regional con un pasa bajos gaussiano. La longitud de onda de corte editable empieza en 1000 unidades del SRC.",
         "inputs": "Grilla regular proyectada de campo potencial (U); longitud de onda de corte en unidades de longitud de la grilla.",
         "outputs": "GeoTIFF en la unidad de entrada (por ejemplo, nT o mGal).",
@@ -1800,7 +1864,7 @@
       },
       "pt": {
         "name": "Regional — Passa-baixas gaussiano",
-        "path": "Processing > TerraWorkbench > Separação regional–residual > Regional — Passa-baixas gaussiano. Pilha de filtros > Regional — Passa-baixas gaussiano",
+        "path": "Processing > TerraWorkbench > Separação regional–residual > Regional — Passa-baixas gaussiano. Fluxo de trabalho TerraWorkbench > Regional — Passa-baixas gaussiano",
         "description": "Estima o campo regional com um passa-baixas gaussiano. O comprimento de onda de corte editável começa em 1000 unidades do SRC.",
         "inputs": "Grade regular projetada de campo potencial (U); comprimento de onda de corte em unidades de comprimento da grade.",
         "outputs": "GeoTIFF na unidade de entrada (por exemplo, nT ou mGal).",
@@ -1833,7 +1897,7 @@
       "algorithm_id": "terraworkbench:gravity_disturbance_grs80",
       "en": {
         "name": "02 Latitude reduction — Gravity minus ellipsoidal GRS80",
-        "path": "Processing > TerraWorkbench > Gravity corrections and anomalies > 02 Latitude reduction — Gravity minus ellipsoidal GRS80. Filter Stack > 02 Latitude reduction — Gravity minus ellipsoidal GRS80",
+        "path": "Processing > TerraWorkbench > Gravity corrections and anomalies > 02 Latitude reduction — Gravity minus ellipsoidal GRS80. TerraWorkbench Workflow > 02 Latitude reduction — Gravity minus ellipsoidal GRS80",
         "description": "Subtracts GRS80 normal gravity evaluated on the reference ellipsoid at each cell latitude. The operation applies no height reduction.",
         "inputs": "Observed-gravity grid (mGal), georeferencing convertible to geographic latitude.",
         "outputs": "GeoTIFF: observed gravity minus ellipsoidal normal gravity (mGal).",
@@ -1842,7 +1906,7 @@
       },
       "es": {
         "name": "02 Reducción por latitud — Gravedad menos GRS80 en el elipsoide",
-        "path": "Processing > TerraWorkbench > Correcciones y anomalías gravimétricas > 02 Reducción por latitud — Gravedad menos GRS80 en el elipsoide. Pila de filtros > 02 Reducción por latitud — Gravedad menos GRS80 en el elipsoide",
+        "path": "Processing > TerraWorkbench > Correcciones y anomalías gravimétricas > 02 Reducción por latitud — Gravedad menos GRS80 en el elipsoide. Flujo de trabajo TerraWorkbench > 02 Reducción por latitud — Gravedad menos GRS80 en el elipsoide",
         "description": "Resta la gravedad normal GRS80 evaluada en el elipsoide de referencia a la latitud de cada celda. La operación no aplica reducción por altura.",
         "inputs": "Grilla de gravedad observada (mGal), georreferencia transformable a latitud geográfica.",
         "outputs": "GeoTIFF de gravedad observada menos gravedad normal elipsoidal (mGal).",
@@ -1851,7 +1915,7 @@
       },
       "pt": {
         "name": "02 Redução por latitude — Gravidade menos GRS80 no elipsoide",
-        "path": "Processing > TerraWorkbench > Correções e anomalias gravimétricas > 02 Redução por latitude — Gravidade menos GRS80 no elipsoide. Pilha de filtros > 02 Redução por latitude — Gravidade menos GRS80 no elipsoide",
+        "path": "Processing > TerraWorkbench > Correções e anomalias gravimétricas > 02 Redução por latitude — Gravidade menos GRS80 no elipsoide. Fluxo de trabalho TerraWorkbench > 02 Redução por latitude — Gravidade menos GRS80 no elipsoide",
         "description": "Subtrai a gravidade normal GRS80 avaliada no elipsoide de referência na latitude de cada célula. A operação não aplica redução por altura.",
         "inputs": "Grade de gravidade observada (mGal), georreferência transformável em latitude geográfica.",
         "outputs": "GeoTIFF de gravidade observada menos gravidade normal elipsoidal (mGal).",
@@ -1914,7 +1978,7 @@
       "algorithm_id": "terraworkbench:horizontal_integration_easting",
       "en": {
         "name": "Horizontal integration — easting",
-        "path": "Processing > TerraWorkbench > Field integration > Horizontal integration — easting. Filter Stack > Horizontal integration — easting",
+        "path": "Processing > TerraWorkbench > Field integration > Horizontal integration — easting. TerraWorkbench Workflow > Horizontal integration — easting",
         "description": "Integrates along easting by dividing Fourier coefficients by the corresponding imaginary wavenumber, suppressing the singular axis.",
         "inputs": "Regular projected derivative grid (U/m), metric axes.",
         "outputs": "GeoTIFF: field integrated along easting (U), with unresolved constant. If the CRS axes use another length unit, substitute that unit for metres in the derivative or integral.",
@@ -1923,7 +1987,7 @@
       },
       "es": {
         "name": "Integración horizontal — Este",
-        "path": "Processing > TerraWorkbench > Integración de campos > Integración horizontal — Este. Pila de filtros > Integración horizontal — Este",
+        "path": "Processing > TerraWorkbench > Integración de campos > Integración horizontal — Este. Flujo de trabajo TerraWorkbench > Integración horizontal — Este",
         "description": "Integra en dirección este dividiendo coeficientes de Fourier por el número de onda imaginario correspondiente y anulando el eje singular.",
         "inputs": "Grilla regular proyectada de derivada (U/m), ejes métricos.",
         "outputs": "GeoTIFF: campo integrado en dirección este (U), sin constante recuperada. Si los ejes del SRC usan otra unidad de longitud, sustituya el metro por esa unidad en la derivada o integral.",
@@ -1932,7 +1996,7 @@
       },
       "pt": {
         "name": "Integração horizontal — leste",
-        "path": "Processing > TerraWorkbench > Integração de campos > Integração horizontal — leste. Pilha de filtros > Integração horizontal — leste",
+        "path": "Processing > TerraWorkbench > Integração de campos > Integração horizontal — leste. Fluxo de trabalho TerraWorkbench > Integração horizontal — leste",
         "description": "Integra na direção leste dividindo coeficientes de Fourier pelo número de onda imaginário correspondente e anulando o eixo singular.",
         "inputs": "Grade regular projetada de derivada (U/m), eixos métricos.",
         "outputs": "GeoTIFF: campo integrado na direção leste (U), sem constante recuperada. Se os eixos do SRC usarem outra unidade de comprimento, substitua o metro por essa unidade na derivada ou integral.",
@@ -1961,7 +2025,7 @@
       "algorithm_id": "terraworkbench:horizontal_integration_northing",
       "en": {
         "name": "Horizontal integration — northing",
-        "path": "Processing > TerraWorkbench > Field integration > Horizontal integration — northing. Filter Stack > Horizontal integration — northing",
+        "path": "Processing > TerraWorkbench > Field integration > Horizontal integration — northing. TerraWorkbench Workflow > Horizontal integration — northing",
         "description": "Integrates along northing by dividing Fourier coefficients by the corresponding imaginary wavenumber, suppressing the singular axis.",
         "inputs": "Regular projected derivative grid (U/m), metric axes.",
         "outputs": "GeoTIFF: field integrated along northing (U), with unresolved constant. If the CRS axes use another length unit, substitute that unit for metres in the derivative or integral.",
@@ -1970,7 +2034,7 @@
       },
       "es": {
         "name": "Integración horizontal — Norte",
-        "path": "Processing > TerraWorkbench > Integración de campos > Integración horizontal — Norte. Pila de filtros > Integración horizontal — Norte",
+        "path": "Processing > TerraWorkbench > Integración de campos > Integración horizontal — Norte. Flujo de trabajo TerraWorkbench > Integración horizontal — Norte",
         "description": "Integra en dirección norte dividiendo coeficientes de Fourier por el número de onda imaginario correspondiente y anulando el eje singular.",
         "inputs": "Grilla regular proyectada de derivada (U/m), ejes métricos.",
         "outputs": "GeoTIFF: campo integrado en dirección norte (U), sin constante recuperada. Si los ejes del SRC usan otra unidad de longitud, sustituya el metro por esa unidad en la derivada o integral.",
@@ -1979,7 +2043,7 @@
       },
       "pt": {
         "name": "Integração horizontal — norte",
-        "path": "Processing > TerraWorkbench > Integração de campos > Integração horizontal — norte. Pilha de filtros > Integração horizontal — norte",
+        "path": "Processing > TerraWorkbench > Integração de campos > Integração horizontal — norte. Fluxo de trabalho TerraWorkbench > Integração horizontal — norte",
         "description": "Integra na direção norte dividindo coeficientes de Fourier pelo número de onda imaginário correspondente e anulando o eixo singular.",
         "inputs": "Grade regular projetada de derivada (U/m), eixos métricos.",
         "outputs": "GeoTIFF: campo integrado na direção norte (U), sem constante recuperada. Se os eixos do SRC usarem outra unidade de comprimento, substitua o metro por essa unidade na derivada ou integral.",
@@ -2008,7 +2072,7 @@
       "algorithm_id": "terraworkbench:ideal_band_reject",
       "en": {
         "name": "Ideal band reject",
-        "path": "Processing > TerraWorkbench > Wavelength filters > Ideal band reject. Filter Stack > Ideal band reject",
+        "path": "Processing > TerraWorkbench > Wavelength filters > Ideal band reject. TerraWorkbench Workflow > Ideal band reject",
         "description": "Sets Fourier coefficients inside a radial wavelength band to zero and retains those outside.",
         "inputs": "Regular projected field grid (U) and short and long cutoff wavelengths in CRS length units.",
         "outputs": "GeoTIFF: ideal band reject field, same units U.",
@@ -2017,7 +2081,7 @@
       },
       "es": {
         "name": "Rechazo de banda ideal",
-        "path": "Processing > TerraWorkbench > Filtros de longitud de onda > Rechazo de banda ideal. Pila de filtros > Rechazo de banda ideal",
+        "path": "Processing > TerraWorkbench > Filtros de longitud de onda > Rechazo de banda ideal. Flujo de trabajo TerraWorkbench > Rechazo de banda ideal",
         "description": "Anula los coeficientes de Fourier dentro de una banda radial de longitudes de onda y conserva los externos.",
         "inputs": "Grilla regular proyectada del campo (U) y longitudes de onda de corte corta y larga en unidades de longitud del SRC.",
         "outputs": "GeoTIFF: campo con rechazo ideal, mismas unidades U.",
@@ -2026,7 +2090,7 @@
       },
       "pt": {
         "name": "Rejeita-faixa ideal",
-        "path": "Processing > TerraWorkbench > Filtros por comprimento de onda > Rejeita-faixa ideal. Pilha de filtros > Rejeita-faixa ideal",
+        "path": "Processing > TerraWorkbench > Filtros por comprimento de onda > Rejeita-faixa ideal. Fluxo de trabalho TerraWorkbench > Rejeita-faixa ideal",
         "description": "Anula os coeficientes de Fourier dentro de uma banda radial de comprimentos de onda e conserva os externos.",
         "inputs": "Grade regular projetada do campo (U) e comprimentos de onda de corte curto e longo em unidades de comprimento do SRC.",
         "outputs": "GeoTIFF: campo com rejeição ideal, mesmas unidades U.",
@@ -2056,7 +2120,7 @@
       "algorithm_id": "terraworkbench:ideal_bandpass",
       "en": {
         "name": "Ideal band-pass",
-        "path": "Processing > TerraWorkbench > Wavelength filters > Ideal band-pass. Filter Stack > Ideal band-pass",
+        "path": "Processing > TerraWorkbench > Wavelength filters > Ideal band-pass. TerraWorkbench Workflow > Ideal band-pass",
         "description": "Retains Fourier coefficients only inside the selected radial wavelength band, with abrupt cutoffs.",
         "inputs": "Regular projected field grid (U) and short and long cutoff wavelengths in CRS length units.",
         "outputs": "GeoTIFF: ideal bandpass field, same units U.",
@@ -2065,7 +2129,7 @@
       },
       "es": {
         "name": "Paso de banda ideal",
-        "path": "Processing > TerraWorkbench > Filtros de longitud de onda > Paso de banda ideal. Pila de filtros > Paso de banda ideal",
+        "path": "Processing > TerraWorkbench > Filtros de longitud de onda > Paso de banda ideal. Flujo de trabajo TerraWorkbench > Paso de banda ideal",
         "description": "Conserva coeficientes de Fourier solo dentro de la banda radial elegida, con cortes abruptos.",
         "inputs": "Grilla regular proyectada del campo (U) y longitudes de onda de corte corta y larga en unidades de longitud del SRC.",
         "outputs": "GeoTIFF: campo con pasabanda ideal, mismas unidades U.",
@@ -2074,7 +2138,7 @@
       },
       "pt": {
         "name": "Passa-banda ideal",
-        "path": "Processing > TerraWorkbench > Filtros por comprimento de onda > Passa-banda ideal. Pilha de filtros > Passa-banda ideal",
+        "path": "Processing > TerraWorkbench > Filtros por comprimento de onda > Passa-banda ideal. Fluxo de trabalho TerraWorkbench > Passa-banda ideal",
         "description": "Conserva coeficientes de Fourier somente dentro da banda radial escolhida, com cortes abruptos.",
         "inputs": "Grade regular projetada do campo (U) e comprimentos de onda de corte curto e longo em unidades de comprimento do SRC.",
         "outputs": "GeoTIFF: campo com passa-banda ideal, mesmas unidades U.",
@@ -2298,7 +2362,7 @@
       "algorithm_id": "terraworkbench:total_gradient_amplitude",
       "en": {
         "name": "TGA / AS — Total gradient amplitude (analytic signal)",
-        "path": "Processing > TerraWorkbench > Derivatives and edge enhancement > TGA / AS — Total gradient amplitude (analytic signal). Filter Stack > TGA / AS — Total gradient amplitude (analytic signal)",
+        "path": "Processing > TerraWorkbench > Derivatives and edge enhancement > TGA / AS — Total gradient amplitude (analytic signal). TerraWorkbench Workflow > TGA / AS — Total gradient amplitude (analytic signal)",
         "description": "Combines three derivatives as sqrt(dx² + dy² + dz²). For magnetic data this is the conventional 3D analytic-signal amplitude.",
         "inputs": "Regular projected potential-field grid (U), spacing in metres.",
         "outputs": "GeoTIFF in input units per CRS length unit (for example nT/m or mGal/m).",
@@ -2307,7 +2371,7 @@
       },
       "es": {
         "name": "TGA / AS — Amplitud del gradiente total (señal analítica)",
-        "path": "Processing > TerraWorkbench > Derivadas y realce de bordes > TGA / AS — Amplitud del gradiente total (señal analítica). Pila de filtros > TGA / AS — Amplitud del gradiente total (señal analítica)",
+        "path": "Processing > TerraWorkbench > Derivadas y realce de bordes > TGA / AS — Amplitud del gradiente total (señal analítica). Flujo de trabajo TerraWorkbench > TGA / AS — Amplitud del gradiente total (señal analítica)",
         "description": "Combina tres derivadas como sqrt(dx² + dy² + dz²). En datos magnéticos es la amplitud convencional de la señal analítica 3D.",
         "inputs": "Grilla regular proyectada de campo potencial (U), espaciado en metros.",
         "outputs": "GeoTIFF en unidades de entrada por unidad de longitud del SRC (por ejemplo, nT/m o mGal/m).",
@@ -2316,7 +2380,7 @@
       },
       "pt": {
         "name": "TGA / AS — Amplitude do gradiente total (sinal analítico)",
-        "path": "Processing > TerraWorkbench > Derivadas e realce de bordas > TGA / AS — Amplitude do gradiente total (sinal analítico). Pilha de filtros > TGA / AS — Amplitude do gradiente total (sinal analítico)",
+        "path": "Processing > TerraWorkbench > Derivadas e realce de bordas > TGA / AS — Amplitude do gradiente total (sinal analítico). Fluxo de trabalho TerraWorkbench > TGA / AS — Amplitude do gradiente total (sinal analítico)",
         "description": "Combina três derivadas como sqrt(dx² + dy² + dz²). Em dados magnéticos é a amplitude convencional do sinal analítico 3D.",
         "inputs": "Grade regular projetada de campo potencial (U), espaçamento em metros.",
         "outputs": "GeoTIFF em unidades de entrada por unidade de comprimento do SRC (por exemplo, nT/m ou mGal/m).",
@@ -2352,7 +2416,7 @@
       "algorithm_id": "terraworkbench:directional_horizontal_gradient",
       "en": {
         "name": "Directional horizontal derivative",
-        "path": "Processing > TerraWorkbench > Derivatives and edge enhancement > Directional horizontal derivative. Filter Stack > Directional horizontal derivative",
+        "path": "Processing > TerraWorkbench > Derivatives and edge enhancement > Directional horizontal derivative. TerraWorkbench Workflow > Directional horizontal derivative",
         "description": "Projects horizontal derivatives onto azimuth a as dx sin(a) + dy cos(a).",
         "inputs": "Potential-field grid (U), metric spacing and azimuth (degrees).",
         "outputs": "GeoTIFF in input units per CRS length unit (for example nT/m or mGal/m).",
@@ -2361,7 +2425,7 @@
       },
       "es": {
         "name": "Derivada horizontal direccional",
-        "path": "Processing > TerraWorkbench > Derivadas y realce de bordes > Derivada horizontal direccional. Pila de filtros > Derivada horizontal direccional",
+        "path": "Processing > TerraWorkbench > Derivadas y realce de bordes > Derivada horizontal direccional. Flujo de trabajo TerraWorkbench > Derivada horizontal direccional",
         "description": "Proyecta las derivadas horizontales magnéticas sobre el azimut a como dx sen(a) + dy cos(a).",
         "inputs": "Grilla de campo potencial (U), espaciado métrico y azimut (grados).",
         "outputs": "GeoTIFF en unidades de entrada por unidad de longitud del SRC (por ejemplo, nT/m o mGal/m).",
@@ -2370,12 +2434,12 @@
       },
       "pt": {
         "name": "Derivada horizontal direcional",
-        "path": "Processing > TerraWorkbench > Derivadas e realce de bordas > Derivada horizontal direcional. Pilha de filtros > Derivada horizontal direcional",
+        "path": "Processing > TerraWorkbench > Derivadas e realce de bordas > Derivada horizontal direcional. Fluxo de trabalho TerraWorkbench > Derivada horizontal direcional",
         "description": "Projeta as derivadas horizontais magnéticas sobre o azimute a como dx sen(a) + dy cos(a).",
         "inputs": "Grade de campo potencial (U), espaçamento métrico e azimute (graus).",
         "outputs": "GeoTIFF em unidades de entrada por unidade de comprimento do SRC (por exemplo, nT/m ou mGal/m).",
         "when": "Após interpolar magnetometria, testar variações transversais a uma direção estrutural antes de mapear lineamentos.",
-        "risk": "O azimute é horário desde o norte da grade; escolher uma direção paralela ao contato pode ocultá-lo."
+        "risk": "O azimute é horário a partir do norte de quadrícula; escolher uma direção paralela ao contato pode ocultá-lo."
       },
       "aliases": {
         "en": [
@@ -2401,7 +2465,7 @@
       "algorithm_id": "terraworkbench:first_vertical_derivative",
       "en": {
         "name": "1VD — First vertical derivative",
-        "path": "Processing > TerraWorkbench > Derivatives and edge enhancement > 1VD — First vertical derivative. Filter Stack > 1VD — First vertical derivative",
+        "path": "Processing > TerraWorkbench > Derivatives and edge enhancement > 1VD — First vertical derivative. TerraWorkbench Workflow > 1VD — First vertical derivative",
         "description": "Differentiates the potential field along positive upward height by Fourier multiplication, with derivative order 1.",
         "inputs": "Regular projected potential-field grid (U); spacing in metres.",
         "outputs": "GeoTIFF in input units per CRS length unit (for example nT/m or mGal/m).",
@@ -2410,7 +2474,7 @@
       },
       "es": {
         "name": "1VD — Primera derivada vertical",
-        "path": "Processing > TerraWorkbench > Derivadas y realce de bordes > 1VD — Primera derivada vertical. Pila de filtros > 1VD — Primera derivada vertical",
+        "path": "Processing > TerraWorkbench > Derivadas y realce de bordes > 1VD — Primera derivada vertical. Flujo de trabajo TerraWorkbench > 1VD — Primera derivada vertical",
         "description": "Deriva la campo potencial respecto a la altura positiva hacia arriba mediante multiplicación de Fourier, con orden de derivación 1.",
         "inputs": "Grilla regular proyectada de campo potencial (U); espaciado en metros.",
         "outputs": "GeoTIFF en unidades de entrada por unidad de longitud del SRC (por ejemplo, nT/m o mGal/m).",
@@ -2419,7 +2483,7 @@
       },
       "pt": {
         "name": "1VD — Primeira derivada vertical",
-        "path": "Processing > TerraWorkbench > Derivadas e realce de bordas > 1VD — Primeira derivada vertical. Pilha de filtros > 1VD — Primeira derivada vertical",
+        "path": "Processing > TerraWorkbench > Derivadas e realce de bordas > 1VD — Primeira derivada vertical. Fluxo de trabalho TerraWorkbench > 1VD — Primeira derivada vertical",
         "description": "Deriva a campo potencial em relação à altura positiva para cima por multiplicação de Fourier, com ordem de derivação 1.",
         "inputs": "Grade regular projetada de campo potencial (U); espaçamento em metros.",
         "outputs": "GeoTIFF em unidades de entrada por unidade de comprimento do SRC (por exemplo, nT/m ou mGal/m).",
@@ -2460,7 +2524,7 @@
       "algorithm_id": "terraworkbench:second_vertical_derivative",
       "en": {
         "name": "2VD — Second vertical derivative",
-        "path": "Processing > TerraWorkbench > Derivatives and edge enhancement > 2VD — Second vertical derivative. Filter Stack > 2VD — Second vertical derivative",
+        "path": "Processing > TerraWorkbench > Derivatives and edge enhancement > 2VD — Second vertical derivative. TerraWorkbench Workflow > 2VD — Second vertical derivative",
         "description": "Differentiates the potential field along positive upward height by Fourier multiplication, with derivative order 2.",
         "inputs": "Regular projected potential-field grid (U); spacing in metres.",
         "outputs": "GeoTIFF in input units per squared CRS length unit (for example nT/m² or mGal/m²).",
@@ -2469,7 +2533,7 @@
       },
       "es": {
         "name": "2VD — Segunda derivada vertical",
-        "path": "Processing > TerraWorkbench > Derivadas y realce de bordes > 2VD — Segunda derivada vertical. Pila de filtros > 2VD — Segunda derivada vertical",
+        "path": "Processing > TerraWorkbench > Derivadas y realce de bordes > 2VD — Segunda derivada vertical. Flujo de trabajo TerraWorkbench > 2VD — Segunda derivada vertical",
         "description": "Deriva la campo potencial respecto a la altura positiva hacia arriba mediante multiplicación de Fourier, con orden de derivación 2.",
         "inputs": "Grilla regular proyectada de campo potencial (U); espaciado en metros.",
         "outputs": "GeoTIFF en unidades de entrada por unidad de longitud del SRC al cuadrado (por ejemplo, nT/m² o mGal/m²).",
@@ -2478,7 +2542,7 @@
       },
       "pt": {
         "name": "2VD — Segunda derivada vertical",
-        "path": "Processing > TerraWorkbench > Derivadas e realce de bordas > 2VD — Segunda derivada vertical. Pilha de filtros > 2VD — Segunda derivada vertical",
+        "path": "Processing > TerraWorkbench > Derivadas e realce de bordas > 2VD — Segunda derivada vertical. Fluxo de trabalho TerraWorkbench > 2VD — Segunda derivada vertical",
         "description": "Deriva a campo potencial em relação à altura positiva para cima por multiplicação de Fourier, com ordem de derivação 2.",
         "inputs": "Grade regular projetada de campo potencial (U); espaçamento em metros.",
         "outputs": "GeoTIFF em unidades de entrada por unidade de comprimento do SRC ao quadrado (por exemplo, nT/m² ou mGal/m²).",
@@ -2509,7 +2573,7 @@
       "algorithm_id": "terraworkbench:continuation_residual",
       "en": {
         "name": "Residual — Field minus upward continuation",
-        "path": "Processing > TerraWorkbench > Regional–residual separation > Residual — Field minus upward continuation. Filter Stack > Residual — Field minus upward continuation",
+        "path": "Processing > TerraWorkbench > Regional–residual separation > Residual — Field minus upward continuation. TerraWorkbench Workflow > Residual — Field minus upward continuation",
         "description": "Subtracts the upward-continued field from the original. The transfer is 1 − exp(−kh). The editable height defaults to 500 CRS units.",
         "inputs": "Regular projected potential-field grid (U); height displacement h in grid length units.",
         "outputs": "GeoTIFF in the input unit (for example nT or mGal).",
@@ -2518,7 +2582,7 @@
       },
       "es": {
         "name": "Residual — Campo menos continuación ascendente",
-        "path": "Processing > TerraWorkbench > Separación regional–residual > Residual — Campo menos continuación ascendente. Pila de filtros > Residual — Campo menos continuación ascendente",
+        "path": "Processing > TerraWorkbench > Separación regional–residual > Residual — Campo menos continuación ascendente. Flujo de trabajo TerraWorkbench > Residual — Campo menos continuación ascendente",
         "description": "Resta el campo continuado hacia arriba del campo original. La respuesta es 1 − exp(−kh). La altura editable empieza en 500 unidades del SRC.",
         "inputs": "Grilla regular proyectada de campo potencial (U); desplazamiento de altura h en unidades de longitud de la grilla.",
         "outputs": "GeoTIFF en la unidad de entrada (por ejemplo, nT o mGal).",
@@ -2527,7 +2591,7 @@
       },
       "pt": {
         "name": "Residual — Campo menos continuação ascendente",
-        "path": "Processing > TerraWorkbench > Separação regional–residual > Residual — Campo menos continuação ascendente. Pilha de filtros > Residual — Campo menos continuação ascendente",
+        "path": "Processing > TerraWorkbench > Separação regional–residual > Residual — Campo menos continuação ascendente. Fluxo de trabalho TerraWorkbench > Residual — Campo menos continuação ascendente",
         "description": "Subtrai do campo original sua continuação para cima. A resposta é 1 − exp(−kh). A altura editável começa em 500 unidades do SRC.",
         "inputs": "Grade regular projetada de campo potencial (U); deslocamento de altura h em unidades de comprimento da grade.",
         "outputs": "GeoTIFF na unidade de entrada (por exemplo, nT ou mGal).",
@@ -2558,7 +2622,7 @@
       "algorithm_id": "terraworkbench:horizontal_tilt",
       "en": {
         "name": "TDX — Horizontal tilt angle",
-        "path": "Processing > TerraWorkbench > Derivatives and edge enhancement > TDX — Horizontal tilt angle. Filter Stack > TDX — Horizontal tilt angle",
+        "path": "Processing > TerraWorkbench > Derivatives and edge enhancement > TDX — Horizontal tilt angle. TerraWorkbench Workflow > TDX — Horizontal tilt angle",
         "description": "Computes horizontal tilt as atan2(THDR, abs(dz)), in degrees.",
         "inputs": "Potential-field grid (U), projected metric axes.",
         "outputs": "GeoTIFF: TDX angle (degrees).",
@@ -2567,7 +2631,7 @@
       },
       "es": {
         "name": "TDX — Ángulo de inclinación horizontal",
-        "path": "Processing > TerraWorkbench > Derivadas y realce de bordes > TDX — Ángulo de inclinación horizontal. Pila de filtros > TDX — Ángulo de inclinación horizontal",
+        "path": "Processing > TerraWorkbench > Derivadas y realce de bordes > TDX — Ángulo de inclinación horizontal. Flujo de trabajo TerraWorkbench > TDX — Ángulo de inclinación horizontal",
         "description": "Calcula el tilt horizontal magnético como atan2(THDR, abs(dz)), en grados.",
         "inputs": "Grilla de campo potencial (U), ejes proyectados métricos.",
         "outputs": "GeoTIFF: ángulo TDX (grados).",
@@ -2576,7 +2640,7 @@
       },
       "pt": {
         "name": "TDX — Ângulo de inclinação horizontal",
-        "path": "Processing > TerraWorkbench > Derivadas e realce de bordas > TDX — Ângulo de inclinação horizontal. Pilha de filtros > TDX — Ângulo de inclinação horizontal",
+        "path": "Processing > TerraWorkbench > Derivadas e realce de bordas > TDX — Ângulo de inclinação horizontal. Fluxo de trabalho TerraWorkbench > TDX — Ângulo de inclinação horizontal",
         "description": "Calcula o tilt horizontal magnético como atan2(THDR, abs(dz)), em graus.",
         "inputs": "Grade de campo potencial (U), eixos projetados métricos.",
         "outputs": "GeoTIFF: ângulo TDX (graus).",
@@ -2605,7 +2669,7 @@
       "algorithm_id": "terraworkbench:total_horizontal_derivative",
       "en": {
         "name": "THDR — Total horizontal derivative",
-        "path": "Processing > TerraWorkbench > Derivatives and edge enhancement > THDR — Total horizontal derivative. Filter Stack > THDR — Total horizontal derivative",
+        "path": "Processing > TerraWorkbench > Derivatives and edge enhancement > THDR — Total horizontal derivative. TerraWorkbench Workflow > THDR — Total horizontal derivative",
         "description": "Computes horizontal gradient magnitude sqrt(dx² + dy²) of the potential field, emphasizing lateral changes.",
         "inputs": "Regular projected potential-field grid (U), spacing in metres.",
         "outputs": "GeoTIFF in input units per CRS length unit (for example nT/m or mGal/m).",
@@ -2614,7 +2678,7 @@
       },
       "es": {
         "name": "THDR — Derivada horizontal total",
-        "path": "Processing > TerraWorkbench > Derivadas y realce de bordes > THDR — Derivada horizontal total. Pila de filtros > THDR — Derivada horizontal total",
+        "path": "Processing > TerraWorkbench > Derivadas y realce de bordes > THDR — Derivada horizontal total. Flujo de trabajo TerraWorkbench > THDR — Derivada horizontal total",
         "description": "Calcula la magnitud del gradiente horizontal sqrt(dx² + dy²) de la campo potencial, realzando cambios laterales.",
         "inputs": "Grilla regular proyectada de campo potencial (U), espaciado en metros.",
         "outputs": "GeoTIFF en unidades de entrada por unidad de longitud del SRC (por ejemplo, nT/m o mGal/m).",
@@ -2623,7 +2687,7 @@
       },
       "pt": {
         "name": "THDR — Derivada horizontal total",
-        "path": "Processing > TerraWorkbench > Derivadas e realce de bordas > THDR — Derivada horizontal total. Pilha de filtros > THDR — Derivada horizontal total",
+        "path": "Processing > TerraWorkbench > Derivadas e realce de bordas > THDR — Derivada horizontal total. Fluxo de trabalho TerraWorkbench > THDR — Derivada horizontal total",
         "description": "Calcula a magnitude do gradiente horizontal sqrt(dx² + dy²) da campo potencial, realçando variações laterais.",
         "inputs": "Grade regular projetada de campo potencial (U), espaçamento em metros.",
         "outputs": "GeoTIFF em unidades de entrada por unidade de comprimento do SRC (por exemplo, nT/m ou mGal/m).",
@@ -2657,7 +2721,7 @@
       "algorithm_id": "terraworkbench:theta_angle",
       "en": {
         "name": "Theta map — Theta angle",
-        "path": "Processing > TerraWorkbench > Derivatives and edge enhancement > Theta map — Theta angle. Filter Stack > Theta map — Theta angle",
+        "path": "Processing > TerraWorkbench > Derivatives and edge enhancement > Theta map — Theta angle. TerraWorkbench Workflow > Theta map — Theta angle",
         "description": "Computes theta as acos(THDR / total gradient amplitude), in degrees; zero amplitude is assigned zero.",
         "inputs": "Potential-field grid (U), regular projected axes.",
         "outputs": "GeoTIFF: theta angle (degrees).",
@@ -2666,7 +2730,7 @@
       },
       "es": {
         "name": "Mapa theta — Ángulo theta",
-        "path": "Processing > TerraWorkbench > Derivadas y realce de bordes > Mapa theta — Ángulo theta. Pila de filtros > Mapa theta — Ángulo theta",
+        "path": "Processing > TerraWorkbench > Derivadas y realce de bordes > Mapa theta — Ángulo theta. Flujo de trabajo TerraWorkbench > Mapa theta — Ángulo theta",
         "description": "Calcula theta como acos(THDR / amplitud del gradiente total), en grados; asigna cero donde la amplitud es nula.",
         "inputs": "Grilla de campo potencial (U), ejes proyectados regulares.",
         "outputs": "GeoTIFF: ángulo theta (grados).",
@@ -2675,7 +2739,7 @@
       },
       "pt": {
         "name": "Mapa theta — Ângulo theta",
-        "path": "Processing > TerraWorkbench > Derivadas e realce de bordas > Mapa theta — Ângulo theta. Pilha de filtros > Mapa theta — Ângulo theta",
+        "path": "Processing > TerraWorkbench > Derivadas e realce de bordas > Mapa theta — Ângulo theta. Fluxo de trabalho TerraWorkbench > Mapa theta — Ângulo theta",
         "description": "Calcula theta como acos(THDR / amplitude do gradiente total), em graus; atribui zero onde a amplitude é nula.",
         "inputs": "Grade de campo potencial (U), eixos projetados regulares.",
         "outputs": "GeoTIFF: ângulo theta (graus).",
@@ -2707,7 +2771,7 @@
       "algorithm_id": "terraworkbench:tilt",
       "en": {
         "name": "TDR — Tilt",
-        "path": "Processing > TerraWorkbench > Derivatives and edge enhancement > TDR — Tilt. Filter Stack > TDR — Tilt",
+        "path": "Processing > TerraWorkbench > Derivatives and edge enhancement > TDR — Tilt. TerraWorkbench Workflow > TDR — Tilt",
         "description": "Computes signed atan2(DZ, THDR) in degrees. Uses the historical Harmonica X/Y derivatives, upward-positive sign and Butterworth off by default. Choose FFT or central differences for X/Y, set the sign convention and enable the optional order-2 Butterworth cutoff as needed.",
         "inputs": "Regular projected potential-field grid (U), spacing in metres.",
         "outputs": "GeoTIFF: signed tilt angle, degrees.",
@@ -2716,7 +2780,7 @@
       },
       "es": {
         "name": "TDR — Tilt",
-        "path": "Processing > TerraWorkbench > Derivadas y realce de bordes > TDR — Tilt. Pila de filtros > TDR — Tilt",
+        "path": "Processing > TerraWorkbench > Derivadas y realce de bordes > TDR — Tilt. Flujo de trabajo TerraWorkbench > TDR — Tilt",
         "description": "Calcula atan2(DZ, THDR) con signo en grados. Usa por defecto las derivadas X/Y históricas de Harmonica, signo positivo hacia arriba y Butterworth desactivado. Se puede elegir FFT o diferencias centrales para X/Y, cambiar el signo y activar el corte Butterworth de orden 2.",
         "inputs": "Grilla regular proyectada de campo potencial (U), espaciado en metros.",
         "outputs": "GeoTIFF: ángulo tilt con signo, grados.",
@@ -2725,7 +2789,7 @@
       },
       "pt": {
         "name": "TDR — Tilt",
-        "path": "Processing > TerraWorkbench > Derivadas e realce de bordas > TDR — Tilt. Pilha de filtros > TDR — Tilt",
+        "path": "Processing > TerraWorkbench > Derivadas e realce de bordas > TDR — Tilt. Fluxo de trabalho TerraWorkbench > TDR — Tilt",
         "description": "Calcula atan2(DZ, THDR) com sinal em graus. Por padrão, usa as derivadas X/Y históricas do Harmonica, sinal positivo para cima e Butterworth desligado. É possível escolher FFT ou diferenças centrais para X/Y, mudar o sinal e ativar o corte Butterworth de ordem 2.",
         "inputs": "Grade regular projetada de campo potencial (U), espaçamento em metros.",
         "outputs": "GeoTIFF: ângulo tilt com sinal, graus.",
@@ -2761,7 +2825,7 @@
       "algorithm_id": "terraworkbench:magnetic_pseudogravity",
       "en": {
         "name": "Magnetic pseudogravity — Vertical integration after phase correction",
-        "path": "Processing > TerraWorkbench > Magnetic field transformations > Magnetic pseudogravity — Vertical integration after phase correction. Filter Stack > Magnetic pseudogravity — Vertical integration after phase correction",
+        "path": "Processing > TerraWorkbench > Magnetic field transformations > Magnetic pseudogravity — Vertical integration after phase correction. TerraWorkbench Workflow > Magnetic pseudogravity — Vertical integration after phase correction",
         "description": "Integrates a phase-corrected magnetic grid with the radial 1/k operator and an explicit scale factor to form pseudogravity.",
         "inputs": "Regular projected magnetic anomaly after RTP or an equivalent transform to vertical field and magnetization (nT). Supply a scale factor in the desired units per nT·L, where L is the CRS length unit.",
         "outputs": "GeoTIFF: scaled pseudogravity, nT·L times the supplied scale factor.",
@@ -2770,7 +2834,7 @@
       },
       "es": {
         "name": "Pseudogravedad magnética — Integración vertical tras corregir la fase",
-        "path": "Processing > TerraWorkbench > Transformaciones del campo magnético > Pseudogravedad magnética — Integración vertical tras corregir la fase. Pila de filtros > Pseudogravedad magnética — Integración vertical tras corregir la fase",
+        "path": "Processing > TerraWorkbench > Transformaciones del campo magnético > Pseudogravedad magnética — Integración vertical tras corregir la fase. Flujo de trabajo TerraWorkbench > Pseudogravedad magnética — Integración vertical tras corregir la fase",
         "description": "Integra una grilla magnética corregida en fase con el operador radial 1/k y un factor de escala explícito para formar pseudogravedad.",
         "inputs": "Anomalía magnética regular proyectada tras RTP o una transformación equivalente a campo y magnetización verticales (nT). Indique un factor de escala en las unidades deseadas por nT·L, con L la unidad de longitud del SRC.",
         "outputs": "GeoTIFF de pseudogravedad escalada, en nT·L multiplicado por el factor indicado.",
@@ -2779,7 +2843,7 @@
       },
       "pt": {
         "name": "Pseudogravidade magnética — Integração vertical após correção de fase",
-        "path": "Processing > TerraWorkbench > Transformações do campo magnético > Pseudogravidade magnética — Integração vertical após correção de fase. Pilha de filtros > Pseudogravidade magnética — Integração vertical após correção de fase",
+        "path": "Processing > TerraWorkbench > Transformações do campo magnético > Pseudogravidade magnética — Integração vertical após correção de fase. Fluxo de trabalho TerraWorkbench > Pseudogravidade magnética — Integração vertical após correção de fase",
         "description": "Integra uma grade magnética corrigida em fase com o operador radial 1/k e um fator de escala explícito para formar pseudogravidade.",
         "inputs": "Anomalia magnética regular projetada após RTP ou transformação equivalente para campo e magnetização verticais (nT). Informe um fator de escala nas unidades desejadas por nT·L, com L igual à unidade de comprimento do SRC.",
         "outputs": "GeoTIFF de pseudogravidade escalada, em nT·L multiplicado pelo fator informado.",
@@ -2809,7 +2873,7 @@
       "algorithm_id": "terraworkbench:matched_filter",
       "en": {
         "name": "Matched filter (shallow / deep layer)",
-        "path": "Processing > TerraWorkbench > Regional–residual separation > Matched filter (shallow / deep layer). Filter Stack > Matched filter (shallow / deep layer)",
+        "path": "Processing > TerraWorkbench > Regional–residual separation > Matched filter (shallow / deep layer). TerraWorkbench Workflow > Matched filter (shallow / deep layer)",
         "description": "Fits positive shallow/deep power spectra Pj = Aj exp(-2 k hj) and weights the chosen component by Pj / sum(P).",
         "inputs": "Complete projected field grid (U), shallow/deep depths in metres and selected component.",
         "outputs": "GeoTIFF: matched shallow or deep component (U).",
@@ -2818,7 +2882,7 @@
       },
       "es": {
         "name": "Filtro adaptado (capa somera / profunda)",
-        "path": "Processing > TerraWorkbench > Separación regional–residual > Filtro adaptado (capa somera / profunda). Pila de filtros > Filtro adaptado (capa somera / profunda)",
+        "path": "Processing > TerraWorkbench > Separación regional–residual > Filtro adaptado (capa somera / profunda). Flujo de trabajo TerraWorkbench > Filtro adaptado (capa somera / profunda)",
         "description": "Ajusta espectros de potencia positivos somero y profundo Pj = Aj exp(-2 k hj) y pondera la componente elegida por Pj / suma(P).",
         "inputs": "Grilla de campo completa y proyectada (U), profundidades somera/profunda en metros y componente elegida.",
         "outputs": "GeoTIFF: componente somera o profunda del filtro adaptado (U).",
@@ -2827,7 +2891,7 @@
       },
       "pt": {
         "name": "Filtro casado (camada rasa / profunda)",
-        "path": "Processing > TerraWorkbench > Separação regional–residual > Filtro casado (camada rasa / profunda). Pilha de filtros > Filtro casado (camada rasa / profunda)",
+        "path": "Processing > TerraWorkbench > Separação regional–residual > Filtro casado (camada rasa / profunda). Fluxo de trabalho TerraWorkbench > Filtro casado (camada rasa / profunda)",
         "description": "Ajusta espectros de potência positivos raso e profundo Pj = Aj exp(-2 k hj) e pondera a componente escolhida por Pj / soma(P).",
         "inputs": "Grade de campo completa e projetada (U), profundidades rasa/profunda em metros e componente escolhida.",
         "outputs": "GeoTIFF: componente rasa ou profunda do filtro casado (U).",
@@ -3035,7 +3099,7 @@
       "algorithm_id": "terraworkbench:normal_gravity_grs80",
       "en": {
         "name": "01 Normal gravity — GRS80 latitude field",
-        "path": "Processing > TerraWorkbench > Gravity corrections and anomalies > 01 Normal gravity — GRS80 latitude field. Filter Stack > 01 Normal gravity — GRS80 latitude field",
+        "path": "Processing > TerraWorkbench > Gravity corrections and anomalies > 01 Normal gravity — GRS80 latitude field. TerraWorkbench Workflow > 01 Normal gravity — GRS80 latitude field",
         "description": "Evaluates the Somigliana GRS80 normal-gravity formula at each raster-cell latitude on the reference ellipsoid.",
         "inputs": "Georeferenced input raster defining the output lattice and geographic latitudes.",
         "outputs": "GeoTIFF: GRS80 normal gravity (mGal).",
@@ -3044,7 +3108,7 @@
       },
       "es": {
         "name": "01 Gravedad normal — campo de latitud GRS80",
-        "path": "Processing > TerraWorkbench > Correcciones y anomalías gravimétricas > 01 Gravedad normal — campo de latitud GRS80. Pila de filtros > 01 Gravedad normal — campo de latitud GRS80",
+        "path": "Processing > TerraWorkbench > Correcciones y anomalías gravimétricas > 01 Gravedad normal — campo de latitud GRS80. Flujo de trabajo TerraWorkbench > 01 Gravedad normal — campo de latitud GRS80",
         "description": "Evalúa la fórmula de gravedad normal Somigliana GRS80 en la latitud de cada celda sobre el elipsoide de referencia.",
         "inputs": "Ráster georreferenciado que define la malla de salida y las latitudes geográficas.",
         "outputs": "GeoTIFF: gravedad normal GRS80 (mGal).",
@@ -3053,7 +3117,7 @@
       },
       "pt": {
         "name": "01 Gravidade normal — campo de latitude GRS80",
-        "path": "Processing > TerraWorkbench > Correções e anomalias gravimétricas > 01 Gravidade normal — campo de latitude GRS80. Pilha de filtros > 01 Gravidade normal — campo de latitude GRS80",
+        "path": "Processing > TerraWorkbench > Correções e anomalias gravimétricas > 01 Gravidade normal — campo de latitude GRS80. Fluxo de trabalho TerraWorkbench > 01 Gravidade normal — campo de latitude GRS80",
         "description": "Avalia a fórmula de gravidade normal Somigliana GRS80 na latitude de cada célula sobre o elipsoide de referência.",
         "inputs": "Raster georreferenciado que define a malha de saída e as latitudes geográficas.",
         "outputs": "GeoTIFF: gravidade normal GRS80 (mGal).",
@@ -3085,7 +3149,7 @@
       "algorithm_id": "terraworkbench:radiometry_background",
       "en": {
         "name": "08 Raw counts — aircraft, cosmic and radon background",
-        "path": "Processing > TerraWorkbench > Gamma-ray spectrometry > 08 Raw counts — aircraft, cosmic and radon background. Filter Stack > 08 Raw counts — aircraft, cosmic and radon background",
+        "path": "Processing > TerraWorkbench > Gamma-ray spectrometry > 08 Raw counts — aircraft, cosmic and radon background. TerraWorkbench Workflow > 08 Raw counts — aircraft, cosmic and radon background",
         "description": "Subtracts explicit aircraft, cosmic and atmospheric/radon backgrounds from raw count rates.",
         "inputs": "Raw-window grid (cps), aircraft background and cosmic/radon terms (cps).",
         "outputs": "GeoTIFF: background-subtracted window rate (cps).",
@@ -3094,7 +3158,7 @@
       },
       "es": {
         "name": "08 Conteos crudos — fondo de aeronave, cósmico y radón",
-        "path": "Processing > TerraWorkbench > Espectrometría de rayos gamma > 08 Conteos crudos — fondo de aeronave, cósmico y radón. Pila de filtros > 08 Conteos crudos — fondo de aeronave, cósmico y radón",
+        "path": "Processing > TerraWorkbench > Espectrometría de rayos gamma > 08 Conteos crudos — fondo de aeronave, cósmico y radón. Flujo de trabajo TerraWorkbench > 08 Conteos crudos — fondo de aeronave, cósmico y radón",
         "description": "Resta fondos explícitos de aeronave, cósmico y atmosférico/radón de las tasas crudas.",
         "inputs": "Grilla de ventana cruda (cps), fondo de aeronave y términos cósmico/radón (cps).",
         "outputs": "GeoTIFF: tasa de ventana sin fondos (cps).",
@@ -3103,7 +3167,7 @@
       },
       "pt": {
         "name": "08 Contagens brutas — fundo da aeronave, cósmico e radônio",
-        "path": "Processing > TerraWorkbench > Espectrometria de raios gama > 08 Contagens brutas — fundo da aeronave, cósmico e radônio. Pilha de filtros > 08 Contagens brutas — fundo da aeronave, cósmico e radônio",
+        "path": "Processing > TerraWorkbench > Espectrometria de raios gama > 08 Contagens brutas — fundo da aeronave, cósmico e radônio. Fluxo de trabalho TerraWorkbench > 08 Contagens brutas — fundo da aeronave, cósmico e radônio",
         "description": "Subtrai fundos explícitos de aeronave, cósmico e atmosférico/radônio das taxas brutas.",
         "inputs": "Grade de janela bruta (cps), fundo da aeronave e termos cósmico/radônio (cps).",
         "outputs": "GeoTIFF: taxa da janela sem fundos (cps).",
@@ -3201,7 +3265,7 @@
       "algorithm_id": "terraworkbench:radiometry_dead_time",
       "en": {
         "name": "07 Raw counts — dead-time correction",
-        "path": "Processing > TerraWorkbench > Gamma-ray spectrometry > 07 Raw counts — dead-time correction. Filter Stack > 07 Raw counts — dead-time correction",
+        "path": "Processing > TerraWorkbench > Gamma-ray spectrometry > 07 Raw counts — dead-time correction. TerraWorkbench Workflow > 07 Raw counts — dead-time correction",
         "description": "Applies the non-paralyzable detector correction n / (1 - n tau) to count rate n.",
         "inputs": "Raw count-rate grid n (cps), detector dead time tau (s).",
         "outputs": "GeoTIFF: dead-time-corrected count rate (cps).",
@@ -3210,7 +3274,7 @@
       },
       "es": {
         "name": "07 Conteos crudos — corrección por tiempo muerto",
-        "path": "Processing > TerraWorkbench > Espectrometría de rayos gamma > 07 Conteos crudos — corrección por tiempo muerto. Pila de filtros > 07 Conteos crudos — corrección por tiempo muerto",
+        "path": "Processing > TerraWorkbench > Espectrometría de rayos gamma > 07 Conteos crudos — corrección por tiempo muerto. Flujo de trabajo TerraWorkbench > 07 Conteos crudos — corrección por tiempo muerto",
         "description": "Aplica la corrección de detector no paralizable n / (1 - n tau) a la tasa n.",
         "inputs": "Grilla de tasa cruda n (cps), tiempo muerto del detector tau (s).",
         "outputs": "GeoTIFF: tasa corregida por tiempo muerto (cps).",
@@ -3219,7 +3283,7 @@
       },
       "pt": {
         "name": "07 Contagens brutas — correção de tempo morto",
-        "path": "Processing > TerraWorkbench > Espectrometria de raios gama > 07 Contagens brutas — correção de tempo morto. Pilha de filtros > 07 Contagens brutas — correção de tempo morto",
+        "path": "Processing > TerraWorkbench > Espectrometria de raios gama > 07 Contagens brutas — correção de tempo morto. Fluxo de trabalho TerraWorkbench > 07 Contagens brutas — correção de tempo morto",
         "description": "Aplica a correção de detector não paralisável n / (1 - n tau) à taxa n.",
         "inputs": "Grade de taxa bruta n (cps), tempo morto do detector tau (s).",
         "outputs": "GeoTIFF: taxa corrigida por tempo morto (cps).",
@@ -3250,7 +3314,7 @@
       "algorithm_id": "terraworkbench:radiometry_despike",
       "en": {
         "name": "Radiometric despike — local median/MAD",
-        "path": "Processing > TerraWorkbench > Gamma-ray spectrometry > Radiometric despike — local median/MAD. Filter Stack > Radiometric despike — local median/MAD",
+        "path": "Processing > TerraWorkbench > Gamma-ray spectrometry > Radiometric despike — local median/MAD. TerraWorkbench Workflow > Radiometric despike — local median/MAD",
         "description": "Replaces outliers by the local median using a median absolute deviation rule on a square, reflected-edge window. Missing cells are temporarily filled with the global median for window statistics and masked in the result.",
         "inputs": "Radiometric grid (channel units), neighbourhood radius (cells), MAD-sigma threshold.",
         "outputs": "GeoTIFF: despiked radiometric channel in input units.",
@@ -3259,7 +3323,7 @@
       },
       "es": {
         "name": "Despike radiométrico — mediana/MAD local",
-        "path": "Processing > TerraWorkbench > Espectrometría de rayos gamma > Despike radiométrico — mediana/MAD local. Pila de filtros > Despike radiométrico — mediana/MAD local",
+        "path": "Processing > TerraWorkbench > Espectrometría de rayos gamma > Despike radiométrico — mediana/MAD local. Flujo de trabajo TerraWorkbench > Despike radiométrico — mediana/MAD local",
         "description": "Sustituye valores atípicos por la mediana local según la desviación absoluta mediana en una ventana cuadrada con bordes reflejados. Los huecos se rellenan temporalmente con la mediana global para calcular las estadísticas y se enmascaran en la salida.",
         "inputs": "Grilla radiométrica (unidades del canal), radio de vecindad (celdas), umbral en sigmas MAD.",
         "outputs": "GeoTIFF: canal radiométrico sin picos en unidades de entrada.",
@@ -3268,7 +3332,7 @@
       },
       "pt": {
         "name": "Despike radiométrico — mediana/MAD local",
-        "path": "Processing > TerraWorkbench > Espectrometria de raios gama > Despike radiométrico — mediana/MAD local. Pilha de filtros > Despike radiométrico — mediana/MAD local",
+        "path": "Processing > TerraWorkbench > Espectrometria de raios gama > Despike radiométrico — mediana/MAD local. Fluxo de trabalho TerraWorkbench > Despike radiométrico — mediana/MAD local",
         "description": "Substitui valores atípicos pela mediana local com uma regra de desvio absoluto mediano em janela quadrada com bordas refletidas. As lacunas são preenchidas temporariamente com a mediana global para calcular as estatísticas e são mascaradas na saída.",
         "inputs": "Grade radiométrica (unidades do canal), raio da vizinhança (células), limite em sigmas MAD.",
         "outputs": "GeoTIFF: canal radiométrico sem picos nas unidades de entrada.",
@@ -3450,7 +3514,7 @@
       "algorithm_id": "terraworkbench:radiometry_sensitivity_calibration",
       "en": {
         "name": "10 Corrected counts — sensitivity calibration",
-        "path": "Processing > TerraWorkbench > Gamma-ray spectrometry > 10 Corrected counts — sensitivity calibration. Filter Stack > 10 Corrected counts — sensitivity calibration",
+        "path": "Processing > TerraWorkbench > Gamma-ray spectrometry > 10 Corrected counts — sensitivity calibration. TerraWorkbench Workflow > 10 Corrected counts — sensitivity calibration",
         "description": "Subtracts the calibration offset from corrected count rate and divides by survey sensitivity to obtain concentration.",
         "inputs": "Corrected channel grid (cps), offset (cps), sensitivity (cps per % K or per ppm eU/eTh).",
         "outputs": "GeoTIFF: calibrated concentration (% K or ppm eU/eTh).",
@@ -3459,7 +3523,7 @@
       },
       "es": {
         "name": "10 Conteos corregidos — calibración de sensibilidad",
-        "path": "Processing > TerraWorkbench > Espectrometría de rayos gamma > 10 Conteos corregidos — calibración de sensibilidad. Pila de filtros > 10 Conteos corregidos — calibración de sensibilidad",
+        "path": "Processing > TerraWorkbench > Espectrometría de rayos gamma > 10 Conteos corregidos — calibración de sensibilidad. Flujo de trabajo TerraWorkbench > 10 Conteos corregidos — calibración de sensibilidad",
         "description": "Resta el offset de calibración de la tasa corregida y divide por sensibilidad del levantamiento para obtener concentración.",
         "inputs": "Grilla de canal corregido (cps), offset (cps), sensibilidad (cps por % K o por ppm eU/eTh).",
         "outputs": "GeoTIFF: concentración calibrada (% K o ppm eU/eTh).",
@@ -3468,7 +3532,7 @@
       },
       "pt": {
         "name": "10 Contagens corrigidas — calibração de sensibilidade",
-        "path": "Processing > TerraWorkbench > Espectrometria de raios gama > 10 Contagens corrigidas — calibração de sensibilidade. Pilha de filtros > 10 Contagens corrigidas — calibração de sensibilidade",
+        "path": "Processing > TerraWorkbench > Espectrometria de raios gama > 10 Contagens corrigidas — calibração de sensibilidade. Fluxo de trabalho TerraWorkbench > 10 Contagens corrigidas — calibração de sensibilidade",
         "description": "Subtrai o offset de calibração da taxa corrigida e divide pela sensibilidade do levantamento para obter concentração.",
         "inputs": "Grade de canal corrigido (cps), offset (cps), sensibilidade (cps por % K ou por ppm eU/eTh).",
         "outputs": "GeoTIFF: concentração calibrada (% K ou ppm eU/eTh).",
@@ -3564,7 +3628,7 @@
       "algorithm_id": "terraworkbench:reduction_to_equator",
       "en": {
         "name": "RTE — Reduction to the equator (IGRF-14 / manual, stabilized)",
-        "path": "Processing > TerraWorkbench > Magnetic field transformations > RTE — Reduction to the equator (IGRF-14 / manual, stabilized). Filter Stack > RTE — Reduction to the equator (IGRF-14 / manual, stabilized)",
+        "path": "Processing > TerraWorkbench > Magnetic field transformations > RTE — Reduction to the equator (IGRF-14 / manual, stabilized). TerraWorkbench Workflow > RTE — Reduction to the equator (IGRF-14 / manual, stabilized)",
         "description": "Reduces a magnetic anomaly to horizontal inducing field and magnetization, retaining the field declination, using a capped Fourier direction transform.",
         "inputs": "Magnetic anomaly grid (nT); field and magnetization angles (degrees), manual or IGRF date/altitude settings; maximum gain.",
         "outputs": "GeoTIFF: magnetic anomaly reduced to the equator (nT).",
@@ -3573,7 +3637,7 @@
       },
       "es": {
         "name": "RTE — Reducción al ecuador (IGRF-14 / manual, estabilizada)",
-        "path": "Processing > TerraWorkbench > Transformaciones del campo magnético > RTE — Reducción al ecuador (IGRF-14 / manual, estabilizada). Pila de filtros > RTE — Reducción al ecuador (IGRF-14 / manual, estabilizada)",
+        "path": "Processing > TerraWorkbench > Transformaciones del campo magnético > RTE — Reducción al ecuador (IGRF-14 / manual, estabilizada). Flujo de trabajo TerraWorkbench > RTE — Reducción al ecuador (IGRF-14 / manual, estabilizada)",
         "description": "Reduce una anomalía magnética a campo inductor y magnetización horizontales, conservando la declinación del campo, mediante una transformación de Fourier con ganancia limitada.",
         "inputs": "Grilla de anomalía magnética (nT); ángulos de campo y magnetización (grados), manuales o fecha/altitud IGRF; ganancia máxima.",
         "outputs": "GeoTIFF: anomalía magnética reducida al ecuador (nT).",
@@ -3582,7 +3646,7 @@
       },
       "pt": {
         "name": "RTE — Redução ao equador (IGRF-14 / manual, estabilizada)",
-        "path": "Processing > TerraWorkbench > Transformações do campo magnético > RTE — Redução ao equador (IGRF-14 / manual, estabilizada). Pilha de filtros > RTE — Redução ao equador (IGRF-14 / manual, estabilizada)",
+        "path": "Processing > TerraWorkbench > Transformações do campo magnético > RTE — Redução ao equador (IGRF-14 / manual, estabilizada). Fluxo de trabalho TerraWorkbench > RTE — Redução ao equador (IGRF-14 / manual, estabilizada)",
         "description": "Reduz uma anomalia magnética para campo indutor e magnetização horizontais, mantendo a declinação do campo, com uma transformação de Fourier de ganho limitado.",
         "inputs": "Grade de anomalia magnética (nT); ângulos do campo e magnetização (graus), manuais ou data/altitude IGRF; ganho máximo.",
         "outputs": "GeoTIFF: anomalia magnética reduzida ao equador (nT).",
@@ -3615,7 +3679,7 @@
       "algorithm_id": "terraworkbench:reduction_to_pole",
       "en": {
         "name": "RTP — Reduction to the pole (manual Harmonica)",
-        "path": "Processing > TerraWorkbench > Magnetic field transformations > RTP — Reduction to the pole (manual Harmonica). Filter Stack > RTP — Reduction to the pole (manual Harmonica)",
+        "path": "Processing > TerraWorkbench > Magnetic field transformations > RTP — Reduction to the pole (manual Harmonica). TerraWorkbench Workflow > RTP — Reduction to the pole (manual Harmonica)",
         "description": "Repositions magnetic anomaly lobes toward their sources as if the inducing field and magnetization were vertical, using manual Harmonica reduction.",
         "inputs": "Magnetic anomaly grid (nT); field and magnetization angles (degrees), manual only.",
         "outputs": "GeoTIFF: magnetic anomaly reduced to the pole (nT).",
@@ -3624,7 +3688,7 @@
       },
       "es": {
         "name": "RTP — Reducción al polo (Harmonica manual)",
-        "path": "Processing > TerraWorkbench > Transformaciones del campo magnético > RTP — Reducción al polo (Harmonica manual). Pila de filtros > RTP — Reducción al polo (Harmonica manual)",
+        "path": "Processing > TerraWorkbench > Transformaciones del campo magnético > RTP — Reducción al polo (Harmonica manual). Flujo de trabajo TerraWorkbench > RTP — Reducción al polo (Harmonica manual)",
         "description": "Recoloca los lóbulos de anomalía magnética hacia sus fuentes como si campo inductor y magnetización fueran verticales, mediante reducción manual de Harmonica.",
         "inputs": "Grilla de anomalía magnética (nT); ángulos de campo y magnetización (grados), solo manuales.",
         "outputs": "GeoTIFF: anomalía magnética reducida al polo (nT).",
@@ -3633,7 +3697,7 @@
       },
       "pt": {
         "name": "RTP — Redução ao polo (Harmonica manual)",
-        "path": "Processing > TerraWorkbench > Transformações do campo magnético > RTP — Redução ao polo (Harmonica manual). Pilha de filtros > RTP — Redução ao polo (Harmonica manual)",
+        "path": "Processing > TerraWorkbench > Transformações do campo magnético > RTP — Redução ao polo (Harmonica manual). Fluxo de trabalho TerraWorkbench > RTP — Redução ao polo (Harmonica manual)",
         "description": "Reposiciona os lóbulos da anomalia magnética em direção às fontes como se campo indutor e magnetização fossem verticais, por redução manual do Harmonica.",
         "inputs": "Grade de anomalia magnética (nT); ângulos do campo e magnetização (graus), somente manuais.",
         "outputs": "GeoTIFF: anomalia magnética reduzida ao polo (nT).",
@@ -3666,7 +3730,7 @@
       "algorithm_id": "terraworkbench:reduction_to_pole_igrf",
       "en": {
         "name": "RTP — Reduction to the pole (IGRF-14 / manual, stabilized)",
-        "path": "Processing > TerraWorkbench > Magnetic field transformations > RTP — Reduction to the pole (IGRF-14 / manual, stabilized). Filter Stack > RTP — Reduction to the pole (IGRF-14 / manual, stabilized)",
+        "path": "Processing > TerraWorkbench > Magnetic field transformations > RTP — Reduction to the pole (IGRF-14 / manual, stabilized). TerraWorkbench Workflow > RTP — Reduction to the pole (IGRF-14 / manual, stabilized)",
         "description": "Repositions magnetic anomaly lobes toward their sources as if the inducing field and magnetization were vertical, using a gain-capped Fourier transform with manual or IGRF directions.",
         "inputs": "Magnetic anomaly grid (nT); field and magnetization angles (degrees), manual or IGRF date/altitude settings; maximum gain.",
         "outputs": "GeoTIFF: magnetic anomaly reduced to the pole (nT).",
@@ -3675,7 +3739,7 @@
       },
       "es": {
         "name": "RTP — Reducción al polo (IGRF-14 / manual, estabilizada)",
-        "path": "Processing > TerraWorkbench > Transformaciones del campo magnético > RTP — Reducción al polo (IGRF-14 / manual, estabilizada). Pila de filtros > RTP — Reducción al polo (IGRF-14 / manual, estabilizada)",
+        "path": "Processing > TerraWorkbench > Transformaciones del campo magnético > RTP — Reducción al polo (IGRF-14 / manual, estabilizada). Flujo de trabajo TerraWorkbench > RTP — Reducción al polo (IGRF-14 / manual, estabilizada)",
         "description": "Recoloca los lóbulos de anomalía magnética hacia sus fuentes como si campo inductor y magnetización fueran verticales, mediante transformación de Fourier con ganancia limitada y direcciones manuales o IGRF.",
         "inputs": "Grilla de anomalía magnética (nT); ángulos de campo y magnetización (grados), manuales o fecha/altitud IGRF; ganancia máxima.",
         "outputs": "GeoTIFF: anomalía magnética reducida al polo (nT).",
@@ -3684,7 +3748,7 @@
       },
       "pt": {
         "name": "RTP — Redução ao polo (IGRF-14 / manual, estabilizada)",
-        "path": "Processing > TerraWorkbench > Transformações do campo magnético > RTP — Redução ao polo (IGRF-14 / manual, estabilizada). Pilha de filtros > RTP — Redução ao polo (IGRF-14 / manual, estabilizada)",
+        "path": "Processing > TerraWorkbench > Transformações do campo magnético > RTP — Redução ao polo (IGRF-14 / manual, estabilizada). Fluxo de trabalho TerraWorkbench > RTP — Redução ao polo (IGRF-14 / manual, estabilizada)",
         "description": "Reposiciona os lóbulos da anomalia magnética em direção às fontes como se campo indutor e magnetização fossem verticais, por transformação de Fourier com ganho limitado e direções manuais ou IGRF.",
         "inputs": "Grade de anomalia magnética (nT); ângulos do campo e magnetização (graus), manuais ou data/altitude IGRF; ganho máximo.",
         "outputs": "GeoTIFF: anomalia magnética reduzida ao polo (nT).",
@@ -3828,7 +3892,7 @@
       "algorithm_id": "terraworkbench:sinc_interpolation",
       "en": {
         "name": "Windowed sinc grid interpolation (Lanczos)",
-        "path": "Processing > TerraWorkbench > Survey data preparation > Windowed sinc grid interpolation (Lanczos). Filter Stack > Windowed sinc grid interpolation (Lanczos)",
+        "path": "Processing > TerraWorkbench > Survey data preparation > Windowed sinc grid interpolation (Lanczos). TerraWorkbench Workflow > Windowed sinc grid interpolation (Lanczos)",
         "description": "Resamples a regular grid with a windowed sin(x)/x interpolation kernel.",
         "inputs": "Regular north-up projected raster (U), independent integer expansion factors X/Y and Lanczos support in lobes.",
         "outputs": "GeoTIFF on a finer lattice with the same sample-centre endpoints and field unit U. Each output spacing is the corresponding input spacing divided by its expansion factor.",
@@ -3837,7 +3901,7 @@
       },
       "es": {
         "name": "Interpolación de grilla sinc con ventana (Lanczos)",
-        "path": "Processing > TerraWorkbench > Preparación de datos de levantamiento > Interpolación de grilla sinc con ventana (Lanczos). Pila de filtros > Interpolación de grilla sinc con ventana (Lanczos)",
+        "path": "Processing > TerraWorkbench > Preparación de datos de levantamiento > Interpolación de grilla sinc con ventana (Lanczos). Flujo de trabajo TerraWorkbench > Interpolación de grilla sinc con ventana (Lanczos)",
         "description": "Remuestrea una grilla regular mediante un núcleo de interpolación sin(x)/x con ventana.",
         "inputs": "Ráster regular proyectado orientado al norte (U), factores enteros de expansión X/Y y soporte Lanczos en lóbulos.",
         "outputs": "GeoTIFF en una malla más fina con los mismos centros extremos y unidad de campo U. Cada espaciado de salida es el de entrada dividido por el factor de expansión respectivo.",
@@ -3846,7 +3910,7 @@
       },
       "pt": {
         "name": "Interpolação de grade sinc com janela (Lanczos)",
-        "path": "Processing > TerraWorkbench > Preparação de dados de levantamento > Interpolação de grade sinc com janela (Lanczos). Pilha de filtros > Interpolação de grade sinc com janela (Lanczos)",
+        "path": "Processing > TerraWorkbench > Preparação de dados de levantamento > Interpolação de grade sinc com janela (Lanczos). Fluxo de trabalho TerraWorkbench > Interpolação de grade sinc com janela (Lanczos)",
         "description": "Reamostra uma grade regular por um núcleo de interpolação sin(x)/x com janela.",
         "inputs": "Raster regular projetado orientado ao norte (U), fatores inteiros de expansão X/Y e suporte Lanczos em lóbulos.",
         "outputs": "GeoTIFF em uma malha mais fina com os mesmos centros extremos e unidade de campo U. Cada espaçamento de saída é o de entrada dividido pelo fator de expansão correspondente.",
@@ -3877,7 +3941,7 @@
       "algorithm_id": "terraworkbench:smooth_nine_point",
       "en": {
         "name": "Nine-point binomial smoothing",
-        "path": "Processing > TerraWorkbench > Spatial smoothing > Nine-point binomial smoothing. Filter Stack > Nine-point binomial smoothing",
+        "path": "Processing > TerraWorkbench > Spatial smoothing > Nine-point binomial smoothing. TerraWorkbench Workflow > Nine-point binomial smoothing",
         "description": "Repeatedly convolves the grid with the normalized nine-point binomial kernel to reduce local variation.",
         "inputs": "Field grid (U), number of smoothing iterations.",
         "outputs": "GeoTIFF: nine-point smoothed field (U).",
@@ -3886,7 +3950,7 @@
       },
       "es": {
         "name": "Suavizado binomial de nueve puntos",
-        "path": "Processing > TerraWorkbench > Suavizado espacial > Suavizado binomial de nueve puntos. Pila de filtros > Suavizado binomial de nueve puntos",
+        "path": "Processing > TerraWorkbench > Suavizado espacial > Suavizado binomial de nueve puntos. Flujo de trabajo TerraWorkbench > Suavizado binomial de nueve puntos",
         "description": "Convoluciona repetidamente la grilla con el núcleo binomial normalizado de nueve puntos para reducir variación local.",
         "inputs": "Grilla de campo (U), número de iteraciones de suavizado.",
         "outputs": "GeoTIFF: campo suavizado con nueve puntos (U).",
@@ -3895,7 +3959,7 @@
       },
       "pt": {
         "name": "Suavização binomial de nove pontos",
-        "path": "Processing > TerraWorkbench > Suavização espacial > Suavização binomial de nove pontos. Pilha de filtros > Suavização binomial de nove pontos",
+        "path": "Processing > TerraWorkbench > Suavização espacial > Suavização binomial de nove pontos. Fluxo de trabalho TerraWorkbench > Suavização binomial de nove pontos",
         "description": "Convolui repetidamente a grade com o núcleo binomial normalizado de nove pontos para reduzir variação local.",
         "inputs": "Grade de campo (U), número de iterações de suavização.",
         "outputs": "GeoTIFF: campo suavizado com nove pontos (U).",
@@ -4056,7 +4120,7 @@
       "algorithm_id": "terraworkbench:terrain_correction_prisms",
       "en": {
         "name": "07 Terrain correction — DEM prisms",
-        "path": "Processing > TerraWorkbench > Gravity corrections and anomalies > 07 Terrain correction — DEM prisms. Filter Stack > 07 Terrain correction — DEM prisms",
+        "path": "Processing > TerraWorkbench > Gravity corrections and anomalies > 07 Terrain correction — DEM prisms. TerraWorkbench Workflow > 07 Terrain correction — DEM prisms",
         "description": "Computes the difference between the infinite Bouguer plate and the exact rectangular-prism attraction of the supplied projected DEM, evaluated just above each cell. Output is the terrain term added to the simple Bouguer anomaly.",
         "inputs": "Projected DEM and observation geometry (m), crust/water densities and clearance.",
         "outputs": "GeoTIFF: terrain correction to add to simple Bouguer (mGal).",
@@ -4065,7 +4129,7 @@
       },
       "es": {
         "name": "07 Corrección de terreno — prismas DEM",
-        "path": "Processing > TerraWorkbench > Correcciones y anomalías gravimétricas > 07 Corrección de terreno — prismas DEM. Pila de filtros > 07 Corrección de terreno — prismas DEM",
+        "path": "Processing > TerraWorkbench > Correcciones y anomalías gravimétricas > 07 Corrección de terreno — prismas DEM. Flujo de trabajo TerraWorkbench > 07 Corrección de terreno — prismas DEM",
         "description": "Calcula la diferencia entre la placa infinita de Bouguer y la atracción exacta de prismas rectangulares del DEM proyectado, evaluada sobre cada celda. La salida es el término de terreno que se añade a la anomalía de Bouguer simple.",
         "inputs": "DEM proyectado y geometría de observación (m), densidades de corteza/agua y separación del receptor.",
         "outputs": "GeoTIFF: corrección de terreno que se suma a Bouguer simple (mGal).",
@@ -4074,8 +4138,8 @@
       },
       "pt": {
         "name": "07 Correção de terreno — prismas do MDE",
-        "path": "Processing > TerraWorkbench > Correções e anomalias gravimétricas > 07 Correção de terreno — prismas do MDE. Pilha de filtros > 07 Correção de terreno — prismas do MDE",
-        "description": "Calcula a diferença entre a placa infinita de Bouguer e a atração exata de prismas retangulares do MDE projetado. A saída é o termo de terreno adicionado à anomalia Bouguer simples.",
+        "path": "Processing > TerraWorkbench > Correções e anomalias gravimétricas > 07 Correção de terreno — prismas do MDE. Fluxo de trabalho TerraWorkbench > 07 Correção de terreno — prismas do MDE",
+        "description": "Calcula a diferença entre a placa infinita de Bouguer e a atração exata de prismas retangulares do MDE projetado. A saída é o termo de terreno adicionado à anomalia de Bouguer simples.",
         "inputs": "MDE projetado e geometria de observação (m), densidades de crosta/água e afastamento do receptor.",
         "outputs": "GeoTIFF: correção de terreno a somar a Bouguer simples (mGal).",
         "when": "Após preparar um MDE projetado e densidade, calcular o termo de terreno antes de montar Bouguer completa.",
@@ -4106,7 +4170,7 @@
       "algorithm_id": "terraworkbench:upward_continuation",
       "en": {
         "name": "UC — Upward continuation",
-        "path": "Processing > TerraWorkbench > Field continuation > UC — Upward continuation. Filter Stack > UC — Upward continuation",
+        "path": "Processing > TerraWorkbench > Field continuation > UC — Upward continuation. TerraWorkbench Workflow > UC — Upward continuation",
         "description": "Continues the field upward by applying exp(−kh). The editable height defaults to 100 CRS units.",
         "inputs": "Regular projected potential field grid (U); height displacement h in grid length units.",
         "outputs": "GeoTIFF in the input unit (for example nT or mGal).",
@@ -4115,7 +4179,7 @@
       },
       "es": {
         "name": "UC — Continuación ascendente",
-        "path": "Processing > TerraWorkbench > Continuación de campos > UC — Continuación ascendente. Pila de filtros > UC — Continuación ascendente",
+        "path": "Processing > TerraWorkbench > Continuación de campos > UC — Continuación ascendente. Flujo de trabajo TerraWorkbench > UC — Continuación ascendente",
         "description": "Prolonga el campo hacia arriba al aplicar exp(−kh). La altura editable empieza en 100 unidades del SRC.",
         "inputs": "Grilla regular proyectada de campo potencial (U); desplazamiento de altura h en unidades de longitud de la grilla.",
         "outputs": "GeoTIFF en la unidad de entrada (por ejemplo, nT o mGal).",
@@ -4124,7 +4188,7 @@
       },
       "pt": {
         "name": "UC — Continuação ascendente",
-        "path": "Processing > TerraWorkbench > Continuação de campos > UC — Continuação ascendente. Pilha de filtros > UC — Continuação ascendente",
+        "path": "Processing > TerraWorkbench > Continuação de campos > UC — Continuação ascendente. Fluxo de trabalho TerraWorkbench > UC — Continuação ascendente",
         "description": "Continua o campo para cima aplicando exp(−kh). A altura editável começa em 100 unidades do SRC.",
         "inputs": "Grade regular projetada de campo potencial (U); deslocamento de altura h em unidades de comprimento da grade.",
         "outputs": "GeoTIFF na unidade de entrada (por exemplo, nT ou mGal).",
@@ -4156,7 +4220,7 @@
       "algorithm_id": "terraworkbench:vertical_integration",
       "en": {
         "name": "Vertical integration (downward-positive convention)",
-        "path": "Processing > TerraWorkbench > Field integration > Vertical integration (downward-positive convention). Filter Stack > Vertical integration (downward-positive convention)",
+        "path": "Processing > TerraWorkbench > Field integration > Vertical integration (downward-positive convention). TerraWorkbench Workflow > Vertical integration (downward-positive convention)",
         "description": "Applies radial 1/k spectral weighting, with the zero mode suppressed, to form the implemented vertical integral.",
         "inputs": "Regular projected grid of the downward-positive vertical derivative (U/L), where L is the CRS length unit.",
         "outputs": "GeoTIFF: vertically integrated field (U).",
@@ -4165,7 +4229,7 @@
       },
       "es": {
         "name": "Integración vertical (convención positiva hacia abajo)",
-        "path": "Processing > TerraWorkbench > Integración de campos > Integración vertical (convención positiva hacia abajo). Pila de filtros > Integración vertical (convención positiva hacia abajo)",
+        "path": "Processing > TerraWorkbench > Integración de campos > Integración vertical (convención positiva hacia abajo). Flujo de trabajo TerraWorkbench > Integración vertical (convención positiva hacia abajo)",
         "description": "Aplica ponderación espectral radial 1/k, anulando el modo cero, para formar la integral vertical implementada.",
         "inputs": "Grilla regular proyectada de la derivada vertical positiva hacia abajo (U/L), con L la unidad de longitud del SRC.",
         "outputs": "GeoTIFF: campo integrado verticalmente (U).",
@@ -4174,7 +4238,7 @@
       },
       "pt": {
         "name": "Integração vertical (convenção positiva para baixo)",
-        "path": "Processing > TerraWorkbench > Integração de campos > Integração vertical (convenção positiva para baixo). Pilha de filtros > Integração vertical (convenção positiva para baixo)",
+        "path": "Processing > TerraWorkbench > Integração de campos > Integração vertical (convenção positiva para baixo). Fluxo de trabalho TerraWorkbench > Integração vertical (convenção positiva para baixo)",
         "description": "Aplica ponderação espectral radial 1/k, anulando o modo zero, para formar a integral vertical implementada.",
         "inputs": "Grade regular projetada da derivada vertical positiva para baixo (U/L), com L igual à unidade de comprimento do SRC.",
         "outputs": "GeoTIFF: campo integrado verticalmente (U).",
@@ -4263,8 +4327,8 @@
     "menu:filter_stack_action": {
       "stage": 6,
       "en": {
-        "name": "TerraWorkbench Filter Stack",
-        "path": "Raster > TerraWorkbench > TerraWorkbench Filter Stack",
+        "name": "TerraWorkbench Workflow",
+        "path": "Raster > TerraWorkbench > TerraWorkbench Workflow",
         "description": "Builds an ordered sequence of registered grid filters and can retain intermediate products for comparison.",
         "inputs": "Input raster with declared units; ordered filter list and per-step parameters.",
         "outputs": "Final filtered raster and requested intermediate rasters with operator-dependent units.",
@@ -4272,8 +4336,8 @@
         "risk": "Filter order matters: AGC before quantitative transforms loses amplitudes, and repeated derivatives amplify noise."
       },
       "es": {
-        "name": "Pila de filtros TerraWorkbench",
-        "path": "Raster > TerraWorkbench > Pila de filtros TerraWorkbench",
+        "name": "Flujo de trabajo TerraWorkbench",
+        "path": "Raster > TerraWorkbench > Flujo de trabajo TerraWorkbench",
         "description": "Construye una secuencia ordenada de filtros de grilla registrados y permite conservar productos intermedios para comparación.",
         "inputs": "Ráster con unidades declaradas; lista ordenada de filtros y parámetros por paso.",
         "outputs": "Ráster final filtrado e intermedios solicitados, con unidades dependientes del operador.",
@@ -4281,8 +4345,8 @@
         "risk": "El orden importa: AGC antes de transformaciones cuantitativas pierde amplitudes y derivadas repetidas amplifican ruido."
       },
       "pt": {
-        "name": "Pilha de filtros TerraWorkbench",
-        "path": "Raster > TerraWorkbench > Pilha de filtros TerraWorkbench",
+        "name": "Fluxo de trabalho TerraWorkbench",
+        "path": "Raster > TerraWorkbench > Fluxo de trabalho TerraWorkbench",
         "description": "Constrói uma sequência ordenada de filtros de grade registrados e permite preservar produtos intermediários para comparação.",
         "inputs": "Raster com unidades declaradas; lista ordenada de filtros e parâmetros por etapa.",
         "outputs": "Raster final filtrado e intermediários solicitados, com unidades dependentes do operador.",
@@ -4976,7 +5040,7 @@
         "description": "Subtrai a gravidade normal e soma o termo linear de altitude no datum declarado.",
         "inputs": "Gravidade absoluta e normal em mGal, altitude de observação em m e gradiente em mGal/m.",
         "outputs": "Anomalia ar livre e termo de altitude em mGal.",
-        "when": "Obter a anomalia para Bouguer ou mapear o campo ar livre.",
+        "when": "Obter a anomalia para Bouguer ou mapear o campo de ar livre.",
         "risk": "Um datum vertical errado ou uma entrada relativa introduzem viés."
       }
     },
@@ -4988,7 +5052,7 @@
         "description": "Subtracts the infinite-plate attraction from the free-air anomaly.",
         "inputs": "Free-air anomaly, ground height in m, and rock/water densities in kg/m³. Coastal mode also uses positive-down water depth in metres.",
         "outputs": "Simple Bouguer anomaly and plate term in mGal.",
-        "when": "Review the density-dependent reduction before optional terrain modeling.",
+        "when": "Review the density-dependent reduction before optional terrain modelling.",
         "risk": "Strong local relief can dominate an infinite-plate reduction."
       },
       "es": {
@@ -5003,7 +5067,7 @@
       "pt": {
         "name": "Anomalia Bouguer simples",
         "path": "Ferramentas > Trabalho conectado do levantamento… > Anomalia Bouguer simples",
-        "description": "Subtrai a atração da placa infinita da anomalia ar livre.",
+        "description": "Subtrai a atração da placa infinita da anomalia de ar livre.",
         "inputs": "Anomalia ar livre, altitude do terreno em m e densidades de rocha/água em kg/m³. O modo costeiro também usa profundidade da água positiva para baixo em metros.",
         "outputs": "Anomalia simples e termo de placa em mGal.",
         "when": "Revisar a redução por densidade antes da modelagem opcional do terreno.",
@@ -5396,7 +5460,7 @@
       "pt": {
         "name": "Anomalia Bouguer marinha e costeira",
         "path": "Processing > TerraWorkbench > Preparação de levantamentos > Anomalia Bouguer marinha e costeira",
-        "description": "Reduz a anomalia ar livre de estação a Bouguer costeira simples ou completa.",
+        "description": "Reduz a anomalia de ar livre de estação a Bouguer costeira simples ou completa.",
         "inputs": "Anomalia ar livre, profundidade positiva para baixo, altitude do terreno e densidades. O modo completo acrescenta altitude do sensor e MDE combinado.",
         "outputs": "Pontos de estação com anomalia e termos com sinal em mGal.",
         "when": "Reduzir estações sobre água e terra em um levantamento costeiro.",
@@ -5704,6 +5768,36 @@
         "outputs": "Prévia e exportação de curvas calculadas e observadas, resíduos, corpos e receita para reabrir.",
         "when": "Explore o efeito de editar corpos 2D mantendo as observações do perfil.",
         "risk": "A resposta magnética pressupõe indução e os corpos têm extensão infinita perpendicular à seção."
+      }
+    },
+    "menu:scene_drop_action": {
+      "stage": 9,
+      "en": {
+        "name": "Add to 3D scene…",
+        "path": "Raster > TerraWorkbench > Add to 3D scene…",
+        "description": "Opens the import wizard for the integrated 3D scene.",
+        "inputs": "Local volumes, meshes, rasters, vector layers or tables with coordinates, units and a vertical reference.",
+        "outputs": "Scene entries and their display layers, stored alongside the QGIS project.",
+        "when": "To assemble 3D datasets in a common projected CRS.",
+        "risk": "Check the CRS and vertical reference for every file before comparing depths or elevations."
+      },
+      "es": {
+        "name": "Agregar a la escena 3D…",
+        "path": "Ráster > TerraWorkbench > Agregar a la escena 3D…",
+        "description": "Abre el asistente de importación de la escena 3D integrada y muestra el formato detectado, su confianza y la acción propuesta por archivo.",
+        "inputs": "Volúmenes, superficies, nubes de puntos, rásteres, vectores o tablas locales. Por archivo se revisan el CRS, la referencia vertical, las unidades y la asignación de campos.",
+        "outputs": "Elementos de escena y capas de visualización guardados junto al proyecto QGIS. Para tablas de sondajes se muestran los campos que se usan en el importador externo de OpenLog.",
+        "when": "Para reunir datos 3D en un CRS proyectado en metros.",
+        "risk": "Para comparar cotas o profundidades se requieren referencias verticales compatibles. La escena avisa cuando difieren."
+      },
+      "pt": {
+        "name": "Adicionar à cena 3D…",
+        "path": "Raster > TerraWorkbench > Adicionar à cena 3D…",
+        "description": "Abre o assistente de importação da cena 3D integrada.",
+        "inputs": "Volumes, malhas, rasters, vetores ou tabelas locais com coordenadas, unidades e referência vertical.",
+        "outputs": "Entradas da cena e camadas de visualização salvas junto ao projeto QGIS.",
+        "when": "Para reunir dados 3D em um SRC projetado comum.",
+        "risk": "Confira o SRC e a referência vertical de cada arquivo antes de comparar profundidades ou cotas."
       }
     }
   }

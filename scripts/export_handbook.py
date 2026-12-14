@@ -64,7 +64,7 @@ def main():
     else:
         manifest_path.write_text(expected_manifest, encoding="utf-8")
     for locale in ("en", "es", "pt"):
-        path = ROOT / "docs/handbook" / ("handbook_" + locale + ".md")
+        path = ROOT / "docs/handbook" / locale / "handbook.md"
         expected = render(locale)
         if args.check:
             if not path.is_file() or path.read_text(encoding="utf-8") != expected:
