@@ -2,12 +2,12 @@
 
 import os
 from pathlib import Path
-import subprocess
 import uuid
 
 import numpy as np
 
 from ..terraworkbench_core.inversion_scene import checkpoint
+from .external_process import run_helper
 from ..terraworkbench_core.scene_drop_read import lattice
 from ..ui.host_errors import host_error
 
@@ -42,22 +42,11 @@ def read_voxel(source, folder, runtime, cancel, *, depth=False):
                "--output", str(destination)]
     if depth:
         command.append("--depth")
-    with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                          env=environment, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)) as process:
-        try:
-            while True:
-                checkpoint(cancel)
-                try:
-                    output, _ = process.communicate(timeout=.25)
-                    break
-                except subprocess.TimeoutExpired:
-                    pass
-        finally:
-            if process.poll() is None:
-                process.terminate()
-                process.wait(timeout=10)
-    if process.returncode != 0 or not destination.is_file():
-        details = output.decode("utf-8", errors="replace").strip()
+    checkpoint(cancel)
+    code, details = run_helper(command[0], command[1:], lambda: checkpoint(cancel),
+                               environment=environment, merge_output=True, poll_ms=250)
+    checkpoint(cancel)
+    if code != 0 or not destination.is_file():
         raise ValueError("GX could not read this voxel. Export it as UBC or GOCAD Voxet."
                          + (f" · {details[-600:]}" if details else ""))
     with np.load(destination, allow_pickle=False) as raw:

@@ -95,6 +95,7 @@ PLUGIN_FILES = (
     "qgis_plugin/scene_drop_import.py",
     "qgis_plugin/scene_dem.py",
     "qgis_plugin/scene_drop_gx.py",
+    "qgis_plugin/external_process.py",
     "qgis_plugin/scene_faults.py",
     "qgis_plugin/scene_planar.py",
     "qgis_plugin/scene_point_export.py",

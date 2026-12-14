@@ -1,15 +1,10 @@
 # Historial de cambios
 
-## Próxima entrega
+## 1.4.1 — 2026-12-13
 
-- El panel **Flujo de trabajo TerraWorkbench** incorpora **Lámina rápida**. Exporta rásteres de una banda o interpola capas de puntos y líneas por mínima curvatura multinivel. El PNG usa el estilo del producto, el idioma elegido, la orientación automática y la fecha documentada del levantamiento cuando está disponible.
-- El visor de inversiones incorpora tres planos de sección independientes, recorte por semiespacios y cortinas verticales sobre trazas dibujadas en el mapa. Se exportan láminas PNG, muestras CSV con metadatos JSON, bloques CSV e isosuperficies OBJ.
-- El contexto 3D admite sondajes, estaciones, líneas de vuelo y un modelo digital de elevación con un ráster proyectado sobre su superficie. El selector detecta posibles capas de sondajes y muestra el estado y los enlaces de OpenLog y Geoscience.
-- La escena 3D integrada reúne varios modelos y capas bajo una cámara común, con control de visibilidad, umbrales, opacidad y rampas por elemento. Guarda el estado en el proyecto QGIS y exporta PNG con rótulos, escalas de color y leyendas de tamaño.
-- La escena incorpora vistas predefinidas y guardadas, caja de recorte XYZ, luz direccional, superficies apiladas con desplazamiento vertical, mapas sobre planos horizontales o verticales, tamaño de puntos según atributo y cintas de falla según buzamiento. La animación exporta órbitas o recorridos de vistas como secuencias PNG o MP4 mediante FFmpeg.
-- El importador por arrastre y su asistente reconocen volúmenes, mallas, superficies, rásteres, nubes de puntos y tablas de puntos o bloques. Permiten revisar el formato detectado, la asignación de campos, el CRS, las unidades y la referencia vertical por archivo. Para geometrías compatibles se admite la transformación vertical mediante una cuadrícula local de geoide de PROJ.
-- El visor 3D encola los cambios, aplica límites de visualización y ofrece recuperación en modo seguro. El panel permite copiar el diagnóstico de la sesión.
-- La documentación se organiza por idioma y tipo de recurso. Se actualizaron los índices, las rutas de los manuales y la referencia de herramientas. El lector de QGIS conserva redirecciones para rutas anteriores y carga en línea las figuras ráster de la documentación.
+- El complemento supera el análisis de seguridad del repositorio de complementos de QGIS. La exportación de puntos con PDAL y el lector de vóxeles de Geosoft ejecutan sus programas auxiliares mediante QProcess, conservan la cancelación e informan la salida del auxiliar cuando falla. El diagrama de nortes conserva ambos rayos geodésicos cuando la fecha del levantamiento o la transformación no son válidas.
+
+[Notas completas de la versión 1.4.1](https://github.com/jordan-zav/TerraWorkbench/blob/v1.4.1/docs/releases/es/1.4.1.md)
 
 ## 1.4.0 — 2026-12-13
 

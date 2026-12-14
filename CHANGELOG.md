@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.1 — 2026-12-13
+
+- The plugin passes the QGIS plugin repository security scan. PDAL point export and the Geosoft voxel reader run their helper programs through QProcess, keep cancellation and report the helper output on failure. The geodetic north diagram keeps both geodetic rays when the survey date or transform is invalid.
+
+[Full 1.4.1 release notes](https://github.com/jordan-zav/TerraWorkbench/blob/v1.4.1/docs/releases/en/1.4.1.md)
+
 ## 1.4.0 — 2026-12-13
 
 - Headless magnetograms and geophysical maps gain cartographic frames, four-sided coordinates, a north arrow, a scale bar and GeoRamp metadata.

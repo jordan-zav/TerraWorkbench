@@ -81,7 +81,7 @@ def north_directions(crs, x, y, *, survey_date=None, declination_deg=None, annua
             return _igrf_directions(convergence, lon, lat, survey_date)
         except Exception:
             # Invalid dates and optional model/transform failures retain both geodetic rays.
-            pass
+            return NorthDirections(convergence)
     return NorthDirections(convergence)
 
 

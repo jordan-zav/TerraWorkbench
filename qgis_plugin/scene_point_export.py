@@ -5,13 +5,13 @@ import json
 import os
 from pathlib import Path
 from shutil import which
-import subprocess
 from tempfile import TemporaryDirectory
 
 import numpy as np
 from qgis.core import QgsApplication, QgsFeatureRequest, QgsVectorLayer, QgsVectorLayerFeatureSource, QgsWkbTypes
 
 from ..terraworkbench_core.scene_drop_read import checkpoint
+from .external_process import run_helper
 
 
 def pdal_executable():
@@ -82,20 +82,10 @@ def _rows(sources, models, cancel):
 
 
 def _run(pdal, pipeline, cancel):
-    process = subprocess.Popen([pdal, "pipeline", str(pipeline)], stdout=subprocess.DEVNULL,
-                               stderr=subprocess.PIPE, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-    try:
-        while True:
-            checkpoint(cancel)
-            try:
-                _, stderr = process.communicate(timeout=.15)
-                return process.returncode, stderr.decode(errors="replace").strip()
-            except subprocess.TimeoutExpired:
-                continue
-    finally:
-        if process.poll() is None:
-            process.kill()
-            process.communicate()
+    checkpoint(cancel)
+    result = run_helper(pdal, ["pipeline", str(pipeline)], lambda: checkpoint(cancel))
+    checkpoint(cancel)
+    return result
 
 
 def export_scene_points(path, crs, sources, models, pdal, *, cancel=None):

@@ -1480,16 +1480,19 @@ docs/releases/en/1.3.1.md
 docs/releases/en/1.3.2.md
 docs/releases/en/1.3.3.md
 docs/releases/en/1.4.0.md
+docs/releases/en/1.4.1.md
 docs/releases/es/1.3.0.md
 docs/releases/es/1.3.1.md
 docs/releases/es/1.3.2.md
 docs/releases/es/1.3.3.md
 docs/releases/es/1.4.0.md
+docs/releases/es/1.4.1.md
 docs/releases/pt/1.3.0.md
 docs/releases/pt/1.3.1.md
 docs/releases/pt/1.3.2.md
 docs/releases/pt/1.3.3.md
 docs/releases/pt/1.4.0.md
+docs/releases/pt/1.4.1.md
 docs/research/PAPER_BACKED_MAGNETIC_METHODS.md
 docs/research/README.md
 docs/research/core_expansion_implementation.md
@@ -1607,6 +1610,7 @@ qgis_plugin/data_import.py
 qgis_plugin/delimited_text.py
 qgis_plugin/dependencies.py
 qgis_plugin/dependency_cleanup.py
+qgis_plugin/external_process.py
 qgis_plugin/gdb_archive_gx.py
 qgis_plugin/georamp.py
 qgis_plugin/geosoft_bridge.py
@@ -2092,6 +2096,7 @@ tests/test_profile_distance.py
 tests/test_profile_ticks.py
 tests/test_public_api.py
 tests/test_public_benchmark_fetch.py
+tests/test_plugin_security_scan.py
 tests/test_public_export.py
 tests/test_public_processing_campaign.py
 tests/test_public_processing_regressions.py

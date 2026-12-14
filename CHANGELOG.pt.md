@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 1.4.1 — 2026-12-13
+
+- O complemento passa na análise de segurança do repositório de complementos do QGIS. A exportação de pontos com PDAL e o leitor de voxels do Geosoft executam seus programas auxiliares por QProcess, mantêm o cancelamento e informam a saída do auxiliar quando falham. O diagrama de nortes mantém os dois raios geodésicos quando a data do levantamento ou a transformação são inválidas.
+
+[Notas completas da versão 1.4.1](https://github.com/jordan-zav/TerraWorkbench/blob/v1.4.1/docs/releases/pt/1.4.1.md)
+
 ## 1.4.0 — 2026-12-13
 
 - Os magnetogramas e mapas sem interface ganham moldura cartográfica, coordenadas nos quatro lados, seta de norte, escala e metadados GeoRamp.

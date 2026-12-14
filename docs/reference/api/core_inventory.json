@@ -9,7 +9,7 @@
     {
       "module": "__init__",
       "chapter": "01_inicio.md",
-      "source_sha256": "9e0e17f39c1b4c54a0c29f1a666f514024f5013653dcdbc94b688005e74de68d",
+      "source_sha256": "c4b8ac1d60827235621cfc931c7b7717a29403f003926a288f0dcd4a20c686d8",
       "description": "Shared scientific kernels, with no QGIS/Qt dependency.\n\nImport individual modules to avoid loading optional scientific libraries.",
       "summary": "Shared scientific kernels, with no QGIS/Qt dependency.",
       "definitions": [],
@@ -1418,7 +1418,7 @@
     {
       "module": "geodesy_diagram",
       "chapter": "25_api_workflows.md",
-      "source_sha256": "e3193e7120b7f093c9ed2deebee4a7c5bbcf5cb07fbcfcdc2e3f7e26190dbeb6",
+      "source_sha256": "9798ddff6e244a60afb78896757da848ee8793d60990afb52265495be2893902",
       "description": "North directions at the centre of a projected map sheet.",
       "summary": "North directions at the centre of a projected map sheet.",
       "definitions": [
