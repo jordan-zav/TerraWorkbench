@@ -28,7 +28,7 @@ Avaliar sp_pde_forward e fit_sp_pde_sources frente a domínio, malha e fronteira
 
 Preservar diferenças medidas, referências, tempos e controles de deriva. Verificar caso conhecido, balanço de corrente e unidades. Comparar resíduo espacial e regiões de baixa sensibilidade. Comunicar o resultado como ajuste de fontes sob condutividade e fronteiras prescritas.
 
-Ver [contratos de outros métodos](../../validation/reports/inversion_methods_validation.md), [limites de implementação](../../research/core_expansion_implementation.md) e [referência de API](../../reference/api/pt.md).
+Ver [contratos de outros métodos](../../validation/reports/inversion_methods_validation.md), [limites de implementação](../../reference/methods/core_implementation_scope.md) e [referência de API](../../reference/api/pt.md).
 
 ## Implementação relacionada
 

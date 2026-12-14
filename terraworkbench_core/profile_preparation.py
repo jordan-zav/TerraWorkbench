@@ -691,9 +691,9 @@ def preprocess_frame(
         if not sensor_column or (level_mode == "sensor_track" and not track_column):
             raise ValueError("Selected leveling requires sensor/track mappings.")
         temporary = out.copy()
-        temporary["_archie_value"] = value
+        temporary["_sensor_value"] = value
         sensor_medians = (
-            temporary.groupby(sensor_column, dropna=False)["_archie_value"]
+            temporary.groupby(sensor_column, dropna=False)["_sensor_value"]
             .transform("median")
             .to_numpy()
         )
@@ -701,7 +701,7 @@ def preprocess_frame(
         if track_column:
             line_medians = (
                 temporary.groupby([sensor_column, track_column], dropna=False)[
-                    "_archie_value"
+                    "_sensor_value"
                 ]
                 .transform("median")
                 .to_numpy()

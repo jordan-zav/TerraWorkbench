@@ -32,7 +32,7 @@ Units and trend restoration depend on the product. Preserve a corrected, unenhan
 
 magnetic_dipole_field and fit_magnetic_dipoles provide forward and local position/moment fitting. They require geometry, initial ranges, bounds and enough observations. A fitted dipole does not classify UXO or establish hazard, material or age. Check the dipole approximation against object size and sensor distance.
 
-See [magnetic components](../../reference/methods/magnetic_component_api.md), [compact sources](../../reference/methods/compact_magnetics.md), [acquisition contracts](../../guides/technical/standalone_acquisition.md) and [method sources](../../research/PAPER_BACKED_MAGNETIC_METHODS.md).
+See [magnetic components](../../reference/methods/magnetic_component_api.md), [compact sources](../../reference/methods/compact_magnetics.md) and [acquisition contracts](../../guides/technical/standalone_acquisition.md).
 
 RTP and RTE are magnetic field transformations. Magnetic pseudogravity applies scaled vertical integration to a vertically reduced anomaly such as an RTP result. RTE leaves horizontal directions. Report pseudogravity as an interpretive scaled quantity unless independently calibrated to gravity units.
 

@@ -41,7 +41,7 @@ Implemented options include upward-detector, calibrated-window and full-spectrum
 
 Laboratory standards and simulations do not replace airborne conditions, pressure, humidity, height and system geometry. Existing reports retain these limitations.
 
-Further reading: [IAEA-TECDOC-1363](https://www-pub.iaea.org/MTCD/Publications/PDF/te_1363_web.pdf), [calibration/radon contracts](../../validation/reports/2d_extensions.md), [implemented methods](../../research/core_expansion_implementation.md) and [public campaign](../../validation/reports/public_processing_benchmark.md). IAEA supplies methodological context, not automatic validation of local coefficients or code.
+Further reading: [IAEA-TECDOC-1363](https://www-pub.iaea.org/MTCD/Publications/PDF/te_1363_web.pdf), [calibration/radon contracts](../../validation/reports/2d_extensions.md), [implemented methods](../../reference/methods/core_implementation_scope.md) and [public campaign](../../validation/reports/public_processing_benchmark.md). IAEA supplies methodological context, not automatic validation of local coefficients or code.
 
 ## Related implementation
 

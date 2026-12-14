@@ -26,7 +26,7 @@ Conferir malha, origem, extensão, unidades, resposta esperada de semiespaço e 
 
 Limites de células, parâmetros, trabalho e fatoração protegem a execução; não garantem capacidade regional. As APIs não implicam geração automática de malha, reconstrução topográfica ou seleção geológica certificada.
 
-Ver [outros métodos de inversão](../../validation/reports/inversion_methods_validation.md), [alcance PDE](../../research/core_expansion_implementation.md) e [SimPEG](https://simpeg.xyz/). Consultar assinaturas atuais para distinguir observações, sigma e log-parametrização.
+Ver [outros métodos de inversão](../../validation/reports/inversion_methods_validation.md), [alcance PDE](../../reference/methods/core_implementation_scope.md) e [SimPEG](https://simpeg.xyz/). Consultar assinaturas atuais para distinguir observações, sigma e log-parametrização.
 
 ## Implementação relacionada
 

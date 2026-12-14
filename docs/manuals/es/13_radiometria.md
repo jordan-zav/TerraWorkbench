@@ -41,7 +41,7 @@ Hay correcciones por detector ascendente, ventanas calibradas, espectro completo
 
 Los patrones de laboratorio y las simulaciones no sustituyen condiciones aéreas, presión, humedad, altura y geometría del sistema. Los informes existentes conservan esas limitaciones.
 
-Lecturas: [IAEA-TECDOC-1363](https://www-pub.iaea.org/MTCD/Publications/PDF/te_1363_web.pdf), [contratos de calibración y radón](../../validation/reports/2d_extensions.md), [métodos implementados](../../research/core_expansion_implementation.md) y [campaña pública](../../validation/reports/public_processing_benchmark.md). IAEA aporta contexto metodológico; no valida automáticamente los coeficientes ni el código local.
+Lecturas: [IAEA-TECDOC-1363](https://www-pub.iaea.org/MTCD/Publications/PDF/te_1363_web.pdf), [contratos de calibración y radón](../../validation/reports/2d_extensions.md), [métodos implementados](../../reference/methods/core_implementation_scope.md) y [campaña pública](../../validation/reports/public_processing_benchmark.md). IAEA aporta contexto metodológico; no valida automáticamente los coeficientes ni el código local.
 
 ## Implementación relacionada
 

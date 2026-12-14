@@ -23,9 +23,7 @@
   "docs/scientific_core.md": "docs/guides/technical/scientific_core.md",
   "docs/standalone_acquisition.md": "docs/guides/technical/standalone_acquisition.md",
   "docs/standalone_inversion.md": "docs/guides/technical/standalone_inversion.md",
-  "docs/core_expansion_implementation.md": "docs/research/core_expansion_implementation.md",
-  "docs/geophysics_expansion.md": "docs/research/geophysics_expansion.md",
-  "docs/PAPER_BACKED_MAGNETIC_METHODS.md": "docs/research/PAPER_BACKED_MAGNETIC_METHODS.md",
+  "docs/core_expansion_implementation.md": "docs/reference/methods/core_implementation_scope.md",
   "docs/2d_extensions.md": "docs/validation/reports/2d_extensions.md",
   "docs/inversion3d_extensions.md": "docs/validation/reports/inversion3d_extensions.md",
   "docs/inversion_convergence_resolution.md": "docs/validation/reports/inversion_convergence_resolution.md",
@@ -43,7 +41,6 @@
   "docs/public_processing_benchmark.md": "docs/validation/reports/public_processing_benchmark.md",
   "docs/voxel_recovery_validation.md": "docs/validation/reports/voxel_recovery_validation.md",
   "docs/THIRD_PARTY_LICENSES.md": "docs/legal/THIRD_PARTY_LICENSES.md",
-  "docs/geophysics_backlog.json": "docs/research/geophysics_backlog.json",
   "docs/filter-stack.png": "docs/assets/filter-stack.png",
   "docs/benchmarks/2d_extensions_20261028.json": "docs/validation/records/2d_extensions_20261028.json",
   "docs/benchmarks/README.md": "docs/validation/records/README.md",
@@ -238,5 +235,6 @@
   "docs/releases/1.4.0.pt.md": "docs/releases/pt/1.4.0.md",
   "docs/guides/potential_forward_en.md": "docs/guides/en/potential_forward.md",
   "docs/guides/potential_forward_es.md": "docs/guides/es/potential_forward.md",
-  "docs/guides/potential_forward_pt.md": "docs/guides/pt/potential_forward.md"
+  "docs/guides/potential_forward_pt.md": "docs/guides/pt/potential_forward.md",
+  "docs/research/core_expansion_implementation.md": "docs/reference/methods/core_implementation_scope.md"
 }

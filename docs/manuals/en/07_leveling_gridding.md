@@ -53,7 +53,7 @@ Use it after primary corrections and crossover levelling to treat residual direc
 
 Preserve line corrections, the applied surface and final product separately. A smoother appearance is not a sufficient acceptance criterion.
 
-Details: [interpolation](../../reference/methods/interpolation_methods.md), [basic pipeline](../../guides/technical/basic_processing_migration.md), [equivalent sources and methods](../../research/core_expansion_implementation.md) and [geostatistical extensions](../../validation/reports/2d_extensions.md).
+Details: [interpolation](../../reference/methods/interpolation_methods.md), [basic pipeline](../../guides/technical/basic_processing_migration.md), [equivalent sources and methods](../../reference/methods/core_implementation_scope.md) and [geostatistical extensions](../../validation/reports/2d_extensions.md).
 
 In a synthetic survey with 200 m line spacing and 25 m cells, the 750 × 2,500 m settings reduced stripe RMS by 90.0% and retained 91.7% to 98.4% of the true peak of compact targets 300 to 1,200 m wide. The lineament at 4° to the flight direction retained 76.3% of its peak. The former fixed 100 × 1,000 m values reduced stripes by only 0.2% at that spacing. A 150 m target midway between flight lines reached the support grid with 34.2% of its true peak, illustrating the effect of across-line sampling.
 

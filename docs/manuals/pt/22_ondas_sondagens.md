@@ -28,7 +28,7 @@ borehole oferece QC de profundidade e trajetória de mínima curvatura. Profundi
 
 Verificar contagens de amostras/traços, dt, velocidades plausíveis, eixos invertidos, nulos e valores reabertos da exportação. Separar curvas originais, corrigidas e interpretadas. Exemplos controlados testam contratos específicos, não qualquer instrumento ou formato.
 
-Ver [métodos e limites](../../research/core_expansion_implementation.md), [validação de métodos](../../validation/reports/inversion_methods_validation.md) e [APIs de ondas e registros](../../reference/api/pt.md).
+Ver [métodos e limites](../../reference/methods/core_implementation_scope.md), [validação de métodos](../../validation/reports/inversion_methods_validation.md) e [APIs de ondas e registros](../../reference/api/pt.md).
 
 ## Implementação relacionada
 

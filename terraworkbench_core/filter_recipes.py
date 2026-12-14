@@ -620,7 +620,7 @@ def apply_proposals(
         "composite_derivative_method": composite_derivative_method,
         "composite_preparation": composite_preparation,
         "horizontal_fft_convention": horizontal_fft_convention,
-        "method_revision": "archie-filters-4: independent Burg composite preparation; explicit classic/standard standalone DY Nyquist convention; positive-down vertical; central composite derivatives",
+        "method_revision": "terra-filters-4: independent Burg composite preparation; explicit classic/standard standalone DY Nyquist convention; positive-down vertical; central composite derivatives",
         "agc_definition": "global supported-core RMS divided by reflect square-window local RMS; gain capped; units retained",
         "local_filters_definition": "LP: reflect Gaussian sigma metres, truncate 4 sigma; HP: input minus LP; MEDIAN: odd square median; STD/VAR: odd square population moments; workspace nearest-filled before filtering",
         "limitations": [

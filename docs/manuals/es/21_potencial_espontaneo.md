@@ -28,7 +28,7 @@ sp_pde_forward y fit_sp_pde_sources se deben revisar con tamaño del dominio, ma
 
 Conservar diferencias medidas, referencias, tiempos y controles de deriva. Verificar un caso conocido, balance de corriente y unidades. Comparar residuo espacial y regiones con sensibilidad débil. Comunicar que el resultado es un ajuste de fuentes bajo conductividad y fronteras prescritas.
 
-Ver [contratos de otros métodos](../../validation/reports/inversion_methods_validation.md), [límites de implementación](../../research/core_expansion_implementation.md) y la [referencia de API](../../reference/api/es.md).
+Ver [contratos de otros métodos](../../validation/reports/inversion_methods_validation.md), [límites de implementación](../../reference/methods/core_implementation_scope.md) y la [referencia de API](../../reference/api/es.md).
 
 ## Implementación relacionada
 

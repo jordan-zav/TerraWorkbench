@@ -1,7 +1,7 @@
 """Connect a tabular ASC survey to native TerraWorkbench raster products.
 
 Run with QGIS Python. Input CRS and channel are explicit; existing output
-directories are refused. No ARCHIE, Geosoft runtime or proprietary grid is used.
+directories are refused. No Geosoft runtime or proprietary grid is used.
 """
 
 import argparse

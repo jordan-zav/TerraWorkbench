@@ -26,7 +26,7 @@ magnetotellurics uses Z = E/H in ohms, exp(+iωt) convention and North/East hori
 
 layered_impedance, apparent_resistivity_phase, phase_tensor and fit_layered_resistivity provide primitives and fits. The module is not an EDI/MTH5 reader or a robust time-series transfer-function estimator. Computing a phase tensor neither validates the input fields nor removes all instrument distortion.
 
-See [methods and limits](../../research/core_expansion_implementation.md), [inversion-method validation](../../validation/reports/inversion_methods_validation.md) and [SimPEG's catalogue](https://simpeg.xyz/). Do not attribute every external-engine capability to TerraWorkbench.
+See [methods and limits](../../reference/methods/core_implementation_scope.md), [inversion-method validation](../../validation/reports/inversion_methods_validation.md) and [SimPEG's catalogue](https://simpeg.xyz/). Do not attribute every external-engine capability to TerraWorkbench.
 
 ## Related implementation
 

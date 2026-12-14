@@ -35,7 +35,6 @@ Documentation is separated by purpose:
 - [Guides](guides/README.md): operational workflows and interface usage.
 - [Reference](reference/README.md): method contracts, generated APIs and QGIS catalogues.
 - [Validation](validation/README.md): reports and machine-readable public summaries and permitted campaign records.
-- [Research](research/README.md): proposals and experimental scope, distinct from validated capabilities.
 - [Public benchmark datasets](datasets/en/README.md) / Datos públicos de referencia / Dados públicos de referência
   - [Search Phase III / Kemess](datasets/en/search_phase_iii.md)
   - [Carson Sink CG-5 / USGS 3DEP](datasets/en/usgs_carson_sink.md)
@@ -50,7 +49,7 @@ The [path migration map](path_migrations.json) records the former locations. Rep
 | Area | Entry points |
 | --- | --- |
 | Repository and contribution boundaries | [Repository structure](guides/technical/repository_structure.md) |
-| Independent engine and API | [Scientific Core](guides/technical/scientific_core.md), [Core implementation scope](research/core_expansion_implementation.md), [Core workflow graphs](manuals/en/25_api_workflows.md#workflow-graphs-and-workspace-lineage), [coordinates and datums](manuals/en/03_coordinates.md) |
+| Independent engine and API | [Scientific Core](guides/technical/scientific_core.md), [Core workflow graphs](manuals/en/25_api_workflows.md#workflow-graphs-and-workspace-lineage), [coordinates and datums](manuals/en/03_coordinates.md) |
 | Survey data and import | [Workspaces](guides/technical/survey_workspaces.md), [survey explorer](guides/technical/survey_explorer.md), [basic processing](guides/technical/basic_processing_migration.md), [interpolation](reference/methods/interpolation_methods.md) |
 | QGIS interface | [Workbench](guides/technical/geophysical_workbench_gui.md), [localization](guides/technical/localization.md), [Python API captures and evidence](guides/technical/api_evidence.md) |
 | Potential fields | [Magnetic components](reference/methods/magnetic_component_api.md), [compact sources](reference/methods/compact_magnetics.md), [apparent properties](reference/methods/apparent_properties.md), [terrain](reference/methods/adaptive_terrain.md), [isostasy](reference/methods/isostasy.md) |
@@ -69,7 +68,7 @@ The [path migration map](path_migrations.json) records the former locations. Rep
 | Structural interpretation | [Attributes](reference/methods/structural_attributes.md), [source depth](reference/methods/source_depth.md) |
 | Inversion | [Standalone controls](guides/technical/standalone_inversion.md), [validation](validation/reports/inversion_validation.md), [public benchmark](validation/reports/public_inversion_benchmark.md), [resolution](validation/reports/inversion_convergence_resolution.md), [other methods](validation/reports/inversion_methods_validation.md) |
 | Dispersive and stacked IP | [Cole-Cole and MVI controls](reference/methods/dispersive_ip_mvi.md), [current histories](reference/methods/ip_current_history.md), [explicit stacking](reference/methods/ip_stacking.md) |
-| QA and research backlog | [Public processing campaign](validation/reports/public_processing_benchmark.md), [numerical/capacity checks](validation/reports/numerical_capacity_validation.md), [processing overlap audit](validation/reports/processing_overlap_audit.md), [research scope](research/geophysics_expansion.md), [candidate catalogue](research/geophysics_backlog.json) |
+| Quality assurance | [Public processing campaign](validation/reports/public_processing_benchmark.md), [numerical/capacity checks](validation/reports/numerical_capacity_validation.md), [processing overlap audit](validation/reports/processing_overlap_audit.md) |
 
 The handbook source and citation manifest are documented in
 [the knowledge-base index](handbook/en/README.md). Original report evidence

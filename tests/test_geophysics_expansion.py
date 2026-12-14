@@ -518,21 +518,24 @@ def test_catalog_has_real_callables_and_valid_backlog_links():
     from terraworkbench_core.operations import list_operations, operation_info
 
     root = Path(__file__).resolve().parents[1]
-    backlog = json.loads(
-        (root / "docs/research/geophysics_backlog.json").read_text(encoding="utf-8")
-    )
-    candidate_ids = {
-        family["id"] + "-" + str(i).zfill(2)
-        for family in backlog["families"]
-        for i in range(1, len(family["candidates"]) + 1)
-    }
+    backlog_path = root / "docs/research/geophysics_backlog.json"
+    candidate_ids = None
+    if backlog_path.is_file():  # internal backlog; absent from the public export
+        backlog = json.loads(backlog_path.read_text(encoding="utf-8"))
+        candidate_ids = {
+            family["id"] + "-" + str(i).zfill(2)
+            for family in backlog["families"]
+            for i in range(1, len(family["candidates"]) + 1)
+        }
     for row in list_operations():
         info = operation_info(row["id"])
         if row["id"] in {"plot.magnetogram", "plot.stacked_profiles", "plot.map"}:
             assert row["related_backlog_candidate"] is None
             assert info["backlog_coverage"] == "not_applicable"
         else:
-            assert row["related_backlog_candidate"] in candidate_ids
+            assert row["related_backlog_candidate"]
+            if candidate_ids is not None:
+                assert row["related_backlog_candidate"] in candidate_ids
             assert info["backlog_coverage"] == "partial"
         assert info["documentation"]
         assert info["validation"] == "synthetic_tests_only"

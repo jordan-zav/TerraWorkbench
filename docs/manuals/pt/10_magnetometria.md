@@ -44,7 +44,7 @@ No filtro **TDR — Tilt** independente, seleciona-se a convenção de sinal ver
 
 magnetic_dipole_field e fit_magnetic_dipoles fornecem cálculo direto e ajuste local de posições/momentos. Exigem geometria, intervalos iniciais, limites e observações suficientes. Um dipolo ajustado não classifica UXO nem determina risco, material ou idade. Verificar a aproximação frente ao tamanho do objeto e à distância do sensor.
 
-Ver [componentes magnéticas](../../reference/methods/magnetic_component_api.md), [fontes compactas](../../reference/methods/compact_magnetics.md), [contratos de aquisição](../../guides/technical/standalone_acquisition.md) e [fontes metodológicas](../../research/PAPER_BACKED_MAGNETIC_METHODS.md).
+Ver [componentes magnéticas](../../reference/methods/magnetic_component_api.md), [fontes compactas](../../reference/methods/compact_magnetics.md) e [contratos de aquisição](../../guides/technical/standalone_acquisition.md).
 
 RTP e RTE são transformações do campo magnético. A pseudogravidade magnética aplica integração vertical escalonada a uma anomalia reduzida à vertical, como o resultado da RTP. A RTE mantém direções horizontais. Informe a pseudogravidade em unidades interpretativas de escala, a menos que haja calibração independente em unidades de gravidade.
 

@@ -309,7 +309,7 @@
       "file": "07_nivelacion_gridding.md",
       "versions": {
         "es": {
-          "sha256_lf": "debf6255d015a65546bbdd7eeb62816515924336daf404cddbf31151b44859ad",
+          "sha256_lf": "185a960ccfe971721079ae736a3db5838ce313e9780df53979695aedb3f460c5",
           "words": 1675,
           "sections": 10,
           "images": 4,
@@ -328,7 +328,7 @@
           ]
         },
         "en": {
-          "sha256_lf": "aedefd7bed4416cebe4b4db22499a1de8dfe6c80a59eb1ee79486764051699d6",
+          "sha256_lf": "851289102cf484b1233df73f5171aeee552b0b0a153aead305ddeb321e6fede9",
           "words": 1435,
           "sections": 10,
           "images": 4,
@@ -347,7 +347,7 @@
           ]
         },
         "pt": {
-          "sha256_lf": "84097050725ac9fb72974031f47a8082fd49a3bd3e394fbc8805dce46ece9e76",
+          "sha256_lf": "38cd0059f978372504483a7605a6d9833277e876a0f16a49d5416f3942f73147",
           "words": 1541,
           "sections": 10,
           "images": 4,
@@ -412,7 +412,7 @@
       "file": "09_fft_espectros.md",
       "versions": {
         "es": {
-          "sha256_lf": "f86c991ce7ffdeb8553b3a769f12ec9f311543cde6e0d1c83fe23b231f9e8f5f",
+          "sha256_lf": "3c9b96eec59d68d2078fc15a863bed6bb2705278fd388176c03d75ddb527102c",
           "words": 992,
           "sections": 6,
           "images": 2,
@@ -427,7 +427,7 @@
           "external_urls": []
         },
         "en": {
-          "sha256_lf": "7962a1923866251d192295e5c053b682d7c4c1a3797077582a1e671b42e9eb39",
+          "sha256_lf": "6a08c4e16c8ef24e458a9a3698b173394b91b5d01ff0da7cf18516982b54e1d0",
           "words": 852,
           "sections": 6,
           "images": 2,
@@ -442,7 +442,7 @@
           "external_urls": []
         },
         "pt": {
-          "sha256_lf": "d6fae4bcc2ef088fbd475fc8deafc8049aa211727d184219fd078900a55d1706",
+          "sha256_lf": "6d15f57e58c09774a23f4d6c1accff2c30e07821545d99a224e39dbb6d296e01",
           "words": 907,
           "sections": 6,
           "images": 2,
@@ -462,8 +462,8 @@
       "file": "10_magnetometria.md",
       "versions": {
         "es": {
-          "sha256_lf": "8fad6d949ad809da7db7abd8e4b2303ed2097254059390482a4bc5bfbb153271",
-          "words": 1101,
+          "sha256_lf": "49da3b8bf5a1e4ea5568f88d9ef90a11fbfb83d2ceb62097cbe6248e3a2a64f7",
+          "words": 1098,
           "sections": 9,
           "images": 3,
           "table_rows": 7,
@@ -479,8 +479,8 @@
           ]
         },
         "en": {
-          "sha256_lf": "2db77011c4766835fbd6d05426fbdf58550b047407bc2086521c52b45f167313",
-          "words": 956,
+          "sha256_lf": "fb1c95ae144e1d549f0163404ed995e43e25409a9e728cda48de0f240e153646",
+          "words": 954,
           "sections": 9,
           "images": 3,
           "table_rows": 7,
@@ -496,8 +496,8 @@
           ]
         },
         "pt": {
-          "sha256_lf": "5aa00a80c888fe26aa694ef0702ecbc5baed71cdd6b8cae4e8e4d9bf3f9355aa",
-          "words": 1053,
+          "sha256_lf": "b5ac5e9efc37206904131490b63fcc135959889bd1d6fcb162c99543a24448a9",
+          "words": 1051,
           "sections": 9,
           "images": 3,
           "table_rows": 7,
@@ -639,7 +639,7 @@
       "file": "13_radiometria.md",
       "versions": {
         "es": {
-          "sha256_lf": "fe1d9ef882493fbcc072e8684efa0af67c7f13773893c95fdd0e39f50bf9607c",
+          "sha256_lf": "f62e0d3b3dc68fc911837981290631f28f59f5510ed7cdfb5ad919d21108e6a1",
           "words": 733,
           "sections": 6,
           "images": 2,
@@ -657,7 +657,7 @@
           ]
         },
         "en": {
-          "sha256_lf": "1bd536b12cf757411c2e4cc0eddb3a19e0e88e1236b987320f2c2070f371fc77",
+          "sha256_lf": "e2360cb5836f7c44286a61613409986cc38de728445bcc43454e7f89cb6795de",
           "words": 646,
           "sections": 6,
           "images": 2,
@@ -675,7 +675,7 @@
           ]
         },
         "pt": {
-          "sha256_lf": "aa6506862aa41952c5ec98f70b26e75d6859f57d131780547487815f86da4b19",
+          "sha256_lf": "2c6f9f835fb55bb26e353b72f2c4602bb15ec89bbada3d6bb567fb3fd5c6bc36",
           "words": 692,
           "sections": 6,
           "images": 2,
@@ -892,7 +892,7 @@
       "file": "18_electrica_dc.md",
       "versions": {
         "es": {
-          "sha256_lf": "cc40f933ce9302ad2d3dd34bf1c80fe938cc01597208d602373eb7f84ad5099b",
+          "sha256_lf": "c0128ab87008490ffb7f430a73a3285a0e1024350fb2c59089f34ed4122f1c18",
           "words": 398,
           "sections": 5,
           "images": 0,
@@ -907,7 +907,7 @@
           ]
         },
         "en": {
-          "sha256_lf": "11ad2e64d769a268fdd11a22daa786a0b723a7a0524e5e53f0e05ca9b21296d2",
+          "sha256_lf": "50c231c606f2f12289ad93a7f63121667f46d1cd46feb24ef8981648ea4dce7c",
           "words": 329,
           "sections": 5,
           "images": 0,
@@ -922,7 +922,7 @@
           ]
         },
         "pt": {
-          "sha256_lf": "e1b2f6d2abbc32859f458b5d326f2d43df7f76859b4788d463a291a31eb7b3c8",
+          "sha256_lf": "607e32fcccccfa80c74a127d0be943667fffb556b7a8fdd87195107cb009d34d",
           "words": 333,
           "sections": 5,
           "images": 0,
@@ -986,7 +986,7 @@
       "file": "20_em_mt.md",
       "versions": {
         "es": {
-          "sha256_lf": "999930ac18fa16e084b99678731ca2bacb08e3ded350bd15b73dacb768d9d3bc",
+          "sha256_lf": "3699e3ac5478ec59d25febc9a07b3fa3733e85847402b98a4ffe61e6f0632335",
           "words": 384,
           "sections": 5,
           "images": 0,
@@ -1003,7 +1003,7 @@
           ]
         },
         "en": {
-          "sha256_lf": "674a1d339d5e15eb6449322d22b329047d4a96aa99d62e8758b71150fa4cfefa",
+          "sha256_lf": "ef60293cbd0b11188aeb4321c7dd1a79fe14fa00c2744ef7e6306ac6bcb206d6",
           "words": 325,
           "sections": 5,
           "images": 0,
@@ -1020,7 +1020,7 @@
           ]
         },
         "pt": {
-          "sha256_lf": "78b5c9107160bfc02c320f5c8cdc7d1612d0c01420734689c3453e6f27e66828",
+          "sha256_lf": "c25b580f9d758f740103d30cf8a1e5dfe07cd65113c69477792fe4011633a882",
           "words": 336,
           "sections": 5,
           "images": 0,
@@ -1042,7 +1042,7 @@
       "file": "21_potencial_espontaneo.md",
       "versions": {
         "es": {
-          "sha256_lf": "37d304185ea890a299a89904d0d186056106dbdac5b24ab96d863ec74f0a50d5",
+          "sha256_lf": "d6ae45d558f9cd0c954b57e8966d7f5beb3ccbed7b3db452f083b6778d878b39",
           "words": 377,
           "sections": 5,
           "images": 0,
@@ -1054,7 +1054,7 @@
           "external_urls": []
         },
         "en": {
-          "sha256_lf": "e34df4af0f7c2a265a71e8ee8f3baba89dab80d706c6c7fc3ffd96690ecce4a7",
+          "sha256_lf": "3d9545855a69e2fce99cff659b6007666293c637c43786c483588c52744f5914",
           "words": 318,
           "sections": 5,
           "images": 0,
@@ -1066,7 +1066,7 @@
           "external_urls": []
         },
         "pt": {
-          "sha256_lf": "5b39ae9eec92a1a7f72156f2fd5e80555a574d4545b07e16defd45623d48556d",
+          "sha256_lf": "daebfdfbf44c8049992d57042fb3de0d167a62057bddf901c260dbd5c42dc20e",
           "words": 332,
           "sections": 5,
           "images": 0,
@@ -1083,7 +1083,7 @@
       "file": "22_ondas_sondeos.md",
       "versions": {
         "es": {
-          "sha256_lf": "cbfa3abf99f9694c203d4a42f9928fbbf9a8842e44427a63dc68882a097804ca",
+          "sha256_lf": "c207cdcc8bc9bb062d87b30b1b03ea8ed210b4434a1c0fe99bd8316fd42149b1",
           "words": 414,
           "sections": 6,
           "images": 0,
@@ -1096,7 +1096,7 @@
           "external_urls": []
         },
         "en": {
-          "sha256_lf": "6ce809e1f74574d8e80c1e57c1b3c35af2eae8130c284069d878646bf65eb93a",
+          "sha256_lf": "1375aa00cb7b09db1efb9f70610d53e899708d9f2e4715cae231669900fd15f6",
           "words": 325,
           "sections": 6,
           "images": 0,
@@ -1109,7 +1109,7 @@
           "external_urls": []
         },
         "pt": {
-          "sha256_lf": "5950e64adf3e8ad3e5330bc2e695b7529c7c55b1ff50eb7d573b61ed3c4616e2",
+          "sha256_lf": "608fb800d9c4ecdfcac111b86a0ff6ede313a37b2ef1b63b453f847ef18982a0",
           "words": 352,
           "sections": 6,
           "images": 0,
@@ -1127,7 +1127,7 @@
       "file": "23_integracion_experimentos.md",
       "versions": {
         "es": {
-          "sha256_lf": "6b643bb6355556e6dab9e1369a74742b010cecb7e7c2e0b09bbf1d5d5c92a071",
+          "sha256_lf": "cd43cffcb3567b1217312374d2fa602e35e5167bde8e34da7022fb8050c07af3",
           "words": 397,
           "sections": 4,
           "images": 0,
@@ -1145,7 +1145,7 @@
           "external_urls": []
         },
         "en": {
-          "sha256_lf": "380a0a59af0db3fce942f14fd1e8d2adc63ac8d2e75433d0171f533babeebded",
+          "sha256_lf": "70d1e1ab90593f2da7594947a8b16b1a285f640be80a01902bc9698de8a8e1e1",
           "words": 317,
           "sections": 4,
           "images": 0,
@@ -1163,7 +1163,7 @@
           "external_urls": []
         },
         "pt": {
-          "sha256_lf": "c680a24aa0b9f3f3e3046f0644ed5909d692a9adc9883c28d3fcd6b669714c4f",
+          "sha256_lf": "9ef8f85d290cb19c03548045d31283e50bce454a94eed9a11280b490264076ee",
           "words": 344,
           "sections": 4,
           "images": 0,

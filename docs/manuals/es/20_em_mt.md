@@ -26,7 +26,7 @@ magnetotellurics usa Z = E/H en ohmios, convención exp(+iωt) y ejes horizontal
 
 layered_impedance, apparent_resistivity_phase, phase_tensor y fit_layered_resistivity proporcionan primitivas y ajustes. El módulo no es un lector EDI/MTH5 ni un estimador robusto de funciones de transferencia desde series temporales. Un phase tensor calculado no valida los campos de entrada ni elimina todas las distorsiones instrumentales.
 
-Ver [métodos y límites](../../research/core_expansion_implementation.md), [validación de inversiones](../../validation/reports/inversion_methods_validation.md) y [catálogo de SimPEG](https://simpeg.xyz/). No atribuir a TerraWorkbench todas las capacidades del motor externo que utiliza.
+Ver [métodos y límites](../../reference/methods/core_implementation_scope.md), [validación de inversiones](../../validation/reports/inversion_methods_validation.md) y [catálogo de SimPEG](https://simpeg.xyz/). No atribuir a TerraWorkbench todas las capacidades del motor externo que utiliza.
 
 ## Implementación relacionada
 

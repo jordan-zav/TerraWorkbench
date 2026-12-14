@@ -48,7 +48,7 @@ radial_power_spectrum and spectral_analysis offer PSDs, binning and depth fits. 
 
 matched_layer_filters, Wiener and coherence/admittance use prescribed models, noise or layers; they do not independently discover correct geometry. Historical preparation helpers retain recipe compatibility; their names do not prove equivalence with other software.
 
-See [spectral analysis and scope](../../research/core_expansion_implementation.md), [radial filters](../../reference/methods/magnetic_component_api.md) and the [practical handbook](../../handbook/en/handbook.md).
+See [spectral analysis and scope](../../reference/methods/core_implementation_scope.md), [radial filters](../../reference/methods/magnetic_component_api.md) and the [practical handbook](../../handbook/en/handbook.md).
 
 ## Related implementation
 

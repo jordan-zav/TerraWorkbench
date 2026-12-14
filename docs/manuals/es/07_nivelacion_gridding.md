@@ -53,7 +53,7 @@ Se usa después de correcciones principales y nivelación de cruces, para tratar
 
 Las correcciones por línea, superficie aplicada y producto final deben conservarse como salidas distintas. Un aspecto más suave no es un criterio suficiente de aceptación.
 
-Detalles en [interpolación](../../reference/methods/interpolation_methods.md), [pipeline básico](../../guides/technical/basic_processing_migration.md), [fuentes equivalentes y métodos](../../research/core_expansion_implementation.md) y [extensiones de geostatística](../../validation/reports/2d_extensions.md).
+Detalles en [interpolación](../../reference/methods/interpolation_methods.md), [pipeline básico](../../guides/technical/basic_processing_migration.md), [fuentes equivalentes y métodos](../../reference/methods/core_implementation_scope.md) y [extensiones de geostatística](../../validation/reports/2d_extensions.md).
 
 En un levantamiento sintético con líneas cada 200 m y celdas de 25 m, el par 750 × 2 500 m redujo el RMS de las franjas un 90,0 % y conservó entre el 91,7 % y el 98,4 % del pico verdadero de los blancos compactos de 300 a 1 200 m. El lineamiento a 4° del vuelo retuvo el 76,3 % de su pico. Los antiguos valores fijos de 100 × 1 000 m redujeron las franjas solo un 0,2 % para ese espaciamiento. Un blanco de 150 m situado entre vuelos llegó a la grilla de apoyo con el 34,2 % del pico verdadero, lo que muestra la dependencia del muestreo transversal.
 

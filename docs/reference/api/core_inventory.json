@@ -9,7 +9,7 @@
     {
       "module": "__init__",
       "chapter": "01_inicio.md",
-      "source_sha256": "c4b8ac1d60827235621cfc931c7b7717a29403f003926a288f0dcd4a20c686d8",
+      "source_sha256": "a0acf6b1719eb9a567a39954460d030b90cd37260058b0c8e78bdcff0b92843c",
       "description": "Shared scientific kernels, with no QGIS/Qt dependency.\n\nImport individual modules to avoid loading optional scientific libraries.",
       "summary": "Shared scientific kernels, with no QGIS/Qt dependency.",
       "definitions": [],
@@ -1285,7 +1285,7 @@
     {
       "module": "filter_recipes",
       "chapter": "09_fft_espectros.md",
-      "source_sha256": "e3851b21b2c70c350cc005c48dc83cd61a803047ede2f5893ef369734a73b32e",
+      "source_sha256": "ea909db11eed7ea58ed5b51580f906a12a4092beda86e83f2564f408029fe243",
       "description": "Independent sequential raster recipes backed by TerraWorkbench FFT helpers.",
       "summary": "Independent sequential raster recipes backed by TerraWorkbench FFT helpers.",
       "definitions": [
@@ -4100,9 +4100,9 @@
     {
       "module": "magnetic_products",
       "chapter": "10_magnetometria.md",
-      "source_sha256": "64872fd69fc06d1026f41bf5d1aad6bac10e3531b68a2c35fb303c61c218add3",
-      "description": "Standalone Archie adapter for Terra magnetic products; no host SDK required.",
-      "summary": "Standalone Archie adapter for Terra magnetic products; no host SDK required.",
+      "source_sha256": "c370030876c154fe99621aebf025cd2d8b56445a73e05c586c2b2c5ea8ac264d",
+      "description": "Standalone adapter for Terra magnetic products; no host SDK required.",
+      "summary": "Standalone adapter for Terra magnetic products; no host SDK required.",
       "definitions": [
         {
           "name": "compute_magnetic_products",
@@ -4937,7 +4937,7 @@
     {
       "module": "profile_preparation",
       "chapter": "06_perfiles_qc.md",
-      "source_sha256": "5fd6f99c4287daac0534e824c92970247fe7c84a30a65e77e4777920c53c5f17",
+      "source_sha256": "39ec8e86ab82939fa124c769c9dde23305f74ed2f878256417635de61f270990",
       "description": "Native row-preserving survey preparation and inspectable 1D spectra.\n\nLag convention matches Forge: GPS(t + lag) belongs to magnetic sample(t).\nNo interpolation across nulls, timestamp resets or explicitly configured gaps.",
       "summary": "Native row-preserving survey preparation and inspectable 1D spectra.",
       "definitions": [

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.2 — 2026-12-14
+
+- Documentation and code no longer carry internal project references. Internal research notes are no longer published; the Core implementation scope moves to the methods reference. Magnetic product provenance now records the terra-magnetic-2 and terra-filters-4 revisions. A new check keeps internal names and folders out of the public export.
+
+[Full 1.4.2 release notes](https://github.com/jordan-zav/TerraWorkbench/blob/v1.4.2/docs/releases/en/1.4.2.md)
+
 ## 1.4.1 — 2026-12-13
 
 - The plugin passes the QGIS plugin repository security scan. PDAL point export and the Geosoft voxel reader run their helper programs through QProcess, keep cancellation and report the helper output on failure. The geodetic north diagram keeps both geodetic rays when the survey date or transform is invalid.

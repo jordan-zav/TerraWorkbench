@@ -26,7 +26,7 @@ Comprobar malla, origen, extensión, unidades, resistencia prevista para un semi
 
 Los límites de celdas, parámetros, trabajo y factorización protegen una ejecución; no garantizan capacidad para un levantamiento regional. No se dispone por ello de mallado automático, reconstrucción topográfica o selección geológica certificada.
 
-Ver [implementación de otros métodos](../../validation/reports/inversion_methods_validation.md), [PDE y alcance](../../research/core_expansion_implementation.md) y [SimPEG](https://simpeg.xyz/). Consultar las firmas actuales en la referencia para distinguir observaciones, sigma y log-parametrización del modelo.
+Ver [implementación de otros métodos](../../validation/reports/inversion_methods_validation.md), [PDE y alcance](../../reference/methods/core_implementation_scope.md) y [SimPEG](https://simpeg.xyz/). Consultar las firmas actuales en la referencia para distinguir observaciones, sigma y log-parametrización del modelo.
 
 ## Implementación relacionada
 

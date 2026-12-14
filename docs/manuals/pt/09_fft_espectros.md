@@ -48,7 +48,7 @@ radial_power_spectrum e spectral_analysis oferecem PSD, agrupamento e ajustes de
 
 matched_layer_filters, Wiener e coerência/admitância usam modelos, ruído ou camadas prescritas; não descobrem sozinhos a geometria correta. Helpers históricos de preparação preservam compatibilidade de receitas; os nomes não provam equivalência com outros programas.
 
-Ver [análise espectral e alcance](../../research/core_expansion_implementation.md), [filtros radiais](../../reference/methods/magnetic_component_api.md) e [manual prático](../../handbook/pt/handbook.md).
+Ver [análise espectral e alcance](../../reference/methods/core_implementation_scope.md), [filtros radiais](../../reference/methods/magnetic_component_api.md) e [manual prático](../../handbook/pt/handbook.md).
 
 ## Implementação relacionada
 

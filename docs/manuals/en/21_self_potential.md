@@ -28,7 +28,7 @@ Check sp_pde_forward and fit_sp_pde_sources against domain size, mesh and bounda
 
 Retain measured differences, references, times and drift controls. Verify a known case, current balance and units. Compare spatial residuals and weak-sensitivity regions. Report the result as source fitting under prescribed conductivity and boundaries.
 
-See [other-method contracts](../../validation/reports/inversion_methods_validation.md), [implementation limits](../../research/core_expansion_implementation.md) and the [API reference](../../reference/api/en.md).
+See [other-method contracts](../../validation/reports/inversion_methods_validation.md), [implementation limits](../../reference/methods/core_implementation_scope.md) and the [API reference](../../reference/api/en.md).
 
 ## Related implementation
 

@@ -28,7 +28,7 @@ borehole contiene QC de profundidad y trayectoria de mínima curvatura. Se neces
 
 Comprobar conteos de muestras y trazas, dt, velocidades plausibles, inversión de ejes, nulls y datos recalculados desde la exportación. Separar las curvas originales, las corregidas y las interpretadas. Los ejemplos sintéticos prueban contratos concretos; no certifican cualquier instrumento o formato.
 
-Ver [métodos y límites](../../research/core_expansion_implementation.md), [validación de métodos](../../validation/reports/inversion_methods_validation.md) y [API de ondas y registros](../../reference/api/es.md).
+Ver [métodos y límites](../../reference/methods/core_implementation_scope.md), [validación de métodos](../../validation/reports/inversion_methods_validation.md) y [API de ondas y registros](../../reference/api/es.md).
 
 ## Implementación relacionada
 

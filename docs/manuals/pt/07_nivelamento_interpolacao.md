@@ -53,7 +53,7 @@ Aplicar depois das correções principais e do nivelamento de cruzamentos, para 
 
 Preservar separadamente correções por linha, superfície aplicada e produto final. Aparência mais suave não basta como critério de aceitação.
 
-Detalhes: [interpolação](../../reference/methods/interpolation_methods.md), [pipeline básico](../../guides/technical/basic_processing_migration.md), [fontes equivalentes e métodos](../../research/core_expansion_implementation.md) e [extensões geoestatísticas](../../validation/reports/2d_extensions.md).
+Detalhes: [interpolação](../../reference/methods/interpolation_methods.md), [pipeline básico](../../guides/technical/basic_processing_migration.md), [fontes equivalentes e métodos](../../reference/methods/core_implementation_scope.md) e [extensões geoestatísticas](../../validation/reports/2d_extensions.md).
 
 Em um levantamento sintético com espaçamento de 200 m entre linhas e células de 25 m, o par 750 × 2 500 m reduziu o RMS das faixas em 90,0% e preservou de 91,7% a 98,4% do pico verdadeiro dos alvos compactos de 300 a 1 200 m. O lineamento a 4° da direção do voo reteve 76,3% do pico. Os antigos valores fixos de 100 × 1 000 m reduziram as faixas em apenas 0,2% nesse espaçamento. Um alvo de 150 m entre linhas de voo chegou à grade de apoio com 34,2% do pico verdadeiro, o que evidencia o efeito da amostragem transversal.
 

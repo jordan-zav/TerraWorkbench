@@ -3,8 +3,7 @@
 The survey workspace separates databases and common channels in a resizable
 sidebar. Channel operations remain available in Channel actions. The right side
 contains Table and Profiles tabs. Labels are available in English, Spanish and
-Portuguese. This adapts the explorer pattern from ARCHIE to native Qt/QGIS;
-scientific operations and stored recipes are unchanged.
+Portuguese. Scientific operations and stored recipes are unchanged.
 
 ## Table
 

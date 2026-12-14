@@ -1,9 +1,8 @@
 # Geophysical workbench
 
-TerraWorkbench is a general geophysical engine and QGIS workbench. ARCHIE is a
-reference for interaction detail, not a restriction to archaeology or a second
-numerical engine. This interface update does not copy acquisition parameters,
-private surveys or experimental archaeological workflows into the repository.
+TerraWorkbench is a general geophysical engine and QGIS workbench. This
+interface update does not copy acquisition parameters or private surveys into
+the repository.
 
 ## Entry points and scope
 

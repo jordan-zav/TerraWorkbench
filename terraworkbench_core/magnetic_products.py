@@ -1,4 +1,4 @@
-"""Standalone Archie adapter for Terra magnetic products; no host SDK required."""
+"""Standalone adapter for Terra magnetic products; no host SDK required."""
 from __future__ import annotations
 
 
@@ -46,11 +46,11 @@ def compute_magnetic_products(grid_south_to_north, cell_size, *, inclination,
         else:
             units[name] = "nT"
     recipe.update(
-        adapter="archie_magnetic", array_orientation="rows south-to-north; columns west-to-east",
+        adapter="terra_magnetic", array_orientation="rows south-to-north; columns west-to-east",
         input_units="nT", spacing_metres=[float(cell_size), float(cell_size)],
         product_units=units, field_source="explicit user values; declination from grid north",
         source_product="explicit caller grid", proprietary_equivalence=False,
-        method_revision="archie-magnetic-2: positive-down vertical; central horizontal derivatives by default",
+        method_revision="terra-magnetic-2: positive-down vertical; central horizontal derivatives by default",
         zero_frequency_policy="Only published RTP preserves the input mean by default; derived products use the original zero-DC workspace",
         limitations=["Induced magnetization follows the supplied field; remanence is not modeled.",
                      "RTP gain is capped at 100; low-inclination stabilization may alter amplitudes.",

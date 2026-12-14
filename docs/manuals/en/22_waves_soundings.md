@@ -28,7 +28,7 @@ borehole offers depth QC and minimum-curvature trajectory. Measured depth, incli
 
 Check sample/trace counts, dt, plausible velocities, axis reversals, nulls and values reopened from export. Separate original, corrected and interpreted curves. Controlled examples test specific contracts, not all instruments or formats.
 
-See [methods and limits](../../research/core_expansion_implementation.md), [method validation](../../validation/reports/inversion_methods_validation.md) and [waveform/log APIs](../../reference/api/en.md).
+See [methods and limits](../../reference/methods/core_implementation_scope.md), [method validation](../../validation/reports/inversion_methods_validation.md) and [waveform/log APIs](../../reference/api/en.md).
 
 ## Related implementation
 

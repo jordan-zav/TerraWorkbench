@@ -3846,7 +3846,7 @@ Grid coordinates must be increasing, regularly spaced pixel centers.
 
 ## magnetic_products
 
-Standalone Archie adapter for Terra magnetic products; no host SDK required.
+Standalone adapter for Terra magnetic products; no host SDK required.
 
 [Fuente](../../../terraworkbench_core/magnetic_products.py) · [Capítulo](../../manuals/es/10_magnetometria.md)
 

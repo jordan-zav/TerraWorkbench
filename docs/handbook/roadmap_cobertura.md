@@ -1,6 +1,6 @@
 # Mapa de cobertura y brechas
 
-Investigación original del 22 de octubre de 2026; estado revisado el 2 de diciembre de 2026 para la integración 1.3.0. Ver la [expansión multidisciplinaria](../research/geophysics_expansion.md) y su [catálogo estructurado](../research/geophysics_backlog.json). Los identificadores de propuestas no certifican que todos sus requisitos estén implementados.
+Investigación original del 22 de octubre de 2026; estado revisado el 2 de diciembre de 2026 para la integración 1.3.0. Los identificadores de propuestas no certifican que todos sus requisitos estén implementados.
 
 Este mapa ordena la expansión científica. No promete fechas y no convierte una
 idea en algoritmo existente. La cobertura implementada detallada está en la

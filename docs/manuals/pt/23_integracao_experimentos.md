@@ -28,7 +28,7 @@ fuse_directions distingue suporte comum de cobertura disponível. Fazer média d
 
 Não se fornecem alturas, separações, sensores, locais ou parâmetros privados de aquisição. Experimentos históricos ficam separados das receitas genéricas e exigem validação específica antes da divulgação científica.
 
-Ver [API completa](../../reference/api/pt.md), [limites de processamento](../../validation/reports/processing_overlap_audit.md) e [referências de integração](../../research/core_expansion_implementation.md).
+Ver [API completa](../../reference/api/pt.md), [limites de processamento](../../validation/reports/processing_overlap_audit.md) e [referências de integração](../../reference/methods/core_implementation_scope.md).
 
 ## Implementação relacionada
 

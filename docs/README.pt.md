@@ -31,7 +31,6 @@ O manual completo de 31 capítulos abrange importação, processamento, inversã
 - [Guias](guides/pt/README.md) de fluxos de trabalho e uso da interface.
 - [Referência](reference/README.md) de contratos de métodos, APIs geradas e catálogos do QGIS.
 - [Validação](validation/README.md) com relatórios, resumos públicos legíveis por máquina e registros autorizados de campanhas.
-- [Pesquisa](research/README.md) com propostas e escopo experimental, separado das capacidades validadas.
 - [Dados públicos de referência](datasets/pt/README.md)
   - [Search Phase III / Kemess](datasets/pt/search_phase_iii.md)
   - [Carson Sink CG-5 / USGS 3DEP](datasets/pt/usgs_carson_sink.md)
@@ -46,7 +45,7 @@ O [mapa de migração de caminhos](path_migrations.json) registra os locais ante
 | Área | Documentos |
 | --- | --- |
 | Estrutura e contribuições ao repositório | [Estrutura do repositório](guides/technical/repository_structure.md) |
-| Motor independente e API | [Núcleo científico](guides/technical/scientific_core.md), [escopo do núcleo](research/core_expansion_implementation.md), [fluxos com tipos explícitos](guides/technical/core_workflows.md), [aquisição independente](guides/technical/standalone_acquisition.md) |
+| Motor independente e API | [Núcleo científico](guides/technical/scientific_core.md), [fluxos com tipos explícitos](guides/technical/core_workflows.md), [aquisição independente](guides/technical/standalone_acquisition.md) |
 | Dados e importação de levantamentos | [Espaços de trabalho](guides/technical/survey_workspaces.md), [explorador de levantamentos](guides/technical/survey_explorer.md), [processamento básico](guides/technical/basic_processing_migration.md), [interpolação](reference/methods/interpolation_methods.md) |
 | Interface do QGIS | [Bancada de trabalho](guides/technical/geophysical_workbench_gui.md), [localização](guides/technical/localization.md), [capturas e evidências da API Python](guides/technical/api_evidence.md) |
 | Campos potenciais | [Componentes magnéticas](reference/methods/magnetic_component_api.md), [fontes compactas](reference/methods/compact_magnetics.md), [propriedades aparentes](reference/methods/apparent_properties.md), [terreno](reference/methods/adaptive_terrain.md), [isostasia](reference/methods/isostasy.md) |
@@ -65,7 +64,7 @@ O [mapa de migração de caminhos](path_migrations.json) registra os locais ante
 | Interpretação estrutural | [Atributos](reference/methods/structural_attributes.md), [profundidade das fontes](reference/methods/source_depth.md) |
 | Inversão | [Controles independentes do QGIS](guides/technical/standalone_inversion.md), [validação](validation/reports/inversion_validation.md), [comparação pública de referência](validation/reports/public_inversion_benchmark.md), [resolução](validation/reports/inversion_convergence_resolution.md), [outros métodos](validation/reports/inversion_methods_validation.md) |
 | Polarização induzida dispersiva e empilhada | [Cole-Cole e controles da MVI](reference/methods/dispersive_ip_mvi.md), [históricos de corrente](reference/methods/ip_current_history.md), [empilhamento explícito](reference/methods/ip_stacking.md) |
-| Controle de qualidade e linhas de pesquisa | [Campanha pública de processamento](validation/reports/public_processing_benchmark.md), [verificações numéricas e de capacidade](validation/reports/numerical_capacity_validation.md), [auditoria de sobreposição do processamento](validation/reports/processing_overlap_audit.md), [escopo da pesquisa](research/geophysics_expansion.md), [catálogo de linhas candidatas](research/geophysics_backlog.json) |
+| Controle de qualidade | [Campanha pública de processamento](validation/reports/public_processing_benchmark.md), [verificações numéricas e de capacidade](validation/reports/numerical_capacity_validation.md), [auditoria de sobreposição do processamento](validation/reports/processing_overlap_audit.md) |
 
 A [base de conhecimento](handbook/pt/README.md) documenta a fonte e o manifesto de citações do manual prático. As evidências originais dos relatórios permanecem no local registrado. Levantamentos privados ficam fora desta documentação.
 

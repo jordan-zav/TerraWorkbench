@@ -30,7 +30,7 @@ conserva lectura de capas, convenciones de grilla y contexto de transformacion
 del proyecto. Su reproyeccion QGIS no se sustituye por PyProj a escondidas.
 El catalogo experimental registra ahora magnetic.igrf, gravity.terrain_prisms y
 potential.reproject_xy con sus formularios EN/ES/PT. Tambien se invocan desde
-Python, ARCHIE o workflows del Core; el contexto CRS del proyecto QGIS no cambia.
+Python o workflows del Core; el contexto CRS del proyecto QGIS no cambia.
 
 Las unidades y signos del motor de prismas se contrastan con la
 [documentacion de Harmonica](https://www.fatiando.org/harmonica/latest/_modules/harmonica/_forward/prism_layer.html).

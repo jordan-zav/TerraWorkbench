@@ -26,7 +26,7 @@ Check mesh, origin, extent, units, expected half-space resistance and polarity. 
 
 Cell, parameter, work and factorisation limits protect execution; they do not guarantee regional-survey capacity. These APIs do not imply automatic meshing, terrain reconstruction or certified geological model selection.
 
-See [other inversion methods](../../validation/reports/inversion_methods_validation.md), [PDE scope](../../research/core_expansion_implementation.md) and [SimPEG](https://simpeg.xyz/). Use current signatures to distinguish observations, sigma and log-parameterisation.
+See [other inversion methods](../../validation/reports/inversion_methods_validation.md), [PDE scope](../../reference/methods/core_implementation_scope.md) and [SimPEG](https://simpeg.xyz/). Use current signatures to distinguish observations, sigma and log-parameterisation.
 
 ## Related implementation
 

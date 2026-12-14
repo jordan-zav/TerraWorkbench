@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 1.4.2 — 2026-12-14
+
+- A documentação e o código já não contêm referências a projetos internos. As notas internas de pesquisa deixam de ser publicadas; o escopo da implementação do núcleo passa para a referência de métodos. A procedência dos produtos magnéticos registra as revisões terra-magnetic-2 e terra-filters-4. Uma nova verificação impede que nomes e pastas internas cheguem ao export público.
+
+[Notas completas da versão 1.4.2](https://github.com/jordan-zav/TerraWorkbench/blob/v1.4.2/docs/releases/pt/1.4.2.md)
+
 ## 1.4.1 — 2026-12-13
 
 - O complemento passa na análise de segurança do repositório de complementos do QGIS. A exportação de pontos com PDAL e o leitor de voxels do Geosoft executam seus programas auxiliares por QProcess, mantêm o cancelamento e informam a saída do auxiliar quando falham. O diagrama de nortes mantém os dois raios geodésicos quando a data do levantamento ou a transformação são inválidas.

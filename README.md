@@ -8,24 +8,24 @@ The TerraWorkbench Workflow includes Live preview: editing parameters or moving 
 TerraWorkbench supports optional GeoRamp for interactive scientific palettes, colours and histograms. Built-in ramps work without it. Adjust colours (GeoRamp) opens the preview or input layer. When unavailable, Install GeoRamp opens the plugin manager and processing remains available. ZIP installations may need GeoRamp installed separately.
 
 [![Status: source checkout](https://img.shields.io/badge/status-source%20checkout-475569)](#project-status)
-[![Version 1.4.1](https://img.shields.io/badge/version-1.4.1-2563eb)](metadata.txt)
+[![Version 1.4.2](https://img.shields.io/badge/version-1.4.2-2563eb)](metadata.txt)
 [![QGIS 3.44–3.x](https://img.shields.io/badge/QGIS-3.44%E2%80%933.x-589632?logo=qgis&logoColor=white)](metadata.txt)
 [![Python Core ≥3.10; inversion ≥3.11](https://img.shields.io/badge/Python-Core%203.10%2B%20%7C%20inversion%203.11%2B-3776ab)](pyproject.toml)
 [![2D dependencies](https://img.shields.io/badge/2D-requirements%2Fbase.txt-3776ab)](requirements/base.txt)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-0f766e)](LICENSE)
 </div>
 
-Version **1.4.1** is the local release candidate for QGIS, Core and Desktop. See the [release notes](docs/releases/en/1.4.1.md).
+Version **1.4.2** is the local release candidate for QGIS, Core and Desktop. See the [release notes](docs/releases/en/1.4.2.md).
 
 In QGIS, **Quick Plot** in **TerraWorkbench Workflow** exports the active raster or grids survey points and lines by minimum curvature to prepare a geophysical PNG sheet. The **Integrated 3D scene** combines inversion results and imported geometry in a common projected CRS. It supports volume sections and curtains, saved views, a clip box, surface offsets, maps on planes, scaled point symbols, fault ribbons and animation export. [Quick Plot](docs/manuals/en/24_qgis_gui.md#quick-plot-and-workflow-graphs) · [Integrated 3D scene and import wizard](docs/guides/en/integrated_3d_scene.md)
 
-The **1.3.x** series builds on 1.2.0 (acquisition roles, clocks and heights, map-based QC flags, chained magnetic corrections, accepted lag/heading calibrations, leveling, versioned result channels, UAV compensation, Euler/Werner/SPI, MIRAGE 1.4.1 lineaments and directional DWT) and adds localized trilingual documentation, standalone Desktop packaging, queued drag-and-drop import for Geosoft <code>.grd</code>, <code>.gdb</code> and <code>.twarchive</code> in both QGIS and Desktop, with <code>.gxf</code>, line <code>.xyz</code> and inversion manifests also supported in QGIS, plus an interactive **Workflow graph** per survey database and channel. The standalone distribution is <code>terraworkbench</code> (imported as <code>terraworkbench_core</code>, with <code>terraworkbench_core.api</code> and the <code>terraworkbench</code> CLI).
+The **1.3.x** series builds on 1.2.0 (acquisition roles, clocks and heights, map-based QC flags, chained magnetic corrections, accepted lag/heading calibrations, leveling, versioned result channels, UAV compensation, Euler/Werner/SPI, MIRAGE 1.4.2 lineaments and directional DWT) and adds localized trilingual documentation, standalone Desktop packaging, queued drag-and-drop import for Geosoft <code>.grd</code>, <code>.gdb</code> and <code>.twarchive</code> in both QGIS and Desktop, with <code>.gxf</code>, line <code>.xyz</code> and inversion manifests also supported in QGIS, plus an interactive **Workflow graph** per survey database and channel. The standalone distribution is <code>terraworkbench</code> (imported as <code>terraworkbench_core</code>, with <code>terraworkbench_core.api</code> and the <code>terraworkbench</code> CLI).
 
 - Inversion viewer and linked map profiles: Model/Slice/Section/Color/Data tabs, XYZ/property probes, depth playback, variant comparison and GeoTIFF/PNG/SVG/CSV exports. Recorded-fit review includes observed/predicted/residual maps, normalized residuals, parity plots and portable HTML reports.
 - Native QGIS 3D inversion scenes: bounded isosurfaces, sampled voxel centres, MVI arrows, mesh bounds, terrain and movable sections. Persistent GeoPackage scenes, cancellable tasks and explicit display exaggeration preserve canonical model values and coordinates.
 - The TerraWorkbench Workflow offers 55 catalogued tools, including apparent susceptibility, flight-line decorrugation and a matched filter for shallow/deep source separation, with documented assumptions and limits. Directional DWT and live previews complement the filter stack.
 - Oasis-style survey databases with tools for Geosoft XYZ section import, immutable channel versions, persistent formats/units, channel operations, line renumbering/reversal/clipping/resampling, projected distance/speed and channel-labelled CSV reports. Proprietary GDB access remains optional and separately licensed.
-- Reference for 149 tools in English, Spanish and Portuguese, updated guides and runnable notebooks. The standalone terraworkbench 1.4.1 distribution retains the terraworkbench_core import, stable API facade and CLI.
+- Reference for 149 tools in English, Spanish and Portuguese, updated guides and runnable notebooks. The standalone terraworkbench 1.4.2 distribution retains the terraworkbench_core import, stable API facade and CLI.
 - Perceptual color ramps, shared physical color state across 2D/3D and GeoRamp, P2–P98 defaults and signed MVI limits, editable histogram limits, compact units and independent terrain opacity. Display changes preserve original arrays; 3D lifecycle and cancellation have been hardened.
 
 
@@ -264,7 +264,7 @@ Coordinates must be projected in metres; geographic magnetic declination is conv
 
 ### Independent Core
 
-The independent terraworkbench 1.4.1 distribution imports terraworkbench_core without QGIS or Qt. The supported facade is terraworkbench_core.api, with the terraworkbench CLI. The plugin bundles the same numerical implementation. Native export and host orchestration have separate dependencies. See [Core scope](docs/guides/technical/scientific_core.md) and the pip installation section below.
+The independent terraworkbench 1.4.2 distribution imports terraworkbench_core without QGIS or Qt. The supported facade is terraworkbench_core.api, with the terraworkbench CLI. The plugin bundles the same numerical implementation. Native export and host orchestration have separate dependencies. See [Core scope](docs/guides/technical/scientific_core.md) and the pip installation section below.
 
 ### Documentation and interface languages
 
@@ -274,7 +274,7 @@ Manuals and interface content are available in English, Spanish and Portuguese. 
 
 ### QGIS plugin
 
-Download TerraWorkbench-1.4.1.zip from the [1.4.1 GitHub release](https://github.com/jordan-zav/TerraWorkbench/releases/tag/v1.4.1). In QGIS, choose **Plugins → Manage and Install Plugins → Install from ZIP** and select the ZIP.
+Download TerraWorkbench-1.4.2.zip from the [1.4.2 GitHub release](https://github.com/jordan-zav/TerraWorkbench/releases/tag/v1.4.2). In QGIS, choose **Plugins → Manage and Install Plugins → Install from ZIP** and select the ZIP.
 
 To package this source checkout, use the explicit allowlist packager:
 
@@ -282,7 +282,7 @@ To package this source checkout, use the explicit allowlist packager:
 python scripts/package_plugin.py
 ~~~
 
-This validates source and metadata and creates <code>dist/TerraWorkbench-1.4.1.zip</code> for this checkout. The interactive Windows alternative is <code>scripts/build_dist.bat</code>. Keep the checkout version when only packaging.
+This validates source and metadata and creates <code>dist/TerraWorkbench-1.4.2.zip</code> for this checkout. The interactive Windows alternative is <code>scripts/build_dist.bat</code>. Keep the checkout version when only packaging.
 
 The current Windows installer can check discovery, then install/update the active profile:
 
@@ -299,7 +299,7 @@ The embedded dependency manager reads those files, installs only with explicit a
 
 ### Core with pip
 
-Install the **1.4.1** Core from this source checkout in an isolated Python environment.
+Install the **1.4.2** Core from this source checkout in an isolated Python environment.
 
     python -m pip install .
     python -m pip install ".[all]"
@@ -317,7 +317,7 @@ Base requirements: Python >=3.10, NumPy >=1.23,<3 and SciPy >=1.12,<2. Inversion
 
 ### Standalone Desktop
 
-Follow the [Desktop installation guide](desktop/INSTALL.md) to install matching Core and Desktop packages from the same 1.4.1 revision in one isolated environment.
+Follow the [Desktop installation guide](desktop/INSTALL.md) to install matching Core and Desktop packages from the same 1.4.2 revision in one isolated environment.
 
 ### Linux and macOS
 
@@ -388,7 +388,7 @@ Mark Jessell's QGIS plugins [GRD_Loader](https://github.com/Loop3D/grd_loader) (
 
 ## Project status
 
-The [1.4.1 release notes](docs/releases/en/1.4.1.md) describe the changes. The [QGIS plugin catalogue](https://plugins.qgis.org/plugins/TerraWorkbench/) lists the versions approved for installation through QGIS.
+The [1.4.2 release notes](docs/releases/en/1.4.2.md) describe the changes. The [QGIS plugin catalogue](https://plugins.qgis.org/plugins/TerraWorkbench/) lists the versions approved for installation through QGIS.
 
 The [1.2.0 version DOI](https://doi.org/10.5281/zenodo.24729233) remains part of the release history. [CITATION.cff](CITATION.cff) keeps the concept DOI.
 

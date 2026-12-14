@@ -32,7 +32,6 @@ El manual completo de 31 capítulos abarca importación, procesamiento, inversi�
 - [Guías](guides/es/README.md) de flujos de trabajo y uso de la interfaz.
 - [Referencia](reference/README.md) de contratos de métodos, API generadas y catálogos de QGIS.
 - [Validación](validation/README.md) con informes, resúmenes públicos legibles por máquina y registros de campañas autorizados.
-- [Investigación](research/README.md) con propuestas y alcance experimental, separado de las capacidades validadas.
 - [Datos públicos de referencia](datasets/es/README.md)
   - [Search Phase III / Kemess](datasets/es/search_phase_iii.md)
   - [Carson Sink CG-5 / USGS 3DEP](datasets/es/usgs_carson_sink.md)
@@ -47,7 +46,7 @@ El [mapa de migración de rutas](path_migrations.json) registra las ubicaciones 
 | Área | Documentos |
 | --- | --- |
 | Estructura y contribuciones al repositorio | [Estructura del repositorio](guides/technical/repository_structure.md) |
-| Motor independiente y API | [Núcleo científico](guides/technical/scientific_core.md), [alcance del núcleo](research/core_expansion_implementation.md), [flujos con tipos explícitos](guides/technical/core_workflows.md), [adquisición independiente](guides/technical/standalone_acquisition.md) |
+| Motor independiente y API | [Núcleo científico](guides/technical/scientific_core.md), [flujos con tipos explícitos](guides/technical/core_workflows.md), [adquisición independiente](guides/technical/standalone_acquisition.md) |
 | Datos e importación de levantamientos | [Espacios de trabajo](guides/technical/survey_workspaces.md), [explorador de levantamientos](guides/technical/survey_explorer.md), [procesamiento básico](guides/technical/basic_processing_migration.md), [interpolación](reference/methods/interpolation_methods.md) |
 | Interfaz de QGIS | [Banco de trabajo](guides/technical/geophysical_workbench_gui.md), [localización](guides/technical/localization.md), [capturas y evidencias de la API de Python](guides/technical/api_evidence.md) |
 | Campos potenciales | [Componentes magnéticas](reference/methods/magnetic_component_api.md), [fuentes compactas](reference/methods/compact_magnetics.md), [propiedades aparentes](reference/methods/apparent_properties.md), [terreno](reference/methods/adaptive_terrain.md), [isostasia](reference/methods/isostasy.md) |
@@ -66,7 +65,7 @@ El [mapa de migración de rutas](path_migrations.json) registra las ubicaciones 
 | Interpretación estructural | [Atributos](reference/methods/structural_attributes.md), [profundidad de fuentes](reference/methods/source_depth.md) |
 | Inversión | [Controles independientes de QGIS](guides/technical/standalone_inversion.md), [validación](validation/reports/inversion_validation.md), [comparación pública de referencia](validation/reports/public_inversion_benchmark.md), [resolución](validation/reports/inversion_convergence_resolution.md), [otros métodos](validation/reports/inversion_methods_validation.md) |
 | Polarización inducida dispersiva y apilada | [Cole-Cole y controles de MVI](reference/methods/dispersive_ip_mvi.md), [historiales de corriente](reference/methods/ip_current_history.md), [apilado explícito](reference/methods/ip_stacking.md) |
-| Control de calidad y líneas de investigación | [Campaña pública de procesamiento](validation/reports/public_processing_benchmark.md), [comprobaciones numéricas y de capacidad](validation/reports/numerical_capacity_validation.md), [auditoría de solapamiento del procesamiento](validation/reports/processing_overlap_audit.md), [alcance de la investigación](research/geophysics_expansion.md), [catálogo de líneas candidatas](research/geophysics_backlog.json) |
+| Control de calidad | [Campaña pública de procesamiento](validation/reports/public_processing_benchmark.md), [comprobaciones numéricas y de capacidad](validation/reports/numerical_capacity_validation.md), [auditoría de solapamiento del procesamiento](validation/reports/processing_overlap_audit.md) |
 
 La [base de conocimiento](handbook/es/README.md) documenta la fuente y el manifiesto de citas del manual práctico. La evidencia original de los informes permanece en la ubicación registrada. Los levantamientos privados quedan fuera de esta documentación.
 

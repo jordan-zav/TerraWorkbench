@@ -28,7 +28,7 @@ fuse_directions distinguishes common support from available coverage. Averaging 
 
 No private acquisition heights, separations, sensors, sites or parameters are supplied. Historical experiments remain separate from generic recipes and need use-specific validation before scientific publication.
 
-See [complete API](../../reference/api/en.md), [processing boundaries](../../validation/reports/processing_overlap_audit.md) and [integration references](../../research/core_expansion_implementation.md).
+See [complete API](../../reference/api/en.md), [processing boundaries](../../validation/reports/processing_overlap_audit.md) and [integration references](../../reference/methods/core_implementation_scope.md).
 
 ## Related implementation
 

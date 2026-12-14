@@ -94,4 +94,4 @@ No se ejecutaron los pipelines históricos ni se reprodujeron sus resultados.
 Las pruebas sintéticas están en <code>tests/test_basic_processing.py</code>; la integración
 QGIS se verifica con <code>tests/qgis_basic_processing_smoke.py</code>.
 No se certifica equivalencia propietaria de mínima curvatura, suavizado o AGC.
-No se modificaron datos ni scripts de ARCHIE o del trabajo arqueológico.
+No se modificaron datos ni scripts de levantamientos privados.

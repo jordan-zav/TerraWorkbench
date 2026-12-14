@@ -87,8 +87,7 @@ retains its behavior.
 The new operation catalog provides spectral interpretation, equivalent sources,
 gravity tensors/network adjustment, raw-spectrum radiometry, electrical/IP
 primitives, layered DC/FDEM/TEM/MT and linear inversion diagnostics. See
-[implementation and limitations](../../research/core_expansion_implementation.md). The 128-item
-research backlog is not a list of completed methods. New operations remain
+[implementation and limitations](../../reference/methods/core_implementation_scope.md). New operations remain
 experimental and require independent field validation.
 
 ## Processing extraction for the 1.1 series
