@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.4 — 2026-12-14
+
+The tool reference registry was refreshed from QGIS after the Knowledge Base fix, and all public checks pass.
+[Release notes](docs/releases/en/1.4.4.md)
+
 ## 1.4.3 — 2026-12-14
 
 The Knowledge Base now displays the MAG / GRAV / RAD reference again in English, Spanish and Portuguese.

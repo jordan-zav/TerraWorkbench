@@ -8,14 +8,14 @@ O Fluxo de trabalho TerraWorkbench inclui Prévia ao vivo: editar parâmetros ou
 TerraWorkbench admite GeoRamp opcional para ajustar interativamente paletas científicas, cores e histogramas. As rampas integradas funcionam sem ele. Ajustar cores (GeoRamp) abre a camada de prévia ou entrada. Se estiver ausente, Instalar GeoRamp abre o gerenciador de complementos e o processamento continua disponível. Instalações por ZIP podem exigir instalar GeoRamp separadamente.
 
 [![Estado do código](https://img.shields.io/badge/status-source%20checkout-475569)](#estado-do-projeto)
-[![Versão 1.4.3](https://img.shields.io/badge/version-1.4.3-2563eb)](metadata.txt)
+[![Versão 1.4.4](https://img.shields.io/badge/version-1.4.4-2563eb)](metadata.txt)
 [![QGIS 3.44–3.x](https://img.shields.io/badge/QGIS-3.44%E2%80%933.x-589632?logo=qgis&logoColor=white)](metadata.txt)
 [![Python Core ≥3.10; inversão ≥3.11](https://img.shields.io/badge/Python-Core%203.10%2B%20%7C%20inversion%203.11%2B-3776ab)](pyproject.toml)
 [![Dependências 2D](https://img.shields.io/badge/2D-requirements%2Fbase.txt-3776ab)](requirements/base.txt)
 [![Licença: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-0f766e)](LICENSE)
 </div>
 
-A versão **1.4.3** é a candidata local para QGIS, Core e Desktop. Consulte as [notas da versão](docs/releases/pt/1.4.3.md).
+A versão **1.4.4** é a candidata local para QGIS, Core e Desktop. Consulte as [notas da versão](docs/releases/pt/1.4.4.md).
 
 A série **1.3.x** amplia a base da 1.2.0 (papéis de aquisição, relógios e alturas, QC cartográfico, correções magnéticas encadeadas, calibrações aceitas de defasagem e rumo, nivelamento, canais versionados, compensação UAV, Euler/Werner/SPI, lineamentos com MIRAGE 1.4.2 e DWT direcional) e acrescenta documentação trilíngue localizada, pacote Desktop independente, importação por arraste em fila para <code>.grd</code>, <code>.gdb</code> e <code>.twarchive</code> no QGIS e no Desktop, com suporte adicional a <code>.gxf</code>, <code>.xyz</code> de linhas e manifestos de inversão no QGIS, além de um **Grafo de fluxo** interativo por banco e canal. A distribuição independente é <code>terraworkbench</code> (módulo <code>terraworkbench_core</code>, interface estável <code>terraworkbench_core.api</code> e CLI <code>terraworkbench</code>).
 
@@ -23,7 +23,7 @@ A série **1.3.x** amplia a base da 1.2.0 (papéis de aquisição, relógios e a
 - O visualizador 3D do QGIS combina isossuperfícies, centros de voxels, vetores MVI, seções ortogonais e cortinas com sondagens e terreno. A [cena 3D integrada](docs/guides/pt/integrated_3d_scene.md) reúne várias inversões e camadas importadas com controles de recorte, iluminação e estilo, vistas salvas e exportação de imagens e animações. O assistente revisa SRC, referência vertical e unidades. A recuperação em modo seguro oferece limites reduzidos.
 - O Fluxo de trabalho TerraWorkbench oferece 55 ferramentas catalogadas, incluindo suscetibilidade aparente, decorrugação de faixas de voo e filtro casado para separar fontes rasas e profundas. A [Prancha rápida](docs/manuals/pt/24_interface_qgis.md#prancha-rápida) gera um PNG cartográfico da camada ativa e interpola pontos ou linhas quando necessário.
 - Bancos de levantamentos do tipo Oasis com ferramentas para importação de seções XYZ Geosoft, versões imutáveis de canais, formatos/unidades persistentes, operações de canal, renumeração/inversão/recorte/reamostragem de linhas, distância/velocidade projetada e relatórios CSV com canal e unidades. O acesso GDB proprietário continua opcional e requer licença separada.
-- Referência de 149 ferramentas em inglês, espanhol e português, guias atualizados e cadernos executáveis. A distribuição independente terraworkbench 1.4.3 mantém o módulo <code>terraworkbench_core</code>, a interface estável da API e a CLI.
+- Referência de 149 ferramentas em inglês, espanhol e português, guias atualizados e cadernos executáveis. A distribuição independente terraworkbench 1.4.4 mantém o módulo <code>terraworkbench_core</code>, a interface estável da API e a CLI.
 - Rampas perceptuais, estado físico de cor comum 2D/3D e GeoRamp, padrões P2–P98 e limites MVI com sinal, histograma editável, unidades compactas e opacidade independente do terreno. Alterações visuais preservam as matrizes originais; cancelamento e ciclo de vida 3D foram reforçados.
 
 
@@ -263,7 +263,7 @@ As coordenadas devem ser projetadas em metros; a declinação magnética geográ
 
 ### Core independente
 
-A distribuição independente terraworkbench 1.4.3 usa o módulo <code>terraworkbench_core</code> sem QGIS nem Qt. A interface compatível é terraworkbench_core.api, com CLI terraworkbench. O plugin inclui a mesma implementação numérica. Exportação nativa e orquestração do anfitrião têm dependências separadas. Ver [escopo do Core](docs/guides/technical/scientific_core.md) e instalação pip abaixo.
+A distribuição independente terraworkbench 1.4.4 usa o módulo <code>terraworkbench_core</code> sem QGIS nem Qt. A interface compatível é terraworkbench_core.api, com CLI terraworkbench. O plugin inclui a mesma implementação numérica. Exportação nativa e orquestração do anfitrião têm dependências separadas. Ver [escopo do Core](docs/guides/technical/scientific_core.md) e instalação pip abaixo.
 
 ### Idiomas da documentação e interface
 
@@ -271,7 +271,7 @@ Os manuais e a interface estão disponíveis em inglês, espanhol e português. 
 
 ## Instalação
 
-1. **Complemento QGIS.** Baixe TerraWorkbench-1.4.3.zip da [versão no GitHub](https://github.com/jordan-zav/TerraWorkbench/releases/tag/v1.4.3) e selecione-o em **Complementos → Gerenciar e instalar complementos → Instalar a partir de ZIP**.
+1. **Complemento QGIS.** Baixe TerraWorkbench-1.4.4.zip da [versão no GitHub](https://github.com/jordan-zav/TerraWorkbench/releases/tag/v1.4.4) e selecione-o em **Complementos → Gerenciar e instalar complementos → Instalar a partir de ZIP**.
 2. **Core independente.** Execute <code>python -m pip install .</code> a partir deste repositório em um ambiente Python isolado. Execute <code>terraworkbench</code> para conferir os motores disponíveis.
 3. **Desktop.** Siga o [guia de instalação do Desktop](desktop/INSTALL.md) para instalar versões compatíveis do Core e do Desktop.
 
@@ -336,7 +336,7 @@ TerraWorkbench usa [GPL-3.0-or-later](LICENSE). Bibliotecas de terceiros mantêm
 
 ## Estado do projeto
 
-As [notas da versão 1.4.3](docs/releases/pt/1.4.3.md) descrevem as mudanças. O [catálogo de complementos do QGIS](https://plugins.qgis.org/plugins/TerraWorkbench/) lista as versões aprovadas para instalação pelo QGIS.
+As [notas da versão 1.4.4](docs/releases/pt/1.4.4.md) descrevem as mudanças. O [catálogo de complementos do QGIS](https://plugins.qgis.org/plugins/TerraWorkbench/) lista as versões aprovadas para instalação pelo QGIS.
 
 O [DOI da versão 1.2.0](https://doi.org/10.5281/zenodo.24729233) faz parte do histórico de versões. [CITATION.cff](CITATION.cff) mantém o DOI de conceito.
 

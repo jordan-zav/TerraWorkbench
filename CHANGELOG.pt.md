@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 1.4.4 — 2026-12-14
+
+O registro da referência de ferramentas foi atualizado no QGIS após a correção da base de conhecimento, e todas as verificações públicas passam.
+[Notas de versão](docs/releases/pt/1.4.4.md)
+
 ## 1.4.3 — 2026-12-14
 
 A base de conhecimento volta a exibir a referência MAG / GRAV / RAD em inglês, espanhol e português.
