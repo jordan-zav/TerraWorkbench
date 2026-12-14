@@ -122,8 +122,8 @@ Añade **Grilla** al mismo trabajo conectado. Usa **grid_x** y **grid_y** para e
 
 En la grilla abre **Ver historial de procesamiento** y revisa dependencias y convergencia. Ejecuta **Primera derivada vertical (1VD)** de la grilla CBA desde Procesos. En **Anomalía residual isostática de Airy**, usa CBA como entrada, el MDE de 400 m alineado a la grilla CBA por interpolación bilineal como altura de observación y el recorte 3DEP de 1200 m como regional. Las cotas de ambos son ortométricas. Usa Moho de referencia a **25 000 m**, corteza de **2670 kg/m³** y manto de **3070 kg/m³**. Para inspeccionar el Moho, ejecuta **Profundidad del Moho isostático de Airy** con el MDE regional y los mismos parámetros.
 
-![Primera derivada vertical de la grilla conectada Bouguer completa](../images/carson-visual-es-05-1vd.png)
-![Residual isostático Airy espacial sobre la malla de Carson Sink](../images/carson-visual-es-05-airy.png)
+![Primera derivada vertical de la grilla conectada Bouguer completa](../images/carson-visual-en-05-1vd.png)
+![Residual isostático Airy espacial sobre la malla de Carson Sink](../images/carson-visual-05-airy.png)
 
 **Vas bien si…** El título de la grilla indica la etapa y la densidad. La banda GeoTIFF y su historial portátil muestran **mGal** para CBA y residual Airy, **mGal/m** para 1VD y **m** para la profundidad del Moho.
 

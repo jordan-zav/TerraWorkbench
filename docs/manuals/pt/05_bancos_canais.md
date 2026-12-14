@@ -149,50 +149,28 @@ As três operações exigem um canal de linha, processam todas as linhas separad
 
 ## Calculadora e ferramentas de linhas
 
-Escolha Canal > Calcular… para abrir a calculadora de canais. Informe um nome novo, unidades e uma expressão como where(c('MagR') > 50000, c('MagR') - 50000, null). Os nomes são exatos; use Inserir canal para inserir uma referência. As funções básicas incluem abs, sqrt, log, log10, exp, sin, cos, minimum e maximum; ângulos trigonométricos são em radianos. As comparações aceitam <, <=, >, >=, == e !=. Use isnull para testar nulos e where para escolher um ramo; operandos nulos em comparações dão falso e aritmética inválida dá nulo. Todo o banco é processado. A fórmula e suas versões de entrada ficam disponíveis em Canal > Cadeia do canal para editar como um novo canal.
-
-Escolha Linha > Estatísticas por linha…, selecione os canais numérico e de linha e clique em Executar. O relatório lista registros, valores finitos, nulos, mínimo, máximo, média e desvio populacional de todas as linhas. Trechos repetidos de um identificador são agrupados; identificadores nulos são excluídos. Filtros de visualização não se aplicam. O relatório não cria um canal.
-
-Escolha Linha > Dividir linhas…. Selecione o canal de linha original e canais X/Y distintos com unidades em metros, defina a distância acumulada máxima do trecho e o ângulo de curva e nomeie o novo canal de linhas. O limite de distância ou uma curva estritamente acima do ângulo inicia um identificador sequencial; 180 graus desativa a divisão por rumo. Limites de linha e coordenadas nulas interrompem a continuidade. O teste de distância inclui a aresta de entrada; seu ponto final inicia o próximo trecho com distância zero. Revise os IDs e ative o resultado em Linha > Canal de linha…. Os registros não são reordenados e as coordenadas não mudam.
-
-Escolha Linha > Unir linhas contíguas…. Selecione o canal de linha, pelo menos dois IDs com Ctrl/Shift, um identificador unido e um novo canal. Somente linhas que aparecem uma vez cada em trechos contíguos do arquivo podem ser unidas; trechos separados ou repetidos e colisões com o identificador de destino são rejeitados. Outros IDs e nulos são preservados. Revise a saída e escolha em Linha > Canal de linha…. Dividir e unir registram versões exatas das entradas e parâmetros; o histórico pode ser consultado, mas não há editor conectado de receitas. Ambas as ferramentas aceitam até três milhões de registros; o seletor de união lista até 10 000 IDs.
-
+| Menu | Entrada | Saída | Limites |
+| --- | --- | --- | --- |
+| Canal > Calcular | Expressão e canais de entrada | Canal derivado com versões de origem rastreáveis | Nomes exatos de canais e ângulos em radianos. Operações inválidas geram nulos. |
+| Linha > Estatísticas por linha | Canal numérico e identificadores de linha | Relatório e CSV com precisão integral, canal e unidades | Identificadores repetidos são agrupados, e os nulos são omitidos. |
+| Linha > Dividir linhas | Identificadores, X/Y distintos em metros e limites de distância e giro | Identificadores sequenciais em um novo canal | Limites de linha e coordenadas nulas interrompem o trecho. O limite de 180° desativa a divisão por giro. |
+| Linha > Unir linhas adjacentes | Dois ou mais identificadores adjacentes e um identificador de destino livre | Novo canal de linha | Apenas trechos contíguos e sem repetições. O seletor lista até 10 000 identificadores. |
 
 ## Operações do banco completo e formato persistente
 
-Estas ferramentas processam todo o banco, sem filtros de visualização. Renumerar, inverter, recortar e reamostrar publicam outro banco com todos os canais atuais alinhados, incluindo os arquivados, preservando o original. Papéis, tipos de linha, unidades e formatos acompanham os novos identificadores de canal. Limite: três milhões de registros e 256 MiB de dados por operação. Há cancelamento antes da publicação e procedência com versões exatas e parâmetros; operações estruturais não têm editor de receitas conectado.
+| Menu | Entrada | Saída | Limites |
+| --- | --- | --- | --- |
+| Banco > Importar > Texto, CSV, XYZ ou TSV | Texto XYZ Geosoft com seções Line e Tie | Banco com identificadores e tipos de linha no modo explícito de seções | Seções ambíguas e linhas irregulares são rejeitadas. A detecção automática preserva as colunas LINE existentes. |
+| Canal > Formato e unidades do canal | Canal, precisão de exibição e unidades | Configuração persistente de exibição | Valores armazenados e exportados mantêm a precisão integral. |
+| Linha > Renumerar linhas | Prefixo, primeiro número e incremento positivo | Novo banco com identificadores por ordem de ocorrência | Números atribuídos, nulos e tipos de linha são preservados. |
+| Linha > Inverter direção das linhas | Identificadores selecionados ou azimute de grade | Novo banco com os canais reordenados em conjunto | O modo por azimute requer SRC projetado. O relógio e os fiduciais mantêm seus valores. |
+| Banco > Recortar banco por polígono | Camada poligonal do QGIS e geometria do levantamento | Novo banco com observações no interior e no contorno | Buracos e coordenadas nulas são excluídos. Resultados vazios ou inválidos são rejeitados. |
+| Banco > Reamostrar o banco completo | Intervalo entre estações por distância ou tempo | Novo banco com estações interpoladas ou linhas selecionadas por decimação | Distância requer SRC projetado. Sem extrapolação, interpolação sobre lacunas ou filtro antialiasing. |
+| Linha > Distância e velocidade por linha | Geometria projetada e relógio opcional em segundos | Canal de distância (m) e, quando aplicável, de velocidade (m/s) | A distância reinicia em lacunas e mudanças de trecho. A velocidade requer incremento positivo de tempo. |
 
-1. Banco > Importar > Texto, CSV, XYZ ou TSV reconhece seções XYZ Geosoft. Revise o modo Seções XYZ Geosoft e as colunas do cabeçalho. Seções Line e Tie criam os canais XYZ line e XYZ line type (traverse/tie); / introduz comentários e * representa nulo. IDs preservam zeros iniciais. Seções ambíguas, registros sem seção e contagens de colunas incompatíveis são rejeitados. É um dialeto de texto, não um leitor universal de GDB. Se o arquivo já inclui uma coluna LINE, a detecção preserva seu esquema de colunas existente. Para acrescentar também os canais de seção e seu tipo, escolha explicitamente Seções XYZ Geosoft, pressione Sugerir canais e revise a prévia.
+Dividir e unir aceitam até três milhões de linhas. Renumerar, inverter, recortar e reamostrar aceitam três milhões de linhas e 256 MiB por operação. Essas quatro operações abrangem todo o banco e preservam o alinhamento dos canais, os metadados e o banco original.
 
-   ![Importação XYZ no QGIS](../../guides/images/db-xyz-pt.png)
-
-2. Canal > Formato e unidades do canal… oferece decimais fixos, notação científica ou algarismos significativos. Unidades rotulam valores sem conversão. A planilha, as estatísticas de perfil e os relatórios por linha recuperam a configuração ao reabrir o projeto, sem arredondar os dados armazenados ou exportações.
-
-   ![Formato persistente no QGIS](../../guides/images/db-format-pt.png)
-
-3. Linha > Renumerar linhas… solicita prefixo, primeiro número, incremento positivo e banco novo. Numera por primeira aparição; IDs repetidos mantêm o número e nulos permanecem nulos. A classificação voo/controle é preservada em canais e metadados.
-
-   ![Renumeração no QGIS](../../guides/images/db-renumber-pt.png)
-
-4. Linha > Inverter direção das linhas… inverte trechos de IDs selecionados ou os orienta para um azimute de grade em graus a partir do norte. O modo por rumo requer SRC projetado e rejeita coordenadas inválidas ou rumos indefinidos. Todos os canais são reordenados juntos, incluindo relógios e fiduciais: não são recalculados e podem ficar decrescentes.
-
-   ![Direção das linhas no QGIS](../../guides/images/db-reverse-pt.png)
-
-5. Banco > Recortar banco por polígono… usa todas as feições de uma camada poligonal QGIS. Configure primeiro a geometria e o SRC do levantamento. A camada é transformada para o SRC do banco; inclui bordas e exclui buracos/XY nulos. Saída vazia ou polígono inválido não publica banco.
-
-   ![Recorte por polígono no QGIS](../../guides/images/db-clip-pt.png)
-
-6. Banco > Reamostrar o banco completo… cria estações regulares por distância em metros ou tempo numérico em segundos, ancoradas no início de cada trecho de linha. Distância requer SRC projetado e converte suas unidades para metros. Canais contínuos usam interpolação linear sem cruzar nulos; inteiros, texto, booleanos, IDs e categorias usam vizinho mais próximo, com empates no anterior. Declare categorias adicionais quando codificadas como flutuantes. XY/eixo nulos separam trechos; estações repetidas ou decrescentes são rejeitadas. Não extrapola nem aplica filtro antialias. Decimar registros originais conserva a primeira observação em cada estação ou depois dela, sem duplicação.
-
-   ![Reamostragem conjunta no QGIS](../../guides/images/db-resample-pt.png)
-
-7. Linha > Distância e velocidade por linha… usa a geometria do levantamento e publica o prefixo escolhido com o sufixo _distance (m). Para publicar também _speed (m/s), selecionar um relógio numérico em segundos. Distância reinicia por trecho ou lacuna XY; velocidade usa a aresta de entrada e é nula no primeiro ponto ou com diferenças de tempo nulas/não positivas. SRC geográfico/inválido é rejeitado com aviso: reprojete primeiro.
-
-   ![Distância e velocidade no QGIS](../../guides/images/db-kinematics-pt.png)
-
-Os formulários Calcular, Dividir linhas, Unir linhas e Estatísticas por linha agrupam campos e ajuda sem um separador vazio grande. O título do relatório identifica canal e unidades; colunas numéricas são alinhadas à direita com decimais consistentes. Exportar CSV inclui canal, unidades e valores com precisão completa; escolha um arquivo novo.
-
-![Relatório por linha com canal e unidades](../../guides/images/db-statistics-result-pt.png)
+O procedimento com capturas está no [guia de bancos, linhas e canais](../../guides/pt/database_channels.md#operações-do-banco-completo-e-formato-persistente).
 
 
 ---
@@ -207,4 +185,4 @@ O inventário mostra o arquivo de origem, as contagens de linhas da tabela e de 
 
 ![Propriedades do levantamento sintético incluído, com as métricas de voo e as duas áreas de cobertura calculadas.](../assets/pt/release120-properties.png)
 
-Os papéis mostram as declarações do assistente de importação; a geometria ativa e o canal de linha escolhido na planilha têm prioridade. Também é possível declarar os papéis magnético, IGRF e diurna no assistente. Sem declarações, aparecem apenas os papéis de navegação resolvidos pelo mapa; as outras células ficam vazias. Latitude e Longitude podem ser declaradas para as coordenadas geográficas de origem, mesmo com geometria X/Y ativa projetada. A data de importação aparece na hora local do computador; o JSON mantém UTC.
+A geometria ativa e o canal de linha selecionado prevalecem sobre os papéis de importação. Campos sem declaração ficam vazios, exceto quando resolvidos pela navegação do mapa. Latitude e longitude geográficas podem coexistir com X/Y projetadas. A interface mostra a hora local de importação e o JSON conserva a hora UTC.

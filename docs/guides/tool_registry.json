@@ -2476,6 +2476,6 @@
     "ui/quick_plot.py": "64d88f219bc3400f6e57c47625f11ac93492b7deb5c068d202dfedb2c26c7bd4",
     "ui/survey_job_dialog.py": "d52bc1d0f4c02c038483e8e74cbd54aedf5dffb8d1d824560589dc73b9a6482d",
     "ui/survey_job_radiometry.py": "8456375a9d842cbe463e33c9fb88d7b9280e736aa602417e048957852ba983d3",
-    "ui/workflow_dock.py": "df74843a07cb6a027f7ba1d637b91ffafc49dd6679e2fe4c0e857993658082ca"
+    "ui/workflow_dock.py": "7a14be09e09189bd0b35d24354a9e56a65336b7380bae7e8f022137ffe0d00f9"
   }
 }

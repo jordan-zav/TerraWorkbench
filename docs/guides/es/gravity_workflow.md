@@ -6,7 +6,7 @@ Los preajustes **bouguer** e **isostasy** usan la paleta **blue_white_red** y un
 
 Para el **ejercicio público de gravedad absoluta**, [descarga southern-africa-gravity.csv.xz](https://github.com/fatiando-data/southern-africa-gravity/releases/download/v1/southern-africa-gravity.csv.xz), descomprímelo y abre el CSV en **Bases de levantamientos → Importar → Texto, CSV, XYZ o TSV**. Revisa las [coordenadas y columnas](../../datasets/es/southern_africa_gravity.md) antes de ejecutar Gravedad normal. Para ocupaciones CG-5 originales, sigue el [tutorial Carson Sink](carson_sink_gravity.md).
 
-> **Gravimetría terrestre validada con datos de campo** · En Carson Sink se reprodujo el flujo desde las lecturas CG-5 y una red multibase de 19 días hasta la anomalía de Bouguer completa. El RMSE en estaciones fue de 0,44 mGal respecto a la reducción publicada. Bushveld comprobó la reducción regional desde gravedad absoluta. La reducción costera y marina se probó desde la anomalía de aire libre publicada hasta Bouguer completa y una grilla de mínima curvatura en la bahía de Monterey, con 254 muestras de tierra y agua de los productos IGPP v33 y SRTM15+. La corrección de movimiento se comprobó con un ejemplo separado de barco. [IGPP v33](https://www.generic-mapping-tools.org/remote-datasets/earth-faa.html).
+> La [validación de campo del capítulo 11](../../manuals/es/11_gravimetria.md#11-gravimetría-terrestre-redes-y-modelos-2d) reúne la reducción de Carson Sink y las comparaciones terrestres y costeras.
 >
 > **Reducción aérea cruda en desarrollo** · El término de Eötvös de Harlan (1968) está disponible y se contrastó con la corrección de movimiento entregada de QUEST (RMSE de 0,205 mGal). La reducción completa desde aceleraciones crudas AIRGrav sigue en desarrollo.
 
@@ -61,7 +61,7 @@ Importa el [ejemplo de 10 lecturas sin canal de marea](../../../sample_data/synt
 
 El canal de marea contiene la contribución a la gravedad hacia abajo en mGal. El paso la resta de cada lectura antes de estimar la deriva. Las dos repeticiones quedan en 978020 mGal y las otras ocho filas abarcan 978020,05–978020,40 mGal. En Processing, **Corrección de gravedad móvil** ofrece la misma fuente de marea y los mismos campos. Para este ejemplo usa 0,12 mGal/h y desactiva Eötvös. Longman modela la marea lunisolar de la Tierra sólida.
 
-La comparación horaria a 0°, 30°, 50° y 70° N durante 30 días de enero de 2024 dio una diferencia absoluta máxima de 4,59 µGal y un RMS por sitio de 1,03–1,38 µGal frente a ETERNA PREDICT 3.4 con HW95. Ambas predicciones usaron el mismo factor de 1,16 para la marea lunisolar de la Tierra sólida. Longman es adecuado como opción inicial para la precisión típica de exploración de 10–50 µGal. Si el presupuesto de error de la corrección es de pocos µGal, suministra un canal de marea de un modelo adecuado al sitio e incluye la carga oceánica cuando corresponda. [Wenzel (1996), ETERNA](https://publikationen.bibliothek.kit.edu/188396).
+Para levantamientos que requieren mayor precisión, consultar la [comparación de mareas y los criterios de selección del modelo](../../manuals/es/11_gravimetria.md#marea-terrestre-y-ajuste-de-red-conectado).
 
 ### Ajustar dos circuitos con bases fijas
 
@@ -69,7 +69,7 @@ Importa la [red de 17 lecturas](../../../sample_data/synthetic/gravity_multibase
 
 ![Opciones de red multibase](../images/gravity-es-network-form.png)
 
-El ajuste disperso supera el límite del antiguo solver denso. Revisa los circuitos y bases fijas, los grados de libertad y el RMS de residuos en mGal ponderado por la inversa de la varianza. Una lectura con apalancamiento cercano a 1 carece de control independiente del residuo. La base registra el apalancamiento, el número de lecturas válidas por estación, los residuos estandarizados y las marcas. Un posible atípico tiene |r/σ| mayor que el umbral. La marca queda vacía cuando no se puede evaluar el residuo.
+Tras resolver la red, revisar los residuos y el apalancamiento según los [controles de calidad del ajuste disperso](../../manuals/es/11_gravimetria.md#marea-terrestre-y-ajuste-de-red-conectado).
 
 La gravedad ajustada en R1 y R2 es 978021,25 y 978019,75 mGal. Las derivas son +0,36 y −0,18 mGal/h. La tabla muestra primero la lectura 11 con un residuo de +0,16 mGal. Las marcas conservan las lecturas en el ajuste para revisión. La base guarda todos los residuos, marcas y errores formales de estación. Usa el canal de gravedad ajustada para la reducción de aire libre.
 
@@ -100,7 +100,7 @@ Si faltan valores o difieren mucho, revisa el SRC y la asignación de ejes.
 
 ## 4. Anomalía gravimétrica de aire libre
 
-El aire libre clásico usa la altura ortométrica H del sensor en metros, por ejemplo MSLZ o una cota levantada en NAVD88. Una perturbación gravimétrica usa la gravedad normal a la altura geométrica h sobre el elipsoide, como en Bushveld. Confirma el datum de la altura GPS. Se cumple h = H + N, con N como ondulación geoidal. Sustituir MSLZ por GPSZ en QUEST desplaza el término lineal de aire libre en unos 3,7 mGal. El formulario conectado señala posibles discordancias entre canal y datum y permite conservar la selección.
+Seleccionar la altura ortométrica para la reducción clásica de aire libre según los [criterios de referencia vertical](../../manuals/es/11_gravimetria.md#de-la-lectura-instrumental-a-una-anomalía).
 
 ![Calcular la anomalía de aire libre](../images/gravity-es-faa.png)
 
@@ -219,7 +219,7 @@ Si el trabajo informa que no hay cruces, revisa la máscara de líneas de contro
 | Método | IDW, 8 vecinos |
 | Celda y radio | 25 m / 60 m |
 
-![Resultado · Interpolar la anomalía nivelada](../images/gravity-es-grid-result.png)
+![Resultado · Interpolar la anomalía nivelada](../images/gravity-en-grid-result.png)
 
 Esta configuración de Carson conecta Bouguer completa a mínima curvatura con celda de 500 m y corte por distancia de 3000 m.
 
@@ -233,7 +233,7 @@ Elige **Mínima curvatura** para usar el solver multiescala. Define el tamaño d
 
 ## 10. Micronivelación direccional
 
-El trabajo conectado propone 3,75 veces el espaciado medido entre líneas de producción en sentido transversal y 12,5 veces en sentido longitudinal. Redondea a los 50 m más cercanos, con un mínimo de 50 m. Si falta el espaciado, propone 750 m transversales y 2 500 m longitudinales. Revisa estos valores iniciales con la geometría del levantamiento y el componente retirado.
+Los [criterios de micronivelación](../../manuals/es/07_nivelacion_gridding.md#micronivelación) indican cómo elegir el tamaño inicial de celda según el espaciado entre líneas.
 
 La tabla indica las longitudes de onda explícitas del ejemplo de 56 lecturas.
 
@@ -245,7 +245,7 @@ La tabla indica las longitudes de onda explícitas del ejemplo de 56 lecturas.
 | Azimut de grilla | 90° |
 | Longitudes de onda transversal / longitudinal | 75 m / 250 m |
 
-![Resultado · Micronivelar el bandeado direccional](../images/gravity-es-micro-result.png)
+![Resultado · Micronivelar el bandeado direccional](../images/gravity-en-micro-result.png)
 
 La componente retirada tiene menos de 0,06 mGal de magnitud en las filas del levantamiento.
 
@@ -262,7 +262,7 @@ Usa **Filtro de grilla (magnetometría o gravimetría)** para cada filtro conect
 | Grilla de apoyo | Grilla micronivelada |
 | Producto / longitud de onda de corte | Regional — Pasa bajos gaussiano / 200 m |
 
-![Resultado · Extraer el regional gaussiano](../images/gravity-es-filter-result.png)
+![Resultado · Extraer el regional gaussiano](../images/gravity-en-filter-result.png)
 
 El regional muestreado en las filas del levantamiento abarca unos 11,44–13,72 mGal.
 
@@ -277,7 +277,7 @@ Si la grilla pierde casi toda variación espacial, compara la longitud de onda c
 | Grilla de apoyo | Grilla micronivelada |
 | Producto y altura | Residual — Campo menos continuación ascendente / 50 m |
 
-![Resultado · Extraer el residual gravimétrico](../images/gravity-es-residual-result.png)
+![Resultado · Extraer el residual gravimétrico](../images/gravity-en-residual-result.png)
 
 El residual muestreado abarca unos −0,79 a 1,65 mGal.
 
@@ -292,7 +292,7 @@ Si esperas reconstruir la entrada con dos salidas, usa la grilla de continuació
 | Grilla de apoyo | Grilla micronivelada |
 | Producto y altura | UC — Continuación ascendente / 50 m |
 
-![Resultado · Continuar hacia arriba](../images/gravity-es-continuation-result.png)
+![Resultado · Continuar hacia arriba](../images/gravity-en-continuation-result.png)
 
 El campo continuado muestreado abarca unos 12,04–13,22 mGal.
 
@@ -307,7 +307,7 @@ Si el resultado apenas cambia, compara la altura con la celda de 25 m y la longi
 | Grilla de apoyo | Grilla micronivelada |
 | Producto | 1VD — Primera derivada vertical |
 
-![Resultado · Calcular la primera derivada vertical](../images/gravity-es-derivative-result.png)
+![Resultado · Calcular la primera derivada vertical](../images/gravity-en-derivative-result.png)
 
 La derivada muestreada abarca unos −0,111 a 0,069 mGal/m, con la misma geometría de grilla.
 

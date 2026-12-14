@@ -55,14 +55,24 @@ def check():
     from scripts.build_manual_figures import asset_sha256
     from scripts.build_manual_localization import product
     from scripts.check_documentation import check as check_links
+    from scripts.check_documentation import local_references, markdown_anchors
+    from scripts.documentation_layout import API, API_SOURCE_LOCALE
     from scripts.public_files import read_manifest
 
     errors = []
     manifest = set(read_manifest(ROOT))
-    for name, expected in products().items():
+    reference = products()
+    canonical_name = f"{API_SOURCE_LOCALE}.md"
+    canonical_path = (API / canonical_name).relative_to(ROOT).as_posix()
+    canonical_anchors = markdown_anchors(reference[canonical_path])
+    for name, expected in reference.items():
         path = ROOT / name
-        if not path.exists() or path.read_text(encoding="utf-8") != expected:
+        if not path.is_file() or path.read_text(encoding="utf-8") != expected:
             errors.append("Outdated generated reference: " + name)
+        if path.suffix == ".md" and path.name != canonical_name:
+            for target, fragment in local_references(expected):
+                if target == canonical_name and fragment and fragment not in canonical_anchors:
+                    errors.append(f"{name}: missing API anchor {canonical_name}#{fragment}")
     record = product()
     recorded = MANUAL / "_meta/localization.json"
     if (

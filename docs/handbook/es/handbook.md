@@ -580,7 +580,7 @@ Contexto del capítulo:
 
 ## Registros de pozo y transformaciones petrofísicas
 
-Revisa mnemónicos LAS, unidades, valores nulos, sentido de profundidad y metadatos antes de elegir curvas. Separa profundidad medida y vertical verdadera. Remuestreo y desplazamientos deben preservar intervalos nulos y documentarse por curva. Las transformaciones petrofísicas requieren supuestos de formación, fluidos y calibración. Las ecuaciones tipo Archie no corrigen universalmente arcillas. No infieras unidades de porosidad solo por magnitudes. Compara curvas transformadas con originales y laboratorio independiente. Exportar LAS actualizado debe preservar curvas no modificadas y metadatos; una exportación correcta no valida el modelo geológico.
+Revisa mnemónicos LAS, unidades, valores nulos, sentido de profundidad y metadatos antes de elegir curvas. Separa profundidad medida y vertical verdadera. Remuestreo y desplazamientos deben preservar intervalos nulos y documentarse por curva. Las transformaciones petrofísicas requieren supuestos de formación, fluidos y calibración. Las ecuaciones de resistividad y porosidad para formaciones limpias no proporcionan una corrección universal para arcillas. No infieras unidades de porosidad solo por magnitudes. Compara curvas transformadas con originales y laboratorio independiente. Exportar LAS actualizado debe preservar curvas no modificadas y metadatos; una exportación correcta no valida el modelo geológico.
 
 Fuentes y alcance: contexto metodológico o documentación de librerías; estos enlaces no validan de forma independiente la implementación local, sus ecuaciones ni su equivalencia numérica. La ficha anterior define sus supuestos y límites reales.
 

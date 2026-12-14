@@ -357,7 +357,7 @@
     "sha256": "43a8674c6c101f9a2a9fbdd95feb7fb5199598ee63ec5d7848c69bc9c97bd16b"
   },
   {
-    "asset": "carson-visual-es-05-1vd.png",
+    "asset": "carson-visual-en-05-1vd.png",
     "source_file": "carson-visual-es-05-1vd.png",
     "source_sha256": "4390a8f9677c0d1aefbab5a981f50d105507eda5ee6dba559a4fd94707dd3a2a",
     "locale": "es",
@@ -374,7 +374,7 @@
     "sha256": "4390a8f9677c0d1aefbab5a981f50d105507eda5ee6dba559a4fd94707dd3a2a"
   },
   {
-    "asset": "carson-visual-es-05-airy.png",
+    "asset": "carson-visual-05-airy.png",
     "source_file": "carson-visual-es-05-airy.png",
     "source_sha256": "240255030c721df1c0a925bfc643a96ced95ce223e94c6d6b9c673e9417ee5bf",
     "locale": "es",
@@ -578,7 +578,7 @@
     "sha256": "c2ad2595194da497871e615a6a9df4988418d62987109123b47df53a8defab4a"
   },
   {
-    "asset": "carson-visual-pt-05-1vd.png",
+    "asset": "carson-visual-en-05-1vd.png",
     "source_file": "carson-visual-pt-05-1vd.png",
     "source_sha256": "4390a8f9677c0d1aefbab5a981f50d105507eda5ee6dba559a4fd94707dd3a2a",
     "locale": "pt",
@@ -595,7 +595,7 @@
     "sha256": "4390a8f9677c0d1aefbab5a981f50d105507eda5ee6dba559a4fd94707dd3a2a"
   },
   {
-    "asset": "carson-visual-pt-05-airy.png",
+    "asset": "carson-visual-05-airy.png",
     "source_file": "carson-visual-pt-05-airy.png",
     "source_sha256": "240255030c721df1c0a925bfc643a96ced95ce223e94c6d6b9c673e9417ee5bf",
     "locale": "pt",

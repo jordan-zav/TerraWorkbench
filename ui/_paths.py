@@ -6,9 +6,14 @@ from pathlib import Path
 from urllib.parse import quote, urlsplit
 
 PLUGIN_ROOT = Path(__file__).resolve().parents[1]
-PUBLIC_DOCS_BASE_URL = "https://github.com/jordan-zav/TerraWorkbench/blob/v1.4.2/"
+PUBLIC_DOCS_BASE_URL = "https://github.com/jordan-zav/TerraWorkbench/blob/v1.4.3/"
 IMAGE_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".svg", ".gif", ".webp"})
 INLINE_IMAGE_SUFFIXES = frozenset({".png", ".jpg", ".jpeg"})
+
+
+def potential_fields_reference_path(locale: str) -> Path:
+    """Return the bundled scientific reference for a supported locale."""
+    return PLUGIN_ROOT / "docs" / "handbook" / locale / "potential_fields_reference.md"
 
 
 @lru_cache(maxsize=1)

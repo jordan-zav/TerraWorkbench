@@ -580,7 +580,7 @@ Chapter context:
 
 ## Borehole logs and petrophysical transforms
 
-Read LAS curve mnemonics, units, null values, depth direction and well metadata before selecting curves. Keep measured depth distinct from true vertical depth. Resampling and depth shifts must preserve null intervals and be documented per curve. Petrophysical transforms require formation-specific assumptions, fluid properties and calibration. Archie-type equations are not universal clay corrections. Do not infer porosity units from magnitudes alone. Compare transformed curves with original logs and independent laboratory data. Exporting updated LAS must preserve unmodified curves and source metadata; export success does not validate the geological model.
+Read LAS curve mnemonics, units, null values, depth direction and well metadata before selecting curves. Keep measured depth distinct from true vertical depth. Resampling and depth shifts must preserve null intervals and be documented per curve. Petrophysical transforms require formation-specific assumptions, fluid properties and calibration. Resistivity–porosity equations for clean formations do not provide a universal correction for clay. Do not infer porosity units from magnitudes alone. Compare transformed curves with original logs and independent laboratory data. Exporting updated LAS must preserve unmodified curves and source metadata; export success does not validate the geological model.
 
 Sources and scope: methodological context or library documentation; these links do not independently validate the local implementation, equations or numerical equivalence. The method note above defines its actual assumptions and limits.
 

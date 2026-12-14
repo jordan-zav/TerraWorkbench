@@ -220,6 +220,8 @@ def check_reader(app, folder, network):
     else:
         reader.load_document(PLUGIN_ROOT / "docs/reference/api/pt.md")
         assert "Referência de API" in reader.browser.toPlainText()
+        assert "Assinaturas, operações e docstrings em inglês" in reader.browser.toPlainText()
+        reader.load_document(PLUGIN_ROOT / "docs/reference/api/en.md")
         assert "adaptive_terrain" in reader.browser.toPlainText()
     check_packaged_document_navigation(reader)
     reader.close()

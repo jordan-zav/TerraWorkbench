@@ -348,13 +348,13 @@ def update_version(version: str) -> None:
                 (r"Version [0-9A-Za-z.+-]+", f"Version {version}"),
                 (r"version-[0-9A-Za-z.+-]+-2563eb", f"version-{version}-2563eb"),
                 (
-                    r"Version \*\*[0-9A-Za-z.+-]+\*\* is the current release",
-                    f"Version **{version}** is the current release",
+                    r"(?m)^Version \*\*[0-9A-Za-z.+-]+\*\*(?= is the )",
+                    f"Version **{version}**",
                 ),
             ),
         ),
         (
-            ROOT / "docs" / "handbook" / "geofisica_potencial_referencia.md",
+            ROOT / "docs" / "handbook" / "es" / "potential_fields_reference.md",
             (
                 (
                     r"Versión del plugin \(v[0-9A-Za-z.+-]+\)",

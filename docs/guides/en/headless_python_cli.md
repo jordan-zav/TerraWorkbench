@@ -269,11 +269,11 @@ The same API calls work in a notebook or script. This example uses the gravity l
 
 ### Report saved runs and sweep a parameter
 
-Export the saved run as a self-contained HTML file. The report links graph nodes to their steps, provides copy buttons for SHA-256 hashes and embeds available PNG figures. Use **--no-figures** to omit previews.
+Export the saved run as HTML. The [report and sweep reference](../../manuals/en/25_api_workflows.md#workflow-report-and-parameter-sweeps) describes the options and outputs.
 
     terraworkbench report WORKFLOW_FOLDER --output gravity-report.html
 
-The sweep reuses the recipe and runs it once per supplied value. This example changes the response step's top depth in metres and records each result and status in sweep.json. Pass **--input ARRAYS.npz** for recipes with external arrays.
+Try three top depths for the response step:
 
     terraworkbench sweep gravity_layer.json --step response --parameter top_depth_m --values "[5,10,20]" --output .
 
@@ -322,13 +322,9 @@ Either input format works for any of the three render actions. These commands re
     terraworkbench render profiles survey-figures.npz --output profiles.svg --title "Traverse profiles" --xlabel "Distance (m)" --ylabel "Amplitude (nT)" --dpi 300
     terraworkbench render map magnetic-grid.json --output magnetic-map.pdf --georamp-recipe signed-colors.json --hillshade --title "Magnetic map" --units nT --dpi 300
 
-For magnetograms and maps, --hillshade enables shading. Set --azimuth and --altitude in degrees to control the light direction. The defaults are 315° and 45°, respectively.
+The [figure export reference](../../manuals/en/25_api_workflows.md#export-publication-figures-and-reuse-georamp-recipes) lists the map frame, shading and GeoRamp recipe options.
 
-Both map commands frame the grid by default. A projected grid has coordinate ticks on all four sides, rotated northings, a north diagram when the CRS resolves and a metric scale bar. **--crs** identifies the existing grid coordinates and is included in the JSON metadata. Without a CRS label, the footer identifies a local Cartesian grid in metres. **--subtitle** adds map context, and **--source** credits the data. **--no-frame** selects simple plot axes. The corresponding Python options are **crs**, **subtitle**, **source**, **map_frame**, **north_arrow** and **scale_bar**.
-
-Pass **--georamp-recipe** to reuse the palette and stretch from a GeoRamp v1 JSON file.
-
-Magnetogram defaults are classic_geophysics and nT. Profiles share the same axes and use tab10 for line colours. Map defaults are viridis and an empty unit label. Hillshade emphasizes gradients of the supplied grid and changes its display colours. For a gravity map, set units to mGal and use the corresponding gravity grid.
+For a gravity map, use the corresponding gravity grid and set the units to mGal.
 
 The JSON result gives the output path, format, colour or amplitude limits and palette. Pixel dimensions are reported for PNG. Reusing an existing figure filename returns an I/O error. Review axis values, units and colour limits before a figure goes into a report.
 
@@ -374,15 +370,7 @@ Run the saved recipe from the folder containing the NPZ and the colour recipe.
 
 ### Geodetic norths and sheet options
 
-Processing exports the selected raster band with **Export geophysical map sheet** or **Export magnetogram** under **Campaign layouts**. Generated labels follow the TerraWorkbench language setting, which follows the QGIS locale in automatic mode. Python uses **language="en"**, **"es"** or **"pt"**. The CLI uses **--language**. The default for Python and CLI is English. Explicit titles, subtitles and source credits are preserved.
-
-The default orientation fits the largest map frame at the grid's original aspect ratio. **page_orientation** in Python and **--page-orientation** in the CLI accept **auto**, **landscape** and **portrait**. Wide sheets centre the map and its horizontal colour bar as a group between the heading and footer.
-
-A resolved projected CRS gives grid convergence γ (true north to grid north) at the map centre. With IGRF coefficients available and a complete survey date (**survey_date** in Python or **--survey-date** in the CLI, in YYYY-MM-DD), the diagram adds magnetic declination D (true north to magnetic north) at zero ellipsoidal height and shows its modelled annual change. In Processing, **auto** uses a documented acquisition or survey start date from raster metadata or accompanying XML. The Processing and QGIS Graph builder date fields also accept DD/MM/YYYY. Conflicting acquisition dates or blank input leave the Processing sheet without a modelled declination. Manual declination (**declination_deg** or **--declination-deg**) takes precedence. Clockwise angles are positive. **annual_change_deg** or **--annual-change-deg** records the signed annual change for a manual declination. The grid-to-magnetic angle is D − γ, wrapped to [−180°, 180°). The rays are schematic. Geographic sheets show longitude and latitude and label the latitude-dependent scale. An unresolved CRS leaves the local grid arrow and omits the geodetic diagram.
-
-Python **preset="auto"** and CLI **--preset auto** enable the same style inference used in Processing. The data source name is tried first, followed by the supplied title. Within a name, tilt angle takes precedence over other derivative products, such as total gradient amplitude (analytic signal), total horizontal derivative and vertical derivatives. Residuals and the underlying field follow. Continuation keeps the style of the underlying product. A recognised gravity field name gives gravity units at the corresponding derivative order. Explicit units take precedence. When using the CLI, the input filename supplies the product name for inference. **--source** supplies the credit on the sheet.
-
-The Bouguer and residual isostatic anomaly presets use **blue_white_red** and mGal. Bouguer uses the 2nd and 98th percentiles as its automatic limits. The residual isostatic anomaly preset expands its percentile limits symmetrically about zero. These defaults apply without an overriding GeoRamp recipe or explicit limits. **isobouguer** is an alias of **isostasy**. The preset titles are **Bouguer anomaly**, **Residual isostatic anomaly** and, for RMI, **Residual magnetic intensity**. The **free_air** preset uses the Bouguer colour ramp and limits and defaults to the title **Free-air anomaly**.
+For a georeferenced sheet, consult the [map sheet options](../../manuals/en/25_api_workflows.md#geodetic-norths-and-sheet-options) to configure the orientation, north diagram and automatic colour preset.
 
 ## 8. Share GeoRamp palettes and portable recipes
 

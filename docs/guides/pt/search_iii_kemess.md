@@ -152,9 +152,7 @@ No recorte completo de Kemess, o formulário sugere **900 × 3 050 m**. Informe 
 
 A componente removida mostra faixas estreitas paralelas aos voos. No recorte, o RMS é **13,25 nT** e os 96 % centrais vão de **−29,40 a +29,02 nT**. No SW, o RMS é **4,08 nT**. Confira a grade de apoio caso o seletor esteja vazio. Inclui-se a etapa na mesma cadeia ou escolhe-se uma grade publicada para o mesmo banco e SRC. O canal de correção do nivelamento guarda os ajustes por linha. Nesta etapa, usa-se o campo nivelado.
 
-Em um levantamento sintético com espaçamento de 200 m entre linhas e células de 25 m, o par 750 × 2 500 m reduziu o RMS das faixas em 90,0 % e preservou de 91,7 % a 98,4 % do pico verdadeiro dos alvos compactos de 300 a 1 200 m. O lineamento a 4° da direção do voo reteve 76,3 % do pico. Os antigos valores fixos de 100 × 1 000 m reduziram as faixas em apenas 0,2 % nesse espaçamento. Um alvo de 150 m entre linhas de voo chegou à grade de apoio com 34,2 % do pico verdadeiro, o que evidencia o efeito da amostragem transversal.
-
-O trabalho conectado sugere 3,75 vezes o espaçamento medido entre linhas de produção na transversal e 12,5 vezes na longitudinal. Arredonda aos 50 m mais próximos, com mínimo de 50 m. Sem espaçamento medido, sugere 750 m na transversal e 2 500 m na longitudinal. Confira esses valores iniciais com a geometria do levantamento e a componente removida.
+A comparação sintética na [referência de micronivelamento](../../manuals/pt/07_nivelamento_interpolacao.md#micronivelamento) mostra o efeito do tamanho da célula na remoção de faixas e na recuperação dos alvos. Os [critérios de micronivelamento](../../manuals/pt/07_nivelamento_interpolacao.md#micronivelamento) indicam como escolher o tamanho inicial da célula a partir do espaçamento entre linhas.
 
 ![Antes e depois do micronivelamento com RMI da CGG](../images/kemess-comparison-micro.png)
 
@@ -177,7 +175,7 @@ Seleciona-se **ave_diu_igrf_lev_mlev** no banco e abre-se **Ferramentas > Gerar 
 | Arquivo de saída | **Kemess RMI.tif** |
 | Excluir controles | **19130, 19144, 19150, 19153, 19160, 19163, 19170, 19173, 19180, 19183, 19190, 19200, 19210, 19220, 19231, 19242, 19252** |
 
-![RMI final de 50 m](../images/kemess-visual-pt-07-grid-result.png)
+![RMI final de 50 m](../images/kemess-visual-en-07-grid-result.png)
 
 
 O trabalho gera uma grade de **50 m** em **nT** com falhas de cobertura em NoData. Confira célula e distância de corte quando houver valores automáticos. Um recorte sem **transgrad** pode usar PCHIP, com essa diferença registrada.
@@ -212,9 +210,9 @@ O relatório da CGG (GBCR2018-02, página 17) declara um RTP com declinação **
 ![Limites SW na extensão final espectral](../images/kemess-visual-pt-08-stack-sw.png)
 
 
-![RTP em nT](../images/kemess-visual-pt-08-rtp-result.png)
+![RTP em nT](../images/kemess-visual-en-08-rtp-result.png)
 
-![Tilt em graus com escala própria](../images/kemess-visual-pt-08-tilt-result.png)
+![Tilt em graus com escala própria](../images/kemess-visual-en-08-tilt-result.png)
 
 Abra o GeoTIFF intermediário de RTP na pasta da execução, selecione a camada e ative **Sombreamento**. Amplie o mapa para conferir as transições com sombreamento suave.
 
@@ -243,7 +241,7 @@ Em **Importar > Arquivo de grade de levantamento**, abrem-se os GRDs originais. 
 
 ![Seletor de importação com o residual melhorado da CGG](../images/kemess-visual-pt-09-cgg-import.png)
 
-![Grade MAGge_RMI da CGG na extensão de Kemess](../images/kemess-visual-pt-09-cgg-result.png)
+![Grade MAGge_RMI da CGG na extensão de Kemess](../images/kemess-visual-en-09-cgg-result.png)
 
 ![Tilt TerraWorkbench menos Tilt CGG nas três variantes](../images/kemess-comparison-difference.png)
 

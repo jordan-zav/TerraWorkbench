@@ -2,10 +2,31 @@
 
 from pathlib import Path
 
+import pytest
+
 from scripts.check_manual import check, localized_link_errors
-from scripts.package_plugin import package_files
+from scripts.package_plugin import RUNTIME_DOC_FILES, package_files
+from scripts.public_files import read_manifest
+from ui._paths import potential_fields_reference_path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.mark.parametrize("locale", ("en", "es", "pt"))
+def test_potential_fields_reference_exists_by_locale(locale):
+    path = potential_fields_reference_path(locale)
+
+    assert path == ROOT / "docs" / "handbook" / locale / "potential_fields_reference.md"
+    assert path.is_file(), path
+
+
+@pytest.mark.parametrize("locale", ("en", "es", "pt"))
+def test_potential_fields_reference_is_listed_for_packaging(locale):
+    path = potential_fields_reference_path(locale)
+    relative = path.relative_to(ROOT).as_posix()
+
+    assert relative in RUNTIME_DOC_FILES
+    assert relative in read_manifest(ROOT)
 
 
 def test_svg_integrity_is_portable_and_binary_integrity_remains_exact(tmp_path):
@@ -28,6 +49,38 @@ def test_manual_covers_current_source_and_has_no_broken_links():
     assert result["numbered_figures"] == 21
     assert result["local_links_checked"] > 300
     assert not result["errors"], result["errors"]
+
+
+@pytest.mark.parametrize("locale", ("es", "pt"))
+def test_localized_api_keeps_editorial_notes_and_links_to_canonical_signatures(locale):
+    import json
+
+    from scripts.build_manual_reference import clean
+    from scripts.check_documentation import local_references, markdown_anchors
+    from scripts.documentation_layout import API, API_SOURCE_LOCALE
+
+    canonical_name = f"{API_SOURCE_LOCALE}.md"
+    canonical = (API / canonical_name).read_text(encoding="utf-8")
+    localized = (API / f"{locale}.md").read_text(encoding="utf-8")
+    notes = json.loads((API / "notes" / f"{locale}.json").read_text(encoding="utf-8"))
+
+    assert all(clean(note) in localized for note in notes.values())
+    assert not any(line.startswith("    ") for line in localized.splitlines())
+    links = set(local_references(localized))
+    anchors = markdown_anchors(canonical)
+    assert (canonical_name, "") in links
+    for name in notes:
+        module = name.split(".", 1)[0]
+        assert (canonical_name, module) in links
+        assert module in anchors
+    inventory = json.loads((API / "core_inventory.json").read_text(encoding="utf-8"))
+    signatures = {
+        "    " + clean(item["signature"])
+        for module in inventory["modules"]
+        for item in module["definitions"]
+    }
+    assert signatures
+    assert signatures <= set(canonical.splitlines())
 
 
 def test_only_the_language_switcher_can_link_to_other_manual_locales():

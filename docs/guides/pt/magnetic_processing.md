@@ -24,7 +24,7 @@ As capturas mostram a interface usada no exemplo. Siga os nomes de controles e c
 
    ![4. Processamento magnético com uma receita](../images/pt-step-level.png)
 
-5. Adicione **Interpolar todo o levantamento** e depois **Micronivelamento direcional**. Selecione a **Grade de apoio** e confira o azimute das linhas. O trabalho conectado sugere 3,75 vezes o espaçamento medido entre linhas de produção na transversal e 12,5 vezes na longitudinal. Arredonda aos 50 m mais próximos, com mínimo de 50 m. Sem espaçamento medido, sugere 750 m na transversal e 2 500 m na longitudinal. Confira esses valores iniciais com a geometria do levantamento e a componente removida.
+5. Adicionar **Interpolar todo o levantamento** e depois **Micronivelamento direcional**. Selecionar a **Grade de apoio** e verificar o azimute das linhas. Os [critérios de micronivelamento](../../manuals/pt/07_nivelamento_interpolacao.md#micronivelamento) indicam como escolher o tamanho inicial da célula a partir do espaçamento entre linhas.
 
    ![5. Processamento magnético com uma receita](../images/pt-step-microlevel.png)
 
@@ -44,12 +44,12 @@ O Fluxo de trabalho TerraWorkbench nomeia os produtos **base > filtro > filtro**
 
 ## Suscetibilidade magnética aparente (SI)
 
-Modelo de camada induzida finita: chi(k)=2 exp(k h) T_RTP(k)/[F (1-exp(-k t))], k em rad/m, F em nT, t=1 m por padrão. Para RTP use inclinação 90 e declinação 0; para TMI, informam-se os ângulos relativos ao norte de quadrícula para a RTP interna. Saída SI de contraste com média zero. Use para uma camada plana conhecida; remanência, espessura incerta e inclinações baixas enviesam o resultado. Os ganhos RTP e descendente são limitados separadamente. Blakely (1995), Potential Theory in Gravity and Magnetic Applications.
+Usar uma grade reduzida ao polo ou informar os ângulos do campo para a redução interna da intensidade magnética total. Definir a espessura da camada e a altura do sensor antes de estimar a [suscetibilidade aparente](../../manuals/pt/10_magnetometria.md#suscetibilidade-magnética-aparente-si).
 
 ## Decorrugação (faixas das linhas de voo)
 
-H=1-B_HP(k) C(delta), com C=cos(pi delta/(2 w))^2 dentro da semilargura angular w em torno da normal ao voo e zero fora. O azimute é medido no sentido horário a partir do norte de quadrícula. Suprime faixas de aquisição de comprimento de onda curto paralelas ao voo. Revise a componente removida: feições geológicas paralelas também podem ser perdidas.
+Informar o azimute das linhas de voo, aplicar a [decorrugação](../../manuals/pt/10_magnetometria.md#decorrugação-faixas-das-linhas-de-voo) e verificar se a componente removida contém feições geológicas alinhadas com elas.
 
 ## Filtro casado (camada rasa / profunda)
 
-P_j=A_j exp(-2 k h_j); H_j=P_j/(P_rasa+P_profunda). Ajusta potências positivas ao espectro radial. Profundidades zero solicitam ajustes lineares do logaritmo da potência nos terços alto e baixo; revise estas profundidades estatísticas antes de interpretar. Separa regional e residual de conjuntos independentes. Sobreposição espectral e geologia correlacionada impedem separação exata. Spector e Grant (1970), doi:10.1190/1.1440092; Syberg (1972), doi:10.1111/j.1365-2478.1972.tb00619.x.
+Aplicar o [filtro casado](../../manuals/pt/10_magnetometria.md#filtro-casado-camada-rasa--profunda) à grade magnética, revisar as profundidades ajustadas e comparar as saídas rasa e profunda.

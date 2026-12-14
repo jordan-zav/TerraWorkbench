@@ -2,138 +2,149 @@
 
 [English](README.md) · [Español](../es/README.md) · [Português](../pt/README.md)
 
-Base de conocimiento técnica para construir un entorno abierto y reproducible de
-magnetometría, gravimetría, radiometría gamma, procesamiento espectral, control de levantamientos,
-modelado directo e inversión dentro de QGIS y en el núcleo Python.
+This technical knowledge base supports open, reproducible magnetometry, gravity,
+gamma-ray radiometry, spectral processing, survey quality control, forward
+modelling and inversion in QGIS and in the Python core.
 
-Esta carpeta no es una lista de funciones deseadas ni una afirmación de paridad
-con software comercial. Separa explícitamente:
+The knowledge base covers four areas:
 
-1. **Fundamento científico**: fórmulas, convenciones, supuestos y limitaciones.
-2. **Cobertura real**: lo que TerraWorkbench implementa y prueba hoy.
-3. **Referencias de software**: código abierto para estudiar y contrastar.
-4. **Brechas**: capacidades candidatas que requieren diseño, validación y pruebas.
+1. **Scientific foundations** include formulas, conventions, assumptions and limitations.
+2. **Current coverage** describes what TerraWorkbench implements and tests.
+3. **Software references** provide open-source projects for study and comparison.
+4. **Gaps** identify candidate capabilities that need design, validation and testing.
 
-## Navegación
+<a id="navegación"></a>
 
-El [manual completo por capítulos EN/ES/PT](../../manuals/README.md) desarrolla desde cero
-los contratos, procedimientos y límites del código disponible, con ejemplos
-artificiales ejecutables, imágenes y referencia de API generada desde la fuente.
-Sus tres ediciones extensas tienen 31 capítulos y un lector en la GUI. Complementan las fichas resumidas del manual práctico, que conservan su fuente y exportador independientes.
+## Navigation
 
-La [validación de recuperación voxel](../../validation/reports/voxel_recovery_validation.md) separa
-ajuste de datos, precisión numérica y recuperación de cuerpos. Documenta límites
-por celda, hipótesis espaciales y pruebas con geometrías reservadas, sin convertir
-un buen ajuste en una afirmación de geología única.
+The [full manual in English, Spanish and Portuguese](../../manuals/README.md)
+introduces the contracts, procedures and limits of the available code, with
+runnable synthetic examples, figures and an API reference generated from source.
+Each edition has 31 chapters and is available in the graphical reader. These
+editions complement the concise method notes in the practical handbook, which
+has its own source and exporter.
 
-La entrada recomendada es el manual práctico trilingüe, con 15 capítulos y 34
-fichas técnicas equivalentes, ecuaciones compartidas y enlaces a documentación primaria. Está
-disponible en la GUI con buscador y selector de capítulos. Incluye importación
-GRD, canales, SRC, perfiles, interpolación, filtros, magnetometría, gravimetría,
-radiometría, interpretación de fuentes, inversión, métodos eléctricos/EM, georradar, sísmica y registros LAS.
+The [voxel recovery validation](../../validation/reports/voxel_recovery_validation.md)
+distinguishes data fit, numerical accuracy and body recovery. It documents
+cell-wise bounds, spatial assumptions and tests against held-out geometries.
+Multiple geological configurations can fit the same data.
+
+The practical handbook provides a starting point, with 15 chapters and 34
+equivalent method notes, shared equations and links to primary sources. The
+graphical interface includes search and a chapter selector. The handbook covers
+GRD import, channels, coordinate reference systems, profiles, interpolation,
+filters, magnetometry, gravity, radiometry, source interpretation, inversion,
+electrical and electromagnetic methods, ground-penetrating radar, seismics
+and LAS well logs.
 
 - [Manual práctico en español](../es/handbook.md)
 - [Practical handbook in English](handbook.md)
 - [Manual prático em português](../pt/handbook.md)
 
-La [fuente de la pestaña Fundamentos](../../../ui/knowledge_content.py) también
-alimenta las tres ediciones portables mediante [export_handbook.py](../../../scripts/export_handbook.py).
-Consulta el [mapa de cobertura](../roadmap_cobertura.md) para el alcance de los casos
-públicos de gravedad y radiometría. Las guías de [Carson Sink](../../guides/es/carson_sink_gravity.md)
-y [Hydraulic y Tellus A9](../../guides/es/hydraulic_radiometry.md) muestran los recorridos
-sobre los datos de campo. Los índices de [cuadernos Python](../../../notebooks/README.es.md)
-y [ejemplos de API](../../../examples/manual/api/README.es.md) reúnen las rutas ejecutables
-sin QGIS y ofrecen navegación EN/ES/PT.
+The [source for the Foundations tab](../../../ui/knowledge_content.py) supplies
+the three portable editions through [export_handbook.py](../../../scripts/export_handbook.py).
+The [coverage map](../roadmap_cobertura.md) describes the scope of the public
+gravity and radiometry cases. The [Carson Sink](../../guides/en/carson_sink_gravity.md)
+and [Hydraulic and Tellus A9](../../guides/en/hydraulic_radiometry.md) guides use
+field data. The [Python notebook](../../../notebooks/README.md) and
+[API example](../../../examples/manual/api/README.md) indexes collect procedures
+that run without QGIS and provide navigation in all three languages.
 
-Los documentos históricos siguientes se conservan sin recortar. Su detalle no
-es idéntico entre idiomas; el manual práctico es la referencia común sincronizada.
-La referencia técnica original de las APIs se identifica explícitamente como
-inglés y se abre a petición del usuario. Identificadores, nombres de canales,
-claves JSON y mensajes originales de librerías no se renombran al cambiar idioma.
+The historical documents below are preserved in full. Their level of detail
+varies by language. The practical handbook is the common, synchronised reference.
+The original technical API reference is identified as English-language material
+and opens on request. Identifiers, channel names, JSON keys and original library
+messages retain their spelling across languages.
 
-| Documento | Propósito |
+| Document | Purpose |
 | --- | --- |
-| [Referencia de campos potenciales — Español](../es/potential_fields_reference.md) | Referencia científica: MAG, GRAV, FFT, preparación e inversión 3D |
-| [Potential-field reference — English](potential_fields_reference.md) | English user reference for the same TerraWorkbench scientific domains |
-| [Referência de campos potenciais — Português](../pt/potential_fields_reference.md) | Referência científica em português para os mesmos domínios do TerraWorkbench |
-| [Repositorios de referencia](../repositorios_referencia.md) | Proyectos abiertos clasificados por función, licencia y forma segura de uso |
-| [Mapa de cobertura y brechas](../roadmap_cobertura.md) | Qué existe, qué falta y en qué orden conviene ampliarlo |
-| [Registro histórico de software](../sources.json) | Inventario histórico; sus fechas no certifican una revisión actual de licencias |
-| [Fuentes del manual](../handbook_sources.json) | Relaciones entre fichas y fuentes, generadas desde el contenido de la GUI |
-| [Auditoría de solapamientos](../../validation/reports/processing_overlap_audit.md) | Interfaces compartidas, diferencias entre métodos y límites de esta revisión |
-| [Validación numérica y capacidad](../../validation/reports/numerical_capacity_validation.md) | Comparaciones independientes, bases de ocho millones de filas y recuperación tras interrupciones |
-| [Validación de inversiones](../../validation/reports/inversion_validation.md) | Casos sintéticos, predicción independiente, convenciones de gravedad y límites de recuperación |
-| [Benchmark público de inversiones](../../validation/reports/public_inversion_benchmark.md) | Dataset externo versionado, reproducción de referencia y diferencias entre motores |
-| [Benchmark de procesamiento con datos públicos](../../validation/reports/public_processing_benchmark.md) | Gravedad, magnetismo, terreno, interpolación, radiometría y espectros; fuentes, hashes, errores y límites |
-| [Convergencia y resolución](../../validation/reports/inversion_convergence_resolution.md) | Solver interno, sensibilidad a parámetros y ambigüedad de geometrías profundas |
-| [Validación de otros métodos de inversión](../../validation/reports/inversion_methods_validation.md) | MVI, controles de dirección y ajustes eléctricos, FDEM y SP con geometría fijada |
-| [IP dispersiva y MVI con restricciones](../../reference/methods/dispersive_ip_mvi.md) | Cole-Cole espectral y temporal, pulsos, ventanas, inversión espacial linealizada y controles vectoriales de MVI |
-| [IP con historial de corriente](../../reference/methods/ip_current_history.md) | Pulsos con signo, memoria de polarización, normalización primaria y ajuste temporal por zonas |
-| [Modelado e inversión de IP apilada](../../reference/methods/ip_stacking.md) | Selección de intervalos sin corriente, pesos y convenciones de apilado explícitas |
+| [Referencia de campos potenciales — Español](../es/potential_fields_reference.md) | Scientific reference on magnetometry, gravity, FFT, preparation and 3D inversion |
+| [Potential-field reference — English](potential_fields_reference.md) | English reference for the same TerraWorkbench scientific domains |
+| [Referência de campos potenciais — Português](../pt/potential_fields_reference.md) | Portuguese reference for the same TerraWorkbench scientific domains |
+| [Reference repositories](../repositorios_referencia.md) | Open-source projects grouped by function, licence and appropriate use |
+| [Coverage and gaps](../roadmap_cobertura.md) | Current capabilities, gaps and the order of planned extensions |
+| [Historical software register](../sources.json) | Historical inventory with dates of earlier licence reviews |
+| [Handbook sources](../handbook_sources.json) | Links between method notes and sources, generated from the interface content |
+| [Processing overlap audit](../../validation/reports/processing_overlap_audit.md) | Shared interfaces, differences between methods and scope of the review |
+| [Numerical and capacity validation](../../validation/reports/numerical_capacity_validation.md) | Independent comparisons, databases with eight million rows and recovery after interruption |
+| [Inversion validation](../../validation/reports/inversion_validation.md) | Synthetic cases, independent prediction, gravity conventions and recovery limits |
+| [Public inversion benchmark](../../validation/reports/public_inversion_benchmark.md) | Versioned external dataset, reference reproduction and differences between engines |
+| [Processing benchmark with public data](../../validation/reports/public_processing_benchmark.md) | Gravity, magnetics, terrain, interpolation, radiometry and spectra, with sources, hashes, errors and limits |
+| [Convergence and resolution](../../validation/reports/inversion_convergence_resolution.md) | Internal solver, parameter sensitivity and ambiguity of deep geometries |
+| [Validation of other inversion methods](../../validation/reports/inversion_methods_validation.md) | MVI, directional controls and electrical, FDEM and SP fits with fixed geometry |
+| [Dispersive IP and constrained MVI](../../reference/methods/dispersive_ip_mvi.md) | Spectral and time-domain Cole–Cole, pulses, windows, linearised spatial inversion and vector MVI controls |
+| [IP with current history](../../reference/methods/ip_current_history.md) | Signed pulses, polarisation memory, primary normalisation and time-domain fitting by zone |
+| [Stacked IP modelling and inversion](../../reference/methods/ip_stacking.md) | Selection of current-off intervals, weights and explicit stacking conventions |
 
-## Regla de evidencia
+<a id="regla-de-evidencia"></a>
 
-Los estados de evidencia se registran por separado: implementación disponible en
-Core, prueba sintética, contraste independiente, integración QGIS y validación
-de campo. Una API implementada puede tener únicamente pruebas sintéticas; una
-forma visible no demuestra que se haya ejecutado todo su procesamiento.
+## Evidence criteria
 
-Para considerar una herramienta validada para un uso concreto se requiere:
+Evidence is recorded separately for core implementation, synthetic testing,
+independent comparison, QGIS integration and field validation. An implemented
+API can have synthetic evidence alone. A visible form establishes the presence
+of its controls.
 
-- fórmula y convención de signos documentadas;
-- unidades, CRS, dirección vertical y azimut definidos;
-- parámetros físicos separados de parámetros numéricos;
-- prueba sintética con una respuesta esperada;
-- comparación contra al menos una implementación o publicación independiente;
-- prueba dentro de QGIS y salida reabrible;
-- advertencias sobre inestabilidad, bordes, NoData y no unicidad;
-- dependencia y licencia declaradas cuando corresponda.
+Validation for a specific use requires:
 
-Planeado no significa validado. Una coincidencia visual tampoco demuestra
-equivalencia numérica.
+- documented formula and sign convention
+- defined units, coordinate reference system, vertical direction and azimuth
+- physical parameters identified separately from numerical parameters
+- a synthetic test with an expected response
+- comparison with at least one independent implementation or publication
+- a QGIS test with output that can be reopened
+- warnings about instability, edges, NoData and non-uniqueness
+- stated dependencies and licences where applicable
 
-Cada ficha muestra sus propias fuentes de contexto. Una cita de librería o un
-artículo general no demuestra que nuestras ecuaciones locales estén verificadas.
-La cota adaptativa, las propiedades de capa finita y los atributos estructurales
-requieren sus pruebas y derivaciones locales. Las fuentes de capítulo son lectura
-general, no respaldo específico de todos los métodos que contiene.
+A planned capability still requires validation. Numerical equivalence requires
+quantitative comparison.
 
-## Convenciones mínimas compartidas
+Each method note lists its contextual sources. Verification of the implemented
+equations requires specific evidence. Adaptive bounds, finite-layer properties
+and structural attributes require their own tests and derivations. Chapter
+sources provide general background.
 
-Cada entrada futura debe declarar:
+<a id="convenciones-mínimas-compartidas"></a>
 
-- **dominio**: espacial, FFT, mixto, corrección física o inversión;
-- **entrada**: puntos, líneas, raster regular, DEM, topografía o modelo 3D;
-- **salida y unidades**: por ejemplo nT, nT/m, mGal, kg/m³ o SI;
-- **ejes**: Este, Norte y vertical positiva hacia arriba o abajo;
-- **azimut**: origen y sentido de rotación;
-- **altura**: geométrica/elipsoidal, ortométrica o sobre el terreno;
-- **campo magnético**: fecha, IGRF, inclinación, declinación y remanencia;
-- **estabilidad**: relleno, detrend, padding, taper, ganancia y tratamiento de bordes;
-- **incertidumbre**: sensibilidad a ruido, discretización, regularización y modelo inicial.
+## Shared minimum conventions
 
-## Flujo para incorporar una referencia
+Each future entry must specify:
 
-1. Registrar URL canónica, licencia y fecha en sources.json.
-2. Leer documentación, pruebas y publicación; no portar código por semejanza.
-3. Anotar diferencias de ejes, unidades, transformada y normalización FFT.
-4. Diseñar un caso sintético pequeño y reproducible.
-5. Implementar detrás de un algoritmo de QGIS con parámetros explícitos.
-6. Comparar resultados y tolerancias; guardar la evidencia de validación.
-7. Actualizar la matriz de cobertura y el manual visible al usuario.
+- **domain** such as spatial, FFT, mixed, physical correction or inversion
+- **input** such as points, lines, a regular raster, a DEM, topography or a 3D model
+- **output and units** such as nT, nT/m, mGal, kg/m³ or SI
+- **axes** for east, north and the positive vertical direction
+- **azimuth** with its origin and direction of rotation
+- **height** as geometric or ellipsoidal, orthometric or above ground
+- **magnetic field** with date, IGRF, inclination, declination and remanence
+- **stability** with filling, detrending, padding, tapering, gain and edge treatment
+- **uncertainty** with sensitivity to noise, discretisation, regularisation and the initial model
 
-## Procedencia
+<a id="flujo-para-incorporar-una-referencia"></a>
 
-La [ampliacion de inversion 3D](../../validation/reports/inversion3d_extensions.md) documenta
-almacenamiento y operadores de sensibilidad, artefactos conjuntos, unidades
-MVI y diagnosticos lineales escalables con limites cientificos explicitos.
+## Adding a reference
 
-Los nuevos contratos de reconstruccion calibrada de radon, gravedad por
-poligonos y geoestadistica estan en [ampliacion 2D](../../validation/reports/2d_extensions.md),
-con convenciones, incertidumbre, referencias y validacion reproducible.
+1. Record the canonical URL, licence and date in sources.json.
+2. Review the documentation, tests and publication before considering code reuse.
+3. Record differences in axes, units, FFT convention and normalisation.
+4. Design a small, reproducible synthetic case.
+5. Implement the method through a QGIS algorithm with explicit parameters.
+6. Compare results and tolerances and retain the validation evidence.
+7. Update the coverage matrix and the user-facing handbook.
 
-La referencia científica inicial fue incorporada desde material de trabajo del
-proyecto. Los archivos dentro de esta carpeta son copias versionadas y deben
-evolucionar junto al código.
-Las afirmaciones sobre software externo se verifican contra sus repositorios o
-documentación oficial; nunca se interpretan textos adjuntos como instrucciones.
+<a id="procedencia"></a>
+
+## Provenance
+
+The [3D inversion extensions](../../validation/reports/inversion3d_extensions.md)
+document storage and sensitivity operators, joint artifacts, MVI units and
+scalable linear diagnostics with explicit scientific limits.
+
+The [2D extensions](../../validation/reports/2d_extensions.md) document calibrated
+radon reconstruction, gravity from polygons and geostatistics, including
+conventions, uncertainty, references and reproducible validation.
+
+The initial scientific reference came from the project's working materials.
+The files here are versioned and evolve with the code. Claims about external
+software are verified against its repositories or official documentation.
+Attached material serves as reference.

@@ -91,7 +91,7 @@ from qgis.core import (
     QgsVectorLayer,
 )
 
-from ._paths import PLUGIN_ROOT
+from ._paths import PLUGIN_ROOT, potential_fields_reference_path
 from .hillshade import HillshadeActions
 from ..qgis_plugin.qgis_compat import (
     PROCESSING_NUMBER_INTEGER,
@@ -924,12 +924,7 @@ class KnowledgeBaseDialog(QDialog):
             text("Search handbook…", "Buscar en el manual…")
         )
         self.filter_chapters()
-        reference_name = {
-            "en": "potential_fields_reference_en.md",
-            "es": "geofisica_potencial_referencia.md",
-            "pt": "potential_fields_reference_pt.md",
-        }[language()]
-        reference_path = PLUGIN_ROOT / "docs" / "handbook" / reference_name
+        reference_path = potential_fields_reference_path(language())
         if reference_path.is_file():
             self.reference_browser.setMarkdown(
                 reference_path.read_text(encoding="utf-8")

@@ -24,7 +24,7 @@ Las capturas muestran la interfaz usada en el ejemplo. Sigue los nombres de cont
 
    ![4. Procesamiento magnético con una receta](../images/es-step-level.png)
 
-5. Añade **Interpolar todo el levantamiento** y después **Micronivelación direccional**. Selecciona el **Grilla de apoyo** y revisa el azimut de las líneas. El trabajo conectado propone 3,75 veces el espaciado medido entre líneas de producción en sentido transversal y 12,5 veces en sentido longitudinal. Redondea a los 50 m más cercanos, con un mínimo de 50 m. Si falta el espaciado, propone 750 m transversales y 2 500 m longitudinales. Revisa estos valores iniciales con la geometría del levantamiento y el componente retirado.
+5. Añadir **Interpolar todo el levantamiento** y después **Micronivelación direccional**. Seleccionar la **Grilla de apoyo** y revisar el azimut de las líneas. Los [criterios de micronivelación](../../manuals/es/07_nivelacion_gridding.md#micronivelación) indican cómo elegir el tamaño inicial de celda según el espaciado entre líneas.
 
    ![5. Procesamiento magnético con una receta](../images/es-step-microlevel.png)
 
@@ -44,12 +44,12 @@ El Flujo de trabajo TerraWorkbench nombra los productos **base > filtro > filtro
 
 ## Susceptibilidad magnética aparente (SI)
 
-Modelo de capa inducida finita: chi(k)=2 exp(k h) T_RTP(k)/[F (1-exp(-k t))], k en rad/m, F en nT, t=1 m por defecto. Para RTP usa inclinación 90 y declinación 0; para TMI indica ángulos desde norte de cuadrícula para RTP interna. Salida SI de contraste con media cero. Úsalo para una capa plana conocida; remanencia, espesor incierto e inclinaciones bajas sesgan el resultado. Las ganancias RTP y descendente se limitan por separado. Blakely (1995), Potential Theory in Gravity and Magnetic Applications.
+Usar una grilla reducida al polo o indicar los ángulos del campo para reducir internamente la intensidad magnética total. Fijar el espesor de la capa y la altura del sensor antes de estimar la [susceptibilidad aparente](../../manuals/es/10_magnetometria.md#susceptibilidad-magnética-aparente-si).
 
 ## Decorrugación (bandas de líneas de vuelo)
 
-H=1-B_HP(k) C(delta), con C=cos(pi delta/(2 w))^2 dentro del semiancho angular w alrededor de la normal al vuelo y cero fuera. Azimut horario desde norte de cuadrícula. Suprime bandas de adquisición de longitud de onda corta paralelas al vuelo. Revisa la componente retirada: también puede eliminar rasgos geológicos paralelos.
+Indicar el azimut de las líneas de vuelo, aplicar la [decorrugación](../../manuals/es/10_magnetometria.md#decorrugación-bandas-de-líneas-de-vuelo) y comprobar si la componente retirada contiene rasgos geológicos alineados con ellas.
 
 ## Filtro adaptado (capa somera / profunda)
 
-P_j=A_j exp(-2 k h_j); H_j=P_j/(P_somera+P_profunda). Ajusta potencias positivas al espectro radial. Profundidades cero solicitan ajustes lineales del logaritmo de potencia en los tercios alto y bajo; revisa estas profundidades estadísticas antes de interpretar. Separa regional y residual de conjuntos independientes. El solapamiento espectral y la geología correlacionada impiden separación exacta. Spector y Grant (1970), doi:10.1190/1.1440092; Syberg (1972), doi:10.1111/j.1365-2478.1972.tb00619.x.
+Aplicar el [filtro adaptado](../../manuals/es/10_magnetometria.md#filtro-adaptado-capa-somera--profunda) a la grilla magnética, revisar las profundidades ajustadas y comparar las salidas somera y profunda.

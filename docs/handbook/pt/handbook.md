@@ -580,7 +580,7 @@ Contexto do capítulo:
 
 ## Perfis de poço e transformações petrofísicas
 
-Confira mnemônicos LAS, unidades, valores nulos, sentido da profundidade e metadados antes de escolher curvas. Separe profundidade medida e vertical verdadeira. Reamostragem e deslocamentos devem preservar intervalos nulos e ser documentados por curva. Transformações petrofísicas exigem hipóteses da formação, fluidos e calibração. Equações do tipo Archie não corrigem universalmente argilas. Não infira unidades de porosidade apenas pelas magnitudes. Compare curvas transformadas com originais e laboratório independente. Exportar LAS atualizado deve preservar curvas não modificadas e metadados; uma exportação correta não valida o modelo geológico.
+Confira mnemônicos LAS, unidades, valores nulos, sentido da profundidade e metadados antes de escolher curvas. Separe profundidade medida e vertical verdadeira. Reamostragem e deslocamentos devem preservar intervalos nulos e ser documentados por curva. Transformações petrofísicas exigem hipóteses da formação, fluidos e calibração. As equações de resistividade e porosidade para formações limpas não fornecem uma correção universal para argilas. Não infira unidades de porosidade apenas pelas magnitudes. Compare curvas transformadas com originais e laboratório independente. Exportar LAS atualizado deve preservar curvas não modificadas e metadados; uma exportação correta não valida o modelo geológico.
 
 Fontes e alcance: contexto metodológico ou documentação de bibliotecas; estes links não validam de forma independente a implementação local, suas equações ou equivalência numérica. A ficha acima define suas hipóteses e limites reais.
 

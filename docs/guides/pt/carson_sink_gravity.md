@@ -122,8 +122,8 @@ Adicione **Grade** ao trabalho conectado. Use **grid_x** e **grid_y** para retir
 
 Na grade, abra **Ver histórico de processamento** e confira as dependências e a convergência. Na caixa de tarefas, aplique a **Primeira derivada vertical (1VD)** à CBA. Para **Anomalia residual isostática de Airy**, use a CBA como entrada, o MDE de 400 m alinhado à grade de CBA por interpolação bilinear como altura de observação e o MDE 3DEP de 1200 m como regional. Ambos têm cotas ortométricas. Use profundidade de referência do Moho de **25 000 m**, crosta de **2670 kg/m³** e manto de **3070 kg/m³**. Para inspecionar o Moho separadamente, execute **Profundidade do Moho isostático de Airy** sobre o MDE regional com os mesmos parâmetros.
 
-![Primeira derivada vertical da grade conectada de Bouguer completa](../images/carson-visual-pt-05-1vd.png)
-![Residual Airy espacial na grade de Carson Sink](../images/carson-visual-pt-05-airy.png)
+![Primeira derivada vertical da grade conectada de Bouguer completa](../images/carson-visual-en-05-1vd.png)
+![Residual Airy espacial na grade de Carson Sink](../images/carson-visual-05-airy.png)
 
 **Você está no caminho certo se…** O título identifica etapa e densidade. A banda GeoTIFF e o histórico portátil informam **mGal** para CBA e residual Airy, **mGal/m** para 1VD e **m** para profundidade do Moho.
 

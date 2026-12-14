@@ -269,11 +269,11 @@ Las mismas llamadas de API sirven en un cuaderno o script. El ejemplo usa la rec
 
 ### Generar informes y barrer un parámetro
 
-Exporta la ejecución guardada como un HTML autónomo. El informe enlaza los nodos del grafo con sus pasos, permite copiar hashes SHA-256 e incluye las figuras PNG disponibles. Usa **--no-figures** para omitir las vistas previas.
+Exportar la ejecución guardada a HTML. La [referencia de informes y barridos](../../manuals/es/25_api_workflows.md#informes-de-flujos-de-trabajo-y-barridos-de-parámetros) describe las opciones y las salidas.
 
     terraworkbench report WORKFLOW_FOLDER --output gravity-report.html
 
-El barrido reutiliza la receta y la ejecuta para cada valor. Este ejemplo cambia en metros la profundidad al techo del paso response y registra cada resultado y estado en sweep.json. Pasa **--input ARRAYS.npz** si la receta usa matrices externas.
+Probar tres profundidades al techo en el paso de respuesta:
 
     terraworkbench sweep gravity_layer.json --step response --parameter top_depth_m --values "[5,10,20]" --output .
 
@@ -322,13 +322,9 @@ Los tres renderizadores aceptan ambos formatos de entrada. Estos comandos reutil
     terraworkbench render profiles survey-figures.npz --output profiles.svg --title "Traverse profiles" --xlabel "Distance (m)" --ylabel "Amplitude (nT)" --dpi 300
     terraworkbench render map magnetic-grid.json --output magnetic-map.pdf --georamp-recipe signed-colors.json --hillshade --title "Magnetic map" --units nT --dpi 300
 
-En magnetogramas y mapas, --hillshade activa el sombreado. Define --azimuth y --altitude en grados para controlar la dirección de la luz. Sus valores predeterminados son 315° y 45°, respectivamente.
+La [referencia de exportación de figuras](../../manuals/es/25_api_workflows.md#exportar-figuras-y-reutilizar-recetas-georamp) reúne las opciones de marco, sombreado y recetas de GeoRamp.
 
-Por defecto, ambos comandos de mapas añaden un marco con coordenadas en los cuatro lados. Las marcas del eje norte se giran para facilitar la lectura. En una cuadrícula métrica, el marco incluye flecha de norte y barra de escala en metros o kilómetros. **--crs** identifica el sistema de coordenadas de entrada, **--subtitle** añade contexto y **--source** identifica la fuente. Los metadatos JSON incluyen el CRS. Si se omite, el pie indica coordenadas cartesianas locales en metros. **--no-frame** usa ejes sencillos. Los parámetros de Python son **crs**, **subtitle**, **source**, **map_frame**, **north_arrow** y **scale_bar**.
-
-Pasa **--georamp-recipe** para reutilizar la paleta y el estiramiento de un archivo JSON GeoRamp v1.
-
-El magnetograma usa classic_geophysics y nT de forma predeterminada. Los perfiles comparten ejes y usan tab10 para los colores de las líneas. El mapa usa viridis con la etiqueta de unidades vacía. El sombreado realza los gradientes de la grilla suministrada y cambia sus colores de presentación. Para un mapa gravimétrico, indica mGal y usa la grilla de gravedad correspondiente.
+Para un mapa gravimétrico, usar la grilla de gravedad correspondiente e indicar mGal como unidad.
 
 El JSON resultante incluye la ruta, el formato, los límites de color o amplitud y la paleta. En PNG también se indican las dimensiones en píxeles. Reutilizar un nombre de figura existente produce un error de E/S. Revisa ejes, unidades y límites de color antes de incorporar la figura a un informe.
 
@@ -374,17 +370,7 @@ Ejecuta la receta guardada desde la carpeta que contiene el NPZ y la receta de c
 
 ### Nortes geodésicos y opciones de lámina
 
-En **Processing → TerraWorkbench → Diseños de campaña**, **Exportar lámina geofísica** y **Exportar magnetograma** generan PNG, SVG o PDF a partir de una banda de un ráster regular sin rotación. La banda predeterminada es la primera. Los rótulos siguen el idioma de TerraWorkbench y, en modo automático, la configuración regional de QGIS. En Python se usa **language="es"** y en la CLI, **--language es**. Ambos usan inglés de forma predeterminada y conservan los títulos, subtítulos y créditos de fuente suministrados.
-
-**Orientación de página** ofrece **Automática** (valor predeterminado), **Apaisada** y **Vertical**. En Python, **page_orientation** y, en la CLI, **--page-orientation** admiten **auto**, **landscape** y **portrait**. Con el marco cartográfico activo, el modo automático elige la orientación que permite el mapa más grande conservando su proporción original. En mapas anchos, el mapa y la barra de color horizontal se centran como conjunto.
-
-El diagrama distingue el norte verdadero, el norte de cuadrícula y, si hay declinación disponible, el norte magnético. La convergencia γ se calcula en el centro del mapa con un CRS proyectado verificable. En Processing, **Fecha del levantamiento** admite AAAA-MM-DD o DD/MM/AAAA. Su valor predeterminado, **auto**, busca la fecha de adquisición o de inicio del levantamiento en los metadatos y en el XML de origen. Se prioriza una fecha de adquisición única. Si falta, se busca una fecha de inicio única. El cálculo automático omite IGRF si hay varias fechas distintas en el conjunto que tiene prioridad o si falta una fecha válida. Un campo vacío omite la consulta a IGRF. En Python y la CLI se indica una fecha completa con **survey_date** o **--survey-date** en formato AAAA-MM-DD. IGRF evalúa la declinación D a altura elipsoidal cero cuando el modelo está disponible.
-
-La declinación manual (**DECLINATION_DEG**, **declination_deg** o **--declination-deg**) tiene prioridad y se expresa en grados positivos hacia el este. **ANNUAL_CHANGE_DEG**, **annual_change_deg** o **--annual-change-deg** expresa la variación anual manual en grados por año con signo. El ángulo desde el norte de cuadrícula hasta el norte magnético es D − γ. Los rayos se dibujan de forma esquemática. En coordenadas geográficas, la escala varía con la latitud y se omite la barra de escala métrica.
-
-En Processing la selección del preajuste es automática. En Python se activa con **preset="auto"** y en la CLI, con **--preset auto**. Se intenta identificar el producto por el nombre de origen y después por el título. El ángulo de inclinación de la señal (tilt) tiene prioridad sobre la señal analítica, el gradiente horizontal y las derivadas verticales, seguidos por la anomalía residual y el campo de origen. La continuación conserva el estilo del producto de origen. Las derivadas gravimétricas usan unidades acordes con su orden cuando se identifica el campo. Las unidades explícitas tienen prioridad. En la CLI, el nombre del archivo de entrada identifica el producto para la selección automática. **--source** indica el crédito de la lámina.
-
-Los preajustes **bouguer** e **isostasy** usan la paleta **blue_white_red** y unidades de mGal. **bouguer** toma por defecto los percentiles 2 y 98. **isostasy**, cuyo alias es **isobouguer**, amplía esos límites para que sean simétricos respecto de cero. Los títulos predeterminados son **Anomalía de Bouguer**, **Anomalía isostática residual** e **Intensidad magnética residual** para **rmi**. El preajuste **free_air** usa la rampa y los límites de Bouguer y su título predeterminado es **Anomalía de aire libre**.
+Para una lámina georreferenciada, consultar las [opciones de lámina](../../manuals/es/25_api_workflows.md#nortes-geodésicos-y-opciones-de-lámina) para configurar la orientación, el diagrama de nortes y el preajuste automático de color.
 
 ## 8. Compartir paletas y recetas portables de GeoRamp
 

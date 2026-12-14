@@ -35,7 +35,7 @@ Para uma instalação mais ampla, escolha o extra all.
 
 Execute **terraworkbench** para conferir a versão, os comandos e o estado dos motores. **ok** indica que os módulos foram encontrados e **-** indica que faltam. Execute o cálculo para verificar que o motor carrega e funciona. **terraworkbench info** gera JSON com a API e o catálogo de operações. Para verificar a receita, use **terraworkbench validate** em vez de um subcomando **check**.
 
-O roteiro completo, incluindo os grafos e as opções de prancha, usa o código-fonte do TerraWorkbench 1.4.2. O wheel 1.2.0.post1 oferece a tela inicial, importação, validação e inversão autônoma. A execução conectada por mínima curvatura, a reprodução do mapa ternário e a anexação de arquivos estão disponíveis a partir da série 1.3. Mantenha as dependências instaladas acima. Trabalhe em uma pasta gravável, adicione a cópia ao caminho de busca de módulos Python e substitua cada comando **terraworkbench** abaixo por **python -m terraworkbench_core**. Confira o local importado com **python -c "import terraworkbench_core; print(terraworkbench_core.__file__)"**.
+O roteiro completo, incluindo os grafos e as opções de prancha, usa o código-fonte do TerraWorkbench 1.4.3. O wheel 1.2.0.post1 oferece a tela inicial, importação, validação e inversão autônoma. A execução conectada por mínima curvatura, a reprodução do mapa ternário e a anexação de arquivos estão disponíveis a partir da série 1.3. Mantenha as dependências instaladas acima. Trabalhe em uma pasta gravável, adicione a cópia ao caminho de busca de módulos Python e substitua cada comando **terraworkbench** abaixo por **python -m terraworkbench_core**. Confira o local importado com **python -c "import terraworkbench_core; print(terraworkbench_core.__file__)"**.
 
 Para executar apenas a gravidade com PyPI 1.2.0.post1, siga as etapas 2–4 e grave somente a receita gravimétrica. Em **gravity-steps.json**, altere **method** para **idw**, troque **blanking_distance** por **search_radius** com 125 e adicione **neighbours** com 8. Em **pin_recipes.py**, use **("gravity",)** como lista de receitas e execute somente os comandos de gravidade da etapa 3. A tela inicial informa a versão do núcleo. Use **python -m pip show terraworkbench** para verificar a versão da distribuição.
 
@@ -270,11 +270,11 @@ As mesmas chamadas da API funcionam em um notebook ou script. O exemplo usa a re
 
 ### Gerar relatórios e variar um parâmetro
 
-Exporte a execução salva como um HTML autônomo. O relatório vincula os nós do grafo às etapas, permite copiar hashes SHA-256 e incorpora as figuras PNG disponíveis. Os rótulos do relatório HTML são gerados em inglês. Use **--no-figures** para omitir as prévias.
+Exportar a execução salva em HTML. A [referência de relatórios e varreduras](../../manuals/pt/25_api_fluxos.md#relatórios-de-fluxos-e-varreduras-de-parâmetros) descreve as opções e as saídas.
 
     terraworkbench report WORKFLOW_FOLDER --output gravity-report.html
 
-A varredura reutiliza a receita e executa uma vez para cada valor. Este exemplo varia a profundidade ao topo em metros na etapa response e registra cada resultado e estado em sweep.json. Passe **--input ARRAYS.npz** se a receita usa matrizes externas.
+Testar três profundidades ao topo na etapa de resposta:
 
     terraworkbench sweep gravity_layer.json --step response --parameter top_depth_m --values "[5,10,20]" --output .
 
@@ -323,13 +323,9 @@ Os três renderizadores aceitam ambos os formatos de entrada. Estes comandos reu
     terraworkbench render profiles survey-figures.npz --output profiles.svg --title "Traverse profiles" --xlabel "Distance (m)" --ylabel "Amplitude (nT)" --dpi 300
     terraworkbench render map magnetic-grid.json --output magnetic-map.pdf --georamp-recipe signed-colors.json --hillshade --title "Magnetic map" --units nT --dpi 300
 
-Em magnetogramas e mapas, --hillshade ativa o relevo sombreado. Defina --azimuth e --altitude em graus para controlar a direção da luz. Os valores padrão são 315° e 45°, respectivamente.
+A [referência de exportação de figuras](../../manuals/pt/25_api_fluxos.md#exportar-figuras-e-reutilizar-receitas-georamp) reúne as opções de moldura, relevo sombreado e receitas do GeoRamp.
 
-Os dois comandos de mapa usam uma moldura com coordenadas nos quatro lados. Em coordenadas projetadas, os eixos conservam a unidade horizontal do SRC e a escala gráfica é apresentada em metros ou quilômetros. Use **--crs** para identificar as coordenadas projetadas existentes, **--subtitle** para contextualizar o mapa e **--source** para indicar a fonte. Os metadados JSON incluem o CRS. Quando omitido, o rodapé identifica uma grade cartesiana local em metros. **--no-frame** usa eixos simples. Em Python, use **crs**, **subtitle**, **source**, **map_frame**, **north_arrow** e **scale_bar**.
-
-Passe **--georamp-recipe** para reutilizar a paleta e o realce de um arquivo JSON GeoRamp v1.
-
-Sem predefinição de produto, o magnetograma usa classic_geophysics e nT por padrão. Os perfis compartilham os eixos e usam tab10 para as cores das linhas. Nas mesmas condições, o mapa usa viridis e deixa o rótulo da unidade em branco. O relevo sombreado realça gradientes na grade fornecida e altera as cores de exibição. Para um mapa gravimétrico, indique mGal e use a grade de gravidade correspondente.
+Para um mapa gravimétrico, usar a grade de gravidade correspondente e indicar mGal como unidade.
 
 O JSON de resultado contém o caminho de saída, o formato, os limites de cor ou amplitude e a paleta. Em PNG, também são fornecidas as dimensões em pixels. Reutilizar o nome de uma figura existente resulta em erro de E/S. Confira os eixos, as unidades e os limites de cor antes de usar a figura em um relatório.
 
@@ -375,15 +371,7 @@ Execute a receita salva a partir da pasta que contém o NPZ e a receita de cores
 
 ### Nortes geodésicos e opções de prancha
 
-O Processamento do QGIS exporta a banda selecionada do raster com **Exportar prancha geofísica** ou **Exportar magnetograma**, em **Layouts de campanha**. Os rótulos gerados seguem o idioma do TerraWorkbench, que em modo automático segue a configuração regional do QGIS. Em Python são aceitos **language="en"**, **"es"** e **"pt"**. A CLI usa **--language**. Em Python e na CLI o padrão é inglês. Títulos, subtítulos e créditos de fonte explícitos são preservados.
-
-A orientação automática escolhe o formato de página que oferece a maior área útil de mapa, preservando as proporções da grade. **page_orientation** em Python e **--page-orientation** na CLI aceitam **auto**, **landscape** e **portrait**. Em mapas largos, o mapa e a barra de cores horizontal são centralizados como conjunto entre o cabeçalho e o rodapé.
-
-Com um SRC projetado reconhecido e pyproj disponível, calcula-se a convergência meridiana γ no centro do mapa. A estrela indica o norte verdadeiro e NQ indica o norte de quadrícula. Uma data de levantamento completa, informada com **survey_date** ou **--survey-date** no formato AAAA-MM-DD, acrescenta a declinação magnética D do IGRF à altura elipsoidal zero quando o modelo está disponível. No Processamento, o padrão **auto** procura uma data completa de aquisição e, na falta dela, a data de início do levantamento. A busca abrange os metadados do raster e os arquivos XML auxiliares lidos com defusedxml. Datas conflitantes da mesma categoria deixam a declinação do IGRF indisponível. O campo manual aceita AAAA-MM-DD ou DD/MM/AAAA. Com o campo vazio, usa-se apenas a declinação manual, se fornecida. A declinação manual (**declination_deg** ou **--declination-deg**) tem prioridade. A declinação e a convergência são positivas a leste do norte verdadeiro. **annual_change_deg** ou **--annual-change-deg** indica a variação anual com sinal para um valor manual. O diagrama mostra o ângulo D − γ do norte de quadrícula ao norte magnético. Seus raios são esquemáticos. Em coordenadas geográficas, a prancha identifica a unidade angular dos eixos e omite a escala métrica e o diagrama. Para coordenadas locais ou um SRC não reconhecido, a moldura assume metros e usa uma seta de norte simples.
-
-Com **preset="auto"** (CLI **--preset auto**), o renderizador examina primeiro o nome da origem e depois o título fornecido. Dentro de cada nome, o ângulo de inclinação (tilt) tem prioridade sobre as derivadas (sinal analítico, gradiente horizontal, derivadas verticais), seguidas pelos resíduos e pelo campo de base. A continuação preserva o estilo do produto subjacente. As derivadas gravimétricas preservam as unidades de gravidade conforme a ordem da derivada quando o nome identifica o campo. Unidades explícitas têm prioridade. Na CLI, o nome do arquivo de entrada identifica o produto para a seleção automática. **--source** fornece o crédito na prancha.
-
-As predefinições **bouguer** e **isostasy** usam a paleta **blue_white_red** e mGal. Ambas partem dos percentis 2 e 98. **isostasy** simetriza o intervalo em torno de zero na ausência de limites explícitos. Em **bouguer**, a simetria pode ser solicitada com **symmetric_zero=True** em Python ou **--symmetric-zero** na CLI. **isobouguer** é um alias de **isostasy**. Os títulos padrão distinguem **Anomalia de Bouguer** e **Anomalia isostática residual**. RMI usa **Intensidade magnética residual**. A predefinição **free_air** usa a paleta e os limites de Bouguer e o título padrão é **Anomalia de ar livre**.
+Para uma prancha georreferenciada, consultar as [opções de prancha](../../manuals/pt/25_api_fluxos.md#nortes-geodésicos-e-opções-de-prancha) para configurar a orientação, o diagrama de nortes e a predefinição automática de cores.
 
 ## 8. Compartilhar paletas e receitas portáveis do GeoRamp
 

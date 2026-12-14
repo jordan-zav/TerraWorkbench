@@ -9,6 +9,7 @@ DOCS = ROOT / "docs"
 MANUALS = DOCS / "manuals"
 META = MANUALS / "_meta"
 API = DOCS / "reference/api"
+API_SOURCE_LOCALE = "en"
 LOCALES = ("es", "en", "pt")
 
 

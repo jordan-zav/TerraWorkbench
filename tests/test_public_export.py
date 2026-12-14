@@ -31,7 +31,7 @@ def test_plugin_keeps_runtime_index_and_public_export_keeps_provenance(tmp_path)
     assert excluded <= set(files)
     for relative in excluded:
         assert (tmp_path / "public" / relative).read_bytes() == (ROOT / relative).read_bytes()
-    assert not any(p.startswith(("docs/development/", "docs/_para_borrar/")) for p in files)
+    assert not any(p.startswith("docs/development/") or "_para_borrar" in p.split("/") for p in files)
     destinations = runtime_public_links(tmp_path / "public")
     guide = "docs/guides/en/gravity_workflow.md"
     assert guide in included and guide not in destinations
@@ -39,7 +39,7 @@ def test_plugin_keeps_runtime_index_and_public_export_keeps_provenance(tmp_path)
         "https://raw.githubusercontent.com/"
     )
     assert destinations["docs/reference/catalogues/en/qgis.md"] == (
-        "https://github.com/jordan-zav/TerraWorkbench/blob/v1.4.2/docs/reference/catalogues/en/qgis.md"
+        "https://github.com/jordan-zav/TerraWorkbench/blob/v1.4.3/docs/reference/catalogues/en/qgis.md"
     )
     for relative, url in destinations.items():
         parsed = urlsplit(url)
@@ -136,6 +136,7 @@ def test_public_export_resolves_imports_and_retains_confirmed_tellus(tmp_path):
     "reproducibility/esi-replay-v1/README.md", "reproducibility/esi-replay-v2/README.md",
     "scripts/validate_hydraulic_backend.py", "scripts/validate_hydraulic_connected.py",
     "docs/development/private-handover.md",
+    "_para_borrar/docs_para_borrar_20261214/development/repository_structure.md",
     "docs/_para_borrar/development/repository_structure.md",
 ])
 def test_manifest_refuses_forbidden_paths_even_if_added_by_accident(tmp_path, entry):

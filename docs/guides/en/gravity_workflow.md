@@ -6,7 +6,7 @@ The Bouguer and residual isostatic anomaly presets use **blue_white_red** and mG
 
 For the **public absolute gravity exercise**, [download southern-africa-gravity.csv.xz](https://github.com/fatiando-data/southern-africa-gravity/releases/download/v1/southern-africa-gravity.csv.xz), decompress it, and open the CSV in **Survey databases → Import → Text, CSV, XYZ or TSV**. Check the [coordinates and fields](../../datasets/en/southern_africa_gravity.md) before starting the normal gravity step. For raw CG-5 occupations, use the [separate Carson Sink walkthrough](carson_sink_gravity.md).
 
-> **Land gravity validated with field data** · Carson Sink CG-5 was replayed from meter readings through a 19-day multibase network and complete Bouguer anomaly. Station CBA RMSE was 0.44 mGal against the published reduction. Bushveld tested regional reduction from absolute gravity. The coastal and marine reduction was tested from published free-air anomaly to complete Bouguer and a minimum-curvature grid at Monterey Bay, using 254 land and water samples from the IGPP v33 and SRTM15+ products. A separate controlled boat example covers motion correction. [IGPP v33](https://www.generic-mapping-tools.org/remote-datasets/earth-faa.html).
+> See the [field validation in chapter 11](../../manuals/en/11_gravimetry.md#11-land-gravity-networks-and-2d-models) for the Carson Sink reduction and the land and coastal comparisons.
 >
 > **Raw airborne reduction in development** · The Harlan (1968) Eötvös term is available and was checked against the delivered QUEST motion correction (0.205 mGal RMSE). Full reduction from raw AIRGrav accelerations remains in development.
 
@@ -61,7 +61,7 @@ Import the [10-reading example without a tide channel](../../../sample_data/synt
 
 The tide channel holds the contribution to downward gravity in mGal. The step subtracts it from each reading before estimating drift. Both base repeats return 978020 mGal and the eight other rows range from 978020.05 to 978020.40 mGal. In Processing, **Moving gravity correction** provides the same tide source and fields. For this example use 0.12 mGal/h and turn off Eötvös. Longman models the solid-Earth lunisolar tide.
 
-An hourly comparison at 0°, 30°, 50° and 70° N over 30 days in January 2024 gave a maximum absolute difference of 4.59 µGal and site RMS differences of 1.03–1.38 µGal against ETERNA PREDICT 3.4 with HW95. Both predictions used the same factor of 1.16 for the solid-Earth lunisolar tide. Longman is suitable as a default for typical exploration precision of 10–50 µGal. For a correction budget of only a few µGal, use a supplied tide channel from a site-appropriate model and account for ocean loading where relevant. [Wenzel (1996), ETERNA](https://publikationen.bibliothek.kit.edu/188396).
+For survey precision beyond the default tide model, see the [tide comparison and model selection criteria](../../manuals/en/11_gravimetry.md#solid-earth-tide-and-connected-network-adjustment).
 
 ### Adjust two circuits with fixed bases
 
@@ -69,7 +69,7 @@ Import the [17-reading network](../../../sample_data/synthetic/gravity_multibase
 
 ![Multibase settings](../images/gravity-en-network-form.png)
 
-The sparse adjustment scales past the historical dense solver limit. Inspect the number of circuits and fixed bases, degrees of freedom and inverse-variance-weighted residual RMS in mGal. A reading with leverage near 1 has no independent residual check. The workspace publishes leverage, valid station reading counts, standardised residuals and flags. A possible outlier has |r/σ| above the chosen threshold; untestable residuals have an empty flag.
+Check the residuals and leverage after solving the network using the [sparse adjustment quality controls](../../manuals/en/11_gravimetry.md#solid-earth-tide-and-connected-network-adjustment).
 
 The adjusted values at R1 and R2 are 978021.25 and 978019.75 mGal. Drifts are +0.36 and −0.18 mGal/h. The table puts reading 11 first with a +0.16 mGal residual. Flags preserve observations in the fit for review. The workspace retains all residuals, flags, and formal station errors. Select the adjusted gravity channel for free-air reduction.
 
@@ -100,7 +100,7 @@ If values are missing or differ substantially, check the survey CRS and axis ass
 
 ## 4. Free-air gravity anomaly
 
-Classical free-air reduction uses orthometric observation height H in metres, such as MSLZ or a surveyed NAVD88 elevation. A gravity disturbance uses normal gravity at the geometric height h above the ellipsoid, as in Bushveld. Confirm the datum of any GPS height; h = H + N, where N is the geoid undulation. Substituting GPSZ for MSLZ in QUEST shifts the linear free-air term by about 3.7 mGal. The connected form flags likely channel–datum mismatches and leaves the selection under your control.
+Select orthometric height for classical free-air reduction using the [vertical reference criteria](../../manuals/en/11_gravimetry.md#from-instrument-readings-to-an-anomaly).
 
 ![Calculate the free-air anomaly](../images/gravity-en-faa.png)
 
@@ -233,7 +233,7 @@ Select **Minimum curvature** to use the multilevel solver. Set cell size, tensio
 
 ## 10. Directional microleveling
 
-The connected job starts at 3.75 times the measured traverse spacing across the lines and 12.5 times along them, rounded to the nearest 50 m with a 50 m minimum. Without a measured spacing, it starts at 750 m across and 2,500 m along. Review these starting values against the survey geometry and the removed component.
+The [microlevelling reference](../../manuals/en/07_leveling_gridding.md#microlevelling) explains how to choose starting cell sizes from the survey line spacing.
 
 The table gives the explicit wavelengths used for this 56-reading example.
 

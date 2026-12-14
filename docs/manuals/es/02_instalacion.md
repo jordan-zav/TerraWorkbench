@@ -6,7 +6,7 @@ La primera instalación de dependencias puede tardar unos 10 minutos, según la 
 
 ## Elegir el punto de entrada
 
-El plugin QGIS y la distribución independiente del Core son productos separados, ambos con versión 1.2.0 en esta entrega. La versión del plugin está en metadata.txt; la del paquete Python, en pyproject.toml. No asumir que sus números deben coincidir. La compatibilidad declarada por QGIS tampoco sustituye la verificación del Python que ejecuta un motor opcional.
+El plugin QGIS y la distribución independiente del Core son distribuciones separadas. La versión del plugin está en metadata.txt; la del paquete Python, en pyproject.toml. No asumir que sus números deben coincidir. La compatibilidad declarada por QGIS tampoco sustituye la verificación del Python que ejecuta un motor opcional.
 
 El Core declara Python 3.10 o posterior y requiere NumPy y SciPy. Los extras de inversión, eléctrico y EM se declaran para Python 3.11 o posterior, con SimPEG 0.25, discretize 0.12 y choclo 0.3 en los rangos indicados por el proyecto. Revisar siempre el [contrato de instalación](../../../pyproject.toml) antes de fijar un entorno.
 
@@ -38,6 +38,12 @@ La declaración del extra no significa que todos sus motores se importen al inic
 Obtener un ZIP validado con scripts/package_plugin.py y cargarlo con el mecanismo de instalación desde ZIP de QGIS. Comprobar que el proveedor TerraWorkbench aparece en Processing y que la versión coincide con metadata.txt. Una carpeta de código copiada a mano puede ocultar dependencias ausentes o una instalación anterior todavía activa.
 
 Los adaptadores de GRD, GeoTIFF, FileGDB y capas requieren un runtime nativo compatible. El acceso opcional a una GeoDatabase Geosoft usa su puente de lectura/exportación, no constituye el motor numérico del Core. Una GeoDatabase Geosoft y una Esri FileGDB no son el mismo formato.
+
+### Instalación desde una copia local en Windows
+
+Ejecuta <code>scripts/install_update_open_qgis.bat --check</code> para comprobar la detección de QGIS. Luego ejecuta <code>scripts/install_update_open_qgis.bat</code> para instalar o actualizar el perfil activo. Añade <code>--no-launch</code> para evitar que se abra QGIS. Configura <code>QGIS_ROOT</code> si la detección elige otra instalación.
+
+Para preparar un ZIP desde el código, ejecuta <code>python scripts/package_plugin.py</code> o la alternativa interactiva de Windows <code>scripts/build_dist.bat</code>. El empaquetador valida el código y guarda el ZIP en dist con la versión de metadata.txt. Las pruebas del complemento completo se realizaron en Windows. La [validación de inversión](../../validation/reports/inversion3d_extensions.md) documenta las pruebas de ese componente en Linux mediante CI.
 
 ## Avisos de actualización
 
@@ -85,7 +91,7 @@ El gestor realiza diagnóstico funcional, además de descubrir nombres de paquet
 
 ## Paquete instalado, API estable y línea de comandos
 
-La distribución terraworkbench 1.2.0 instala el import terraworkbench_core y las entradas equivalentes terraworkbench y python -m terraworkbench_core. No instala QGIS, Qt ni el plugin. Los comandos instalan desde PyPI; desde una copia del repositorio se usa python -m pip install . en un entorno aislado. Requiere Python >=3.10, NumPy >=1.23,<3 y SciPy >=1.12,<2. SciPy 1.8 no está soportado. SimPEG y MIRAGE exigen Python >=3.11; en 3.10 los marcadores excluyen los motores, sin habilitar inversión.
+La distribución terraworkbench instala el import terraworkbench_core y las entradas equivalentes terraworkbench y python -m terraworkbench_core. No instala QGIS, Qt ni el plugin. Los comandos instalan desde PyPI; desde una copia del repositorio se usa python -m pip install . en un entorno aislado. Requiere Python >=3.10, NumPy >=1.23,<3 y SciPy >=1.12,<2. SciPy 1.8 no está soportado. SimPEG y MIRAGE exigen Python >=3.11; en 3.10 los marcadores excluyen los motores, sin habilitar inversión.
 
 [Extras por capacidad](25_api_workflows.md)
 

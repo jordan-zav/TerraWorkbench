@@ -152,9 +152,7 @@ On the full Kemess crop the form starts at **900 × 3,050 m**. Enter **55° / 75
 
 The removed component shows narrow bands parallel to the flights. Its RMS is **13.25 nT** across the crop, with the middle 96 % between **−29.40 and +29.02 nT**. The SW RMS is **4.08 nT**. If **Support grid** is blank, add the support grid in the same job or select a published grid from the same database and CRS. The leveling correction channel stores line offsets. Both steps use the leveled field.
 
-In a synthetic survey with 200 m line spacing and 25 m cells, the 750 × 2,500 m settings reduced stripe RMS by 90.0 % and retained 91.7 % to 98.4 % of the true peak of compact targets 300 to 1,200 m wide. The lineament at 4° to the flight direction retained 76.3 % of its peak. The former fixed 100 × 1,000 m values reduced stripes by only 0.2 % at that spacing. A 150 m target midway between flight lines reached the support grid with 34.2 % of its true peak, illustrating the effect of across-line sampling.
-
-The connected job starts at 3.75 times the measured traverse spacing across the lines and 12.5 times along them, rounded to the nearest 50 m with a 50 m minimum. Without a measured spacing, it starts at 750 m across and 2,500 m along. Review these starting values against the survey geometry and the removed component.
+The synthetic comparison in the [microlevelling reference](../../manuals/en/07_leveling_gridding.md#microlevelling) shows how cell size affects stripe suppression and target recovery. The [microlevelling reference](../../manuals/en/07_leveling_gridding.md#microlevelling) explains how to choose starting cell sizes from the survey line spacing.
 
 ![Before and after microleveling against CGG RMI](../images/kemess-comparison-micro.png)
 

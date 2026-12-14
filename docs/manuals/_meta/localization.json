@@ -47,8 +47,8 @@
       "file": "02_instalacion.md",
       "versions": {
         "es": {
-          "sha256_lf": "24c0170ebed156c6ec98c2854e63d0b300d96c34ff39794dd7fa7faaf37152a1",
-          "words": 1162,
+          "sha256_lf": "eede3ba9e3e6d884e706bc1be37883623b305be4d4af1aeaed013e5e99943810",
+          "words": 1253,
           "sections": 9,
           "images": 4,
           "table_rows": 11,
@@ -56,8 +56,8 @@
           "external_urls": []
         },
         "en": {
-          "sha256_lf": "e5acbb00bee0e0ff82b18629bd50d954daf264e707ff13ebffa1c0ab04fe89fe",
-          "words": 1055,
+          "sha256_lf": "9e581ec33a6862acd5d67c3a3da19c2b12127456d04597ff508ba34fc702712f",
+          "words": 1133,
           "sections": 9,
           "images": 4,
           "table_rows": 11,
@@ -65,8 +65,8 @@
           "external_urls": []
         },
         "pt": {
-          "sha256_lf": "93dfe17662eb7731b204957b2f94500fd39e918ebbc8eab3617373d0b477b432",
-          "words": 1122,
+          "sha256_lf": "7a8f0dcf2e8cc0927af213a7129c4be741a654d6f775d3649ead3dbd2213647b",
+          "words": 1216,
           "sections": 9,
           "images": 4,
           "table_rows": 11,
@@ -188,11 +188,11 @@
       "file": "05_bases_canales.md",
       "versions": {
         "es": {
-          "sha256_lf": "e71f29d2e3fb0cd4aad8a47261f8b63a7485ca145e3a2af77dfc3742db4cf68a",
-          "words": 4538,
+          "sha256_lf": "12a88d70293e27b0a6d2432835e72f6c7f12cd6a41d5d746c47cacaac979b09b",
+          "words": 3988,
           "sections": 16,
-          "images": 12,
-          "table_rows": 10,
+          "images": 4,
+          "table_rows": 25,
           "source_modules": [
             "magnetic_compensation.py",
             "survey_calibration.py",
@@ -206,11 +206,11 @@
           "external_urls": []
         },
         "en": {
-          "sha256_lf": "8a347ff5f5862ee9dd50cc22f16bcecfb42e2b4c3fef6d8c721d79813d4ee765",
-          "words": 4055,
+          "sha256_lf": "57c9b3d43b2801fa4d32ca41c879511cba9f8ce2d8ca73aa52897281586e6e73",
+          "words": 3543,
           "sections": 16,
-          "images": 12,
-          "table_rows": 10,
+          "images": 4,
+          "table_rows": 25,
           "source_modules": [
             "magnetic_compensation.py",
             "survey_calibration.py",
@@ -224,11 +224,11 @@
           "external_urls": []
         },
         "pt": {
-          "sha256_lf": "f2307224f3b9f15048626a7bf3100c501f6fe12810d1079a1a90792ae439b2ea",
-          "words": 4323,
+          "sha256_lf": "2c77d5b036645352a091e5994f440965fb4cfc375de282b1ba6dce7e49269e76",
+          "words": 3790,
           "sections": 16,
-          "images": 12,
-          "table_rows": 10,
+          "images": 4,
+          "table_rows": 25,
           "source_modules": [
             "magnetic_compensation.py",
             "survey_calibration.py",

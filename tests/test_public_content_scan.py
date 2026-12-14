@@ -14,7 +14,7 @@ INTERNAL = [
     re.compile(r"(?i)\b" + "NG" + r"EA\b"),
     re.compile(r"(?i)\b" + "milli" + r"gan\b"),
 ]
-INTERNAL_PREFIXES = ("docs/" + "research/", "docs/development/", "_para_borrar/", "reproducibility/")
+INTERNAL_PREFIXES = ("docs/" + "research/", "docs/development/", "reproducibility/")
 
 
 def public_files():
@@ -27,7 +27,7 @@ def scan(text):
 
 
 def test_manifest_excludes_internal_folders():
-    leaked = [rel for rel in public_files() if rel.startswith(INTERNAL_PREFIXES) or "/_para_borrar/" in rel]
+    leaked = [rel for rel in public_files() if rel.startswith(INTERNAL_PREFIXES) or "_para_borrar" in rel.split("/")]
     assert not leaked, leaked
 
 

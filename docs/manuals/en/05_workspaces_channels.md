@@ -149,50 +149,28 @@ All three operations require a line channel, process all lines independently and
 
 ## Channel calculator and line tools
 
-Choose Channel > Calculate… to open the channel calculator. Set a new output name, units and an expression such as where(c('MagR') > 50000, c('MagR') - 50000, null). Channel names are exact; use Insert channel to insert a reference. Basic functions include abs, sqrt, log, log10, exp, sin, cos, minimum and maximum; trigonometric angles are radians. Comparisons support <, <=, >, >=, == and !=. Use isnull to test missing values and where to choose a branch; missing comparison operands return false and invalid arithmetic becomes null. All database rows are processed. The formula and exact input versions remain available under Channel > Channel pipeline for editing as a new channel.
-
-Choose Line > Statistics by line…, select the numeric and line channels, then Run. The report lists rows, finite values, nulls, minimum, maximum, mean and population standard deviation for every line. Repeated runs of an ID are combined; missing line IDs are excluded. View filters do not apply. This report does not create a channel.
-
-Choose Line > Split lines…. Select the original line channel and distinct X/Y channels with metre units, set the maximum accumulated segment distance and turn angle, and name the new line channel. A distance threshold or a turn strictly above the angle starts a new sequential ID; 180 degrees disables turn splitting. Existing line boundaries and null coordinates break continuity. The distance test includes the incoming edge; its endpoint starts the next segment at zero distance. Review the IDs, then choose Line > Line channel… to activate the result. No rows are reordered or coordinates changed.
-
-Choose Line > Join adjacent lines…. Select the line channel, select at least two IDs with Ctrl/Shift and set a joined identifier and a new output channel. Only lines that occur once each in adjacent source runs can join; disjoint or repeated runs and target collisions are rejected. Other IDs and nulls are preserved. Review the output and select it through Line > Line channel…. Split and join record exact input versions and parameters; their history is inspectable, but they have no connected recipe editor. Both tools have a three-million-row budget; the join selector lists at most 10,000 IDs.
-
+| Menu | Input | Output | Limits |
+| --- | --- | --- | --- |
+| Channel > Calculate | Expression and named input channels | Derived channel with traceable input versions | Exact channel names and angles in radians. Invalid arithmetic yields nulls. |
+| Line > Statistics by line | Numeric channel and line IDs | Report and full-precision CSV, with channel and units | Repeated IDs are grouped. Null IDs are skipped. |
+| Line > Split lines | Line IDs, distinct X/Y in metres, distance and turn thresholds | Sequential IDs in a new channel | Line boundaries and null coordinates break segments. A 180° threshold disables turn splitting. |
+| Line > Join adjacent lines | Two or more adjacent IDs and an unused target ID | New line channel | Only contiguous, unrepeated runs. The selector lists up to 10,000 IDs. |
 
 ## Whole-database operations and persistent formatting
 
-These tools process the whole database without view filters. Renumber, reverse, clip and resample publish another database with all current channels aligned, including archived channels, preserving the original. Roles, line types, units and formats follow the new channel identifiers. Limit: three million rows and 256 MiB of data per operation. Cancellation before publication and provenance with exact versions and parameters are provided; structural operations have no connected recipe editor.
+| Menu | Input | Output | Limits |
+| --- | --- | --- | --- |
+| Database > Import > Text, CSV, XYZ or TSV | Geosoft XYZ text with Line and Tie sections | Database with section IDs and types in explicit section mode | Rejects ambiguous sections and irregular rows. Existing LINE columns are preserved in automatic detection. |
+| Channel > Channel format and units | Channel, display precision and units | Persistent display settings | Stored and exported values retain full precision. |
+| Line > Renumber lines | Prefix, first number and positive increment | New database with IDs assigned in first-appearance order | Repeated IDs keep their assigned number. Nulls and line types are preserved. |
+| Line > Reverse line direction | Selected IDs or a grid azimuth | New database with channels reordered together | Azimuth mode requires a projected CRS. Clocks and fiducials are retained as recorded. |
+| Database > Clip database by polygon | QGIS polygon layer and survey geometry | New database of observations inside or on the boundary | Holes and null coordinates are excluded. Empty or invalid results are rejected. |
+| Database > Resample whole database | Station spacing by distance or time | New database with interpolated or decimated stations | Distance requires a projected CRS. No extrapolation, interpolation across gaps or anti-alias filtering. |
+| Line > Line distance and speed | Projected survey geometry and optional clock in seconds | Distance (m) and optional speed (m/s) channels | Distance restarts at gaps and line breaks. Speed requires a positive time increment. |
 
-1. Database > Import > Text, CSV, XYZ or TSV recognizes Geosoft XYZ sections. Review Geosoft XYZ sections mode and header columns. Line and Tie sections create XYZ line and XYZ line type channels (traverse/tie); / introduces comments and * means null. IDs retain leading zeroes. Ambiguous sections, rows without a section and mismatched column counts are rejected. This is a text dialect, not a universal GDB reader. If the file already includes a LINE column, detection preserves its existing column schema. To add section IDs and types as well, explicitly choose Geosoft XYZ sections, press Suggest channels and review the preview.
+Split and join support up to three million rows. Renumbering, reversing, clipping and resampling share a limit of three million rows and 256 MiB per operation. They process the entire database and preserve channel alignment, metadata and the original database.
 
-   ![XYZ import in QGIS](../../guides/images/db-xyz-en.png)
-
-2. Channel > Channel format and units… offers fixed decimals, scientific notation or significant digits. Units label values without conversion. The sheet, profile statistics and line reports recover settings when the project reopens, without rounding stored data or exports.
-
-   ![Persistent format in QGIS](../../guides/images/db-format-en.png)
-
-3. Line > Renumber lines… takes a prefix, first number, positive increment and new database name. Numbering follows first appearance; repeated IDs keep their number and nulls stay null. Traverse/tie classification is retained in both channels and metadata.
-
-   ![Renumbering in QGIS](../../guides/images/db-renumber-en.png)
-
-4. Line > Reverse line direction… reverses runs of selected IDs or orients them toward a grid azimuth measured in degrees from north. Heading mode requires a projected CRS and rejects invalid coordinates or undefined headings. All channels move together, including clocks and fiducials: these are not recalculated and may become decreasing.
-
-   ![Line direction in QGIS](../../guides/images/db-reverse-en.png)
-
-5. Database > Clip database by polygon… uses all features of a QGIS polygon layer. Configure survey geometry and CRS first. The layer is transformed into the database CRS; boundaries are included and holes/null XY excluded. Empty output or invalid polygons do not publish a database.
-
-   ![Polygon clipping in QGIS](../../guides/images/db-clip-en.png)
-
-6. Database > Resample whole database… creates regular stations by distance in metres or numeric time in seconds, anchored at each line run start. Distance requires a projected CRS and converts its units to metres. Continuous channels use linear interpolation without bridging nulls; integer, text, boolean, ID and categorical channels use nearest neighbour, with ties choosing the earlier point. Declare additional categories when encoded as floats. Null XY/axis split runs; repeated/decreasing stations are rejected. No extrapolation or anti-alias filter is applied. Decimate original rows keeps the first observation at or after each station without duplicating it.
-
-   ![Joint resampling in QGIS](../../guides/images/db-resample-en.png)
-
-7. Line > Line distance and speed… uses the survey geometry and publishes the chosen prefix with the suffix _distance (m). Select a numeric clock in seconds to also publish _speed (m/s). Distance resets per run or XY gap; speed uses the incoming edge and is null at the first point or with null/nonpositive time differences. Geographic/invalid CRS is rejected with a warning: reproject first.
-
-   ![Distance and speed in QGIS](../../guides/images/db-kinematics-en.png)
-
-Calculate, Split lines, Join lines and Line statistics forms group fields and help without a large blank separator. The line report title identifies channel and units; numeric columns align right with consistent decimals. Export CSV includes channel, units and full precision values; choose a new file.
-
-![Line report identifying channel and units](../../guides/images/db-statistics-result-en.png)
+See the [illustrated database and channels guide](../../guides/en/database_channels.md#whole-database-operations-and-persistent-formatting) for the workflow.
 
 
 ---
@@ -207,4 +185,4 @@ The inventory shows the source filename, row and null counts, extent and channel
 
 ![Survey Properties for the bundled synthetic survey, with calculated flight metrics and both coverage areas.](../assets/en/release120-properties.png)
 
-Roles show the declarations made in the import wizard, with active geometry and the line channel selected in the sheet taking precedence. Magnetic, IGRF and diurnal roles can also be declared in the wizard. Without declarations, only the navigation roles actually resolved by the map are shown; other cells remain blank. Latitude and Longitude can be declared for geographic source coordinates, even when active X/Y geometry is projected. The import date is displayed in the computer’s local time; JSON retains UTC.
+The active geometry and selected line channel take precedence over roles declared at import. Undeclared roles are blank unless resolved from map navigation. Geographic latitude and longitude can coexist with projected X/Y. The interface shows local import time and JSON retains UTC.

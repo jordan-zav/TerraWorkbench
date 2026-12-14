@@ -79,12 +79,11 @@ e mensagens originais de bibliotecas mantêm a grafia de origem.
 
 ## Critérios de evidência
 
-Os estados de evidência são registrados separadamente para implementar no núcleo,
-testar com dados sintéticos, comparar com referência independente, integrar ao
-QGIS e validar em campo. Uma API implementada pode ter apenas testes sintéticos.
+Registram-se separadamente as evidências de implementação no núcleo,
+teste sintético, comparação independente, integração ao QGIS e validação em campo. Uma API implementada pode ter apenas testes sintéticos.
 A presença de um formulário na interface documenta apenas a existência do controle.
 
-Para considerar uma ferramenta validada para um uso específico, exija:
+A validação de uma ferramenta para um uso específico exige:
 
 - fórmula e convenção de sinais documentadas;
 - unidades, SRC, direção vertical e azimute definidos;
@@ -145,5 +144,5 @@ com convenções, incerteza, referências e validação reprodutível.
 
 A referência científica inicial veio de materiais de trabalho do projeto. Os
 arquivos desta pasta são cópias versionadas e devem evoluir com o código.
-Verifique afirmações sobre software externo nos repositórios ou na documentação
-oficial e trate os textos anexos exclusivamente como material de referência.
+As afirmações sobre software externo são verificadas nos repositórios ou na
+documentação oficial. Os textos anexos servem como material de referência.
