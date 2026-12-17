@@ -15,7 +15,7 @@ Cada herramienta declara explícitamente en la interfaz su dominio numérico —
 
 **Aplicación:** Contactos litológicos, bordes de intrusivos (pórfidos, skarns, epitermales), diques/sills como lineamientos de alto gradiente, fallas y zonas de cizalla orientadas favorablemente al eje X.
 
-**Limitación:** No indica profundidad, composición ni tipo de depósito; combinar con AS, THDR, Tilt y geología. Depende de la orientación de la estructura respecto al eje X.
+**Limitación:** No indica profundidad, composición ni tipo de depósito; combinar con TGA, THDR, Ángulo Tilt y geología. Depende de la orientación de la estructura respecto al eje X.
 
 **Dominio:** <code>[SPATIAL / FINITE DIFFERENCE]</code> por defecto — menos problemas de borde. Desde v0.12.0 existe también **DX FFT** (operador espectral ikx, <code>[FREQUENCY / FOURIER]</code>), útil cuando se va a encadenar con otros filtros que ya operan en número de onda (Butterworth, continuaciones, etc.) dentro del Filter Stack.
 
@@ -43,7 +43,7 @@ Cada herramienta declara explícitamente en la interfaz su dominio numérico —
 
 **Limitación:** Amplifica ruido — requiere control de calidad, nivelación y desruido previos.
 
-**Dominio:** <code>[FREQUENCY / FOURIER]</code> — la derivada vertical no tiene una definición de diferencias finitas consistente sobre una sola grilla 2D, por lo que siempre se calculó espectralmente. Desde v0.12.0 esto además se expone como algoritmo explícito ("derivada vertical por FFT") en vez de estar solo implícito dentro de otras herramientas (THDR, Tilt, TGA, etc.).
+**Dominio:** <code>[FREQUENCY / FOURIER]</code> — la derivada vertical no tiene una definición de diferencias finitas consistente sobre una sola grilla 2D, por lo que siempre se calculó espectralmente. Desde v0.12.0 esto además se expone como algoritmo explícito ("derivada vertical por FFT") en vez de estar solo implícito dentro de otras herramientas (THDR, Ángulo Tilt, TGA, etc.).
 
 ---
 
@@ -54,7 +54,7 @@ Cada herramienta declara explícitamente en la interfaz su dominio numérico —
 
 **Aplicación:** Blancos pequeños (magnetita en pocos cientos de metros, vetillas magnéticas, alteración hidrotermal), separación de anomalías cercanas (un solo máximo en MAG puede resolverse en varios centros), estructuras menores/fallas secundarias.
 
-**Nota de implementación:** Interpretar junto con Dz, AS y RS — un máximo fuerte en Dz2 puede ser cuerpo real, ruido o artefacto de procesamiento.
+**Nota de implementación:** Interpretar junto con Dz, TGA y RS — un máximo fuerte en Dz2 puede ser cuerpo real, ruido o artefacto de procesamiento.
 
 ---
 
@@ -67,7 +67,7 @@ Cada herramienta declara explícitamente en la interfaz su dominio numérico —
 
 **Aplicación:** Arquitectura tectónica regional, dominios corticales, intrusivos profundos (pórfidos Cu-Au, sistemas Sn-W), fallas y corredores estructurales mayores.
 
-**Limitación:** No usar para blancos pequeños — pueden desaparecer por completo. Combinar con Dz, Dz2, RS, AS.
+**Limitación:** No usar para blancos pequeños — pueden desaparecer por completo. Combinar con Dz, Dz2, RS, TGA.
 
 ---
 
@@ -89,18 +89,18 @@ Cada herramienta declara explícitamente en la interfaz su dominio numérico —
 
 **Aplicación:** Contactos litológicos (granito-volcánico, intrusivo-sedimento), delimitación de intrusivos (tamaño/forma/extensión en pórfidos y skarns), fallas y zonas de cizalla.
 
-**Limitación:** Marca bordes pero no profundidad ni composición; combinar con AS, Tilt, TDX.
+**Limitación:** Marca bordes pero no profundidad ni composición; combinar con TGA, Ángulo Tilt, TDX.
 
 ---
 
-### 1.8 Tilt — Ángulo tilt
-**Fórmula:** Tilt = tan⁻¹(Dz / THDR)
+### 1.8 Ángulo Tilt
+**Fórmula:** Ángulo Tilt = atan2(Dz, THDR)
 
-**Qué hace:** Normaliza la respuesta convirtiendo amplitud en ángulo, reduciendo la dependencia del tamaño/intensidad de la anomalía. Cuando Dz = THDR, Tilt = 45°.
+**Qué hace:** Normaliza la respuesta convirtiendo amplitud en ángulo, reduciendo la dependencia del tamaño/intensidad de la anomalía. Cuando Dz = THDR, Ángulo Tilt = 45°.
 
 **Aplicación:** Detección de bordes/contactos/fallas (uso principal), estructuras profundas enterradas, exploración bajo cobertura sedimentaria o aluvial.
 
-**Limitación:** Respuestas múltiples en cuerpos complejos o con magnetización remanente; interpretar junto con THDR, AS y RTP si está disponible.
+**Limitación:** Respuestas múltiples en cuerpos complejos o con magnetización remanente; interpretar junto con THDR, TGA y RTP si está disponible.
 
 ---
 
@@ -111,13 +111,13 @@ Cada herramienta declara explícitamente en la interfaz su dominio numérico —
 
 **Aplicación:** Fallas inversas/transcurrentes, zonas de cizalla, fracturas dilatantes, corredores hidrotermales — especialmente útil cuando el contraste magnético del borde es débil en el campo original. Mejora continuidad de lineamientos bajo cobertura.
 
-**Limitación:** La respuesta depende fuertemente del azimut elegido; estructuras con orientación desfavorable pierden contraste. No interpretar una única orientación como rasgo geológico real sin contrastar con THDR/AS.
+**Limitación:** La respuesta depende fuertemente del azimut elegido; estructuras con orientación desfavorable pierden contraste. No interpretar una única orientación como rasgo geológico real sin contrastar con THDR/TGA.
 
 ---
 
-### 1.10 TGA / AS — Amplitud del gradiente total (señal analítica)
+### 1.10 TGA — Amplitud del gradiente total
 
-TGA / AS es el nombre preferido de la amplitud del gradiente total (señal analítica), sqrt(DX² + DY² + DZ²). En datos magnéticos es la amplitud convencional de la señal analítica 3D; la denominación sigue a Nabighian (1972), Roest et al. (1992) y Li (2006). Persisten el ruido de derivadas y los efectos de magnetización 3D. Las recetas guardadas conservan las claves mag_as y AS y los nombres históricos de salida explícitos; los nombres nuevos de canal por defecto usan tga.
+La amplitud del gradiente total (TGA) es la norma del vector gradiente. Véase la [nota de terminología](../../manuals/es/10_magnetometria.md) para las fórmulas y los nombres de búsqueda.
 **Fórmula:** TGA = √(Dx² + Dy² + Dz²) = ‖∇T‖
 
 **Qué hace:** Magnitud total del gradiente (componentes horizontales + vertical). Reduce el efecto de inclinación, declinación y polarización de la anomalía.
@@ -128,14 +128,14 @@ TGA / AS es el nombre preferido de la amplitud del gradiente total (señal anal�
 
 ---
 
-### 1.11 TDX — Ángulo tilt horizontal
+### 1.11 TDX — Ángulo Tilt horizontal
 **Fórmula:** TDX = tan⁻¹(THDR / |Dz|)
 
-**Qué hace:** Relación inversa del Tilt convencional; enfatiza la relación entre cambio lateral y componente vertical, respondiendo fuerte a contactos y discontinuidades laterales, incluso cuando Dz es pequeño.
+**Qué hace:** Relación inversa del ángulo Tilt convencional; enfatiza la relación entre cambio lateral y componente vertical, respondiendo fuerte a contactos y discontinuidades laterales, incluso cuando Dz es pequeño.
 
-**Aplicación:** Contactos débiles (roca débilmente magnética frente a sedimento), estructuras profundas/fallas/límites tectónicos enterrados, refinamiento de blancos combinado con AS/THDR/Tilt.
+**Aplicación:** Contactos débiles (roca débilmente magnética frente a sedimento), estructuras profundas/fallas/límites tectónicos enterrados, refinamiento de blancos combinado con TGA, THDR y ángulo Tilt.
 
-**Nota:** Complementa al Tilt — algunos contactos se definen mejor con la relación inversa.
+**Nota:** Complementa al ángulo Tilt — algunos contactos se definen mejor con la relación inversa.
 
 ---
 
@@ -146,7 +146,7 @@ TGA / AS es el nombre preferido de la amplitud del gradiente total (señal anal�
 
 **Aplicación:** Delimitación de bordes/contactos, separación de fuentes magnéticas cercanas, análisis de geometría/orientación de cuerpos.
 
-**Secuencia de lectura:** AS → "¿dónde está el cuerpo?"; THDR → "¿dónde está el borde?"; Theta → "¿cómo está orientado el gradiente?".
+**Secuencia de lectura:** TGA → "¿dónde está el cuerpo?"; THDR → "¿dónde está el borde?"; Theta → "¿cómo está orientado el gradiente?".
 
 ---
 
@@ -201,7 +201,7 @@ Las derivadas y realces siguen la misma lógica que en magnetometría, aplicadas
 | 6 | Regional gaussiano | paso bajo | Componente regional suave |
 | 7 | Residual | g_res = g − g_UC(h) | Componente local/somera |
 | 8 | THDR | √(gx² + gy²) | Bordes de densidad, sin dependencia direccional |
-| 9 | Tilt | tan⁻¹(gz/THDR) | Bordes normalizados por amplitud |
+| 9 | Ángulo Tilt | tan⁻¹(gz/THDR) | Bordes normalizados por amplitud |
 | 10 | TGA | √(gx² + gy² + gz²) | Magnitud total del gradiente de gravedad |
 
 **Aplicación general:** Igual lógica que en magnetometría pero para contraste de densidad — delimitación de cuerpos densos/menos densos, contactos litológicos, estructuras, y selección de blancos donde la densidad es el proxy relevante (p. ej. cuerpos masivos de sulfuros, intrusivos vs. caja).
@@ -493,7 +493,7 @@ TerraWorkbench no inventa una transformación vertical ausente.
 | Inversión 3D (gravedad, magnética escalar, MVI, conjunta) | Cubierto, con soporte de malla adaptativa y topografía |
 | Diferenciación espacial vs. frecuencia como parte visible del producto | **Nuevo en v0.12.0** — etiquetas de dominio en la UI (§9) + motor Fourier con acondicionamiento de bordes (§9.2) |
 
-**Versión del plugin (v1.4.4).**
+**Versión del plugin (v1.5.0).**
 
 **Validación histórica (v1.0.2):** 90 algoritmos registrados, 53 pruebas locales y Ruff correctos, ejecución real de los 62 algoritmos compatibles con Filter Stack y prueba integral en QGIS 3.44. El registro añade remoción IGRF-14 por punto, QC de vuelo, lag automático, QC de estación base, espaciamiento/líneas faltantes, drape contra DEM, comparación de líneas repetidas y nivelación de crossovers constante, lineal o cuadrática.
 
@@ -525,7 +525,7 @@ Desde v0.12.0, TerraWorkbench **declara el dominio explícitamente en la propia 
 |---|---|---|
 | <code>[SPATIAL / FINITE DIFFERENCE]</code> | Operación entre celdas vecinas, sin pasar por frecuencia | DX, DY, THDR, gradiente horizontal direccional configurable |
 | <code>[FREQUENCY / FOURIER]</code> | Transformación por FFT 2D en el dominio del número de onda | DZ, continuaciones, Butterworth, ideal, coseno, RTP/RTE, integraciones X/Y/Z |
-| <code>[MIXED / SPATIAL + FREQUENCY]</code> | Combina componentes espaciales y espectrales | Tilt, TGA, TDX, Theta |
+| <code>[MIXED / SPATIAL + FREQUENCY]</code> | Combina componentes espaciales y espectrales | Ángulo Tilt, TGA, TDX, Theta |
 | <code>[PHYSICAL MODEL / SPATIAL GRID]</code> | Modelo o corrección física evaluada sobre la grilla | Bouguer (§4.1), aire libre, terreno, isostasia (§4) |
 | <code>[SPATIAL / CELLWISE GRID]</code> | Transformación independiente de celdas alineadas | razones radiométricas y transformaciones algebraicas de grilla |
 
@@ -577,14 +577,14 @@ Verificadas por búsqueda directa antes de citarlas (no recuperadas de memoria).
 
 ### 10.1 Magnetometría — realces y derivadas (§1)
 
-**Amplitud del gradiente total (señal analítica) (TGA/AS, §1.10):**
+**Amplitud del gradiente total (TGA, §1.10):**
 - Origen: Nabighian, M.N. (1972). *The analytic signal of two-dimensional magnetic bodies with polygonal cross-section: its properties and use for automated anomaly interpretation.* Geophysics, 37(3), 507–517.
 - Terminología: Li, X. (2006). *Understanding 3D analytic signal amplitude.* Geophysics, 71(2), L13–L16. https://doi.org/10.1190/1.2184367
 - Extensión al caso 3D (la forma √(Dx²+Dy²+Dz²) que usa TerraWorkbench): Roest, W.R., Verhoef, J. & Pilkington, M. (1992). *Magnetic interpretation using the 3-D analytic signal.* Geophysics, 57(1), 116–125.
 
-**Tilt (§1.8) y TDX (§1.11):**
+**Ángulo Tilt (§1.8) y TDX (§1.11):**
 - Origen del tilt: Miller, H.G. & Singh, V. (1994). *Potential field tilt — a new concept for location of potential field sources.* Journal of Applied Geophysics, 32(2–3), 213–217.
-- Mejora — horizontal tilt angle normalizado (TDX): Cooper, G.R.J. & Cowan, D.R. (2006). *The application of fractional calculus to potential field data.* Exploration Geophysics, 37(4), 352–357 (TDX descrito y difundido en esta línea de trabajo de Cooper & Cowan; ver también su síntesis en Cooper & Cowan, 2008, sobre filtros de fase normalizada).
+- Mejora — ángulo horizontal normalizado (TDX): Cooper, G.R.J. & Cowan, D.R. (2006). *The application of fractional calculus to potential field data.* Exploration Geophysics, 37(4), 352–357 (TDX descrito y difundido en esta línea de trabajo de Cooper & Cowan; ver también su síntesis en Cooper & Cowan, 2008, sobre filtros de fase normalizada).
 
 **THDR — derivada horizontal total (§1.7) y HG azimutal (§1.9):**
 - Origen del método de gradiente horizontal: Cordell, L. & Grauch, V.J.S. (1985). *Mapping basement magnetization zones from aeromagnetic data in the San Juan Basin, New Mexico.* En Hinze, W.J. (ed.), *The Utility of Regional Gravity and Magnetic Anomaly Maps*, SEG, 181–197 (basado en el planteamiento previo de Cordell, L., 1979, sobre gradiente horizontal de gravedad).
@@ -671,13 +671,13 @@ Enlaces verificados (no de memoria). Pensados como lectura complementaria a §10
 - **Boule** — https://www.fatiando.org/boule/latest/ — elipsoides de referencia (incluye GRS80/WGS84) y gravedad normal (Somigliana), relevante para §4.2.
 - **SimPEG** — https://simpeg.xyz/ — inversión 3D de gravedad, magnética y MVI, con depth weighting y notebooks ejecutables. Cubre todo el §7.
 - **PyGIMLi** — https://www.pygimli.org/ — inversión conjunta con cross-gradient, notebooks con el ejemplo de Li & Oldenburg (1996) ya referenciado en §10.6.
-- **PyGMI** — https://github.com/Patrick-Cole/pygmi — GUI abierta orientada específicamente a grillas de magnetometría/gravimetría (RTP, tilt, THDR, continuación, microleveling). Es el más cercano en alcance y espíritu a TerraWorkbench; útil como referencia de decisiones de diseño de UI y de algoritmos, no solo de fórmulas.
+- **PyGMI** — https://github.com/Patrick-Cole/pygmi — GUI abierta orientada específicamente a grillas de magnetometría/gravimetría (RTP, Ángulo Tilt, THDR, continuación, microleveling). Es el más cercano en alcance y espíritu a TerraWorkbench; útil como referencia de decisiones de diseño de UI y de algoritmos, no solo de fórmulas.
 - **PyGMT** — https://www.pygmt.org/latest/ — filtros FFT (Butterworth, continuación, direccionales) sobre el motor de GMT, con ejemplos ya graficados.
 - **GMG** — https://github.com/btozer/gmg — modelado 2D de perfiles gravimétricos/magnéticos, inspirado en Fatiando a Terra y GMT.
 
 ### 11.2 Enciclopedias y referencia teórica
 
-- **SEG Wiki** — https://wiki.seg.org/ — entradas tipo enciclopedia para RTP, tilt, analytic signal y filtros de borde en general, con derivación y referencias cruzadas a los papers originales.
+- **SEG Wiki** — https://wiki.seg.org/ — entradas tipo enciclopedia para RTP, Ángulo Tilt, TGA y filtros de borde en general, con derivación y referencias cruzadas a los papers originales.
 - **USGS Potential-Field Geophysical Software** — buscar en https://pubs.usgs.gov/ como "USGS potential-field software" — código y documentación históricos de Phillips, Blakely, Cordell y otros; en varios casos es literalmente donde se publicaron por primera vez las implementaciones de referencia de los filtros de §1.
 - Blakely, R.J., *Potential Theory in Gravity and Magnetic Applications* (Cambridge University Press, 1995) — no es repositorio abierto, pero es el libro que casi todos los papers de §10.1 y §10.4 citan como fuente madre de las fórmulas; vale la pena tenerlo como referencia de cabecera.
 

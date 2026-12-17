@@ -1947,7 +1947,7 @@
       "en": {
         "name": "Grid survey points to GeoTIFF",
         "path": "Processing > TerraWorkbench > Survey data preparation > Grid survey points to GeoTIFF",
-        "description": "Interpolates survey-point values to a regular projected GeoTIFF using the selected method, spacing, coverage and gap rules. To test the measured gradient, choose Measured transverse gradient (25% blend) and select transgrad in nT/m. Its sign is aligned against the field in the survey grid. Absent gradient values use the PCHIP slope at those positions.",
+        "description": "Bidirectional gridding interpolates linearly along each flight profile. Natural cubic is the default across profiles for new bidirectional runs, with four working intervals per output cell and cubic resampling to the projected axes. It joins nearly collinear flight segments, while the gap limits and the coverage mask still govern support. Choose linear or PCHIP and one subdivision when replaying the corresponding historical settings. Leave the flight azimuth estimated or enter a surveyed grid azimuth. Optional detrending fits a plane, interpolates residuals and restores the plane.",
         "inputs": "Survey points with numeric channel (U), projected CRS, cell size, interpolation method and coverage/gap settings.",
         "outputs": "GeoTIFF: interpolated survey field (U), with declared coverage mask.",
         "when": "After corrections and leveling, choose a cell size supported by line/sample spacing before filtering the grid.",
@@ -1956,7 +1956,7 @@
       "es": {
         "name": "Interpolar puntos de levantamiento a GeoTIFF",
         "path": "Processing > TerraWorkbench > Preparación de datos de levantamiento > Interpolar puntos de levantamiento a GeoTIFF",
-        "description": "Interpola valores puntuales del levantamiento a un GeoTIFF regular proyectado con método, espaciado, cobertura y reglas de huecos elegidos. Para probar el gradiente medido, elige Gradiente transversal medido (mezcla del 25 %) y selecciona transgrad en nT/m. El signo se alinea con el campo de la grilla del levantamiento. En las posiciones sin gradiente medido se usa la pendiente PCHIP.",
+        "description": "El método bidireccional interpola linealmente a lo largo de cada perfil. Las ejecuciones bidireccionales nuevas usan por defecto el cúbico natural entre perfiles, con cuatro intervalos de trabajo por celda de salida y remuestreo cúbico a los ejes del SRC. Une tramos de vuelo casi colineales y mantiene los límites de huecos y de cobertura. Para reproducir los ajustes históricos, seleccione lineal o PCHIP con una subdivisión. Puede dejar que se estime el azimut o introducir uno medido respecto al norte de grilla. La tendencia opcional ajusta un plano, interpola los residuos y repone el plano.",
         "inputs": "Puntos con canal numérico (U), SRC proyectado, tamaño de celda, método y ajustes de cobertura/huecos.",
         "outputs": "GeoTIFF: campo interpolado del levantamiento (U), con máscara de cobertura declarada.",
         "when": "Tras corregir y nivelar, elegir una celda sustentada por separación de líneas y muestras antes de filtrar la grilla.",
@@ -1965,7 +1965,7 @@
       "pt": {
         "name": "Interpolar pontos do levantamento para GeoTIFF",
         "path": "Processing > TerraWorkbench > Preparação de dados de levantamento > Interpolar pontos do levantamento para GeoTIFF",
-        "description": "Interpola valores pontuais do levantamento para um GeoTIFF regular projetado com método, espaçamento, cobertura e regras de lacunas escolhidos. Para testar o gradiente medido, escolha Gradiente transversal medido (mistura de 25%) e selecione transgrad em nT/m. O sinal é alinhado com o campo da grade do levantamento. Nas posições sem gradiente medido usa-se a inclinação PCHIP.",
+        "description": "O método bidirecional interpola linearmente ao longo de cada perfil. As novas execuções bidirecionais usam por padrão a cúbica natural entre perfis, com quatro intervalos de trabalho por célula de saída e reamostragem cúbica para os eixos do SRC. Une trechos de voo quase colineares e aplica os limites de lacunas e cobertura. Para reproduzir a configuração histórica, escolha linear ou PCHIP com uma subdivisão. Use o azimute estimado ou informe um azimute medido a partir do norte da grade. A tendência opcional ajusta um plano, interpola os resíduos e repõe o plano.",
         "inputs": "Pontos com canal numérico (U), SRC projetado, tamanho de célula, método e ajustes de cobertura/lacunas.",
         "outputs": "GeoTIFF: campo interpolado do levantamento (U), com máscara de cobertura declarada.",
         "when": "Após corrigir e nivelar, escolher uma célula sustentada pela separação de linhas e amostras antes de filtrar a grade.",
@@ -2361,31 +2361,31 @@
       "filter_stack": true,
       "algorithm_id": "terraworkbench:total_gradient_amplitude",
       "en": {
-        "name": "TGA / AS — Total gradient amplitude (analytic signal)",
-        "path": "Processing > TerraWorkbench > Derivatives and edge enhancement > TGA / AS — Total gradient amplitude (analytic signal). TerraWorkbench Workflow > TGA / AS — Total gradient amplitude (analytic signal)",
-        "description": "Combines three derivatives as sqrt(dx² + dy² + dz²). For magnetic data this is the conventional 3D analytic-signal amplitude.",
+        "name": "TGA — Total gradient amplitude",
+        "path": "Processing > TerraWorkbench > Derivatives and edge enhancement > TGA — Total gradient amplitude. TerraWorkbench Workflow > TGA — Total gradient amplitude",
+        "description": "Combines three derivatives as sqrt(dx² + dy² + dz²). Supports historical processing or explicit FFT trend, margin, taper and NoData exclusion.",
         "inputs": "Regular projected potential-field grid (U), spacing in metres.",
         "outputs": "GeoTIFF in input units per CRS length unit (for example nT/m or mGal/m).",
-        "when": "After derivative QC, compare total gradient amplitude (analytic signal) maxima with source edges before building a contact interpretation.",
-        "risk": "Total gradient amplitude (analytic signal) amplifies derivative noise and is not universally independent of magnetization in 3D sources. Start each derivative product from the source field or the same RTP result. Applying TGA after TGA differentiates the amplitude again and amplifies noise."
+        "when": "After derivative QC, compare total gradient amplitude maxima with source edges before building a contact interpretation.",
+        "risk": "Total gradient amplitude amplifies derivative noise and is not universally independent of magnetization in 3D sources. Start each derivative product from the source field or the same RTP result. Applying TGA after TGA differentiates the amplitude again and amplifies noise."
       },
       "es": {
-        "name": "TGA / AS — Amplitud del gradiente total (señal analítica)",
-        "path": "Processing > TerraWorkbench > Derivadas y realce de bordes > TGA / AS — Amplitud del gradiente total (señal analítica). Flujo de trabajo TerraWorkbench > TGA / AS — Amplitud del gradiente total (señal analítica)",
-        "description": "Combina tres derivadas como sqrt(dx² + dy² + dz²). En datos magnéticos es la amplitud convencional de la señal analítica 3D.",
+        "name": "TGA — Amplitud del gradiente total",
+        "path": "Processing > TerraWorkbench > Derivadas y realce de bordes > TGA — Amplitud del gradiente total. Flujo de trabajo TerraWorkbench > TGA — Amplitud del gradiente total",
+        "description": "Combina tres derivadas como sqrt(dx² + dy² + dz²). Admite el procesamiento histórico o controles explícitos de tendencia, margen, transición FFT y exclusión NoData.",
         "inputs": "Grilla regular proyectada de campo potencial (U), espaciado en metros.",
         "outputs": "GeoTIFF en unidades de entrada por unidad de longitud del SRC (por ejemplo, nT/m o mGal/m).",
-        "when": "Tras revisar derivadas, comparar máximos de señal analítica con bordes de fuentes antes de interpretar contactos.",
-        "risk": "La amplitud del gradiente total (señal analítica) amplifica ruido de derivadas y no es universalmente independiente de magnetización para fuentes 3D. Inicie cada producto derivado desde el campo de origen o el mismo resultado de RTP. Aplicar TGA después de TGA vuelve a derivar la amplitud y amplifica el ruido."
+        "when": "Tras revisar derivadas, comparar máximos de la amplitud del gradiente total (TGA) con bordes de fuentes antes de interpretar contactos.",
+        "risk": "La amplitud del gradiente total amplifica ruido de derivadas y no es universalmente independiente de magnetización para fuentes 3D. Inicie cada producto derivado desde el campo de origen o el mismo resultado de RTP. Aplicar TGA después de TGA vuelve a derivar la amplitud y amplifica el ruido."
       },
       "pt": {
-        "name": "TGA / AS — Amplitude do gradiente total (sinal analítico)",
-        "path": "Processing > TerraWorkbench > Derivadas e realce de bordas > TGA / AS — Amplitude do gradiente total (sinal analítico). Fluxo de trabalho TerraWorkbench > TGA / AS — Amplitude do gradiente total (sinal analítico)",
-        "description": "Combina três derivadas como sqrt(dx² + dy² + dz²). Em dados magnéticos é a amplitude convencional do sinal analítico 3D.",
+        "name": "TGA — Amplitude do gradiente total",
+        "path": "Processing > TerraWorkbench > Derivadas e realce de bordas > TGA — Amplitude do gradiente total. Fluxo de trabalho TerraWorkbench > TGA — Amplitude do gradiente total",
+        "description": "Combina três derivadas como sqrt(dx² + dy² + dz²). Admite o processamento histórico ou controles explícitos de tendência, margem, transição FFT e exclusão NoData.",
         "inputs": "Grade regular projetada de campo potencial (U), espaçamento em metros.",
         "outputs": "GeoTIFF em unidades de entrada por unidade de comprimento do SRC (por exemplo, nT/m ou mGal/m).",
-        "when": "Após revisar derivadas, comparar máximos do sinal analítico com bordas das fontes antes de interpretar contatos.",
-        "risk": "A amplitude do gradiente total (sinal analítico) amplifica ruído das derivadas e não é universalmente independente da magnetização para fontes 3D. Inicie cada produto derivado a partir do campo original ou do mesmo resultado de RTP. Aplicar TGA depois de TGA deriva novamente a amplitude e amplifica o ruído."
+        "when": "Após revisar derivadas, comparar máximos da amplitude do gradiente total (TGA) com bordas das fontes antes de interpretar contatos.",
+        "risk": "A amplitude do gradiente total amplifica ruído das derivadas e não é universalmente independente da magnetização para fontes 3D. Inicie cada produto derivado a partir do campo original ou do mesmo resultado de RTP. Aplicar TGA depois de TGA deriva novamente a amplitude e amplifica o ruído."
       },
       "aliases": {
         "en": [
@@ -2630,8 +2630,8 @@
         "risk": "Taking abs(dz) removes vertical-derivative polarity; TDX cannot identify the sign of magnetization."
       },
       "es": {
-        "name": "TDX — Ángulo de inclinación horizontal",
-        "path": "Processing > TerraWorkbench > Derivadas y realce de bordes > TDX — Ángulo de inclinación horizontal. Flujo de trabajo TerraWorkbench > TDX — Ángulo de inclinación horizontal",
+        "name": "TDX — Ángulo Tilt horizontal",
+        "path": "Processing > TerraWorkbench > Derivadas y realce de bordes > TDX — Ángulo Tilt horizontal. Flujo de trabajo TerraWorkbench > TDX — Ángulo Tilt horizontal",
         "description": "Calcula el tilt horizontal magnético como atan2(THDR, abs(dz)), en grados.",
         "inputs": "Grilla de campo potencial (U), ejes proyectados métricos.",
         "outputs": "GeoTIFF: ángulo TDX (grados).",
@@ -2639,8 +2639,8 @@
         "risk": "El valor absoluto de dz elimina su polaridad; TDX no identifica el signo de la magnetización."
       },
       "pt": {
-        "name": "TDX — Ângulo de inclinação horizontal",
-        "path": "Processing > TerraWorkbench > Derivadas e realce de bordas > TDX — Ângulo de inclinação horizontal. Fluxo de trabalho TerraWorkbench > TDX — Ângulo de inclinação horizontal",
+        "name": "TDX — Ângulo Tilt horizontal",
+        "path": "Processing > TerraWorkbench > Derivadas e realce de bordas > TDX — Ângulo Tilt horizontal. Fluxo de trabalho TerraWorkbench > TDX — Ângulo Tilt horizontal",
         "description": "Calcula o tilt horizontal magnético como atan2(THDR, abs(dz)), em graus.",
         "inputs": "Grade de campo potencial (U), eixos projetados métricos.",
         "outputs": "GeoTIFF: ângulo TDX (graus).",
@@ -2770,29 +2770,29 @@
       "filter_stack": true,
       "algorithm_id": "terraworkbench:tilt",
       "en": {
-        "name": "TDR — Tilt",
-        "path": "Processing > TerraWorkbench > Derivatives and edge enhancement > TDR — Tilt. TerraWorkbench Workflow > TDR — Tilt",
-        "description": "Computes signed atan2(DZ, THDR) in degrees. Uses the historical Harmonica X/Y derivatives, upward-positive sign and Butterworth off by default. Choose FFT or central differences for X/Y, set the sign convention and enable the optional order-2 Butterworth cutoff as needed.",
+        "name": "Tilt angle",
+        "path": "Processing > TerraWorkbench > Derivatives and edge enhancement > Tilt angle. TerraWorkbench Workflow > Tilt angle",
+        "description": "Computes signed atan2(DZ, THDR) in degrees. Uses the historical Harmonica X/Y derivatives, upward-positive sign and Butterworth off by default. Choose FFT or central differences for X/Y, set the sign convention and enable the optional order-2 Butterworth cutoff as needed. Supports historical processing or explicit FFT trend, margin, taper and NoData exclusion.",
         "inputs": "Regular projected potential-field grid (U), spacing in metres.",
-        "outputs": "GeoTIFF: signed tilt angle, degrees.",
+        "outputs": "GeoTIFF: signed tilt angle, degrees. An optional raster marks cells where total gradient amplitude (TGA) is at or below the selected noise scale.",
         "when": "After checking gradients, compare tilt zero contours with candidate contacts before depth modelling.",
         "risk": "Near-zero gradients make tilt noise-sensitive. Use the same sign convention in all compared grids."
       },
       "es": {
-        "name": "TDR — Tilt",
-        "path": "Processing > TerraWorkbench > Derivadas y realce de bordes > TDR — Tilt. Flujo de trabajo TerraWorkbench > TDR — Tilt",
-        "description": "Calcula atan2(DZ, THDR) con signo en grados. Usa por defecto las derivadas X/Y históricas de Harmonica, signo positivo hacia arriba y Butterworth desactivado. Se puede elegir FFT o diferencias centrales para X/Y, cambiar el signo y activar el corte Butterworth de orden 2.",
+        "name": "Ángulo Tilt",
+        "path": "Processing > TerraWorkbench > Derivadas y realce de bordes > Ángulo Tilt. Flujo de trabajo TerraWorkbench > Ángulo Tilt",
+        "description": "Calcula atan2(DZ, THDR) con signo en grados. Usa por defecto las derivadas X/Y históricas de Harmonica, signo positivo hacia arriba y Butterworth desactivado. Se puede elegir FFT o diferencias centrales para X/Y, cambiar el signo y activar el corte Butterworth de orden 2. Admite el procesamiento histórico o controles explícitos de tendencia, margen, transición FFT y exclusión NoData.",
         "inputs": "Grilla regular proyectada de campo potencial (U), espaciado en metros.",
-        "outputs": "GeoTIFF: ángulo tilt con signo, grados.",
+        "outputs": "GeoTIFF: ángulo tilt con signo, grados. Un ráster opcional marca celdas donde la Amplitud del gradiente total (TGA) es igual o inferior a la escala de ruido.",
         "when": "Tras revisar gradientes de la campo potencial, comparar contornos cero del tilt con contactos candidatos antes de modelar profundidad.",
         "risk": "Los gradientes casi nulos hacen al Tilt sensible al ruido. Usa la misma convención de signo en las grillas comparadas."
       },
       "pt": {
-        "name": "TDR — Tilt",
-        "path": "Processing > TerraWorkbench > Derivadas e realce de bordas > TDR — Tilt. Fluxo de trabalho TerraWorkbench > TDR — Tilt",
-        "description": "Calcula atan2(DZ, THDR) com sinal em graus. Por padrão, usa as derivadas X/Y históricas do Harmonica, sinal positivo para cima e Butterworth desligado. É possível escolher FFT ou diferenças centrais para X/Y, mudar o sinal e ativar o corte Butterworth de ordem 2.",
+        "name": "Ângulo Tilt",
+        "path": "Processing > TerraWorkbench > Derivadas e realce de bordas > Ângulo Tilt. Fluxo de trabalho TerraWorkbench > Ângulo Tilt",
+        "description": "Calcula atan2(DZ, THDR) com sinal em graus. Por padrão, usa as derivadas X/Y históricas do Harmonica, sinal positivo para cima e Butterworth desligado. É possível escolher FFT ou diferenças centrais para X/Y, mudar o sinal e ativar o corte Butterworth de ordem 2. Admite o processamento histórico ou controles explícitos de tendência, margem, transição FFT e exclusão NoData.",
         "inputs": "Grade regular projetada de campo potencial (U), espaçamento em metros.",
-        "outputs": "GeoTIFF: ângulo tilt com sinal, graus.",
+        "outputs": "GeoTIFF: ângulo tilt com sinal, graus. Um raster opcional marca células onde a Amplitude do gradiente total (TGA) é igual ou inferior à escala de ruído.",
         "when": "Após revisar gradientes da campo potencial, comparar contornos zero do tilt com contatos candidatos antes de modelar profundidade.",
         "risk": "Gradientes quase nulos tornam o Tilt sensível ao ruído. Use a mesma convenção de sinal nas grades comparadas."
       },
@@ -2924,7 +2924,7 @@
       "en": {
         "name": "Directional microleveling",
         "path": "Processing > TerraWorkbench > Survey data preparation > Directional microleveling",
-        "description": "Estimates Minty-style corrugation that is short across flight lines and long along them, then subtracts that directional component.",
+        "description": "In a connected survey job, review maximum correction in field units and the Gaussian smoothing width at half maximum along each flight line. The automatic cap uses the 75th percentile of absolute per-line median corrugations, bounded by the accepted crossover RMS when available. The proposed smoothing width is twice the traverse spacing, with 500 m as a fallback. The standalone raster tool uses the 75th percentile of absolute raster corrugation and takes an optional crossover RMS. Review the percentage clipped before smoothing, the mean-square energy removed in squared field units and any warning that peak correction exceeds the crossover RMS.",
         "inputs": "Preliminary field grid (U), flight azimuth, maximum cross-line and minimum along-line wavelengths.",
         "outputs": "GeoTIFFs: microleveled field and estimated corrugation (U).",
         "when": "After crossover leveling and preliminary gridding, remove residual acquisition stripes before final derivative maps.",
@@ -2933,7 +2933,7 @@
       "es": {
         "name": "Micronivelación direccional",
         "path": "Processing > TerraWorkbench > Preparación de datos de levantamiento > Micronivelación direccional",
-        "description": "Estima corrugación tipo Minty corta transversalmente al vuelo y larga a lo largo de las líneas, y resta esa componente direccional.",
+        "description": "En Trabajo conectado del levantamiento, revise la corrección máxima en unidades del campo y el ancho gaussiano a media altura del suavizado longitudinal de cada línea. El tope automático usa el percentil 75 del valor absoluto de las medianas de corrugación por línea y queda limitado por el RMS de los cruces aceptados cuando existe. El ancho propuesto es dos veces el espaciado de vuelo, con 500 m cuando falta el espaciado. La herramienta de raster usa el percentil 75 de la corrugación absoluta del raster y admite un RMS de cruces opcional. Revise el porcentaje topado antes de suavizar, la energía cuadrática media retirada en unidades del campo al cuadrado y el aviso si el pico supera el RMS de cruces.",
         "inputs": "Grilla preliminar de campo (U), azimut de vuelo, longitud transversal máxima y longitudinal mínima.",
         "outputs": "GeoTIFF: campo micronivelado y corrugación estimada (U).",
         "when": "Después de nivelar cruces y obtener una grilla preliminar, retirar bandas residuales de adquisición antes de los mapas finales de derivadas.",
@@ -2942,7 +2942,7 @@
       "pt": {
         "name": "Micronivelamento direcional",
         "path": "Processing > TerraWorkbench > Preparação de dados de levantamento > Micronivelamento direcional",
-        "description": "Estima corrugação tipo Minty curta transversalmente ao voo e longa ao longo das linhas, e subtrai essa componente direcional.",
+        "description": "No trabalho conectado, revise a correção máxima em unidades do campo e a largura gaussiana à meia altura da suavização ao longo de cada linha. O limite automático usa o percentil 75 do valor absoluto das medianas de corrugação por linha, limitado pelo RMS dos cruzamentos aceitos quando disponível. A largura proposta é o dobro do espaçamento entre linhas, ou 500 m quando o espaçamento é desconhecido. A ferramenta de raster usa o percentil 75 da corrugação absoluta do raster e aceita um RMS de cruzamentos opcional. Confira o percentual limitado antes da suavização, a energia quadrática média removida em unidades do campo ao quadrado e o aviso quando o pico excede o RMS dos cruzamentos.",
         "inputs": "Grade preliminar de campo (U), azimute de voo, comprimento transversal máximo e longitudinal mínimo.",
         "outputs": "GeoTIFFs: campo micronivelado e corrugação estimada (U).",
         "when": "Após nivelar cruzamentos e obter uma grade preliminar, remover faixas residuais de aquisição antes dos mapas finais de derivadas.",
@@ -4474,6 +4474,36 @@
         "risk": "Atribuir papéis não converte unidades desconhecidas nem resolve relógios ambíguos; revisar metadados da importação antes de processar."
       }
     },
+    "menu:graph_editor_action": {
+      "stage": 1,
+      "en": {
+        "name": "Graph editor…",
+        "path": "Raster > TerraWorkbench > Graph editor…",
+        "description": "Opens the visual editor for connecting Core operations and running portable JSON recipes.",
+        "inputs": "Linked QGIS raster bands, survey channel versions, optional NPZ arrays and operation parameters.",
+        "outputs": "Workflow manifests and results, a snapshot of linked inputs, and optional GeoTIFF layers.",
+        "when": "Use to chain Core operations and inspect their intermediate outputs.",
+        "risk": "Check input units and NoData, and verify the spatial meaning of grids before loading them as map layers."
+      },
+      "es": {
+        "name": "Editor de grafos…",
+        "path": "Ráster > TerraWorkbench > Editor de grafos…",
+        "description": "Abre el editor visual para conectar operaciones del Core y ejecutar recetas JSON portables.",
+        "inputs": "Bandas ráster de QGIS, versiones de canales, matrices NPZ opcionales y parámetros de las operaciones.",
+        "outputs": "Manifiestos y resultados del flujo, una instantánea de las entradas vinculadas y capas GeoTIFF opcionales.",
+        "when": "Se usa para encadenar operaciones del Core e inspeccionar sus salidas intermedias.",
+        "risk": "Se deben comprobar las unidades, las celdas NoData y el significado espacial de las grillas antes de cargarlas en el mapa."
+      },
+      "pt": {
+        "name": "Editor de grafos…",
+        "path": "Raster > TerraWorkbench > Editor de grafos…",
+        "description": "Abre o editor visual para conectar operações do Core e executar receitas JSON portáteis.",
+        "inputs": "Bandas raster do QGIS, versões de canais, matrizes NPZ opcionais e parâmetros das operações.",
+        "outputs": "Manifestos e resultados do fluxo, uma cópia das entradas vinculadas e camadas GeoTIFF opcionais.",
+        "when": "Usa-se para encadear operações do Core e inspecionar suas saídas intermediárias.",
+        "risk": "Devem-se verificar as unidades, as células NoData e o significado espacial das grades antes de carregá-las no mapa."
+      }
+    },
     "menu:process_action": {
       "stage": 1,
       "en": {
@@ -4834,6 +4864,36 @@
         "risk": "Segundos do dia, UTC e tempo GPS não são intercambiáveis; normalizar não infere data nem escala ausentes."
       }
     },
+    "recipe:despike": {
+      "stage": 3,
+      "en": {
+        "name": "Remove sensor spikes",
+        "path": "Tools > Connected survey job… > Remove sensor spikes",
+        "description": "Detects short instrument spikes with the fourth difference. A second sensor on the same platform cancels most geology and guides the repair.",
+        "inputs": "Raw field (nT), optional second sensor (nT), time (s), line IDs, smallest fourth difference (nT), ratio to the local level, longest event (samples) and clock gap (s).",
+        "outputs": "Cleaned field and removed component (nT), and flags: 1 repaired, 2 review.",
+        "when": "After flight QC and before compensation, once per sensor on the raw channel.",
+        "risk": "With a single sensor, sharp shallow anomalies resemble spikes. Level shifts, long events and line ends keep their values and need review in the profile."
+      },
+      "es": {
+        "name": "Retirar picos del sensor",
+        "path": "Herramientas > Trabajo conectado del levantamiento… > Retirar picos del sensor",
+        "description": "Detecta picos instrumentales cortos con la cuarta diferencia. Un segundo sensor de la misma plataforma cancela casi toda la geología y guía la reparación.",
+        "inputs": "Campo crudo (nT), segundo sensor opcional (nT), tiempo (s), líneas, cuarta diferencia mínima (nT), razón al nivel local, evento más largo (muestras) y hueco del reloj (s).",
+        "outputs": "Campo limpio y componente retirado (nT), y banderas: 1 reparada, 2 por revisar.",
+        "when": "Tras el QC de vuelo y antes de compensar, una vez por sensor sobre el canal crudo.",
+        "risk": "Con un solo sensor, las anomalías someras y angostas se parecen a picos. Los escalones, eventos largos y extremos de línea conservan su valor y requieren revisión en el perfil."
+      },
+      "pt": {
+        "name": "Remover picos do sensor",
+        "path": "Ferramentas > Trabalho conectado do levantamento… > Remover picos do sensor",
+        "description": "Detecta picos instrumentais curtos com a quarta diferença. Um segundo sensor da mesma plataforma cancela quase toda a geologia e guia o reparo.",
+        "inputs": "Campo bruto (nT), segundo sensor opcional (nT), tempo (s), linhas, quarta diferença mínima (nT), razão ao nível local, evento mais longo (amostras) e lacuna do relógio (s).",
+        "outputs": "Campo limpo e componente removida (nT), e marcas: 1 reparada, 2 para revisar.",
+        "when": "Após o QC de voo e antes de compensar, uma vez por sensor sobre o canal bruto.",
+        "risk": "Com um só sensor, anomalias rasas e estreitas se parecem com picos. Degraus, eventos longos e extremos de linha mantêm o valor e exigem revisão no perfil."
+      }
+    },
     "recipe:compensation": {
       "stage": 3,
       "en": {
@@ -4842,7 +4902,7 @@
         "description": "Applies accepted immutable UAV compensation models separately to each sensor/date group and records the removed platform contribution.",
         "inputs": "Versioned total/vector magnetic channels, time, sensor/date assignments and accepted compensation model references.",
         "outputs": "Compensated field and removed-interference channels (nT), with model provenance.",
-        "when": "After sensor/date mapping and independent model calibration, compensate aircraft interference before gradient calculation or leveling.",
+        "when": "After mapping sensor and date and fitting a model from a calibration flight, or from production lines when no such flight exists, compensate aircraft interference before gradients or leveling.",
         "risk": "A model calibrated for one sensor/date is not transferable by name alone; unsupported groups must not inherit another sensor’s coefficients."
       },
       "es": {
@@ -4851,7 +4911,7 @@
         "description": "Aplica modelos UAV aceptados e inmutables por grupo sensor/fecha y registra la contribución retirada de plataforma.",
         "inputs": "Canales versionados de campo total/vectorial, tiempo, asignación sensor/fecha y referencias a modelos aceptados.",
         "outputs": "Canales de campo compensado e interferencia retirada (nT), con procedencia del modelo.",
-        "when": "Tras asignar sensor/fecha y calibrar modelos con referencia independiente, compensar interferencia de aeronave antes de gradientes o nivelación.",
+        "when": "Tras asignar sensor y fecha y ajustar un modelo con un vuelo de calibración, o con líneas de producción si ese vuelo falta, compensar la interferencia de la aeronave antes de gradientes o nivelación.",
         "risk": "Un modelo calibrado para un sensor/fecha no se transfiere solo por nombre; grupos no cubiertos no deben heredar coeficientes ajenos."
       },
       "pt": {
@@ -4860,7 +4920,7 @@
         "description": "Aplica modelos UAV aceitos e imutáveis por grupo sensor/data e registra a contribuição removida da plataforma.",
         "inputs": "Canais versionados de campo total/vetorial, tempo, atribuição sensor/data e referências a modelos aceitos.",
         "outputs": "Canais de campo compensado e interferência removida (nT), com procedência do modelo.",
-        "when": "Após atribuir sensor/data e calibrar modelos com referência independente, compensar interferência da aeronave antes de gradientes ou nivelamento.",
+        "when": "Após atribuir sensor e data e ajustar um modelo com um voo de calibração, ou com linhas de produção se esse voo faltar, compensar a interferência da aeronave antes de gradientes ou nivelamento.",
         "risk": "Um modelo calibrado para um sensor/data não se transfere apenas pelo nome; grupos não cobertos não devem herdar coeficientes alheios."
       }
     },
@@ -4899,7 +4959,7 @@
       "en": {
         "name": "Combine channels",
         "path": "Tools > Connected survey job… > Combine channels",
-        "description": "Combines explicitly bound channel versions with a restricted formula inside the connected job.",
+        "description": "Combines explicitly bound channel versions with a restricted formula inside the connected job. Subtracting a base channel warns about a relocated station and offers one reference per station.",
         "inputs": "Bound channel aliases, mathematical expression and declared output unit.",
         "outputs": "New row-aligned formula channel with expression and binding provenance.",
         "when": "After choosing compatible input versions or earlier-step outputs, compute the combination before downstream corrections.",
@@ -4908,7 +4968,7 @@
       "es": {
         "name": "Combinar canales",
         "path": "Herramientas > Trabajo conectado del levantamiento… > Combinar canales",
-        "description": "Combina versiones enlazadas explícitamente de canales con una fórmula restringida dentro del trabajo conectado.",
+        "description": "Combina versiones enlazadas explícitamente de canales con una fórmula restringida dentro del trabajo conectado. Al restar un canal de base, avisa si la estación cambió de sitio y ofrece una referencia por estación.",
         "inputs": "Alias de canales enlazados, expresión matemática y unidad de salida declarada.",
         "outputs": "Canal nuevo de fórmula alineado por fila, con procedencia de expresión y enlaces.",
         "when": "Tras elegir versiones compatibles o salidas previas, calcular la combinación antes de correcciones posteriores.",
@@ -4917,7 +4977,7 @@
       "pt": {
         "name": "Combinar canais",
         "path": "Ferramentas > Trabalho conectado do levantamento… > Combinar canais",
-        "description": "Combina versões explicitamente vinculadas dos canais com uma fórmula restrita dentro do trabalho conectado.",
+        "description": "Combina versões explicitamente vinculadas dos canais com uma fórmula restrita dentro do trabalho conectado. Ao subtrair um canal de base, avisa se a estação mudou de lugar e oferece uma referência por estação.",
         "inputs": "Aliases dos canais vinculados, expressão matemática e unidade de saída declarada.",
         "outputs": "Canal novo de fórmula alinhado por linha, com procedência da expressão e vínculos.",
         "when": "Após escolher versões compatíveis ou saídas anteriores, calcular a combinação antes de correções posteriores.",
@@ -4929,7 +4989,7 @@
       "en": {
         "name": "Grid the full survey",
         "path": "Tools > Connected survey job… > Grid the full survey",
-        "description": "Interpolates the selected survey channel on a regular metric lattice and publishes both grid artifacts and sampled row values.",
+        "description": "Interpolates the selected survey channel on a regular metric lattice and publishes both grid artifacts and sampled row values. New bidirectional runs use a natural-cubic spline with four working subdivisions per cell.",
         "inputs": "Versioned field (U), x/y (m), metric CRS, cell spacing and interpolation/coverage settings. The optional along-line filter requires line IDs, acquisition time in seconds and an odd sample width.",
         "outputs": "GeoTIFF grid, internal grid artifact and row-aligned interpolated field (U).",
         "when": "After the recipe’s correction and leveling steps, grid the accepted field before microleveling or grid filtering.",
@@ -4938,7 +4998,7 @@
       "es": {
         "name": "Interpolar todo el levantamiento",
         "path": "Herramientas > Trabajo conectado del levantamiento… > Interpolar todo el levantamiento",
-        "description": "Interpola el canal elegido del levantamiento en una malla métrica regular y publica grillas y valores muestreados por fila.",
+        "description": "Interpola el canal elegido del levantamiento en una malla métrica regular y publica grillas y valores muestreados por fila. Las ejecuciones bidireccionales nuevas usan un spline cúbico natural con cuatro subdivisiones por celda.",
         "inputs": "Campo versionado (U), x/y (m), SRC métrico, espaciado y ajustes de interpolación/cobertura. El filtro opcional en línea requiere identificadores de línea, tiempo de adquisición en segundos y un ancho impar en muestras.",
         "outputs": "Grilla GeoTIFF, artefacto interno y campo interpolado alineado por fila (U).",
         "when": "Tras corregir y nivelar en la receta, grillar el campo aceptado antes de micronivelar o filtrar grillas.",
@@ -4947,7 +5007,7 @@
       "pt": {
         "name": "Interpolar todo o levantamento",
         "path": "Ferramentas > Trabalho conectado do levantamento… > Interpolar todo o levantamento",
-        "description": "Interpola o canal escolhido do levantamento em uma malha métrica regular e publica grades e valores amostrados por linha.",
+        "description": "Interpola o canal escolhido do levantamento em uma malha métrica regular e publica grades e valores amostrados por linha. As novas execuções bidirecionais usam uma spline cúbica natural com quatro subdivisões por célula.",
         "inputs": "Campo versionado (U), x/y (m), SRC métrico, espaçamento e ajustes de interpolação/cobertura. O filtro opcional ao longo da linha requer identificadores de linha, tempo de aquisição em segundos e largura ímpar em amostras.",
         "outputs": "Grade GeoTIFF, artefato interno e campo interpolado alinhado por linha (U).",
         "when": "Após corrigir e nivelar na receita, interpolar o campo aceito antes de micronivelar ou filtrar grades.",
@@ -5199,27 +5259,27 @@
       "en": {
         "name": "Level accepted controls",
         "path": "Tools > Connected survey job… > Level accepted controls",
-        "description": "Solves robust constant line corrections from measured crossovers with explicitly accepted control lines in the recipe. An optional positive weight penalizes offset jumps between adjacent, overlapping flights.",
-        "inputs": "Corrected field (nT), metric x/y, line IDs, accepted-control flag and outlier threshold.",
-        "outputs": "Leveled value and correction channels (nT), crossover statistics and accepted-control record.",
+        "description": "Robust constant offsets, with optional variable magnetic leveling weighted by crossover uncertainty and validated on whole controls.",
+        "inputs": "Corrected field in nT, projected coordinates in metres, flight IDs and accepted-control mask. Variable mode also needs common-datum observation elevation in metres.",
+        "outputs": "Leveled field and point correction, reliable crossings, uncertainty, maximum correction and validation decision. The crossover table includes local gradient, height difference and survey-relative review criteria.",
         "when": "After magnetic corrections and explicit control acceptance, reduce crossover misties before connected gridding.",
         "risk": "Unconstrained rows are null rather than implicitly zero; inferred navigation segments do not constitute accepted control lines."
       },
       "es": {
         "name": "Nivelar con controles aceptados",
         "path": "Herramientas > Trabajo conectado del levantamiento… > Nivelar con controles aceptados",
-        "description": "Resuelve correcciones constantes robustas por línea desde cruces medidos con líneas de control explícitamente aceptadas en la receta. Un peso positivo opcional penaliza los saltos de ajuste entre vuelos contiguos con solape.",
-        "inputs": "Campo corregido (nT), x/y métricas, líneas, bandera de control aceptado y umbral de atípicos.",
-        "outputs": "Canales de valor nivelado y corrección (nT), estadísticas de cruces y registro de controles aceptados.",
+        "description": "Ajuste robusto de constantes y opción de nivelación magnética variable ponderada por incertidumbre y validada con controles completos.",
+        "inputs": "Campo corregido en nT, coordenadas proyectadas en metros, líneas y máscara aceptada. El modo variable requiere cota de observación en metros con un datum común.",
+        "outputs": "Campo nivelado, corrección por punto, cruces fiables, incertidumbre, corrección máxima y decisión de validación. La tabla de cruces incluye gradiente local, diferencia de altura y revisión relativa al levantamiento.",
         "when": "Tras corregir magnetometría y aceptar controles, reducir desajustes de cruces antes del grillado conectado.",
         "risk": "Las filas sin restricción quedan nulas, no cero implícito; tramos de navegación inferidos no constituyen controles aceptados."
       },
       "pt": {
         "name": "Nivelar com controles aceitos",
         "path": "Ferramentas > Trabalho conectado do levantamento… > Nivelar com controles aceitos",
-        "description": "Resolve correções constantes robustas por linha a partir de cruzamentos medidos com linhas de controle explicitamente aceitas na receita. Um peso positivo opcional penaliza saltos de ajuste entre linhas de voo adjacentes com sobreposição.",
-        "inputs": "Campo corrigido (nT), x/y métricas, linhas, indicador de controle aceito e limite de atípicos.",
-        "outputs": "Canais de valor nivelado e correção (nT), estatísticas de cruzamentos e registro de controles aceitos.",
+        "description": "Ajuste robusto de constantes e opção de nivelamento magnético variável ponderado pela incerteza e validado com controles completos.",
+        "inputs": "Campo corrigido em nT, coordenadas projetadas em metros, linhas e máscara aceita. O modo variável exige altitude de observação em metros com datum comum.",
+        "outputs": "Campo nivelado, correção por ponto, cruzamentos confiáveis, incerteza, correção máxima e decisão da validação. A tabela de cruzamentos inclui gradiente local, diferença de altura e revisão relativa ao levantamento.",
         "when": "Após corrigir magnetometria e aceitar controles, reduzir desajustes nos cruzamentos antes da interpolação conectada.",
         "risk": "Linhas da tabela sem restrição ficam nulas, não zero implícito; trechos de navegação inferidos não constituem controles aceitos."
       }
@@ -5230,28 +5290,28 @@
         "name": "Base, lag and heading",
         "path": "Tools > Connected survey job… > Base, lag and heading",
         "description": "Applies the recipe’s reviewed base, signed-lag, heading and Hampel corrections with row-aligned component diagnostics.",
-        "inputs": "Field (nT), time (s), line IDs, base/reference channels and reviewed calibration settings.",
+        "inputs": "Field (nT), time (s), line IDs, base/reference channels, a known lag with its supporting test, and reviewed calibration settings.",
         "outputs": "Corrected field and lag/despike/base/heading/total correction channels (nT).",
         "when": "After normalized-clock and calibration review, correct the magnetic channel before IGRF removal or leveling as configured.",
-        "risk": "Nonzero lag/heading require reviewed calibration or an explicit scenario; a visually improved result does not validate those coefficients."
+        "risk": "A known lag applies to every row of the step. Nonzero heading requires a reviewed calibration. A visually improved result does not validate those coefficients. A base that moved by less than 100 nT raises no warning."
       },
       "es": {
         "name": "Base, lag y rumbo",
         "path": "Herramientas > Trabajo conectado del levantamiento… > Base, lag y rumbo",
         "description": "Aplica correcciones revisadas de base, lag con signo, rumbo y Hampel de la receta con diagnósticos alineados por fila.",
-        "inputs": "Campo (nT), tiempo (s), líneas, canales de base/referencia y ajustes de calibración revisados.",
+        "inputs": "Campo (nT), tiempo (s), líneas, canales de base/referencia, un lag conocido con el ensayo que lo respalda y ajustes de calibración revisados.",
         "outputs": "Canales de campo corregido y correcciones lag/despike/base/rumbo/total (nT).",
         "when": "Tras revisar reloj normalizado y calibración, corregir el canal magnético antes de retirar IGRF o nivelar según configuración.",
-        "risk": "Lag o rumbo no nulos requieren calibración revisada o escenario explícito; mejora visual no valida coeficientes."
+        "risk": "Un lag conocido se aplica a todas las filas del paso. Un rumbo no nulo requiere calibración revisada. La mejora visual no valida los coeficientes. Una base desplazada con menos de 100 nT de diferencia no genera aviso."
       },
       "pt": {
         "name": "Base, lag e rumo",
         "path": "Ferramentas > Trabalho conectado do levantamento… > Base, lag e rumo",
         "description": "Aplica correções revisadas de base, lag com sinal, rumo e Hampel da receita com diagnósticos alinhados por linha.",
-        "inputs": "Campo (nT), tempo (s), linhas, canais de base/referência e ajustes de calibração revisados.",
+        "inputs": "Campo (nT), tempo (s), linhas, canais de base/referência, um lag conhecido com o ensaio que o sustenta e ajustes de calibração revisados.",
         "outputs": "Canais de campo corrigido e correções lag/despike/base/rumo/total (nT).",
         "when": "Após revisar relógio normalizado e calibração, corrigir o canal magnético antes de remover IGRF ou nivelar conforme configuração.",
-        "risk": "Lag ou rumo não nulos exigem calibração revisada ou cenário explícito; melhora visual não valida coeficientes."
+        "risk": "Um lag conhecido se aplica a todas as linhas da etapa. Um rumo não nulo exige calibração revisada. A melhora visual não valida os coeficientes. Uma base deslocada com menos de 100 nT de diferença não gera aviso."
       }
     },
     "recipe:microlevel": {
@@ -5259,27 +5319,27 @@
       "en": {
         "name": "Directional microleveling",
         "path": "Tools > Connected survey job… > Directional microleveling",
-        "description": "Removes directional corrugation from an upstream recipe grid and subtracts the sampled correction from original point values.",
+        "description": "Removes directional corrugation from an upstream recipe grid and subtracts the sampled correction from original point values. In a connected survey job, review maximum correction in field units and the Gaussian smoothing width at half maximum along each flight line. The automatic cap uses the 75th percentile of absolute per-line median corrugations, bounded by the accepted crossover RMS when available. The proposed smoothing width is twice the traverse spacing, with 500 m as a fallback. The standalone raster tool uses the 75th percentile of absolute raster corrugation and takes an optional crossover RMS. Review the percentage clipped before smoothing, the mean-square energy removed in squared field units and any warning that peak correction exceeds the crossover RMS.",
         "inputs": "Upstream magnetic grid (nT), x/y (m), flight azimuth and directional wavelength settings.",
-        "outputs": "Microleveled grid artifact; aligned value and removed-component channels (nT).",
+        "outputs": "Microleveled grid artifact; aligned value and removed-component channels (nT). Compare correction RMS with crossover RMS and P95–P05 field amplitude.",
         "when": "After accepted-control leveling and preliminary recipe gridding, remove residual stripes before final magnetic filters.",
         "risk": "A small row residual does not prove safe microleveling; inspect the removed grid for flight-parallel geology."
       },
       "es": {
         "name": "Micronivelación direccional",
         "path": "Herramientas > Trabajo conectado del levantamiento… > Micronivelación direccional",
-        "description": "Retira corrugación direccional de una grilla previa de receta y resta la corrección muestreada de los valores puntuales originales.",
+        "description": "Retira corrugación direccional de una grilla previa de receta y resta la corrección muestreada de los valores puntuales originales. En Trabajo conectado del levantamiento, revise la corrección máxima en unidades del campo y el ancho gaussiano a media altura del suavizado longitudinal de cada línea. El tope automático usa el percentil 75 del valor absoluto de las medianas de corrugación por línea y queda limitado por el RMS de los cruces aceptados cuando existe. El ancho propuesto es dos veces el espaciado de vuelo, con 500 m cuando falta el espaciado. La herramienta de raster usa el percentil 75 de la corrugación absoluta del raster y admite un RMS de cruces opcional. Revise el porcentaje topado antes de suavizar, la energía cuadrática media retirada en unidades del campo al cuadrado y el aviso si el pico supera el RMS de cruces.",
         "inputs": "Grilla magnética previa (nT), x/y (m), azimut de vuelo y ajustes de longitudes direccionales.",
-        "outputs": "Grilla micronivelada; canales alineados de valor y componente retirada (nT).",
+        "outputs": "Grilla micronivelada; canales alineados de valor y componente retirada (nT). Comparar RMS de corrección, RMS de cruces y amplitud P95–P05 del campo.",
         "when": "Tras nivelar con controles aceptados y grillar preliminarmente, retirar bandas residuales antes de filtros magnéticos finales.",
         "risk": "Un residual pequeño por fila no prueba micronivelación segura; revisar geología paralela al vuelo en la grilla retirada."
       },
       "pt": {
         "name": "Micronivelamento direcional",
         "path": "Ferramentas > Trabalho conectado do levantamento… > Micronivelamento direcional",
-        "description": "Remove corrugação direcional de uma grade anterior da receita e subtrai a correção amostrada dos valores pontuais originais.",
+        "description": "Remove corrugação direcional de uma grade anterior da receita e subtrai a correção amostrada dos valores pontuais originais. No trabalho conectado, revise a correção máxima em unidades do campo e a largura gaussiana à meia altura da suavização ao longo de cada linha. O limite automático usa o percentil 75 do valor absoluto das medianas de corrugação por linha, limitado pelo RMS dos cruzamentos aceitos quando disponível. A largura proposta é o dobro do espaçamento entre linhas, ou 500 m quando o espaçamento é desconhecido. A ferramenta de raster usa o percentil 75 da corrugação absoluta do raster e aceita um RMS de cruzamentos opcional. Confira o percentual limitado antes da suavização, a energia quadrática média removida em unidades do campo ao quadrado e o aviso quando o pico excede o RMS dos cruzamentos.",
         "inputs": "Grade magnética anterior (nT), x/y (m), azimute de voo e ajustes de comprimentos direcionais.",
-        "outputs": "Grade micronivelada; canais alinhados de valor e componente removida (nT).",
+        "outputs": "Grade micronivelada; canais alinhados de valor e componente removida (nT). Comparar RMS da correção, RMS de cruzamentos e amplitude P95–P05 do campo.",
         "when": "Após nivelar com controles aceitos e interpolar preliminarmente, remover faixas residuais antes dos filtros magnéticos finais.",
         "risk": "Um resíduo pequeno por linha não prova micronivelamento seguro; revisar geologia paralela ao voo na grade removida."
       }
@@ -5409,7 +5469,7 @@
       "filter_stack": false,
       "algorithm_id": "terraworkbench:rtp_tilt",
       "en": {
-        "name": "RTP + Tilt",
+        "name": "RTP + Tilt angle",
         "path": "Saved Processing models and recipes",
         "description": "Deprecated compatibility algorithm. For new work, add RTP and Tilt as separate filters.",
         "inputs": "Projected magnetic RMI raster, field direction or survey date, and optional final extent and Butterworth cutoff and horizontal derivative method.",
@@ -5418,7 +5478,7 @@
         "risk": "An already cropped raster limits the usable margin. A Butterworth cutoff attenuates short features."
       },
       "es": {
-        "name": "RTP + inclinación magnética (Tilt)",
+        "name": "RTP + Ángulo Tilt",
         "path": "Modelos y recetas guardados de Procesamiento",
         "description": "Algoritmo obsoleto que conserva la compatibilidad. En flujos nuevos, se añaden RTP y Tilt como filtros separados.",
         "inputs": "Ráster RMI magnético proyectado, dirección de campo o fecha del levantamiento, extensión final y corte Butterworth opcionales y método de derivadas horizontales.",
@@ -5427,7 +5487,7 @@
         "risk": "Un ráster ya recortado limita el margen. El Butterworth atenúa los rasgos de longitud de onda corta."
       },
       "pt": {
-        "name": "RTP + inclinação magnética (Tilt)",
+        "name": "RTP + Ângulo Tilt",
         "path": "Modelos e receitas salvos do Processamento",
         "description": "Algoritmo obsoleto mantido para compatibilidade. Em fluxos novos, adicionam-se RTP e Tilt em filtros separados.",
         "inputs": "Raster RMI magnético projetado, direção de campo ou data do levantamento, extensão final e corte Butterworth opcionais e método de derivadas horizontais.",
@@ -5798,6 +5858,37 @@
         "outputs": "Entradas da cena e camadas de visualização salvas junto ao projeto QGIS.",
         "when": "Para reunir dados 3D em um SRC projetado comum.",
         "risk": "Confira o SRC e a referência vertical de cada arquivo antes de comparar profundidades ou cotas."
+      }
+    },
+    "database:survey_advice": {
+      "stage": 2,
+      "filter_stack": false,
+      "en": {
+        "name": "Survey QC",
+        "path": "Connected survey job or guided chain > Survey QC. Survey DEM and Copernicus check.",
+        "description": "Measures spacing relative to clearance, terrain alignment by direction and opposite-direction differences by sector. Also evaluates withheld lines, differences on a common grid and a flight-aligned review.",
+        "inputs": "Ordered traverses in a projected metre CRS, confirmed radar/laser or declared elevation model as applicable, and selected magnetic channels in nT. Grid checks use declared JSON settings and optionally NPZ arrays or local GeoTIFFs.",
+        "outputs": "Inline and saved diagnostics with measured scales and missing inputs, plus an optional station ratio map. Grid checks add shared-support residuals, difference and disagreement maps, and three aligned review panels.",
+        "when": "Review acquisition and compare stages before choosing a processing action.",
+        "risk": "Confirm that radar/laser measures ground clearance. Terrain fitting can be inconclusive."
+      },
+      "es": {
+        "name": "Control de calidad",
+        "path": "Trabajo conectado o cadena guiada > Control de calidad. DEM del levantamiento y control Copernicus.",
+        "description": "Mide la separación respecto a la altura libre, el ajuste con el relieve por sentido y las diferencias entre sentidos por sector. También evalúa líneas retiradas, diferencias en una malla común y una vista alineada al vuelo.",
+        "inputs": "Líneas de vuelo ordenadas en un SRC proyectado en metros, radar/láser confirmado o modelo de elevación declarado según corresponda, y canales magnéticos en nT. Las pruebas de grilla usan ajustes JSON declarados y, opcionalmente, matrices NPZ o GeoTIFF locales.",
+        "outputs": "Diagnósticos en pantalla y guardados con medidas y datos faltantes, y mapa opcional de la razón por estación. Las pruebas de grilla añaden residuos en soporte común, mapas de diferencia y desacuerdo y tres vistas alineadas.",
+        "when": "Revisar la adquisición y comparar etapas antes de decidir cómo procesar.",
+        "risk": "Confirmar que el radar/láser mide altura sobre el terreno. El ajuste con el relieve puede ser inconcluyente."
+      },
+      "pt": {
+        "name": "Controle de qualidade",
+        "path": "Trabalho conectado ou cadeia guiada > Controle de qualidade. MDE do levantamento e controle Copernicus.",
+        "description": "Mede o espaçamento em relação à altura livre, o ajuste ao relevo por sentido e as diferenças entre sentidos por setor. Também avalia linhas retiradas, diferenças em uma grade comum e uma revisão alinhada ao voo.",
+        "inputs": "Linhas de voo ordenadas em SRC projetado em metros, radar/laser confirmado ou modelo de elevação declarado conforme o caso, e canais magnéticos em nT. As verificações da grade usam configurações JSON declaradas e, opcionalmente, matrizes NPZ ou GeoTIFF locais.",
+        "outputs": "Diagnósticos na tela e salvos com medidas e dados ausentes, além de mapa opcional da razão por estação. As verificações da grade acrescentam resíduos no suporte comum, mapas de diferença e discordância e três vistas alinhadas.",
+        "when": "Revisar a aquisição e comparar etapas antes de decidir como processar.",
+        "risk": "Confirmar que o radar/laser mede altura sobre o terreno. O ajuste ao relevo pode ser inconclusivo."
       }
     }
   }

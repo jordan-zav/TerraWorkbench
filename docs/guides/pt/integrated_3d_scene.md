@@ -250,7 +250,7 @@ O QGIS exibe a cena ao vivo na vista 3D nativa. As figuras identificadas como pr
 
 ## Grades geofísicas e MDE da área
 
-1. **Verificar a detecção.** Arrasta-se uma grade TMI, RTP, Bouguer, tilt ou um GeoTIFF de banda única. O assistente usa o nome da camada ou do arquivo e as unidades disponíveis para identificar dados de elevação. Confirma-se **Mapa colorido**. Se houver MDE, o assistente sugere **Drapear sobre o terreno**. Caso contrário, sugere **Cota fixa** e oferece **Obter MDE da área…**.
+1. **Verificar a detecção.** Arrasta-se uma grade TMI, RTP, Bouguer, Ângulo Tilt ou um GeoTIFF de banda única. O assistente usa o nome da camada ou do arquivo e as unidades disponíveis para identificar dados de elevação. Confirma-se **Mapa colorido**. Se houver MDE, o assistente sugere **Drapear sobre o terreno**. Caso contrário, sugere **Cota fixa** e oferece **Obter MDE da área…**.
 
    ![Grade TMI detectada como mapa colorido](../assets/integrated_3d/grid-wizard-pt.png)
 

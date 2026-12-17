@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" role="img" aria-labelledby="title description" width="880" height="1713" viewBox="0 0 880 1713">
+<title id="title">TerraWorkbench workflow</title>
+<desc id="description">Nine stages with method-specific corrections. For striping in line data, microlevel and regrid. Radiometry proceeds to mapping without inversion.</desc>
+<rect width="880" height="1713" fill="white"/>
+<g font-family="Arial" fill="#17394c">
+<text x="34" y="49" font-size="32" text-anchor="start" font-weight="bold">TerraWorkbench workflow</text>
+<rect x="34" y="76" width="24" height="18" rx="4" fill="#edf4ff" stroke="#577da7" stroke-width="2"/>
+<text x="67" y="92" font-size="19" text-anchor="start">Data</text>
+<rect x="208" y="76" width="24" height="18" rx="4" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="241" y="92" font-size="19" text-anchor="start">Process</text>
+<polygon points="400,85 405,76 419,76 424,85 419,94 405,94" fill="#fff3d9" stroke="#9b6c29" stroke-width="2"/>
+<text x="433" y="92" font-size="19" text-anchor="start">Decision</text>
+<rect x="597" y="76" width="24" height="18" rx="4" fill="#e9f6ee" stroke="#56836b" stroke-width="2"/>
+<text x="630" y="92" font-size="19" text-anchor="start">Result</text>
+<path d="M34,108 H846" stroke="#d6e2ea"/>
+<polyline points="440,213 440,248" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,248 445,238 435,238" fill="#31556c"/>
+<polyline points="440,334 440,369" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,369 445,359 435,359" fill="#31556c"/>
+<polyline points="440,455 440,472" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="152,472 728,472" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="152,472 152,490" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="152,490 157,480 147,480" fill="#31556c"/>
+<polyline points="440,472 440,490" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,490 445,480 435,480" fill="#31556c"/>
+<polyline points="728,472 728,490" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="728,490 733,480 723,480" fill="#31556c"/>
+<circle cx="440" cy="472" r="4" fill="#31556c"/>
+<polyline points="152,600 152,627" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="440,600 440,627" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="728,600 728,627" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="152,627 728,627" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="440" cy="627" r="4" fill="#31556c"/>
+<polyline points="440,627 440,645" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,645 445,635 435,635" fill="#31556c"/>
+<polyline points="440,731 440,766" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,766 445,756 435,756" fill="#31556c"/>
+<polyline points="440,852 440,887" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,887 445,877 435,877" fill="#31556c"/>
+<polyline points="725,925 736,925 736,986" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="736,986 741,976 731,976" fill="#31556c"/>
+<polyline points="860,1041 869,1041 869,809 724,809" fill="none" stroke="#387367" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="724,809 734,814 734,804" fill="#387367"/>
+<polyline points="440,964 440,1121" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,1121 445,1111 435,1111" fill="#31556c"/>
+<polyline points="440,1207 440,1242" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,1242 445,1232 435,1232" fill="#31556c"/>
+<polyline points="440,1328 440,1363" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,1363 445,1353 435,1353" fill="#31556c"/>
+<polyline points="440,1440 440,1475" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,1475 445,1465 435,1465" fill="#31556c"/>
+<polyline points="440,1561 440,1596" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,1596 445,1586 435,1586" fill="#31556c"/>
+<polyline points="155,1401 54,1401 54,1580 440,1580" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="440" cy="1580" r="4" fill="#31556c"/>
+<g data-kind="data">
+<rect x="156" y="127" width="568" height="86" rx="10" fill="#edf4ff" stroke="#577da7" stroke-width="2"/>
+<text x="440" y="165" font-size="22" text-anchor="middle" font-weight="bold">1. Import and organize</text>
+<text x="440" y="189" font-size="19" text-anchor="middle">Channels, geometry and units</text>
+</g>
+<g data-kind="process">
+<rect x="156" y="248" width="568" height="86" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="440" y="286" font-size="22" text-anchor="middle" font-weight="bold">2. Quality control</text>
+<text x="440" y="310" font-size="19" text-anchor="middle">Profiles, coverage and flags</text>
+</g>
+<g data-kind="process">
+<rect x="156" y="369" width="568" height="86" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="440" y="407" font-size="22" text-anchor="middle" font-weight="bold">3. Corrections</text>
+<text x="440" y="431" font-size="19" text-anchor="middle">By method and input processing state</text>
+</g>
+<g data-kind="process">
+<rect x="20" y="490" width="264" height="110" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="152" y="528" font-size="20" text-anchor="middle" font-weight="bold">Magnetics</text>
+<text x="152" y="552" font-size="18" text-anchor="middle">Base, lag, heading and</text>
+<text x="152" y="576" font-size="18" text-anchor="middle">IGRF</text>
+</g>
+<g data-kind="process">
+<rect x="308" y="490" width="264" height="110" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="440" y="528" font-size="20" text-anchor="middle" font-weight="bold">Gravity</text>
+<text x="440" y="552" font-size="18" text-anchor="middle">Meter, free-air and</text>
+<text x="440" y="576" font-size="18" text-anchor="middle">Bouguer</text>
+</g>
+<g data-kind="process">
+<rect x="596" y="490" width="264" height="110" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="728" y="540" font-size="20" text-anchor="middle" font-weight="bold">Radiometry</text>
+<text x="728" y="564" font-size="18" text-anchor="middle">Windows to K/eTh/eU</text>
+</g>
+<g data-kind="process">
+<rect x="156" y="645" width="568" height="86" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="440" y="683" font-size="22" text-anchor="middle" font-weight="bold">4. Leveling and microleveling</text>
+<text x="440" y="707" font-size="19" text-anchor="middle">Level accepted controls</text>
+</g>
+<g data-kind="process">
+<rect x="156" y="766" width="568" height="86" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="440" y="804" font-size="22" text-anchor="middle" font-weight="bold">5. Gridding</text>
+<text x="440" y="828" font-size="19" text-anchor="middle">Grid the full survey</text>
+</g>
+<g data-kind="decision">
+<polygon points="198,887 682,887 725,925 682,964 198,964 155,925" fill="#fff3d9" stroke="#9b6c29" stroke-width="2"/>
+<text x="440" y="932" font-size="22" text-anchor="middle" font-weight="bold">Residual striping in line data?</text>
+</g>
+<g data-kind="process">
+<rect x="568" y="986" width="292" height="110" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="714" y="1024" font-size="20" text-anchor="middle" font-weight="bold">Directional</text>
+<text x="714" y="1048" font-size="20" text-anchor="middle" font-weight="bold">microleveling</text>
+<text x="714" y="1072" font-size="18" text-anchor="middle">Corrected channel → regrid</text>
+</g>
+<g data-kind="process">
+<rect x="156" y="1121" width="568" height="86" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="440" y="1159" font-size="22" text-anchor="middle" font-weight="bold">6. Filtering and enhancement</text>
+<text x="440" y="1183" font-size="19" text-anchor="middle">Products by method</text>
+</g>
+<g data-kind="process">
+<rect x="156" y="1242" width="568" height="86" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="440" y="1280" font-size="22" text-anchor="middle" font-weight="bold">7. Interpretation</text>
+<text x="440" y="1304" font-size="19" text-anchor="middle">Structures, sources or radioelements</text>
+</g>
+<g data-kind="decision">
+<polygon points="198,1363 682,1363 725,1401 682,1440 198,1440 155,1401" fill="#fff3d9" stroke="#9b6c29" stroke-width="2"/>
+<text x="440" y="1408" font-size="22" text-anchor="middle" font-weight="bold">Magnetics or gravity?</text>
+</g>
+<g data-kind="process">
+<rect x="156" y="1475" width="568" height="86" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="440" y="1513" font-size="22" text-anchor="middle" font-weight="bold">8. Inversion</text>
+<text x="440" y="1537" font-size="19" text-anchor="middle">Susceptibility, magnetization or density</text>
+</g>
+<g data-kind="result">
+<rect x="156" y="1596" width="568" height="86" rx="10" fill="#e9f6ee" stroke="#56836b" stroke-width="2"/>
+<text x="440" y="1634" font-size="22" text-anchor="middle" font-weight="bold">9. Outputs and maps</text>
+<text x="440" y="1658" font-size="19" text-anchor="middle">Layers, maps and history</text>
+</g>
+<text x="746" y="974" font-size="19" text-anchor="start" font-weight="bold">Yes</text>
+<text x="455" y="990" font-size="19" text-anchor="start" font-weight="bold">No</text>
+<text x="85" y="1389" font-size="19" text-anchor="middle" font-weight="bold">No</text>
+<text x="455" y="1464" font-size="19" text-anchor="start" font-weight="bold">Yes</text>
+</g>
+</svg>

@@ -35,7 +35,9 @@ Smaller cells may improve display without increasing physical resolution. Fix ex
 
 Open **Grid survey points to GeoTIFF** in Processing. Select a numeric channel, a projected CRS and, for bidirectional gridding, the production flight-line ID field. Exclude tie lines, turns and lines with incompatible headings. With line IDs and automatic cell size, the median cross-line spacing is divided by 4 or 5. Without line IDs, automatic sizing uses point density.
 
-Bidirectional gridding interpolates linearly along each profile, then linearly or with PCHIP across profiles. Optional detrending fits a plane, interpolates residuals and restores the plane. Along-line and cross-line gap limits prevent bridging unsupported intervals. For oblique lines, the flight-aligned grid is resampled on the projected CRS axes.
+Bidirectional gridding interpolates linearly along each flight profile. Natural cubic is the default across profiles for new bidirectional runs, with four working intervals per output cell and cubic resampling to the projected axes. It joins nearly collinear flight segments, while the gap limits and the coverage mask still govern support. Choose linear or PCHIP and one subdivision when replaying the corresponding historical settings. Leave the flight azimuth estimated or enter a surveyed grid azimuth. Optional detrending fits a plane, interpolates residuals and restores the plane.
+
+With the Core CLI, run the grid command with a JSON recipe containing coordinates, values, line_ids, x_axis and y_axis for bidirectional gridding. Options may include cross_method, working_factor, line_azimuth and support distances. Use cell_size for the existing minimum-curvature recipe.
 
 Tensioned minimum curvature uses off-node Briggs constraints, coarse-to-fine refinement and discrete natural edge conditions. Inspect the GeoTIFF convergence metadata. Disable cell averaging to select the closest observation to each node directly at each level when along-line sampling is dense.
 
@@ -51,6 +53,10 @@ An empirical variogram depends on distance, bins, trend, available pairs and ani
 
 Use it after primary corrections and crossover levelling to treat residual directional corrugation. Compare the removed correction with the amplitude and orientation of real structures. Changing azimuth, cutoff or mask can alter geological signal, particularly along flight-parallel structures.
 
+In a connected survey job, review maximum correction in field units and the Gaussian smoothing width at half maximum along each flight line. The automatic cap uses the 75th percentile of absolute per-line median corrugations, bounded by the accepted crossover RMS when available. The proposed smoothing width is twice the traverse spacing, with 500 m as a fallback. The standalone raster tool uses the 75th percentile of absolute raster corrugation and takes an optional crossover RMS. Review the percentage clipped before smoothing, the mean-square energy removed in squared field units and any warning that peak correction exceeds the crossover RMS.
+
+Start with the automatic cap, entered as −1, and review the Tilt angle and shaded relief at two illumination azimuths. If bands parallel to the flights remain, raise the cap to 1.5 times the automatic value, shown in the step results. A cap in field units does not transfer between surveys. The automatic cap is 3.92 nT in [Kemess](../../guides/en/search_iii_kemess.md), where crossings close to 7.7 nT, and 0.01 nT in [Altiplano](../../guides/en/altiplano_low_latitude.md), where they close to 0.2 nT. A 6 nT cap improves the first map and removes real anomalies from the second. Compare held-out control lines before and after the change.
+
 Preserve line corrections, the applied surface and final product separately. A smoother appearance is not a sufficient acceptance criterion.
 
 Details: [interpolation](../../reference/methods/interpolation_methods.md), [basic pipeline](../../guides/technical/basic_processing_migration.md), [equivalent sources and methods](../../reference/methods/core_implementation_scope.md) and [geostatistical extensions](../../validation/reports/2d_extensions.md).
@@ -59,23 +65,33 @@ In a synthetic survey with 200 m line spacing and 25 m cells, the 750 × 2,500 m
 
 The connected job starts at 3.75 times the measured traverse spacing across the lines and 12.5 times along them, rounded to the nearest 50 m with a 50 m minimum. Without a measured spacing, it starts at 750 m across and 2,500 m along. Review these starting values against the survey geometry and the removed component.
 
+![Directional microleveling with a 6 nT maximum correction and along-line smoothing.](../../guides/images/kemess-visual-en-06-micro.png)
+
 ## Related implementation
 
 [line_processing](../../../terraworkbench_core/line_processing.py), [gridding_methods](../../../terraworkbench_core/gridding_methods.py), [survey_processing](../../../terraworkbench_core/survey_processing.py), [survey_grid_pipeline](../../../terraworkbench_core/survey_grid_pipeline.py), [equivalent_sources](../../../terraworkbench_core/equivalent_sources.py), [geostatistics](../../../terraworkbench_core/geostatistics.py)
 
-## Weight between adjacent flight lines
+## Connected crossover leveling
 
-In a connected magnetic job, open the crossover leveling step after accepting the tie-line mask in **Controls, lag and heading**. Set the weight on offset differences between adjacent, overlapping flight lines. Zero preserves the original fit. A positive weight penalizes jumps in the estimated offsets. Compare residuals at the accepted crossovers and inspect the line corrections before publishing.
+In a connected magnetic job, accept the tie-line mask in **Controls, lag and heading**, then open Level accepted controls. **Constant per line** remains the default. A positive neighbor weight penalizes jumps between overlapping flights.
 
-![Connected leveling form with the weight set to zero and the reviewed control mask still pending.](../assets/en/release120-level.png)
+With **Variable along the line**, supply observation elevation in metres on a common vertical datum and metre-projected coordinates. The fit estimates constants for flights and controls and a local term for traverses. Crossing uncertainty combines 2 nT base noise, 3 m of position error times the local gradient and 0.5 nT/m times the elevation mismatch in quadrature. A crossing is classified as reliable at or below 6 nT. Huber reweighting limits large residuals. Exponential correlation keeps the local correction continuous between the first and last reliable crossings. The correction is interpolated at knots and returns to the constant within 1 km beyond either end.
+
+The decision uses the median over all held-out controls. An error confined to one sector crosses few controls and may remain uncorrected even when it is real. Inspect quiet areas with light across the lines and compare flight directions within that sector.
+
+Nested validation holds out whole controls. It compares median absolute centered misties on reliable crossings. The algorithm retains the weighted constant when the median paired gain is 0.05 nT or less, within estimated variation between folds, or based on fewer than four scored controls. Review the number of controls that improve, the median gain, the fold variation, uncertainties, maximum correction and the point correction channel. See [Kemess](../../guides/en/search_iii_kemess.md#5-level-accepted-controls).
+
+![Robust constant offsets, with optional variable magnetic leveling weighted by crossover uncertainty and validated on whole controls.](../../guides/images/kemess-visual-en-05-level.png)
 
 ## Gridding with a measured transverse gradient
 
-Select bidirectional flight-line gridding and **Measured transverse gradient (25% blend)**. Choose a numeric gradient channel in nT/m, such as **transgrad** in Search Phase III. The algorithm aligns the sign of the gradient with the gridded field. Where measurements exist, 25% of the transverse slope comes from the measured gradient and 75% from PCHIP. Missing measurements use the PCHIP slope. Use PCHIP directly if the survey has no gradient channel. Exclude control lines and set masking and gap distances for the survey.
+Select **Natural cubic with measured transverse gradient (25% blend)** with a numeric channel in nT/m, such as **transgrad**. The solver aligns its sign with the gridded field. At each supported knot, the measured slope contributes 25% and the natural-cubic slope supplies the remainder. A missing measurement uses the natural-cubic slope. The old PCHIP gradient option remains available for replay.
 
-![Bidirectional gridding form for Kemess points, with mag_rmi, measured transgrad, a 50 m cell and control lines excluded.](../../guides/images/kemess-en-transgrad.png)
+![Natural cubic form with four subdivisions and a 55° flight azimuth.](../../guides/images/kemess-visual-en-07-grid.png)
 
-![Kemess grid in the QGIS canvas, with a 50 m cell and measured transverse gradient.](../assets/shared/release120-gridding-map.png)
+![Optional measured transverse gradient mode.](../../guides/images/kemess-visual-en-07-grid-gradient.png)
+
+![50 m natural cubic grid of the microleveled traverse residual in QGIS.](../../guides/images/kemess-visual-en-07-grid-result.png)
 
 ---
 
@@ -84,14 +100,56 @@ Select bidirectional flight-line gridding and **Measured transverse gradient (25
 Grid selected channel opens a form whose parameters change with the method, with a projected output CRS, a visible automatic cell size and control-line exclusion; Advanced opens full Processing.
 
 
+## How to distinguish artifacts
+
+| Artifact | Appearance and check | What to avoid |
+|---|---|---|
+| Leveling error | Continuous stripes along entire flight lines, clearest in quiet areas. Compare adjacent profiles, crossover residuals and flight directions by sector. | Forcing lines to fit crossovers affected by gradient or height. |
+| Beading | One bead per line on strong oblique anomalies. Compare the grid with original profiles and try another cross-line interpolator. | Using microleveling to conceal an interpolation effect. |
+| Tilt angle noise texture | Texture where total gradient amplitude (TGA) is low. Compare with TGA and the declared noise scale. | Interpreting low-gradient contours as contacts without checking the field. |
+| Cell comb | A grid-aligned pattern following an edge or appearing after a transform. Compare the field and product with a different extent or margin. | Confusing cell periodicity with flight-line spacing. |
+
+See the [Altiplano](../../guides/en/altiplano_low_latitude.md) and [Kemess](../../guides/en/search_iii_kemess.md) tutorials.
+
+### Measurements for review
+
+Open **Survey QC** in a connected survey job or guided chain. The same form is available in **Survey DEM and Copernicus check**. The advice is optional and preserves recipe inputs and numerical products.
+
+1. **Spacing and clearance.** Select traverses and confirm that radar or laser measures height above terrain. Each station uses the larger available cross-line spacing to an overlapping neighbour. Supply spacing band boundaries in metres. The alternative subtracts elevation from altitude in a common vertical reference and labels clearance as estimated. Reid uses height above magnetic sources, with ratios up to 2 for total field and 1 for gradients. [Reid (1980), table 2](https://doi.org/10.1190/1.1441102).
+2. **Crossovers.** Review local gradient and height difference in a common vertical reference. The orientative review flags each measurement above Q3 + 1.5 interquartile ranges, with at least eight valid crossings for that measurement. Uncertainty uses the variable leveling model. Crossovers and leveling decisions are preserved.
+3. **Microleveling.** Compare correction RMS with crossover RMS and the P95–P05 field amplitude. The orientative criterion for a negligible correction is up to 10% of crossover RMS and up to 1% of field amplitude. Altiplano recorded 0.013 nT versus 0.196 nT. The automatic cap has been tested on two surveys.
+4. **Tilt angle.** Request the optional review raster. A value of 1 marks cells where TGA is at or below the chosen noise scale. Crossover RMS divided by the smaller cell dimension provides an orientative proposal. The primary Tilt angle is preserved. In Desktop, set noise_scale or crossover_rms in the Tilt angle parameters to save a separate GeoTIFF.
+5. **Horizontal datum.** Compare barometric altitude minus radar range with the elevation model. Review the shift, dispersion before and after, orientative uncertainty and the fits by flight direction. The split by direction helps identify altimeter lag. Compatible EPSG operations are listed for the proposed datum. Flat terrain and poorly constrained fits give an inconclusive result.
+6. **Flight directions.** Specify quiet sectors, azimuth and one or more channels in nT. The difference is positive direction (toward the azimuth) minus the reverse. The estimate is the median of comparisons with two neighbours flying in the opposite direction. The form requires 600 m of overlap, samples at 25 m, and reports orientative uncertainty and the number of centre lines used and available. The gradient limit is optional. Start without it, because a smooth regional slope can exceed a strict limit and hide a real offset. In southwest Kemess the difference is −6.0 ± 1.1 nT with 22 lines and −3.3 ± 1.3 nT with the 6 lines left by a 0.025 nT/m limit. Fewer than four triplets or only one centre direction yields an inconclusive result.
+
+### Elevation model
+
+A digital terrain model (DTM) represents bare ground. A digital surface model (DSM) includes objects above it. In order of preference, use a topographic or GNSS survey, a LiDAR DTM with ground-classified points, a drone photogrammetry DTM with ground control and, as a regional option, Copernicus. Photogrammetry is reliable on open ground and limited under dense vegetation because the camera cannot see the ground. Check the date, horizontal datum and vertical reference of the local model and declare DTM or DSM.
+
+Copernicus GLO-30 is an approximately 30 m DSM. It includes trees and buildings and smooths steep relief, so estimated clearance may be below true ground clearance. The product specifies absolute vertical error below 4 m (LE90), a product specification rather than a local bare-earth accuracy measure. Confirmation shows the source and area including the search margin. Only the area bounds are sent. Users can also choose a local file or proceed without an elevation model. Confirmed radar or laser provides the sampling ratio directly. [Copernicus specifications](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM).
+
 ## Processing history and privacy
 
 Open TerraWorkbench → View processing history from a raster's layer menu, or use the History action in Survey databases, TerraWorkbench Workflow or the inversion viewer. Select a step to see its parameter labels, option values and units, along with its warnings and local log. The copied summary, exported report and QGIS Layer Properties → Information also show readable parameters. Use **Show internal names** to inspect the identifiers and recorded values in the viewer, copied summary and report. Exported JSON always retains the recorded identifiers and values.
 
-![Processing history with readable TDR parameters](../assets/en/processing-history.png)
+![Processing history with readable tilt angle parameters](../assets/en/processing-history.png)
 
 **Load as recipe** places compatible serial filters in the TerraWorkbench Workflow in their recorded order. Select an input raster or use the original raster if it is still loaded in the project. Review any warning about unavailable filters or steps the stack cannot run. The button is disabled when the history has no filters.
 
 GeoTIFFs retain their history when moved. Keep the sibling .provenance.json when passing a raster through software that may discard its metadata. You can copy the summary, export JSON or create a Markdown or text report.
 
 By default, the portable history contains filenames and workspace-relative paths. Processing settings control whether to include full paths in newly written histories. Workspace logs may contain full local paths. They stay in the workspace's logs folder and can be cleared from Processing settings. A copied grid can display its timeline even if those logs are unavailable.
+
+### Grid checks
+
+In **Quality control**, choose the check. You can specify where the results are saved.
+
+- **Grid review view.** Select a raster and the survey database or the line layer in the form. Choose the line channel, review the proposed azimuth and enable traces if needed. Cross-flight illumination highlights stripes parallel to the flight lines. Both reliefs share one exaggeration, set from the median field gradient. Under **Relief emphasis**, Quiet areas brings out weak stripes and Strong anomalies keeps detail in high-amplitude zones.
+- **Compare two grids.** Select two rasters with the same CRS and unit. Review the common lattice proposed from the intersection and the coarser cell size. Enter a threshold or use the median error or RMS from the last line check in the session. A few strong anomalies can raise the RMS, and the median error then describes most of the survey better. With a threshold of zero, only the difference map is produced. Disagreement marks where the absolute difference exceeds the threshold. The difference does not say which of the two grids is correct.
+- **Withhold complete lines.** Select the database and channels. Use accepted controls or withhold every Nth production line to test wider spacing. Take settings from a reference raster or the gridding form. Review the cell size, extent and gradient step. A second interpolator can be compared over the same area, with the same distance limits. With control lines, the error adds gridding, leveling and flight-height differences. With production lines, each withheld line doubles the local spacing, so the distance limits are doubled and the error exceeds that of the final grid.
+
+![Grid review view in QGIS.](../assets/en/grid-check-review.png)
+
+For the two numerical checks, select a polygon layer and its name field to obtain statistics by sector. The results show the median absolute error, RMS, bias and coverage. Maps load into the project. If the check guides the choice of settings, reserve independent lines to assess that choice.
+
+In **Advanced**, import a recipe or export one to repeat it with terraworkbench survey-advice, specifying the check and the generated NPZ when applicable.

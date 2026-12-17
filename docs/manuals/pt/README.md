@@ -8,7 +8,7 @@
 2. No QGIS, escolha **Raster → TerraWorkbench → Bancos de levantamentos**, crie um workspace e abra o CSV em **Importar texto / Parquet**. Consulte o [exercício de importação](../../guides/pt/quick_start.md) para ver os controles. O exercício usa o SRC e os metadados do CSV no [README de dados de exemplo](../../../sample_data/README.md). Associe easting e northing a X/Y, line_id a Linha e EPSG:32718 ao SRC do levantamento. A importação desenha as linhas.
 3. Para um levantamento real, escolha [Kemess](../../guides/pt/search_iii_kemess.md), [Carson Sink](../../guides/pt/carson_sink_gravity.md) ou [Hydraulic/Tellus A9](../../guides/pt/hydraulic_radiometry.md). Cada guia começa pelo download e pela primeira ação.
 
-Revisado em 16 de novembro de 2026 · TerraWorkbench 1.2.0.
+Atualizado em 16 de dezembro de 2026 · capítulos 07 e 10. Revisão geral, 16 de novembro de 2026.
 
 Este manual desenvolve desde o início conceitos, procedimentos, contratos e limites dos módulos disponíveis. Complementa o manual prático EN/ES/PT da interface e as campanhas científicas existentes. Documentação não é nova campanha de campo nem declaração de que toda a geofísica esteja resolvida.
 

@@ -39,7 +39,7 @@ class ConnectWormsAlgorithm(QgsProcessingAlgorithm):
     def initAlgorithm(self, config=None):
         self.addParameter(QgsProcessingParameterFeatureSource('INPUT', tr('Lineaments by height', 'Lineamientos por altura', 'Lineamentos por altura'), [QgsProcessing.TypeVectorLine]))
         self.addParameter(QgsProcessingParameterField('HEIGHT', tr('Continuation height (m)', 'Altura de continuación (m)', 'Altura de continuação (m)'), defaultValue='height', parentLayerParameterName='INPUT', type=QgsProcessingParameterField.Numeric))
-        self.addParameter(QgsProcessingParameterField('SUPPORTED', tr('Support flag (0 excludes; optional)', 'Soporte (0 excluye; opcional)', 'Suporte (0 exclui; opcional)'), parentLayerParameterName='INPUT', optional=True))
+        self.addParameter(QgsProcessingParameterField('SUPPORTED', tr('Support flag (0 excludes)', 'Soporte (0 excluye)', 'Suporte (0 exclui)'), parentLayerParameterName='INPUT', optional=True))
         self.addParameter(QgsProcessingParameterString('FRAME', tr('Height reference frame', 'Marco de referencia de altura', 'Referencial de altura'), defaultValue='relative_to_input_observation_plane'))
         self.addParameter(QgsProcessingParameterString('LEVELS', tr('All continuation heights (m; comma separated)', 'Todas las alturas de continuación (m; separadas por comas)', 'Todas as alturas de continuação (m; separadas por vírgulas)'), defaultValue='0,50,100'))
         self.addParameter(QgsProcessingParameterEnum('KIND', tr('Field', 'Campo', 'Campo'), ['GRAV', 'MAG'], defaultValue=0))

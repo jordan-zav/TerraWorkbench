@@ -31,9 +31,16 @@ Connected airborne, ground and coastal gravity / Gravimetría aérea, terrestre 
 
 Connected airborne radiometry / Radiometría aérea conectada / Radiometria aérea conectada · [English](en/radiometry_workflow.md) · [Español](es/radiometry_workflow.md) · [Português](pt/radiometry_workflow.md) · [Capture provenance](images/radiometry-provenance.json).
 
+Low-latitude Altiplano / Altiplano de baja latitud / Altiplano de baixa latitude · [English](en/altiplano_low_latitude.md) · [Español](es/altiplano_low_latitude.md) · [Português](pt/altiplano_low_latitude.md).
+
 Search III / Kemess — [English](en/search_iii_kemess.md) · [Español](es/search_iii_kemess.md) · [Português](pt/search_iii_kemess.md) · [Dataset](../datasets/en/search_phase_iii.md).
 
-Tool reference by workflow stage: [English](en/tool_reference.md) · [Español](es/tool_reference.md) · [Português](pt/tool_reference.md). [Nine-stage workflow diagram](images/workflow_stages.svg).
+| Workflow diagrams / Diagramas de flujo / Diagramas de fluxo | English | Español | Português |
+| --- | --- | --- | --- |
+| Nine stages / Nueve etapas / Nove etapas | [Overview](images/en-workflow-overview.svg) | [Flujo general](images/es-workflow-overview.svg) | [Visão geral](images/pt-workflow-overview.svg) |
+| Magnetics / Magnetometría / Magnetometria | [Diagram](images/en-workflow-magnetic.svg) | [Diagrama](images/es-workflow-magnetic.svg) | [Diagrama](images/pt-workflow-magnetic.svg) |
+| Gravity / Gravimetría / Gravimetria | [Diagram](images/en-workflow-gravity.svg) | [Diagrama](images/es-workflow-gravity.svg) | [Diagrama](images/pt-workflow-gravity.svg) |
+| Radiometry / Radiometría / Radiometria | [Diagram](images/en-workflow-radiometry.svg) | [Diagrama](images/es-workflow-radiometry.svg) | [Diagrama](images/pt-workflow-radiometry.svg) |
 
 ## Technical guides / Guías técnicas / Guias técnicas
 

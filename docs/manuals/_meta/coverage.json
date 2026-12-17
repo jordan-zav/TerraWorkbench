@@ -101,7 +101,11 @@
       "preprocessing",
       "survey_corrections",
       "survey_correction_pipeline",
-      "magnetic_compensation"
+      "magnetic_compensation",
+      "sensor_despike",
+      "production_compensation",
+      "base_station_levels",
+      "survey_header_advice"
     ],
     "titles": {
       "es": "QC, trayectoria, tiempos y correcciones de adquisición",
@@ -125,7 +129,21 @@
       "survey_grid_pipeline",
       "provenance",
       "equivalent_sources",
-      "geostatistics"
+      "geostatistics",
+      "variable_leveling",
+      "crossover_advice",
+      "flight_direction_advice",
+      "microlevel_advice",
+      "survey_datum_advice",
+      "survey_elevation_file",
+      "survey_spacing_advice",
+      "grid_check_files",
+      "grid_check_stats",
+      "grid_compare",
+      "grid_lattice",
+      "grid_line_check",
+      "grid_review",
+      "grid_review_figure"
     ],
     "titles": {
       "es": "Cruces, nivelación e interpolación",
@@ -168,7 +186,9 @@
       "radial_filters",
       "filter_recipes",
       "classic_style",
-      "live_preview"
+      "live_preview",
+      "tilt_noise_advice",
+      "prepared_gradient"
     ],
     "titles": {
       "es": "FFT, continuación, derivadas y análisis espectral",
@@ -469,7 +489,8 @@
       "host_helpers",
       "api",
       "cli",
-      "__main__"
+      "__main__",
+      "survey_advice_cli"
     ],
     "titles": {
       "es": "API Python, trabajos y workflows reproducibles",

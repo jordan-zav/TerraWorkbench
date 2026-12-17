@@ -644,7 +644,7 @@
       {
         "key": "processing:RtpTiltAlgorithm",
         "id": "terraworkbench:rtp_tilt",
-        "name": "RTP + Tilt",
+        "name": "RTP + Tilt angle",
         "catalog": false,
         "group": "Magnetic field transformations"
       },
@@ -726,7 +726,7 @@
       {
         "key": "processing:TiltAlgorithm",
         "id": "terraworkbench:tilt",
-        "name": "TDR — Tilt",
+        "name": "Tilt angle",
         "catalog": true,
         "group": "Derivatives and edge enhancement",
         "domain": "MIXED OR FREQUENCY / CONFIGURABLE"
@@ -734,7 +734,7 @@
       {
         "key": "processing:AnalyticSignalAlgorithm",
         "id": "terraworkbench:total_gradient_amplitude",
-        "name": "TGA / AS — Total gradient amplitude (analytic signal)",
+        "name": "TGA — Total gradient amplitude",
         "catalog": true,
         "group": "Derivatives and edge enhancement",
         "domain": "MIXED / SPATIAL + FREQUENCY"
@@ -796,6 +796,10 @@
       {
         "key": "menu:process_action",
         "name": "TerraWorkbench — Geophysical processes…"
+      },
+      {
+        "key": "menu:graph_editor_action",
+        "name": "Graph editor…"
       },
       {
         "key": "menu:lineaments_action",
@@ -1205,7 +1209,7 @@
       {
         "key": "processing:TdxAlgorithm",
         "id": "terraworkbench:horizontal_tilt",
-        "name": "TDX — Ángulo de inclinación horizontal",
+        "name": "TDX — Ángulo Tilt horizontal",
         "catalog": true,
         "group": "Derivadas y realce de bordes",
         "domain": "MIXTO / ESPACIAL + FRECUENCIA"
@@ -1456,7 +1460,7 @@
       {
         "key": "processing:RtpTiltAlgorithm",
         "id": "terraworkbench:rtp_tilt",
-        "name": "RTP + inclinación magnética (Tilt)",
+        "name": "RTP + Ángulo Tilt",
         "catalog": false,
         "group": "Transformaciones del campo magnético"
       },
@@ -1538,7 +1542,7 @@
       {
         "key": "processing:TiltAlgorithm",
         "id": "terraworkbench:tilt",
-        "name": "TDR — Tilt",
+        "name": "Ángulo Tilt",
         "catalog": true,
         "group": "Derivadas y realce de bordes",
         "domain": "MIXTO O FRECUENCIA / CONFIGURABLE"
@@ -1546,7 +1550,7 @@
       {
         "key": "processing:AnalyticSignalAlgorithm",
         "id": "terraworkbench:total_gradient_amplitude",
-        "name": "TGA / AS — Amplitud del gradiente total (señal analítica)",
+        "name": "TGA — Amplitud del gradiente total",
         "catalog": true,
         "group": "Derivadas y realce de bordes",
         "domain": "MIXTO / ESPACIAL + FRECUENCIA"
@@ -1608,6 +1612,10 @@
       {
         "key": "menu:process_action",
         "name": "TerraWorkbench — Procesos geofísicos…"
+      },
+      {
+        "key": "menu:graph_editor_action",
+        "name": "Editor de grafos…"
       },
       {
         "key": "menu:lineaments_action",
@@ -2017,7 +2025,7 @@
       {
         "key": "processing:TdxAlgorithm",
         "id": "terraworkbench:horizontal_tilt",
-        "name": "TDX — Ângulo de inclinação horizontal",
+        "name": "TDX — Ângulo Tilt horizontal",
         "catalog": true,
         "group": "Derivadas e realce de bordas",
         "domain": "MISTO / ESPACIAL + FREQUÊNCIA"
@@ -2268,7 +2276,7 @@
       {
         "key": "processing:RtpTiltAlgorithm",
         "id": "terraworkbench:rtp_tilt",
-        "name": "RTP + inclinação magnética (Tilt)",
+        "name": "RTP + Ângulo Tilt",
         "catalog": false,
         "group": "Transformações do campo magnético"
       },
@@ -2350,7 +2358,7 @@
       {
         "key": "processing:TiltAlgorithm",
         "id": "terraworkbench:tilt",
-        "name": "TDR — Tilt",
+        "name": "Ângulo Tilt",
         "catalog": true,
         "group": "Derivadas e realce de bordas",
         "domain": "MISTO OU FREQUÊNCIA / CONFIGURÁVEL"
@@ -2358,7 +2366,7 @@
       {
         "key": "processing:AnalyticSignalAlgorithm",
         "id": "terraworkbench:total_gradient_amplitude",
-        "name": "TGA / AS — Amplitude do gradiente total (sinal analítico)",
+        "name": "TGA — Amplitude do gradiente total",
         "catalog": true,
         "group": "Derivadas e realce de bordas",
         "domain": "MISTO / ESPACIAL + FREQUÊNCIA"
@@ -2422,6 +2430,10 @@
         "name": "TerraWorkbench — Processos geofísicos…"
       },
       {
+        "key": "menu:graph_editor_action",
+        "name": "Editor de grafos…"
+      },
+      {
         "key": "menu:lineaments_action",
         "name": "Lineamentos MIRAGE"
       },
@@ -2442,17 +2454,17 @@
     "algorithms/campaign_layout.py": "b47aa5bc5c7ba47dd593a9d74e116b4509460d82f18db6f2a454dda700cbbc5c",
     "algorithms/directional_dwt.py": "f7de023db8ee54a90f5dee22f27f71619fcfda234c2a6a68d9b9f4ad5427e388",
     "algorithms/equivalent_sources.py": "b5eafff73bc7eae66ab1663d1f019d484f1712384218fd1a569ff1cb07ab6289",
-    "algorithms/gravity_corrections.py": "77bddc58740716ef7f199136e1c6a764f339779f549c46751ace050a868f0658",
-    "algorithms/gravity_filters.py": "3251cac4623ee55f03f60cd77798af46161962a963fb15d4b1fd3268116b61d9",
+    "algorithms/gravity_corrections.py": "86edba2d9b30575a609676b7cecef4748993196f6779c17502dd441b8928b128",
+    "algorithms/gravity_filters.py": "28cc6d36f6bd514ced4d07efe25eb38257d52b59c078596dc45b420b991037f7",
     "algorithms/inversion.py": "0aaf91f35c153e5752d6ca20424c9bcb339525a0cc67bf4cd6fff0616ab35577",
     "algorithms/inversion_viewer.py": "3038be96a38a7a67c1e6d47e46097cf862dc0aff9dc3abd2bcdfb59f4c951c68",
-    "algorithms/line_leveling.py": "4e449edbb769b76fd411648a84b86ebd40ce45644d2f04f5f955b1e7c2d39cb5",
+    "algorithms/line_leveling.py": "b4e1ef87f3b3e7ce260a573291540c2ea8465f63776f5c0609a6693d3abb5440",
     "algorithms/lineaments.py": "4b288c8e34f6def875efb26b1beef66e7154aeaf9cce183597f7080293f93613",
-    "algorithms/magnetic_filters.py": "bb1c7d6e76a71a8d9a6eb2ffe77fafc483f33a27cb2831417e0755c0a429d175",
-    "algorithms/magnetic_transforms.py": "f537e5eb7a2abdd8f25c4caa1f6c2760cb45c18bbee984c74a50684213cb904c",
+    "algorithms/magnetic_filters.py": "d0df2ae9d51ca8d1ff62ead68bc3c10bb3c3cecd2bbd37d51d9af16f66924bb3",
+    "algorithms/magnetic_transforms.py": "c0b4a4993d29023e5b5e750db7b767a1cbb08b4c340d47b5bb47f0344f68035c",
     "algorithms/map_sheet.py": "d04c427fd2631775838d1262151f833ac454b28efb93484d80e89f1c8b239aca",
-    "algorithms/microleveling.py": "ee436cbbe0c4e1b730286b5eacd977f36987010094b78166f1ac015563174db4",
-    "algorithms/potential_structure.py": "8402aba0f9621af3c1828d87f4d05fc7625f11d5161937f2afd288553beaded1",
+    "algorithms/microleveling.py": "880c46fcbdc8072424bea8629ffa7ea5f205d5ecd0cea7ff6151ee275539b796",
+    "algorithms/potential_structure.py": "dac9971c42c3f33dbc159d7a34cfdc66f7e4eb3d65c643d07169196d7a4c01c4",
     "algorithms/preprocessing.py": "2f63a0a9418ea13f31e10d0ba6e859d6ad683afba1724d57d80ba115b7b6e359",
     "algorithms/radiometric_survey.py": "19fdbaedc9463abaec56528aabad11f7ae311c3816ddf39c48622560c8fc1cbe",
     "algorithms/radiometry.py": "a8c291bc20e71cded7780f50759d51ce162d5f78e0b800dac815994ef9a96885",
@@ -2461,21 +2473,21 @@
     "algorithms/spatial_filters.py": "bdface1fa3b0ca86f30de4d587ab5ce85cc2ffa8c62ee1d8d7421cf1dda57bbc",
     "algorithms/spectral_filters.py": "f22e9494851f685d00130d5879b93ef48e11c812231d54879a9a21cc2ce9f567",
     "algorithms/survey_corrections.py": "a58ca783827b99b4bb7458fa16c1f3ae01e18d40a54ab0d8592280076b345303",
-    "algorithms/survey_gridding.py": "add1d1e1b529a4b1e03e0586353f00562b89a979107422fe719e934e8f84e118",
-    "algorithms/survey_job.py": "5d0ae874a6a93ed4a712269c2857a5806587ac0d19351ca3b09f9979911947ce",
-    "algorithms/transforms.py": "767b95f9291501400de5dfae332a6f4cc573433f01ad225a4dd21fa5622509aa",
-    "qgis_plugin/plugin.py": "a0aa151239a956edaa4e14ec5307f33402359f4c7e696bda13f2a52043188aa1",
+    "algorithms/survey_gridding.py": "d2a274f92450a56cf44be22d914fbc15afc65e4190f0968dd52c388d4238d6e9",
+    "algorithms/survey_job.py": "690e54e9cf2ef2646263d80c4144c526666fb3f78e18e7fa806517a9b6855ec3",
+    "algorithms/transforms.py": "13e8e4bff63d4f505f8365853c642ac8c38add2b254b5b2daacc32f90c6acc1a",
+    "qgis_plugin/plugin.py": "80068a6d254fb897a92ead8b569fa08093ddcc873e78c9b6185de5a8cc3af9bb",
     "qgis_plugin/provider.py": "6fec5fd1f75413ef969d1fbf671f52686fce38eb87f829d20f77314a94df9469",
     "terraworkbench_core/database_operations.py": "a79f2eb31557730cddd8d33f209422fbc83abb86bed6b1147dee844b546a49a6",
     "terraworkbench_core/survey_job_radiometry.py": "70e941e5f655e69b2b7e88f7ea072aea870902b560d6d6e9b2dfaeb369616ab9",
-    "terraworkbench_core/survey_jobs.py": "9e6ecd8070149f23c60b8485ff8d6689269db06615174fce2f88ba277b0c4350",
+    "terraworkbench_core/survey_jobs.py": "c252100416f298ef6f10c469ca105445452748081a99c52cc4699f3d92982fff",
     "ui/database_structure_dialog.py": "6633996576d0a28e5007aab90dc1ac5fb4276949c3d43cec93f13fd69a12ae9c",
     "ui/database_tools_dialog.py": "700fcdfb73860a0216637d97bd976b689c75744879c4194d11ddf249c5607d16",
     "ui/filter_search.py": "68fb292968e81d14ca13a546513c2d711f930792ce876c0eb9dfd353a71ddbea",
-    "ui/i18n.py": "b70f80581c45637ce0c3bbc9908c3dd5a7975c5c433c89bd4b6b5a35dc63a28b",
+    "ui/i18n.py": "d6fe85984e95902809c9d0f9e9936d675a4cd13e024e92be65cffa3604fae483",
     "ui/quick_plot.py": "64d88f219bc3400f6e57c47625f11ac93492b7deb5c068d202dfedb2c26c7bd4",
-    "ui/survey_job_dialog.py": "d52bc1d0f4c02c038483e8e74cbd54aedf5dffb8d1d824560589dc73b9a6482d",
-    "ui/survey_job_radiometry.py": "8456375a9d842cbe463e33c9fb88d7b9280e736aa602417e048957852ba983d3",
-    "ui/workflow_dock.py": "7a14be09e09189bd0b35d24354a9e56a65336b7380bae7e8f022137ffe0d00f9"
+    "ui/survey_job_dialog.py": "77b2dfda839bd6f516a150913117fa249ee95301020b6f46258f415847e06114",
+    "ui/survey_job_radiometry.py": "591b0031e0842867b618d1e2abea9ff891bec46ba60fb06110d9525f08208441",
+    "ui/workflow_dock.py": "8cca16456f8e4afa7979dbac0ee9300b5aad8172eb5fc540bdb39edecbc54336"
   }
 }

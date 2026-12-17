@@ -1,5 +1,7 @@
 # Procesamiento magnético con una receta
 
+![Flujo magnético con control de cruces, retorno tras micronivelación e inversión según la remanencia](../images/es-workflow-magnetic.svg)
+
 [English](../en/magnetic_processing.md) · [Español](../es/magnetic_processing.md) · [Português](../pt/magnetic_processing.md)
 
 Partir de geometría, reloj, calibración y líneas de control revisados. Los valores mostrados ilustran el formulario; no son parámetros recomendados para otro levantamiento.
@@ -7,6 +9,18 @@ Partir de geometría, reloj, calibración y líneas de control revisados. Los va
 El CSV de puntos sintéticos incluido carece de reloj de adquisición, fecha y controles aceptados. Para ejecutar la cadena completa se requiere un levantamiento con esos datos.
 
 Las capturas muestran la interfaz usada en el ejemplo. Sigue los nombres de controles y capas de este texto.
+
+## Usar la cadena guiada
+
+En el trabajo conectado, selecciona **Magnetometría** y pulsa **Añadir cadena guiada…**. Indica si el campo de entrada ya tiene el IGRF retirado. Introduce la inclinación revisada del campo para proponer RTP o RTE cuando su valor absoluto es menor de 20°. Si se requiere micronivelar, marca el paso para habilitar la segunda interpolación.
+
+La lista indica el orden y el propósito de cada paso. Si falta un canal o un requisito, el paso queda desmarcado e indica qué falta. Pulsa **Revisar pasos seleccionados** y comprueba los canales y parámetros propuestos. Cada formulario muestra el avance y requiere confirmación antes de **Aceptar paso**. **Omitir** recalcula las propuestas de los pasos restantes. **Detener** permite conservar los pasos aceptados o descartar lo que añadió la guía. Guarda y ejecuta la receta revisada desde el trabajo conectado.
+
+![Lista ordenada de pasos en el ejemplo de gravimetría](../images/guided-es-list.png)
+
+![Revisión de un paso en el ejemplo de gravimetría](../images/guided-es-step.png)
+
+## Pasos manuales
 
 1. Elegir Herramientas > Trabajo conectado del levantamiento… y escribir un nombre de receta. Usar Añadir paso… y comprobar canales de entrada y referencias a pasos anteriores.
 
@@ -38,7 +52,7 @@ Las capturas muestran la interfaz usada en el ejemplo. Sigue los nombres de cont
 
    *Captura histórica de dos ejecuciones de la misma receta magnética BAS. El segundo grupo muestra el sufijo (2). Los nombres de capa corresponden a la receta anterior.*
 
-El Flujo de trabajo TerraWorkbench nombra los productos **base > filtro > filtro** con los nombres cortos de los operadores en orden de ejecución. Por ejemplo, una grilla llamada RMI produce **RMI > RTP > TDR**. Si renombras una grilla intermedia, ese nombre pasa a ser la base de los filtros siguientes. Abre **TerraWorkbench → Ver historial de procesamiento** en el menú de la capa ráster para revisar entradas, parámetros y advertencias.
+El Flujo de trabajo TerraWorkbench nombra los productos **base > filtro > filtro** con los nombres cortos de los operadores en orden de ejecución. Por ejemplo, una grilla llamada RMI produce **RMI > RTP > Ángulo Tilt**. Si renombras una grilla intermedia, ese nombre pasa a ser la base de los filtros siguientes. Abre **TerraWorkbench → Ver historial de procesamiento** en el menú de la capa ráster para revisar entradas, parámetros y advertencias.
 
 [← Índice de flujos](README.md) · [Manual](../../manuals/es/README.md)
 

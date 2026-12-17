@@ -8,7 +8,9 @@
 2. Extrae los tres XYZ y sigue los [comandos de preparación](../../datasets/es/search_phase_iii.md) para generar **Kemess_SearchIII_30km_5Hz.csv**.
 3. En QGIS, crea un proyecto de levantamiento en TerraWorkbench, entra en **Base de datos → Importar → Texto, CSV, XYZ o TSV** y abre ese CSV en el paso 1.
 
-El recorrido lleva el recorte magnético Kemess de las observaciones a una grilla, RTP y Tilt. Las capturas corresponden a QGIS 3.44.12 con un perfil aislado. Las comparaciones usan productos CGG de Search Phase III, Geoscience BC. [Datos, informe y descarga](../../datasets/es/search_phase_iii.md#download-and-prepare-kemess) · [Preparación del CSV](../../../scripts/prepare_kemess.py)
+El recorrido lleva el recorte magnético Kemess de las observaciones a una grilla, RTP y Ángulo Tilt. Las capturas corresponden a QGIS 3.44.12 con un perfil aislado. [Datos, informe y descarga](../../datasets/es/search_phase_iii.md#download-and-prepare-kemess) · [Preparación del CSV](../../../scripts/prepare_kemess.py)
+
+El CSV también conserva los canales crudos de ambos sensores. Para empezar desde ellos se sigue [Magnetometría desde canales crudos](../../manuals/es/06_perfiles_qc.md#magnetometría-desde-canales-crudos).
 
 En cada formulario del trabajo conectado se marca la revisión y se pulsa **Aceptar** para añadir el paso. El trabajo se ejecuta desde su ventana principal. QC, IGRF y nivelación se publican antes de pasar al siguiente trabajo. La grilla de apoyo y la micronivelación se ejecutan juntas en el paso 6.
 
@@ -72,7 +74,7 @@ Cada sensor se corrige antes de promediarlos. En **Canal > Calcular**, se ejecut
 ![Calculadora para el promedio](../images/kemess-visual-es-03-ave_diu.png)
 
 
-![Promedio calculado y promedio CGG en la misma tabla](../images/kemess-visual-es-03-diurnal-result.png)
+![Promedio calculado y promedio publicado en la misma tabla](../images/kemess-visual-es-03-diurnal-result.png)
 
 
 **ave_diu** abarca **55 605,33 a 62 336,74 nT** y coincide con **mag_ave_diu** a unos **0,001 nT**. Revisa las tres fórmulas cuando falten **star_diu** o **ave_diu**. El IGRF requiere el promedio ya publicado.
@@ -94,7 +96,7 @@ En un trabajo conectado se agrega **Retirar IGRF por fecha**. La altura de GPS *
 ![Canal residual publicado junto a la fecha y el campo observado](../images/kemess-visual-es-04-igrf-result.png)
 
 
-**ave_diu_igrf** queda entre **−971,84 y 5 767,29 nT**. El campo IGRF-14 calculado queda en promedio **17,81 nT** por debajo del canal **igrf** de CGG, basado en IGRF 2015. Revisa **date_iso** antes de repetir si aparece «Invalid survey calendar date». El canal **date** del CSV usa AAAAMMDD. Si el formulario propone **altlas_heli**, se cambian por separado valor y altura.
+**ave_diu_igrf** queda entre **−971,84 y 5 767,29 nT**. El campo IGRF-14 calculado queda en promedio **17,81 nT** por debajo del canal **igrf** publicado, basado en IGRF 2015. Revisa **date_iso** antes de repetir si aparece «Invalid survey calendar date». El canal **date** del CSV usa AAAAMMDD. Si el formulario propone **altlas_heli**, se cambian por separado valor y altura.
 
 ## 5. Nivelar con controles aceptados
 
@@ -108,157 +110,73 @@ En el panel de capas se activa **Líneas de control** (**Tie lines**). Con la he
 | Campo de Nivelar con controles aceptados | Valor |
 | --- | --- |
 | X, Y, línea | **x_nad83_9n**, **y_nad83_9n**, **line** |
-| Valor y controles | **ave_diu_igrf** y la máscara recién guardada |
-| Sigma de rechazo robusto | **4,5** |
-| Peso de las diferencias de ajuste entre vuelos contiguos | **4** |
+| Valor y controles | **ave_diu_igrf** y la máscara guardada |
+| Método y cota | **Variable a lo largo de la línea** y **gpsz** |
 
-![Nivelación con peso 4](../images/kemess-visual-es-05-level.png)
+![Nivelación variable con controles aceptados](../images/kemess-visual-es-05-level.png)
 
-![Resultado de la nivelación en Tie-line misties](../images/kemess-visual-es-05-misties.png)
+![Desajustes en cruces después de nivelar](../images/kemess-visual-es-05-misties.png)
 
+La opción **Variable a lo largo de la línea** conserva una constante robusta por vuelo y control, ponderada por la incertidumbre de los cruces, y registra la corrección por punto. Es el mismo ajuste del cuaderno y de la interfaz. En el diagnóstico del suroeste con el IGRF suministrado mejoraron **9 de 16** controles reservados. La ganancia mediana de **0,091 nT** quedó dentro de la variación de **0,214 nT** entre particiones y se descartó la corrección variable.
 
-**Vas bien si…** Se abre **Misties de líneas de control** y muestra **1 061 de 1 082** cruces aceptados, con RMS de **17,62 a 12,88 nT**. Esa ventana confirma que el paso terminó. El ajuste histórico con peso cero da **12,49 nT** y sirve para reconocer la cifra **17,6 → 12,5 nT** de la guía anterior. El resumen **Cruces aceptados** cuenta los cruces admitidos. La columna **Aceptado** permite revisar los rechazos.
+En el suroeste tranquilo, franjas continuas paralelas a los vuelos de 55° alternan con el sentido de vuelo. La diferencia con signo fue de **−23 nT** en babor bruto, **−10 nT** tras la compensación y **−6 nT** tras el lag. Los controles 19144 y 19150 registran la diferencia. Una constante de rumbo y los pesos en los cruces dejaron las franjas. La causa probable es un residuo de compensación que sigue sin demostrarse.
 
-**Si ves esto, revisa…** Revisa que la selección pertenezca a la capa de controles y que el valor sea el residual IGRF. La capa de muestras y la de vuelos no representan esa selección.
+## 6. Preparar el apoyo y aplicar la micronivelación
 
-![Antes y después de nivelar frente a RMI de CGG. Fila inferior, ventana SW.](../images/kemess-comparison-level.png)
+Se agrega **Interpolar todo el levantamiento** con el residual nivelado y la máscara revisada. Se usa cúbico natural solo con vuelos, cuatro subdivisiones, celda de 50 m, azimut de 55°, blanqueo de 500 m y huecos máximos de 500 m entre líneas y 100 m entre muestras.
 
+![Apoyo cúbico natural](../images/kemess-visual-es-06-support.png)
 
-## 6. Generar el apoyo y micronivelar
+En **Micronivelación direccional** se seleccionan ese apoyo y el mismo canal. Se aplica la propuesta de **950 × 3 100 m**, suavizado FWHM de **500 m** y tope de **6 nT**. Reduce las franjas alargadas de 55° que deja la constante por línea. Su causa queda por demostrar y corregir.
 
-En **el mismo trabajo conectado**, se agrega **Interpolar todo el levantamiento** y, a continuación, **Micronivelación direccional**. La grilla de apoyo estima el componente alineado con el vuelo.
+El valor **−1** propone el tope automático, **3,92 nT** en estos datos. El 69 % de las muestras llega a ese límite y quedan franjas débiles en el Ángulo Tilt. El tope de 6 nT se eligió para este levantamiento tras revisar los mapas. En otro levantamiento conviene partir del automático, revisar el componente retirado y subirlo por pasos. Las cuentas por falta de líneas requieren revisar el interpolador y el muestreo, como en [Altiplano](altiplano_low_latitude.md).
 
-![Apoyo bidireccional PCHIP solo con vuelos](../images/kemess-visual-es-06-support.png)
+![Micronivelación con tope de 6 nT y suavizado longitudinal](../images/kemess-visual-es-06-micro.png)
 
-![Longitudes de onda iniciales a partir del espaciado medido](../images/kemess-visual-es-06-micro-defaults.png)
+En planta se retiran **4,03 nT RMS** y hasta **9,99 nT**. Frente a la amplitud local en una ventana de 1,5 km, la mediana es **0,43 %** y el P95 **1,72 %**. Se retiran **5,30 nT** sobre el alto de **511 nT** (1,04 %). La razón direccional de 400–600 m baja de **0,498 a 0,362** en el bloque y de **7,96 a 0,25** en la ventana del cuaderno.
 
-En el recorte completo de Kemess el formulario propone **900 × 3 050 m**. Introduce **55° / 750 / 2 500 m** para reproducir la receta de comparación.
+![Componente retirado en planta y detalle del suroeste](../images/kemess-removed-es.png)
 
-![Micronivelación con la grilla de apoyo seleccionada](../images/kemess-visual-es-06-micro.png)
+En los rasgos fuertes a menos de 15° del vuelo, el gradiente transversal cambia **−0,9 %** en mediana. El coste recae en los cuerpos delgados, débiles y paralelos al vuelo. La prueba añade al canal nivelado cuerpos sintéticos con perfil gaussiano y compara la señal conservada.
 
+| Cuerpo sintético | Tope automático | Tope de 6 nT |
+| --- | --- | --- |
+| 2,5 km de largo, semiancho de 300 m, cualquier rumbo | 99–100 % | 96–100 % |
+| 8 km de largo, semiancho de 150 m, a 20° o más del vuelo | 95–100 % | 93–100 % |
+| 8 km de largo, semiancho de 150 m, a 10° del vuelo | 90–91 % | 85–89 % |
+| 8 km de largo, semiancho de 150 m, paralelo al vuelo, 5 nT | 91 % | 74 % |
 
-| Campo | Valor |
-| --- | --- |
-| Observación en ambos pasos | **ave_diu_igrf_lev**, el canal nivelado |
-| Apoyo | **PCHIP bidireccional solo con vuelos**, **line**, máscara revisada |
-| Celda, blanqueo, hueco entre líneas, hueco entre muestras | **50, 500, 500, 100 m** |
-| Grilla de entrada | Paso PCHIP inmediatamente anterior |
-| Azimut, transversal, longitudinal | **55°**, **750 m**, **2 500 m** |
+Un rasgo débil alineado con los vuelos se coteja con el canal previo a la micronivelación antes de interpretarlo o descartarlo.
 
-![Canales nivelado, micronivelado y componente retirado en la línea 10403](../images/kemess-visual-es-06-micro-result.png)
-
-
-El componente retirado forma franjas finas paralelas a los vuelos. En el recorte, su RMS es **13,25 nT** y el 96 % central de las celdas cae entre **−29,40 y +29,02 nT**. En el SW el RMS es **4,08 nT**. Revisa la entrada cuando el selector esté vacío. Se añade el apoyo en la misma cadena o se elige una grilla publicada de la misma base y CRS. El canal de corrección de la nivelación contiene los ajustes de línea. Para estos dos pasos se selecciona el campo nivelado.
-
-La comparación sintética de la [referencia de micronivelación](../../manuals/es/07_nivelacion_gridding.md#micronivelación) muestra cómo influye el tamaño de celda en la supresión de franjas y la recuperación de blancos. Los [criterios de micronivelación](../../manuals/es/07_nivelacion_gridding.md#micronivelación) indican cómo elegir el tamaño inicial de celda según el espaciado entre líneas.
-
-![Antes y después de micronivelar junto al RMI de CGG](../images/kemess-comparison-micro.png)
-
-![Componente retirado con escala común. Las cruces marcan los sitios de contraste.](../images/kemess-comparison-removed.png)
-
+![Relieve del suroeste antes y después, con luz a 145°](../images/kemess-suroeste-145-es.png)
 
 ## 7. Interpolar todo el levantamiento
 
-En la base se selecciona **ave_diu_igrf_lev_mlev**. En **Herramientas > Crear grilla del canal seleccionado**, se interpola el residual con el gradiente transversal medido.
+En **Herramientas > Crear grilla del canal seleccionado**, se selecciona el residual micronivelado **ave_diu_igrf_lev_mlev**. Se usa interpolación bidireccional cúbica natural, solo con vuelos y con los límites anteriores. La celda es de 50 m en EPSG:26909 y la malla de trabajo de 12,5 m. Se excluyen las 17 líneas de control del paso 5. Para reproducir los centros del cuaderno, se fija la extensión exterior E 622875–651825 m, N 6307875–6337975 m.
 
-![Formulario de la grilla final](../images/kemess-visual-es-07-grid.png)
+![Formulario de grilla cúbica natural](../images/kemess-visual-es-07-grid.png)
 
+El modo cúbico con gradiente mezcla un 25 % de la estimación que usa **transgrad** en nT/m.
 
-| Campo | Valor |
-| --- | --- |
-| Método | **Interpolación bidireccional de líneas de vuelo** |
-| Interpolación transversal, gradiente | **Gradiente transversal medido, 25 %**, **transgrad** |
-| CRS, celda | **EPSG:26909**, **50 m** |
-| Blanqueo / hueco entre líneas / hueco entre muestras | **500 / 500 / 100 m** |
-| Archivo de salida | **Kemess RMI.tif** |
-| Excluir líneas de control | **19130, 19144, 19150, 19153, 19160, 19163, 19170, 19173, 19180, 19183, 19190, 19200, 19210, 19220, 19231, 19242, 19252** |
+![Opción con gradiente transversal medido](../images/kemess-visual-es-07-grid-gradient.png)
 
-![RMI final de 50 m](../images/kemess-visual-en-07-grid-result.png)
+![Residual de 50 m](../images/kemess-visual-es-07-grid-result.png)
 
+## 8. Aplicar RTP, Ángulo Tilt y derivadas
 
-**Vas bien si…** El ráster indica **50 m** y **nT**, cubre las líneas de vuelo y conserva los huecos de cobertura.
+En el **Flujo de trabajo TerraWorkbench** se añade RTP a la grilla nueva y se encadena **Ángulo Tilt**. Para RTP se usa campo manual con 75,15° de inclinación y 19,11° de declinación verdadera, media, 25 % de relleno reflejado y ventana del 100 %. Para el Ángulo Tilt se usan diferencias centrales, signo positivo hacia abajo y un corte Butterworth de **500 m**, dos veces el espaciado entre líneas.
 
-**Si ves esto, revisa…** Revisa celda y blanqueo cuando el formulario presente valores automáticos. Si falta **transgrad**, se puede usar PCHIP y registrar la diferencia respecto a este ejercicio.
+![Pila de RTP y Ángulo Tilt](../images/kemess-visual-es-08-stack.png)
 
-![PCHIP, mezcla del gradiente y referencia MAGge_RMI de CGG](../images/kemess-comparison-grid.png)
+La grilla residual y el RTP conservan todas sus longitudes de onda. El filtro suaviza los productos derivados, que amplifican las longitudes de onda cortas que los vuelos no resuelven entre líneas. A 500 m conserva el 71 % de la amplitud, a 750 m el 91 % y a 1 km el 97 %. Un corte más largo limpia más el mapa y borra detalle que los vuelos sí resuelven. Para blancos angostos a lo largo de una línea se consulta también el Ángulo Tilt con el corte en **0**.
 
+A partir del RTP se recalculan la primera derivada vertical y la **Amplitud del gradiente total (TGA)**, en nT/m. Para aplicarles el mismo corte se añade antes **Butterworth de paso bajo** con 500 m y orden **2**. El Ángulo Tilt se interpreta donde el gradiente supera el ruido. El Ángulo Tilt es denso en todo el bloque, con vuelos a unos 94 m sobre el terreno y líneas cada 250 m. Esta textura también aparece en la grilla publicada.
 
-## 8. Aplicar RTP y Tilt como dos filtros
+![RTP en nT](../images/kemess-visual-es-08-rtp-result.png)
 
-Selecciona **Kemess RMI** en la **Flujo de trabajo TerraWorkbench**. El catálogo muestra cada operador una vez. Añade **RTP — Reducción al polo (IGRF-14 / manual, estabilizada)** y luego **TDR — Tilt**. Abre **Parámetros** para cada filtro.
+![Ángulo Tilt en grados](../images/kemess-visual-es-08-tilt-result.png)
 
-![Pila con RTP seguido de Tilt](../images/kemess-visual-es-08-stack.png)
-
-![RTP manual en la pila](../images/kemess-visual-es-08-rtp.png)
-
-![Tilt con diferencias centrales y signo de CGG](../images/kemess-visual-es-08-tilt.png)
-
-
-| Campo | Valor |
-| --- | --- |
-| RTP · campo, inclinación, declinación verdadera | **Manual (0)**, **75,15°**, **19,11°** |
-| RTP · tendencia, relleno reflejado, ventana, restaurar tendencia | **Media (0)**, **25 %**, **100 %**, **0** |
-| RTP · magnetización, ganancia y media | Ángulos vacíos, **100**, conservar media **1** |
-| Tilt · X/Y, signo, Butterworth | **Diferencias centrales**, **positivo hacia abajo (como CGG)**, **0 m** |
-| Extensión final espectral | Vacía para el recorte entero |
-| Salidas | Carpeta de salida y **Guardar cada ráster intermedio** |
-
-Para obtener solo el SW, en **Extensión final espectral** se escribe **633620,642620,6307977,6316977** en EPSG:26909. La pila usa hasta **10 km** de datos reales alrededor y recorta al terminar. Al pulsar **Aplicar**, ambos filtros se ejecutan en la misma pila.
-
-El informe de CGG (GBCR2018-02, página 17) declara un RTP con declinación **18° E** e inclinación **75°**, con magnetización solo inducida. Los valores **19,11°** y **75,15°** de esta guía provienen del IGRF-14 en la fecha y el lugar del levantamiento. Para cotejar con el RTP y el Tilt de CGG en las mismas condiciones, se repite el RTP en modo manual con **75°** y **18°**. El mismo informe describe la nivelación con controles, la micronivelación y la grilla mejorada con gradiente transversal medido, pero no publica sus parámetros. Por eso la comparación con CGG mide una cercanía y no una igualdad celda a celda.
-
-![Límites SW en la extensión final espectral](../images/kemess-visual-es-08-stack-sw.png)
-
-
-![RTP en nT](../images/kemess-visual-en-08-rtp-result.png)
-
-![Tilt en grados y con escala propia](../images/kemess-visual-en-08-tilt-result.png)
-
-Abre el GeoTIFF intermedio de RTP desde la carpeta de ejecución, selecciona la capa y activa **Sombreado**. Acércate para inspeccionar las transiciones con sombreado suave.
-
-![Acercamiento del RTP con sombreado visual](../images/kemess-visual-es-08-rtp-zoom.png)
-
-
-El RTP abarca **−889,39 a 6 562,54 nT** y el Tilt **−89,97° a +89,80°**, con transiciones visibles. Revisa la simbología de Tilt si el mapa parece binario. Se recalculan sus límites para ese ráster o se fija la escala de **−90° a +90°**. Si el patrón se invierte respecto a CGG, se selecciona **Positivo hacia abajo**. El antiguo algoritmo combinado de Processing quedó obsoleto y sigue disponible para modelos guardados.
-
-![RMI de entrada, RTP y RTP de CGG](../images/kemess-comparison-rtp.png)
-
-![Tilt histórico, Tilt de este recorrido y Tilt de CGG con la misma escala](../images/kemess-comparison-tilt.png)
-
-
-La pila conserva el nombre de la grilla y concatena todos los operadores en orden de ejecución. Los productos del ejercicio son **Kemess RMI > RTP** y **Kemess RMI > RTP > TDR**. Si renombras una grilla intermedia, su nuevo nombre sirve de base para los filtros siguientes.
-
-## 9. Cotejar la referencia CGG
-
-En **Importar > Archivo de grilla de levantamiento** se abre cada GRD. [Importar y conservar GRD](geosoft_grd.md)
-
-| Producto | Grilla de CGG |
-| --- | --- |
-| Residual | **MAG_RMI** |
-| Residual mejorado | **MAGge_RMI** |
-| RTP y Tilt | **MAGge_RMI_RTP**, **MAGge_RMI_RTP_TILT** |
-| Sistema, celda y solape | **EPSG:26909**, **50 m**, centros alineados y máscara común |
-
-![Selector de importación con el residual mejorado de CGG](../images/kemess-visual-es-09-cgg-import.png)
-
-![Grilla CGG MAGge_RMI en la extensión de Kemess](../images/kemess-visual-en-09-cgg-result.png)
-
-![Diferencia Tilt TerraWorkbench menos CGG para las tres longitudes ensayadas](../images/kemess-comparison-difference.png)
-
-
-Las anomalías se cotejan sobre la misma extensión y con la misma escala. Revisa CRS, desplazamiento de centros y NoData cuando aparezca una franja en el límite del solape. La ventana SW mide **9 × 9 km**, con esquina inferior izquierda **E 633620, N 6307977**.
-
-| Tilt, máscara común | RMS de franjas SW | RMS frente a CGG SW | RMS frente a CGG completo |
-| --- | ---: | ---: | ---: |
-| Histórico, IDW | 9,40° | 17,99° | 11,98° |
-| **750 × 2 500 m** | **3,82°** | **16,07°** | **12,83°** |
-| 850 × 2 000 m | 3,08° | 15,89° | 13,39° |
-| 900 × 2 500 m | 3,12° | 15,90° | 13,33° |
-| CGG | 2,85° | — | — |
-
-Se usa **750 × 2 500 m** porque mantiene la mejora del SW y reduce la discrepancia en todo el recorte frente a las dos variantes de mayor respuesta. El RMS del componente retirado suavizado a σ = 500 m es **0,50 nT**. Las anomalías marcadas se mantienen, aunque cambian sus amplitudes. El alto SW pasa de **637 a 630 nT** de contraste local, frente a **644 nT** de CGG. En **K** el bajo pasa de **−176 a −190 nT**, frente a **−182 nT** de CGG. Los mayores aumentos respecto al Tilt histórico aparecen en partes del norte y del este. La banda direccional incluye señal que puede ser geológica.
-
-## 10. Invertir y registrar modelo (MVI)
+## 9. Invertir y registrar modelo (MVI)
 
 El ejercicio opcional compara el residual observado con la predicción de una inversión vectorial magnética sobre superficie de referencia plana. Se crea un polígono EPSG:26909 de **4 × 4 km** centrado en **E 636772,638, N 6322926,723**. En **Base > Recortar base por polígono** se crea una base nueva. En la Calculadora se crea **rmi_flights** con **where(c('mascara') == 0, c('ave_diu_igrf_lev_mlev'), null)**. Se reemplaza **mascara** por el nombre de la máscara revisada en el paso 5. En **Trabajo conectado del levantamiento** se añade **Invertir y registrar modelo**.
 
@@ -273,18 +191,20 @@ El ejercicio opcional compara el residual observado con la predicción de una in
 | Campo, inclinación, declinación de cuadrícula | **56 562 nT**, **75,15°**, **17,15°** |
 | Regional constante | Retirar mediana desmarcado |
 
-![Observaciones, predicción y residual en la base recortada](../images/kemess-visual-es-10-mvi-result.png)
+La variante del cuaderno usa el DEM y 96 observaciones con cota GPS absoluta. El RMS de **204,27 nT** supera el objetivo de ajuste.
 
-La ventana contiene **14 993 filas** y la inversión usa **13 947 observaciones de vuelo finitas**. Tras dos iteraciones, el RMS residual es **211,47 nT** y el ajuste objetivo queda sin alcanzar. Revisa si se seleccionó un ráster, si se incluyeron controles o si la cota corresponde al despeje. Selecciona puntos de vuelo micronivelados con altura absoluta. El formulario conectado usa una superficie de referencia plana. El cuaderno de Search III muestra una variante con DEM, 96 observaciones y RMS residual de **199,8 nT**.
+## 10. Abrir el historial de procesamiento de Ángulo Tilt
 
-Para TGA se usa una pila separada desde el RMI o RTP que corresponda a la referencia. **MAGge_RMI_ASIG** es TGA sobre el residual mejorado, en nT/m.
+Selecciona **Kemess RMI > RTP > Ángulo Tilt** en el Flujo de trabajo TerraWorkbench y pulsa **Ver historial de procesamiento**. La misma acción está en **TerraWorkbench** en el menú de la capa ráster.
 
-## 11. Abrir el historial de procesamiento de Tilt
+![Historial de procesamiento de Ángulo Tilt con los parámetros del filtro seleccionados](../images/kemess-visual-es-11-history.png)
 
-Selecciona **Kemess RMI > RTP > TDR** en el Flujo de trabajo TerraWorkbench y pulsa **Ver historial de procesamiento**. La misma acción está en **TerraWorkbench** en el menú de la capa ráster.
+El historial incluye el CSV, la base, la micronivelación, la interpolación, RTP y Ángulo Tilt.
 
-![Historial de procesamiento de Tilt con los parámetros del filtro seleccionados](../images/kemess-visual-es-11-history.png)
+## 11. Cotejar las grillas publicadas del conjunto de datos
 
-**Vas bien si…** La lista incluye el CSV, la base de levantamientos, la interpolación, RTP y Tilt. Selecciona Tilt para ver sus parámetros.
+Cada GRD se abre en **Importar > Archivo de grilla de levantamiento**. Se cotejan el cúbico sin gradiente con **MAG_RMI** y la variante con gradiente con **MAGge_RMI** sobre centros alineados y máscara común. Las grillas publicadas aplican otras decisiones de nivelación. La diferencia por sí sola no mide el error. Los sesgos (local menos publicado) son **+12,36 nT** y **+12,38 nT**. Las desviaciones estándar son **11,21 nT** y **14,81 nT**, respectivamente.
 
-**Si ves esto, revisa…** Si aparecen menos pasos, comprueba el nombre del ráster seleccionado y que se haya generado en el paso 8.
+[Ver el Ángulo Tilt recalculado sobre ambas grillas con el mismo filtro](../images/kemess-tilt-publicada-es.png) · [Geoscience BC](../../datasets/es/search_phase_iii.md#source-citation-and-use)
+
+Fuente de los datos: Geoscience BC. CGG Canada Services Ltd. (2018). *Search Project Phase III: MIDAS High Resolution Magnetic and Radiometric Survey, project 701503*. Geoscience BC Report 2018-02, 72 pp.

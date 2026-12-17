@@ -39,3 +39,60 @@ def test_suggested_wavelengths_scale_with_line_spacing():
     assert suggest_microlevel_wavelengths(5.0) == (50.0, 50.0)
     for unknown in (None, 0.0, -5.0, float("nan"), "x"):
         assert suggest_microlevel_wavelengths(unknown) == (750.0, 2500.0)
+
+
+def test_profile_correction_cap_smoothing_diagnostics_and_gap():
+    from terraworkbench_core.microlevel import limit_profile_correction
+
+    x = np.r_[np.arange(20.), 200 + np.arange(20.)]
+    raw = np.r_[np.full(20, 8.), np.full(20, -8.)]
+    removed, details = limit_profile_correction(
+        raw, x, np.zeros_like(x), np.ones(len(x)), maximum_correction=3.,
+        along_smoothing=10., crossover_rms=2.,
+    )
+    np.testing.assert_allclose(removed, np.sign(raw)*3)
+    assert details["capped_percent"] == 100.
+    assert np.isclose(details["correction_mean_square"], 9.)
+    assert details["exceeds_crossover_rms"]
+    bounded, details = limit_profile_correction(
+        raw, x, np.zeros_like(x), np.ones(len(x)), crossover_rms=2.,
+    )
+    assert np.max(abs(bounded)) <= 2.
+    assert not details["exceeds_crossover_rms"]
+
+
+def test_directional_ratio_separates_line_stripes_from_known_oblique_field():
+    from terraworkbench_core.microlevel import directional_stripe_ratio
+
+    axis = np.arange(256) * 25.
+    x, y = np.meshgrid(axis, axis)
+    oblique = 3 * np.cos(2*np.pi*(x*np.cos(np.deg2rad(20)) + y*np.sin(np.deg2rad(20)))/500)
+    stripes = 2 * np.cos(2*np.pi*x/500)
+    kwargs = {"wavelengths": (380., 620.), "taper_distance": 600.}
+    background = directional_stripe_ratio(oblique, 25., 25., 0., **kwargs)
+    with_stripes = directional_stripe_ratio(oblique + stripes, 25., 25., 0., **kwargs)
+    assert background < .1
+    assert with_stripes > 1.5
+
+
+def test_capped_raster_smoothing_follows_north_up_and_south_up_axes():
+    from terraworkbench_core.microlevel import limit_grid_correction
+
+    data = np.zeros((43, 41))
+    data[20, 16] = 10
+    result, metrics = limit_grid_correction(data, 10, 10, 30, maximum_correction=2., along_smoothing=100.)
+    north_up, _ = limit_grid_correction(data[::-1], 10, -10, 30,
+                                        maximum_correction=2., along_smoothing=100.)
+    assert np.max(abs(result)) < 2
+    np.testing.assert_allclose(result, north_up[::-1], atol=1e-13)
+    assert metrics["capped_percent"] > 0.
+
+
+def test_profile_proposal_uses_line_medians_instead_of_local_peak_samples():
+    from terraworkbench_core.microlevel import suggest_microlevel_controls
+
+    line = np.repeat([12, 18], 5)
+    raw = np.array([2., 2., 2., 50., 70., -4., -4., -4., -50., -70.])
+    proposed, width = suggest_microlevel_controls(raw, 250, line_ids=line)
+    assert proposed == 3.5
+    assert width == 500.

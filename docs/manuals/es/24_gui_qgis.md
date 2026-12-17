@@ -52,9 +52,9 @@ Un render offscreen no sustituye pruebas de accesibilidad, interacción y compor
 
 Ver [guía del workbench](../../guides/technical/geophysical_workbench_gui.md), [localización](../../guides/technical/localization.md), [API de capturas](../../guides/technical/api_evidence.md) y [catálogo QGIS](../../reference/catalogues/es/qgis.md).
 
-![Lector real de los 28 capítulos, capturado mediante API offscreen. El idioma del lector no cambia las preferencias globales del usuario.](../assets/es/manual_completo.png)
+![Lector real de los 31 capítulos, capturado mediante API offscreen. El idioma del lector no cambia las preferencias globales del usuario.](../assets/es/manual_completo.png)
 
-Figura 6. Lector real de los 28 capítulos, capturado mediante API offscreen. El idioma del lector no cambia las preferencias globales del usuario.
+Figura 6. Lector real de los 31 capítulos, capturado mediante API offscreen. El idioma del lector no cambia las preferencias globales del usuario.
 
 ---
 

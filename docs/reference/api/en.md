@@ -8,7 +8,7 @@ Generated from source. Signatures, IDs and original docstrings retain their tech
 
 [API / CLI](../../manuals/en/25_api_workflows.md#package-api)
 
-138 module · 738 definitions · 127 registered operations.
+159 module · 779 definitions · 128 registered operations.
 
 | Module | Chapter | Definitions | Registered operations |
 | --- | --- | ---: | ---: |
@@ -21,6 +21,7 @@ Generated from source. Signatures, IDs and original docstrings retain their tech
 | api | [25](../../manuals/en/25_api_workflows.md) | 0 | 0 |
 | apparent_properties | [15](../../manuals/en/15_potential_field_inversion.md) | 2 | 2 |
 | archaeology | [23](../../manuals/en/23_integration_experiments.md) | 7 | 0 |
+| base_station_levels | [06](../../manuals/en/06_profiles_qc.md) | 1 | 0 |
 | basic_processing | [08](../../manuals/en/08_spatial_filters.md) | 6 | 0 |
 | borehole | [22](../../manuals/en/22_waves_soundings.md) | 2 | 2 |
 | channel_filters | [06](../../manuals/en/06_profiles_qc.md) | 6 | 0 |
@@ -31,6 +32,7 @@ Generated from source. Signatures, IDs and original docstrings retain their tech
 | compact_magnetics | [10](../../manuals/en/10_magnetometry.md) | 2 | 2 |
 | complex_calibration | [20](../../manuals/en/20_em_mt.md) | 2 | 2 |
 | coordinates | [03](../../manuals/en/03_coordinates.md) | 1 | 1 |
+| crossover_advice | [07](../../manuals/en/07_leveling_gridding.md) | 1 | 0 |
 | crossovers | [23](../../manuals/en/23_integration_experiments.md) | 1 | 0 |
 | database_operations | [05](../../manuals/en/05_workspaces_channels.md) | 12 | 0 |
 | depth_robustness | [14](../../manuals/en/14_structure_depth.md) | 1 | 0 |
@@ -43,6 +45,7 @@ Generated from source. Signatures, IDs and original docstrings retain their tech
 | field_units | [09](../../manuals/en/09_fft_spectra.md) | 1 | 0 |
 | filter_recipes | [09](../../manuals/en/09_fft_spectra.md) | 2 | 0 |
 | flexure | [12](../../manuals/en/12_terrain_isostasy.md) | 2 | 2 |
+| flight_direction_advice | [07](../../manuals/en/07_leveling_gridding.md) | 1 | 0 |
 | gdb_archive | [04](../../manuals/en/04_importing.md) | 6 | 0 |
 | geodesy_diagram | [25](../../manuals/en/25_api_workflows.md) | 5 | 0 |
 | geomagnetism | [10](../../manuals/en/10_magnetometry.md) | 7 | 1 |
@@ -52,6 +55,13 @@ Generated from source. Signatures, IDs and original docstrings retain their tech
 | gravity_network | [11](../../manuals/en/11_gravimetry.md) | 2 | 2 |
 | gravity_profiles | [11](../../manuals/en/11_gravimetry.md) | 2 | 2 |
 | gravity_tide | [11](../../manuals/en/11_gravimetry.md) | 3 | 1 |
+| grid_check_files | [07](../../manuals/en/07_leveling_gridding.md) | 2 | 0 |
+| grid_check_stats | [07](../../manuals/en/07_leveling_gridding.md) | 2 | 0 |
+| grid_compare | [07](../../manuals/en/07_leveling_gridding.md) | 1 | 0 |
+| grid_lattice | [07](../../manuals/en/07_leveling_gridding.md) | 3 | 0 |
+| grid_line_check | [07](../../manuals/en/07_leveling_gridding.md) | 1 | 0 |
+| grid_review | [07](../../manuals/en/07_leveling_gridding.md) | 2 | 0 |
+| grid_review_figure | [07](../../manuals/en/07_leveling_gridding.md) | 1 | 0 |
 | grid_tools | [08](../../manuals/en/08_spatial_filters.md) | 6 | 0 |
 | gridding_methods | [07](../../manuals/en/07_leveling_gridding.md) | 19 | 0 |
 | gridding_parameters | [07](../../manuals/en/07_leveling_gridding.md) | 1 | 0 |
@@ -82,7 +92,8 @@ Generated from source. Signatures, IDs and original docstrings retain their tech
 | magnetic_products | [10](../../manuals/en/10_magnetometry.md) | 1 | 0 |
 | magnetotellurics | [20](../../manuals/en/20_em_mt.md) | 5 | 5 |
 | matrix_free_resolution | [17](../../manuals/en/17_resolution_uncertainty.md) | 2 | 2 |
-| microlevel | [07](../../manuals/en/07_leveling_gridding.md) | 4 | 0 |
+| microlevel | [07](../../manuals/en/07_leveling_gridding.md) | 8 | 0 |
+| microlevel_advice | [07](../../manuals/en/07_leveling_gridding.md) | 1 | 0 |
 | multisensor_fusion | [23](../../manuals/en/23_integration_experiments.md) | 5 | 0 |
 | multisensor_project | [23](../../manuals/en/23_integration_experiments.md) | 2 | 0 |
 | operation_jobs | [25](../../manuals/en/25_api_workflows.md) | 4 | 0 |
@@ -91,9 +102,11 @@ Generated from source. Signatures, IDs and original docstrings retain their tech
 | paired_flights | [23](../../manuals/en/23_integration_experiments.md) | 9 | 0 |
 | potential_forward | [29](../../manuals/en/29_inversion_viewer.md) | 4 | 2 |
 | potential_tensors | [12](../../manuals/en/12_terrain_isostasy.md) | 3 | 3 |
+| prepared_gradient | [09](../../manuals/en/09_fft_spectra.md) | 1 | 1 |
 | preprocessing | [06](../../manuals/en/06_profiles_qc.md) | 15 | 0 |
 | prism_inversion | [15](../../manuals/en/15_potential_field_inversion.md) | 2 | 2 |
 | process_effect | [23](../../manuals/en/23_integration_experiments.md) | 1 | 0 |
+| production_compensation | [06](../../manuals/en/06_profiles_qc.md) | 1 | 0 |
 | profile_distance | [06](../../manuals/en/06_profiles_qc.md) | 1 | 0 |
 | profile_preparation | [06](../../manuals/en/06_profiles_qc.md) | 3 | 0 |
 | provenance | [07](../../manuals/en/07_leveling_gridding.md) | 31 | 0 |
@@ -113,6 +126,7 @@ Generated from source. Signatures, IDs and original docstrings retain their tech
 | scene_raster_style | [29](../../manuals/en/29_inversion_viewer.md) | 9 | 0 |
 | self_potential | [21](../../manuals/en/21_self_potential.md) | 3 | 3 |
 | self_potential_pde | [21](../../manuals/en/21_self_potential.md) | 2 | 2 |
+| sensor_despike | [06](../../manuals/en/06_profiles_qc.md) | 1 | 0 |
 | source_depth | [14](../../manuals/en/14_structure_depth.md) | 9 | 6 |
 | spatial_constraints | [15](../../manuals/en/15_potential_field_inversion.md) | 1 | 1 |
 | spectral | [09](../../manuals/en/09_fft_spectra.md) | 24 | 0 |
@@ -120,30 +134,37 @@ Generated from source. Signatures, IDs and original docstrings retain their tech
 | spherical_mvi | [16](../../manuals/en/16_mvi_joint_inversion.md) | 15 | 0 |
 | structural_attributes | [14](../../manuals/en/14_structure_depth.md) | 3 | 3 |
 | survey_acquisition | [06](../../manuals/en/06_profiles_qc.md) | 3 | 0 |
+| survey_advice_cli | [25](../../manuals/en/25_api_workflows.md) | 1 | 0 |
 | survey_calibration | [05](../../manuals/en/05_workspaces_channels.md) | 6 | 0 |
 | survey_compensation | [05](../../manuals/en/05_workspaces_channels.md) | 4 | 0 |
 | survey_correction_pipeline | [06](../../manuals/en/06_profiles_qc.md) | 3 | 0 |
 | survey_corrections | [06](../../manuals/en/06_profiles_qc.md) | 14 | 0 |
+| survey_datum_advice | [07](../../manuals/en/07_leveling_gridding.md) | 1 | 0 |
 | survey_dem | [29](../../manuals/en/29_inversion_viewer.md) | 12 | 0 |
+| survey_elevation_file | [07](../../manuals/en/07_leveling_gridding.md) | 1 | 0 |
 | survey_explorer | [05](../../manuals/en/05_workspaces_channels.md) | 4 | 0 |
 | survey_grid_pipeline | [07](../../manuals/en/07_leveling_gridding.md) | 1 | 0 |
+| survey_header_advice | [06](../../manuals/en/06_profiles_qc.md) | 4 | 0 |
 | survey_job_gravity | [05](../../manuals/en/05_workspaces_channels.md) | 5 | 0 |
-| survey_job_products | [05](../../manuals/en/05_workspaces_channels.md) | 1 | 0 |
+| survey_job_products | [05](../../manuals/en/05_workspaces_channels.md) | 2 | 0 |
 | survey_job_radiometry | [13](../../manuals/en/13_radiometry.md) | 7 | 0 |
-| survey_jobs | [05](../../manuals/en/05_workspaces_channels.md) | 8 | 0 |
+| survey_jobs | [05](../../manuals/en/05_workspaces_channels.md) | 9 | 0 |
 | survey_map | [05](../../manuals/en/05_workspaces_channels.md) | 7 | 0 |
 | survey_metadata_date | [25](../../manuals/en/25_api_workflows.md) | 2 | 0 |
 | survey_processing | [07](../../manuals/en/07_leveling_gridding.md) | 1 | 0 |
 | survey_profile_edits | [05](../../manuals/en/05_workspaces_channels.md) | 13 | 0 |
 | survey_properties | [05](../../manuals/en/05_workspaces_channels.md) | 3 | 0 |
 | survey_recipes | [05](../../manuals/en/05_workspaces_channels.md) | 1 | 0 |
+| survey_spacing_advice | [07](../../manuals/en/07_leveling_gridding.md) | 3 | 0 |
 | survey_store | [05](../../manuals/en/05_workspaces_channels.md) | 32 | 0 |
 | survey_text_import | [04](../../manuals/en/04_importing.md) | 12 | 0 |
 | terrain_analysis | [23](../../manuals/en/23_integration_experiments.md) | 4 | 0 |
 | terrain_gravity | [12](../../manuals/en/12_terrain_isostasy.md) | 2 | 1 |
 | terrain_tree_walk | [12](../../manuals/en/12_terrain_isostasy.md) | 2 | 0 |
 | text_import | [04](../../manuals/en/04_importing.md) | 3 | 0 |
+| tilt_noise_advice | [09](../../manuals/en/09_fft_spectra.md) | 1 | 0 |
 | transient_processing | [20](../../manuals/en/20_em_mt.md) | 2 | 2 |
+| variable_leveling | [07](../../manuals/en/07_leveling_gridding.md) | 5 | 0 |
 | vector_grid_audit | [23](../../manuals/en/23_integration_experiments.md) | 3 | 0 |
 | waveform_processing | [22](../../manuals/en/22_waves_soundings.md) | 10 | 10 |
 | well_log_io | [22](../../manuals/en/22_waves_soundings.md) | 2 | 2 |
@@ -452,6 +473,27 @@ Publish analysis into a new directory and verify immutable source provenance.
 Return product paths including anomaly_catalogue_json, whose JSON object
 contains features and metadata. On failure/cancellation only files created by
 this call are removed; unrelated or concurrently added files are preserved.
+
+
+## base_station_levels
+
+Detect base-station relocations from sustained changes of the base level.
+
+Moving a base magnetometer shifts its record by the local field difference. One
+shared reference would carry that shift into every survey line flown afterwards.
+
+[Source](../../../terraworkbench_core/base_station_levels.py) · [Chapter](../../manuals/en/06_profiles_qc.md)
+
+### base_station_levels
+
+    base_station_levels(values, *, groups=None, minimum_nt=MINIMUM_SHIFT_NT, minimum_samples=MINIMUM_SAMPLES)
+
+Return the base variation, a level index per row and the level report.
+
+Rows must follow acquisition order within each group. Levels closer than
+minimum_nt form one station, so a return to the first site keeps its
+reference. Each level uses the median of its own rows as reference. Records
+shorter than minimum_samples join the nearest level and never create one.
 
 
 ## basic_processing
@@ -877,6 +919,19 @@ CRSs must be explicit geographic/projected 2-D definitions. Invalid input
 pairs remain NaN. A failure at a finite coordinate raises, never changes
 source coordinates or invents a vertical transformation. Required missing
 datum grids are errors (only_best=True), not silently substituted operations.
+
+
+## crossover_advice
+
+Survey-relative review of crossover uncertainty measurements.
+
+[Source](../../../terraworkbench_core/crossover_advice.py) · [Chapter](../../manuals/en/07_leveling_gridding.md)
+
+### add_crossover_advice
+
+    add_crossover_advice(details, measurements)
+
+Annotate existing rows using the upper Tukey fence, an orientative rule.
 
 
 ## crossovers
@@ -1388,6 +1443,26 @@ Returns the full misfit curve, best supplied candidate, ties and edge flags;
 not geological Te uncertainty, continuous optimization or an inferred prior.
 Mask can exclude missing observations, never missing pressure cells. No offset
 is fitted, no mean is removed. A uniform load contains no Te information.
+
+
+## flight_direction_advice
+
+Compare opposite flight directions in named quiet sectors.
+
+[Source](../../../terraworkbench_core/flight_direction_advice.py) · [Chapter](../../manuals/en/07_leveling_gridding.md)
+
+### flight_direction_advice
+
+    flight_direction_advice(xy, tracks, stages, sectors, *, minimum_overlap, sample_step, gradient_channel=None, maximum_gradient=None, azimuth=None, spacing_range=None)
+
+Measure positive minus negative direction using distance-weighted neighbours.
+
+Sectors map names to (west, east, south, north) in projected metres. Stages
+and the gradient channel are row-aligned magnetic observations in nT.
+Positive flight is toward the azimuth (clockwise from grid north).
+The optional gradient limit in nT/m discards steep samples. It can also
+discard a real offset on a smooth regional slope, so each stage reports the
+lines used and the opposing lines available before the limit.
 
 
 ## gdb_archive
@@ -1927,6 +2002,143 @@ Longman's positive-upward acceleration has the opposite sign. A single
 gravimetric amplitude factor scales both bodies (1 for a rigid Earth).
 
 
+## grid_check_files
+
+Raster interchange for survey quality checks.
+
+[Source](../../../terraworkbench_core/grid_check_files.py) · [Chapter](../../manuals/en/07_leveling_gridding.md)
+
+### read_grid
+
+    read_grid(path, unit=None, *, backend=None)
+
+Load an unrotated north-up single-band GeoTIFF as a south-to-north grid.
+
+### write_check_raster
+
+    write_check_raster(path, values, x_axis, y_axis, crs, unit, *, backend=None)
+
+Write a diagnostic raster with its own unit and explicit NaN NoData.
+
+
+## grid_check_stats
+
+Shared residual summaries and geographic sectors for grid checks.
+
+[Source](../../../terraworkbench_core/grid_check_stats.py) · [Chapter](../../manuals/en/07_leveling_gridding.md)
+
+### residual_stats
+
+    residual_stats(residual, available, reference=None)
+
+Summarize signed residuals and the largest 1% contribution to RMS².
+
+### point_sectors
+
+    point_sectors(xy, sectors)
+
+Return membership in named polygons (coordinate rings or GeoJSON geometry).
+
+
+## grid_compare
+
+Align potential-field rasters onto explicit cell centres and compare them.
+
+[Source](../../../terraworkbench_core/grid_compare.py) · [Chapter](../../manuals/en/07_leveling_gridding.md)
+
+### compare_grids
+
+    compare_grids(first, second, x_axis, y_axis, *, crs, threshold=None, line_check=None, method=None, sectors=None, crs_backend=None)
+
+Measure first minus second on a caller-declared lattice, with strict NoData support.
+
+Each source provides values, cell-centre axes, CRS and field unit. Units and
+CRS must match. A line-check threshold uses the named method's field RMS.
+
+
+## grid_lattice
+
+Validate explicit regular raster cell-centre axes.
+
+[Source](../../../terraworkbench_core/grid_lattice.py) · [Chapter](../../manuals/en/07_leveling_gridding.md)
+
+### explicit_axes
+
+    explicit_axes(x_axis, y_axis)
+
+Return increasing, uniformly spaced finite axes.
+
+### sample_grid
+
+    sample_grid(gx, gy, values, xy)
+
+Bilinear sampling using only finite contributing cells, strictly in bounds.
+
+### grid_crs
+
+    grid_crs(definition, backend=None)
+
+Resolve raster CRS using the host GDAL runtime or standalone pyproj.
+
+
+## grid_line_check
+
+Measure gridding error on withheld lines using a common prediction support.
+
+[Source](../../../terraworkbench_core/grid_line_check.py) · [Chapter](../../manuals/en/07_leveling_gridding.md)
+
+### grid_line_check
+
+    grid_line_check(channels, methods, x_axis, y_axis, *, crs, unit, every=None, control_lines=(), azimuth=None, gradient_step, sectors=None, outer_lines=(), canceled=None, crs_backend=None)
+
+Regrid each split and score predictions minus observations.
+
+Methods map labels to connected-job gridding settings. Explicit axes are
+cell centres in projected metres. Order is an optional acquisition channel.
+Withholding production lines doubles the blanking, line-gap and search limits,
+since each withheld line doubles the local spacing.
+Outer lines stay untouched during inner comparison. A separate call with a
+single frozen method and those control lines measures the outer result.
+
+
+## grid_review
+
+Directional illumination and first vertical derivative on a common footprint.
+
+[Source](../../../terraworkbench_core/grid_review.py) · [Chapter](../../manuals/en/07_leveling_gridding.md)
+
+### raster_hillshade
+
+    raster_hillshade(values, dx, dy, azimuth_deg, altitude_deg)
+
+Illuminate a north-up raster whose rows increase southward.
+
+### review_grid
+
+    review_grid(values, x_axis, y_axis, *, crs, unit, xy, tracks, azimuth=None, traces=False, height_scale=None, relief_percentile=50.0, wavelengths=None, taper_distance=None, detrend_order=1, padding_percent=25.0, taper_percent=100.0, hillshade=raster_hillshade, crs_backend=None)
+
+Return along-flight and cross-flight lighting plus upward-positive 1VD.
+
+Relief exaggeration converts field units to metres for display. By default
+the median horizontal gradient becomes a 45 degree slope, which keeps the
+texture of quiet areas visible beside strong anomalies. A lower relief
+percentile favours quiet areas and a higher one favours strong anomalies.
+Both illuminations share the exaggeration so their textures are comparable.
+
+
+## grid_review_figure
+
+Three aligned diagnostic maps for the grid review.
+
+[Source](../../../terraworkbench_core/grid_review_figure.py) · [Chapter](../../manuals/en/07_leveling_gridding.md)
+
+### review_figure
+
+    review_figure(result, titles)
+
+Create a Matplotlib figure using the same extent and neutral shade scale.
+
+
 ## grid_tools
 
 Optional archaeological grid processing; independent of proprietary software.
@@ -2070,12 +2282,14 @@ Return median projected flight-line spacing divided by 4 or 5.
 Grid approximately parallel profiles in two passes on a flight-aligned grid.
 
 Linear interpolation follows each flight's projected track. Cross-track
-interpolation is linear or shape-preserving cubic (PCHIP). The resulting
-aligned grid is sampled bilinearly at the requested output centers.
+interpolation is linear, shape-preserving cubic (PCHIP), or natural cubic.
+A working_factor of 2 to 4 subdivides each output cell and uses cubic
+resampling. Use factor 1 for the historical output-cell lattice and
+bilinear resampling. The optional line azimuth is clockwise from north.
 
 ### BidirectionalGridder.__init__
 
-    BidirectionalGridder.__init__(self, coordinates, values, line_ids, *, trend=False, cross_method='linear', blanking_distance=0.0, max_line_gap=0.0, max_sample_gap=0.0, transverse_gradient=None)
+    BidirectionalGridder.__init__(self, coordinates, values, line_ids, *, trend=False, cross_method='linear', blanking_distance=0.0, max_line_gap=0.0, max_sample_gap=0.0, transverse_gradient=None, working_factor=None, line_azimuth=None)
 
 Configure flight profiles, cross-line interpolation and support limits.
 
@@ -2222,9 +2436,9 @@ via upward continuation. Gradient conventions follow gradient_product.
 
 ### harmonica_tilt
 
-    harmonica_tilt(data, *, backend=None, horizontal_method=0, cutoff=0.0, positive_down=False)
+    harmonica_tilt(data, *, backend=None, horizontal_method=0, cutoff=0.0, positive_down=False, product='tilt')
 
-Tilt in degrees, with historical Harmonica, FFT or central XY derivatives.
+Tilt in degrees or its TGA, using the same selected derivatives.
 
 
 ## host_helpers
@@ -4006,6 +4220,60 @@ Rows increase northward. A cosine taper at the external boundary and
 around NoData limits leakage. Normalize by squared taper weights so
 a full-coverage sinusoid is measured in physical units.
 
+### suggest_microlevel_controls
+
+    suggest_microlevel_controls(correction, line_spacing_m=None, crossover_rms=None, *, line_ids=None)
+
+Propose a maximum correction and longitudinal FWHM in survey units and metres.
+
+Use the 75th percentile of absolute per-line median corrugations when
+line IDs are available, or absolute raster corrugation otherwise. Limit
+it to the post-leveling crossover RMS when available. Use twice the
+median traverse spacing for smoothing, or 500 m if it is unknown.
+
+### limit_profile_correction
+
+    limit_profile_correction(correction, x, y, line_ids, *, maximum_correction=None, along_smoothing=None, line_spacing_m=None, crossover_rms=None, canceled=None)
+
+Cap correction and smooth it along acquisition profiles, splitting gaps.
+
+Maximum correction is in field units. Smoothing is Gaussian FWHM in
+metres. None uses the data-based proposals. Return the applied correction
+and diagnostics over finite samples, including mean square in field units².
+
+### limit_grid_correction
+
+    limit_grid_correction(correction, dx, dy, azimuth, *, maximum_correction=None, along_smoothing=None, crossover_rms=None, canceled=None)
+
+Cap and Gaussian-smooth a correction raster along the traverse azimuth.
+
+Rows and columns follow the signs of dy and dx. Return the applied
+correction and the same diagnostics as limit_profile_correction.
+
+### directional_stripe_ratio
+
+    directional_stripe_ratio(values, dx, dy, azimuth, *, wavelengths, taper_distance, sector_half_width=4.0, adjacent=(12.0, 28.0), derivative_order=1)
+
+Compare mean spectral power across flight lines with neighboring sectors.
+
+Rows increase northward. Distances and wavelengths use the same units.
+The inner sector is perpendicular to the traverse azimuth. A ratio near
+one indicates comparable power per Fourier bin. Return NaN if either
+sector is unresolved or the reference power is zero.
+
+
+## microlevel_advice
+
+Compare the proposed microleveling correction with measured scales.
+
+[Source](../../../terraworkbench_core/microlevel_advice.py) · [Chapter](../../manuals/en/07_leveling_gridding.md)
+
+### microlevel_advice
+
+    microlevel_advice(correction, field, crossover_rms=None)
+
+Compare correction RMS with crossover RMS and the field's P95−P05 span.
+
 
 ## multisensor_fusion
 
@@ -4404,6 +4672,28 @@ Cancellation is checked between bounded observation blocks. Parallel JIT
 is disabled to avoid competing with caller-managed parallelism.
 
 
+## prepared_gradient
+
+Tilt and TGA with explicit FFT preparation and an unchanged output lattice.
+
+[Source](../../../terraworkbench_core/prepared_gradient.py) · [Chapter](../../manuals/en/09_fft_spectra.md)
+
+| Operation | Function | Domain | Optional extra |
+| --- | --- | --- | --- |
+| potential.prepared_gradient | prepared_gradient | wavenumber | harmonica |
+
+### prepared_gradient
+
+    prepared_gradient(values, x_axis, y_axis, *, product, detrend_order=1, padding_percent=25.0, taper_percent=100.0, transition_distance=0.0, edge_distance=0.0, horizontal_method=0, cutoff=0.0, positive_down=False, backend=None)
+
+Compute a gradient product on increasing northing and easting axes.
+
+A positive transition distance extends by nearest valid neighbour with
+cosine-squared decay in coordinate units. It preserves the established
+derivative backend after extending the residual. Zero uses reflected
+padding with the usual FFT taper. Crop the workspace and restore NoData.
+
+
 ## preprocessing
 
 Numerical helpers for survey preprocessing and quality control.
@@ -4580,6 +4870,28 @@ Arrays retain GeoTIFF row order (north to south); display with origin upper.
 No resampling, unit conversion or support expansion is performed. Missing
 unit tags are allowed only when absent on both grids. Metrics use only cells
 finite in both grids. Individual arrays preserve their original valid cells.
+
+
+## production_compensation
+
+Estimate scalar Tolles-Lawson terms from production lines.
+
+Use it when no calibration flight is available. Manoeuvre noise is fitted in a
+frequency band above most of the geology, over the quietest part of the lines.
+The band-passed design keeps the same 18 terms as the calibration-flight model,
+so the result is applied by the same compensation step.
+
+[Source](../../../terraworkbench_core/production_compensation.py) · [Chapter](../../manuals/en/06_profiles_qc.md)
+
+### fit_compensation_from_lines
+
+    fit_compensation_from_lines(frame, *, magnetic_column, vector_columns, time_column, line_column, band=(0.2, 1.5), quiet_fraction=0.25, window_seconds=20.0, max_gap_seconds=2.0, ridge=0.0001, canceled=None)
+
+Fit one sensor on one aircraft, over one or more dates.
+
+Return the reviewed-calibration result and the compensated channel. Held-out
+figures come from alternate pairs of line runs and describe the band only. They do
+not validate a heading correction.
 
 
 ## profile_distance
@@ -5773,6 +6085,29 @@ and conditional covariance; NOT inversion of conductivity, hydraulic head,
 coupling coefficients or a unique geological/electrokinetic source model.
 
 
+## sensor_despike
+
+Remove short instrument spikes with the fourth difference of a field channel.
+
+A second sensor on the same platform records nearly the same geology. The
+fourth difference of the sensor difference therefore isolates a spike that
+affects only one of them, and the healthy sensor guides the repair.
+
+[Source](../../../terraworkbench_core/sensor_despike.py) · [Chapter](../../manuals/en/06_profiles_qc.md)
+
+### despike_sensor
+
+    despike_sensor(values, time, line, *, companion=None, minimum_nt=10.0, ratio=15.0, maximum_samples=30, max_gap_seconds=2.0, canceled=None)
+
+Return cleaned values, the removed component, row flags and diagnostics.
+
+minimum_nt is the smallest fourth difference to consider and ratio its
+multiple of the local robust level. Events longer than maximum_samples, level
+shifts and events at the end of a run keep their values and receive flag 2 for manual
+review. Flag 1 marks repaired rows. With a companion sensor, an event is
+assigned to the sensor that departs more from its surroundings.
+
+
 ## source_depth
 
 Euler, Werner and profile SPI source-depth estimators, independent of QGIS.
@@ -5898,9 +6233,9 @@ Numerical helpers for two-dimensional Fourier-domain raster filters.
 
 ### tilt_from_prepared_grid
 
-    tilt_from_prepared_grid(values, east, north, radial, dy, dx, *, central_xy=False, cutoff=0.0, positive_down=True)
+    tilt_from_prepared_grid(values, east, north, radial, dy, dx, *, central_xy=False, cutoff=0.0, positive_down=True, product='tilt')
 
-Compute Tilt in degrees on a regular, filled spectral workspace.
+Compute Tilt in degrees or its TGA on a filled spectral workspace.
 
 ### prepare_fft_grid
 
@@ -6341,6 +6676,19 @@ Number segments in acquisition order, splitting before the outgoing leg.
 Convert aligned metre heights, requiring a compatible surface or PROJ grid.
 
 
+## survey_advice_cli
+
+Read-only command dispatch for survey advice.
+
+[Source](../../../terraworkbench_core/survey_advice_cli.py) · [Chapter](../../manuals/en/25_api_workflows.md)
+
+### run_advice
+
+    run_advice(kind, data, *, canceled=None, raster_backend=None)
+
+Evaluate a JSON/NPZ recipe using local files only.
+
+
 ## survey_calibration
 
 Reviewed acquisition calibrations, separate from exploratory scenarios.
@@ -6576,6 +6924,23 @@ time must be shared across all lines of a survey, not reset per line.
 Earliest retained survey time in seconds, shared by every line.
 
 
+## survey_datum_advice
+
+Fit a horizontal terrain alignment without assigning a CRS.
+
+[Source](../../../terraworkbench_core/survey_datum_advice.py) · [Chapter](../../manuals/en/07_leveling_gridding.md)
+
+### datum_advice
+
+    datum_advice(xy, tracks, barometric, radar, sample_elevation, *, radius=900.0, step=20.0, azimuth=None, crs=None, candidate_datum=None, canceled=None)
+
+Estimate east/north shifts and empirical uncertainty in projected metres.
+
+The sampler accepts an N×2 array in the working frame and returns elevations
+aligned with those coordinates. An arbitrary constant vertical offset is
+removed from each direction. Tracks must be ordered in flight direction.
+
+
 ## survey_dem
 
 Terrain, residuals and clearance from survey observations in metres.
@@ -6655,6 +7020,19 @@ Compute signed clearance and contiguous below-threshold runs per ordered line.
 Feather supported terrain to the reference using a smooth distance weight.
 
 
+## survey_elevation_file
+
+Bilinear sampling of a local elevation raster for survey advice.
+
+[Source](../../../terraworkbench_core/survey_elevation_file.py) · [Chapter](../../manuals/en/07_leveling_gridding.md)
+
+### elevation_sampler
+
+    elevation_sampler(path, crs, xy, *, margin=0.0, max_cells=16000000)
+
+Load the survey window from a local raster; return an XY sampling function.
+
+
 ## survey_explorer
 
 Read-only paged tables and bounded profile previews, without a GUI host.
@@ -6719,6 +7097,44 @@ Coordinate database-channel processing and publication on a template grid. Geome
 Editorial implementation note; not a new scientific validation.
 
 
+## survey_header_advice
+
+Read coordinates, dates and a projected CRS declared in channel names.
+
+Names such as x_nad83_9n state a datum and a UTM zone. Nothing is inferred when
+the name omits the datum, the zone or a hemisphere that the datum needs.
+
+[Source](../../../terraworkbench_core/survey_header_advice.py) · [Chapter](../../manuals/en/06_profiles_qc.md)
+
+### coordinate_declaration
+
+    coordinate_declaration(name)
+
+Return axis, datum, zone and hemisphere declared by a name, or None.
+
+### declared_coordinates
+
+    declared_coordinates(names)
+
+Find the only projected pair, or the only geographic pair, in the names.
+
+### declared_date
+
+    declared_date(names, samples)
+
+Find the only name with a date word whose sampled values are calendar days.
+
+### suggest_declared_crs
+
+    suggest_declared_crs(x, y, names, rows)
+
+Propose the UTM CRS stated by both coordinate names and test it.
+
+Rows are parsed records in the order of names. Geographic columns in the
+same file give an independent position. The result status is checked,
+unchecked or inconsistent, with the median offset in metres when available.
+
+
 ## survey_job_gravity
 
 Row-aligned gravity steps for the connected survey recipe.
@@ -6761,6 +7177,12 @@ Apply a reviewed gravity step and describe its row-aligned mGal outputs.
 Connected survey products using the existing numerical engines.
 
 [Source](../../../terraworkbench_core/survey_job_products.py) · [Chapter](../../manuals/en/05_workspaces_channels.md)
+
+### survey_grid
+
+    survey_grid(a, p, canceled=None, *, axes=None)
+
+Run the connected-job grid calculation on native or supplied cell centres.
 
 ### execute_product
 
@@ -6830,6 +7252,12 @@ Replayable row-aligned survey jobs; numerical execution never imports Qt/QGIS.
 
 Prefer declared geometry and primary results for the requested field.
 
+### microlevel_crossover_rms
+
+    microlevel_crossover_rms(rows_by_name, source)
+
+Follow the selected field to its own accepted crossover residuals.
+
 ### published_survey_grids
 
     published_survey_grids(store, database, crs)
@@ -6853,6 +7281,10 @@ Validate version pins, typed backward outputs and ordered artifact inputs.
     create_survey_job(store, database, steps)
 
 Snapshot input channel versions, units, calibration hashes and base sources.
+
+An optional magnetic level step with method=variable binds observation height
+in metres on a common vertical datum and supplies a projected metre CRS.
+Its outputs include the applied correction and nested holdout diagnostics.
 
 ### read_channels
 
@@ -7155,6 +7587,35 @@ Prepare a single saved channel step without silently substituting versions.
 Prepare a formula/filter from a lineage node, checking database and current versions without substituting newer inputs. Return a review plan, not execution.
 
 Editorial implementation note; not a new scientific validation.
+
+
+## survey_spacing_advice
+
+Sampling advice for ordered traverses in projected metre coordinates.
+
+[Source](../../../terraworkbench_core/survey_spacing_advice.py) · [Chapter](../../manuals/en/07_leveling_gridding.md)
+
+### traverse_profiles
+
+    traverse_profiles(xy, tracks, azimuth=None)
+
+Project ordered tracks onto along-line and cross-line axes.
+
+### profile_interpolate
+
+    profile_interpolate(query, distance, values)
+
+Interpolate in observed overlap without bridging large internal gaps.
+
+### spacing_advice
+
+    spacing_advice(xy, tracks, *, clearance=None, altitude=None, elevation=None, model_type=None, gradient=False, zone_breaks=(), azimuth=None)
+
+Return aligned ratios, coverage and summaries by supplied spacing bands.
+
+Pass confirmed radar/laser clearance in metres or altitude and sampled
+elevations in the same vertical reference. Declare DTM or DSM for estimates.
+Coordinates are in projected metres; tracks are ordered traverse row indices.
 
 
 ## survey_store
@@ -7664,6 +8125,22 @@ Read a table through the historical reader with optional nrows. Requires tables;
 Editorial implementation note; not a new scientific validation.
 
 
+## tilt_noise_advice
+
+Optional low-amplitude diagnostic for the Tilt angle.
+
+[Source](../../../terraworkbench_core/tilt_noise_advice.py) · [Chapter](../../manuals/en/09_fft_spectra.md)
+
+### tilt_noise_advice
+
+    tilt_noise_advice(tga, cell_size, *, noise_scale=None, crossover_rms=None)
+
+Return a separate 0/1 grid with NaN outside TGA support, and its provenance.
+
+A declared gradient scale takes precedence. For rectangular cells pass the
+smaller dimension in metres when using the orientative RMS proposal.
+
+
 ## transient_processing
 
 Recorded TEM waveform stacking and finite-gate averages, NumPy/SciPy.
@@ -7703,6 +8180,54 @@ NaN in a sample contributing to a gate propagates to that gate; it is not
 filled with zero. Gate each repeat BEFORE stacking to retain within-shot
 temporal correlation in empirical gate noise. The returned sparse weight
 operator also supports external covariance propagation W*C*W.T.
+
+
+## variable_leveling
+
+Robust traverse leveling with exponential along-track covariance.
+
+[Source](../../../terraworkbench_core/variable_leveling.py) · [Chapter](../../manuals/en/07_leveling_gridding.md)
+
+### LevelSolution
+
+    class LevelSolution
+
+Correction model in nT, evaluated at knots for dense observation tracks.
+
+Annotated class fields:
+
+    constants: np.ndarray
+    profiles: dict
+    reach: float
+
+### LevelSolution.predict
+
+    LevelSolution.predict(self, line, position, *, interpolate=False)
+
+Return nT corrections at the requested along-track distances in metres.
+
+### fit_variable_level
+
+    fit_variable_level(traverse, control, position, before, sigma, reliable, line_count, *, canceled=None)
+
+Compare continuous exponential profiles and constants by nested control holdout.
+
+Line IDs are integer indices into one shared line index. Position and reach
+are in metres, and displacements, sigma and candidate amplitudes are in nT.
+Reliability is a fixed physical mask established before fitting. The local
+term tapers to zero within 1 km beyond the first and last reliable crossings.
+
+### crossover_uncertainty
+
+    crossover_uncertainty(distance, positions, coords, values, heights)
+
+Combine base noise, local position error and vertical mismatch in nT.
+
+### survey_variable_solution
+
+    survey_variable_solution(arrays, keys, groups, controls, distances, crossovers, locations, measurements, *, canceled=None)
+
+Fit and report a variable leveling step on aligned survey rows.
 
 
 ## vector_grid_audit

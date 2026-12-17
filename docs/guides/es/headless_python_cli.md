@@ -4,21 +4,17 @@
 
 Los informes de flujo de trabajo HTML usan rótulos en inglés. La ayuda de la CLI y los títulos predeterminados de perfiles también están en inglés. La opción de idioma de la CLI localiza los rótulos generados en mapas y magnetogramas.
 
-Ejecuta flujos versionados en terminal, servidor o cuaderno con la [distribución TerraWorkbench en PyPI](https://pypi.org/project/terraworkbench/). El paquete se instala como **terraworkbench** y se importa como **terraworkbench_core**.
+Ejecuta flujos versionados en terminal, servidor o cuaderno con la [distribución TerraWorkbench en PyPI](https://pypi.org/project/terraworkbench/1.5.0/). El paquete se instala como **terraworkbench** y se importa como **terraworkbench_core**.
 
 ## 1. Instalar y comprobar los motores
 
-Usa un entorno aislado. La base requiere Python 3.10 o posterior. Para inversión y lineamientos, usa Python 3.11 o posterior.
+Use una carpeta de trabajo con permiso de escritura y active un entorno Python aislado. Este recorrido usa la rueda de TerraWorkbench 1.5.0. El paquete base requiere Python 3.10 o posterior. La inversión y los lineamientos requieren Python 3.11 o posterior.
 
-    python -m pip install terraworkbench
+    python -m pip install terraworkbench==1.5.0
 
-Para este recorrido, instala los extras de almacenamiento, coordenadas, exportación e inversión.
+Instale los extras para el almacén de levantamientos, las coordenadas, la exportación GeoTIFF, la inversión y las figuras.
 
-    python -m pip install "terraworkbench[storage,tables,coordinates,export,inversion]"
-
-Para una instalación más amplia, elige el extra all.
-
-    python -m pip install "terraworkbench[all]"
+    python -m pip install "terraworkbench[storage,tables,coordinates,export,inversion,documentation]==1.5.0"
 
 | Extra | Capacidad |
 | --- | --- |
@@ -32,19 +28,7 @@ Para una instalación más amplia, elige el extra all.
 | **all** | Todos los extras salvo **native-export**, de instalación separada |
 | **export** | Rasterio y Fiona para exportar rásteres y vectores portables |
 
-Ejecuta **terraworkbench** para consultar versión, comandos y estado de los motores. **ok** indica que se encontró el módulo y **-** indica que falta. Una ejecución comprueba que el motor puede cargarse y calcular. **terraworkbench info** emite JSON con la API y el catálogo de operaciones. La comprobación de recetas se hace con **terraworkbench validate** en lugar de un subcomando **check**.
-
-El ejemplo completo usa el código fuente de TerraWorkbench 1.3. La rueda 1.2.0.post1 admite el saludo, la importación, la validación y la inversión autónoma. Para mínima curvatura conectada, repetición ternaria y anexión, usa una copia de trabajo que incluya la implementación 1.3. Conserva las dependencias instaladas arriba. Trabaja en una carpeta con permiso de escritura, añade esa copia a la ruta de búsqueda de módulos de Python y sustituye cada comando **terraworkbench** de abajo por **python -m terraworkbench_core**. Comprueba qué código se importó con **python -c "import terraworkbench_core; print(terraworkbench_core.__file__)"**.
-
-Para ejecutar solo la gravedad con PyPI 1.2.0.post1, sigue los pasos 2–4 y guarda solo la receta gravimétrica. En **gravity-steps.json**, cambia **method** a **idw**, sustituye **blanking_distance** por **search_radius** con 125 y añade **neighbours** con 8. En **pin_recipes.py**, usa **("gravity",)** como lista de recetas y ejecuta solo los comandos de gravedad del paso 3. El saludo indica la versión del núcleo. Usa **python -m pip show terraworkbench** para consultar la versión distribuida.
-
-Por ejemplo, configura **PYTHONPATH** en la terminal. Sustituye la ruta por la ubicación de tu copia.
-
-    export PYTHONPATH=/path/to/TerraWorkbench
-
-En PowerShell, configura la misma variable con esta sintaxis.
-
-    $env:PYTHONPATH = 'path/to/TerraWorkbench'
+Ejecute **terraworkbench --version** para confirmar la versión 1.5.0 y **terraworkbench --help** para consultar los comandos. **terraworkbench** sin argumentos muestra los módulos opcionales detectados. **terraworkbench info** devuelve la API y el catálogo de operaciones en JSON.
 
 ## 2. Importar un CSV a una carpeta de trabajo versionada
 
@@ -181,7 +165,7 @@ Consulta el ajuste en **run.json** y los valores observados, predichos y residuo
 
 ## 5. Leer el historial portable, repetir RGBA y anexar un día desde Python
 
-Ejecuta el bloque en la misma carpeta con el núcleo 1.3. Lee los metadatos del GeoTIFF con Rasterio, recupera la receta conectada, ejecuta **run_survey_job** con las mismas versiones y comprueba la igualdad de píxeles en las cuatro bandas. Anexa el nuevo día después de repetir la receta. El CSV diario incluye todos los canales originales. Aquí **allow_missing_channels=True** deja nulos los canales derivados en las nuevas filas. **append_file** valida el esquema existente y devuelve el conteo de filas añadidas y las nuevas versiones. Guarda otra receta con las versiones nuevas para usar las observaciones anexadas.
+Ejecuta el bloque en la misma carpeta con Core 1.5.0. Lee los metadatos del GeoTIFF con Rasterio, recupera la receta conectada, ejecuta **run_survey_job** con las mismas versiones y comprueba la igualdad de píxeles en las cuatro bandas. Anexa el nuevo día después de repetir la receta. El CSV diario incluye todos los canales originales. Aquí **allow_missing_channels=True** deja nulos los canales derivados en las nuevas filas. **append_file** valida el esquema existente y devuelve el conteo de filas añadidas y las nuevas versiones. Guarda otra receta con las versiones nuevas para usar las observaciones anexadas.
 
     import json
     from pathlib import Path
@@ -280,8 +264,6 @@ Probar tres profundidades al techo en el paso de respuesta:
 ## 7. Exportar magnetogramas, perfiles apilados y mapas
 
 Instala el extra **documentation** para disponer de Matplotlib. Usa PNG para figuras ráster con una resolución definida y SVG o PDF para texto y líneas escalables. Una grilla escalar puede conservar una imagen ráster dentro de un archivo vectorial. La resolución predeterminada es de 300 ppp.
-
-    python -m pip install "terraworkbench[documentation]"
 
 Guarda el siguiente bloque como **make_figures.py** y ejecuta **python make_figures.py** en tu carpeta de trabajo. Genera una grilla magnética sintética, dos perfiles sobre un eje de distancia común y una receta GeoRamp. También produce una figura de cada tipo con la API pública de Python.
 
@@ -386,14 +368,7 @@ La CLI y el Core de Python usan los módulos de Python de **georamp** para las d
     colors = api.apply_color_ramp([[-8, 0, 8]], recipe=recipe)
     print(colors["rgba"].shape, colors["vmin"], colors["vmax"])
 
-Instala GeoRamp por separado para editar y exportar recetas. En un entorno con su paquete Python, también puedes validar directamente la configuración guardada.
-
-    from pathlib import Path
-    import json
-    from georamp import recipes
-
-    print(recipes.validate_recipe(json.loads(Path("signed-colors.json").read_text(
-        encoding="utf-8")))
+GeoRamp se instala por separado para editar y exportar recetas. El módulo Python independiente de GeoRamp no está presente en el entorno PyPI probado, incluso con el extra all. La carga de recetas y la aplicación de colores mediante Core funcionan en ese entorno.
 
 En TerraWorkbench Desktop, el motor de visualización acepta nombres de paletas y rutas a recetas GeoRamp mediante **ColormapSpec**. Algunos nombres de Desktop conservan sus tablas de color históricas. Para aplicar una receta portable en QGIS, activa el complemento, abre **Ajustar colores (GeoRamp)** para el ráster y carga el JSON en el diálogo de GeoRamp. Si GeoRamp está ausente, TerraWorkbench puede aplicar su estilo habitual de QGIS a los productos de una sola banda. Conserva la receta junto a los datos y la figura para reutilizarla.
 
@@ -419,3 +394,9 @@ Cuadernos Jupyter
 - [09. Radiometría y mapas ternarios](../../../notebooks/09_radiometry_iaea_ternary.ipynb)
 
 [Capítulo 25 y su referencia API](../../manuals/es/25_api_workflows.md) · [← Índice de flujos](README.md)
+
+## Avisos de control de calidad
+
+El comando **survey-advice TIPO RECETA.json** devuelve diagnósticos en JSON. Los tipos son spacing, microlevel, tilt, datum, directions y las tres pruebas de grilla enlazadas abajo. Los arreglos pueden venir del JSON o de un NPZ con la opción --input. Para spacing, datum y directions, declarar el SRC proyectado en metros, las coordenadas xy y las listas tracks de índices en orden de vuelo. Para spacing se admite clearance confirmada o altitude con elevation_file local, model_type DTM o DSM y vertical_reference común. Para datum se requieren barometric y radar, elevation_file local y la procedencia del modelo. candidate_datum admite un CRS EPSG. Para directions, declarar stages, sectors, minimum_overlap y sample_step. gradient_channel y maximum_gradient son opcionales y se indican juntos. Para tilt, la salida review_grid es independiente del Ángulo Tilt.
+
+**grid-lines · grid-compare · grid-review** · [Pruebas de la grilla](../../manuals/es/07_nivelacion_gridding.md#pruebas-de-la-grilla)

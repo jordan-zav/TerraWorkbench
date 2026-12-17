@@ -44,6 +44,8 @@ class TerraWorkbenchPlugin:
         self.profile_dock = self.profile_tool = self.profile_action = None
         self.process_action = None
         self.process_dialog = None
+        self.graph_editor_action = None
+        self.graph_editor_dialog = None
         self.lineaments_action = None
         self.potential_forward_action = None
         self.potential_forward_dialog = None
@@ -153,6 +155,9 @@ class TerraWorkbenchPlugin:
             )
             self.process_action.triggered.connect(self.show_processes)
             self.iface.addPluginToRasterMenu("TerraWorkbench", self.process_action)
+            self.graph_editor_action = QAction(self.iface.mainWindow())
+            self.graph_editor_action.triggered.connect(self.show_graph_editor)
+            self.iface.addPluginToRasterMenu("TerraWorkbench", self.graph_editor_action)
             self.filter_stack_dock.show()
             profile_icon = QgsApplication.getThemeIcon("/mActionElevationProfile.svg")
             self.profile_action = QAction(profile_icon, "", self.iface.mainWindow())
@@ -387,6 +392,8 @@ class TerraWorkbenchPlugin:
                     "TerraWorkbench — Processos geofísicos…",
                 )
             )
+        if self.graph_editor_action is not None:
+            self.graph_editor_action.setText(tr("Graph editor…", "Editor de grafos…", "Editor de grafos…"))
         if self.workspace_action is not None:
             self.workspace_action.setText(
                 tr(
@@ -579,9 +586,22 @@ class TerraWorkbenchPlugin:
         from ..ui.process_centre import ProcessCentre
 
         if self.process_dialog is None:
-            self.process_dialog = ProcessCentre(self.iface.mainWindow())
+            self.process_dialog = ProcessCentre(self.iface.mainWindow(), survey_store=self._graph_survey_store)
         self.process_dialog.show()
         self.process_dialog.raise_()
+
+    def _graph_survey_store(self):
+        return self.workspace_dialog.store if self.workspace_dialog is not None else None
+
+    def show_graph_editor(self):
+        from ..ui.core_workflow_graph_dialog import CoreWorkflowGraphDialog
+
+        if self.graph_editor_dialog is None:
+            self.graph_editor_dialog = CoreWorkflowGraphDialog(
+                self.iface.mainWindow(), survey_store=self._graph_survey_store,
+            )
+        self.graph_editor_dialog.show()
+        self.graph_editor_dialog.raise_()
 
     def show_lineaments(self):
         from ..ui.lineaments_dialog import LineamentsDialog
@@ -769,6 +789,13 @@ class TerraWorkbenchPlugin:
             self.iface.removePluginRasterMenu("TerraWorkbench", self.process_action)
             self.process_action.deleteLater()
             self.process_action = None
+        if self.graph_editor_dialog is not None:
+            dispose_with_workers(self.graph_editor_dialog)
+            self.graph_editor_dialog = None
+        if self.graph_editor_action is not None:
+            self.iface.removePluginRasterMenu("TerraWorkbench", self.graph_editor_action)
+            self.graph_editor_action.deleteLater()
+            self.graph_editor_action = None
         if self.workspace_dialog is not None:
             self.workspace_dialog.dispose()
             self.workspace_dialog = None

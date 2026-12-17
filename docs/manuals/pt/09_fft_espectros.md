@@ -18,7 +18,7 @@ Ative Prévia ao vivo no Fluxo de trabalho TerraWorkbench. Alterações e navega
 
 A leitura cobre a extensão visível com margem de observações de 50% por lado, limitada à fonte, na resolução da tela (máximo de 512 amostras por lado visível). Filtros FFT mantêm reflexão e taper; outras pilhas recebem margem adicional refletida com taper. Comprimentos regionais, cortes abruptos e RTP instável podem depender de observações externas à janela. Compare o resultado nativo antes de interpretar.
 
-Ajustar cores (GeoRamp) abre paletas científicas e histogramas interativos para a prévia ou entrada. Produtos magnéticos usam classic_geophysics; derivadas com sinal e tilt usam blue_white_red com limites simétricos em torno de zero. Instalar GeoRamp abre sua ficha no gerenciador quando ausente. GeoRamp é opcional e pode ser instalado separadamente; as rampas geofísicas integradas funcionam sem ele.
+Ajustar cores (GeoRamp) abre paletas científicas e histogramas interativos para a prévia ou entrada. Produtos magnéticos usam classic_geophysics; derivadas com sinal e Ângulo Tilt usam blue_white_red com limites simétricos em torno de zero. Instalar GeoRamp abre sua ficha no gerenciador quando ausente. GeoRamp é opcional e pode ser instalado separadamente; as rampas geofísicas integradas funcionam sem ele.
 
     Continuação ascendente: H(k,h) = exp(−k h), h > 0
     Derivada em X: Hx = i kx

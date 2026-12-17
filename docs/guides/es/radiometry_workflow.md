@@ -1,5 +1,7 @@
 # Radiometría aérea conectada en QGIS
 
+![Flujo radiométrico desde ventanas crudas o concentraciones publicadas hasta mapas ternarios](../images/es-workflow-radiometry.svg)
+
 > **Validado con levantamientos aéreos** · Se comprobó la cadena conectada de ventanas del IAEA-TECDOC-1363 en Hydraulic. K, eU y eTh en línea dieron r > 0,994 con el radón suministrado y la receta narrativa a 110 m. En Tellus A9 se validó la interpolación desde concentraciones publicadas frente a las grillas oficiales de 50 m (r de K/eU/eTh = 0,9903/0,9979/0,9924). El radón ascendente requiere calibración específica de la aeronave. NASVD de 256/1024 canales pertenece al flujo espectral independiente.
 
 [English](../en/radiometry_workflow.md) · [Español](../es/radiometry_workflow.md) · [Português](../pt/radiometry_workflow.md)
@@ -11,6 +13,16 @@ Prepara un trabajo revisado que pasa de ventanas gamma aéreas a concentraciones
 Importa el [CSV sintético](../../../sample_data/synthetic/radiometry_workflow.csv) en un espacio de levantamiento. Asigna X e Y en metros en WGS 84 / UTM 31N (EPSG:32631), line como texto y time_s como reloj en segundos. Usa control_mask como máscara de líneas de control aceptadas. Las cuatro ventanas crudas y los canales cósmico y de radón están en cps, live_ms en ms, clearance_m en m, temperature_c en °C y pressure_kpa en kPa. Las columnas true_* aportan valores independientes para cotejar los resultados.
 
 Abre el diálogo de trabajos conectados para la base importada. Agrega los pasos en el orden indicado y revisa los selectores en cada formulario. K, eU y eTh preseleccionan las salidas anteriores disponibles. Elige la versión correspondiente de conteo total para obtener su tasa y dosis. Conserva con la receta la calibración del detector y el despeje de referencia del levantamiento.
+
+## Usar la cadena guiada
+
+En el trabajo conectado, selecciona **Radiometría** y pulsa **Añadir cadena guiada…**. Indica si son ventanas crudas de tasas o concentraciones publicadas. Con ventanas crudas, usa las calibraciones de la adquisición al revisar las correcciones. Con controles aceptados, se puede nivelar cada radioelemento por separado antes de interpolar y generar el ternario RGB.
+
+La lista indica el orden y el propósito de cada paso. Si falta un canal o un requisito, el paso queda desmarcado e indica qué falta. Pulsa **Revisar pasos seleccionados** y comprueba los canales y parámetros propuestos. Cada formulario muestra el avance y requiere confirmación antes de **Aceptar paso**. **Omitir** recalcula las propuestas de los pasos restantes. **Detener** permite conservar los pasos aceptados o descartar lo que añadió la guía. Guarda y ejecuta la receta revisada desde el trabajo conectado.
+
+![Lista ordenada de pasos en el ejemplo de gravimetría](../images/guided-es-list.png)
+
+![Revisión de un paso en el ejemplo de gravimetría](../images/guided-es-step.png)
 
 ## QC de canales radiométricos
 

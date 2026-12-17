@@ -52,9 +52,9 @@ Renderização offscreen não substitui testes de acessibilidade, interação e 
 
 Ver [guia da interface](../../guides/technical/geophysical_workbench_gui.md), [localização](../../guides/technical/localization.md), [API de capturas](../../guides/technical/api_evidence.md) e [catálogo QGIS](../../reference/catalogues/pt/qgis.md).
 
-![Leitor real dos 28 capítulos capturado pela API offscreen. O idioma do leitor não altera as preferências globais do usuário.](../assets/pt/manual_completo.png)
+![Leitor real dos 31 capítulos capturado pela API offscreen. O idioma do leitor não altera as preferências globais do usuário.](../assets/pt/manual_completo.png)
 
-Figura 6. Leitor real dos 28 capítulos capturado pela API offscreen. O idioma do leitor não altera as preferências globais do usuário.
+Figura 6. Leitor real dos 31 capítulos capturado pela API offscreen. O idioma do leitor não altera as preferências globais do usuário.
 
 ---
 

@@ -20,6 +20,38 @@ A estação-base corrige variação temporal sob hipóteses de sincronização e
 
 A correção de rumo modela efeitos dependentes de orientação. Tolles–Lawson precisa de dados vetoriais, calibração e geometria adequados; uma regressão que absorve geologia não demonstra compensação instrumental. Preservar matriz de projeto, coeficientes e janelas de calibração para reprodução.
 
+## Magnetometria a partir de canais brutos
+
+As etapas estão em **Ferramentas > Trabalho conectado do levantamento**. O ajuste da compensação está em **Ferramentas > Compensação de sensores UAV**. Importa-se o arquivo com o tempo em segundos e os campos em nT.
+
+1. **QC de voo.** Revisam-se velocidade, lacunas e altura livre antes de corrigir.
+2. **Remover picos do sensor.** Executa-se uma vez por sensor, sobre o canal bruto. Com dois sensores na mesma plataforma, a geologia quase se cancela na diferença e o sensor sadio guia o reparo. A marca 1 indica linhas reparadas. A marca 2 indica degraus, eventos longos e extremos de linha, que mantêm o valor. Com um só sensor restam mais eventos para revisar no perfil.
+3. **Estimar a compensação.** Com voo de calibração usa-se **TL escalar (18 termos)**. Sem ele, **TL escalar a partir de linhas de produção** ajusta os mesmos termos em uma banda de manobras, no quarto mais calmo das linhas. Ajusta-se um sensor de uma aeronave por vez. Com a data vazia usam-se todas as datas e grava-se um modelo por data.
+4. **Aplicar modelos de sensores UAV.** O formulário seleciona o modelo mais recente de cada data ajustado sobre o canal escolhido.
+5. **Base, lag e rumo.** Um lag medido em ensaio é escrito em **Lag conhecido**, com o ensaio ou relatório que o sustenta. O valor se aplica a todas as linhas da etapa.
+6. **Base, IGRF, nivelamento e grade.** Segue-se o capítulo 07 e o percurso de [Kemess](../../guides/pt/search_iii_kemess.md).
+
+![Formulário para remover picos com o segundo sensor como guia.](../assets/pt/raw-survey-despike.png)
+
+![Ajuste da compensação a partir de linhas de produção, com banda de manobras e linhas reservadas.](../assets/pt/raw-survey-compensation.png)
+
+Estima-se o limite inferior da banda com velocidade / (1,4 × altura sobre o terreno). A 26,5 m/s e 94 m resulta 0,2 Hz. Abaixo desse valor o ajuste começa a absorver geologia. As linhas reservadas verificam a banda e não validam o desvio por rumo. Comparam-se linhas de sentidos opostos e cruzamentos antes de aceitar o modelo.
+
+Quando o levantamento tem várias aeronaves, a calculadora cria o identificador, por exemplo **where(c('flight') < 55000, 51, 55)**. Esse canal numérico é escrito como **51.0** no ID do sensor.
+
+### Mudança de estação base
+
+Ao mover a base, seu registro salta pela diferença de campo entre os dois locais. Com uma única referência, esse salto passa para as linhas voadas depois. Os formulários **Combinar canais** e **Base, lag e rumo** avisam quando o registro tem níveis separados por mais de 100 nT.
+
+- Se a base é um canal do levantamento, em **Combinar canais** escolhe-se **Observado − variação da base, uma referência por estação**.
+- Se a base é um registro separado, em **Base, lag e rumo** escolhe-se **Uma mediana por estação detectada**.
+
+Cada nível usa a mediana de suas próprias amostras. Se a base volta ao primeiro local, recupera a mesma referência. As derivas contínuas, como as de uma tempestade magnética, ficam em um só nível. Uma mudança menor que 100 nT não gera aviso, por isso se revisa o registro de campo da base. A defasagem restante entre estações é removida pelo nivelamento com linhas de controle.
+
+![Aviso de dois níveis de base ao subtrair o canal diurnal.](../assets/pt/raw-survey-base-levels.png)
+
+Nos canais brutos de Kemess, a estimativa a partir de linhas de produção reduziu a dispersão frente ao canal compensado publicado de 3,45 para 0,86 nT a bombordo e de 2,40 para 0,80 nT a estibordo. As 30 amostras com picos acima de 50 nT foram reparadas. A banda e os limiares foram testados nesse único levantamento. A correção de lag corta os extremos de cada linha, por isso convém voar alguns segundos além do bloco.
+
 ## Escolher filtros de canal
 
 | Processo | Parâmetro decisivo | Risco |

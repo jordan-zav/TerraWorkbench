@@ -4,21 +4,17 @@
 
 O exportador de relatórios HTML do fluxo de trabalho usa rótulos em inglês. A ajuda da CLI e os títulos padrão dos perfis também estão em inglês. A opção de idioma da CLI localiza os rótulos gerados em mapas e magnetogramas.
 
-Execute fluxos versionados em terminal, servidor ou notebook com a [distribuição TerraWorkbench no PyPI](https://pypi.org/project/terraworkbench/). Instale a distribuição **terraworkbench** e importe **terraworkbench_core** no Python.
+Execute fluxos versionados em terminal, servidor ou notebook com a [distribuição TerraWorkbench no PyPI](https://pypi.org/project/terraworkbench/1.5.0/). Instale a distribuição **terraworkbench** e importe **terraworkbench_core** no Python.
 
 ## 1. Instalar e verificar os motores
 
-Use um ambiente isolado. A base exige Python 3.10 ou posterior. Para inversão e lineamentos, use Python 3.11 ou posterior.
+Use uma pasta de trabalho gravável e ative um ambiente Python isolado. Este roteiro usa o wheel do TerraWorkbench 1.5.0. O pacote base requer Python 3.10 ou posterior. A inversão e os lineamentos requerem Python 3.11 ou posterior.
 
-    python -m pip install terraworkbench
+    python -m pip install terraworkbench==1.5.0
 
-Para o roteiro completo, são necessários os extras de armazenamento, tabelas, coordenadas, exportação, documentação, geomagnetismo e inversão.
+Instale os extras para armazenamento de levantamentos, coordenadas, exportação GeoTIFF, inversão e figuras.
 
-    python -m pip install "terraworkbench[storage,tables,coordinates,export,documentation,geomagnetism,inversion]"
-
-Para uma instalação mais ampla, escolha o extra all.
-
-    python -m pip install "terraworkbench[all]"
+    python -m pip install "terraworkbench[storage,tables,coordinates,export,inversion,documentation]==1.5.0"
 
 | Extra | Recurso |
 | --- | --- |
@@ -33,19 +29,7 @@ Para uma instalação mais ampla, escolha o extra all.
 | **all** | Todos os extras exceto **native-export**, instalado separadamente |
 | **export** | Rasterio e Fiona para exportar rasters e vetores portáveis |
 
-Execute **terraworkbench** para conferir a versão, os comandos e o estado dos motores. **ok** indica que os módulos foram encontrados e **-** indica que faltam. Execute o cálculo para verificar que o motor carrega e funciona. **terraworkbench info** gera JSON com a API e o catálogo de operações. Para verificar a receita, use **terraworkbench validate** em vez de um subcomando **check**.
-
-O roteiro completo, incluindo os grafos e as opções de prancha, usa o código-fonte do TerraWorkbench 1.4.4. O wheel 1.2.0.post1 oferece a tela inicial, importação, validação e inversão autônoma. A execução conectada por mínima curvatura, a reprodução do mapa ternário e a anexação de arquivos estão disponíveis a partir da série 1.3. Mantenha as dependências instaladas acima. Trabalhe em uma pasta gravável, adicione a cópia ao caminho de busca de módulos Python e substitua cada comando **terraworkbench** abaixo por **python -m terraworkbench_core**. Confira o local importado com **python -c "import terraworkbench_core; print(terraworkbench_core.__file__)"**.
-
-Para executar apenas a gravidade com PyPI 1.2.0.post1, siga as etapas 2–4 e grave somente a receita gravimétrica. Em **gravity-steps.json**, altere **method** para **idw**, troque **blanking_distance** por **search_radius** com 125 e adicione **neighbours** com 8. Em **pin_recipes.py**, use **("gravity",)** como lista de receitas e execute somente os comandos de gravidade da etapa 3. A tela inicial informa a versão do núcleo. Use **python -m pip show terraworkbench** para verificar a versão da distribuição.
-
-Por exemplo, defina **PYTHONPATH** no terminal. Substitua o caminho pelo local da sua cópia.
-
-    export PYTHONPATH=/path/to/TerraWorkbench
-
-No PowerShell, defina a mesma variável com esta sintaxe.
-
-    $env:PYTHONPATH = 'path/to/TerraWorkbench'
+Execute **terraworkbench --version** para confirmar a versão 1.5.0 e **terraworkbench --help** para consultar os comandos. **terraworkbench** sem argumentos mostra os módulos opcionais encontrados. **terraworkbench info** retorna a API e o catálogo de operações em JSON.
 
 ## 2. Importar um CSV para uma área de trabalho versionada
 
@@ -182,7 +166,7 @@ Confira o ajuste em **run.json** e os valores observados, preditos e residuais e
 
 ## 5. Ler o histórico portável, repetir RGBA e anexar um dia no Python
 
-Execute na mesma pasta com o núcleo 1.3. O código lê os metadados do GeoTIFF com Rasterio, recupera a receita conectada, executa **run_survey_job** com as mesmas versões e verifica a igualdade de pixels nas quatro bandas. Anexe o novo dia após repetir a receita. O CSV diário inclui todos os canais originais. Aqui **allow_missing_channels=True** mantém nulos os canais derivados nas novas linhas. **append_file** valida o esquema existente e retorna o número de linhas acrescentadas e as novas versões. Grave outra receita com essas novas versões para usar as observações anexadas.
+Execute na mesma pasta com o Core 1.5.0. O código lê os metadados do GeoTIFF com Rasterio, recupera a receita conectada, executa **run_survey_job** com as mesmas versões e verifica a igualdade de pixels nas quatro bandas. Anexe o novo dia após repetir a receita. O CSV diário inclui todos os canais originais. Aqui **allow_missing_channels=True** mantém nulos os canais derivados nas novas linhas. **append_file** valida o esquema existente e retorna o número de linhas acrescentadas e as novas versões. Grave outra receita com essas novas versões para usar as observações anexadas.
 
     import json
     from pathlib import Path
@@ -281,8 +265,6 @@ Testar três profundidades ao topo na etapa de resposta:
 ## 7. Exportar magnetogramas, perfis empilhados e mapas
 
 Instale o extra **documentation** para usar o Matplotlib. Use PNG para figuras raster com resolução definida e SVG ou PDF para textos e linhas escaláveis. Uma grade escalar pode aparecer como imagem raster dentro de um arquivo vetorial. A resolução padrão é de 300 dpi.
-
-    python -m pip install "terraworkbench[documentation]"
 
 Salve o bloco a seguir como **make_figures.py** e execute **python make_figures.py** na sua pasta de trabalho. Ele gera uma grade magnética sintética, dois perfis com eixo de distância compartilhado e uma receita GeoRamp. Também produz uma figura de cada tipo com a API pública de Python.
 
@@ -387,14 +369,7 @@ A CLI e o Core Python usam os módulos Python de **georamp** para definições d
     colors = api.apply_color_ramp([[-8, 0, 8]], recipe=recipe)
     print(colors["rgba"].shape, colors["vmin"], colors["vmax"])
 
-Instale o GeoRamp separadamente para editar e exportar receitas. Em um ambiente com seu pacote Python, você também pode validar as configurações gravadas diretamente.
-
-    from pathlib import Path
-    import json
-    from georamp import recipes
-
-    print(recipes.validate_recipe(json.loads(Path("signed-colors.json").read_text(
-        encoding="utf-8")))
+O GeoRamp é instalado separadamente para editar e exportar receitas. O módulo Python independente do GeoRamp está ausente no ambiente PyPI testado, inclusive com o extra all. O carregamento das receitas e a aplicação das cores pelo Core funcionam nesse ambiente.
 
 No TerraWorkbench Desktop, o motor de exibição aceita nomes de paletas e caminhos de receitas GeoRamp por meio de **ColormapSpec**. Alguns nomes do Desktop conservam suas tabelas de cores históricas. Para aplicar uma receita portável no QGIS, habilite o complemento, abra **Ajustar cores (GeoRamp)** para o raster e carregue o JSON na janela do GeoRamp. Se o GeoRamp estiver ausente, o TerraWorkbench ainda pode aplicar o estilo padrão do QGIS a produtos de banda única. Guarde a receita com os dados e a figura para reutilização.
 
@@ -420,3 +395,9 @@ Notebooks Jupyter
 - [09. Radiometria e mapas ternários](../../../notebooks/09_radiometry_iaea_ternary.ipynb)
 
 [Capítulo 25 e sua referência de API](../../manuals/pt/25_api_fluxos.md) · [← Índice de fluxos](README.md)
+
+## Avisos de controle de qualidade
+
+O comando **survey-advice TIPO RECEITA.json** retorna diagnósticos em JSON. Os tipos são spacing, microlevel, tilt, datum e directions. Fornecer arranjos no JSON ou por referências a NPZ com --input. Para spacing, datum e directions, declarar crs projetado em metros, coordenadas xy e tracks com índices em ordem de voo. Para spacing, fornecer clearance confirmada ou altitude com elevation_file local, model_type DTM ou DSM e vertical_reference comum. Para datum, fornecer barometric e radar, elevation_file local e a procedência do modelo. candidate_datum aceita um SRC EPSG. Para directions, informar stages, sectors, minimum_overlap e sample_step. gradient_channel e maximum_gradient são opcionais e informados em conjunto. Para tilt, review_grid é um diagnóstico separado do Ângulo Tilt.
+
+**grid-lines · grid-compare · grid-review** · [Verificações da grade](../../manuals/pt/07_nivelamento_interpolacao.md#verificações-da-grade)

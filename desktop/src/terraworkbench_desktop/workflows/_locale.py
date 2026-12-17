@@ -58,7 +58,7 @@ Easting derivative|Derivada este|Derivada leste
 Northing derivative|Derivada norte|Derivada norte
 Total horizontal derivative|Derivada horizontal total|Derivada horizontal total
 Total gradient amplitude|Amplitud del gradiente total|Amplitude do gradiente total
-Tilt|Ángulo de inclinación|Ângulo de inclinação
+Tilt angle|Ángulo Tilt|Ângulo Tilt
 Reduction to pole|Reducción al polo|Redução ao polo
 Reduction to equator|Reducción al ecuador|Redução ao equador
 Gaussian regional|Regional gaussiano|Regional gaussiano

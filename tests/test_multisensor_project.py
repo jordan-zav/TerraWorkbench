@@ -112,21 +112,33 @@ def test_cancel_records_status_and_leaves_sources(recipe, tmp_path):
     )
 
 
-def test_vector_horizontal_reprojection_preserves_z_and_attributes(recipe, tmp_path):
+@pytest.mark.parametrize("has_z", [False, True])
+def test_vector_horizontal_reprojection_preserves_z_and_attributes(
+    recipe, tmp_path, has_z
+):
     import geopandas as gpd
+    from pyproj import Transformer
     from shapely.geometry import Polygon
 
     v = tmp_path / "vectors.gpkg"
-    geom = Polygon(
-        [(1001, 1999, 10), (1002, 1999, 10), (1002, 1998, 10), (1001, 1998, 10)]
-    )
+    xy = np.array([(1001, 1999), (1002, 1999), (1002, 1998), (1001, 1998)])
+    to_source = Transformer.from_crs("EPSG:32617", "EPSG:3857", always_xy=True)
+    source_xy = np.column_stack(to_source.transform(xy[:, 0], xy[:, 1]))
+    z = [10, 12, -3, 15]
+    geom = Polygon(np.column_stack((source_xy, z)) if has_z else source_xy)
     gpd.GeoDataFrame(
-        {"class": ["target"], "original_x": [12]}, geometry=[geom], crs="EPSG:32617"
+        {"class": ["target"], "original_x": [12]}, geometry=[geom], crs="EPSG:3857"
     ).to_file(v, engine="pyogrio")
     recipe.update(vector_path=str(v), vector_class_field="class")
     result = run_project(recipe)
     frame = gpd.read_file(result["vectors"]["path"], engine="pyogrio")
-    assert frame.geometry.iloc[0].has_z and frame.original_x.iloc[0] == 12
+    output = frame.geometry.iloc[0]
+    assert output.has_z == has_z
+    coords = np.asarray(output.exterior.coords)
+    np.testing.assert_allclose(coords[:, :2], xy[[0, 1, 2, 3, 0]], rtol=0, atol=1e-8)
+    if has_z:
+        np.testing.assert_array_equal(coords[:, 2], [*z, z[0]])
+    assert frame.original_x.iloc[0] == 12
     assert frame.target_x.iloc[0] == pytest.approx(1001.5)
     assert (
         len(result["vector_summary"]) == 2

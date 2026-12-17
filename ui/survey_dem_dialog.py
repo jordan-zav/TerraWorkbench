@@ -1,11 +1,14 @@
 """Configure survey terrain and Copernicus quality control in QGIS."""
 
 import os
+
+import numpy as np
 from pathlib import Path
 from shutil import which
 
 from qgis.core import (
-    Qgis, QgsApplication, QgsCoordinateTransform, QgsProject, QgsProviderRegistry, QgsTask, QgsVectorLayer, QgsWkbTypes,
+    Qgis, QgsApplication, QgsCoordinateTransform, QgsProject, QgsProviderRegistry, QgsRectangle,
+    QgsTask, QgsVectorLayer, QgsWkbTypes,
 )
 from qgis.PyQt.QtCore import QProcess, QProcessEnvironment, Qt, QUrl, QUrlQuery
 from qgis.PyQt.QtGui import QDoubleValidator
@@ -15,7 +18,7 @@ from qgis.PyQt.QtWidgets import (
 
 from ..qgis_plugin.data_import import import_working_directory
 from ..qgis_plugin.survey_dem import survey_dem_job
-from ..qgis_plugin.survey_dem_source import height_fields, layer_heights
+from ..qgis_plugin.survey_dem_source import database_heights, height_fields, layer_heights
 from ..terraworkbench_core.survey_dem import GEOID_GRID, GeoidUnavailable, egm2008_operation
 from ..terraworkbench_core.survey_map import survey_map_channels
 from ..terraworkbench_core.survey_store import SurveyStore
@@ -25,6 +28,9 @@ from .numeric_widgets import CompactDoubleSpinBox
 from .scene_dem_dialog import dem_title, obtain_dem
 from .scene_map_dialog import dem_layers, transformed_extent
 from .survey_dem_report import SurveyDemReport, product_names, report_text, result_layers
+from .grid_check_panel import options as grid_check_options
+from .survey_advice_panel import MODES, SurveyAdvicePanel
+from .terrain_quality import terrain_quality_note
 
 
 def survey_dem_title():
@@ -33,6 +39,8 @@ def survey_dem_title():
 
 
 class SurveyDemDialog(QDialog):
+    metric_unit = Qgis.DistanceUnit.Meters
+
     def __init__(self, iface, scene=None, survey=None):
         super().__init__(scene or iface.mainWindow())
         self.iface, self.scene = iface, scene
@@ -52,14 +60,19 @@ class SurveyDemDialog(QDialog):
         active = iface.activeLayer()
         if active and (index := self.source.findData(active.id())) >= 0:
             self.source.setCurrentIndex(index)
-        self.button(text("Open survey database…", "Abrir base de levantamientos…", "Abrir banco de levantamentos…"),
+        self.open_database = self.button(text("Open survey database…", "Abrir base de levantamientos…", "Abrir banco de levantamentos…"),
                     self.choose_store)
         self.database = self.combo(text("Survey database", "Base de levantamientos", "Banco de levantamentos"))
-        self.mode = self.combo(text("Elevation source", "Fuente de elevación", "Fonte da elevação"), (
+        self.mode = self.combo(text("Quality check or elevation source", "Control de calidad o fuente de elevación", "Controle de qualidade ou fonte de elevação"), (
             (text("Sensor height − radar/laser", "Altura del sensor − radar/láser", "Altura do sensor − radar/laser"), "radar"),
             (text("Contractor DTM channel", "Canal DTM del contratista", "Canal DTM do contratante"), "dtm"),
             (text("Ground station elevation", "Cota de estación terrestre", "Cota da estação terrestre"), "station"),
             (text("Sensor only: clearance", "Solo sensor: altura libre", "Somente sensor: altura livre"), "clearance"),
+            (text("Spacing / ground clearance", "Separación / altura sobre el terreno", "Espaçamento / altura sobre o terreno"), "spacing"),
+            (text("Horizontal datum review", "Revisión del datum horizontal", "Revisão do datum horizontal"), "datum"),
+            (text("Opposite flight directions by sector", "Sentidos de vuelo opuestos por sector",
+                  "Sentidos de voo opostos por setor"), "directions"),
+            *grid_check_options(),
         ))
         self.height = self.combo(text("Height channel (m)", "Canal de altura (m)", "Canal de altura (m)"))
         self.altimeter = self.combo(text("Radar or laser range (m)", "Distancia radar o láser (m)", "Distância radar ou laser (m)"))
@@ -85,7 +98,10 @@ class SurveyDemDialog(QDialog):
         self.form.addRow(self.geoid_status)
         self.geoid = self.button("", self.download_geoid)
         self.dem = self.combo("Copernicus GLO-30 · EGM2008")
-        self.button(dem_title(), self.get_dem)
+        self.dem_button = self.button(dem_title(), self.get_dem)
+        self.terrain_note = QLabel(terrain_quality_note())
+        self.terrain_note.setWordWrap(True)
+        self.form.addRow(self.terrain_note)
         self.cell = self.number(text("Grid cell size (m)", "Tamaño de celda (m)", "Tamanho da célula (m)"), .1, 100000., 30.)
         self.radius = self.number(text("Distance mask (m)", "Máscara de distancia (m)", "Máscara de distância (m)"),
                                   .1, 100000., 120.)
@@ -98,13 +114,15 @@ class SurveyDemDialog(QDialog):
         self.form.addRow(self.fusion)
         self.tolerance = self.number(text("Fusion tolerance (m)", "Tolerancia de fusión (m)", "Tolerância de combinação (m)"),
                                      .1, 1000., 10.)
+        self.advice = SurveyAdvicePanel(self)
         self.folder = self.button("", self.choose_folder)
         self.folder_label()
         self.message = QLabel()
         self.message.setWordWrap(True)
         self.form.addRow(self.message)
-        buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        buttons.button(QDialogButtonBox.Ok).setText(text("Run", "Ejecutar", "Executar"))
+        buttons = self.buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        self.run_button = buttons.button(QDialogButtonBox.Ok)
+        self.run_button.setText(text("Run", "Ejecutar", "Executar"))
         buttons.button(QDialogButtonBox.Cancel).setText(text("Cancel", "Cancelar", "Cancelar"))
         buttons.accepted.connect(self.submit)
         buttons.rejected.connect(self.reject)
@@ -142,7 +160,7 @@ class SurveyDemDialog(QDialog):
     def load_databases(self, selected=None):
         self.database.blockSignals(True)
         self.database.clear()
-        self.database.addItem(text("Use the layer above", "Usar la capa anterior", "Usar a camada acima"), None)
+        self.database.addItem(text("Use a project layer", "Usar una capa del proyecto", "Usar uma camada do projeto"), None)
         if self.store:
             for row in self.store.databases():
                 self.database.addItem(row["name"], row["id"])
@@ -201,7 +219,8 @@ class SurveyDemDialog(QDialog):
             self.reference.setCurrentIndex(self.reference.findData("egm2008"))
         suggested = ("radar" if self.suggestions["sensor"] and self.suggestions["altimeter"] else
                      "dtm" if self.suggestions["dtm"] else "clearance" if self.suggestions["sensor"] else "station")
-        self.mode.setCurrentIndex(self.mode.findData(suggested))
+        if not (self.mode.currentData() or '').startswith('grid-'):
+            self.mode.setCurrentIndex(self.mode.findData(suggested))
         self.mode_changed()
 
     def _fields(self, combo, names, selected, *, geometry_z=False):
@@ -215,7 +234,7 @@ class SurveyDemDialog(QDialog):
 
     def mode_changed(self):
         mode = self.mode.currentData()
-        role = "sensor" if mode in {"radar", "clearance"} else mode
+        role = "sensor" if mode in {"radar", "clearance", "spacing"} else mode
         self.height.setCurrentIndex(max(0, self.height.findData(self.suggestions.get(role))))
         self.update_controls()
 
@@ -249,21 +268,37 @@ class SurveyDemDialog(QDialog):
             widget.setEnabled(mode != "clearance")
         self.tolerance.setEnabled(mode != "clearance" and self.fusion.isChecked())
         self.threshold.setEnabled(mode == "clearance")
+        self.advice.refresh()
 
     def refresh_dem(self, *_):
         self.dem.clear()
+        self.dem.addItem(text("Continue without a DEM", "Continuar sin DEM", "Continuar sem MDE"), None)
         for layer in dem_layers():
             if (layer.customProperty("TerraWorkbench/verticalDatum") == "EGM2008"
                     and not layer.customProperty("TerraWorkbench/surveyDemProduct")):
                 self.dem.addItem(layer.name(), layer.id())
+        if self.dem.count() > 1:
+            self.dem.setCurrentIndex(self.dem.count()-1)
 
     def get_dem(self):
         layer = self.layer() if not self.database.currentData() else None
         crs = self.target_crs()
         extent = transformed_extent(layer.extent(), layer.crs(), crs) if layer and crs.isValid() else None
-        if extent is not None:
-            extent.grow(max(30., self.cell.value()))
-        obtain_dem(self, self.scene, crs, extent, finished=self.refresh_dem)
+        if database := self.database.currentData():
+            try:
+                fields = dict(height=None, altimeter=None, line=None, order=None)
+                survey = database_heights(self.store, database, crs.toWkt(), fields, connect=False, limit=None)
+                extent = QgsRectangle(*np.min(survey.xy, axis=0), *np.max(survey.xy, axis=0))
+            except (RuntimeError, ValueError, OSError) as error:
+                self.message.setText(host_error(error))
+                return
+        if extent is None and self.mode.currentData() in MODES:
+            self.message.setText(text("Select a survey to determine its extent.",
+                                      "Seleccione un levantamiento para determinar su extensión.",
+                                      "Selecione um levantamento para determinar sua extensão."))
+            return
+        margin = self.advice.search.value() if self.mode.currentData() == "datum" else max(30., self.cell.value())
+        obtain_dem(self, self.scene, crs, extent, finished=self.refresh_dem, margin=margin)
 
     def target_crs(self):
         crs = self.scene.canvas.mapSettings().crs() if self.scene and self.scene.entries else self.project.crs()
@@ -323,12 +358,25 @@ class SurveyDemDialog(QDialog):
         process.start(executable, ["--file", GEOID_GRID, "--target-dir", str(cache)])
 
     def reject(self):
+        grid = self.advice.grid_checks
+        if grid.task is not None:
+            grid.task.cancel()
+            return
+        for proposal in (grid.proposal_task, grid.line_check.proposal_task):
+            if proposal is not None:
+                proposal.cancel()
         if self.process is not None:
             self.process.kill()
         super().reject()
 
     def submit(self):
         mode, reference = self.mode.currentData(), self.reference.currentData()
+        if mode in MODES:
+            try:
+                self.advice.run()
+            except (ValueError, RuntimeError, OSError) as error:
+                self.message.setText(host_error(error))
+            return
         fields = dict(height=self.height.currentData(), altimeter=self.altimeter.currentData() if mode == "radar" else None,
                       line=self.line.currentData() if mode != "station" else None,
                       order=self.order.currentData() if mode != "station" else None)
@@ -453,7 +501,9 @@ class SurveyDemDialog(QDialog):
             self.iface.messageBar().pushWarning("TerraWorkbench", host_error(error))
 
 
-def open_survey_dem(iface, scene=None, survey=None):
+def open_survey_dem(iface, scene=None, survey=None, *, initial_mode=None):
     dialog = SurveyDemDialog(iface, scene, survey)
+    if initial_mode is not None:
+        dialog.mode.setCurrentIndex(dialog.mode.findData(initial_mode))
     dialog.setAttribute(Qt.WA_DeleteOnClose)
     dialog.open()

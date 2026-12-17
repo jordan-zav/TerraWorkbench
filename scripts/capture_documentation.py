@@ -34,6 +34,11 @@ def export_catalogue(provider, language, destination):
     ]
     target = Path(destination) / language
     target.mkdir(parents=True, exist_ok=True)
+    leveling = {
+        "en": "The connected survey job supports variable magnetic leveling with a common-datum height channel in metres. Whole-control validation determines whether to apply the variable term.",
+        "es": "El trabajo conectado admite nivelación magnética variable con un canal de cota en metros y datum común. La validación con controles completos determina si se aplica el término variable.",
+        "pt": "O trabalho conectado admite nivelamento magnético variável com um canal de altitude em metros e datum comum. A validação com controles completos determina se o termo variável é aplicado.",
+    }[language]
     record = {
         "qgis_version": Qgis.QGIS_VERSION,
         "locale": language,
@@ -42,6 +47,7 @@ def export_catalogue(provider, language, destination):
             "es": "Inventario de algoritmos y parámetros registrados en el proveedor de QGIS",
             "pt": "Inventário do provedor ativo; não constitui validação numérica ou de campo",
         }[language],
+        "survey_job_leveling": leveling,
         "algorithms": catalog,
     }
     (target / "qgis.json").write_text(
@@ -91,6 +97,8 @@ def export_catalogue(provider, language, destination):
         + language,
         "",
         labels[4],
+        "",
+        leveling,
         "",
         "| ID | " + labels[2] + " | " + group + " | " + domain + " | " + labels[3] + " |",
         "| --- | --- | --- | --- | --- |",

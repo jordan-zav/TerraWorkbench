@@ -15,8 +15,11 @@ from qgis.PyQt.QtWidgets import (
     QMessageBox,
     QTabWidget,
 )
+from qgis.core import QgsProject, QgsRasterLayer
 
 from ._paths import PLUGIN_ROOT
+from .core_graph_exports import write_result_grid
+from .core_graph_snapshot import _references, snapshot_inputs
 from .core_presentation import operation_title
 from ..qgis_plugin.dependencies import activate_dependency_path
 from .survey_workspace_dialog import tr, StoreWorker
@@ -26,7 +29,7 @@ from ..terraworkbench_core.operation_workflows import (
 
 
 class CoreWorkflowDialog(QDialog):
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, *, survey_store=None):
         super().__init__(parent)
         activate_dependency_path()
         from .core_workflow_graph_dialog import CoreWorkflowGraphWidget
@@ -36,6 +39,7 @@ class CoreWorkflowDialog(QDialog):
         self.recipe_text = None
         self.result = None
         self._partial_folder = None
+        self._input_notices = []
         self.setWindowTitle(tr("Process workflow", "Flujo de trabajo", "Fluxo de processos"))
         self.resize(1180, 700)
         layout = QVBoxLayout(self)
@@ -54,9 +58,9 @@ class CoreWorkflowDialog(QDialog):
         self.input_path = self._path(
             layout,
             tr(
-                "Input arrays (optional)",
-                "Matrices de entrada (opcional)",
-                "Matrizes de entrada (opcional)",
+                "Input NPZ (optional)",
+                "NPZ de entrada (opcional)",
+                "NPZ de entrada (opcional)",
             ),
             self.choose_input,
         )
@@ -67,7 +71,7 @@ class CoreWorkflowDialog(QDialog):
         )
         self.steps = QListWidget()
         self.workflow_tabs = QTabWidget()
-        self.graph = CoreWorkflowGraphWidget()
+        self.graph = CoreWorkflowGraphWidget(survey_store=survey_store)
         self.workflow_tabs.addTab(
             self.graph, tr("Graph builder", "Editor de grafos", "Editor de grafos")
         )
@@ -95,6 +99,8 @@ class CoreWorkflowDialog(QDialog):
         layout.addLayout(actions)
         self.graph.recipe_changed.connect(self._sync_recipe)
         self.graph.recipe_path_changed.connect(self.recipe_path.setText)
+        self.graph.grid_requested.connect(self.load_grid)
+        self.input_path.textChanged.connect(self.graph.set_manual_npz)
 
     def _path(self, layout, label, action):
         row = QHBoxLayout()
@@ -184,23 +190,60 @@ class CoreWorkflowDialog(QDialog):
         )
         self.result = None
         self._partial_folder = None
+        self._input_notices = []
         self.graph.reset_execution()
+        plan = json.loads(text)
+        try:
+            needed = set(_references(plan, "$array"))
+            bindings = {
+                name: (binding.prepare(), role)
+                for name, (binding, role) in self.graph.bindings.items() if name in needed
+            }
+        except (ValueError, OSError, RuntimeError) as error:
+            self.failed(str(error))
+            return
 
         def execute(cancel, progress):
             try:
-                return run_core_workflow(
-                    text, output, input_npz=source, cancel=cancel, progress=progress
+                archive, rasters = snapshot_inputs(
+                    plan, bindings, source, output, cancel, progress, self._input_notices.append
                 )
+                result = run_core_workflow(text, output, input_npz=archive, cancel=cancel, progress=progress)
+                return result, rasters
             except (RuntimeError, InterruptedError) as error:
                 _, marker, retained = str(error).rpartition("unpublished workflow retained at ")
                 if marker:
                     self._partial_folder = retained
                 raise
 
+        self._start_worker(execute, self.completed, self.failed, self.cancelled)
+
+    def load_grid(self, request):
+        if self.worker is not None:
+            return
+        self._start_worker(
+            lambda cancel, progress: write_result_grid(*request, cancel),
+            self.grid_completed, self.status.setText, self.grid_cancelled,
+        )
+
+    def grid_completed(self, result):
+        layer = QgsRasterLayer(*result)
+        if not layer.isValid():
+            self.status.setText(tr("QGIS could not open the GeoTIFF.", "QGIS no pudo abrir el GeoTIFF.",
+                                   "O QGIS não pôde abrir o GeoTIFF."))
+            return
+        QgsProject.instance().addMapLayer(layer)
+        self.status.setText(tr("Layer added: ", "Capa añadida: ", "Camada adicionada: ") + layer.name())
+
+    def grid_cancelled(self):
+        self.status.setText(tr("Layer export cancelled.", "Exportación de capa cancelada.",
+                               "Exportação da camada cancelada."))
+
+    def _start_worker(self, execute, completed, failed, cancelled):
         self.worker = StoreWorker(execute, self)
-        self.worker.completed.connect(self.completed)
-        self.worker.failed.connect(self.failed)
-        self.worker.cancelled.connect(self.cancelled)
+        self.worker.completed.connect(completed)
+        self.worker.failed.connect(failed)
+        self.worker.cancelled.connect(cancelled)
         self.worker.progress.connect(self.progress)
         self.worker.finished.connect(self.finished)
         for widget in self.controls + [self.run_button, self.save_recipe_button]:
@@ -228,11 +271,12 @@ class CoreWorkflowDialog(QDialog):
             self.status.setText(message)
 
     def completed(self, result):
-        self.result = result
+        self.result, self.graph.raster_references = result
+        folder = Path(self.result["folder"])
         self.status.setText(
-            tr("Workflow saved: ", "Flujo guardado: ", "Fluxo salvo: ") + result["folder"]
+            tr("Workflow saved: ", "Flujo guardado: ", "Fluxo salvo: ") + folder.name
         )
-        self._inspect_run(result["folder"])
+        self._inspect_run(folder)
 
     def failed(self, error):
         self.status.setText(
@@ -251,6 +295,7 @@ class CoreWorkflowDialog(QDialog):
         self._inspect_run(self._partial_folder, failed=True)
 
     def _inspect_run(self, folder, *, failed=False):
+        self.graph.run_notices = list(self._input_notices)
         try:
             self.graph.finish_execution(folder, failed=failed)
         except (OSError, ValueError, KeyError, TypeError) as error:

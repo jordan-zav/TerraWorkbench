@@ -6,6 +6,7 @@ import math
 import numpy as np
 
 from qgis.core import (
+    Qgis,
     QgsFeature,
     QgsFeatureSink,
     QgsField,
@@ -33,7 +34,9 @@ from ..compat.line_processing import (
     robust_line_corrections,
     robust_polynomial_line_corrections,
 )
-from ..ui.i18n import translate
+from ..terraworkbench_core.crossover_advice import add_crossover_advice
+from ..terraworkbench_core.variable_leveling import crossover_uncertainty
+from ..ui.i18n import text, translate
 from ..qgis_plugin.qgis_compat import (
     FIELD_TYPE_BOOL,
     FIELD_TYPE_DOUBLE,
@@ -69,6 +72,7 @@ class CrossoverLevelingAlgorithm(ProcessingAlgorithmBase):
     LINE_FIELD = "LINE_FIELD"
     LINE_TYPE_FIELD = "LINE_TYPE_FIELD"
     ORDER_FIELD = "ORDER_FIELD"
+    HEIGHT_FIELD = "HEIGHT_FIELD"
     TIE_VALUES = "TIE_VALUES"
     OUTLIER_SIGMA = "OUTLIER_SIGMA"
     CORRECTION_ORDER = "CORRECTION_ORDER"
@@ -134,6 +138,12 @@ class CrossoverLevelingAlgorithm(ProcessingAlgorithmBase):
                 optional=True,
             )
         )
+        self.addParameter(QgsProcessingParameterField(
+            self.HEIGHT_FIELD, text("Observation height in a common datum (m)",
+                                    "Altura de observación en un datum común (m)",
+                                    "Altura da observação em datum comum (m)"),
+            parentLayerParameterName=self.INPUT, type=QgsProcessingParameterField.Numeric, optional=True,
+        ))
         self.addParameter(
             QgsProcessingParameterString(
                 self.TIE_VALUES,
@@ -194,6 +204,9 @@ class CrossoverLevelingAlgorithm(ProcessingAlgorithmBase):
         type_field = self.parameterAsString(parameters, self.LINE_TYPE_FIELD, context)
         order_field = self.parameterAsString(parameters, self.ORDER_FIELD, context)
         tie_values = self.parameterAsString(parameters, self.TIE_VALUES, context)
+        height_field = self.parameterAsString(parameters, self.HEIGHT_FIELD, context)
+        crs = source.sourceCrs()
+        metric = crs.isValid() and not crs.isGeographic() and crs.mapUnits() == Qgis.DistanceUnit.Meters
         groups = {}
         originals = []
         for feature in source.getFeatures():
@@ -220,11 +233,15 @@ class CrossoverLevelingAlgorithm(ProcessingAlgorithmBase):
         lines = []
         for name, group in groups.items():
             rows = sorted(group["rows"], key=lambda row: row[0])
-            points, values = [], []
-            for _, point, value, _ in rows:
+            points, values, heights = [], [], []
+            for _, point, value, feature in rows:
                 if not points or point != points[-1]:
                     points.append(point)
                     values.append(value)
+                    try:
+                        heights.append(float(feature[height_field]) if height_field else np.nan)
+                    except (TypeError, ValueError):
+                        heights.append(np.nan)
             if len(points) < 2:
                 continue
             geometry = QgsGeometry.fromPolylineXY(points)
@@ -238,6 +255,8 @@ class CrossoverLevelingAlgorithm(ProcessingAlgorithmBase):
                     "geometry": geometry,
                     "distance": distances,
                     "values": np.asarray(values),
+                    "xy": np.array([(pt.x(), pt.y()) for pt in points]),
+                    "height": np.asarray(heights),
                     "length": float(geometry.length()),
                 }
             )
@@ -248,7 +267,7 @@ class CrossoverLevelingAlgorithm(ProcessingAlgorithmBase):
             raise QgsProcessingException(
                 "Both traverse and tie lines are required. Check the line type field and tie values."
             )
-        rows = []
+        rows, measurements = [], []
         for traverse in traverses:
             for tie in ties:
                 if (
@@ -267,6 +286,13 @@ class CrossoverLevelingAlgorithm(ProcessingAlgorithmBase):
                     residual, vt, vi, position_traverse, position_tie = crossover_sample(
                         dt, di, traverse, tie
                     )
+                    if metric:
+                        pair = traverse, tie
+                        measurements.append(crossover_uncertainty(
+                            [line["distance"] for line in pair], (dt, di),
+                            [line["xy"] for line in pair], [line["values"] for line in pair],
+                            [line["height"] for line in pair],
+                        ))
                     rows.append(
                         (
                             traverse["name"],
@@ -324,6 +350,8 @@ class CrossoverLevelingAlgorithm(ProcessingAlgorithmBase):
             source.wkbType(),
             source.sourceCrs(),
         )
+        review = {"misties": [{} for _ in rows]}
+        add_crossover_advice(review, measurements)
         cross_fields = QgsFields()
         for name, variant in (
             ("traverse", FIELD_TYPE_STRING),
@@ -333,6 +361,9 @@ class CrossoverLevelingAlgorithm(ProcessingAlgorithmBase):
             ("res_before", FIELD_TYPE_DOUBLE),
             ("res_after", FIELD_TYPE_DOUBLE),
             ("accepted", FIELD_TYPE_BOOL),
+            ("gradient", FIELD_TYPE_DOUBLE),
+            ("height_d_m", FIELD_TYPE_DOUBLE),
+            ("review", FIELD_TYPE_STRING),
         ):
             cross_fields.append(QgsField(name, variant))
         cross_sink, cross_id = self.parameterAsSink(
@@ -378,7 +409,7 @@ class CrossoverLevelingAlgorithm(ProcessingAlgorithmBase):
             output_feature.setAttributes(attributes + [correction, corrected_value])
             corrected_sink.addFeature(output_feature, QgsFeatureSink.FastInsert)
         counts = {name: 0 for name in corrections}
-        for accepted, row in zip(keep, rows):
+        for accepted, row, advice in zip(keep, rows, review["misties"]):
             traverse, tie, residual, point, vt, vi, position_traverse, position_tie = row
             if accepted:
                 counts[traverse] += 1
@@ -396,7 +427,8 @@ class CrossoverLevelingAlgorithm(ProcessingAlgorithmBase):
                         residual, corrections, order, traverse, tie,
                         position_traverse, position_tie,
                     ),
-                    bool(accepted),
+                    bool(accepted), advice["gradient"], advice["height_difference"],
+                    ", ".join(advice["review_reasons"]),
                 ]
             )
             cross_sink.addFeature(feature, QgsFeatureSink.FastInsert)
@@ -413,6 +445,11 @@ class CrossoverLevelingAlgorithm(ProcessingAlgorithmBase):
         feedback.pushInfo(
             f"Accepted crossovers: {stats['count']}; RMS {stats['rms_before']:.4g} -> {stats['rms_after']:.4g} field units."
         )
+        feedback.pushInfo(text(
+            "Review criterion is orientative: Q3 + 1.5 IQR with at least eight measured crossovers.",
+            "Criterio de revisión orientativo: Q3 + 1,5 RIC con al menos ocho cruces medidos.",
+            "Critério de revisão orientativo: Q3 + 1,5 AIQ com pelo menos oito cruzamentos medidos.",
+        ))
         return {
             self.CORRECTED: corrected_id,
             self.CROSSOVERS: cross_id,

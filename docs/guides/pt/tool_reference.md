@@ -4,9 +4,9 @@ Seguir as etapas numeradas. O controle de qualidade pode exigir retorno à aquis
 
 [Guias](README.md) · [EN](../en/tool_reference.md) · [ES](../es/tool_reference.md) · [PT](../pt/tool_reference.md)
 
-![Referência de ferramentas por etapa](../images/workflow_stages.svg)
+![Referência de ferramentas por etapa](../images/pt-workflow-overview.svg)
 
-149 ferramentas registradas; 55 também estão disponíveis no Fluxo de trabalho TerraWorkbench. Cada filtro possui uma entrada com ambos os caminhos de acesso.
+152 ferramentas registradas; 55 também estão disponíveis no Fluxo de trabalho TerraWorkbench. Cada filtro possui uma entrada com ambos os caminhos de acesso.
 
 ## 1. Importar e organizar
 
@@ -38,7 +38,7 @@ Avalia uma expressão matemática restrita sobre canais do banco inteiro e publi
 
 ### Combinar canais
 
-Combina versões explicitamente vinculadas dos canais com uma fórmula restrita dentro do trabalho conectado.
+Combina versões explicitamente vinculadas dos canais com uma fórmula restrita dentro do trabalho conectado. Ao subtrair um canal de base, avisa se a estação mudou de lugar e oferece uma referência por estação.
 
 | Campo | Detalhe |
 |---|---|
@@ -95,6 +95,18 @@ Cria identificadores sequenciais quando distância acumulada ou mudança de rumo
 | Saídas | Canal versionado novo de linhas divididas; medições originais preservadas. |
 | Quando usar | Após revisar navegação, separar curvas ou percursos longos antes de QC por linha e nivelamento. |
 | Risco ou erro comum | A divisão por distância usa geometria projetada; limites de distância ou curva pequenos fragmentam perfis contínuos reais. |
+
+### Editor de grafos…
+
+Abre o editor visual para conectar operações do Core e executar receitas JSON portáteis.
+
+| Campo | Detalhe |
+|---|---|
+| Localização | Raster > TerraWorkbench > Editor de grafos… |
+| Entradas | Bandas raster do QGIS, versões de canais, matrizes NPZ opcionais e parâmetros das operações. |
+| Saídas | Manifestos e resultados do fluxo, uma cópia das entradas vinculadas e camadas GeoTIFF opcionais. |
+| Quando usar | Usa-se para encadear operações do Core e inspecionar suas saídas intermediárias. |
+| Risco ou erro comum | Devem-se verificar as unidades, as células NoData e o significado espacial das grades antes de carregá-las no mapa. |
 
 ### Inverter direção das linhas…
 
@@ -243,6 +255,18 @@ Abre o painel de Perfis. Use Escolher no mapa dentro do painel para inspecionar 
 | Saídas | Vista do perfil da linha escolhida, com valores nas unidades salvas e posição vinculada ao mapa. |
 | Quando usar | Após publicar camadas do levantamento do workspace, selecionar uma linha ou observação próxima para revisar variações dos canais antes de decisões QC. |
 | Risco ou erro comum | Apenas camadas vinculadas ao workspace fornecem contexto do banco; esta ação não amostra um transecto raster desenhado arbitrariamente. |
+
+### Controle de qualidade
+
+Mede o espaçamento em relação à altura livre, o ajuste ao relevo por sentido e as diferenças entre sentidos por setor. Também avalia linhas retiradas, diferenças em uma grade comum e uma revisão alinhada ao voo.
+
+| Campo | Detalhe |
+|---|---|
+| Localização | Trabalho conectado ou cadeia guiada > Controle de qualidade. MDE do levantamento e controle Copernicus. |
+| Entradas | Linhas de voo ordenadas em SRC projetado em metros, radar/laser confirmado ou modelo de elevação declarado conforme o caso, e canais magnéticos em nT. As verificações da grade usam configurações JSON declaradas e, opcionalmente, matrizes NPZ ou GeoTIFF locais. |
+| Saídas | Diagnósticos na tela e salvos com medidas e dados ausentes, além de mapa opcional da razão por estação. As verificações da grade acrescentam resíduos no suporte comum, mapas de diferença e discordância e três vistas alinhadas. |
+| Quando usar | Revisar a aquisição e comparar etapas antes de decidir como processar. |
+| Risco ou erro comum | Confirmar que o radar/laser mede altura sobre o terreno. O ajuste ao relevo pode ser inconclusivo. |
 
 ### Estatísticas por linha…
 
@@ -638,7 +662,7 @@ Aplica modelos UAV aceitos e imutáveis por grupo sensor/data e registra a contr
 | Localização | Ferramentas > Trabalho conectado do levantamento… > Aplicar modelos de sensores UAV |
 | Entradas | Canais versionados de campo total/vetorial, tempo, atribuição sensor/data e referências a modelos aceitos. |
 | Saídas | Canais de campo compensado e interferência removida (nT), com procedência do modelo. |
-| Quando usar | Após atribuir sensor/data e calibrar modelos com referência independente, compensar interferência da aeronave antes de gradientes ou nivelamento. |
+| Quando usar | Após atribuir sensor e data e ajustar um modelo com um voo de calibração, ou com linhas de produção se esse voo faltar, compensar a interferência da aeronave antes de gradientes ou nivelamento. |
 | Risco ou erro comum | Um modelo calibrado para um sensor/data não se transfere apenas pelo nome; grupos não cobertos não devem herdar coeficientes alheios. |
 
 ### Base, lag e rumo
@@ -648,10 +672,10 @@ Aplica correções revisadas de base, lag com sinal, rumo e Hampel da receita co
 | Campo | Detalhe |
 |---|---|
 | Localização | Ferramentas > Trabalho conectado do levantamento… > Base, lag e rumo |
-| Entradas | Campo (nT), tempo (s), linhas, canais de base/referência e ajustes de calibração revisados. |
+| Entradas | Campo (nT), tempo (s), linhas, canais de base/referência, um lag conhecido com o ensaio que o sustenta e ajustes de calibração revisados. |
 | Saídas | Canais de campo corrigido e correções lag/despike/base/rumo/total (nT). |
 | Quando usar | Após revisar relógio normalizado e calibração, corrigir o canal magnético antes de remover IGRF ou nivelar conforme configuração. |
-| Risco ou erro comum | Lag ou rumo não nulos exigem calibração revisada ou cenário explícito; melhora visual não valida coeficientes. |
+| Risco ou erro comum | Um lag conhecido se aplica a todas as linhas da etapa. Um rumo não nulo exige calibração revisada. A melhora visual não valida os coeficientes. Uma base deslocada com menos de 100 nT de diferença não gera aviso. |
 
 ### Bouguer completa com MDE
 
@@ -835,6 +859,18 @@ Avalia IGRF por data na posição e altura de cada linha válida e subtrai inten
 | Quando usar | Após revisar relógio/data e altitude, formar a anomalia magnética antes de nivelar e interpolar na receita. |
 | Risco ou erro comum | Uma data fixa pode representar mal levantamentos de várias datas; a referência de altura deve coincidir com as hipóteses de entrada IGRF. |
 
+### Remover picos do sensor
+
+Detecta picos instrumentais curtos com a quarta diferença. Um segundo sensor da mesma plataforma cancela quase toda a geologia e guia o reparo.
+
+| Campo | Detalhe |
+|---|---|
+| Localização | Ferramentas > Trabalho conectado do levantamento… > Remover picos do sensor |
+| Entradas | Campo bruto (nT), segundo sensor opcional (nT), tempo (s), linhas, quarta diferença mínima (nT), razão ao nível local, evento mais longo (amostras) e lacuna do relógio (s). |
+| Saídas | Campo limpo e componente removida (nT), e marcas: 1 reparada, 2 para revisar. |
+| Quando usar | Após o QC de voo e antes de compensar, uma vez por sensor sobre o canal bruto. |
+| Risco ou erro comum | Com um só sensor, anomalias rasas e estreitas se parecem com picos. Degraus, eventos longos e extremos de linha mantêm o valor e exigem revisão no perfil. |
+
 ### Separação Compton
 
 Resolve a matriz calibrada de resposta K/U/Th com gradientes de altura opcionais.
@@ -877,7 +913,7 @@ Encontra cruzamentos entre linhas de voo e amarração, interpola observações,
 
 ### Micronivelamento direcional
 
-Estima corrugação tipo Minty curta transversalmente ao voo e longa ao longo das linhas, e subtrai essa componente direcional.
+No trabalho conectado, revise a correção máxima em unidades do campo e a largura gaussiana à meia altura da suavização ao longo de cada linha. O limite automático usa o percentil 75 do valor absoluto das medianas de corrugação por linha, limitado pelo RMS dos cruzamentos aceitos quando disponível. A largura proposta é o dobro do espaçamento entre linhas, ou 500 m quando o espaçamento é desconhecido. A ferramenta de raster usa o percentil 75 da corrugação absoluta do raster e aceita um RMS de cruzamentos opcional. Confira o percentual limitado antes da suavização, a energia quadrática média removida em unidades do campo ao quadrado e o aviso quando o pico excede o RMS dos cruzamentos.
 
 | Campo | Detalhe |
 |---|---|
@@ -889,25 +925,25 @@ Estima corrugação tipo Minty curta transversalmente ao voo e longa ao longo da
 
 ### Micronivelamento direcional
 
-Remove corrugação direcional de uma grade anterior da receita e subtrai a correção amostrada dos valores pontuais originais.
+Remove corrugação direcional de uma grade anterior da receita e subtrai a correção amostrada dos valores pontuais originais. No trabalho conectado, revise a correção máxima em unidades do campo e a largura gaussiana à meia altura da suavização ao longo de cada linha. O limite automático usa o percentil 75 do valor absoluto das medianas de corrugação por linha, limitado pelo RMS dos cruzamentos aceitos quando disponível. A largura proposta é o dobro do espaçamento entre linhas, ou 500 m quando o espaçamento é desconhecido. A ferramenta de raster usa o percentil 75 da corrugação absoluta do raster e aceita um RMS de cruzamentos opcional. Confira o percentual limitado antes da suavização, a energia quadrática média removida em unidades do campo ao quadrado e o aviso quando o pico excede o RMS dos cruzamentos.
 
 | Campo | Detalhe |
 |---|---|
 | Localização | Ferramentas > Trabalho conectado do levantamento… > Micronivelamento direcional |
 | Entradas | Grade magnética anterior (nT), x/y (m), azimute de voo e ajustes de comprimentos direcionais. |
-| Saídas | Grade micronivelada; canais alinhados de valor e componente removida (nT). |
+| Saídas | Grade micronivelada; canais alinhados de valor e componente removida (nT). Comparar RMS da correção, RMS de cruzamentos e amplitude P95–P05 do campo. |
 | Quando usar | Após nivelar com controles aceitos e interpolar preliminarmente, remover faixas residuais antes dos filtros magnéticos finais. |
 | Risco ou erro comum | Um resíduo pequeno por linha não prova micronivelamento seguro; revisar geologia paralela ao voo na grade removida. |
 
 ### Nivelar com controles aceitos
 
-Resolve correções constantes robustas por linha a partir de cruzamentos medidos com linhas de controle explicitamente aceitas na receita. Um peso positivo opcional penaliza saltos de ajuste entre linhas de voo adjacentes com sobreposição.
+Ajuste robusto de constantes e opção de nivelamento magnético variável ponderado pela incerteza e validado com controles completos.
 
 | Campo | Detalhe |
 |---|---|
 | Localização | Ferramentas > Trabalho conectado do levantamento… > Nivelar com controles aceitos |
-| Entradas | Campo corrigido (nT), x/y métricas, linhas, indicador de controle aceito e limite de atípicos. |
-| Saídas | Canais de valor nivelado e correção (nT), estatísticas de cruzamentos e registro de controles aceitos. |
+| Entradas | Campo corrigido em nT, coordenadas projetadas em metros, linhas e máscara aceita. O modo variável exige altitude de observação em metros com datum comum. |
+| Saídas | Campo nivelado, correção por ponto, cruzamentos confiáveis, incerteza, correção máxima e decisão da validação. A tabela de cruzamentos inclui gradiente local, diferença de altura e revisão relativa ao levantamento. |
 | Quando usar | Após corrigir magnetometria e aceitar controles, reduzir desajustes nos cruzamentos antes da interpolação conectada. |
 | Risco ou erro comum | Linhas da tabela sem restrição ficam nulas, não zero implícito; trechos de navegação inferidos não constituem controles aceitos. |
 
@@ -917,7 +953,7 @@ Resolve correções constantes robustas por linha a partir de cruzamentos medido
 
 ### Interpolar pontos do levantamento para GeoTIFF
 
-Interpola valores pontuais do levantamento para um GeoTIFF regular projetado com método, espaçamento, cobertura e regras de lacunas escolhidos. Para testar o gradiente medido, escolha Gradiente transversal medido (mistura de 25%) e selecione transgrad em nT/m. O sinal é alinhado com o campo da grade do levantamento. Nas posições sem gradiente medido usa-se a inclinação PCHIP.
+O método bidirecional interpola linearmente ao longo de cada perfil. As novas execuções bidirecionais usam por padrão a cúbica natural entre perfis, com quatro intervalos de trabalho por célula de saída e reamostragem cúbica para os eixos do SRC. Une trechos de voo quase colineares e aplica os limites de lacunas e cobertura. Para reproduzir a configuração histórica, escolha linear ou PCHIP com uma subdivisão. Use o azimute estimado ou informe um azimute medido a partir do norte da grade. A tendência opcional ajusta um plano, interpola os resíduos e repõe o plano.
 
 | Campo | Detalhe |
 |---|---|
@@ -929,7 +965,7 @@ Interpola valores pontuais do levantamento para um GeoTIFF regular projetado com
 
 ### Interpolar todo o levantamento
 
-Interpola o canal escolhido do levantamento em uma malha métrica regular e publica grades e valores amostrados por linha.
+Interpola o canal escolhido do levantamento em uma malha métrica regular e publica grades e valores amostrados por linha. As novas execuções bidirecionais usam uma spline cúbica natural com quatro subdivisões por célula.
 
 | Campo | Detalhe |
 |---|---|
@@ -1394,7 +1430,7 @@ Reduz uma anomalia magnética para campo indutor e magnetização horizontais, m
 | Quando usar | Após remover o campo principal e interpolar, testar redução equatorial em baixa inclinação antes de interpretar contatos. |
 | Risco ou erro comum | RTE não remove remanência automaticamente; nulos direcionais do espectro e limites de ganho afetam o resultado. |
 
-### RTP + inclinação magnética (Tilt)
+### RTP + Ângulo Tilt
 
 Algoritmo obsoleto mantido para compatibilidade. Em fluxos novos, adicionam-se RTP e Tilt em filtros separados.
 
@@ -1497,44 +1533,31 @@ Inverte a resposta magnética de camada finita induzida como chi(k) = 2 exp(k h)
 | Quando usar | Após corrigir a anomalia e definir profundidade e espessura de uma camada plana, mapear suscetibilidade aparente antes de inverter em 3D. |
 | Risco ou erro comum | Espessura desconhecida, remanência e inclinação baixa enviesam a suscetibilidade; o contraste de média zero não é suscetibilidade absoluta da rocha. |
 
-### TDR — Tilt
-
-Calcula atan2(DZ, THDR) com sinal em graus. Por padrão, usa as derivadas X/Y históricas do Harmonica, sinal positivo para cima e Butterworth desligado. É possível escolher FFT ou diferenças centrais para X/Y, mudar o sinal e ativar o corte Butterworth de ordem 2.
-
-| Campo | Detalhe |
-|---|---|
-| Domínio numérico | MISTO OU FREQUÊNCIA / CONFIGURÁVEL |
-| Localização | Processing > TerraWorkbench > Derivadas e realce de bordas > TDR — Tilt. Fluxo de trabalho TerraWorkbench > TDR — Tilt |
-| Entradas | Grade regular projetada de campo potencial (U), espaçamento em metros. |
-| Saídas | GeoTIFF: ângulo tilt com sinal, graus. |
-| Quando usar | Após revisar gradientes da campo potencial, comparar contornos zero do tilt com contatos candidatos antes de modelar profundidade. |
-| Risco ou erro comum | Gradientes quase nulos tornam o Tilt sensível ao ruído. Use a mesma convenção de sinal nas grades comparadas. |
-
-### TDX — Ângulo de inclinação horizontal
+### TDX — Ângulo Tilt horizontal
 
 Calcula o tilt horizontal magnético como atan2(THDR, abs(dz)), em graus.
 
 | Campo | Detalhe |
 |---|---|
 | Domínio numérico | MISTO / ESPACIAL + FREQUÊNCIA |
-| Localização | Processing > TerraWorkbench > Derivadas e realce de bordas > TDX — Ângulo de inclinação horizontal. Fluxo de trabalho TerraWorkbench > TDX — Ângulo de inclinação horizontal |
+| Localização | Processing > TerraWorkbench > Derivadas e realce de bordas > TDX — Ângulo Tilt horizontal. Fluxo de trabalho TerraWorkbench > TDX — Ângulo Tilt horizontal |
 | Entradas | Grade de campo potencial (U), eixos projetados métricos. |
 | Saídas | GeoTIFF: ângulo TDX (graus). |
 | Quando usar | Após revisar gradientes, comparar máximos TDX com contatos do tilt antes de delimitar bordas das fontes. |
 | Risco ou erro comum | O valor absoluto de dz elimina sua polaridade; TDX não identifica o sinal da magnetização. |
 
-### TGA / AS — Amplitude do gradiente total (sinal analítico)
+### TGA — Amplitude do gradiente total
 
-Combina três derivadas como sqrt(dx² + dy² + dz²). Em dados magnéticos é a amplitude convencional do sinal analítico 3D.
+Combina três derivadas como sqrt(dx² + dy² + dz²). Admite o processamento histórico ou controles explícitos de tendência, margem, transição FFT e exclusão NoData.
 
 | Campo | Detalhe |
 |---|---|
 | Domínio numérico | MISTO / ESPACIAL + FREQUÊNCIA |
-| Localização | Processing > TerraWorkbench > Derivadas e realce de bordas > TGA / AS — Amplitude do gradiente total (sinal analítico). Fluxo de trabalho TerraWorkbench > TGA / AS — Amplitude do gradiente total (sinal analítico) |
+| Localização | Processing > TerraWorkbench > Derivadas e realce de bordas > TGA — Amplitude do gradiente total. Fluxo de trabalho TerraWorkbench > TGA — Amplitude do gradiente total |
 | Entradas | Grade regular projetada de campo potencial (U), espaçamento em metros. |
 | Saídas | GeoTIFF em unidades de entrada por unidade de comprimento do SRC (por exemplo, nT/m ou mGal/m). |
-| Quando usar | Após revisar derivadas, comparar máximos do sinal analítico com bordas das fontes antes de interpretar contatos. |
-| Risco ou erro comum | A amplitude do gradiente total (sinal analítico) amplifica ruído das derivadas e não é universalmente independente da magnetização para fontes 3D. Inicie cada produto derivado a partir do campo original ou do mesmo resultado de RTP. Aplicar TGA depois de TGA deriva novamente a amplitude e amplifica o ruído. |
+| Quando usar | Após revisar derivadas, comparar máximos da amplitude do gradiente total (TGA) com bordas das fontes antes de interpretar contatos. |
+| Risco ou erro comum | A amplitude do gradiente total amplifica ruído das derivadas e não é universalmente independente da magnetização para fontes 3D. Inicie cada produto derivado a partir do campo original ou do mesmo resultado de RTP. Aplicar TGA depois de TGA deriva novamente a amplitude e amplifica o ruído. |
 
 ### THDR — Derivada horizontal total
 
@@ -1586,6 +1609,19 @@ Abre a sequência do produto com etapas herdadas, parâmetros, referências de e
 | Saídas | Sequência na tela e exportação opcional em JSON, Markdown ou texto. |
 | Quando usar | Antes de compartilhar um raster derivado, revise sua origem e exporte o resumo de processamento. |
 | Risco ou erro comum | O registro local pode conter caminhos completos. Exporte o histórico portátil para compartilhar detalhes do processamento. |
+
+### Ângulo Tilt
+
+Calcula atan2(DZ, THDR) com sinal em graus. Por padrão, usa as derivadas X/Y históricas do Harmonica, sinal positivo para cima e Butterworth desligado. É possível escolher FFT ou diferenças centrais para X/Y, mudar o sinal e ativar o corte Butterworth de ordem 2. Admite o processamento histórico ou controles explícitos de tendência, margem, transição FFT e exclusão NoData.
+
+| Campo | Detalhe |
+|---|---|
+| Domínio numérico | MISTO OU FREQUÊNCIA / CONFIGURÁVEL |
+| Localização | Processing > TerraWorkbench > Derivadas e realce de bordas > Ângulo Tilt. Fluxo de trabalho TerraWorkbench > Ângulo Tilt |
+| Entradas | Grade regular projetada de campo potencial (U), espaçamento em metros. |
+| Saídas | GeoTIFF: ângulo tilt com sinal, graus. Um raster opcional marca células onde a Amplitude do gradiente total (TGA) é igual ou inferior à escala de ruído. |
+| Quando usar | Após revisar gradientes da campo potencial, comparar contornos zero do tilt com contatos candidatos antes de modelar profundidade. |
+| Risco ou erro comum | Gradientes quase nulos tornam o Tilt sensível ao ruído. Use a mesma convenção de sinal nas grades comparadas. |
 
 ## 7. Interpretação: lineamentos, sinal e profundidade de fontes
 
@@ -1942,9 +1978,9 @@ O Fluxo de trabalho TerraWorkbench aceita nomes, aliases, abreviações, grupos 
 | RTP — Redução ao polo (IGRF-14 / manual, estabilizada) | reduction to the pole, reduction to pole, reduced to pole, RTP, reduce to magnetic pole | reducción al polo, reducido al polo, reducción al polo magnético | redução ao polo, reduzido ao polo, redução ao polo magnético |
 | Suavização binomial de nove pontos | Hanning, nine-point smoothing, 3x3 convolution, binomial filter, GRIDHANN | suavizado Hanning, suavizado de nueve puntos, filtro binomial | suavização Hanning, suavização de nove pontos, filtro binomial |
 | Suscetibilidade magnética aparente (SI) | apparent susceptibility, SUSC, apparent susceptibility mapping | susceptibilidad magnética aparente, mapa de susceptibilidad aparente | suscetibilidade magnética aparente, mapa de suscetibilidade aparente |
-| TDR — Tilt | tilt derivative, tilt angle, TDR, TILT, theta, TILTDRV | inclinación, derivada tilt, ángulo tilt, inclinación del campo potencial | inclinação, derivada tilt, ângulo tilt, inclinação do campo potencial |
-| TDX — Ângulo de inclinação horizontal | TDX, horizontal tilt, horizontal tilt angle | inclinación horizontal, ángulo tilt horizontal | inclinação horizontal, ângulo tilt horizontal |
-| TGA / AS — Amplitude do gradiente total (sinal analítico) | analytic signal, analytical signal, ASIG, AS, TGA, total gradient, 3D analytic signal, GRIDASIG | señal analítica, amplitud de la señal analítica, gradiente total | sinal analítico, amplitude do sinal analítico, gradiente total |
+| TDX — Ângulo Tilt horizontal | TDX, horizontal tilt, horizontal tilt angle | inclinación horizontal, ángulo tilt horizontal | inclinação horizontal, ângulo tilt horizontal |
+| TGA — Amplitude do gradiente total | analytic signal, analytical signal, ASIG, AS, TGA, total gradient, 3D analytic signal, GRIDASIG | señal analítica, amplitud de la señal analítica, gradiente total | sinal analítico, amplitude do sinal analítico, gradiente total |
 | THDR — Derivada horizontal total | horizontal gradient magnitude, HGM, total horizontal derivative, THD, THDR, THG | gradiente horizontal total, magnitud del gradiente horizontal, derivada horizontal total | gradiente horizontal total, magnitude do gradiente horizontal, derivada horizontal total |
 | Transformar a direção do campo magnético | magnetic field direction transform, transform from magnetic pole, TRFP, phase transform | transformación de dirección magnética, transformación desde el polo, cambio de fase | transformação da direção magnética, transformação a partir do polo, mudança de fase |
 | UC — Continuação ascendente | upward continuation, UC, CNUP, continuation to higher elevation | continuación ascendente, prolongación ascendente, prolongación hacia arriba | continuação ascendente, prolongamento ascendente, continuação para cima |
+| Ângulo Tilt | tilt derivative, tilt angle, TDR, TILT, theta, TILTDRV | inclinación, derivada tilt, ángulo tilt, inclinación del campo potencial | inclinação, derivada tilt, ângulo tilt, inclinação do campo potencial |

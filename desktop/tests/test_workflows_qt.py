@@ -590,3 +590,39 @@ def test_window_attaches_open_archive_when_geosoft_gdb_is_dropped(app, tmp_path,
     assert window.store.databases()[0]["rows"] == 2
     assert gdb.read_bytes() == b"!CBD"
     window.close()
+
+
+def test_connected_cubic_and_capped_microleveling(app, session):
+    x, y = np.meshgrid(np.arange(0, 450, 5), np.arange(0, 360, 60))
+    path = session / "cubic-flight.csv"
+    with path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(("x", "y", "mag", "line", "control_mask"))
+        writer.writerows(
+            (500000 + east, 4600000 + north, np.cos(east / 90 + north / 120), north // 60, 0)
+            for east, north in zip(x.ravel(), y.ravel())
+        )
+    store = api.SurveyStore(session / "cubic-workspace", create=True)
+    options = TextImportOptions(columns=[
+        ColumnSpec("x", "float", "x", "m"), ColumnSpec("y", "float", "y", "m"),
+        ColumnSpec("mag", "float", "magnetic", "nT"), ColumnSpec("line", "integer", "line"),
+        ColumnSpec("control_mask", "integer"),
+    ])
+    database = store.import_file(path, text_options=options)
+    store.configure_geometry(database, "x", "y", CRS, line="line")
+    dialog = ConnectedJobStudioDialog(store, database, discipline="mag", language="es")
+    grid = dialog.add_step("grid")
+    assert grid["parameters"]["method"] == "traverse_cubic"
+    assert grid["parameters"]["working_factor"] == 4
+    grid["parameters"]["cell_size"] = 15.
+    micro = dialog.add_step("microlevel")
+    assert micro["channels"]["line"] == "line"
+    assert micro["parameters"]["maximum_correction"] is None
+    assert dialog.parameters["maximum_correction"].placeholderText() == "Automático"
+    micro["parameters"].update(line_azimuth=90., along_wavelength=150., across_wavelength=200.)
+    payload = await_task(dialog.task, dialog.run_job)
+    steps = payload["record"]["steps"]
+    assert steps[0]["details"]["cross_method"] == "cubic"
+    assert "capped_percent" in steps[1]["details"]["microlevel"]
+    assert "muestras topadas" in dialog.status.text()
+    dialog.close()

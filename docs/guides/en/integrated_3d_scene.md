@@ -250,7 +250,7 @@ QGIS displays the scene live in its native 3D view. Figures identified as previe
 
 ## Geophysical grids and a DEM for the area
 
-1. **Check detection.** Drop a TMI, RTP, Bouguer or tilt grid, or a single-band GeoTIFF. The wizard uses the layer or file name and available units to identify elevation data. Confirm **Colour map**. If a DEM is available, the wizard suggests **Drape over terrain**. Otherwise it suggests **Fixed elevation** and offers **Get DEM for the area…**.
+1. **Check detection.** Drop a TMI, RTP, Bouguer or Tilt angle grid, or a single-band GeoTIFF. The wizard uses the layer or file name and available units to identify elevation data. Confirm **Colour map**. If a DEM is available, the wizard suggests **Drape over terrain**. Otherwise it suggests **Fixed elevation** and offers **Get DEM for the area…**.
 
    ![TMI grid detected as a colour map](../assets/integrated_3d/grid-wizard-en.png)
 

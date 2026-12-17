@@ -8,7 +8,13 @@ A detecção automática sugere codificação, separador, linha de cabeçalho, i
 
 A importação de levantamentos utiliza survey_text_import. O módulo histórico text_import oferece outra API de tabelas baseada em pandas; não intercambiar suas opções nem supor resultados SurveyStore. A referência de API preserva ambas as assinaturas.
 
-Na inspeção e ao escolher **Sugerir canais**, o assistente propõe unidades para cabeçalhos numéricos reconhecidos, como mGal para g_obs, cps para R_POT, % para F_POT e ppm para F_URA. Revise a contagem de sugestões e edite as células antes de importar. Repetir a sugestão preserva as células de unidade preenchidas. Verifique o SRC separadamente.
+Na inspeção e ao escolher **Sugerir canais**, o assistente propõe unidades para cabeçalhos numéricos reconhecidos, como mGal para g_obs, cps para R_POT, % para F_POT e ppm para F_URA. Revise a contagem de sugestões e edite as células antes de importar. Repetir a sugestão preserva as células de unidade preenchidas.
+
+Os nomes também podem declarar coordenadas e data. Com cabeçalhos como x_nad83_9n, y_nad83_9n e date_iso, o assistente atribui as funções X, Y e Data e propõe o SRC EPSG:26909. A proposta exige o mesmo datum e a mesma zona UTM nos dois nomes, mais o hemisfério quando o datum precisa dele. A data é reconhecida se os valores da amostra têm a forma AAAA-MM-DD, AAAA/MM/DD ou AAAAMMDD.
+
+Se o arquivo traz latitude e longitude, o assistente as compara com a posição projetada. Com mais de 100 m de diferença, deixa o SRC vazio e mostra a distância. Assim se detecta, por exemplo, um par em WGS84 rotulado como PSAD56. O SRC é confirmado com o relatório do levantamento.
+
+![Funções e SRC propostos a partir dos nomes dos canais](../assets/pt/survey-import-roles.png)
 
 ![Unidades sugeridas para cabeçalhos numéricos](../assets/pt/survey-import-units.png)
 

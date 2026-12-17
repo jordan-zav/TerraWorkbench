@@ -140,12 +140,14 @@ def run_magnetic_grid_pipeline(
         store._path("grids/" + job_id),
     )
     staging.mkdir()
+    product_files = {name: {"AS": "TGA", "Tilt": "Tilt_angle"}.get(name, name) + ".tif"
+                     for name in products}
     filenames = []
     published = False
     try:
         for name, values in products.items():
             check()
-            filename = ("TGA" if name == "AS" else name) + ".tif"
+            filename = product_files[name]
             filenames.append(filename)
             target = gdal.GetDriverByName("GTiff").Create(
                 str(staging / filename),
@@ -192,7 +194,7 @@ def run_magnetic_grid_pipeline(
                 target.FlushCache()
             finally:
                 target = None
-        recipe["products"] = {name: ("TGA" if name == "AS" else name) + ".tif" for name in products}
+        recipe["products"] = product_files
         filenames.append("recipe.json")
         (staging / "recipe.json").write_text(
             json.dumps(history.sanitize(recipe), indent=2, allow_nan=False), encoding="utf-8"

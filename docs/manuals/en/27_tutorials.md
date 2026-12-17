@@ -6,7 +6,7 @@
 
 The [installed API examples](../../../examples/manual/api/README.md) use the bundled data and accept --output. They also cover source depth, inversion, gridding and the Kemess CSV route. Follow Tutorial D for QGIS captures.
 
-The [visual Search III / Kemess walkthrough](../../guides/en/search_iii_kemess.md) follows the real magnetic observations in QGIS, with checkpoints, separate RTP and Tilt filters, and CGG comparisons.
+The [visual Search III / Kemess walkthrough](../../guides/en/search_iii_kemess.md) follows the real magnetic observations in QGIS, with checkpoints, separate RTP and Tilt angle filters, and comparisons with the published dataset grids.
 
 Programs in examples/manual use artificial data for controlled numerical checks. They create new outputs under a chosen folder without survey downloads or credentials. Their numbers teach contracts, not recommended survey parameters. The public manual captures use the bundled CC0 synthetic survey and record source, rows and locale separately from scientific benchmarks.
 

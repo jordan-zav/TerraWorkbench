@@ -205,5 +205,9 @@ def geophysical_preset_title(name: str, *, language: str = "en") -> str | None:
                      "Anomalia isostática residual"),
         "rmi": ("Residual magnetic intensity", "Intensidad magnética residual",
                 "Intensidade magnética residual"),
+        "tilt": ("Tilt angle", "Ángulo Tilt", "Ângulo Tilt"),
+        "tilt_deg": ("Tilt angle", "Ángulo Tilt", "Ângulo Tilt"),
+        "analytic_signal": ("Total gradient amplitude", "Amplitud del gradiente total",
+                            "Amplitude do gradiente total"),
     }.get(_ALIASES.get(key, key))
     return titles[("en", "es", "pt").index(language)] if titles else None

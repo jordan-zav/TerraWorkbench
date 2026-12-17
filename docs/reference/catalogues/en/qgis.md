@@ -8,6 +8,8 @@ QGIS 3.44.12-Solothurn · 101 · en
 
 IDs and parameters are technical identifiers. Opening a form does not execute or validate a calculation.
 
+The connected survey job supports variable magnetic leveling with a common-datum height channel in metres. Whole-control validation determines whether to apply the variable term.
+
 | ID | Display name | Group | Filter Stack domain | Parameters |
 | --- | --- | --- | --- | --- |
 | terraworkbench:airy_isostatic_anomaly | 10 Airy isostatic residual anomaly | Gravity corrections and anomalies | — | INPUT, BAND, OUTPUT, ELEVATION, ELEVATION_BAND, REGIONAL, WATER, DENSITY_WATER, BLOCK_SIZE, MAX_INTERACTIONS, REFERENCE_DEPTH, DENSITY_CRUST, DENSITY_MANTLE, MAX_CELLS |
@@ -58,7 +60,7 @@ IDs and parameters are technical identifiers. Opening a form does not execute or
 | terraworkbench:gaussian_highpass | Gaussian high-pass filter | Wavelength filters | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, WAVELENGTH |
 | terraworkbench:gaussian_lowpass | Regional — Gaussian low-pass | Regional–residual separation | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, WAVELENGTH |
 | terraworkbench:gravity_disturbance_grs80 | 02 Latitude reduction — Gravity minus ellipsoidal GRS80 | Gravity corrections and anomalies | PHYSICAL MODEL / SPATIAL GRID | INPUT, BAND, OUTPUT |
-| terraworkbench:grid_survey_points | Grid survey points to GeoTIFF | Survey data preparation | — | SURVEY_SOURCE, INPUT, VALUE_FIELD, TARGET_CRS, EXTENT, METHOD, CELL_SIZE, POWER, NEIGHBORS, SEARCH_RADIUS, DUMMY_VALUE, LINE_FIELD, EXCLUDE_LINES, LINE_SPACING_DIVISOR, CROSS_METHOD, GRADIENT_FIELD, LINE_TREND, LINE_GAP, SAMPLE_GAP, BOUNDARY, RANGRID_AVERAGE, TPS_SMOOTHING, TPS_NEIGHBORS, ALLOW_LARGE_MINIMUM_CURVATURE_GRID, RANGRID_TOLERANCE, RANGRID_PASS_TOLERANCE, RANGRID_MAX_ITERATIONS, RANGRID_TENSION, RANGRID_COARSE_GRID, RANGRID_SEARCH_RADIUS, RANGRID_DESAMPLE, RANGRID_WEIGHT_POWER, RANGRID_WEIGHT_SLOPE, SINC_RADIUS, SINC_SPACING, SINC_SPACING_Y, SINC_BLANKING, RANGRID_BLANKING, LINE_BLANKING, OUTPUT |
+| terraworkbench:grid_survey_points | Grid survey points to GeoTIFF | Survey data preparation | — | SURVEY_SOURCE, INPUT, VALUE_FIELD, TARGET_CRS, EXTENT, METHOD, CELL_SIZE, POWER, NEIGHBORS, SEARCH_RADIUS, DUMMY_VALUE, LINE_FIELD, EXCLUDE_LINES, LINE_SPACING_DIVISOR, CROSS_METHOD, WORKING_FACTOR, GRID_LINE_AZIMUTH, GRADIENT_FIELD, LINE_TREND, LINE_GAP, SAMPLE_GAP, BOUNDARY, RANGRID_AVERAGE, TPS_SMOOTHING, TPS_NEIGHBORS, ALLOW_LARGE_MINIMUM_CURVATURE_GRID, RANGRID_TOLERANCE, RANGRID_PASS_TOLERANCE, RANGRID_MAX_ITERATIONS, RANGRID_TENSION, RANGRID_COARSE_GRID, RANGRID_SEARCH_RADIUS, RANGRID_DESAMPLE, RANGRID_WEIGHT_POWER, RANGRID_WEIGHT_SLOPE, SINC_RADIUS, SINC_SPACING, SINC_SPACING_Y, SINC_BLANKING, RANGRID_BLANKING, LINE_BLANKING, OUTPUT |
 | terraworkbench:horizontal_integration_easting | Horizontal integration — easting | Field integration | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND |
 | terraworkbench:horizontal_integration_northing | Horizontal integration — northing | Field integration | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND |
 | terraworkbench:horizontal_tilt | TDX — Horizontal tilt angle | Derivatives and edge enhancement | MIXED / SPATIAL + FREQUENCY | INPUT, BAND, OUTPUT |
@@ -72,7 +74,7 @@ IDs and parameters are technical identifiers. Opening a form does not execute or
 | terraworkbench:load_inversion_result | Load inversion result | 3D potential-field inversion | — | INPUT, MANIFEST, PROPERTY, DEPTH, RESOLUTION, OUTPUT |
 | terraworkbench:magnetic_pseudogravity | Magnetic pseudogravity — Vertical integration after phase correction | Magnetic field transformations | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, SCALE |
 | terraworkbench:matched_filter | Matched filter (shallow / deep layer) | Regional–residual separation | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, SHALLOW_DEPTH, DEEP_DEPTH, COMPONENT |
-| terraworkbench:microlevel_grid | Directional microleveling | Survey data preparation | — | INPUT, BAND, OUTPUT, AZIMUTH, ACROSS_WAVELENGTH, ALONG_WAVELENGTH, CORRECTION |
+| terraworkbench:microlevel_grid | Directional microleveling | Survey data preparation | — | INPUT, BAND, OUTPUT, AZIMUTH, ACROSS_WAVELENGTH, ALONG_WAVELENGTH, MAXIMUM_CORRECTION, ALONG_SMOOTHING, CROSSOVER_RMS, CORRECTION |
 | terraworkbench:mirage_anisotropy | Local anisotropy | MIRAGE lineaments | — | INPUT, ROUTE, METHOD, PREPARE, THRESHOLD, LENGTH, INCLINATION, DECLINATION, HEIGHTS, SCALES, MODEL, OUTPUT, RASTER |
 | terraworkbench:mirage_extract | MIRAGE lineaments | MIRAGE lineaments | — | INPUT, ROUTE, METHOD, PREPARE, THRESHOLD, LENGTH, INCLINATION, DECLINATION, HEIGHTS, SCALES, MODEL, OUTPUT, RASTER |
 | terraworkbench:mirage_wavelets | Multiscale wavelets (optional) | MIRAGE lineaments | — | INPUT, ROUTE, METHOD, PREPARE, THRESHOLD, LENGTH, INCLINATION, DECLINATION, HEIGHTS, SCALES, MODEL, OUTPUT, RASTER |
@@ -95,7 +97,7 @@ IDs and parameters are technical identifiers. Opening a form does not execute or
 | terraworkbench:reduction_to_pole_igrf | RTP — Reduction to the pole (IGRF-14 / manual, stabilized) | Magnetic field transformations | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND, FIELD_MODE, INCLINATION, DECLINATION, USE_METADATA_DATE, YEAR, MONTH, DAY, ALTITUDE_KM, MAGNETIZATION_INCLINATION, MAGNETIZATION_DECLINATION, MAX_GAIN, PRESERVE_MEAN |
 | terraworkbench:remove_igrf_main_field | Magnetic anomaly — remove IGRF-14 main field | Survey data preparation | — | INPUT, VALUE_FIELD, ALTITUDE_FIELD, ALTITUDE_METRES, YEAR, MONTH, DAY, DATE_FIELD, OUTPUT |
 | terraworkbench:repeat_line_quality_control | Repeat-line QC and median offset correction | Survey data preparation | — | INPUT, VALUE_FIELD, LINE_FIELD, REPEAT_GROUP_FIELD, MAX_DISTANCE, APPLY_CORRECTION, OUTPUT, SUMMARY |
-| terraworkbench:rtp_tilt | RTP + Tilt | Magnetic field transformations | — | INPUT, BAND, OUTPUT, FINAL_EXTENT, TILT, TILT_LOWPASS, TILT_HORIZONTAL_METHOD, FIELD_MODE, INCLINATION, DECLINATION, USE_METADATA_DATE, YEAR, MONTH, DAY, ALTITUDE_KM, MAGNETIZATION_INCLINATION, MAGNETIZATION_DECLINATION, MAX_GAIN, PRESERVE_MEAN |
+| terraworkbench:rtp_tilt | RTP + Tilt angle | Magnetic field transformations | — | INPUT, BAND, OUTPUT, FINAL_EXTENT, TILT, TILT_LOWPASS, TILT_HORIZONTAL_METHOD, FIELD_MODE, INCLINATION, DECLINATION, USE_METADATA_DATE, YEAR, MONTH, DAY, ALTITUDE_KM, MAGNETIZATION_INCLINATION, MAGNETIZATION_DECLINATION, MAX_GAIN, PRESERVE_MEAN |
 | terraworkbench:second_vertical_derivative | 2VD — Second vertical derivative | Derivatives and edge enhancement | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT |
 | terraworkbench:simple_bouguer_anomaly | 06 Simple Bouguer anomaly | Gravity corrections and anomalies | — | INPUT, BAND, OUTPUT, ELEVATION, ELEVATION_BAND, DENSITY_CRUST, DENSITY_WATER, VERTICAL_GRADIENT |
 | terraworkbench:sinc_interpolation | Windowed sinc grid interpolation (Lanczos) | Survey data preparation | SPATIAL / INTERPOLATION | INPUT, BAND, OUTPUT, FACTOR_X, FACTOR_Y, LOBES |
@@ -106,8 +108,8 @@ IDs and parameters are technical identifiers. Opening a form does not execute or
 | terraworkbench:survey_job | Connected survey workspace job | Survey data preparation | — | WORKSPACE, RECIPE |
 | terraworkbench:terrain_correction_prisms | 07 Terrain correction — DEM prisms | Gravity corrections and anomalies | PHYSICAL MODEL / SPATIAL GRID | INPUT, BAND, OUTPUT, DENSITY_CRUST, DENSITY_WATER, CLEARANCE, MAX_CELLS |
 | terraworkbench:theta_angle | Theta map — Theta angle | Derivatives and edge enhancement | MIXED / SPATIAL + FREQUENCY | INPUT, BAND, OUTPUT |
-| terraworkbench:tilt | TDR — Tilt | Derivatives and edge enhancement | MIXED OR FREQUENCY / CONFIGURABLE | INPUT, BAND, OUTPUT, VERTICAL_POSITIVE, HORIZONTAL_METHOD, LOWPASS |
-| terraworkbench:total_gradient_amplitude | TGA / AS — Total gradient amplitude (analytic signal) | Derivatives and edge enhancement | MIXED / SPATIAL + FREQUENCY | INPUT, BAND, OUTPUT |
+| terraworkbench:tilt | Tilt angle | Derivatives and edge enhancement | MIXED OR FREQUENCY / CONFIGURABLE | INPUT, BAND, OUTPUT, VERTICAL_POSITIVE, HORIZONTAL_METHOD, LOWPASS |
+| terraworkbench:total_gradient_amplitude | TGA — Total gradient amplitude | Derivatives and edge enhancement | MIXED / SPATIAL + FREQUENCY | INPUT, BAND, OUTPUT |
 | terraworkbench:total_horizontal_derivative | THDR — Total horizontal derivative | Derivatives and edge enhancement | SPATIAL / FINITE DIFFERENCE | INPUT, BAND, OUTPUT |
 | terraworkbench:upward_continuation | UC — Upward continuation | Field continuation | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, HEIGHT |
 | terraworkbench:vertical_integration | Vertical integration (downward-positive convention) | Field integration | FREQUENCY / FOURIER | INPUT, BAND, OUTPUT, FFT_DETREND_ORDER, FFT_PADDING_PERCENT, FFT_TAPER_PERCENT, FFT_RESTORE_TREND |

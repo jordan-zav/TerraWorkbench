@@ -22,8 +22,8 @@ magnetic_components provides component conversion and TMI reconstruction from gr
 | --- | --- | --- |
 | Horizontal derivatives and THDR | Lateral variation | Noise and orientation sensitivity |
 | Vertical derivative | Short wavelengths | Amplifies high-frequency errors |
-| Total gradient amplitude (analytic signal), TGA / AS | Combined gradients | Not susceptibility |
-| Tilt, theta and TDX | Contrasts and gradient ratios | Instability with small denominators |
+| Total gradient amplitude, TGA | Combined gradients | Not susceptibility |
+| Tilt angle, theta and TDX | Contrasts and gradient ratios | Instability with small denominators |
 | Pseudogravity | Transformation under a source model | Requires assumptions; not measured gravity |
 
 Units and trend restoration depend on the product. Preserve a corrected, unenhanced grid as the quantitative modelling reference.
@@ -36,25 +36,27 @@ See [magnetic components](../../reference/methods/magnetic_component_api.md), [c
 
 RTP and RTE are magnetic field transformations. Magnetic pseudogravity applies scaled vertical integration to a vertically reduced anomaly such as an RTP result. RTE leaves horizontal directions. Report pseudogravity as an interpretive scaled quantity unless independently calibrated to gravity units.
 
-DX, DY, 1VD, 2VD, THDR and TGA / AS are available for any potential field. TDR — Tilt defaults to historical Harmonica X/Y derivatives, FFT for Z, upward-positive sign and Butterworth off. Its X/Y method also accepts FFT or central differences. Saved grav_tilt steps run with the original upward-positive parameters. Generate TGA / AS, THDR and Tilt in parallel from the same source or RTP result. Applying a second TGA differentiates the amplitude and amplifies noise.
+DX, DY, 1VD, 2VD, THDR and TGA are available for any potential field. Tilt angle defaults to historical Harmonica X/Y derivatives, FFT for Z, upward-positive sign and Butterworth off. Its X/Y method also accepts FFT or central differences. Saved grav_tilt steps run with the original upward-positive parameters. Generate TGA, THDR and Tilt angle in parallel from the same source or RTP result. Applying a second TGA differentiates the amplitude and amplifies noise.
 
 ## Related implementation
 
 [geomagnetism](../../../terraworkbench_core/geomagnetism.py), [magnetic_components](../../../terraworkbench_core/magnetic_components.py), [magnetic_pipeline](../../../terraworkbench_core/magnetic_pipeline.py), [magnetic_products](../../../terraworkbench_core/magnetic_products.py), [compact_magnetics](../../../terraworkbench_core/compact_magnetics.py)
 
-## RTP + Tilt with survey context
+## RTP + Tilt angle with survey context
 
-In the filter stack, select a projected residual magnetic grid and open **RTP + Tilt**. Set the final extent inside the grid. Up to 10 km of available survey data around the extent are used before cropping both GeoTIFFs. An empty extent processes the entire input. In automatic IGRF mode, use a valid survey date from metadata or enter it explicitly.
+In the filter stack, select a projected residual magnetic grid and open **RTP + Tilt angle**. Set the final extent inside the grid. Up to 10 km of available survey data around the extent are used before cropping both GeoTIFFs. An empty extent processes the entire input. In automatic IGRF mode, use a valid survey date from metadata or enter it explicitly.
 
-Tilt is in degrees, positive downward. FFT is the default. **Central differences** changes the X/Y derivatives only. The vertical derivative still uses FFT. The optional second-order Butterworth filter affects Tilt only and is off at a cutoff of zero.
+Tilt angle is in degrees, positive downward. FFT is the default. **Central differences** changes the X/Y derivatives only. The vertical derivative still uses FFT. The optional second-order Butterworth filter affects Tilt angle only and is off at a cutoff of zero.
 
-![RTP + Tilt form with a final extent inside the Kemess RMI, central differences selected and Butterworth off.](../assets/en/release120-rtp-tilt.png)
+For fine texture in the Tilt angle, start with a cutoff of twice the line spacing. At that wavelength the filter keeps 71% of the amplitude, and 97% at twice the cutoff. A longer cutoff gives a cleaner map and erases detail that the flights do resolve. Use the same cutoff for TGA and the first vertical derivative by adding **Butterworth low-pass** of order 2 before each one, and keep the unfiltered grid and RTP.
 
-For the standalone **TDR — Tilt** filter, select the vertical sign convention of the reference grid. The historical convention is positive upward. The positive-downward option follows the CGG Tilt convention.
+![RTP + Tilt angle form with a final extent inside the Kemess RMI, central differences selected and Butterworth off.](../assets/en/release120-rtp-tilt.png)
 
-![Standalone Tilt form with the positive-downward sign selected.](../assets/en/release120-tilt.png)
+For the standalone **Tilt angle** filter, select the vertical sign convention of the reference grid. The historical convention is positive upward. The positive-downward option follows the convention of the Tilt angle grid published in Search Phase III.
 
-![Positive-downward Tilt of Kemess with central X/Y differences, displayed in QGIS.](../assets/shared/release120-tilt-map.png)
+![Standalone Tilt angle form with the positive-downward sign selected.](../assets/en/release120-tilt.png)
+
+![Positive-downward Tilt angle of Kemess with central X/Y differences and a 500 m Butterworth cutoff, displayed in QGIS.](../../guides/images/kemess-visual-en-08-tilt-result.png)
 
 ---
 
@@ -72,4 +74,8 @@ H=1-B_HP(k) C(delta), where C=cos(pi delta/(2 w))^2 inside angular half-width w 
 
 P_j=A_j exp(-2 k h_j); H_j=P_j/(P_shallow+P_deep). Positive layer powers are fitted to the radial spectrum. Zero depths request linear log-power fits to its high/low thirds; inspect those statistical depths before interpretation. Use for regional/residual separation of independent source ensembles. Overlapping spectra and correlated geology prevent exact separation. Spector and Grant (1970), doi:10.1190/1.1440092; Syberg (1972), doi:10.1111/j.1365-2478.1972.tb00619.x.
 
-TGA / AS is the preferred name for total gradient amplitude (analytic signal), sqrt(DX² + DY² + DZ²). For magnetic data this is the conventional 3D analytic-signal amplitude; the naming follows Nabighian (1972), Roest et al. (1992) and Li (2006). Derivative noise and 3D magnetisation effects remain. New catalogue steps use total_gradient_amplitude. Saved mag_as Processing IDs, AS product keys and explicit historical output names still work.
+Total gradient amplitude (TGA) is sqrt(DX² + DY² + DZ²), the norm of the gradient vector. Tilt angle is atan2(DZ, THDR), an angle expressed in degrees. Other programs name these products analytic signal (AS, ASIG) and tilt derivative (TDR). Those names work as search terms in the catalogue. The TGA name follows Li (2006); the formulation builds on Nabighian (1972) and Roest et al. (1992). Derivative noise and 3D magnetisation effects remain. Saved recipes keep working with their earlier identifiers.
+
+### FFT preparation for Tilt angle and TGA
+
+In Filter Stack, choose **Historical** to reproduce older recipes. **Reflected padding** sets the trend (−1 none, 0 mean, 1 plane), the padding percentage per side and the margin taper. **Nearest extension with transition** uses a cosine-squared taper as a function of distance to valid data. The output restores the original lattice and NoData. Optional edge exclusion sets cells within the specified distance to NoData and reports coverage. The removed trend is not added to derivative products. In Desktop, set preparation to historical, reflect or nearest. In the CLI use terraworkbench run RECIPE.json --operation potential.prepared_gradient --output RESULT, with the parameters in the [API reference](../../reference/api/en.md).

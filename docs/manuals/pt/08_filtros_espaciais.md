@@ -4,15 +4,15 @@
 
 ## Busca na pilha de filtros
 
-Abra o seletor e digite um nome, alias, abreviação, grupo ou domínio. A busca ignora maiúsculas e acentos e aceita palavras no idioma ativo e em inglês. ASIG encontra o filtro TGA / AS para grades magnéticas e gravimétricas. A caixa de ferramentas do Processing do QGIS também indexa esses termos. [Aliases de filtros em EN, ES e PT](../../guides/pt/tool_reference.md#aliases-de-busca-de-filtros).
+Abra o seletor e digite um nome, alias, abreviação, grupo ou domínio. A busca ignora maiúsculas e acentos e aceita palavras no idioma ativo e em inglês. A caixa de ferramentas do Processing do QGIS também indexa esses termos. [Aliases de filtros em EN, ES e PT](../../guides/pt/tool_reference.md#aliases-de-busca-de-filtros).
 
-Os produtos da pilha leem a unidade da banda selecionada. Em grades projetadas em metros, os produtos de campo mantêm nT ou mGal, as primeiras derivadas usam nT/m ou mGal/m e 2VD usa nT/m² ou mGal/m². Tilt, TDX e theta saem em graus. Sem uma unidade do campo, o arquivo indica unidade de entrada (input unit), com o denominador de comprimento da derivada quando aplicável.
+Os produtos da pilha leem a unidade da banda selecionada. Em grades projetadas em metros, os produtos de campo mantêm nT ou mGal, as primeiras derivadas usam nT/m ou mGal/m e 2VD usa nT/m² ou mGal/m². Ângulo Tilt, TDX e theta saem em graus. Sem uma unidade do campo, o arquivo indica unidade de entrada (input unit), com o denominador de comprimento da derivada quando aplicável.
 
 ## Nomes das camadas
 
 Ao escolher um arquivo de saída, a camada usa o nome do arquivo sem a extensão. Uma grade temporária mostra o canal, o tamanho de célula e a unidade, por exemplo **Grade MAG 25 m**. Os seletores do projeto refletem as camadas adicionadas, removidas e renomeadas.
 
-A pilha usa o nome vigente ao aplicar o filtro, por exemplo **MAG_final > TDR**. Ao encadear resultados que ainda têm nomes automáticos, a pilha mantém o nome base e mostra todos os operadores em ordem, por exemplo **MAG_final > RTP > 1VD > TDR**. Ao renomear um resultado, o novo nome passa a ser a base. A camada e a receita guardam todos os operadores e seus parâmetros.
+A pilha usa o nome vigente ao aplicar o filtro, por exemplo **MAG_final > Ângulo Tilt**. Ao encadear resultados que ainda têm nomes automáticos, a pilha mantém o nome base e mostra todos os operadores em ordem, por exemplo **MAG_final > RTP > 1VD > Ângulo Tilt**. Ao renomear um resultado, o novo nome passa a ser a base. A camada e a receita guardam todos os operadores e seus parâmetros.
 
 ## Espaço e frequência
 

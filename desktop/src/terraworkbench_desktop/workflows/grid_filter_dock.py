@@ -19,19 +19,25 @@ from terraworkbench_core.gdb_archive import file_sha256
 from terraworkbench_core.harmonica_filters import harmonica_product
 from terraworkbench_core.magmap_filters import matched_layer_model, matched_transfer, susceptibility_transfer
 from terraworkbench_core.terrain_gravity import terrain_correction_prisms
+from terraworkbench_core.tilt_noise_advice import tilt_noise_advice
 from terraworkbench_core.survey_job_radiometry import ternary_recipe_from_history
 
 from ._bridge import WorkTask, choices, load_json, raster_history, save_json
 from ._locale import localized, text
 from .survey_job_studio import ConnectedJobStudioDialog
 
+GRADIENT_PREPARATION = dict(
+    preparation="historical", detrend_order=1, padding_percent=25.,
+    taper_percent=100., transition_distance=6000., edge_distance=0.,
+)
 FILTERS = {
     "UC": ("Upward continuation", {"param": 100.}),
     "DC": ("Stabilized downward continuation", {"height": 50., "wavelength": 400., "order": 2, "max_gain": 8.}),
     "1VD": ("First vertical derivative", {}), "2VD": ("Second vertical derivative", {}),
     "DX": ("Easting derivative", {}), "DY": ("Northing derivative", {}),
-    "THDR": ("Total horizontal derivative", {}), "AS": ("Total gradient amplitude", {}),
-    "TDR": ("Tilt", {}), "THETA": ("Theta", {}),
+    "THDR": ("Total horizontal derivative", {}), "AS": ("Total gradient amplitude", GRADIENT_PREPARATION),
+    "TDR": ("Tilt angle", dict(GRADIENT_PREPARATION, noise_scale=None, crossover_rms=None,
+                               horizontal_method=0, cutoff=0., positive_down=True)), "THETA": ("Theta", {}),
     "RTP": ("Reduction to pole", {"inclination": None, "declination": None}),
     "RTE": ("Reduction to equator", {"inclination": None, "declination": None}),
     "LP": ("Gaussian regional", {"param": 300.}), "HP": ("Gaussian residual", {"param": 300.}),
@@ -160,6 +166,7 @@ def apply_stack(source, steps, *, output=None, preview=False, canceled=None, pro
     histories = [] if preview else [raster_history(source)]
     inputs = [] if preview else [provenance.file_reference(source, unit=units)]
     history_steps = []
+    noise_outputs = []
     rgba = False
 
     def support(path):
@@ -183,17 +190,51 @@ def apply_stack(source, steps, *, output=None, preview=False, canceled=None, pro
         warnings = []
         if rgba:
             raise ValueError("An RGBA product must be last in the stack.")
-        if operator in CORE_FILTERS:
+        preparation = options.get("preparation", "historical")
+        if operator in {"TDR", "AS"} and preparation != "historical":
+            from terraworkbench_core.field_units import potential_field_unit
+            from terraworkbench_core.prepared_gradient import prepared_gradient
+
+            if preparation not in {"reflect", "nearest"}:
+                raise ValueError("Choose historical, reflect or nearest FFT preparation.")
+            values_before = values
+            options.pop("preparation")
+            noise_scale = options.pop("noise_scale", None)
+            crossover_rms = options.pop("crossover_rms", None)
+            if preparation == "reflect":
+                options["transition_distance"] = 0.
+            product = "tilt" if operator == "TDR" else "amplitude"
+            values = prepared_gradient(values[::-1], x, y[::-1], product=product, **options)[::-1]
+            units = "degrees" if operator == "TDR" else potential_field_unit(units, 1, "m")
+            warnings.append(f"NoData and edge exclusion: {int(np.isfinite(values).sum())}/{values.size} cells")
+            if operator == "TDR" and not preview and (noise_scale is not None or crossover_rms is not None):
+                amplitude = prepared_gradient(values_before[::-1], x, y[::-1], product="amplitude", **options)
+                review, metrics = tilt_noise_advice(amplitude[::-1], dx, noise_scale=noise_scale,
+                                                   crossover_rms=crossover_rms)
+                noise_outputs.append((index+1, review, metrics))
+                warnings.append(f"Tilt noise review: {metrics['flagged']}/{metrics['cells']} cells")
+        elif operator in CORE_FILTERS:
+            if operator in {"TDR", "AS"}:
+                for key in (*GRADIENT_PREPARATION, "horizontal_method", "cutoff", "positive_down"):
+                    options.pop(key, None)
             if not np.isclose(dx, dy):
                 raise ValueError("Sequential FFT filters require square cells.")
             angles = {key: options.pop(key, None) for key in ("inclination", "declination")}
-            data, recipe = api.apply_proposals(
-                values[::-1], dx, [{"name": "result", "base": "raw", "steps": [{"filter": operator, **options}]}],
-                base_units={"raw": units or "1"}, canceled=canceled, **angles,
-            )
+            noise_scale = options.pop("noise_scale", None) if operator == "TDR" else None
+            crossover_rms = options.pop("crossover_rms", None) if operator == "TDR" else None
+            proposals = [{"name": "result", "base": "raw", "steps": [{"filter": operator, **options}]}]
+            if not preview and (noise_scale is not None or crossover_rms is not None):
+                proposals.append({"name": "TGA", "base": "raw", "steps": [{"filter": "AS"}]})
+            data, recipe = api.apply_proposals(values[::-1], dx, proposals, base_units={"raw": units or "1"},
+                                               canceled=canceled, **angles)
             values = data["result"][::-1]
             units = recipe["product_units"]["result"]
-            warnings = recipe["limitations"]
+            warnings = list(recipe["limitations"])
+            if "TGA" in data:
+                review, metrics = tilt_noise_advice(data["TGA"][::-1], dx, noise_scale=noise_scale,
+                                                   crossover_rms=crossover_rms)
+                noise_outputs.append((index+1, review, metrics))
+                warnings.append(f"Tilt noise review: {metrics['flagged']}/{metrics['cells']} cells")
         elif operator == "THETA":
             from xarray import DataArray
 
@@ -250,8 +291,11 @@ def apply_stack(source, steps, *, output=None, preview=False, canceled=None, pro
     if preview:
         return values
     path = Path(output)
-    if path.exists():
-        raise FileExistsError(f"Choose a new GeoTIFF path: {path}")
+    diagnostics = [(path.with_name(f"{path.stem}-tilt-noise-{index}.tif"), review, metrics)
+                   for index, review, metrics in noise_outputs]
+    for destination in [path, *(file for file, _, _ in diagnostics)]:
+        if destination.exists():
+            raise FileExistsError(f"Choose a new GeoTIFF path: {destination}")
 
     def history(bands):
         product = provenance.raster_product(path, arrays=bands, unit=units, crs=str(profile["crs"]), cell_size=dx)
@@ -266,6 +310,12 @@ def apply_stack(source, steps, *, output=None, preview=False, canceled=None, pro
             if units:
                 raster.set_band_unit(1, units)
             raster.update_tags(ns=provenance.DOMAIN, **provenance.metadata(history([values])))
+    for destination, review, metrics in diagnostics:
+        with rasterio.open(destination, "w", driver="GTiff", height=len(y), width=len(x), count=1,
+                           dtype="float64", crs=profile["crs"], transform=transform, nodata=np.nan) as raster:
+            raster.write(review, 1)
+            raster.set_band_unit(1, "1")
+            raster.update_tags(TW_TILT_NOISE=json.dumps(metrics))
     return path
 
 

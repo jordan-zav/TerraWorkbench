@@ -2,10 +2,12 @@
 
 import json
 from pathlib import Path
+from xml.etree import ElementTree as ET
 
 import pytest
 
 from scripts import build_tool_reference as reference
+from scripts import build_workflow_diagrams as diagrams
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -19,14 +21,14 @@ def test_reference_covers_registry_and_current_generated_markdown():
 
 
 @pytest.mark.parametrize("locale,term", [
-    ("en", "Total gradient amplitude (analytic signal)"),
-    ("es", "Amplitud del gradiente total (señal analítica)"),
-    ("pt", "Amplitude do gradiente total (sinal analítico)"),
+    ("en", "Total gradient amplitude"),
+    ("es", "Amplitud del gradiente total"),
+    ("pt", "Amplitude do gradiente total"),
 ])
 def test_unified_tga_reference_uses_neutral_identity_and_explains_three_derivatives(locale, term):
     tool = reference.content()["tools"]["processing:AnalyticSignalAlgorithm"]
     assert tool["algorithm_id"] == "terraworkbench:total_gradient_amplitude"
-    assert tool[locale]["name"].endswith("TGA / AS — " + term)
+    assert tool[locale]["name"].endswith("TGA — " + term)
     assert "sqrt(dx² + dy² + dz²)" in tool[locale]["description"]
     assert all(unit in tool[locale]["outputs"] for unit in ("nT/m", "mGal/m"))
 
@@ -64,7 +66,11 @@ def test_guides_and_manual_resolve_local_links():
     assert offline_examples <= packaged
     assert (guide_metadata - offline_examples).isdisjoint(packaged)
     assert {path.relative_to(ROOT).as_posix() for path in guide_metadata} <= manifest
-    offline_diagrams = {guides / "images" / name for name in ("workflow.svg", "workflow_stages.svg")}
+    offline_diagrams = {
+        guides / "images" / f"{locale}-workflow-{method}.svg"
+        for locale in reference.LOCALES
+        for method in ("overview", "magnetic", "gravity", "radiometry")
+    }
     assert {path for path in packaged if guides in path.parents and path.suffix not in {".md", ".txt"}} == (
         offline_examples | offline_diagrams
     )
@@ -88,7 +94,52 @@ def test_stage_captures_are_complete_and_provenance_matches():
             path = ROOT / "docs/guides/images" / name
             assert hashlib.sha256(path.read_bytes()).hexdigest() == by_name[name]["sha256"]
             assert by_name[name]["stage"] == stage
-    assert (ROOT / "docs/guides/images/workflow.svg").read_text(encoding="utf-8") == (ROOT / "docs/guides/images/workflow_stages.svg").read_text(encoding="utf-8")
+
+
+def test_workflow_diagrams_are_current_localized_and_fit():
+    assert diagrams.main(["--check"]) == 0
+    ns = {"svg": "http://www.w3.org/2000/svg"}
+    legends = {
+        "en": ["Data", "Process", "Decision", "Result"],
+        "es": ["Datos", "Proceso", "Decisión", "Resultado"],
+        "pt": ["Dados", "Processo", "Decisão", "Resultado"],
+    }
+    native_titles = {
+        "overview": "recipe:microlevel",
+        "magnetic": "recipe:igrf",
+        "gravity": "recipe:gravity_free_air",
+        "radiometry": "recipe:rad_radon",
+    }
+    tools = json.loads(diagrams.CATALOG.read_text(encoding="utf-8"))["tools"]
+    for locale, legend in legends.items():
+        for method in ("overview", "magnetic", "gravity", "radiometry"):
+            path = ROOT / "docs/guides/images" / f"{locale}-workflow-{method}.svg"
+            svg = ET.parse(path).getroot()
+            assert svg.get("{http://www.w3.org/XML/1998/namespace}lang") == locale
+            assert "marker" not in path.read_text(encoding="utf-8")
+            assert svg.find("svg:title", ns).text and svg.find("svg:desc", ns).text
+            labels = [t.text for t in svg.findall("svg:g/svg:text", ns)]
+            assert labels[1:5] == legend
+            assert set(labels[5:]) <= {"en": {"Yes", "No"}, "es": {"Sí", "No"}, "pt": {"Sim", "Não"}}[locale]
+            headings = set()
+            for box in svg.findall("svg:g/svg:g[@data-kind]", ns):
+                shape, *lines = box
+                headings.add(" ".join(line.text for line in lines if line.get("font-weight") == "bold"))
+                if box.get("data-kind") == "decision":
+                    points = [tuple(map(int, point.split(","))) for point in shape.get("points").split()]
+                    left, right = min(x for x, _ in points) + 43, max(x for x, _ in points) - 43
+                    top, bottom = min(y for _, y in points), max(y for _, y in points)
+                else:
+                    left, top, width, height = (int(shape.get(key)) for key in ("x", "y", "width", "height"))
+                    right, bottom = left + width, top + height
+                for line in lines:
+                    x, y, size = (int(line.get(key)) for key in ("x", "y", "font-size"))
+                    half = diagrams.estimate_width(line.text, size, bold=line.get("font-weight") == "bold") / 2
+                    assert size >= 15 and left + 5 <= x - half <= x + half <= right - 5, (path, line.text)
+                    assert top + 4 <= y - size and y + 5 <= bottom, (path, line.text)
+            names = tools[native_titles[method]]
+            assert names[locale]["name"] in headings
+            assert all(names[other]["name"] not in headings for other in legends if other != locale)
 
 
 def test_external_guides_have_no_internal_round_labels():

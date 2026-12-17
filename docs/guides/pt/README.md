@@ -4,9 +4,10 @@
 
 Escopo: são tutoriais de interface, não validação científica ou de campo. Devem ser revisados QC, suporte, resíduos e hipóteses de cada conjunto de dados. Os controles do plugin são mostrados em português; alguns botões do QGIS permanecem em inglês. O fluxo GRD e a árvore de grupos usam capturas revisadas em inglês. Fontes e hashes: [procedência](../images/provenance.json).
 
+- [Aeromagnetometria de baixa latitude no Altiplano boliviano](altiplano_low_latitude.md) · [Ficha de dados](../../datasets/pt/noaa_bolivian_altiplano.md) · [Script de preparação](../../../scripts/prepare_altiplano.py)
 - [Importar um levantamento e visualizar linhas](quick_start.md) — 10 capturas
-- [Bancos, linhas e canais](database_channels.md) — 5 capturas
-- [Processamento magnético com uma receita](magnetic_processing.md) — 7 capturas
+- [Bancos, linhas e canais](database_channels.md) — 18 capturas
+- [Processamento magnético com uma receita](magnetic_processing.md) · [Diagrama](../images/pt-workflow-magnetic.svg) — 7 capturas
 - [Criar uma grade de um canal](gridding.md) — 8 capturas
 - [Profundidade de fontes e inversão](depth_inversion.md) — Capturas e valores padrão de uma execução pequena no QGIS
 - [Transecto de inversão, A/B/B−A vertical e suporte](inversion_transect.md)
@@ -23,16 +24,16 @@ Escopo: são tutoriais de interface, não validação científica ou de campo. D
 
   [Página de download da Geoscience BC](https://www.geosciencebc.com/projects/2017-sea02/) · [Qual ZIP baixar e como preparar o CSV de Kemess](../../datasets/pt/search_phase_iii.md#download-and-prepare-kemess)
 
-- [Gravimetria aérea, terrestre e costeira conectada no QGIS](gravity_workflow.md)
+- [Gravimetria aérea, terrestre e costeira conectada no QGIS](gravity_workflow.md) · [Diagrama](../images/pt-workflow-gravity.svg)
 - [Gravimetria terrestre e inversão 3D de densidade com Carson Sink CG-5](carson_sink_gravity.md) · [Ficha de dados](../../datasets/pt/usgs_carson_sink.md) · [Preparador](../../../scripts/prepare_carson_sink.py)
-- [Radiometria aérea conectada e mapas ternários no QGIS](radiometry_workflow.md)
+- [Radiometria aérea conectada e mapas ternários no QGIS](radiometry_workflow.md) · [Diagrama](../images/pt-workflow-radiometry.svg)
 - [Radiometria aérea em Hydraulic e Tellus A9](hydraulic_radiometry.md) · [Hydraulic](../../datasets/pt/nrcan_hydraulic.md#download-and-prepare-hydraulic-radiometry) · [Tellus A9](../../datasets/pt/gsi_tellus_a9.md) · [Preparador](../../../scripts/prepare_hydraulic_radiometry.py)
 
-![Fluxo de trabalho do TerraWorkbench](../images/workflow.svg)
+![Nove etapas do TerraWorkbench, com correções por método e retorno do micronivelamento à interpolação](../images/pt-workflow-overview.svg)
 
 [Manual](../../manuals/pt/README.md) · [Cadernos do núcleo](../../../notebooks/README.pt.md)
 
-[Exportação de pranchas no QGIS](../../manuals/pt/30_interpretacao_mapas.md#exportar-uma-prancha-geofísica) · [Referência de ferramentas por etapa](tool_reference.md) · [Diagrama do fluxo](../images/workflow_stages.svg)
+[Exportação de pranchas no QGIS](../../manuals/pt/30_interpretacao_mapas.md#exportar-uma-prancha-geofísica) · [Referência de ferramentas por etapa](tool_reference.md)
 
 [Worms por continuação e robustez de profundidade](potential_structure.md).
 

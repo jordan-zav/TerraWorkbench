@@ -1,0 +1,341 @@
+{
+  "survey": "NOAA NCEI G01285 / 0530-004 (MAG88T observations and original TXT radar)",
+  "acquisition_dates": [
+    "1991-07-12",
+    "1991-07-15"
+  ],
+  "baseline_commit": "35daa87",
+  "host": "QGIS 3.44.12-Solothurn, Windows offscreen, isolated profile per language",
+  "grid": {
+    "source_crs": "EPSG:4248",
+    "datum_status": "PSAD56 inferred from independent surface alignment",
+    "intermediate_crs": "EPSG:4326",
+    "crs": "EPSG:32719",
+    "datum_operation": "EPSG:1202",
+    "cell_m": 125,
+    "cross_interpolation": "natural cubic",
+    "working_factor": 4,
+    "traverse_azimuth_deg": 30,
+    "blanking_distance_m": 1100,
+    "max_sample_gap_m": 100,
+    "max_line_gap_m": 2300,
+    "extent_m": [
+      431000,
+      8066250,
+      495250,
+      8114250
+    ],
+    "excluded_controls": [
+      7010,
+      7020,
+      7030,
+      7040,
+      7050,
+      7060,
+      7070,
+      7080
+    ]
+  },
+  "qgis_coordinate_operation": {
+    "name": "PSAD56 to WGS 84 (2) + UTM zone 19S",
+    "pipeline": "+proj=pipeline +step +proj=unitconvert +xy_in=deg +xy_out=rad +step +proj=push +v_3 +step +proj=cart +ellps=intl +step +proj=helmert +x=-270 +y=188 +z=-388 +step +inv +proj=cart +ellps=WGS84 +step +proj=pop +v_3 +step +proj=utm +zone=19 +south +ellps=WGS84",
+    "fallback_allowed": false,
+    "test_max_error_m": 0.0
+  },
+  "inputs": {
+    "archive_sha256": "29f7c693a8244b5bc07ff48ce5ad8e64c7f2c9c8be0282cb453b48ea37b20dd4",
+    "member_sha256": "7f456f9a43a48b9912e45080e6300210bf0974fbad64ed81fc1d18535c994890",
+    "original_txt_sha256": "8a0bb3eaca18caec7d581026f9367d58f231635a4c0f9e57f7e011f799108291",
+    "csv_sha256": "ebbf2d9d1d34211e8f332d6fdf5a36b9e06eb0fa341b745a1746b5757833e2b7",
+    "rows": 132682,
+    "synthetic_reference_sha256": "becd238d56f65c0380f0f109ffc5392e926a3f854fb7215d0feede9cc720c387",
+    "dem": "Copernicus_DSM_COG_10_S18_00_W070_00_DEM.tif",
+    "dem_sha256": "0bfa1133808742bf2e15682a230ed86682c24b8f6e4d88cb49c76ba32f68a0f6"
+  },
+  "dem_doi": "10.5270/ESA-c5d3d65",
+  "dem_credit": "Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.",
+  "reid_doi": "10.1190/1.1441102",
+  "sampling": {
+    "local_gap_boundary_m": 700,
+    "continuation_trial_m": [
+      0,
+      500,
+      1000
+    ],
+    "map_continuation_m": 0,
+    "coarse_zone_derivatives": false,
+    "tilt_threshold_nt_per_m": 0.00157016,
+    "perimeter_exclusion_m": 4500,
+    "tilt_horizontal_method": "central finite differences",
+    "production_butterworth_m": 0
+  },
+  "synthetic_reference": "Seed 4, 70 sources represented by oblique strings of induced dipoles, sampled at the corrected flight positions",
+  "model_field_reference": {
+    "date": "1991-07-12",
+    "igrf": "IGRF-14",
+    "height_km": 5.2,
+    "lonlat_wgs84": [
+      -69.34175211971869,
+      -17.2736083429517
+    ],
+    "inclination_deg": -7.96,
+    "geographic_declination_deg": -2.1
+  },
+  "metrics_sha256": "ccafbeb152a5e1526ab63c16f43fc0cfc0e83d86a08dff907cd7ad3c308d1ddd",
+  "raster_sha256_by_language": {
+    "es": {
+      "mag_totcor": "0c4c46f661d70c3447958fdded70659d0d7b51f4826e225173246c95d0fdff4d",
+      "residual": "68fc89f96a8ec28e855697cca280a584e5dfdd9c885d5b9c0d2fd0520b1a8213",
+      "rte": "a6809613ef37d1d0a1c84b4f3b9be396951f9d8c953b0742659178be5a37c008",
+      "rtp8": "e3b4c8dd64ee2a887fb745853b51c77556bd1f323bc21102e5d7a14a119d107d",
+      "rtp": "d29cca5e967bd56214214c70b0a42718c57569d36940ae4f54b7be6f6f55b82e",
+      "1vd": "659c5e15d7ea1cf9962dd8930331982060ef52d28364752106dd3ae68c92d2fa",
+      "tga": "0792aae72beb6d5c2dc31239d7b00f7c40523da67aca4ebef7b09ee0d11ad15b",
+      "tilt-residual": "a31c807e6e5013313eef085c22ac3a34d9b0792a687bbf5f84cfa167796c4ed7",
+      "tilt-rte": "a97c52d1858f2c57395c7cf29177fa00f2dbf9d8ac27a451431d9315ce3e22b0",
+      "residual-interior": "660fd5414c846ce4a2969420105d0d58317c095b564c3243c935ea6ec6cafa50"
+    },
+    "en": {
+      "mag_totcor": "6967b1405df3c16e570aa0aee28c01662c749d8a2b61a081ab5853b7ef0f8d53",
+      "residual": "68fc89f96a8ec28e855697cca280a584e5dfdd9c885d5b9c0d2fd0520b1a8213",
+      "rte": "a6809613ef37d1d0a1c84b4f3b9be396951f9d8c953b0742659178be5a37c008",
+      "rtp8": "e3b4c8dd64ee2a887fb745853b51c77556bd1f323bc21102e5d7a14a119d107d",
+      "rtp": "d29cca5e967bd56214214c70b0a42718c57569d36940ae4f54b7be6f6f55b82e",
+      "1vd": "659c5e15d7ea1cf9962dd8930331982060ef52d28364752106dd3ae68c92d2fa",
+      "tga": "0792aae72beb6d5c2dc31239d7b00f7c40523da67aca4ebef7b09ee0d11ad15b",
+      "tilt-residual": "a31c807e6e5013313eef085c22ac3a34d9b0792a687bbf5f84cfa167796c4ed7",
+      "tilt-rte": "a97c52d1858f2c57395c7cf29177fa00f2dbf9d8ac27a451431d9315ce3e22b0",
+      "residual-interior": "660fd5414c846ce4a2969420105d0d58317c095b564c3243c935ea6ec6cafa50"
+    },
+    "pt": {
+      "mag_totcor": "1b4027c722115f214baa469288c223eef9ff52a3c1712453fb49719a6ab71ebc",
+      "residual": "68fc89f96a8ec28e855697cca280a584e5dfdd9c885d5b9c0d2fd0520b1a8213",
+      "rte": "a6809613ef37d1d0a1c84b4f3b9be396951f9d8c953b0742659178be5a37c008",
+      "rtp8": "e3b4c8dd64ee2a887fb745853b51c77556bd1f323bc21102e5d7a14a119d107d",
+      "rtp": "d29cca5e967bd56214214c70b0a42718c57569d36940ae4f54b7be6f6f55b82e",
+      "1vd": "659c5e15d7ea1cf9962dd8930331982060ef52d28364752106dd3ae68c92d2fa",
+      "tga": "0792aae72beb6d5c2dc31239d7b00f7c40523da67aca4ebef7b09ee0d11ad15b",
+      "tilt-residual": "a31c807e6e5013313eef085c22ac3a34d9b0792a687bbf5f84cfa167796c4ed7",
+      "tilt-rte": "a97c52d1858f2c57395c7cf29177fa00f2dbf9d8ac27a451431d9315ce3e22b0",
+      "residual-interior": "660fd5414c846ce4a2969420105d0d58317c095b564c3243c935ea6ec6cafa50"
+    }
+  },
+  "workflow_scripts": {
+    "scripts/altiplano_geodesy.py": "1a50bf6c966982f67d9a9e63ae6bdf969454c9f5b352da3da1e0a497cbff2495",
+    "scripts/altiplano_qgis_products.py": "775dcd379332abdadf1af14fea7caf6cbd1b0246cb8ac08ab159473050798c1d",
+    "scripts/altiplano_radar.py": "e28f4aafa835aa0ed4acece99f0eb31ff89d031b0abb7c3d46b285cb4c8e273b",
+    "scripts/altiplano_sampling.py": "347d761213dbb3bf5ce7cdbc6ee83cf2a312dd49a64c719119e148a61a92f9af",
+    "scripts/altiplano_synthetic.py": "a7736106b3004a9533f7389aa07f0fd563af5dffcd6ccdc3cb72d9a1bca9ebff",
+    "scripts/altiplano_validation.py": "eaad0451f26d6fdadfb07b8541be1e5b63966615497937abfa48e1c8495ba73e",
+    "scripts/analyze_altiplano.py": "ffbcfab3bb28d8b90e5dfd300cbed711bfdeb4345a522f66c8a6a83115396cdb",
+    "scripts/capture_altiplano.py": "82ef870ebe855211dea059e21aa27d37472ce763f14ba1dfae1721b4ac544af1",
+    "scripts/prepare_altiplano.py": "85ba11f88e4dd5723332b06891a24a984ce3023561e1c5bb0e9d2e194e376f52",
+    "scripts/verify_altiplano_products.py": "9ca2b59ea4c36043fdff9431d373a43bce97e58e1fc2405d95233da27a8488f3"
+  },
+  "assets": [
+    {
+      "asset": "altiplano-channel.png",
+      "language": "all",
+      "source": "scripts/verify_altiplano_products.py",
+      "sha256": "78ee4b5b08a76719d2af464f3466bf98caaf659cd1b5a6fb5e1b99038ec2dceb"
+    },
+    {
+      "asset": "altiplano-en-datum.png",
+      "language": "en",
+      "source": "scripts/altiplano_radar.py",
+      "sha256": "181950dfac23d6487a9e3afba29bcefe7778109f09954ca10bcdc70fe99f5306"
+    },
+    {
+      "asset": "altiplano-en-dipole.png",
+      "language": "en",
+      "source": "scripts/verify_altiplano_products.py",
+      "sha256": "aee613109704c874e0cda1455eba6d44506df2dbbe07e896b5dfca3db548d640"
+    },
+    {
+      "asset": "altiplano-en-export.png",
+      "language": "en",
+      "source": "scripts/capture_altiplano.py",
+      "sha256": "7e46041e1eeaf8961bc9465778a3eb749b5a0481f2048e9994d00f3cc8588e97"
+    },
+    {
+      "asset": "altiplano-en-filters.png",
+      "language": "en",
+      "source": "scripts/verify_altiplano_products.py",
+      "sha256": "432b9d32cebf7a03247501b14273380a2b89f338d55448c61d9b3cf49f94f895"
+    },
+    {
+      "asset": "altiplano-en-grid.png",
+      "language": "en",
+      "source": "scripts/capture_altiplano.py",
+      "sha256": "9ff9f60febc6bf58ef99718907b5ce928c579423aca5bc442a2434704136fe60"
+    },
+    {
+      "asset": "altiplano-en-import.png",
+      "language": "en",
+      "source": "scripts/capture_altiplano.py",
+      "sha256": "6af5a02b5d3e50042ee904d9116c1205e889408cd374d90a175f5d660e741a23"
+    },
+    {
+      "asset": "altiplano-en-origin.png",
+      "language": "en",
+      "source": "scripts/verify_altiplano_products.py",
+      "sha256": "498050ae60dda45b991aa7a0671280abb6ef23bd0a24561b2cbb57a4fb317573"
+    },
+    {
+      "asset": "altiplano-en-qc.png",
+      "language": "en",
+      "source": "scripts/verify_altiplano_products.py",
+      "sha256": "5fa70fbee8ff040cece1d4801c2647a6bffe190715e432572afb460038892c13"
+    },
+    {
+      "asset": "altiplano-en-sheet.png",
+      "language": "en",
+      "source": "scripts/capture_altiplano.py",
+      "sha256": "c955e9093c4d428bfdb3e2cf11226d65e9cb626e3b31684b6dc5d3f994aec67e"
+    },
+    {
+      "asset": "altiplano-en-spacing.png",
+      "language": "en",
+      "source": "scripts/altiplano_radar.py",
+      "sha256": "d23b100cceab97e9773dab4d6a2bfba62cd2fb68d6d60ba9ebc413b5a629ac9e"
+    },
+    {
+      "asset": "altiplano-en-tilt-rte-settings.png",
+      "language": "en",
+      "source": "scripts/capture_altiplano.py",
+      "sha256": "f9db568ca5bb82dae2003fddab3b40d7cd6e27ff63abeabcd4e99dea7f8bdf47"
+    },
+    {
+      "asset": "altiplano-es-datum.png",
+      "language": "es",
+      "source": "scripts/altiplano_radar.py",
+      "sha256": "83c0d3decd934c88d5be199c0e1a87b5134cbf08ca2dc82e0fa1904de0a8d943"
+    },
+    {
+      "asset": "altiplano-es-dipole.png",
+      "language": "es",
+      "source": "scripts/verify_altiplano_products.py",
+      "sha256": "97c13babd195f3c9e07335c675322551cd66c18eb1f3b3bf94e9e9c22b106d16"
+    },
+    {
+      "asset": "altiplano-es-export.png",
+      "language": "es",
+      "source": "scripts/capture_altiplano.py",
+      "sha256": "3b287236645ba0bf172b34f210271c8e4bb35889f60cd960bd9cfa633aa02799"
+    },
+    {
+      "asset": "altiplano-es-filters.png",
+      "language": "es",
+      "source": "scripts/verify_altiplano_products.py",
+      "sha256": "92ee706abf93c005673f2ebabe417baca4be126b851786548f3c4617f2e1c87e"
+    },
+    {
+      "asset": "altiplano-es-grid.png",
+      "language": "es",
+      "source": "scripts/capture_altiplano.py",
+      "sha256": "228215f1eafb7761a056ea4103683bcf6e129aa9980273e90b390d19ceb6c674"
+    },
+    {
+      "asset": "altiplano-es-import.png",
+      "language": "es",
+      "source": "scripts/capture_altiplano.py",
+      "sha256": "c574c3c7958bf833edb20ebc9f197de0586b8e43971bf54ac36ce9060ad3aac8"
+    },
+    {
+      "asset": "altiplano-es-origin.png",
+      "language": "es",
+      "source": "scripts/verify_altiplano_products.py",
+      "sha256": "f51a0da530cd86b6e2af623281e2b820180aa7e14419c15663c07ac01095a15c"
+    },
+    {
+      "asset": "altiplano-es-qc.png",
+      "language": "es",
+      "source": "scripts/verify_altiplano_products.py",
+      "sha256": "315f3849cbc55879802d9f36cae0ffd630005684d0adf5a613a77b4a37dacaaf"
+    },
+    {
+      "asset": "altiplano-es-sheet.png",
+      "language": "es",
+      "source": "scripts/capture_altiplano.py",
+      "sha256": "d3753226b96f72fed86edf5dff01fb5beee76e4219e5ca9a1979147dda324901"
+    },
+    {
+      "asset": "altiplano-es-spacing.png",
+      "language": "es",
+      "source": "scripts/altiplano_radar.py",
+      "sha256": "8d17c93c36b4a55ff34c1d0772a6ca548626d60cd68345df75363dd02399a4f3"
+    },
+    {
+      "asset": "altiplano-es-tilt-rte-settings.png",
+      "language": "es",
+      "source": "scripts/capture_altiplano.py",
+      "sha256": "38c676e860fe547aeef0b372619771f12bb4a3cd49e24310d4d1bf9c57a631ca"
+    },
+    {
+      "asset": "altiplano-pt-datum.png",
+      "language": "pt",
+      "source": "scripts/altiplano_radar.py",
+      "sha256": "560ca87ec8efdef4f692511f2a47ecf17a67dde2d77a18d6ebea95f48a21ba83"
+    },
+    {
+      "asset": "altiplano-pt-dipole.png",
+      "language": "pt",
+      "source": "scripts/verify_altiplano_products.py",
+      "sha256": "0f2a205ccea46d620a7a0f86e9cccdd584aeaa86dc7cae3a9242268dec7b97f9"
+    },
+    {
+      "asset": "altiplano-pt-export.png",
+      "language": "pt",
+      "source": "scripts/capture_altiplano.py",
+      "sha256": "67671d896b74d21e9d479187e8e42c760a7cad581818c2800f280e7055d56df6"
+    },
+    {
+      "asset": "altiplano-pt-filters.png",
+      "language": "pt",
+      "source": "scripts/verify_altiplano_products.py",
+      "sha256": "af970478c660062668f18ae98a9f8e6e482019f9c7602d614a7077c58929bf1e"
+    },
+    {
+      "asset": "altiplano-pt-grid.png",
+      "language": "pt",
+      "source": "scripts/capture_altiplano.py",
+      "sha256": "38a4ceee0df07ab0cfe4fff6e7861c2265ca5df8c88b52d4fbd3439b2e9ee3c8"
+    },
+    {
+      "asset": "altiplano-pt-import.png",
+      "language": "pt",
+      "source": "scripts/capture_altiplano.py",
+      "sha256": "2060327c37312bdf97788ec022b1ee1012db42a812a3d3f4869147f18f7b1953"
+    },
+    {
+      "asset": "altiplano-pt-origin.png",
+      "language": "pt",
+      "source": "scripts/verify_altiplano_products.py",
+      "sha256": "5a9bc915237c84a4c3c3715ab3fc9f18bf21e431e1dc56c3c32529478729e938"
+    },
+    {
+      "asset": "altiplano-pt-qc.png",
+      "language": "pt",
+      "source": "scripts/verify_altiplano_products.py",
+      "sha256": "c96f69d607563ee405e01c59aaf8ea2471d779723dadde8a5589744f5eef9d7d"
+    },
+    {
+      "asset": "altiplano-pt-sheet.png",
+      "language": "pt",
+      "source": "scripts/capture_altiplano.py",
+      "sha256": "210743b56a28019f084fb050fea66b0bfd813cebe252fa123a216747c21d5b32"
+    },
+    {
+      "asset": "altiplano-pt-spacing.png",
+      "language": "pt",
+      "source": "scripts/altiplano_radar.py",
+      "sha256": "0c363e1218da9b458ec8044b5fd7d4a99774575d66459ac37389c3ef1c8e414f"
+    },
+    {
+      "asset": "altiplano-pt-tilt-rte-settings.png",
+      "language": "pt",
+      "source": "scripts/capture_altiplano.py",
+      "sha256": "89494141f4a75644b76303d1db15feb3cec774a2e34589a0d325908f7a1fee25"
+    }
+  ]
+}

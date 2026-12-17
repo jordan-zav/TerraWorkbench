@@ -3,35 +3,36 @@
 
 # TerraWorkbench
 
+TerraWorkbench é um ambiente de código aberto para profissionais de geofísica e equipes de levantamento que gerenciam, processam e invertem dados geofísicos no QGIS. O Core em Python também funciona de forma independente.
+
 O Fluxo de trabalho TerraWorkbench inclui Prévia ao vivo: editar parâmetros ou mover o mapa atualiza uma única camada temporária até o filtro selecionado. F6 alterna antes/depois. Aplicar executa toda a pilha na resolução nativa e registra a proveniência. A prévia usa uma janela ampliada na resolução da tela; filtros de comprimento de onda regional podem diferir do resultado completo.
 
 TerraWorkbench admite GeoRamp opcional para ajustar interativamente paletas científicas, cores e histogramas. As rampas integradas funcionam sem ele. Ajustar cores (GeoRamp) abre a camada de prévia ou entrada. Se estiver ausente, Instalar GeoRamp abre o gerenciador de complementos e o processamento continua disponível. Instalações por ZIP podem exigir instalar GeoRamp separadamente.
 
-[![Estado do código](https://img.shields.io/badge/status-source%20checkout-475569)](#estado-do-projeto)
-[![Versão 1.4.4](https://img.shields.io/badge/version-1.4.4-2563eb)](metadata.txt)
+[![Versão 1.5.0](https://img.shields.io/badge/version-1.5.0-2563eb)](metadata.txt)
 [![QGIS 3.44–3.x](https://img.shields.io/badge/QGIS-3.44%E2%80%933.x-589632?logo=qgis&logoColor=white)](metadata.txt)
 [![Python Core ≥3.10; inversão ≥3.11](https://img.shields.io/badge/Python-Core%203.10%2B%20%7C%20inversion%203.11%2B-3776ab)](pyproject.toml)
 [![Dependências 2D](https://img.shields.io/badge/2D-requirements%2Fbase.txt-3776ab)](requirements/base.txt)
 [![Licença: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-0f766e)](LICENSE)
 </div>
 
-A versão **1.4.4** é a candidata local para QGIS, Core e Desktop. Consulte as [notas da versão](docs/releases/pt/1.4.4.md).
+A versão **1.5.0** está disponível para [QGIS no GitHub](https://github.com/jordan-zav/TerraWorkbench/releases/tag/v1.5.0) e como [Core em Python no PyPI](https://pypi.org/project/terraworkbench/1.5.0/). Consulte as [notas da versão](docs/releases/pt/1.5.0.md).
 
-A série **1.3.x** amplia a base da 1.2.0 (papéis de aquisição, relógios e alturas, QC cartográfico, correções magnéticas encadeadas, calibrações aceitas de defasagem e rumo, nivelamento, canais versionados, compensação UAV, Euler/Werner/SPI, lineamentos com MIRAGE 1.4.2 e DWT direcional) e acrescenta documentação trilíngue localizada, pacote Desktop independente, importação por arraste em fila para <code>.grd</code>, <code>.gdb</code> e <code>.twarchive</code> no QGIS e no Desktop, com suporte adicional a <code>.gxf</code>, <code>.xyz</code> de linhas e manifestos de inversão no QGIS, além de um **Grafo de fluxo** interativo por banco e canal. A distribuição independente é <code>terraworkbench</code> (módulo <code>terraworkbench_core</code>, interface estável <code>terraworkbench_core.api</code> e CLI <code>terraworkbench</code>).
+**1.5.0** processa levantamentos magnéticos a partir de canais brutos, com remoção de picos usando um segundo sensor como guia opcional, compensação escalar ajustada com linhas de produção, defasagem conhecida e aviso de mudança da estação base. Acrescenta interpolação bidirecional cúbica natural em malha fina alinhada às linhas de voo, micronivelamento direcional com limite, nivelamento por cruzamentos com variação opcional ao longo de cada linha, verificações de grade, avisos sobre o levantamento e cadeias guiadas. [Notas da versão 1.5.0](docs/releases/pt/1.5.0.md)
+
+A série **1.3.x** amplia a base da 1.2.0 (papéis de aquisição, relógios e alturas, QC cartográfico, correções magnéticas encadeadas, calibrações aceitas de defasagem e rumo, nivelamento, canais versionados, compensação UAV, Euler/Werner/SPI, lineamentos com MIRAGE 1.4.1 e DWT direcional) e acrescenta documentação trilíngue localizada, pacote Desktop independente, importação por arraste em fila para <code>.grd</code>, <code>.gdb</code> e <code>.twarchive</code> no QGIS e no Desktop, com suporte adicional a <code>.gxf</code>, <code>.xyz</code> de linhas e manifestos de inversão no QGIS, além de um **Grafo de fluxo** interativo por banco e canal. A distribuição independente é <code>terraworkbench</code> (módulo <code>terraworkbench_core</code>, interface estável <code>terraworkbench_core.api</code> e CLI <code>terraworkbench</code>).
 
 - Visualizador de inversões e perfis vinculados ao mapa: abas Modelo/Corte/Seção/Cor/Dados, consultas XYZ e propriedade, percurso de profundidade, comparação de variantes e exportações GeoTIFF/PNG/SVG/CSV. Revisão do ajuste registrado com mapas observado/predito/resíduo, resíduos normalizados, paridade e relatório HTML portátil.
 - O visualizador 3D do QGIS combina isossuperfícies, centros de voxels, vetores MVI, seções ortogonais e cortinas com sondagens e terreno. A [cena 3D integrada](docs/guides/pt/integrated_3d_scene.md) reúne várias inversões e camadas importadas com controles de recorte, iluminação e estilo, vistas salvas e exportação de imagens e animações. O assistente revisa SRC, referência vertical e unidades. A recuperação em modo seguro oferece limites reduzidos.
 - O Fluxo de trabalho TerraWorkbench oferece 55 ferramentas catalogadas, incluindo suscetibilidade aparente, decorrugação de faixas de voo e filtro casado para separar fontes rasas e profundas. A [Prancha rápida](docs/manuals/pt/24_interface_qgis.md#prancha-rápida) gera um PNG cartográfico da camada ativa e interpola pontos ou linhas quando necessário.
 - Bancos de levantamentos do tipo Oasis com ferramentas para importação de seções XYZ Geosoft, versões imutáveis de canais, formatos/unidades persistentes, operações de canal, renumeração/inversão/recorte/reamostragem de linhas, distância/velocidade projetada e relatórios CSV com canal e unidades. O acesso GDB proprietário continua opcional e requer licença separada.
-- Referência de 149 ferramentas em inglês, espanhol e português, guias atualizados e cadernos executáveis. A distribuição independente terraworkbench 1.4.4 mantém o módulo <code>terraworkbench_core</code>, a interface estável da API e a CLI.
+- Referência de 152 ferramentas em inglês, espanhol e português, guias atualizados e cadernos executáveis. A distribuição independente terraworkbench 1.5.0 mantém o módulo <code>terraworkbench_core</code>, a interface estável da API e a CLI.
 - Rampas perceptuais, estado físico de cor comum 2D/3D e GeoRamp, padrões P2–P98 e limites MVI com sinal, histograma editável, unidades compactas e opacidade independente do terreno. Alterações visuais preservam as matrizes originais; cancelamento e ciclo de vida 3D foram reforçados.
 
 
 GeoRamp é um plugin do QGIS do mesmo autor e é recomendado para rampas de cores. [GeoRamp](https://plugins.qgis.org/plugins/georamp/) · [CHANGELOG.pt.md](CHANGELOG.pt.md)
 
 <p align="center"><a href="README.md">English</a> · <a href="README.es.md">Español</a> · <strong>Português</strong></p>
-
-TerraWorkbench é um ambiente aberto no QGIS para gerenciar levantamentos geofísicos, processar seus dados e executar inversões. Seu motor Python, <code>terraworkbench_core</code>, também funciona sem QGIS; alguns fluxos ainda exigem adaptadores QGIS/GDAL ou dependências científicas opcionais.
 
 [![Janela real do QGIS com o mapa de anomalia magnética da Grã-Bretanha, sombreamento e paleta geofísica clássica, camadas automáticas do levantamento e a pilha de filtros do TerraWorkbench com pasta de trabalho e filtro THDR — Derivada horizontal total](docs/assets/readme-hero.png)](docs/assets/readme-hero.png)
 
@@ -54,7 +55,7 @@ O importador sugere unidades quando há evidência suficiente. Os mapas aceitam 
 
 | Área | Fluxos incluídos |
 | --- | --- |
-| Realce magnético | Derivadas horizontais/verticais, sinal analítico, THDR, tilt, TDX, theta e gradientes direcionais |
+| Realce magnético | Derivadas horizontais/verticais, amplitude do gradiente total (TGA), THDR, tilt, TDX, theta e gradientes direcionais |
 | Realce gravimétrico | Derivadas, continuação, separação regional/residual e amplitude do gradiente total |
 | Redução gravimétrica | GRS80, distúrbio, ar livre, Bullard B, Bouguer, terreno com DEM e residual isostático Airy |
 | Processamento espectral | Butterworth, filtros ideais, cosseno, cosseno direcional, continuação e integração |
@@ -73,7 +74,7 @@ O processamento básico inclui TPS global até 2.000 pontos únicos, aproximaç�
 | Geosoft binário <code>.GRD</code> | Leitor nativo; recupera SRC e metadados disponíveis de título/data/XML |
 | GeoTIFF, GXF, AAIGrid e XYZ regular | GDAL; conversão para GeoTIFF preparado para análise |
 | Grid regular CSV/ASCII X-Y-valor | Exige grid regular completo; não interpola pontos irregulares silenciosamente |
-| Camadas de pontos | IDW, vizinho mais próximo, TPS global/local e mínima curvatura experimental |
+| Camadas de pontos | IDW, vizinho mais próximo, TPS global/local e curvatura mínima multinível e interpolação bidirecional alinhada às linhas de voo (cúbica natural em malha fina ou PCHIP) |
 | Esri FileGDB | Rasters, classes de feições e tabelas via GDAL/OGR |
 | Geosoft <code>.gdb</code> de arquivo único | Runtime BSD GX Developer opcional, somente Windows, para inventário/exportação em CSV aberto e camadas QGIS |
 
@@ -89,10 +90,10 @@ No Windows, a conversão de GDB requer Seequent Connect e uma conta Seequent ID 
 - Primeiras derivadas horizontais DX e DY
 - Primeira derivada vertical DZ e segunda DZ2
 - Continuação ascendente configurável e realce residual
-- Derivada horizontal total THDR e ângulo de inclinação (tilt)
+- Derivada horizontal total THDR e ângulo Tilt
 - Gradiente horizontal direcional com azimute configurável
-- Amplitude do sinal analítico AS / ASA
-- Ângulo de inclinação horizontal TDX e mapa do ângulo theta
+- Amplitude do gradiente total (TGA)
+- Ângulo Tilt horizontal TDX e mapa do ângulo theta
 
 ### Filtros gravimétricos
 
@@ -101,7 +102,7 @@ No Windows, a conversão de GDB requer Seequent Connect e uma conta Seequent ID 
 - Continuação ascendente configurável
 - Campo regional gaussiano e campo residual
 - Derivada horizontal total THDR
-- Ângulo de inclinação e amplitude do gradiente total
+- Ângulo Tilt e amplitude do gradiente total
 
 ### Correções e anomalias gravimétricas
 
@@ -178,7 +179,7 @@ Os rótulos indicam o domínio de cálculo.
 
 - **ESPACIAL / DIFERENÇAS FINITAS** para derivadas entre células vizinhas, como DX e DY de exploração
 - **FREQUÊNCIA / FOURIER** para transformações por FFT bidimensional
-- **MISTO / ESPACIAL + FREQUÊNCIA** para o ângulo de inclinação ou o sinal analítico, com derivadas horizontais espaciais e derivada vertical por FFT
+- **MISTO / ESPACIAL + FREQUÊNCIA** para o ângulo Tilt ou a amplitude do gradiente total (TGA), com derivadas horizontais espaciais e derivada vertical por FFT
 - **MODELO FÍSICO / GRADE ESPACIAL** para Bouguer, terreno e redução gravimétrica
 - **ESPACIAL / CÉLULA A CÉLULA** para transformações independentes de células alinhadas
 
@@ -234,8 +235,10 @@ O MDE e as alturas da plataforma devem compartilhar o datum vertical.
 
 **Interpolação de pontos em grade.** Aceita SRC de saída projetado, tamanho de
 célula explícito ou definido pela densidade amostral, IDW, vizinho mais próximo,
-TPS global ou local e curvatura mínima multinível experimental. A curvatura
-mínima aplica restrições de Briggs fora dos nós, informa a convergência, separa
+TPS global ou local e curvatura mínima multinível e interpolação bidirecional
+alinhada às linhas de voo, com cúbica natural em uma malha de trabalho mais fina
+ou PCHIP. A curvatura mínima tem limite padrão de 500.000 nós de trabalho,
+incluindo as margens. Aplica restrições de Briggs fora dos nós, informa a convergência, separa
 o raio de busca inicial da máscara de saída e evita que o domínio final herde
 o arredondamento assimétrico da grade mais grossa. A interpolação sinc com
 janela permite ampliar rasters e requer uma malha de amostragem regular. A
@@ -244,7 +247,7 @@ descreve os parâmetros e limites para pontos GPS irregulares e resolução medi
 
 **Micronivelamento direcional.** Estima o bandamento de ondas curtas transversal
 às linhas e preserva os comprimentos de onda mais longos ao longo delas.
-Grava a grade corrigida e o componente removido para auditoria.
+A correção tem limite configurável. Grava a grade corrigida e o componente removido para auditoria.
 
 </details>
 
@@ -263,7 +266,7 @@ As coordenadas devem ser projetadas em metros; a declinação magnética geográ
 
 ### Core independente
 
-A distribuição independente terraworkbench 1.4.4 usa o módulo <code>terraworkbench_core</code> sem QGIS nem Qt. A interface compatível é terraworkbench_core.api, com CLI terraworkbench. O plugin inclui a mesma implementação numérica. Exportação nativa e orquestração do anfitrião têm dependências separadas. Ver [escopo do Core](docs/guides/technical/scientific_core.md) e instalação pip abaixo.
+A distribuição independente terraworkbench 1.5.0 usa o módulo <code>terraworkbench_core</code> sem QGIS nem Qt. A interface compatível é terraworkbench_core.api, com CLI terraworkbench. O plugin inclui a mesma implementação numérica. Exportação nativa e orquestração do anfitrião têm dependências separadas. Ver [escopo do Core](docs/guides/technical/scientific_core.md) e instalação pip abaixo.
 
 ### Idiomas da documentação e interface
 
@@ -271,8 +274,8 @@ Os manuais e a interface estão disponíveis em inglês, espanhol e português. 
 
 ## Instalação
 
-1. **Complemento QGIS.** Baixe TerraWorkbench-1.4.4.zip da [versão no GitHub](https://github.com/jordan-zav/TerraWorkbench/releases/tag/v1.4.4) e selecione-o em **Complementos → Gerenciar e instalar complementos → Instalar a partir de ZIP**.
-2. **Core independente.** Execute <code>python -m pip install .</code> a partir deste repositório em um ambiente Python isolado. Execute <code>terraworkbench</code> para conferir os motores disponíveis.
+1. **Complemento QGIS.** Baixe TerraWorkbench-1.5.0.zip da [versão no GitHub](https://github.com/jordan-zav/TerraWorkbench/releases/tag/v1.5.0) e selecione-o em **Complementos → Gerenciar e instalar complementos → Instalar a partir de ZIP**.
+2. **Core independente.** Execute <code>python -m pip install terraworkbench==1.5.0</code> em um ambiente Python isolado. Execute <code>terraworkbench</code> para conferir os motores disponíveis.
 3. **Desktop.** Siga o [guia de instalação do Desktop](desktop/INSTALL.md) para instalar versões compatíveis do Core e do Desktop.
 
 Consulte o [capítulo de instalação](docs/manuals/pt/02_instalacao.md) para o instalador do Windows, a preparação do ZIP a partir do código e os requisitos de dependências.
@@ -336,7 +339,7 @@ TerraWorkbench usa [GPL-3.0-or-later](LICENSE). Bibliotecas de terceiros mantêm
 
 ## Estado do projeto
 
-As [notas da versão 1.4.4](docs/releases/pt/1.4.4.md) descrevem as mudanças. O [catálogo de complementos do QGIS](https://plugins.qgis.org/plugins/TerraWorkbench/) lista as versões aprovadas para instalação pelo QGIS.
+As [notas da versão 1.5.0](docs/releases/pt/1.5.0.md) descrevem as mudanças. O [catálogo de complementos do QGIS](https://plugins.qgis.org/plugins/TerraWorkbench/) lista as versões aprovadas para instalação pelo QGIS.
 
 O [DOI da versão 1.2.0](https://doi.org/10.5281/zenodo.24729233) faz parte do histórico de versões. [CITATION.cff](CITATION.cff) mantém o DOI de conceito.
 
@@ -354,19 +357,20 @@ Oasis montaj, Geosoft e Seequent são marcas de seus respectivos titulares. O Te
 
 ## Contrato operacional
 
-O plugin declara QGIS 3.44–3.99; somente QGIS 3.44.12 no Windows foi testado. GeoRamp é um editor de cores QGIS opcional; as rampas integradas funcionam sem ele. As dependências científicas são diagnosticadas no perfil ativo preservando Python/Qt/GDAL do anfitrião. Instalar o pacote independente não instala o plugin nem QGIS.
+O plugin declara QGIS 3.44–3.99. Os testes abrangem QGIS 3.44.12 no Windows e verificações sem interface gráfica com QGIS 3.44 LTR na integração contínua em Linux. GeoRamp é um editor de cores QGIS opcional; as rampas integradas funcionam sem ele. As dependências científicas são diagnosticadas no perfil ativo preservando Python/Qt/GDAL do anfitrião. Instalar o pacote independente não instala o plugin nem QGIS.
 
 A edição de perfis publica versões derivadas; a tabela paginada é uma prévia e não sobrescreve células originais. Os canais originais são imutáveis. Os trabalhos conectados cobrem magnetometria (incluindo suscetibilidade e MVI), gravimetria (incluindo redução, nivelamento, interpolação e filtros) e espectrometria gama (IAEA-TECDOC-1363).
 
 ## Guias ilustrados e tutoriais reproduzíveis
 
-Três roteiros passo a passo no QGIS com dados de campo.
+Quatro roteiros passo a passo no QGIS com dados de campo.
 
 - [Search Phase III / Kemess](docs/guides/pt/search_iii_kemess.md) · Magnetometria aérea, da preparação à inversão vetorial magnética (MVI).
+- [Altiplano boliviano](docs/guides/pt/altiplano_low_latitude.md) · Aeromagnetometria de baixa latitude, desde a revisão do datum e da amostragem até a interpolação e os mapas magnéticos.
 - [Carson Sink CG-5 / USGS 3DEP](docs/guides/pt/carson_sink_gravity.md) · Gravimetria terrestre, das leituras CG-5 com múltiplas bases e do terreno USGS 3DEP à inversão 3D de densidade.
 - [NRCan Hydraulic / GSI Tellus A9](docs/guides/pt/hydraulic_radiometry.md) · Espectrometria gama aérea, das linhas de voo ao mapa ternário RGBA.
 
-Consulte o [índice de guias ilustrados em português](docs/guides/pt/README.md), o [catálogo de dados de campo](docs/datasets/pt/README.md) e a [preparação dos cadernos Python](notebooks/README.pt.md). Os nove cadernos do Core usam os mesmos arquivos Python nos três idiomas. Para 08 e 09, instale um Core compatível a partir deste código-fonte. Veja também [Python e CLI sem QGIS](docs/guides/pt/headless_python_cli.md).
+Consulte o [índice de guias ilustrados em português](docs/guides/pt/README.md), o [catálogo de dados de campo](docs/datasets/pt/README.md) e a [preparação dos cadernos Python](notebooks/README.pt.md). Os nove cadernos do Core usam os mesmos arquivos Python nos três idiomas. Para executar 08 e 09, instale terraworkbench==1.5.0 com os extras dos notebooks. Veja também [Python e CLI sem QGIS](docs/guides/pt/headless_python_cli.md).
 
 - [01 · Importação e exploração](notebooks/01_import_explore.ipynb)
 - [02 · Controle de qualidade e IGRF](notebooks/02_qc_igrf.ipynb)

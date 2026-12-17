@@ -597,3 +597,28 @@ def test_traverse_support_reduces_known_line_offsets_without_flattening_geology(
     steps[0]["channels"].pop("control")
     with pytest.raises(ValueError, match="control"):
         create_survey_job(store, db, steps)
+
+
+def test_capped_microlevel_preserves_observations_and_records_warning(survey):
+    store, db = survey
+    crs = "EPSG:32632"
+    bindings = dict(x="x", y="y", value="raw")
+    steps = [
+        dict(id="grid", operation="grid", channels=bindings,
+             parameters=dict(crs=crs, cell_size=1., search_radius=2., neighbours=4)),
+        dict(id="micro", operation="microlevel", channels={**bindings, "line": "line"},
+             parameters=dict(crs=crs, grid_step="grid", line_azimuth=55.,
+                             across_wavelength=6., along_wavelength=2.,
+                             maximum_correction=.2, along_smoothing=1., crossover_rms=0.)),
+    ]
+    record, _ = run_survey_job(store, create_survey_job(store, db, steps))
+    step = record["steps"][-1]
+    names = step["channels"]
+    data = read_channels(store, db, ["raw", names["value"], names["removed"]])
+    removed = data[names["removed"]]
+    np.testing.assert_allclose(data[names["value"]], data["raw"] - removed)
+    assert np.max(abs(removed)) <= .2
+    metrics = step["details"]["microlevel"]
+    assert metrics["correction_mean_square"] > 0
+    assert metrics["exceeds_crossover_rms"]
+    assert "crossover" in step["details"]["warning"]

@@ -108,7 +108,7 @@ def layer_heights(layer, crs, fields, *, connect=True):
     z, radar, group, sequence = (fields[name] for name in ("height", "altimeter", "line", "order"))
     snapshot = vector_context(layer, crs, elevation=z, limit=MAX_STATIONS,
                               attribute_fields={name for name in (radar, group, sequence) if name},
-                              allow_missing_z=True)
+                              allow_missing_z=True, fixed_z=np.nan if z is None else None)
     xy, heights, ranges, names, orders, ids, parts = [], [], [], [], [], [], []
     line_geometry = snapshot.geometry == "line"
     for part, (vertices, _, fid) in enumerate(snapshot.records):
@@ -128,17 +128,18 @@ def layer_heights(layer, crs, fields, *, connect=True):
                      names, orders, np.asarray(ids), connect=connect, separate=parts if line_geometry else None)
 
 
-def database_heights(store, database_id, crs, fields, *, connect=True, canceled=None):
+def database_heights(store, database_id, crs, fields, *, connect=True, canceled=None,
+                     limit=MAX_STATIONS, traverses_only=False, host_transform=False):
     """Read only selected database channels, retaining exact versions and source rows."""
-    from pyproj import Transformer
 
     geometry, _ = survey_map_channels(store, database_id)
     database = next(row for row in store.databases() if row["id"] == database_id)
     if not geometry.x or not geometry.y or not geometry.crs:
         raise ValueError("Configure the database X, Y and CRS before building a survey DEM.")
-    if database["rows"] > MAX_STATIONS:
+    if limit is not None and database["rows"] > limit:
         raise ValueError("The survey exceeds 100,000 stations. Filter the input.")
-    keys = (geometry.x, geometry.y, *fields.values())
+    line_type = geometry.line_type if traverses_only else None
+    keys = (geometry.x, geometry.y, line_type, *fields.values())
     names = list(dict.fromkeys(name for name in keys if name))
     versions = {row["name"]: row["version_id"] for row in store.channels(database_id) if row["name"] in names}
     columns = {name: [] for name in names}
@@ -146,9 +147,40 @@ def database_heights(store, database_id, crs, fields, *, connect=True, canceled=
         for name in names:
             columns[name].extend(batch.column(batch.schema.get_field_index(name)).to_pylist())
     x, y = (_numbers(columns[name]) for name in (geometry.x, geometry.y))
-    transform = Transformer.from_crs(geometry.crs, crs, always_xy=True)
-    xy = np.column_stack(transform.transform(x, y))
+    if host_transform:
+        xy = transform_with_osr(x, y, geometry.crs, crs)
+    else:
+        from pyproj import Transformer
+
+        transform = Transformer.from_crs(geometry.crs, crs, always_xy=True)
+        xy = np.column_stack(transform.transform(x, y))
     z, radar, group, sequence = (fields[name] for name in ("height", "altimeter", "line", "order"))
-    return _ordering(xy, _numbers(columns[z]), _numbers(columns[radar]) if radar else None,
-                     columns.get(group, [None] * len(x)), columns.get(sequence, [None] * len(x)),
-                     np.arange(len(x)), connect=connect, database=(store, database_id, versions, len(x)))
+    height = _numbers(columns[z]) if z else np.full(len(x), np.nan)
+    names = np.asarray(columns.get(group, [None] * len(x)), dtype=object)
+    if line_type:
+        from ..terraworkbench_core.survey_map import _line_kind
+
+        names[np.array([_line_kind(value) in {"tie", "other"} for value in columns[line_type]])] = None
+    return _ordering(xy, height, _numbers(columns[radar]) if radar else None,
+                     names, columns.get(sequence, [None] * len(x)), np.arange(len(x)),
+                     connect=connect, database=(store, database_id, versions, len(x)))
+
+
+def transform_with_osr(x, y, source, target):
+    """Use the host PROJ library with traditional XY ordering in QGIS tasks."""
+    from osgeo import osr
+
+    references = []
+    for definition in (source, target):
+        reference = osr.SpatialReference()
+        if reference.SetFromUserInput(definition) != 0:
+            raise ValueError("Invalid survey CRS.")
+        reference.SetAxisMappingStrategy(osr.OAMS_TRADITIONAL_GIS_ORDER)
+        references.append(reference)
+    xy = np.column_stack((x, y))
+    if not references[0].IsSame(references[1]):
+        transform = osr.CoordinateTransformation(*references)
+        finite = np.isfinite(xy).all(axis=1)
+        if finite.any():
+            xy[finite] = np.asarray(transform.TransformPoints(xy[finite]))[:, :2]
+    return xy

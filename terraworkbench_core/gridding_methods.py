@@ -718,17 +718,50 @@ def _collapse_profile(abscissa, values):
     return x[starts], z
 
 
+def _join_flight_segments(offsets, profiles, slopes, spacing, check_cancel):
+    """Merge nearly collinear segments while retaining gaps in their support."""
+    active = np.flatnonzero(np.isfinite(offsets).any(axis=1))
+    centers = np.full(len(offsets), np.nan)
+    centers[active] = np.nanmedian(offsets[active], axis=1)
+    order = active[np.argsort(centers[active], kind="stable")]
+    gaps = np.diff(centers[order])
+    separated = gaps[gaps > .08 * spacing]
+    nominal = np.median(separated) if len(separated) else spacing
+    groups = []
+    for row in order:
+        if not groups or centers[row] - np.mean(centers[groups[-1]]) >= .4 * nominal:
+            groups.append([])
+        groups[-1].append(row)
+
+    def merge(array):
+        if array is None:
+            return None
+        for group in groups:
+            check_cancel()
+            if len(group) > 1:
+                data = array[group]
+                count = np.isfinite(data).sum(axis=0)
+                array[group[0]] = np.divide(np.nansum(data, axis=0), count,
+                                           out=np.full(data.shape[1], np.nan), where=count != 0)
+        return array[[group[0] for group in groups]]
+
+    return merge(offsets), merge(profiles), merge(slopes), .02 * nominal
+
+
 class BidirectionalGridder:
     """Grid approximately parallel profiles in two passes on a flight-aligned grid.
 
     Linear interpolation follows each flight's projected track. Cross-track
-    interpolation is linear or shape-preserving cubic (PCHIP). The resulting
-    aligned grid is sampled bilinearly at the requested output centers.
+    interpolation is linear, shape-preserving cubic (PCHIP), or natural cubic.
+    A working_factor of 2 to 4 subdivides each output cell and uses cubic
+    resampling. Use factor 1 for the historical output-cell lattice and
+    bilinear resampling. The optional line azimuth is clockwise from north.
     """
 
     def __init__(self, coordinates, values, line_ids, *, trend=False,
                  cross_method="linear", blanking_distance=0., max_line_gap=0.,
-                 max_sample_gap=0., transverse_gradient=None):
+                 max_sample_gap=0., transverse_gradient=None, working_factor=None,
+                 line_azimuth=None):
         """Configure flight profiles, cross-line interpolation and support limits."""
         xy = np.asarray(coordinates, dtype=float)
         z = np.asarray(values, dtype=float)
@@ -739,18 +772,31 @@ class BidirectionalGridder:
         gradient = None
         if transverse_gradient is not None:
             gradient = np.asarray(transverse_gradient, dtype=float)
-            if gradient.shape != z.shape or cross_method != "pchip":
-                raise ValueError("Measured transverse gradient requires one value per point and PCHIP.")
+            if gradient.shape != z.shape or cross_method not in ("pchip", "cubic"):
+                raise ValueError("Measured transverse gradient requires one value per point and cubic interpolation.")
             gradient = gradient[valid]
         if not valid.all():
             xy, z, labels = xy[valid], z[valid], labels[valid]
-        if cross_method not in ("linear", "pchip"):
-            raise ValueError("Cross-line interpolation must be linear or pchip.")
+        if cross_method not in ("linear", "pchip", "cubic"):
+            raise ValueError("Cross-line interpolation must be linear, pchip or cubic.")
+        if working_factor is None:
+            working_factor = 4 if cross_method == "cubic" else 1
+        if isinstance(working_factor, bool) or working_factor not in (1, 2, 3, 4):
+            raise ValueError("Working factor must be an integer from 1 to 4.")
         limits = [blanking_distance, max_line_gap, max_sample_gap]
         if not np.isfinite(limits).all() or min(limits) < 0.:
             raise ValueError("Distance controls must be finite and non-negative.")
         self.groups = _line_groups(labels)
         self.frame = _flight_frame(xy, self.groups)
+        if line_azimuth is not None:
+            if not np.isfinite(line_azimuth):
+                raise ValueError("Flight-line azimuth must be finite.")
+            angle = np.deg2rad(line_azimuth)
+            along = np.array([np.sin(angle), np.cos(angle)])
+            if abs(along @ self.frame[:, 0]) < np.cos(np.deg2rad(20)):
+                raise ValueError("The given azimuth is not parallel to the selected flight lines.")
+            self.frame = np.column_stack((along, [along[1], -along[0]]))
+        self.working_factor = int(working_factor)
         self.origin = xy.mean(axis=0)
         self.points, self.values = xy, z
         self.line_spacing = _line_spacing(xy, self.groups, self.frame)
@@ -767,6 +813,8 @@ class BidirectionalGridder:
         """Return rows by ascending y and columns by ascending x, with NaN gaps."""
         self.transverse_gradient_sign = None
         self.transverse_gradient_scale = None
+        if canceled and canceled():
+            raise InterruptedError("Processing canceled.")
         base = self._grid(x_axis, y_axis, None, canceled, boundary)
         if self.transverse_gradient is None:
             return base
@@ -809,8 +857,8 @@ class BidirectionalGridder:
         return self._grid(x_axis, y_axis, gradient * self.transverse_gradient_sign, canceled, boundary)
 
     def _grid(self, x_axis, y_axis, gradient, canceled, boundary):
-        from scipy.interpolate import CubicHermiteSpline, PchipInterpolator
-        from scipy.ndimage import map_coordinates
+        from scipy.interpolate import CubicHermiteSpline, CubicSpline, PchipInterpolator
+        from scipy.ndimage import distance_transform_edt, map_coordinates, spline_filter
 
         x_axis, y_axis = np.asarray(x_axis, dtype=float), np.asarray(y_axis, dtype=float)
         if any(axis.ndim != 1 or len(axis) < 2 or not np.isfinite(axis).all()
@@ -822,10 +870,20 @@ class BidirectionalGridder:
             raise ValueError("Bidirectional gridding requires uniform square cells.")
         corners = np.array([[x, y] for x in x_axis[[0, -1]] for y in y_axis[[0, -1]]])
         flight_corners = (corners-self.origin) @ self.frame
-        start = flight_corners.min(axis=0)
-        sizes = np.ceil((flight_corners.max(axis=0)-start)/step).astype(int)+1
-        if np.prod(sizes, dtype=float) > 10_000_000 or sizes[0]*len(self.groups) > 10_000_000:
-            raise ValueError("Bidirectional working grid is too large; increase cell size.")
+        cell = step
+        fine = self.working_factor > 1
+        step = cell / self.working_factor
+        start, end = flight_corners.min(axis=0), flight_corners.max(axis=0)
+        if fine:
+            projected = (self.points - self.origin) @ self.frame
+            anchor = projected.min(axis=0)
+            start = anchor + np.maximum(0, np.floor((start - anchor) / step) - 8) * step
+            end = np.minimum(end + 8 * step, projected.max(axis=0))
+        spans = np.maximum(1, np.ceil((end-start)/step)) + 1
+        if (np.prod(spans) > 10_000_000 or spans[0]*len(self.groups) > 10_000_000
+                or len(x_axis)*len(y_axis) > 10_000_000):
+            raise ValueError("Bidirectional working grid is too large; increase cell size or lower the working factor.")
+        sizes = spans.astype(int)
         u, v = (start[i]+step*np.arange(sizes[i]) for i in range(2))
         def check_cancel():
             if canceled and canceled():
@@ -870,6 +928,20 @@ class BidirectionalGridder:
                 averaged = np.divide(total, number, out=np.full(len(axis), np.nan), where=number > 0)
                 slopes[i, supported] = np.interp(u[supported], axis, averaged)
 
+        if fine:
+            offsets, profiles, slopes, minimum_separation = _join_flight_segments(
+                offsets, profiles, slopes, self.line_spacing, check_cancel,
+            )
+        if fine:
+            if not len(offsets):
+                return np.full((len(y_axis), len(x_axis)), np.nan)
+            # Anchor cross-track samples to the first supported profile position.
+            # Retain the output window and its interpolation halo.
+            edge = np.nanmin(offsets)
+            start[1] = edge + max(0, np.floor((start[1] - edge) / step)) * step
+            sizes[1] = max(2, int(np.ceil((end[1] - start[1]) / step)) + 1)
+            v = start[1] + step * np.arange(sizes[1])
+        minimum_knots = 3 if fine and self.cross_method == "cubic" and len(offsets) > 2 else 2
         aligned = np.full((len(v), len(u)), np.nan)
         for i, column in enumerate(profiles.T):
             check_cancel()
@@ -880,9 +952,14 @@ class BidirectionalGridder:
             measured = None
             if slopes is not None:
                 _, measured = _collapse_profile(offsets[valid, i], slopes[valid, i])
+            if fine:
+                distinct = np.r_[True, np.diff(axis) > minimum_separation]
+                axis, z = axis[distinct], z[distinct]
+                if measured is not None:
+                    measured = measured[distinct]
             splits = np.flatnonzero(np.diff(axis) > self.max_line_gap)+1 if self.max_line_gap else []
             for indices in np.split(np.arange(len(axis)), splits):
-                if len(indices) < 2:
+                if len(indices) < minimum_knots:
                     continue
                 x = axis[indices]
                 targets = (v >= x[0]-epsilon) & (v <= x[-1]+epsilon)
@@ -890,32 +967,46 @@ class BidirectionalGridder:
                 if self.cross_method == "linear":
                     aligned[targets, i] = np.interp(query, x, z[indices])
                     continue
-                pchip = PchipInterpolator(x, z[indices])
+                spline = (CubicSpline(x, z[indices], bc_type="natural")
+                          if self.cross_method == "cubic" else PchipInterpolator(x, z[indices]))
                 if measured is not None:
-                    default = pchip.derivative()(x)
+                    default = spline.derivative()(x)
                     supplied = measured[indices]
                     derivative = np.where(np.isfinite(supplied), .75 * default + .25 * supplied, default)
-                    pchip = CubicHermiteSpline(x, z[indices], derivative)
-                aligned[targets, i] = pchip(query)
+                    spline = CubicHermiteSpline(x, z[indices], derivative)
+                aligned[targets, i] = spline(query)
 
         # Use a support raster to avoid interpolating across the footprint edge.
         supported = np.isfinite(aligned)
-        aligned[~supported] = 0.
-        result = np.empty((len(y_axis), len(x_axis)))
+        result = np.full((len(y_axis), len(x_axis)), np.nan)
+        if fine:
+            if not supported.any():
+                return result
+            check_cancel()
+            if not supported.all():
+                nearest = distance_transform_edt(~supported, return_distances=False, return_indices=True)
+                aligned = aligned[tuple(nearest)]
+                del nearest
+            check_cancel()
+            spline_filter(aligned, order=3, output=aligned)
+        else:
+            aligned[~supported] = 0.
         for start_index in range(0, result.size, 65536):
             check_cancel()
             block = slice(start_index, start_index+65536)
             rows, cols = np.divmod(np.arange(start_index, min(start_index+65536, result.size)), len(x_axis))
             points = np.column_stack((x_axis[cols], y_axis[rows]))-self.origin
-            indices = np.clip(((points @ self.frame-start)/step).T, 0, (sizes-1)[:, None])
+            indices = ((points @ self.frame-start)/step).T
+            if not fine:
+                indices = np.clip(indices, 0, (sizes-1)[:, None])
             coordinates = indices[::-1]
-            data = map_coordinates(aligned, coordinates, order=1, prefilter=False)
+            data = map_coordinates(aligned, coordinates, order=3 if fine else 1, prefilter=False)
             weight = map_coordinates(supported, coordinates, order=1, prefilter=False, output=float)
             if self.trend:
                 data += plane[0]+points @ plane[1:]/scale
             result.flat[block] = np.where(weight >= 1.-1e-8, data, np.nan)
         _blank_grid(result, x_axis, y_axis, self.points, self.blanking_distance,
-                    "euclidean", step, boundary, canceled)
+                    "euclidean", cell, boundary, canceled)
         return result
 
 

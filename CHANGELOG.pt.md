@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 1.5.0 — 2026-12-17
+
+Processa levantamentos magnéticos a partir de canais brutos e acrescenta interpolação cúbica ao longo das linhas de voo, micronivelamento com limite, verificações de grade, avisos do levantamento e cadeias guiadas.
+[Notas de versão](docs/releases/pt/1.5.0.md)
+
 ## 1.4.4 — 2026-12-14
 
 O registro da referência de ferramentas foi atualizado no QGIS após a correção da base de conhecimento, e todas as verificações públicas passam.

@@ -7,6 +7,7 @@ image-generation service. The numerical figures declare their limited scope.
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 import sys
 
@@ -117,6 +118,21 @@ def localize_figure(figure, locale):
         artist.set_text(translated(artist.get_text(), locale))
 
 
+def arrow(*points):
+    """Draw a polyline with a polygon head; QtSvg in Qt 5 ignores SVG markers."""
+    (x1, y1), (x2, y2) = points[-2:]
+    length = math.hypot(x2 - x1, y2 - y1)
+    ux, uy = (x2 - x1) / length, (y2 - y1) / length
+    base_x, base_y = x2 - 15 * ux, y2 - 15 * uy
+    line = " L".join(f"{x},{y}" for x, y in (*points[:-1], (round(base_x, 1), round(base_y, 1))))
+    head = " ".join(
+        f"{x:.1f},{y:.1f}"
+        for x, y in ((x2, y2), (base_x - 7 * uy, base_y + 7 * ux), (base_x + 7 * uy, base_y - 7 * ux))
+    )
+    return [f'<path d="M{line}" stroke="#31556c" stroke-width="2.5" fill="none"/>',
+            f'<polygon points="{head}" fill="#31556c"/>']
+
+
 def diagram(path, boxes, edges, title, locale="es"):
     title = translated(title, locale)
     boxes = [
@@ -135,16 +151,13 @@ def diagram(path, boxes, edges, title, locale="es"):
     parts = [
         '<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="430" viewBox="0 0 1120 430">',
         '<rect width="1120" height="430" fill="white"/>',
-        '<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8" fill="#31556c"/></marker></defs>',
         '<g font-family="Arial, sans-serif" fill="#17394c">',
         '<text x="35" y="40" font-size="23" font-weight="bold">'
         + escape(title)
         + "</text>",
     ]
     for x1, y1, x2, y2 in edges:
-        parts.append(
-            f'<path d="M{x1},{y1} L{x2},{y2}" stroke="#31556c" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>'
-        )
+        parts += arrow((x1, y1), (x2, y2))
     for x, y, w, h, heading, lines in boxes:
         parts += [
             f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="#eef5f8" stroke="#7194a8"/>',
@@ -177,7 +190,6 @@ def compact_architecture(output, locale):
     ]
     parts = ['<svg xmlns="http://www.w3.org/2000/svg" width="680" height="1050" viewBox="0 0 680 1050">',
              '<rect width="680" height="1050" fill="white"/>',
-             '<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8" fill="#31556c"/></marker></defs>',
              '<g font-family="Arial, sans-serif" fill="#17394c">',
              '<text x="20" y="38" font-size="20" font-weight="bold">' + escape(translated("Una implementación científica, varios puntos de entrada", locale)) + '</text>']
     for index, (heading, lines) in enumerate(cards):
@@ -187,8 +199,8 @@ def compact_architecture(output, locale):
         for number, line in enumerate(lines):
             parts.append(f'<text x="40" y="{y+65+number*23}" font-size="16">{escape(translated(line, locale))}</text>')
         if index < 3:
-            parts.append(f'<path d="M320,{y+150} L320,{y+185}" stroke="#31556c" stroke-width="2.5" marker-end="url(#a)"/>')
-    parts.append('<path d="M620,530 L650,530 L650,910 L625,910" stroke="#31556c" stroke-width="2.5" fill="none" marker-end="url(#a)"/>')
+            parts += arrow((320, y + 150), (320, y + 187))
+    parts += arrow((620, 530), (655, 530), (655, 910), (622, 910))
     parts.append('<text x="20" y="1030" font-size="15">'+escape(translated("Esquema conceptual del manual; sin datos de campo.",locale))+'</text></g></svg>')
     (Path(output) / "arquitectura_compacta.svg").write_text("\n".join(parts)+"\n", encoding="utf-8")
 

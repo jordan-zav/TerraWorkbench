@@ -1,5 +1,7 @@
 # Connected gravity in QGIS
 
+![Gravity workflow from relative readings or absolute gravity through Bouguer reduction, inversion and maps](../images/en-workflow-gravity.svg)
+
 The Bouguer and residual isostatic anomaly presets use **blue_white_red** and mGal. Bouguer uses the 2nd and 98th percentiles as its automatic limits. The residual isostatic anomaly preset expands its percentile limits symmetrically about zero. These defaults apply without an overriding GeoRamp recipe or explicit limits. **isobouguer** is an alias of **isostasy**. The gravity preset titles are **Bouguer anomaly** and **Residual isostatic anomaly**. The **free_air** preset shares the Bouguer ramp and limits and uses the title **Free-air anomaly**.
 
 ## Download the data and start
@@ -19,6 +21,16 @@ Download the bundled [synthetic CSV](../../../sample_data/synthetic/gravity_work
 Open **Raster → TerraWorkbench → Survey databases**, create a survey project, and choose **Database → Import → Text, CSV, XYZ or TSV**. After import, open **Tools → Connected survey job**. Check the review box and click **OK** for each screen, then **Run reviewed chain**. The screenshots use named steps. In a new job, select the corresponding result in the previous-step list, which can show IDs such as step1. The job registers immutable channel versions and adds its grids as QGIS layers.
 
 The screenshots show the interface used for the example. Follow the control names and layer names in this text.
+
+## Use the guided chain
+
+In the connected survey job, select **Gravimetry** and click **Add guided chain…**. Choose relative meter readings or absolute gravity. Select moving lines if applicable and provide a compatible DEM to include complete Bouguer. Review the Bouguer density in each correction form. The guided regional and residual use complementary Gaussian filters with a shared input grid and cutoff.
+
+The checklist shows the order and purpose of each step. Steps with missing inputs or prerequisites stay unchecked and show what is needed. Click **Review selected steps** and verify the proposed channels and parameters. Each form shows the step number and requires confirmation before **Accept step**. **Skip** recalculates the proposals for the remaining steps. **Stop** lets you keep the accepted steps or discard the additions from this guide. Save and run the reviewed recipe from the connected job.
+
+![Ordered checklist in the gravity example](../images/guided-en-list.png)
+
+![Reviewing an individual step in the gravity example](../images/guided-en-step.png)
 
 ## 1. Import the CSV
 
@@ -317,7 +329,7 @@ If the edges dominate, review support, gaps and short-wavelength noise before in
 
 Select the published anomaly as the input raster in **TerraWorkbench Workflow**. The stack applies successive filters to the preceding result. To obtain four independent products, run each filter from the same input raster in a separate stack execution. In a connected job, set each filter's support to the same microleveled grid step.
 
-The TerraWorkbench Workflow names products **base > filter > filter**, using short operator names in execution order. For example, a grid named RMI produces **RMI > RTP > TDR**. Renaming an intermediate grid makes that name the base for the next filters. Open **TerraWorkbench → View processing history** from the raster layer menu to check inputs, parameters and warnings.
+The TerraWorkbench Workflow names products **base > filter > filter**, using short operator names in execution order. For example, a grid named RMI produces **RMI > RTP > Tilt angle**. Renaming an intermediate grid makes that name the base for the next filters. Open **TerraWorkbench → View processing history** from the raster layer menu to check inputs, parameters and warnings.
 
 ## Public example with absolute gravity
 

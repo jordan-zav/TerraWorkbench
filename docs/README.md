@@ -13,6 +13,7 @@ Standalone Desktop installation (local build, without QGIS): [English](../deskto
 | Airborne, ground and coastal gravity / Gravimetría aérea, terrestre y costera / Gravimetria aérea, terrestre e costeira | [Gravity](guides/en/gravity_workflow.md) | [Gravimetría](guides/es/gravity_workflow.md) | [Gravimetria](guides/pt/gravity_workflow.md) |
 | Airborne radiometry / Radiometría aérea / Radiometria aérea | [Radiometry](guides/en/radiometry_workflow.md) | [Radiometría](guides/es/radiometry_workflow.md) | [Radiometria](guides/pt/radiometry_workflow.md) |
 | Airborne magnetics / Magnetometría aérea / Magnetometria aérea | [Search Phase III / Kemess](guides/en/search_iii_kemess.md) | [Search Phase III / Kemess](guides/es/search_iii_kemess.md) | [Search Phase III / Kemess](guides/pt/search_iii_kemess.md) |
+| Low-latitude airborne magnetics | [Bolivian Altiplano](guides/en/altiplano_low_latitude.md) | [Altiplano boliviano](guides/es/altiplano_low_latitude.md) | [Altiplano boliviano](guides/pt/altiplano_low_latitude.md) |
 | Ground gravity and 3D inversion / Gravimetría terrestre e inversión 3D / Gravimetria terrestre e inversão 3D | [Carson Sink CG-5 / USGS 3DEP](guides/en/carson_sink_gravity.md) | [Carson Sink CG-5 / USGS 3DEP](guides/es/carson_sink_gravity.md) | [Carson Sink CG-5 / USGS 3DEP](guides/pt/carson_sink_gravity.md) |
 | Airborne gamma-ray spectrometry and RGBA ternary / Espectrometría gamma aérea y ternario RGBA / Espectrometria gama aérea e ternário RGBA | [NRCan Hydraulic / GSI Tellus A9](guides/en/hydraulic_radiometry.md) | [NRCan Hydraulic / GSI Tellus A9](guides/es/hydraulic_radiometry.md) | [NRCan Hydraulic / GSI Tellus A9](guides/pt/hydraulic_radiometry.md) |
 | Python and CLI without QGIS / Python y CLI sin QGIS / Python e CLI sem QGIS | [Headless workflows](guides/en/headless_python_cli.md) | [Flujos sin QGIS](guides/es/headless_python_cli.md) | [Fluxos sem QGIS](guides/pt/headless_python_cli.md) |
@@ -37,6 +38,7 @@ Documentation is separated by purpose:
 - [Validation](validation/README.md): reports and machine-readable public summaries and permitted campaign records.
 - [Public benchmark datasets](datasets/en/README.md) / Datos públicos de referencia / Dados públicos de referência
   - [Search Phase III / Kemess](datasets/en/search_phase_iii.md)
+  - [NOAA NCEI 0530-004 (Bolivian Altiplano)](datasets/en/noaa_bolivian_altiplano.md)
   - [Carson Sink CG-5 / USGS 3DEP](datasets/en/usgs_carson_sink.md)
   - [NRCan Hydraulic](datasets/en/nrcan_hydraulic.md)
   - [GSI Tellus A9](datasets/en/gsi_tellus_a9.md)

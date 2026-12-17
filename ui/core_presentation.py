@@ -7,6 +7,7 @@ from .knowledge_content import chapter_text, chapter_html
 from .sheet_north import north_parameters, sheet_presentation_parameters
 
 DOMAIN_TITLES = {
+    "wavenumber": ("Wavenumber", "Número de onda", "Número de onda"),
     "space/model-parameter": (
         "Space / model parameters",
         "Espacio / parámetros del modelo",
@@ -95,6 +96,11 @@ def domain_label(domain):
 
 # Titles are authored, not inferred by replacing pieces of API identifiers.
 OPERATION_TITLES = {
+    "potential.prepared_gradient": (
+        "Tilt angle and total gradient amplitude with FFT preparation",
+        "Ángulo Tilt y amplitud del gradiente total con preparación FFT",
+        "Ângulo Tilt e amplitude do gradiente total com preparação FFT",
+    ),
     "potential.profile_forward": (
         "2D GRAV–MAG profile modelling",
         "Modelado de perfiles GRAV–MAG 2D",

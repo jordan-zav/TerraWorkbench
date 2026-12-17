@@ -35,7 +35,7 @@ class Provider(QgsProcessingProvider):
 
 
 def main():
-    app = QgsApplication([], False)
+    app = QgsApplication([], True)
     with qgis_smoke_application(app):
         exercise(app)
     print("PASS: qgis_gridding_methods_smoke", flush=True)
@@ -125,8 +125,10 @@ def exercise(app):
             SurveyPointGriddingAlgorithm.ALLOW_LARGE_GRID, False
         )
         dialog.close()
+        dialog.deleteLater()
+        app.processEvents()
 
-        print("OK: default node limit, explicit opt-in and one-time dialog retry")
+        print("OK: default node limit, explicit opt-in and one-time dialog retry", flush=True)
         expanded = str(Path(folder)/'expanded.tif')
         processing.run('testgridding:sinc_interpolation', {
             'INPUT': path, 'FACTOR_X': 2, 'FACTOR_Y': 3, 'OUTPUT': expanded})
@@ -158,7 +160,7 @@ def exercise(app):
         assert raster[15, 15] == nodata
         assert raster[30, 0] == 10.
         ds = None
-    print('OK: TPS, minimum curvature, sinc, bidirectional flight spacing, polygon mask and CRS')
+    print('OK: TPS, minimum curvature, sinc, bidirectional flight spacing, polygon mask and CRS', flush=True)
 
 
 if __name__ == "__main__":

@@ -39,7 +39,11 @@ class OrientedGrid:
 
 
 def _physical_source(layer):
-    source = layer.source().split("|", 1)[0]
+    return _physical_source_path(layer.source())
+
+
+def _physical_source_path(uri):
+    source = uri.split("|", 1)[0]
     if not source or not (os.path.exists(source) or (source.startswith('/vsimem/tw-') and gdal.VSIStatL(source))):
         raise QgsProcessingException(
             "The input raster must be backed by a local file. Save temporary or "
@@ -61,6 +65,11 @@ def read_raster_source(source, band_number):
     dataset = gdal.Open(source, gdal.GA_ReadOnly)
     if dataset is None:
         raise QgsProcessingException("GDAL could not open the input raster.")
+    return _read_raster_band(source, dataset, band_number)
+
+
+def _read_raster_band(source, dataset, band_number):
+    """Read values and metadata from an already opened GDAL dataset."""
     if band_number < 1 or band_number > dataset.RasterCount:
         raise QgsProcessingException("The selected raster band does not exist.")
 
@@ -79,7 +88,6 @@ def read_raster_source(source, band_number):
         unit=band.GetUnitType() or dataset.GetMetadataItem("TW_UNIT") or "",
         provenance=read_raster_history(source, dataset),
     )
-    dataset = None
     return grid
 
 

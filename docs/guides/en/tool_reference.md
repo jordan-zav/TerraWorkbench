@@ -4,9 +4,9 @@ Follow the numbered stages. Quality checks may require returning to acquisition 
 
 [Guides](README.md) · [EN](../en/tool_reference.md) · [ES](../es/tool_reference.md) · [PT](../pt/tool_reference.md)
 
-![Tool reference by workflow stage](../images/workflow_stages.svg)
+![Tool reference by workflow stage](../images/en-workflow-overview.svg)
 
-149 registered tools; 55 are also available in TerraWorkbench Workflow. Each filter has one entry with both access paths.
+152 registered tools; 55 are also available in TerraWorkbench Workflow. Each filter has one entry with both access paths.
 
 ## 1. Import and organize
 
@@ -50,7 +50,7 @@ Publishes a derived database containing rows inside or on the boundary of a vali
 
 ### Combine channels
 
-Combines explicitly bound channel versions with a restricted formula inside the connected job.
+Combines explicitly bound channel versions with a restricted formula inside the connected job. Subtracting a base channel warns about a relocated station and offers one reference per station.
 
 | Field | Details |
 |---|---|
@@ -71,6 +71,18 @@ Executes a reviewed workspace recipe with pinned channel versions and explicit r
 | Outputs | Recorded job, provenance, new channel versions and any grid/model artifacts requested by the recipe. |
 | When to use | After reviewing roles, parameters and input versions in the workspace editor, run the chain before accepting its derived channels. |
 | Risk or common error | A recipe reproduces its declared inputs; it cannot repair incorrect roles, units or calibration choices made during review. |
+
+### Graph editor…
+
+Opens the visual editor for connecting Core operations and running portable JSON recipes.
+
+| Field | Details |
+|---|---|
+| Location | Raster > TerraWorkbench > Graph editor… |
+| Inputs | Linked QGIS raster bands, survey channel versions, optional NPZ arrays and operation parameters. |
+| Outputs | Workflow manifests and results, a snapshot of linked inputs, and optional GeoTIFF layers. |
+| When to use | Use to chain Core operations and inspect their intermediate outputs. |
+| Risk or common error | Check input units and NoData, and verify the spatial meaning of grids before loading them as map layers. |
 
 ### Join adjacent lines…
 
@@ -352,6 +364,18 @@ Computes exact per-line counts, missing values, extrema, mean and population sta
 | When to use | After import or correction, compare line distributions before choosing outlier or leveling thresholds. |
 | Risk or common error | Grouping follows exact line ID rather than contiguous runs; population standard deviation is not uncertainty of the mean. |
 
+### Survey QC
+
+Measures spacing relative to clearance, terrain alignment by direction and opposite-direction differences by sector. Also evaluates withheld lines, differences on a common grid and a flight-aligned review.
+
+| Field | Details |
+|---|---|
+| Location | Connected survey job or guided chain > Survey QC. Survey DEM and Copernicus check. |
+| Inputs | Ordered traverses in a projected metre CRS, confirmed radar/laser or declared elevation model as applicable, and selected magnetic channels in nT. Grid checks use declared JSON settings and optionally NPZ arrays or local GeoTIFFs. |
+| Outputs | Inline and saved diagnostics with measured scales and missing inputs, plus an optional station ratio map. Grid checks add shared-support residuals, difference and disagreement maps, and three aligned review panels. |
+| When to use | Review acquisition and compare stages before choosing a processing action. |
+| Risk or common error | Confirm that radar/laser measures ground clearance. Terrain fitting can be inconclusive. |
+
 ## 3. Corrections: diurnal, IGRF, lag and height
 
 ![Corrections: diurnal, IGRF, lag and height](../images/en-stage-03.png)
@@ -590,7 +614,7 @@ Applies accepted immutable UAV compensation models separately to each sensor/dat
 | Location | Tools > Connected survey job… > Apply UAV sensor models |
 | Inputs | Versioned total/vector magnetic channels, time, sensor/date assignments and accepted compensation model references. |
 | Outputs | Compensated field and removed-interference channels (nT), with model provenance. |
-| When to use | After sensor/date mapping and independent model calibration, compensate aircraft interference before gradient calculation or leveling. |
+| When to use | After mapping sensor and date and fitting a model from a calibration flight, or from production lines when no such flight exists, compensate aircraft interference before gradients or leveling. |
 | Risk or common error | A model calibrated for one sensor/date is not transferable by name alone; unsupported groups must not inherit another sensor’s coefficients. |
 
 ### Atmospheric radon
@@ -612,10 +636,10 @@ Applies the recipe’s reviewed base, signed-lag, heading and Hampel corrections
 | Field | Details |
 |---|---|
 | Location | Tools > Connected survey job… > Base, lag and heading |
-| Inputs | Field (nT), time (s), line IDs, base/reference channels and reviewed calibration settings. |
+| Inputs | Field (nT), time (s), line IDs, base/reference channels, a known lag with its supporting test, and reviewed calibration settings. |
 | Outputs | Corrected field and lag/despike/base/heading/total correction channels (nT). |
 | When to use | After normalized-clock and calibration review, correct the magnetic channel before IGRF removal or leveling as configured. |
-| Risk or common error | Nonzero lag/heading require reviewed calibration or an explicit scenario; a visually improved result does not validate those coefficients. |
+| Risk or common error | A known lag applies to every row of the step. Nonzero heading requires a reviewed calibration. A visually improved result does not validate those coefficients. A base that moved by less than 100 nT raises no warning. |
 
 ### Bouguer slab correction (Bullard A)
 
@@ -823,6 +847,18 @@ Evaluates IGRF by survey date at each valid row position/height and subtracts ma
 | When to use | After clock/date and altitude review, form the magnetic anomaly before recipe leveling and gridding. |
 | Risk or common error | A fixed date can misrepresent multi-date surveys; the recipe’s height reference must match IGRF input assumptions. |
 
+### Remove sensor spikes
+
+Detects short instrument spikes with the fourth difference. A second sensor on the same platform cancels most geology and guides the repair.
+
+| Field | Details |
+|---|---|
+| Location | Tools > Connected survey job… > Remove sensor spikes |
+| Inputs | Raw field (nT), optional second sensor (nT), time (s), line IDs, smallest fourth difference (nT), ratio to the local level, longest event (samples) and clock gap (s). |
+| Outputs | Cleaned field and removed component (nT), and flags: 1 repaired, 2 review. |
+| When to use | After flight QC and before compensation, once per sensor on the raw channel. |
+| Risk or common error | With a single sensor, sharp shallow anomalies resemble spikes. Level shifts, long events and line ends keep their values and need review in the profile. |
+
 ### STP height and attenuation
 
 Uses equivalent STP clearance for exponential normalization to the calibration reference.
@@ -877,7 +913,7 @@ Finds traverse/tie intersections, interpolates observations at each crossover, r
 
 ### Directional microleveling
 
-Estimates Minty-style corrugation that is short across flight lines and long along them, then subtracts that directional component.
+In a connected survey job, review maximum correction in field units and the Gaussian smoothing width at half maximum along each flight line. The automatic cap uses the 75th percentile of absolute per-line median corrugations, bounded by the accepted crossover RMS when available. The proposed smoothing width is twice the traverse spacing, with 500 m as a fallback. The standalone raster tool uses the 75th percentile of absolute raster corrugation and takes an optional crossover RMS. Review the percentage clipped before smoothing, the mean-square energy removed in squared field units and any warning that peak correction exceeds the crossover RMS.
 
 | Field | Details |
 |---|---|
@@ -889,25 +925,25 @@ Estimates Minty-style corrugation that is short across flight lines and long alo
 
 ### Directional microleveling
 
-Removes directional corrugation from an upstream recipe grid and subtracts the sampled correction from original point values.
+Removes directional corrugation from an upstream recipe grid and subtracts the sampled correction from original point values. In a connected survey job, review maximum correction in field units and the Gaussian smoothing width at half maximum along each flight line. The automatic cap uses the 75th percentile of absolute per-line median corrugations, bounded by the accepted crossover RMS when available. The proposed smoothing width is twice the traverse spacing, with 500 m as a fallback. The standalone raster tool uses the 75th percentile of absolute raster corrugation and takes an optional crossover RMS. Review the percentage clipped before smoothing, the mean-square energy removed in squared field units and any warning that peak correction exceeds the crossover RMS.
 
 | Field | Details |
 |---|---|
 | Location | Tools > Connected survey job… > Directional microleveling |
 | Inputs | Upstream magnetic grid (nT), x/y (m), flight azimuth and directional wavelength settings. |
-| Outputs | Microleveled grid artifact; aligned value and removed-component channels (nT). |
+| Outputs | Microleveled grid artifact; aligned value and removed-component channels (nT). Compare correction RMS with crossover RMS and P95–P05 field amplitude. |
 | When to use | After accepted-control leveling and preliminary recipe gridding, remove residual stripes before final magnetic filters. |
 | Risk or common error | A small row residual does not prove safe microleveling; inspect the removed grid for flight-parallel geology. |
 
 ### Level accepted controls
 
-Solves robust constant line corrections from measured crossovers with explicitly accepted control lines in the recipe. An optional positive weight penalizes offset jumps between adjacent, overlapping flights.
+Robust constant offsets, with optional variable magnetic leveling weighted by crossover uncertainty and validated on whole controls.
 
 | Field | Details |
 |---|---|
 | Location | Tools > Connected survey job… > Level accepted controls |
-| Inputs | Corrected field (nT), metric x/y, line IDs, accepted-control flag and outlier threshold. |
-| Outputs | Leveled value and correction channels (nT), crossover statistics and accepted-control record. |
+| Inputs | Corrected field in nT, projected coordinates in metres, flight IDs and accepted-control mask. Variable mode also needs common-datum observation elevation in metres. |
+| Outputs | Leveled field and point correction, reliable crossings, uncertainty, maximum correction and validation decision. The crossover table includes local gradient, height difference and survey-relative review criteria. |
 | When to use | After magnetic corrections and explicit control acceptance, reduce crossover misties before connected gridding. |
 | Risk or common error | Unconstrained rows are null rather than implicitly zero; inferred navigation segments do not constitute accepted control lines. |
 
@@ -917,7 +953,7 @@ Solves robust constant line corrections from measured crossovers with explicitly
 
 ### Grid survey points to GeoTIFF
 
-Interpolates survey-point values to a regular projected GeoTIFF using the selected method, spacing, coverage and gap rules. To test the measured gradient, choose Measured transverse gradient (25% blend) and select transgrad in nT/m. Its sign is aligned against the field in the survey grid. Absent gradient values use the PCHIP slope at those positions.
+Bidirectional gridding interpolates linearly along each flight profile. Natural cubic is the default across profiles for new bidirectional runs, with four working intervals per output cell and cubic resampling to the projected axes. It joins nearly collinear flight segments, while the gap limits and the coverage mask still govern support. Choose linear or PCHIP and one subdivision when replaying the corresponding historical settings. Leave the flight azimuth estimated or enter a surveyed grid azimuth. Optional detrending fits a plane, interpolates residuals and restores the plane.
 
 | Field | Details |
 |---|---|
@@ -929,7 +965,7 @@ Interpolates survey-point values to a regular projected GeoTIFF using the select
 
 ### Grid the full survey
 
-Interpolates the selected survey channel on a regular metric lattice and publishes both grid artifacts and sampled row values.
+Interpolates the selected survey channel on a regular metric lattice and publishes both grid artifacts and sampled row values. New bidirectional runs use a natural-cubic spline with four working subdivisions per cell.
 
 | Field | Details |
 |---|---|
@@ -1382,7 +1418,7 @@ Reduces a magnetic anomaly to horizontal inducing field and magnetization, retai
 | When to use | After main-field removal and gridding, test equatorial reduction at low inclination before contact interpretation. |
 | Risk or common error | RTE does not remove remanence automatically; directional spectral nulls and gain limits still affect the result. |
 
-### RTP + Tilt
+### RTP + Tilt angle
 
 Deprecated compatibility algorithm. For new work, add RTP and Tilt as separate filters.
 
@@ -1446,19 +1482,6 @@ Subtracts the upward-continued field from the original. The transfer is 1 − ex
 | When to use | After leveling the potential field and choosing a continuation height, map shallow contrasts before edge detection. |
 | Risk or common error | The potential field residual depends on h; subtraction does not isolate one geological depth interval. |
 
-### TDR — Tilt
-
-Computes signed atan2(DZ, THDR) in degrees. Uses the historical Harmonica X/Y derivatives, upward-positive sign and Butterworth off by default. Choose FFT or central differences for X/Y, set the sign convention and enable the optional order-2 Butterworth cutoff as needed.
-
-| Field | Details |
-|---|---|
-| Numerical domain | MIXED OR FREQUENCY / CONFIGURABLE |
-| Location | Processing > TerraWorkbench > Derivatives and edge enhancement > TDR — Tilt. TerraWorkbench Workflow > TDR — Tilt |
-| Inputs | Regular projected potential-field grid (U), spacing in metres. |
-| Outputs | GeoTIFF: signed tilt angle, degrees. |
-| When to use | After checking gradients, compare tilt zero contours with candidate contacts before depth modelling. |
-| Risk or common error | Near-zero gradients make tilt noise-sensitive. Use the same sign convention in all compared grids. |
-
 ### TDX — Horizontal tilt angle
 
 Computes horizontal tilt as atan2(THDR, abs(dz)), in degrees.
@@ -1472,18 +1495,18 @@ Computes horizontal tilt as atan2(THDR, abs(dz)), in degrees.
 | When to use | After checking gradients, compare TDX highs with tilt contacts before outlining source edges. |
 | Risk or common error | Taking abs(dz) removes vertical-derivative polarity; TDX cannot identify the sign of magnetization. |
 
-### TGA / AS — Total gradient amplitude (analytic signal)
+### TGA — Total gradient amplitude
 
-Combines three derivatives as sqrt(dx² + dy² + dz²). For magnetic data this is the conventional 3D analytic-signal amplitude.
+Combines three derivatives as sqrt(dx² + dy² + dz²). Supports historical processing or explicit FFT trend, margin, taper and NoData exclusion.
 
 | Field | Details |
 |---|---|
 | Numerical domain | MIXED / SPATIAL + FREQUENCY |
-| Location | Processing > TerraWorkbench > Derivatives and edge enhancement > TGA / AS — Total gradient amplitude (analytic signal). TerraWorkbench Workflow > TGA / AS — Total gradient amplitude (analytic signal) |
+| Location | Processing > TerraWorkbench > Derivatives and edge enhancement > TGA — Total gradient amplitude. TerraWorkbench Workflow > TGA — Total gradient amplitude |
 | Inputs | Regular projected potential-field grid (U), spacing in metres. |
 | Outputs | GeoTIFF in input units per CRS length unit (for example nT/m or mGal/m). |
-| When to use | After derivative QC, compare total gradient amplitude (analytic signal) maxima with source edges before building a contact interpretation. |
-| Risk or common error | Total gradient amplitude (analytic signal) amplifies derivative noise and is not universally independent of magnetization in 3D sources. Start each derivative product from the source field or the same RTP result. Applying TGA after TGA differentiates the amplitude again and amplifies noise. |
+| When to use | After derivative QC, compare total gradient amplitude maxima with source edges before building a contact interpretation. |
+| Risk or common error | Total gradient amplitude amplifies derivative noise and is not universally independent of magnetization in 3D sources. Start each derivative product from the source field or the same RTP result. Applying TGA after TGA differentiates the amplitude again and amplifies noise. |
 
 ### THDR — Total horizontal derivative
 
@@ -1522,6 +1545,19 @@ Computes theta as acos(THDR / total gradient amplitude), in degrees; zero amplit
 | Outputs | GeoTIFF: theta angle (degrees). |
 | When to use | After derivative QC, use theta to compare horizontal and vertical gradient dominance before tracing boundaries. |
 | Risk or common error | Theta is an angle here, not the cosine ratio; zero-gradient cells assigned zero are not evidence of contacts. |
+
+### Tilt angle
+
+Computes signed atan2(DZ, THDR) in degrees. Uses the historical Harmonica X/Y derivatives, upward-positive sign and Butterworth off by default. Choose FFT or central differences for X/Y, set the sign convention and enable the optional order-2 Butterworth cutoff as needed. Supports historical processing or explicit FFT trend, margin, taper and NoData exclusion.
+
+| Field | Details |
+|---|---|
+| Numerical domain | MIXED OR FREQUENCY / CONFIGURABLE |
+| Location | Processing > TerraWorkbench > Derivatives and edge enhancement > Tilt angle. TerraWorkbench Workflow > Tilt angle |
+| Inputs | Regular projected potential-field grid (U), spacing in metres. |
+| Outputs | GeoTIFF: signed tilt angle, degrees. An optional raster marks cells where total gradient amplitude (TGA) is at or below the selected noise scale. |
+| When to use | After checking gradients, compare tilt zero contours with candidate contacts before depth modelling. |
+| Risk or common error | Near-zero gradients make tilt noise-sensitive. Use the same sign convention in all compared grids. |
 
 ### Transform magnetic field direction
 
@@ -1938,11 +1974,11 @@ TerraWorkbench Workflow accepts names, aliases, abbreviations, groups and domain
 | RTE — Reduction to the equator (IGRF-14 / manual, stabilized) | reduction to equator, reduction to the equator, reduced to equator, RTE, REDE | reducción al ecuador, reducido al ecuador, reducción al ecuador magnético | redução ao equador, reduzido ao equador, redução ao equador magnético |
 | RTP — Reduction to the pole (IGRF-14 / manual, stabilized) | reduction to the pole, reduction to pole, reduced to pole, RTP, reduce to magnetic pole | reducción al polo, reducido al polo, reducción al polo magnético | redução ao polo, reduzido ao polo, redução ao polo magnético |
 | RTP — Reduction to the pole (manual Harmonica) | reduction to the pole, reduction to pole, reduced to pole, RTP, reduce to magnetic pole | reducción al polo, reducido al polo, reducción al polo magnético | redução ao polo, reduzido ao polo, redução ao polo magnético |
-| TDR — Tilt | tilt derivative, tilt angle, TDR, TILT, theta, TILTDRV | inclinación, derivada tilt, ángulo tilt, inclinación del campo potencial | inclinação, derivada tilt, ângulo tilt, inclinação do campo potencial |
 | TDX — Horizontal tilt angle | TDX, horizontal tilt, horizontal tilt angle | inclinación horizontal, ángulo tilt horizontal | inclinação horizontal, ângulo tilt horizontal |
-| TGA / AS — Total gradient amplitude (analytic signal) | analytic signal, analytical signal, ASIG, AS, TGA, total gradient, 3D analytic signal, GRIDASIG | señal analítica, amplitud de la señal analítica, gradiente total | sinal analítico, amplitude do sinal analítico, gradiente total |
+| TGA — Total gradient amplitude | analytic signal, analytical signal, ASIG, AS, TGA, total gradient, 3D analytic signal, GRIDASIG | señal analítica, amplitud de la señal analítica, gradiente total | sinal analítico, amplitude do sinal analítico, gradiente total |
 | THDR — Total horizontal derivative | horizontal gradient magnitude, HGM, total horizontal derivative, THD, THDR, THG | gradiente horizontal total, magnitud del gradiente horizontal, derivada horizontal total | gradiente horizontal total, magnitude do gradiente horizontal, derivada horizontal total |
 | Theta map — Theta angle | theta, theta map, theta angle, cosine theta | mapa theta, ángulo theta, coseno theta | mapa theta, ângulo theta, cosseno theta |
+| Tilt angle | tilt derivative, tilt angle, TDR, TILT, theta, TILTDRV | inclinación, derivada tilt, ángulo tilt, inclinación del campo potencial | inclinação, derivada tilt, ângulo tilt, inclinação do campo potencial |
 | Transform magnetic field direction | magnetic field direction transform, transform from magnetic pole, TRFP, phase transform | transformación de dirección magnética, transformación desde el polo, cambio de fase | transformação da direção magnética, transformação a partir do polo, mudança de fase |
 | UC — Upward continuation | upward continuation, UC, CNUP, continuation to higher elevation | continuación ascendente, prolongación ascendente, prolongación hacia arriba | continuação ascendente, prolongamento ascendente, continuação para cima |
 | Vertical derivative, upward positive (configurable FFT) | DRVXYZ, Fourier Z derivative, FFT vertical derivative, upward derivative | derivada vertical espectral, derivada Fourier en Z | derivada vertical espectral, derivada Fourier em Z |

@@ -1,6 +1,9 @@
 """Exercise Search III-style channel names with synthetic survey data."""
 
 import csv
+import json
+import subprocess
+import sys
 
 import numpy as np
 
@@ -83,3 +86,31 @@ def test_kemess_grid_keeps_imported_and_derived_channel_origins_distinct(tmp_pat
     for name in ("ave_diu", "ave_diu_igrf", "ave_diu_igrf_lev", FINAL_CHANNEL,
                  final["channels"]["value"]):
         assert rows[name]["origin"] == "derived"
+
+
+
+def test_variable_level_cli_records_fallback_and_point_corrections(tmp_path):
+    store, database, _ = build_kemess_survey(tmp_path)
+    step = {
+        "id": "variable", "operation": "level",
+        "channels": {"x": "east", "y": "north", "line": "line", "control": "control",
+                     "height": "height", "value": "ave_diu"},
+        "parameters": {"method": "variable", "crs": CRS},
+    }
+    plan = create_survey_job(store, database, [step])
+    path = tmp_path / "level.json"
+    path.write_text(json.dumps(plan), encoding="utf-8")
+    result = subprocess.run(
+        [sys.executable, "-m", "terraworkbench_core", "run", str(path),
+         "--workspace", str(store.root)], capture_output=True, text=True, check=True,
+    )
+    completed = json.loads(result.stdout)["record"]["steps"][0]
+    diagnostic = completed["details"]["variable_leveling"]
+    assert diagnostic["applied"] == "weighted_constant"
+    assert diagnostic["reason"] == "insufficient_controls"
+    assert diagnostic["reliable_crossovers"] == 5
+    assert diagnostic["improved_controls"] == diagnostic["evaluated_controls"] == 0
+    assert diagnostic["median_gain"] is diagnostic["fold_variation"] is None
+    names = ["ave_diu", completed["channels"]["value"], completed["channels"]["correction"]]
+    raw, leveled, correction = read_channels(store, database, names).values()
+    np.testing.assert_allclose(leveled - raw, correction, atol=1e-11)

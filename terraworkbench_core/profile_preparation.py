@@ -594,8 +594,9 @@ def preprocess_frame(
         snapshot(report["steps"][-1])
     clip = options.get("clip_geo")
     if clip:
+        from shapely import intersects_xy, transform
         from shapely.geometry import shape
-        from shapely.ops import unary_union, transform
+        from shapely.ops import unary_union
 
         suffix = Path(clip).suffix.lower()
         if suffix in (".json", ".geojson"):
@@ -666,11 +667,13 @@ def preprocess_frame(
         ):
             raise ValueError("Clip must be a valid polygon geometry.")
         input_crs = "EPSG:4326" if coordinate_mode == "geographic" else crs
+        transformer = Transformer.from_crs(clip_crs, input_crs, always_xy=True)
         geometry = transform(
-            Transformer.from_crs(clip_crs, input_crs, always_xy=True).transform,
             geometry,
+            lambda coords: np.column_stack(
+                transformer.transform(coords[:, 0], coords[:, 1])
+            ),
         )
-        from shapely import intersects_xy
 
         inside = intersects_xy(geometry, x, y)
         report["clipped_rows"] = int((valid & ~inside).sum())

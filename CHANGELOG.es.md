@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.5.0 — 2026-12-17
+
+Procesa levantamientos magnéticos desde canales crudos y añade grillado cúbico a lo largo de las líneas de vuelo, micronivelación con límite, comprobaciones de grilla, avisos del levantamiento y cadenas guiadas.
+[Notas de versión](docs/releases/es/1.5.0.md)
+
 ## 1.4.4 — 2026-12-14
 
 Se actualizó desde QGIS el registro de la referencia de herramientas tras la corrección de la base de conocimiento, y todas las comprobaciones públicas pasan.

@@ -314,7 +314,10 @@ def check_packaged_guides(reader, network, folder):
         if fragment.charFormat().anchorHref() == raw + image
     ]
     assert anchors and anchors[0].background().color().isValid()
-    assert not any(fragment.charFormat().isImageFormat() for fragment in browser._fragments())
+    # Packaged SVG diagrams stay visible offline. Only online figures become cards.
+    images = [fragment.charFormat().toImageFormat().name() for fragment in browser._fragments()
+              if fragment.charFormat().isImageFormat()]
+    assert all(name.lower().endswith(".svg") for name in images), images
     assert reader.grab().save(str(capture / "guia-sin-conexion.png"))
     with patch.object(full_manual.QDesktopServices, "openUrl") as opened:
         browser.anchorClicked.emit(QUrl(anchors[0].anchorHref()))

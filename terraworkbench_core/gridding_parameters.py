@@ -22,7 +22,7 @@ METHOD_PARAMETERS = {
         "RANGRID_WEIGHT_POWER", "RANGRID_WEIGHT_SLOPE",
         "ALLOW_LARGE_MINIMUM_CURVATURE_GRID",
     ),
-    6: ("CROSS_METHOD", "GRADIENT_FIELD", "LINE_TREND", "LINE_GAP", "SAMPLE_GAP", "LINE_BLANKING"),
+    6: ("CROSS_METHOD", "WORKING_FACTOR", "GRID_LINE_AZIMUTH", "GRADIENT_FIELD", "LINE_TREND", "LINE_GAP", "SAMPLE_GAP", "LINE_BLANKING"),
 }
 
 # These interpolators have a distinct output mask independent of the fitting radius.

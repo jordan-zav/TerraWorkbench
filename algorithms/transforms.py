@@ -34,16 +34,22 @@ class HarmonicaTransformBase(RasterAlgorithmBase):
     def calculate(self, harmonica, data, parameters, context):
         raise NotImplementedError
 
+    def orientation(self, grid, parameters, context):
+        return to_regular_data_array(grid, fill_missing=True)
+
     def finalize_values(self, values, source_values, parameters, context):
         return values
 
     def result_grid(self, grid, parameters, context):
         return grid
 
+    def diagnostic_outputs(self, grid, orientation, harmonica, parameters, context, feedback):
+        return {}
+
     def processAlgorithm(self, parameters, context, feedback):
         grid = self.input_grid(parameters, context, require_projected=True)
         feedback.setProgress(10)
-        orientation = to_regular_data_array(grid, fill_missing=True)
+        orientation = self.orientation(grid, parameters, context)
         harmonica = import_harmonica()
         feedback.setProgress(25)
         result = self.calculate(harmonica, orientation.data, parameters, context)
@@ -53,8 +59,9 @@ class HarmonicaTransformBase(RasterAlgorithmBase):
         grid = self.result_grid(grid, parameters, context)
         write_geotiff(output, values, grid, self.output_description, output_nodata=float("nan"),
                       unit=grid.unit if self.writes_field_unit else None)
+        diagnostics = self.diagnostic_outputs(grid, orientation, harmonica, parameters, context, feedback)
         feedback.setProgress(100)
-        return {self.OUTPUT: output}
+        return {self.OUTPUT: output, **diagnostics}
 
     def technicalHelpString(self):
         return text(

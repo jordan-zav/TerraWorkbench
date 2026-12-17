@@ -18,7 +18,7 @@ Geomatics starts with the installed MIRAGE synthetic calibration, which supplies
 
 ## Workflow
 
-Open MIRAGE lineaments from the Raster menu. Select a finite raster in a projected CRS measured in metres, with north-up square pixels. Choose an optional preparation from original, reduction to pole, tilt, THDR or derivatives; these operations belong to the TerraWorkbench core. For RTP enter the field inclination and declination using the survey convention; remanence is not inferred. Choose Geomatic or Neural network, then a method. Review recommended physical scales, the response threshold and minimum curve length. Recommendations do not choose a geological interpretation or substitute for parameter sensitivity testing.
+Open MIRAGE lineaments from the Raster menu. Select a finite raster in a projected CRS measured in metres, with north-up square pixels. Choose an optional preparation from original, reduction to pole, Tilt angle, THDR or derivatives; these operations belong to the TerraWorkbench core. For RTP enter the field inclination and declination using the survey convention; remanence is not inferred. Choose Geomatic or Neural network, then a method. Review recommended physical scales, the response threshold and minimum curve length. Recommendations do not choose a geological interpretation or substitute for parameter sensitivity testing.
 
 ## Preview and execution
 
@@ -26,7 +26,7 @@ Preview in a window computes the central window of up to 192 by 192 native cells
 
 ## Methods and outputs
 
-The geomatic route offers legacy MIRAGE TDR ridges, horizontal-gradient ridges, worming at user-selected continuation heights, multiscale Gaussian derivative wavelets and local structure-tensor anisotropy. Worming height is not inferred source depth. A GeoPackage lineaments layer contains route, method, length, azimuth, strength, scale and height, with null for inapplicable values. Worming adds a worms point layer with height and original gradient amplitude per vertex. Anisotropy produces two raster bands: tangent azimuth and coherence; its line layer is empty by design. The neural route requires an external ONNX manifest and runs only in ONNX Runtime on CPU; its curves use the same linking/vectorization functions as the geomatic route. Neural outputs remain experimental until benchmark and external validation support them.
+The geomatic route offers legacy MIRAGE tilt angle ridges, horizontal-gradient ridges, worming at user-selected continuation heights, multiscale Gaussian derivative wavelets and local structure-tensor anisotropy. Worming height is not inferred source depth. A GeoPackage lineaments layer contains route, method, length, azimuth, strength, scale and height, with null for inapplicable values. Worming adds a worms point layer with height and original gradient amplitude per vertex. Anisotropy produces two raster bands: tangent azimuth and coherence; its line layer is empty by design. The neural route requires an external ONNX manifest and runs only in ONNX Runtime on CPU; its curves use the same linking/vectorization functions as the geomatic route. Neural outputs remain experimental until benchmark and external validation support them.
 
 ## Provenance and evidence
 
@@ -40,7 +40,7 @@ The thin adapter is terraworkbench_core/lineaments.py. It delegates all extracti
 
 ## Scientific profiles and expanded evidence
 
-Select Validated synthetic profile to use the installed calibration. Continuation heights and wavelet scales are derived from cell size for this profile; the separate scale fields apply to explicitly chosen methods. Previous array defaults restores THDR at 0.2. The historical TDR method remains a separate option. Neither array option claims v1.2 file parity: MIRAGE itself exposes the unchanged legacy-v120 profile through its file API, CLI and own QGIS plugin.
+Select Validated synthetic profile to use the installed calibration. Continuation heights and wavelet scales are derived from cell size for this profile; the separate scale fields apply to explicitly chosen methods. Previous array defaults restores THDR at 0.2. The historical Tilt angle method remains a separate option. Neither array option claims v1.2 file parity: MIRAGE itself exposes the unchanged legacy-v120 profile through its file API, CLI and own QGIS plugin.
 
 Wavelets now reflect the full filter support before cropping and normalizing; ridge suppression also requires negative curvature. This avoids artificial zero-padding borders and convex flanks without changing map coordinates. Scientific comparison uses 3000 disjoint physical scenes and three TEED seeds, validation-only selection, and paired confidence intervals with a position-error margin. The public benchmark measures coverage of mapped faults at 250/500/1000 m, unmatched detection density and axial azimuth agreement. These are cartographic concordance measures, not geological precision or proof that every mapped fault has a magnetic edge. The three Australian regions share a national compilation and are not independent data providers.
 

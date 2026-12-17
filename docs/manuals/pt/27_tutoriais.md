@@ -6,7 +6,7 @@
 
 Os [exemplos da API instalada](../../../examples/manual/api/README.pt.md) usam os dados incluídos e aceitam --output. Também cobrem profundidade de fontes, inversão, interpolação em grade e o fluxo de Kemess por CSV. Siga o tutorial D para as capturas do QGIS.
 
-O [roteiro visual Search III / Kemess](../../guides/pt/search_iii_kemess.md) acompanha as observações magnéticas reais no QGIS, com pontos de controle, filtros RTP e Tilt separados e comparações com a CGG.
+O [roteiro visual Search III / Kemess](../../guides/pt/search_iii_kemess.md) acompanha as observações magnéticas reais no QGIS, com pontos de controle, filtros RTP e Ângulo Tilt separados e comparações com as grades publicadas do conjunto de dados.
 
 Os programas em examples/manual usam dados artificiais para controles numéricos conhecidos. Criam saídas novas em pasta escolhida, sem baixar levantamentos nem exigir credenciais. Seus números ensinam contratos, não parâmetros recomendados para um survey. As capturas do manual público usam os exemplos sintéticos CC0 incluídos e registram fonte, linhas e idioma separados dos benchmarks científicos.
 

@@ -10,7 +10,7 @@ from terraworkbench_core import __version__, api
 
 
 COMMANDS = ("info", "graph", "report", "sweep", "lineage", "ramps", "render",
-            "import", "run", "validate", "grid", "invert")
+            "import", "run", "validate", "survey-advice", "grid", "invert")
 TOPICS = "Magnetics | Gravity | Radiometrics | 3D Inversion"
 
 
@@ -32,7 +32,7 @@ def test_welcome_banner(monkeypatch, encoding):
         r"  SimPEG \[(ok|-)\]  MIRAGE \[(ok|-)\]$",
         result.stdout, re.MULTILINE,
     )
-    assert tuple(re.findall(r"^  terraworkbench (\w+) +\S", result.stdout, re.MULTILINE)) == COMMANDS
+    assert tuple(re.findall(r"^  terraworkbench ([\w-]+) +\S", result.stdout, re.MULTILINE)) == COMMANDS
 
 
 @pytest.mark.parametrize("flag", ["--version", "-V"])
@@ -131,3 +131,19 @@ def test_error_codes(capsys, monkeypatch):
         captured = capsys.readouterr()
         assert captured.out == ""
         assert json.loads(captured.err)["exit_code"] == code
+
+
+def test_grid_command_with_line_ids_defaults_to_cubic(tmp_path):
+    x, y = np.meshgrid(np.arange(21.), [0., 5., 10., 15.])
+    xy = np.column_stack((x.ravel(), y.ravel()))
+    z = np.cos((x.ravel() + y.ravel()) / 7.)
+    line = np.repeat(np.arange(len(y)), x.shape[1])
+    axes = np.arange(1., 15.)
+    recipe = tmp_path / "bidirectional.json"
+    recipe.write_text(json.dumps(dict(coordinates=xy.tolist(), values=z.tolist(),
+                                      line_ids=line.tolist(), x_axis=axes.tolist(),
+                                      y_axis=axes.tolist())), encoding="utf-8")
+    result = call("grid", recipe)
+    assert result.returncode == 0, result.stderr
+    expected = api.BidirectionalGridder(xy, z, line, cross_method="cubic").grid(axes, axes)
+    np.testing.assert_allclose(np.asarray(json.loads(result.stdout)["values"], dtype=float), expected)

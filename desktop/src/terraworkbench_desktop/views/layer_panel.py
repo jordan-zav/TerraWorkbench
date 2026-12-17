@@ -75,6 +75,7 @@ class LayerPanelDock(QDockWidget):
         self.message = QLabel()
         self.message.setWordWrap(True)
         self.zoom = QPushButton(tr('Zoom a capa'))
+        self.review = QPushButton(tr("grid.review.title"))
         self.history = QPushButton(tr('Ver historial de procesamiento'))
         self.remove = QPushButton(tr('Quitar capa'))
         form = QFormLayout()
@@ -93,6 +94,7 @@ class LayerPanelDock(QDockWidget):
         layout.addWidget(self.message)
         layout.addLayout(buttons)
         layout.addWidget(self.history)
+        layout.addWidget(self.review)
 
         self.layers_list.currentItemChanged.connect(self._load)
         self.layers_list.itemChanged.connect(self._visibility)
@@ -104,6 +106,7 @@ class LayerPanelDock(QDockWidget):
         self.minimum.editingFinished.connect(self._apply)
         self.maximum.editingFinished.connect(self._apply)
         self.zoom.clicked.connect(self._zoom)
+        self.review.clicked.connect(self._review)
         self.history.clicked.connect(self._history)
         self.remove.clicked.connect(self._remove)
         if canvas is not None:
@@ -170,6 +173,7 @@ class LayerPanelDock(QDockWidget):
         self.ramp.setEnabled(scalar)
         self.stretch.setEnabled(scalar)
         self.hillshade.setEnabled(scalar and isinstance(layer, RasterLayer))
+        self.review.setEnabled(scalar and isinstance(layer, RasterLayer) and bool(layer.path))
         if layer is not None:
             spec = layer.colormap
             with (
@@ -240,6 +244,13 @@ class LayerPanelDock(QDockWidget):
         key = self._key()
         if key is not None:
             self.canvas.zoom_to_layer(key)
+
+    def _review(self):
+        from .grid_review import open_grid_review
+
+        key = self._key()
+        if key is not None:
+            open_grid_review(self, self.canvas.layers[key])
 
     def _history(self):
         key = self._key()

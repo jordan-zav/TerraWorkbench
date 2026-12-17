@@ -5,7 +5,7 @@ from _common import main, raster, stats
 
 
 def run(output):
-    """Compute a grid RTP and its positive-down Tilt and total gradient amplitude."""
+    """Compute a grid RTP and its positive-down Tilt angle and total gradient amplitude."""
     field, _, _ = raster("magnetic_anomaly")
     steps = {
         "rtp": [{"filter": "RTP"}],

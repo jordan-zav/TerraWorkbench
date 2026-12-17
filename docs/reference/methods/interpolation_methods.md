@@ -20,7 +20,7 @@ Los nodos libres emplean el operador derivado de la energía discreta ||Dxx u||�
 
 Se comprueban tres porcentajes por pasada: cambio de nodos, residuo de ecuación dividido por su diagonal y residuo en los datos de trabajo. Solo se declara convergencia si los tres alcanzan el porcentaje exigido dentro de la tolerancia. Un límite de iteraciones alcanzado se informa explícitamente.
 
-Radio inicial, malla gruesa, potencia y porcentaje de paso están conectados al solver multirresolución. Pendiente de ponderación distinta de cero sigue rechazada por falta de implementación verificada. El blanking utiliza la distancia a las observaciones originales, después de resolver. Hay una cota de 250.000 nodos de trabajo, incluidos márgenes. La cota limita el tamaño del dominio de trabajo.
+Radio inicial, malla gruesa, potencia y porcentaje de paso están conectados al solver multirresolución. Pendiente de ponderación distinta de cero sigue rechazada por falta de implementación verificada. El blanking utiliza la distancia a las observaciones originales, después de resolver. La cota predeterminada del solver multinivel es de 500.000 nodos de trabajo, incluidos los márgenes. La cota limita el tamaño del dominio de trabajo.
 
 El backend conserva solver="variational" como alternativa explícita. Conserva las restricciones de Taylor y resuelve directamente el sistema de mínima energía con multiplicadores de Lagrange y verifica sus residuos. Ese modo registra como no utilizados los controles de semilla y porcentaje de paso. La operación QGIS predeterminada usa el modo multirresolución.
 

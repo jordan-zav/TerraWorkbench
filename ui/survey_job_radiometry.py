@@ -122,6 +122,17 @@ def channel_defaults(rows, previous, operation, preferred):
     return preferred
 
 
+def height_defaults(rows, channels):
+    effective = alias(rows, STP_NAMES, ("m",))
+    measured = alias(rows, SOURCE_NAMES["clearance"], ("m",))
+    if not effective and measured and channels.get("temperature"):
+        if channels.get("pressure") or channels.get("pressure_hpa"):
+            return "stp", measured
+        if channels.get("barometric_altitude"):
+            return "barometric", measured
+    return "precomputed_stp", effective
+
+
 def ternary_form(dialog, rows, previous):
     dialog.choice("ternary_stretch", TERNARY, [
         ("", ("Off", "Desactivado", "Desativado")),
@@ -297,11 +308,8 @@ def form(dialog, rows=()):
         effective = alias(rows, STP_NAMES, ("m",))
         measured = alias(rows, SOURCE_NAMES["clearance"], ("m",))
         mode = dialog.parameters["mode"]
-        if not effective and measured and dialog.fields["temperature"].currentData():
-            if dialog.fields["pressure"].currentData() or dialog.fields["pressure_hpa"].currentData():
-                mode.setCurrentIndex(mode.findData("stp"))
-            elif dialog.fields["barometric_altitude"].currentData():
-                mode.setCurrentIndex(mode.findData("barometric"))
+        suggested_mode, _ = height_defaults(rows, {key: field.currentData() for key, field in dialog.fields.items()})
+        mode.setCurrentIndex(mode.findData(suggested_mode))
         clearance = dialog.fields["clearance"]
         choices = {}
 

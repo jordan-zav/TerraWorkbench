@@ -601,6 +601,20 @@ def _suggest_columns(path, options, canceled=None):
         for i, key in enumerate(keys):
             if key in {"long", "lon", "longitude", "lat", "latitude"}:
                 roles[i] = ""
+    # A name such as x_nad83_9n declares its own axis and frame. It replaces a
+    # geographic pair, never a plain Cartesian pair that is already assigned.
+    from .survey_header_advice import declared_coordinates, declared_date
+
+    pair = declared_coordinates(names)
+    assigned = [key for key, role in zip(keys, roles) if role in ("x", "y")]
+    if pair and all(key.startswith(("lon", "lat")) for key in assigned):
+        for i, name in enumerate(names):
+            if roles[i] in ("x", "y") or name in pair[:2]:
+                roles[i] = {pair[0]: "x", pair[1]: "y"}.get(name, "")
+    if "date" not in roles:
+        day = declared_date([n if not r else "" for n, r in zip(names, roles)], samples)
+        if day:
+            roles[names.index(day)] = "date"
     integer_lines = set()
     if options.mode != "geosoft":
         candidates = {

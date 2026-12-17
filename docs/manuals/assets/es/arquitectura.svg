@@ -1,12 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="430" viewBox="0 0 1120 430">
 <rect width="1120" height="430" fill="white"/>
-<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8" fill="#31556c"/></marker></defs>
 <g font-family="Arial, sans-serif" fill="#17394c">
 <text x="35" y="40" font-size="23" font-weight="bold">Una implementación científica, varios puntos de entrada</text>
-<path d="M270,165 L300,165" stroke="#31556c" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
-<path d="M540,165 L570,165" stroke="#31556c" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
-<path d="M810,165 L840,165" stroke="#31556c" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
-<path d="M690,245 L690,280" stroke="#31556c" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<path d="M270,165 L285.0,165.0" stroke="#31556c" stroke-width="2.5" fill="none"/>
+<polygon points="300.0,165.0 285.0,172.0 285.0,158.0" fill="#31556c"/>
+<path d="M540,165 L555.0,165.0" stroke="#31556c" stroke-width="2.5" fill="none"/>
+<polygon points="570.0,165.0 555.0,172.0 555.0,158.0" fill="#31556c"/>
+<path d="M810,165 L825.0,165.0" stroke="#31556c" stroke-width="2.5" fill="none"/>
+<polygon points="840.0,165.0 825.0,172.0 825.0,158.0" fill="#31556c"/>
+<path d="M690,245 L690.0,265.0" stroke="#31556c" stroke-width="2.5" fill="none"/>
+<polygon points="690.0,280.0 683.0,265.0 697.0,265.0" fill="#31556c"/>
 <rect x="35" y="90" width="235" height="155" rx="8" fill="#eef5f8" stroke="#7194a8"/>
 <text x="49" y="120" font-size="18" font-weight="bold">Datos y contexto</text>
 <text x="49" y="150" font-size="16">Canales, raster, arrays</text>

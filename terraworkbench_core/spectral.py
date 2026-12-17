@@ -9,8 +9,8 @@ from .harmonica_filters import gradient_product
 
 
 def tilt_from_prepared_grid(values, east, north, radial, dy, dx, *,
-                            central_xy=False, cutoff=0., positive_down=True):
-    """Compute Tilt in degrees on a regular, filled spectral workspace."""
+                            central_xy=False, cutoff=0., positive_down=True, product="tilt"):
+    """Compute Tilt in degrees or its TGA on a filled spectral workspace."""
     spectrum = np.fft.fft2(values)
     if cutoff > 0:
         spectrum *= butterworth_lowpass(radial, cutoff, 2)
@@ -23,7 +23,7 @@ def tilt_from_prepared_grid(values, east, north, radial, dy, dx, *,
     vertical = apply_spectrum(spectrum, radial)
     if not positive_down:
         vertical = -vertical
-    return gradient_product(east_derivative, north_derivative, "tilt", dz=vertical)
+    return gradient_product(east_derivative, north_derivative, product, dz=vertical)
 
 
 def _trend_surface(values, order):

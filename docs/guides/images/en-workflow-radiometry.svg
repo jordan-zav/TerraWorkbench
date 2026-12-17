@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" role="img" aria-labelledby="title description" width="880" height="1929" viewBox="0 0 880 1929">
+<title id="title">Airborne radiometry</title>
+<desc id="description">Raw gamma windows require a calibration chain. Published concentrations enter at leveling and gridding. The workflow ends with maps, including the ternary image.</desc>
+<rect width="880" height="1929" fill="white"/>
+<g font-family="Arial" fill="#17394c">
+<text x="34" y="49" font-size="32" text-anchor="start" font-weight="bold">Airborne radiometry</text>
+<rect x="34" y="76" width="24" height="18" rx="4" fill="#edf4ff" stroke="#577da7" stroke-width="2"/>
+<text x="67" y="92" font-size="19" text-anchor="start">Data</text>
+<rect x="208" y="76" width="24" height="18" rx="4" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="241" y="92" font-size="19" text-anchor="start">Process</text>
+<polygon points="400,85 405,76 419,76 424,85 419,94 405,94" fill="#fff3d9" stroke="#9b6c29" stroke-width="2"/>
+<text x="433" y="92" font-size="19" text-anchor="start">Decision</text>
+<rect x="597" y="76" width="24" height="18" rx="4" fill="#e9f6ee" stroke="#56836b" stroke-width="2"/>
+<text x="630" y="92" font-size="19" text-anchor="start">Result</text>
+<path d="M34,108 H846" stroke="#d6e2ea"/>
+<polyline points="440,213 440,248" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,248 445,238 435,238" fill="#31556c"/>
+<polyline points="440,325 440,360" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,360 445,350 435,350" fill="#31556c"/>
+<polyline points="440,446 440,481" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,481 445,471 435,471" fill="#31556c"/>
+<polyline points="440,567 440,602" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,602 445,592 435,592" fill="#31556c"/>
+<polyline points="440,688 440,723" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,723 445,713 435,713" fill="#31556c"/>
+<polyline points="440,809 440,844" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,844 445,834 435,834" fill="#31556c"/>
+<polyline points="440,930 440,965" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,965 445,955 435,955" fill="#31556c"/>
+<polyline points="440,1051 440,1086" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,1086 445,1076 435,1076" fill="#31556c"/>
+<polyline points="440,1172 440,1207" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,1207 445,1197 435,1197" fill="#31556c"/>
+<polyline points="440,1293 440,1328" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,1328 445,1318 435,1318" fill="#31556c"/>
+<polyline points="155,286 54,286 54,1312 440,1312" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="440" cy="1312" r="4" fill="#31556c"/>
+<polyline points="440,1414 440,1449" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,1449 445,1439 435,1439" fill="#31556c"/>
+<polyline points="440,1535 440,1570" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,1570 445,1560 435,1560" fill="#31556c"/>
+<polyline points="440,1656 440,1691" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,1691 445,1681 435,1681" fill="#31556c"/>
+<polyline points="440,1777 440,1812" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,1812 445,1802 435,1802" fill="#31556c"/>
+<g data-kind="data">
+<rect x="156" y="127" width="568" height="86" rx="10" fill="#edf4ff" stroke="#577da7" stroke-width="2"/>
+<text x="440" y="165" font-size="22" text-anchor="middle" font-weight="bold">Import radiometry</text>
+<text x="440" y="189" font-size="19" text-anchor="middle">Gamma windows or concentrations</text>
+</g>
+<g data-kind="decision">
+<polygon points="198,248 682,248 725,286 682,325 198,325 155,286" fill="#fff3d9" stroke="#9b6c29" stroke-width="2"/>
+<text x="440" y="293" font-size="22" text-anchor="middle" font-weight="bold">Published concentrations?</text>
+</g>
+<g data-kind="process">
+<rect x="156" y="360" width="568" height="86" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="440" y="398" font-size="22" text-anchor="middle" font-weight="bold">Radiometry channel QC</text>
+<text x="440" y="422" font-size="19" text-anchor="middle">Windows and auxiliary channels</text>
+</g>
+<g data-kind="process">
+<rect x="156" y="481" width="568" height="86" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="440" y="519" font-size="22" text-anchor="middle" font-weight="bold">Live time / dead time</text>
+<text x="440" y="543" font-size="19" text-anchor="middle">Normalize count rates</text>
+</g>
+<g data-kind="process">
+<rect x="156" y="602" width="568" height="86" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="440" y="640" font-size="22" text-anchor="middle" font-weight="bold">Aircraft and cosmic background</text>
+<text x="440" y="664" font-size="19" text-anchor="middle">Subtract calibrated backgrounds</text>
+</g>
+<g data-kind="process">
+<rect x="156" y="723" width="568" height="86" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="440" y="749" font-size="22" text-anchor="middle" font-weight="bold">Atmospheric radon</text>
+<text x="440" y="773" font-size="19" text-anchor="middle">Supplied channel</text>
+<text x="440" y="797" font-size="19" text-anchor="middle">Or upward channel with aircraft-specific calibration</text>
+</g>
+<g data-kind="process">
+<rect x="156" y="844" width="568" height="86" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="440" y="882" font-size="22" text-anchor="middle" font-weight="bold">Compton stripping</text>
+<text x="440" y="906" font-size="19" text-anchor="middle">Correct window overlap</text>
+</g>
+<g data-kind="process">
+<rect x="156" y="965" width="568" height="86" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="440" y="1003" font-size="22" text-anchor="middle" font-weight="bold">STP height and attenuation</text>
+<text x="440" y="1027" font-size="19" text-anchor="middle">Adjust to reference STP clearance</text>
+</g>
+<g data-kind="process">
+<rect x="156" y="1086" width="568" height="86" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="440" y="1124" font-size="22" text-anchor="middle" font-weight="bold">Concentrations and absorbed dose rate</text>
+<text x="440" y="1148" font-size="19" text-anchor="middle">K (%) · eTh and eU (ppm)</text>
+</g>
+<g data-kind="process">
+<rect x="156" y="1207" width="568" height="86" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="440" y="1245" font-size="22" text-anchor="middle" font-weight="bold">Radioelement ratios</text>
+<text x="440" y="1269" font-size="19" text-anchor="middle">eU/eTh · eU/K · eTh/K</text>
+</g>
+<g data-kind="process">
+<rect x="156" y="1328" width="568" height="86" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="440" y="1366" font-size="22" text-anchor="middle" font-weight="bold">Level accepted controls</text>
+<text x="440" y="1390" font-size="19" text-anchor="middle">If accepted controls are available</text>
+</g>
+<g data-kind="process">
+<rect x="156" y="1449" width="568" height="86" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="440" y="1487" font-size="22" text-anchor="middle" font-weight="bold">Along-line smoothing</text>
+<text x="440" y="1511" font-size="19" text-anchor="middle">Optional · Hann, moving average or Savitzky–Golay</text>
+</g>
+<g data-kind="process">
+<rect x="156" y="1570" width="568" height="86" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="440" y="1608" font-size="22" text-anchor="middle" font-weight="bold">Grid the full survey</text>
+<text x="440" y="1632" font-size="19" text-anchor="middle">Common grid and support for K/eTh/eU</text>
+</g>
+<g data-kind="process">
+<rect x="156" y="1691" width="568" height="86" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="440" y="1729" font-size="22" text-anchor="middle" font-weight="bold">Ternary image — K/eTh/eU</text>
+<text x="440" y="1753" font-size="19" text-anchor="middle">K red · eTh green · eU blue</text>
+</g>
+<g data-kind="result">
+<rect x="156" y="1812" width="568" height="86" rx="10" fill="#e9f6ee" stroke="#56836b" stroke-width="2"/>
+<text x="440" y="1850" font-size="22" text-anchor="middle" font-weight="bold">History and maps</text>
+<text x="440" y="1874" font-size="19" text-anchor="middle">GeoTIFF and ternary recipe</text>
+</g>
+<text x="85" y="274" font-size="19" text-anchor="middle" font-weight="bold">Yes</text>
+<text x="455" y="349" font-size="19" text-anchor="start" font-weight="bold">No</text>
+</g>
+</svg>

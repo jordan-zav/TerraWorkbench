@@ -176,7 +176,7 @@ Chapter context:
 
 ## Magnetic derivatives and field direction
 
-DX and DY depend on coordinate orientation; DZ depends on the vertical sign convention. Derivatives amplify short-wavelength noise. Compare horizontal gradient, total gradient amplitude (analytic signal) and tilt with the unfiltered anomaly. RTP and RTE require inducing-field direction and an assumed magnetization direction. IGRF also requires date and altitude; do not silently substitute terrain elevation for sensor altitude. Low-inclination RTP may be unstable even with a smooth-looking map. Remanence can invalidate induced-only interpretation. An edge maximum is not proof of a fault, depth or lithology; compare independent geological observations.
+DX and DY depend on coordinate orientation; DZ depends on the vertical sign convention. Derivatives amplify short-wavelength noise. Compare horizontal gradient, total gradient amplitude and Tilt angle with the unfiltered anomaly. RTP and RTE require inducing-field direction and an assumed magnetization direction. IGRF also requires date and altitude; do not silently substitute terrain elevation for sensor altitude. Low-inclination RTP may be unstable even with a smooth-looking map. Remanence can invalidate induced-only interpretation. An edge maximum is not proof of a fault, depth or lithology; compare independent geological observations.
 
 Sources and scope: methodological context or library documentation; these links do not independently validate the local implementation, equations or numerical equivalence. The method note above defines its actual assumptions and limits.
 
@@ -221,7 +221,7 @@ Context sources:
 
 ### Gradient and angular attributes
 
-Horizontal gradient and total gradient amplitude (analytic signal) have physical derivative units; tilt and related normalized attributes are angles or dimensionless ratios. A directional horizontal derivative must state its azimuth reference and coordinate convergence. Normalization can make weak noisy areas visually strong, so inspect an amplitude mask beside angular products. Peaks can shift with source geometry and interference. To compare THDR, TGA and Tilt after RTP, run each derivative from the same saved RTP raster. Never turn an angular threshold into a fault classification without independent evidence.
+Horizontal gradient and total gradient amplitude have physical derivative units; Tilt angle and related normalized attributes are angles or dimensionless ratios. A directional horizontal derivative must state its azimuth reference and coordinate convergence. Normalization can make weak noisy areas visually strong, so inspect an amplitude mask beside angular products. Peaks can shift with source geometry and interference. To compare THDR, TGA and Tilt angle after RTP, run each derivative from the same saved RTP raster. Never turn an angular threshold into a fault classification without independent evidence.
 
 HGM = sqrt(Tx²+Ty²); TGA = sqrt(Tx²+Ty²+Tz²); tilt = atan2(Tz,HGM)
 

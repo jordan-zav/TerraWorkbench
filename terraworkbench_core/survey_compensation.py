@@ -149,6 +149,9 @@ def apply_compensation(arrays, parameters, store, canceled=None):
         solver._check(canceled)
         ids = np.asarray(ids)
         frame = pd.DataFrame({k: np.asarray(v)[ids] for k, v in arrays.items()})
+        # Databases are often stored by line. Restore acquisition order first.
+        order = np.argsort(frame["time"].to_numpy(dtype=float), kind="stable")
+        ids, frame = ids[order], frame.iloc[order].reset_index(drop=True)
         t = frame["time"].to_numpy(dtype=float)
         if not np.isfinite(t).all() or np.any(np.diff(t) <= 0):
             raise ValueError("Normalize each sensor/date clock to unique increasing seconds first.")

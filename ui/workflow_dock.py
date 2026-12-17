@@ -156,7 +156,7 @@ from .settings_dialog import (
 
 PLUGIN_PREFIX = "terraworkbench:"
 PIPELINE_FORMAT_VERSION = 1
-_FIXED_PARAMETERS = {"INPUT", "BAND", "OUTPUT"}
+_FIXED_PARAMETERS = {"INPUT", "BAND", "OUTPUT", "NOISE_REVIEW"}
 _SEARCH_TEXT_ROLE = int(qt_enum(Qt, "ItemDataRole", "UserRole")) + 1
 BRAND_ICON_PATH = PLUGIN_ROOT / "assets" / "branding" / "terraworkbench-icon.png"
 STACK_DERIVED = "TerraWorkbench/filterStackDerived"
@@ -397,7 +397,7 @@ def available_algorithms():
         and all(
             parameter.name() in _FIXED_PARAMETERS
             or isinstance(parameter, QgsProcessingParameterNumber)
-            or (algorithm.name() == "tilt"
+            or (algorithm.name() in {"tilt", "total_gradient_amplitude"}
                 and isinstance(parameter, QgsProcessingParameterEnum))
             for parameter in algorithm.parameterDefinitions()
         )
@@ -416,11 +416,13 @@ def available_algorithms():
     return sorted(algorithms, key=display_order)
 
 
-def algorithm_defaults(algorithm):
-    """Return editable defaults for a filter."""
+def algorithm_defaults(algorithm, *, diagnostics=False):
+    """Return editable defaults for a filter and optionally its diagnostics."""
     defaults = {}
     for parameter in algorithm.parameterDefinitions():
         if parameter.name() in _FIXED_PARAMETERS:
+            continue
+        if algorithm.name() == "tilt" and not diagnostics and parameter.name() in {"NOISE_SCALE", "CROSSOVER_RMS"}:
             continue
         if not isinstance(parameter, (QgsProcessingParameterNumber, QgsProcessingParameterEnum)):
             raise ValueError(
@@ -495,7 +497,9 @@ def _is_derivative(step):
 
 
 def _safe_output_stem(index, algorithm):
-    name = "mag_tga" if algorithm.name() == "mag_as" else algorithm.name()
+    name = algorithm.name()
+    name = {"mag_as": "mag_tga", "mag_tilt": "mag_tilt_angle",
+            "grav_tilt": "grav_tilt_angle", "tilt": "tilt_angle"}.get(name, name)
     stem = re.sub(r"[^0-9A-Za-z_-]+", "_", name).strip("_")
     return f"{index:02d}_{stem or 'result'}"
 
@@ -1821,9 +1825,9 @@ class FilterStackDock(QDockWidget):
             )
         )
         self.algorithm_search.setPlaceholderText(
-            text("ASIG, tilt, upward, Fourier…",
-                 "ASIG, tilt, ascendente, Fourier…",
-                 "ASIG, tilt, ascendente, Fourier…")
+            text("TGA, Tilt angle, upward, Fourier…",
+                 "TGA, Ángulo Tilt, ascendente, Fourier…",
+                 "TGA, Ângulo Tilt, ascendente, Fourier…")
         )
         self.algorithm_search_status.setText(
             text("No filters match the search.",
@@ -2331,8 +2335,11 @@ class FilterStackDock(QDockWidget):
                 editor.currentIndexChanged.connect(self.update_current_parameters)
                 editor.currentIndexChanged.connect(self.live_preview.schedule)
             else:
-                editor = QLineEdit("" if value is None else str(value))
                 optional = processing_parameter_is_optional(parameter)
+                if value is None and not optional:
+                    # Recipes saved before this parameter existed run with its default.
+                    value = parameter.defaultValue()
+                editor = QLineEdit("" if value is None else str(value))
                 editor.setPlaceholderText(
                     text("Optional", "Opcional")
                     if optional

@@ -349,7 +349,21 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
                 text("Measured transverse gradient (25% blend)",
                      "Gradiente transversal medido (mezcla del 25 %)",
                      "Gradiente transversal medido (mistura de 25%)"),
-            ], defaultValue=0))
+                text("Natural cubic spline", "Spline cúbico natural", "Spline cúbica natural"),
+                text("Natural cubic with measured transverse gradient (25% blend)",
+                     "Cúbico natural con gradiente transversal medido (mezcla del 25 %)",
+                     "Cúbica natural com gradiente transversal medido (mistura de 25%)"),
+            ], defaultValue=3))
+        self.addParameter(QgsProcessingParameterNumber(
+            "WORKING_FACTOR", text("Working subdivisions per output cell",
+                                   "Subdivisiones de trabajo por celda de salida",
+                                   "Subdivisões de trabalho por célula de saída"),
+            defaultValue=4, minValue=1, maxValue=4))
+        self.addParameter(QgsProcessingParameterNumber(
+            "GRID_LINE_AZIMUTH", text("Traverse azimuth (degrees, −1 = estimated)",
+                                      "Azimut de vuelo (grados, −1 = estimado)",
+                                      "Azimute de voo (graus, −1 = estimado)"),
+            type=PROCESSING_NUMBER_DOUBLE, defaultValue=-1., minValue=-1., maxValue=360.))
         gradient_label = text("Transverse gradient field (nT/m)", "Canal de gradiente transversal (nT/m)",
                               "Canal de gradiente transversal (nT/m)")
         if self.survey_source:
@@ -515,9 +529,13 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
             )
 
         method = self.parameterAsInt(parameters, self.METHOD, context)
-        cross_method = self.parameterAsInt(parameters, "CROSS_METHOD", context)
+        cross_method = (self.parameterAsInt(parameters, "CROSS_METHOD", context)
+                        if "CROSS_METHOD" in parameters else 0)
+        working_factor = (self.parameterAsInt(parameters, "WORKING_FACTOR", context)
+                          if "WORKING_FACTOR" in parameters else (4 if cross_method >= 3 else 1))
+        azimuth = self.parameterAsDouble(parameters, "GRID_LINE_AZIMUTH", context)
         gradient_field = None
-        if method == 6 and cross_method == 2:
+        if method == 6 and cross_method in (2, 4):
             gradient_field = self.parameterAsString(parameters, "GRADIENT_FIELD", context).strip()
             if not gradient_field or source.fields().indexOf(gradient_field) < 0:
                 raise QgsProcessingException(text(
@@ -585,7 +603,9 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
             bidirectional = BidirectionalGridder(
                 coordinates, values, line_ids,
                 trend=self.parameterAsBool(parameters, "LINE_TREND", context),
-                cross_method="pchip" if cross_method else "linear",
+                cross_method=("linear", "pchip", "pchip", "cubic", "cubic")[cross_method],
+                working_factor=working_factor,
+                line_azimuth=None if azimuth == -1 else azimuth,
                 blanking_distance=blanking,
                 max_line_gap=self.parameterAsDouble(parameters, "LINE_GAP", context),
                 max_sample_gap=self.parameterAsDouble(parameters, "SAMPLE_GAP", context),
@@ -804,6 +824,9 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
         if bidirectional is not None:
             dataset.SetMetadataItem("FLIGHT_LINE_SPACING", str(bidirectional.line_spacing))
             dataset.SetMetadataItem("CROSS_METHOD", bidirectional.cross_method)
+            dataset.SetMetadataItem("WORKING_FACTOR", str(bidirectional.working_factor))
+            direction = np.degrees(np.arctan2(*bidirectional.frame[:, 0])) % 180
+            dataset.SetMetadataItem("GRID_LINE_AZIMUTH", str(direction))
             dataset.SetMetadataItem("LINE_TREND", str(bidirectional.trend))
             dataset.SetMetadataItem("LINE_BLANKING", str(bidirectional.blanking_distance))
             dataset.SetMetadataItem("MAX_LINE_GAP", str(bidirectional.max_line_gap))
@@ -970,7 +993,7 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
         return (*result, gradient) if gradient_field else result
 
     def _coverage_mask(self, parameters, context, target_crs):
-        from qgis.core import QgsGeometry, QgsPointXY
+        from qgis.core import QgsGeometry, QgsPoint
 
         source = self.parameterAsSource(parameters, "BOUNDARY", context)
         if source is None:
@@ -994,10 +1017,10 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
             engine.prepareGeometry()
 
             def intersects(query):
-                # Bind the coverage so the engine's const geometry stays alive.
-                point_factory = QgsGeometry.fromPointXY
+                # Keep coverage alive in the closure for engine's const geometry;
+                # pass QgsPoint directly instead of a temporary QgsGeometry.constGet().
                 return np.fromiter(
-                    (engine.intersects(point_factory(QgsPointXY(x, y)).constGet()) for x, y in query),
+                    (engine.intersects(QgsPoint(float(x), float(y))) for x, y in query),
                     dtype=bool, count=len(query)) if not coverage.isEmpty() else np.zeros(len(query), dtype=bool)
         else:
             shape = from_wkb(bytes(coverage.asWkb()))
@@ -1031,4 +1054,14 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
             "Without line IDs, automatic cell size uses point density. Bidirectional gridding "
             "requires roughly parallel flight lines. Select production lines and exclude tie lines. "
             "Distance limits and the coverage polygon write unsupported cells as NoData."
-        )
+        ) + "<p>" + text(
+            "Natural cubic uses a flight-aligned mesh four times finer than the output cell by default. "
+            "It joins nearby flight segments and resamples cubically within supported areas. "
+            "Select PCHIP with one subdivision to replay historical PCHIP settings.",
+            "El cúbico natural usa por defecto una malla de vuelo cuatro veces más fina que la celda de salida. "
+            "Une tramos de vuelo próximos y remuestrea con un método cúbico dentro del soporte. "
+            "Selecciona PCHIP con una subdivisión para reproducir los ajustes PCHIP históricos.",
+            "A cúbica natural usa por padrão uma malha de voo quatro vezes mais fina que a célula de saída. "
+            "Une trechos de voo próximos e reamostra com um método cúbico dentro do suporte. "
+            "Selecione PCHIP com uma subdivisão para reproduzir os ajustes históricos de PCHIP.",
+        ) + "</p>"

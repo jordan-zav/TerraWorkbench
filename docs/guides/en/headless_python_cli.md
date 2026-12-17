@@ -4,21 +4,17 @@
 
 Workflow reports produced by the HTML exporter use English labels. CLI help and default profile titles are also in English. The CLI language option localizes generated labels on maps and magnetograms.
 
-Run versioned surveys in a terminal, server or notebook with the [TerraWorkbench distribution on PyPI](https://pypi.org/project/terraworkbench/). The distribution is **terraworkbench**, and the Python import is **terraworkbench_core**.
+Run versioned surveys in a terminal, server or notebook with the [TerraWorkbench distribution on PyPI](https://pypi.org/project/terraworkbench/1.5.0/). The distribution is **terraworkbench**, and the Python import is **terraworkbench_core**.
 
 ## 1. Install and check the engines
 
-Use an isolated environment. The base needs Python 3.10 or later. Use Python 3.11 or later for inversion and lineaments.
+Use a writable working folder and activate an isolated Python environment. This walkthrough uses the TerraWorkbench 1.5.0 wheel. Use Python 3.10 or later for the base package and Python 3.11 or later for inversion and lineaments.
 
-    python -m pip install terraworkbench
+    python -m pip install terraworkbench==1.5.0
 
-For this walkthrough, install the workspace, coordinate, export and inversion extras.
+Install the extras used for survey storage, coordinates, GeoTIFF export, inversion and figures.
 
-    python -m pip install "terraworkbench[storage,tables,coordinates,export,inversion]"
-
-For a broader installation, choose the all extra.
-
-    python -m pip install "terraworkbench[all]"
+    python -m pip install "terraworkbench[storage,tables,coordinates,export,inversion,documentation]==1.5.0"
 
 | Extra | Capability |
 | --- | --- |
@@ -32,19 +28,7 @@ For a broader installation, choose the all extra.
 | **all** | All extras except the separately installed **native-export** |
 | **export** | Rasterio and Fiona for portable raster and vector output |
 
-Run **terraworkbench** for the version, commands and engine status. **ok** means the modules were found, and **-** means they are absent. A full calculation checks that an engine can load and run. **terraworkbench info** emits JSON with the API and operation catalogue. The recipe check is **terraworkbench validate** in place of a **check** subcommand.
-
-The complete example below uses the TerraWorkbench 1.3 source tree. The 1.2.0.post1 wheel supports the banner, import, validation and standalone inversion. For connected minimum curvature, ternary replay and append, use a checkout containing the 1.3 implementation. Keep the dependencies installed above. Run from a writable folder with the checkout on the Python module search path, then replace each **terraworkbench** invocation below with **python -m terraworkbench_core**. Verify the imported location with **python -c "import terraworkbench_core; print(terraworkbench_core.__file__)"**.
-
-For a PyPI-only gravity run with 1.2.0.post1, use steps 2–4 and pin only the gravity recipe. In **gravity-steps.json**, change **method** to **idw**, replace **blanking_distance** with **search_radius** set to 125, and add **neighbours** set to 8. In **pin_recipes.py**, use **("gravity",)** as the list of recipes and run only the gravity commands in step 3. The banner reports the core version. Use **python -m pip show terraworkbench** to see the distribution version.
-
-For example, set **PYTHONPATH** in the shell. Replace the path with the location of your checkout.
-
-    export PYTHONPATH=/path/to/TerraWorkbench
-
-In PowerShell, set the same variable with this syntax.
-
-    $env:PYTHONPATH = 'path/to/TerraWorkbench'
+Run **terraworkbench --version** to confirm 1.5.0 and **terraworkbench --help** for commands. Running **terraworkbench** without arguments shows which optional modules were found. **terraworkbench info** returns the API and the operation catalogue as JSON.
 
 ## 2. Import a CSV into a versioned workspace
 
@@ -181,7 +165,7 @@ Check **run.json** for the fit and **data.csv** for observed, predicted and resi
 
 ## 5. Read portable history, replay RGBA and append a day from Python
 
-Run this from the same folder with the 1.3 core. It reads the GeoTIFF metadata with Rasterio, extracts the original connected recipe, runs **run_survey_job** against the same source versions and checks all four bands for pixel equality. Append the new day after replay. The daily CSV contains all original channels. Here **allow_missing_channels=True** pads the already derived channels with nulls in the new rows. **append_file** validates the existing channel schema and returns the added row count and new versions. Pin a new recipe to use the appended observations.
+Run this from the same folder with Core 1.5.0. It reads the GeoTIFF metadata with Rasterio, extracts the original connected recipe, runs **run_survey_job** against the same source versions and checks all four bands for pixel equality. Append the new day after replay. The daily CSV contains all original channels. Here **allow_missing_channels=True** pads the already derived channels with nulls in the new rows. **append_file** validates the existing channel schema and returns the added row count and new versions. Pin a new recipe to use the appended observations.
 
     import json
     from pathlib import Path
@@ -280,8 +264,6 @@ Try three top depths for the response step:
 ## 7. Export magnetograms, stacked profiles and maps
 
 Install the **documentation** extra for Matplotlib. Use PNG for raster figures with a specified resolution and SVG or PDF for scalable text and lines. A scalar grid drawn in a vector file can still contain raster imagery. The default is 300 dpi.
-
-    python -m pip install "terraworkbench[documentation]"
 
 Save the following as **make_figures.py** and run **python make_figures.py** in your working folder. It writes a small synthetic magnetic grid, two profiles on a shared distance axis and a GeoRamp recipe. It also produces one figure of each type through the public Python API.
 
@@ -386,14 +368,7 @@ CLI and Python Core use the installed **georamp** Python modules for palette def
     colors = api.apply_color_ramp([[-8, 0, 8]], recipe=recipe)
     print(colors["rgba"].shape, colors["vmin"], colors["vmax"])
 
-Install GeoRamp independently to edit and export recipes. In an environment with the GeoRamp Python package installed, you can also validate the saved settings directly.
-
-    from pathlib import Path
-    import json
-    from georamp import recipes
-
-    print(recipes.validate_recipe(json.loads(Path("signed-colors.json").read_text(
-        encoding="utf-8")))
+Install GeoRamp independently to edit and export recipes. The separate GeoRamp Python module is absent from the tested PyPI environment, including with the all extra. The Core recipe loader and colour mapping run in this environment.
 
 In TerraWorkbench Desktop, the display engine accepts built-in palette names and GeoRamp recipe paths through **ColormapSpec**. Some established Desktop names retain their historical lookup tables. To apply a portable recipe in QGIS, enable the companion plugin, open **Adjust colours (GeoRamp)** for the raster and load the JSON in the GeoRamp dialog. If GeoRamp is absent, TerraWorkbench can still style single-band products with its default QGIS renderer. Keep the recipe with your data and figure for reuse.
 
@@ -419,3 +394,9 @@ Jupyter notebooks
 - [09. Radiometry and ternary maps](../../../notebooks/09_radiometry_iaea_ternary.ipynb)
 
 [Chapter 25 and its API reference](../../manuals/en/25_api_workflows.md) · [← Workflow index](README.md)
+
+## Survey advice
+
+**survey-advice KIND RECIPE.json** returns JSON diagnostics. Kinds are spacing, microlevel, tilt, datum, directions and the three grid checks linked below. Supply arrays in JSON or as NPZ references with --input. For spacing, datum and directions, declare a projected metre crs, xy coordinates and tracks of row indices in flight order. For spacing, provide confirmed clearance or altitude with a local elevation_file, a DTM or DSM model_type and a shared vertical_reference. For datum, provide barometric and radar arrays, a local elevation_file and model provenance. candidate_datum accepts an EPSG CRS. For directions, supply stages, sectors, minimum_overlap and sample_step. gradient_channel and maximum_gradient are optional and go together. For tilt, review_grid is a separate diagnostic from the Tilt angle.
+
+**grid-lines · grid-compare · grid-review** · [Grid checks](../../manuals/en/07_leveling_gridding.md#grid-checks)

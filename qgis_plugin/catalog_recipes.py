@@ -17,7 +17,7 @@ def run_catalog_grid(grid, x, y, crs, algorithm_id, parameters, folder, canceled
             algorithm = legacy
     if algorithm is None:
         raise ValueError("Recipe filter is not in the Filter Stack catalog: " + algorithm_id)
-    defaults = algorithm_defaults(algorithm)
+    defaults = algorithm_defaults(algorithm, diagnostics=True)
     if set(parameters) - set(defaults):
         raise ValueError("Unknown or fixed catalog parameters cannot be overridden")
     values = {**defaults, **saved_filter_parameters(algorithm_id, parameters)}
@@ -40,8 +40,12 @@ def run_catalog_grid(grid, x, y, crs, algorithm_id, parameters, folder, canceled
         def isCanceled(self):
             return bool(canceled and canceled()) or super().isCanceled()
 
-    result = processing.run(algorithm_id, {**values, "INPUT": layer, "BAND": 1,
-                           "OUTPUT": str(folder / "catalog-output.tif")},
+    outputs = {"OUTPUT": str(folder / "catalog-output.tif")}
+    if algorithm.name() == "tilt" and any(
+        values.get(key) is not None and values[key] >= 0 for key in ("NOISE_SCALE", "CROSSOVER_RMS")
+    ):
+        outputs["NOISE_REVIEW"] = str(folder / "tilt-noise-review.tif")
+    result = processing.run(algorithm_id, {**values, "INPUT": layer, "BAND": 1, **outputs},
                            context=context, feedback=Feedback())
     if canceled and canceled():
         raise InterruptedError("Catalog filter canceled")
@@ -51,7 +55,10 @@ def run_catalog_grid(grid, x, y, crs, algorithm_id, parameters, folder, canceled
                               y[-1]+(y[1]-y[0])/2, 0, -(y[1]-y[0]))
     ):
         raise ValueError("Catalog filter changed grid geometry")
-    return raster.values[::-1], {"algorithm_id": algorithm_id, "parameters": values}
+    recipe = {"algorithm_id": algorithm_id, "parameters": values}
+    if result.get("NOISE_REVIEW"):
+        recipe["tilt_noise_review"] = "tilt-noise-review.tif"
+    return raster.values[::-1], recipe
 
 
 def run_survey_job(store, plan, *, canceled=None, progress=None):

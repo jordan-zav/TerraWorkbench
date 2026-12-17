@@ -13,6 +13,7 @@ Instalação do Desktop independente (compilação local, sem QGIS): [English](.
 | Gravimetria aérea, terrestre e costeira | [Gravity](guides/en/gravity_workflow.md) | [Gravimetría](guides/es/gravity_workflow.md) | [Gravimetria](guides/pt/gravity_workflow.md) |
 | Radiometria aérea | [Radiometry](guides/en/radiometry_workflow.md) | [Radiometría](guides/es/radiometry_workflow.md) | [Radiometria](guides/pt/radiometry_workflow.md) |
 | Magnetometria aérea | [Search Phase III / Kemess](guides/en/search_iii_kemess.md) | [Search Phase III / Kemess](guides/es/search_iii_kemess.md) | [Search Phase III / Kemess](guides/pt/search_iii_kemess.md) |
+| Aeromagnetometria de baixa latitude | [Bolivian Altiplano](guides/en/altiplano_low_latitude.md) | [Altiplano boliviano](guides/es/altiplano_low_latitude.md) | [Altiplano boliviano](guides/pt/altiplano_low_latitude.md) |
 | Gravimetria terrestre e inversão 3D | [Carson Sink CG-5 / USGS 3DEP](guides/en/carson_sink_gravity.md) | [Carson Sink CG-5 / USGS 3DEP](guides/es/carson_sink_gravity.md) | [Carson Sink CG-5 / USGS 3DEP](guides/pt/carson_sink_gravity.md) |
 | Espectrometria gama aérea e mapa ternário RGBA | [NRCan Hydraulic / GSI Tellus A9](guides/en/hydraulic_radiometry.md) | [NRCan Hydraulic / GSI Tellus A9](guides/es/hydraulic_radiometry.md) | [NRCan Hydraulic / GSI Tellus A9](guides/pt/hydraulic_radiometry.md) |
 | Python e CLI sem QGIS | [Headless workflows](guides/en/headless_python_cli.md) | [Flujos sin QGIS](guides/es/headless_python_cli.md) | [Fluxos sem QGIS](guides/pt/headless_python_cli.md) |
@@ -33,6 +34,7 @@ O manual completo de 31 capítulos abrange importação, processamento, inversã
 - [Validação](validation/README.md) com relatórios, resumos públicos legíveis por máquina e registros autorizados de campanhas.
 - [Dados públicos de referência](datasets/pt/README.md)
   - [Search Phase III / Kemess](datasets/pt/search_phase_iii.md)
+  - [NOAA NCEI 0530-004 (Altiplano boliviano)](datasets/pt/noaa_bolivian_altiplano.md)
   - [Carson Sink CG-5 / USGS 3DEP](datasets/pt/usgs_carson_sink.md)
   - [NRCan Hydraulic](datasets/pt/nrcan_hydraulic.md)
   - [GSI Tellus A9](datasets/pt/gsi_tellus_a9.md)

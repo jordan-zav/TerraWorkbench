@@ -26,7 +26,8 @@ from ._bridge import TaskDialog, WorkTask, choices, fill_table, load_json, raste
 from ._locale import localized, text
 from ..engine.i18n import translator
 
-METHODS = (("idw", "IDW"), ("traverse_pchip", "PCHIP"), ("minimum_curvature", "Minimum curvature"))
+METHODS = (("idw", "IDW"), ("traverse_cubic", "Bidirectional natural cubic"),
+           ("traverse_pchip", "Bidirectional PCHIP"), ("minimum_curvature", "Minimum curvature"))
 SMOOTHING = (("none", "None"), ("hann", "Hann"), ("moving_average", "Moving average"),
              ("savitzky_golay", "Savitzky–Golay"))
 STRETCHES = (("", "Off"), ("percentile", "P2–P98"), ("equalized", "Equalized"), ("physical", "Fixed limits"))
@@ -87,17 +88,21 @@ OPTIONS = {
     "rad_ratios": {"method": (("point", "Point"), ("accumulated", "Window accumulation")),
                    "min_k_pct": 0.15, "min_eu_ppm": 0., "min_eth_ppm": 0., "radius": 20,
                    "sum_k": 1, "sum_u": 5, "sum_th": 5},
+    "level": {"method": (("constant", "Constant per line"), ("variable", "Variable along the line"))},
     "grid": {"method": METHODS, "cell_size": 100., "search_radius": 300., "blanking_distance": 300.,
+             "working_factor": None, "line_azimuth": None,
              "pre_grid_smooth": SMOOTHING, "smooth_samples": 5, "ternary_stretch": STRETCHES,
              "ternary_limits": None, "tension": .25, "max_iterations": 50},
     "filter": {"grid_step": "", "algorithm_id": "desktop:airy_residual", "unit": "mGal",
                "filter_parameters": {"mode": "spatial", "dem": "", "reference_depth": 30000., "block_size": 2}},
-    "microlevel": {"grid_step": "", "line_azimuth": None, "across_wavelength": None, "along_wavelength": None},
+    "microlevel": {"grid_step": "", "line_azimuth": None, "across_wavelength": None, "along_wavelength": None,
+                   "maximum_correction": None, "along_smoothing": None},
 }
 SPATIAL = {"igrf", "gravity_record", "gravity_normal", "gravity_complete", "level", "grid", "microlevel", "filter"}
 OPTIONAL = {
     "formula": ("value",), "qc": ("line", "clearance"), "magnetic": ("x", "y", "azimuth", "sensor"),
-    "igrf": ("date",), "level": ("sensor",), "grid": ("line", "control", "time", "u", "th"),
+    "igrf": ("date",), "level": ("sensor", "height"), "grid": ("line", "control", "time", "u", "th", "transverse_gradient"),
+    "microlevel": ("line",),
     "gravity_record": ("time", "x", "y", "height", "tide", "line", "flight_height", "geoid_height",
                        "station", "circuit", "reading_std", "base_repeat"),
     "gravity_bouguer": ("water_depth",), "gravity_complete": ("water_depth",),
@@ -182,7 +187,7 @@ def execute_job(store, plan, canceled, progress):
         "record": record, "path": path, "database": plan["database_id"], "network_qc": qc,
         "channels": [name for step in records for name in step["channels"].values()],
         "rasters": [store.root / step["details"][key] for step in records
-                    for key in ("raster", "ternary_raster") if step["details"].get(key)],
+                    for key in ("raster", "ternary_raster", "tilt_noise_review") if step["details"].get(key)],
     }
 
 
@@ -279,6 +284,12 @@ class ConnectedJobStudioDialog(TaskDialog):
             options["grid_step"] = next((step["id"] for step in reversed(self.steps)
                                          if step["operation"] == "grid"), "")
         ordered = suggest_channels(self.store, self.database, operation, self.steps, options)
+        if parameters is None and operation == "grid" and ordered.get("line") and ordered.get("control"):
+            options.update(method="traverse_cubic", working_factor=4)
+            options.pop("blanking_distance", None)
+        if parameters is None and operation == "microlevel":
+            options.update(maximum_correction=None, along_smoothing=None)
+            self._microlevel_defaults(options, detected)
         if channels is None:
             channels = {key: ordered.get(key) for key in self._roles(operation, options)}
             channels = {key: value for key, value in channels.items() if value}
@@ -290,6 +301,25 @@ class ConnectedJobStudioDialog(TaskDialog):
         self.step_list.addItem(f"{step_id} · {OPERATIONS.get(operation, operation)}")
         self.step_list.setCurrentRow(len(self.steps) - 1)
         return step
+
+    def _microlevel_defaults(self, options, detected):
+        from terraworkbench_core.microlevel import suggest_microlevel_wavelengths
+        from terraworkbench_core.survey_map import build_survey_map
+
+        summary = {}
+        if detected.line:
+            try:
+                summary = build_survey_map(self.store, self.database, channels=detected,
+                                           boundary_builder=lambda *args: None).summary
+            except (ValueError, ImportError):
+                pass
+        spacing = summary.get("traverse_spacing_m")
+        if spacing:
+            options.update(line_spacing_m=spacing, along_smoothing=2 * spacing)
+        across, along = suggest_microlevel_wavelengths(spacing)
+        if summary.get("traverse_azimuth_deg") is not None:
+            options["line_azimuth"] = summary["traverse_azimuth_deg"]
+        options.update(across_wavelength=across, along_wavelength=along)
 
     @staticmethod
     def _roles(operation, parameters):
@@ -368,18 +398,42 @@ class ConnectedJobStudioDialog(TaskDialog):
 
     def _parameter_field(self, form, step, key, specification):
         options = step["parameters"]
-        label = key.replace("_", " ").capitalize()
+        labels = {
+            "maximum_correction": ("Maximum correction (field units)", "Corrección máxima (unidades del campo)",
+                                   "Correção máxima (unidades do campo)"),
+            "along_smoothing": ("Along-line smoothing FWHM (m)", "Suavizado longitudinal FWHM (m)",
+                                "Suavização longitudinal FWHM (m)"),
+            "line_azimuth": ("Traverse azimuth (degrees)", "Azimut de vuelo (grados)", "Azimute de voo (graus)"),
+            "method": ("Method", "Método", "Método"),
+            "working_factor": ("Working subdivisions per output cell", "Subdivisiones de trabajo por celda de salida",
+                               "Subdivisões de trabalho por célula de saída"),
+        }
+        label = self.trio(*labels[key]) if key in labels else key.replace("_", " ").capitalize()
         value = options.get(key, "")
         if isinstance(specification, tuple):
             values = list(specification)
             if key in options and value not in dict(values):
                 values.append((value, str(value)))
+            if key == "method":
+                local = self.trio("Bidirectional natural cubic", "Cúbico natural bidireccional",
+                                  "Cúbica natural bidirecional")
+                values = [(key, local if key == "traverse_cubic" else title) for key, title in values]
+            if step["operation"] == "level" and key == "method":
+                values = [
+                    ("constant", self.trio("Constant per line", "Constante por línea", "Constante por linha")),
+                    ("variable", self.trio("Variable along the line", "Variable a lo largo de la línea",
+                                           "Variável ao longo da linha")),
+                ]
             widget = choices(form, label, values, value)
             widget.currentIndexChanged.connect(lambda _: self._set_parameter(step, key, widget.currentData()))
         else:
             widget = QLineEdit(value if isinstance(value, str) else json.dumps(value, ensure_ascii=False))
             if isinstance(specification, (dict, list)) or specification is None:
                 widget.setPlaceholderText("JSON")
+            if key in ("maximum_correction", "along_smoothing") and key in options:
+                widget.setPlaceholderText(self.trio("Automatic", "Automático", "Automático"))
+                if value is None:
+                    widget.clear()
             form.addRow(label, widget)
             widget.textChanged.connect(lambda text: self._parse_parameter(step, key, text))
         self.parameters[key] = widget
@@ -413,6 +467,8 @@ class ConnectedJobStudioDialog(TaskDialog):
             value = json.loads(text)
         except ValueError:
             value = text.strip()
+        if value == "" and key in ("maximum_correction", "along_smoothing"):
+            value = None
         self._set_parameter(step, key, value)
 
     def _choose_dem(self, step):
@@ -534,5 +590,63 @@ class ConnectedJobStudioDialog(TaskDialog):
             self.qc_table.resizeColumnsToContents()
             self.tabs.setTabEnabled(self.network_tab, True)
             self.tabs.setCurrentIndex(self.network_tab)
-        self._status(self.trio("Complete", "Completado", "Concluído"))
+        summary = [self.trio("Complete", "Completado", "Concluído")]
+        for step in payload["record"]["steps"]:
+            leveling = step["details"].get("variable_leveling")
+            if leveling:
+                decision = {
+                    "validated": self.trio("Variable leveling applied", "Nivelación variable aplicada",
+                                           "Nivelamento variável aplicado"),
+                    "within_fold_variation": self.trio(
+                        "Weighted constant retained · gain within fold variability",
+                        "Constante ponderada · ganancia dentro de la variación entre particiones",
+                        "Constante ponderada · ganho dentro da variação entre partições",
+                    ),
+                    "insufficient_controls": self.trio(
+                        "Weighted constant retained · insufficient independent controls",
+                        "Constante ponderada · controles independientes insuficientes",
+                        "Constante ponderada · controles independentes insuficientes",
+                    ),
+                }
+                summary.append(decision[leveling["reason"]] + " · " + self.trio(
+                    "{reliable_crossovers} reliable crossings · median uncertainty {median_sigma:.3g} nT · peak correction {maximum_correction:.3g} nT",
+                    "{reliable_crossovers} cruces fiables · incertidumbre mediana {median_sigma:.3g} nT · corrección máxima {maximum_correction:.3g} nT",
+                    "{reliable_crossovers} cruzamentos confiáveis · incerteza mediana {median_sigma:.3g} nT · correção máxima {maximum_correction:.3g} nT",
+                ).format(**leveling))
+            if advice := step["details"].get("microlevel_advice"):
+                values = [advice[key] for key in ("correction_rms", "crossover_rms", "field_amplitude")]
+                values = ["—" if item is None else f"{item:.4g}" for item in values]
+                message = self.trio(
+                    "Microlevel RMS, crossover RMS, field P95–P05",
+                    "RMS de micronivelación, RMS de cruces, campo P95–P05",
+                    "RMS de micronivelamento, RMS de cruzamentos, campo P95–P05",
+                ) + " · " + " / ".join(values)
+                if advice["negligible"]:
+                    message += " · " + self.trio("Negligible correction (orientative)",
+                                                 "Corrección despreciable (orientativo)",
+                                                 "Correção desprezível (orientativo)")
+                if advice["missing"]:
+                    message += " · " + self.trio("Comparison needs all three measurements",
+                                                 "La comparación requiere las tres medidas",
+                                                 "A comparação requer as três medidas")
+                summary.append(message + " · " + self.trio(
+                    "Automatic cap tested on two surveys.",
+                    "Tope automático probado en dos levantamientos.",
+                    "Limite automático testado em dois levantamentos.",
+                ))
+            metrics = step["details"].get("microlevel")
+            if metrics is None:
+                continue
+            summary.append(self.trio(
+                "Microleveling · cap {maximum_correction:.4g} · clipped {capped_percent:.2f}% · mean-square energy {correction_mean_square:.4g}",
+                "Micronivelación · tope {maximum_correction:.4g} · {capped_percent:.2f}% de muestras topadas · energía cuadrática media {correction_mean_square:.4g}",
+                "Micronivelamento · limite {maximum_correction:.4g} · {capped_percent:.2f}% de amostras limitadas · energia quadrática média {correction_mean_square:.4g}",
+            ).format(**metrics))
+            if metrics["exceeds_crossover_rms"]:
+                summary.append(self.trio(
+                    "Microlevel correction exceeds the post-leveling crossover RMS.",
+                    "La corrección de micronivelación supera el RMS de cruces tras nivelar.",
+                    "A correção de micronivelamento excede o RMS dos cruzamentos após o nivelamento.",
+                ))
+        self._status("\n".join(summary))
         self.job_completed.emit(payload)

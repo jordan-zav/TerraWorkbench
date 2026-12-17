@@ -1,5 +1,6 @@
 """Request, cache and publish an orthometric DEM for the area of a scene."""
 
+from math import ceil
 from pathlib import Path
 
 from qgis.core import (
@@ -15,6 +16,7 @@ from ..qgis_plugin.scene_drop_import import build_asset
 from ..terraworkbench_core.scene_drop_detect import Detection
 from .host_errors import host_error
 from .i18n import text
+from .terrain_quality import terrain_quality_note
 
 
 def dem_title():
@@ -22,20 +24,33 @@ def dem_title():
 
 
 class DemAreaDialog(QDialog):
-    def __init__(self, parent, crs, extent, vertical):
+    def __init__(self, parent, crs, extent, vertical, margin=0.):
         super().__init__(parent)
         self.setWindowTitle(dem_title())
         form = QFormLayout(self)
         self.crs, self.extent = crs, QgsRectangle(extent)
-        self.extent.grow(max(60., .05 * max(extent.width(), extent.height())))
+        self.extent.grow(max(margin, 60., .05 * max(extent.width(), extent.height())))
         form.addRow(text("Source", "Fuente", "Fonte"), QLabel("Copernicus GLO-30 · AWS Open Data"))
         area = self.extent.width() * self.extent.height() / 1e6
         form.addRow(text("Area with margin", "Área con margen", "Área com margem"),
                     QLabel(f"{area:,.2f} km² · {crs.authid() or crs.description()}"))
+        self.add_note(form, ", ".join(f"{bound:.1f}" for bound in _bounds(self.extent)))
+        pixels = max(2, ceil(self.extent.width()/30.)) * max(2, ceil(self.extent.height()/30.))
         self.add_note(form, text(
-            "Surface model at approximately 30 m. Orthometric heights refer to the EGM2008 geoid, close to mean sea level. GPS ellipsoidal heights use a different reference.",
-            "Modelo de superficie de aproximadamente 30 m. Las alturas ortométricas se refieren al geoide EGM2008, cercano al nivel medio del mar. Las alturas elipsoidales de GPS usan otra referencia.",
-            "Modelo de superfície de aproximadamente 30 m. As alturas ortométricas referem-se ao geoide EGM2008, próximo do nível médio do mar. As alturas elipsoidais de GPS usam outra referência.",
+            "The crop contains about {cells:,} cells. Transfer size depends on the compressed tile windows.",
+            "El recorte contiene unas {cells:,} celdas. El tamaño de descarga depende de las ventanas comprimidas de las teselas.",
+            "O recorte contém cerca de {cells:,} células. O tamanho da transferência depende das janelas comprimidas das células.",
+        ).format(cells=pixels))
+        self.add_note(form, text(
+            "Only the area bounds are sent. Lines, survey values and names stay local.",
+            "Solo se envía la extensión del área. Las líneas, los valores y los nombres permanecen en el equipo.",
+            "Apenas os limites da área são enviados. Linhas, valores e nomes permanecem no computador.",
+        ))
+        self.add_note(form, terrain_quality_note())
+        self.add_note(form, text(
+            "Orthometric heights refer to the EGM2008 geoid, close to mean sea level. GPS ellipsoidal heights use a different reference.",
+            "Las alturas ortométricas se refieren al geoide EGM2008, cercano al nivel medio del mar. Las alturas elipsoidales de GPS usan otra referencia.",
+            "As alturas ortométricas referem-se ao geoide EGM2008, próximo do nível médio do mar. As alturas elipsoidais de GPS usam outra referência.",
         ))
         if "ellipsoidal" in vertical:
             self.add_note(form, text("The scene uses ellipsoidal heights. Align the vertical datums before comparing elevations.",
@@ -57,7 +72,7 @@ class DemAreaDialog(QDialog):
         form.addRow(label)
 
 
-def obtain_dem(parent, scene, crs=None, extent=None, *, finished=None):
+def obtain_dem(parent, scene, crs=None, extent=None, *, finished=None, margin=0.):
     from .integrated_scene import IntegratedScene
 
     iface = scene.iface if scene is not None else parent.iface
@@ -82,7 +97,7 @@ def obtain_dem(parent, scene, crs=None, extent=None, *, finished=None):
         return
     vertical = getattr(owner, "asset", {}).get("vertical") or getattr(getattr(owner, "model", None), "metadata", {}).get(
         "vertical_reference", "unknown") or "unknown"
-    dialog = DemAreaDialog(parent, crs, extent, vertical)
+    dialog = DemAreaDialog(parent, crs, extent, vertical, margin)
     accepted = dialog.exec() == QDialog.Accepted
     area = dialog.extent
     dialog.deleteLater()
@@ -134,6 +149,7 @@ def obtain_dem(parent, scene, crs=None, extent=None, *, finished=None):
             dem = QgsRasterLayer(packed["source"], "Copernicus GLO-30 · EGM2008")
             dem.setCustomProperty("TerraWorkbench/verticalReference", "orthometric")
             dem.setCustomProperty("TerraWorkbench/verticalDatum", "EGM2008")
+            dem.setCustomProperty("TerraWorkbench/elevationModelType", "DSM")
             metadata = dem.metadata()
             metadata.setRights([ATTRIBUTION])
             dem.setMetadata(metadata)

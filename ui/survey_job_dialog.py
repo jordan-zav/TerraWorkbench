@@ -2,7 +2,10 @@
 
 import json
 from pathlib import Path
+import re
 import uuid
+
+import numpy as np
 
 from qgis.PyQt.QtWidgets import (
     QCheckBox,
@@ -28,10 +31,11 @@ from .survey_sheet import tr
 from .i18n import CONNECTED_GRAVITY_LABELS as GRAVITY_LABELS
 from . import survey_job_radiometry as radiometry_ui
 from ..qgis_plugin.qgis_compat import qt_enum
+from ..terraworkbench_core.base_station_levels import MINIMUM_SHIFT_NT, base_station_levels
 from ..terraworkbench_core.geomagnetism import SurveyCalendarDateError
 from ..terraworkbench_core.survey_jobs import (
-    create_survey_job, published_survey_grids, survey_job_channel_defaults,
-    read_channels, survey_job_outputs, REQUIRED_CHANNELS,
+    create_survey_job, prepare_job_base, published_survey_grids, survey_job_channel_defaults,
+    read_channels, survey_job_outputs, REQUIRED_CHANNELS, microlevel_crossover_rms,
 )
 from ..terraworkbench_core.gravity_tide import DEFAULT_TIDE_FACTOR, TideClockError, tide_epoch_utc
 from ..terraworkbench_core.gravity_corrections import CoastalBouguerError, MARINE_WATER_DENSITY
@@ -102,6 +106,7 @@ SCOPE = (
 )
 
 LABELS = {
+    "despike": ("Remove sensor spikes", "Retirar picos del sensor", "Remover picos do sensor"),
     "compensation": ("Apply UAV sensor models", "Aplicar modelos de sensores UAV", "Aplicar modelos de sensores UAV"),
     "sensor_gradient": ("Synchronized sensor gradient", "Gradiente de sensores sincronizados", "Gradiente de sensores sincronizados"),
     "formula": ("Combine channels", "Combinar canales", "Combinar canais"),
@@ -156,6 +161,11 @@ ROLES = {
     "bx": ("Body X (nT)", "X del sensor (nT)", "X do sensor (nT)"),
     "by": ("Body Y (nT)", "Y del sensor (nT)", "Y do sensor (nT)"),
     "bz": ("Body Z (nT)", "Z del sensor (nT)", "Z do sensor (nT)"),
+    "companion": (
+        "Second sensor on the same platform (optional)",
+        "Segundo sensor de la misma plataforma (opcional)",
+        "Segundo sensor da mesma plataforma (opcional)",
+    ),
     "value": ("Observation channel", "Canal de observaciones", "Canal de observações"),
     "reference": ("Reference channel", "Canal de referencia", "Canal de referência"),
     "base": (
@@ -207,6 +217,8 @@ ROLES = {
         "Canal de azimut (opcional)",
         "Canal de azimute (opcional)",
     ),
+    "transverse_gradient": ("Optional transverse gradient (nT/m)", "Gradiente transversal opcional (nT/m)",
+                            "Gradiente transversal opcional (nT/m)"),
     "control": (
         "Reviewed control mask",
         "Máscara de controles revisados",
@@ -218,6 +230,7 @@ INPUTS = {
     **{op: req + opt for op, (req, opt, _) in RADIOMETRY_STEPS.items()},
     "gravity_record": ("value", "tide", "time", "base_repeat", "x", "y", "line", "height",
                        "station", "circuit", "reading_std", "flight_height", "geoid_height"),
+    "despike": ("value", "companion", "time", "line"),
     "compensation": ("value", "bx", "by", "bz", "time", "sensor", "date"),
     "sensor_gradient": ("value", "sensor", "date", "time", "x", "y", "height"),
     "formula": ("value", "reference", "base"),
@@ -226,9 +239,9 @@ INPUTS = {
     "qc": ("value", "x", "y", "time", "line", "clearance"),
     "magnetic": ("value", "time", "line", "sensor", "date", "azimuth", "x", "y"),
     "igrf": ("value", "x", "y", "height", "date"),
-    "level": ("value", "x", "y", "line", "control"),
-    "grid": ("value", "x", "y", "sensor", "line", "control", "time", "flight"),
-    "microlevel": ("value", "x", "y"),
+    "level": ("value", "x", "y", "line", "control", "height"),
+    "grid": ("value", "x", "y", "sensor", "line", "control", "time", "flight", "transverse_gradient"),
+    "microlevel": ("value", "x", "y", "line"),
     "filter": ("x", "y"),
     "inversion": ("value", "x", "y", "height"),
 }
@@ -284,6 +297,8 @@ def job_error(error):
             "Revisa la gravedad en mGal, alturas en metros y densidades en kg/m³.",
             "Revise a gravidade em mGal, altitudes em metros e densidades em kg/m³.",
         )
+    elif "known lag" in message:
+        explanation = tr("Use one source for the lag: a known value with its test, or an accepted calibration.", "Usa una sola fuente para el lag: un valor conocido con su ensayo o una calibración aceptada.", "Use uma só fonte para o lag: um valor conhecido com seu ensaio ou uma calibração aceita.")
     elif "compensation calibration missing" in message or "compensation model" in message:
         explanation = tr("Select an accepted compensation model for every sensor and acquisition date.", "Selecciona un modelo de compensación aceptado para cada sensor y fecha de adquisición.", "Selecione um modelo de compensação aceito para cada sensor e data de aquisição.")
     elif "excitation" in message or "orientation coverage" in message:
@@ -315,6 +330,22 @@ def job_error(error):
     return explanation + "\n" + message
 
 
+def step_channel_defaults(rows, detected, metadata, previous, operation):
+    """Share the normal editor defaults with the guided checklist."""
+    preferred = survey_job_channel_defaults(rows, detected, metadata, previous, operation) if detected else {}
+    if operation in GRAVITY_STEPS or operation in ("level", "grid"):
+        preferred = _gravity_channel_defaults(rows, operation, preferred)
+    if operation in RADIOMETRY_STEPS:
+        radiometry_ui.channel_defaults(rows, previous, operation, preferred)
+    if operation == "qc" and detected:
+        preferred["time"] = qc_seconds_channel(detected, rows)
+        preferred["clearance"] = next((
+            row["name"] for row in rows
+            if row["name"].casefold() == "altrad_heli" and row["unit"].casefold() == "m"
+        ), None)
+    return preferred
+
+
 class SurveyStepDialog(QDialog):
     def __init__(self, owner, operation, previous):
         super().__init__(owner)
@@ -328,6 +359,7 @@ class SurveyStepDialog(QDialog):
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         page = QWidget()
+        self.outer = outer
         self.form = QFormLayout(page)
         scroll.setWidget(page)
         outer.addWidget(scroll)
@@ -337,25 +369,15 @@ class SurveyStepDialog(QDialog):
         for step in previous:
             names += [f"@{step['id']}.{key}" for key in survey_job_outputs(step)]
         detected, metadata = survey_map_channels(owner.store, owner.database) if owner is not None else (None, {})
-        preferred = survey_job_channel_defaults(rows, detected, metadata, previous, operation) if detected else {}
-        if operation in GRAVITY_STEPS or operation in ("level", "grid"):
-            preferred = _gravity_channel_defaults(rows, operation, preferred)
-        if operation in RADIOMETRY_STEPS:
-            radiometry_ui.channel_defaults(rows, previous, operation, preferred)
-        if operation == "qc" and detected:
-            preferred["time"] = qc_seconds_channel(detected, rows)
-            preferred["clearance"] = next((
-                row["name"] for row in rows
-                if row["name"].casefold() == "altrad_heli" and row["unit"].casefold() == "m"
-            ), None)
+        preferred = step_channel_defaults(rows, detected, metadata, previous, operation)
         display = {c["name"]: c.get("display_name", c["name"]) for c in rows}
         gravity = operation in GRAVITY_STEPS
         radiometry = operation in RADIOMETRY_STEPS
         roles = INPUTS[operation] + (("water_depth",) if operation in BOUGUER_STEPS else ())
         for role in roles:
             combo = self.fields[role] = QComboBox()
-            optional = role in ("date", "sensor", "azimuth", "group", "clearance", "flight") or (
-                operation == "grid" and role in ("line", "time")
+            optional = role in ("date", "sensor", "azimuth", "group", "clearance", "flight", "companion") or (
+                operation == "grid" and role in ("line", "time", "transverse_gradient")
             ) or (
                 role == "base" and operation == "formula"
             )
@@ -420,6 +442,14 @@ class SurveyStepDialog(QDialog):
                         ),
                     ),
                     (
+                        "base_station",
+                        (
+                            "Observed − base variation, one reference per station",
+                            "Observado − variación de base, una referencia por estación",
+                            "Observado − variação da base, uma referência por estação",
+                        ),
+                    ),
+                    (
                         "add",
                         (
                             "Observed + reference",
@@ -445,6 +475,10 @@ class SurveyStepDialog(QDialog):
                     ),
                 ],
             )
+            self.base_levels_note()
+            self.fields["reference"].currentIndexChanged.connect(self.review_base_channel)
+            self.parameters["template"].currentIndexChanged.connect(self.review_base_channel)
+            self.review_base_channel()
         elif operation == "clock":
             self.choice(
                 "scale",
@@ -550,6 +584,14 @@ class SurveyStepDialog(QDialog):
                 ),
             ]:
                 self.number(key, label, value)
+        elif operation == "despike":
+            self.number("minimum_nt", ("Smallest fourth difference (nT)", "Cuarta diferencia mínima (nT)", "Quarta diferença mínima (nT)"), 10)
+            self.number("ratio", ("Times the local level", "Veces el nivel local", "Vezes o nível local"), 15)
+            self.number("maximum_samples", ("Longest event to repair (samples)", "Evento más largo a reparar (muestras)", "Evento mais longo a reparar (amostras)"), 30)
+            self.number("max_gap_seconds", ("Maximum clock gap (s)", "Hueco máximo del reloj (s)", "Lacuna máxima do relógio (s)"), 2)
+            self.note(("Choose the second sensor when the platform has two. Geology nearly cancels between them, and the healthy sensor guides the repair. Run the step once per sensor, on the raw channels. Flag 1 marks repaired rows. Flag 2 marks level shifts, long events and line ends, which keep their values for review in the profile.",
+                       "Elige el segundo sensor si la plataforma lleva dos. La geología casi se cancela entre ambos y el sensor sano guía la reparación. Ejecuta el paso una vez por sensor, sobre los canales crudos. La bandera 1 marca filas reparadas. La bandera 2 marca escalones, eventos largos y extremos de línea, que conservan su valor para revisarlos en el perfil.",
+                       "Escolha o segundo sensor se a plataforma tiver dois. A geologia quase se cancela entre eles e o sensor sadio guia o reparo. Execute a etapa uma vez por sensor, sobre os canais brutos. A marca 1 indica linhas reparadas. A marca 2 indica degraus, eventos longos e extremos de linha, que mantêm o valor para revisão no perfil."))
         elif operation == "compensation":
             self.number("max_gap_seconds", ("Maximum clock gap (s)", "Hueco máximo del reloj (s)", "Lacuna máxima do relógio (s)"), 2)
             self.text_field("sensor", ("Explicit sensor if no role", "Sensor explícito si no hay rol", "Sensor explícito sem papel"))
@@ -560,8 +602,25 @@ class SurveyStepDialog(QDialog):
                 record = json.loads(path.read_text(encoding="utf-8"))
                 if record.get("result", {}).get("kind") == "compensation":
                     d = record["result"]["diagnostics"]
-                    item = f"{record['sensor']} · {record['date']} · {d['identifiable_condition']:.5g} · {path.name}"
+                    source = record["input_versions"]
+                    item = f"{record['sensor']} · {record['date']} · {d['identifiable_condition']:.5g} · {', '.join(source)} · {path.name}"
                     self.calibrations.addItem(item)
+                    self.calibrations.item(self.calibrations.count() - 1).setData(256, [
+                        record["sensor"], record["date"], record["created"], list(source)])
+
+            def suggest_models():
+                """Select the newest model fitted on this channel for each sensor and date."""
+                name, newest = self.fields["value"].currentData(), {}
+                for index in range(self.calibrations.count()):
+                    sensor, day, created, sources = self.calibrations.item(index).data(256)
+                    if name in sources and created >= newest.get((sensor, day), ("",))[0]:
+                        newest[sensor, day] = created, index
+                chosen = {index for _, index in newest.values()}
+                for index in range(self.calibrations.count()):
+                    self.calibrations.item(index).setSelected(index in chosen)
+
+            self.fields["value"].currentIndexChanged.connect(suggest_models)
+            suggest_models()
             self.form.addRow(tr("Accepted sensor/date models: condition", "Modelos aceptados por sensor/fecha: condición", "Modelos aceitos por sensor/data: condição"), self.calibrations)
             self.note(("Select one model for every sensor/date. Missing or mismatched models are rejected. Compare raw, removed and corrected channels on the map and profile by sensor; a lower RMS is not validation.", "Selecciona un modelo por cada sensor/fecha. Se rechazan modelos ausentes o de otro sensor. Compara canales crudos, retirados y corregidos en mapa y perfil por sensor; bajar RMS no es validación.", "Selecione um modelo para cada sensor/data. Modelos ausentes ou de outro sensor são rejeitados. Compare canais brutos, removidos e corrigidos no mapa e perfil por sensor; reduzir RMS não é validação."))
         elif operation == "sensor_gradient":
@@ -596,6 +655,13 @@ class SurveyStepDialog(QDialog):
                     "Data explícita AAAA-MM-DD",
                 ),
             )
+            self.number("known_lag", ("Known lag (s), 0 disables it", "Lag conocido (s), 0 lo desactiva", "Lag conhecido (s), 0 desativa"), 0)
+            self.text_field("known_lag_evidence", ("Lag test or report that supports it", "Ensayo de lag o informe que lo respalda", "Ensaio de lag ou relatório que o sustenta"))
+            self.parameters["known_lag"].setToolTip(tr(
+                "Positive corrects a late response by sampling input(t + lag). It applies to every row of this step. Use accepted calibrations instead when the lag changes by sensor or date.",
+                "Un valor positivo corrige una respuesta tardía tomando entrada(t + lag). Se aplica a todas las filas del paso. Usa calibraciones aceptadas si el lag cambia por sensor o fecha.",
+                "Um valor positivo corrige uma resposta tardia amostrando entrada(t + lag). Aplica-se a todas as linhas da etapa. Use calibrações aceitas se o lag mudar por sensor ou data.",
+            ))
             self.choice(
                 "heading_frame",
                 ("Azimuth reference", "Referencia del azimut", "Referência do azimute"),
@@ -663,6 +729,14 @@ class SurveyStepDialog(QDialog):
                         ),
                     ),
                     (
+                        "per_station",
+                        (
+                            "One median per detected station",
+                            "Una mediana por estación detectada",
+                            "Uma mediana por estação detectada",
+                        ),
+                    ),
+                    (
                         "specified",
                         (
                             "Explicit nT value",
@@ -672,6 +746,8 @@ class SurveyStepDialog(QDialog):
                     ),
                 ],
             )
+            self.base_levels_note()
+            self.parameters["base_reference_mode"].currentIndexChanged.connect(self.review_base_stations)
             self.number(
                 "base_gap",
                 (
@@ -706,6 +782,11 @@ class SurveyStepDialog(QDialog):
                 )
             )
         elif operation == "level":
+            self.choice("method", ("Leveling method", "Método de nivelación", "Método de nivelamento"), (
+                ("constant", ("Constant per line", "Constante por línea", "Constante por linha")),
+                ("variable", ("Variable along the line", "Variable a lo largo de la línea",
+                              "Variável ao longo da linha")),
+            ))
             if not self.fields["control"].count():
                 self.note((
                     "No reviewed control mask is available. Select real tie lines on the survey map and accept them in Controls, lag and heading before leveling. Observation channels cannot serve as masks.",
@@ -733,6 +814,11 @@ class SurveyStepDialog(QDialog):
                 "Cero conserva el ajuste histórico. Un peso positivo penaliza los saltos de ajuste entre vuelos contiguos con solape.",
                 "Zero mantém o ajuste histórico. Um peso positivo penaliza saltos de ajuste entre linhas de voo adjacentes com sobreposição.",
             ))
+            self.note((
+                "Variable mode uses observation height in metres on a common vertical datum, with reliable controls reserved for validation. Neighbor weight and rejection sigma apply to constant mode.",
+                "El modo variable usa la altura de observación en metros con un datum vertical común y reserva controles fiables para validar. El peso de vecindad y el sigma de rechazo se aplican al modo constante.",
+                "O modo variável usa a altitude de observação em metros com datum vertical comum e reserva controles confiáveis para validação. O peso de vizinhança e o sigma de rejeição se aplicam ao modo constante.",
+            ))
             self.note(
                 (
                     "Only the explicitly accepted map-control mask is used. Unconstrained rows stay NULL.",
@@ -745,10 +831,26 @@ class SurveyStepDialog(QDialog):
                 "method", ("Support interpolation", "Interpolación de apoyo", "Interpolação de apoio"),
                 [("idw", ("IDW", "IDW", "IDW")),
                  ("minimum_curvature", GRAVITY_LABELS["minimum_curvature"]),
+                 ("traverse_cubic", ("Bidirectional natural cubic on traverses",
+                                     "Cúbico natural bidireccional en líneas de vuelo",
+                                     "Cúbica natural bidirecional em linhas de voo")),
                  ("traverse_pchip", ("Bidirectional PCHIP on traverses",
                                     "PCHIP bidireccional solo con vuelos",
                                     "PCHIP bidirecional nas linhas de voo"))],
             )
+            if preferred.get("line") and self.fields["control"].currentData():
+                method = self.parameters["method"]
+                method.setCurrentIndex(method.findData("traverse_cubic"))
+            self.number("working_factor", ("Working subdivisions per output cell",
+                                           "Subdivisiones de trabajo por celda de salida",
+                                           "Subdivisões de trabalho por célula de saída"), 4)
+            self.parameters["working_factor"].setDecimals(0)
+            self.parameters["working_factor"].setRange(1, 4)
+            self.number("grid_line_azimuth", ("Traverse azimuth (degrees)", "Azimut de vuelo (grados)",
+                                            "Azimute de voo (graus)"), -1)
+            azimuth_field = self.parameters["grid_line_azimuth"]
+            azimuth_field.setRange(-1, 360)
+            azimuth_field.setSpecialValueText(tr("Estimated", "Estimado", "Estimado"))
             cell, radius = survey_grid_defaults(owner.store, owner.database, detected) if owner is not None else (0, 0)
             self.text_field("sensor_filter", ("Only this sensor ID (blank: all)", "Solo este ID sensor (vacío: todos)", "Apenas este ID sensor (vazio: todos)"))
             self.number(
@@ -769,8 +871,8 @@ class SurveyStepDialog(QDialog):
                 "neighbours", ("IDW neighbours", "Vecinos IDW", "Vizinhos IDW"), 8
             )
             for key, labels, value in (
-                ("blanking_distance", ("Blanking distance (m)", "Distancia de blanqueo (m)", "Distância de máscara (m)"), 500),
-                ("max_line_gap", ("Maximum interline gap (m)", "Hueco máximo entre líneas (m)", "Lacuna máxima entre linhas (m)"), 500),
+                ("blanking_distance", ("Blanking distance (m)", "Distancia de blanqueo (m)", "Distância de máscara (m)"), max(500, 8 * cell)),
+                ("max_line_gap", ("Maximum interline gap (m)", "Hueco máximo entre líneas (m)", "Lacuna máxima entre linhas (m)"), max(500, 10 * cell)),
                 ("max_sample_gap", ("Maximum sample gap (m)", "Hueco máximo entre muestras (m)", "Lacuna máxima entre amostras (m)"), 100),
             ):
                 self.number(key, labels, value)
@@ -835,7 +937,45 @@ class SurveyStepDialog(QDialog):
             summary = (survey_spacing_and_azimuth(owner.store, owner.database, detected)
                        if owner is not None else {})
             azimuth = summary.get("traverse_azimuth_deg")
-            across, along = suggest_microlevel_wavelengths(summary.get("traverse_spacing_m"))
+            spacing = summary.get("traverse_spacing_m")
+            across, along = suggest_microlevel_wavelengths(spacing)
+            from ..terraworkbench_core.microlevel import suggest_microlevel_controls
+            _, width = suggest_microlevel_controls([], spacing)
+            permitted = {row["name"]: row for row in rows}
+            cap_label = ("Maximum correction (field units)", "Corrección máxima (unidades del campo)",
+                         "Correção máxima (unidades do campo)")
+            self.number("maximum_correction", cap_label, -1)
+            cap = self.parameters["maximum_correction"]
+            cap.setMinimum(-1)
+            cap.setSpecialValueText(tr("Automatic proposal (per-line medians)", "Propuesta automática (medianas por línea)",
+                                       "Proposta automática (medianas por linha)"))
+            self.number("along_smoothing", ("Along-line smoothing FWHM (m)", "Suavizado longitudinal FWHM (m)",
+                                           "Suavização longitudinal FWHM (m)"), width)
+            self.parameters["along_smoothing"].setMinimum(0)
+            crossover = QLabel()
+            crossover.setWordWrap(True)
+            self.form.addRow(crossover)
+
+            def show_crossover():
+                rms = microlevel_crossover_rms(permitted, self.fields["value"].currentData())
+                advice = tr(
+                    "Start with the automatic proposal. If flight-parallel bands remain, try 1.5 times its value.",
+                    "Empiece con la propuesta automática. Si quedan franjas paralelas al vuelo, pruebe 1,5 veces su valor.",
+                    "Comece com a proposta automática. Se restarem faixas paralelas ao voo, tente 1,5 vez o valor.",
+                )
+                cap.setToolTip(advice if rms is None else advice + "\n" + tr(
+                    "Post-leveling crossover RMS · {rms:.4g} field units",
+                    "RMS de cruces tras nivelar · {rms:.4g} unidades del campo",
+                    "RMS de cruzamentos após o nivelamento · {rms:.4g} unidades do campo",
+                ).format(rms=rms))
+                crossover.setText("" if rms is None else tr(
+                    "Data proposal is limited by the crossover RMS ({rms:.4g} field units).",
+                    "La propuesta de los datos queda limitada por el RMS de cruces ({rms:.4g} unidades del campo).",
+                    "A proposta dos dados é limitada pelo RMS dos cruzamentos ({rms:.4g} unidades do campo).",
+                ).format(rms=rms))
+
+            self.fields["value"].currentIndexChanged.connect(show_crossover)
+            show_crossover()
             for key, label, value in [
                 (
                     "line_azimuth",
@@ -880,7 +1020,7 @@ class SurveyStepDialog(QDialog):
                 "product",
                 ("Grid product", "Producto de grilla", "Produto da grade"),
                 [
-                    (s, ("TGA / AS",) * 3 if s == "AS" else (s,) * 3)
+                    (s, {"AS": ("TGA",) * 3, "Tilt": ("Tilt angle", "Ángulo Tilt", "Ângulo Tilt")}.get(s, (s,) * 3))
                     for s in ("RTP", "THDR", "DX", "DY", "DZ_1VD", "AS", "Tilt", "UC")
                 ] + [(key, (a.displayName(),) * 3) for key, a in self.catalog_algorithms.items()],
             )
@@ -914,6 +1054,11 @@ class SurveyStepDialog(QDialog):
             self.filter_form = QFormLayout()
             self.form.addRow(self.filter_form)
             self.filter_editors = {}
+            self.tilt_review = QCheckBox(tr(
+                "Add noise review from the crossover RMS", "Agregar revisión de ruido a partir del RMS de cruces",
+                "Adicionar revisão de ruído a partir do RMS dos cruzamentos",
+            ))
+            self.form.addRow(self.tilt_review)
             self.parameters["product"].currentIndexChanged.connect(self.refresh_filter_parameters)
             self.refresh_filter_parameters()
         if operation == "inversion":
@@ -1047,6 +1192,7 @@ class SurveyStepDialog(QDialog):
             qt_enum(QDialogButtonBox, "StandardButton", "Ok")
             | qt_enum(QDialogButtonBox, "StandardButton", "Cancel")
         )
+        self.buttons = buttons
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         outer.addWidget(buttons)
@@ -1154,6 +1300,11 @@ class SurveyStepDialog(QDialog):
             ])
             self.refresh_bouguer_fields()
             self.text_field("dem", ("Local DEM raster", "Ráster MDE local", "Raster MDE local"))
+            from .terrain_quality import terrain_quality_note
+
+            quality = QLabel(terrain_quality_note())
+            quality.setWordWrap(True)
+            self.form.addRow(quality)
             browse = QPushButton(tr("Browse DEM…", "Buscar MDE…", "Procurar MDE…"))
 
             def pick_dem():
@@ -1294,11 +1445,13 @@ class SurveyStepDialog(QDialog):
 
     def refresh_grid_fields(self):
         method = self.parameters["method"].currentData()
-        use_pchip = method == "traverse_pchip"
+        use_pchip = method in ("traverse_pchip", "traverse_cubic")
         use_curvature = method == "minimum_curvature"
         smooth = self.parameters["pre_grid_smooth"].currentData() != "none"
         for key, visible in (
             ("line", use_pchip or smooth), ("control", use_pchip),
+            ("working_factor", method == "traverse_cubic"), ("transverse_gradient", use_pchip),
+            ("grid_line_azimuth", use_pchip),
             ("time", smooth), ("flight", smooth),
             *((key, smooth) for key in radiometry_ui.SMOOTH_PARAMETERS),
             ("blanking_distance", use_pchip or use_curvature), ("max_line_gap", use_pchip),
@@ -1317,14 +1470,16 @@ class SurveyStepDialog(QDialog):
         while self.filter_form.rowCount():
             self.filter_form.removeRow(0)
         self.filter_editors = {}
-        algorithm = self.catalog_algorithms.get(self.parameters["product"].currentData())
+        product = self.parameters["product"].currentData()
+        algorithm = self.catalog_algorithms.get(product)
+        self.tilt_review.setVisible(product == "Tilt")
         for key in ("inclination", "declination", "continuation_height"):
             widget = self.parameters[key]
             widget.setVisible(algorithm is None)
             self.form.labelForField(widget).setVisible(algorithm is None)
         if algorithm is None:
             return
-        for key, default in algorithm_defaults(algorithm).items():
+        for key, default in algorithm_defaults(algorithm, diagnostics=True).items():
             definition = algorithm.parameterDefinition(key).clone()
             if definition.type() == "enum":
                 editor = QComboBox()
@@ -1360,6 +1515,64 @@ class SurveyStepDialog(QDialog):
         widget = QLabel(tr(*labels))
         widget.setWordWrap(True)
         self.form.addRow(widget)
+
+    def base_levels_note(self):
+        self.base_warning = QLabel()
+        self.base_warning.setWordWrap(True)
+        self.base_warning.setVisible(False)
+        self.form.addRow(self.base_warning)
+
+    def show_base_levels(self, report, corrected):
+        levels = report["levels"] if report else []
+        self.base_warning.setVisible(len(levels) > 1)
+        if len(levels) < 2:
+            return
+        listed = " · ".join(f"{entry['reference_nt']:.0f} nT ({entry['rows']})" for entry in levels[:6])
+        listed += " · …" if len(levels) > 6 else ""
+        self.base_warning.setText(tr(
+            "The base record has {n} separate levels, {shift:.0f} nT apart at most: {levels}. This is typical of a base station that moved.",
+            "El registro de base tiene {n} niveles separados, con hasta {shift:.0f} nT de diferencia: {levels}. Es típico de una estación base que cambió de sitio.",
+            "O registro da base tem {n} níveis separados, com até {shift:.0f} nT de diferença: {levels}. É típico de uma estação base que mudou de lugar.",
+        ).format(n=len(levels), shift=report["largest_shift_nt"], levels=listed) + " " + (tr(
+            "Each level uses its own median. Leveling removes the remaining offset between stations.",
+            "Cada nivel usa su propia mediana. La nivelación retira el desfase restante entre estaciones.",
+            "Cada nível usa sua própria mediana. O nivelamento remove a defasagem restante entre estações.",
+        ) if corrected else tr(
+            "With a single reference that difference passes to the lines. Choose the option with one reference per station, or check the station log.",
+            "Con una sola referencia, esa diferencia pasa a las líneas. Elige la opción con una referencia por estación o revisa el registro de la base.",
+            "Com uma única referência, essa diferença passa para as linhas. Escolha a opção com uma referência por estação ou verifique o registro da base.",
+        )))
+
+    def review_base_channel(self, *_args):
+        """Read a base-like reference channel and report separate station levels."""
+        template, name = self.parameters["template"].currentData(), self.fields["reference"].currentData()
+        self.show_base_levels(None, False)
+        looks_like_base = name and re.search(r"base|diurn", name, re.I)
+        if not name or name.startswith("@") or not (
+                template == "base_station" or template == "subtract" and looks_like_base):
+            return
+        try:
+            values = np.asarray(read_channels(self.owner.store, self.owner.database, [name])[name], float)
+        except (TypeError, ValueError):
+            return
+        self.show_base_levels(base_station_levels(values)[2], template == "base_station")
+
+    def review_base_stations(self, *_args):
+        self.show_base_levels(None, False)
+        if not self.base_stations:
+            return
+        store, stations = self.owner.store, []
+        try:
+            for station in self.base_stations:
+                versions = {c["name"]: c["version_id"] for c in store.channels(station["database_id"])}
+                used = [station["time"], *(station.get("vector") or [station["value"]])]
+                stations.append({**station, "inputs": {name: versions[name] for name in used}})
+            report = prepare_job_base(store, {"stations": stations, "duplicate_policy": "mean"})[2]
+        except (KeyError, TypeError, ValueError):
+            # The run reports an unusable clock or channel with its own message.
+            return
+        self.show_base_levels(report["base_levels"],
+                              self.parameters["base_reference_mode"].currentData() == "per_station")
 
     def add_base(self):
         dialog = QDialog(self)
@@ -1453,6 +1666,7 @@ class SurveyStepDialog(QDialog):
                     for s in self.base_stations
                 )
             )
+            self.review_base_stations()
 
     def step(self, key):
         if not self.confirm.isChecked():
@@ -1544,8 +1758,11 @@ class SurveyStepDialog(QDialog):
                 "Selecione um canal de altura livre sobre o terreno em metros.",
             ))
         if op == "formula":
+            if p["template"] == "base_station":
+                p["base_levels"] = {"minimum_nt": MINIMUM_SHIFT_NT}
             expression = {
                 "subtract": "c('value')-c('reference')",
+                "base_station": "c('value')-c('reference')",
                 "add": "c('value')+c('reference')",
                 "published": "c('value')+c('reference')-c('base')",
                 "vector": "sqrt(c('value')**2+c('reference')**2+c('base')**2)",
@@ -1566,7 +1783,20 @@ class SurveyStepDialog(QDialog):
                 raise ValueError(tr("Select accepted sensor/date models first.", "Selecciona primero modelos aceptados por sensor/fecha.", "Selecione primeiro modelos aceitos por sensor/data."))
         if op == "sensor_gradient":
             p["crs"] = self.crs
+        if op == "despike":
+            p["maximum_samples"] = int(p["maximum_samples"])
+            if min(p.values()) <= 0:
+                raise ValueError(tr("Enter positive spike limits.", "Introduce límites de picos positivos.", "Informe limites de picos positivos."))
         if op == "magnetic":
+            lag, evidence = p.pop("known_lag"), p.pop("known_lag_evidence", "").strip()
+            if lag:
+                if not evidence:
+                    raise ValueError(tr(
+                        "Name the lag test or report that supports the known lag.",
+                        "Indica el ensayo de lag o el informe que respalda el lag conocido.",
+                        "Indique o ensaio de lag ou o relatório que sustenta o lag conhecido.",
+                    ))
+                p["known_lag"] = {"seconds": lag, "evidence": evidence}
             p["corrections"] = {"max_gap_seconds": p.pop("max_gap_seconds")}
             p["calibrations"] = [
                 "calibrations/" + item.text().rsplit(" · ", 1)[1]
@@ -1582,12 +1812,31 @@ class SurveyStepDialog(QDialog):
                     else "reject",
                     "maximum_gap_seconds": gap,
                 }
+        if op == "level":
+            p["crs"] = self.crs
+            if p["method"] == "variable":
+                if "height" not in channels:
+                    raise ValueError(tr(
+                        "Select observation height in metres on a common vertical datum.",
+                        "Selecciona la altura de observación en metros con un datum vertical común.",
+                        "Selecione a altitude de observação em metros com datum vertical comum.",
+                    ))
+                p.pop("outlier_sigma")
+                p.pop("neighbor_weight")
+            else:
+                p.pop("method")
         if op in ("igrf", "grid", "microlevel", "filter", "inversion", "magnetic"):
             p["crs"] = self.crs
         if op in ("microlevel", "filter") and not p.get("grid_step"):
             raise ValueError(self.no_grid_message())
         if isinstance(p.get("grid_step"), dict):
             p["published_grid"] = p.pop("grid_step")
+        if op == "microlevel":
+            if not channels.get("line"):
+                raise ValueError(tr("Choose a flight-line channel.", "Elige el canal de líneas de vuelo.",
+                                    "Escolha o canal das linhas de voo."))
+            if p["maximum_correction"] == -1:
+                p["maximum_correction"] = None
         if op == "grid":
             radiometry_ui.ternary_parameters(channels, p)
             smooth = p["pre_grid_smooth"] != "none"
@@ -1609,7 +1858,14 @@ class SurveyStepDialog(QDialog):
             else:
                 for option in ("tension", "max_iterations", "convex_hull"):
                     p.pop(option)
-            if p["method"] == "traverse_pchip":
+            if p["method"] == "traverse_cubic":
+                p["working_factor"] = int(p["working_factor"])
+            else:
+                p.pop("working_factor")
+            grid_azimuth = p.pop("grid_line_azimuth")
+            if p["method"] in ("traverse_pchip", "traverse_cubic"):
+                if grid_azimuth != -1:
+                    p["line_azimuth"] = grid_azimuth
                 if not {"line", "control"} <= channels.keys():
                     raise ValueError(tr(
                         "Select the flight-line channel and a reviewed control mask.",
@@ -1631,6 +1887,7 @@ class SurveyStepDialog(QDialog):
                     p["neighbours"] = int(p["neighbours"])
                     p.pop("blanking_distance")
                 channels.pop("control", None)
+                channels.pop("transverse_gradient", None)
                 if not smooth:
                     channels.pop("line", None)
                 for option in ("max_line_gap", "max_sample_gap"):
@@ -1662,6 +1919,8 @@ class SurveyStepDialog(QDialog):
                 p.pop(name)
             p["unit"] = "SI" if algorithm_id.endswith(":apparent_susceptibility") else ""
         elif op == "filter":
+            if p["product"] == "Tilt" and self.tilt_review.isChecked():
+                p["noise_review"] = {}
             p["options"] = {
                 k: p.pop(k)
                 for k in ("inclination", "declination", "continuation_height")
@@ -1786,6 +2045,21 @@ class SurveyJobDialog(QDialog):
             button.clicked.connect(callback)
             actions.addWidget(button)
         layout.addLayout(actions)
+        from .survey_job_templates import ADD, METHODS
+        guide = QHBoxLayout()
+        self.guided_method = QComboBox()
+        for key, labels in METHODS.items():
+            self.guided_method.addItem(tr(*labels), key)
+        guide.addWidget(self.guided_method)
+        guided = QPushButton(tr(*ADD))
+        guided.clicked.connect(self.add_guided_chain)
+        guide.addWidget(guided)
+        advisory = QPushButton(tr("Survey QC…", "Control de calidad…", "Controle de qualidade…"))
+        advisory.clicked.connect(self.open_survey_advice)
+        advisory.setEnabled(getattr(self.owner, "iface", None) is not None)
+        guide.addWidget(advisory)
+        guide.addStretch()
+        layout.addLayout(guide)
         self.table = QTableWidget(0, 3)
         self.table.horizontalHeader().setStretchLastSection(True)
         self.table.setHorizontalHeaderLabels(
@@ -1913,14 +2187,27 @@ class SurveyJobDialog(QDialog):
                 self.table.setItem(i, j, QTableWidgetItem(text))
         self.table.resizeColumnsToContents()
 
+    def open_survey_advice(self, *_):
+        from .survey_dem_dialog import open_survey_dem
+
+        if iface := getattr(self.owner, "iface", None):
+            open_survey_dem(iface, survey=(self.store, self.database), initial_mode="spacing")
+
+    def add_guided_chain(self):
+        from .survey_job_guide import review_chain
+        review_chain(self, self.guided_method.currentData())
+
+    def next_step_id(self):
+        number = 1
+        while "step" + str(number) in {step["id"] for step in self.steps}:
+            number += 1
+        return "step" + str(number)
+
     def add_step(self):
         dialog = SurveyStepDialog(self, self.operation.currentData(), self.steps)
         if dialog.exec():
             try:
-                number = 1
-                while "step" + str(number) in {s["id"] for s in self.steps}:
-                    number += 1
-                self.steps.append(dialog.step("step" + str(number)))
+                self.steps.append(dialog.step(self.next_step_id()))
                 self.update_steps()
             except TideClockError as error:
                 self.status.setText(job_error(error))
@@ -2033,6 +2320,35 @@ class SurveyJobDialog(QDialog):
             self.network_table.hide()
             for step in record["steps"]:
                 details = step["details"]
+                if advice := details.get("microlevel_advice"):
+                    from .survey_advice_text import microlevel_note
+
+                    gravity_summary.append(microlevel_note(advice))
+                if metrics := details.get("microlevel"):
+                    gravity_summary.append(tr(
+                        "Microleveling · cap {maximum_correction:.4g} · clipped {capped_percent:.2f}% · mean-square energy {correction_mean_square:.4g}",
+                        "Micronivelación · tope {maximum_correction:.4g} · {capped_percent:.2f}% de muestras topadas · energía cuadrática media {correction_mean_square:.4g}",
+                        "Micronivelamento · limite {maximum_correction:.4g} · {capped_percent:.2f}% de amostras limitadas · energia quadrática média {correction_mean_square:.4g}",
+                    ).format(**metrics))
+                    if metrics["exceeds_crossover_rms"]:
+                        gravity_summary.append(tr(
+                            "Microlevel correction exceeds the post-leveling crossover RMS.",
+                            "La corrección de micronivelación supera el RMS de cruces tras nivelar.",
+                            "A correção de micronivelamento excede o RMS dos cruzamentos após o nivelamento.",
+                        ))
+                if diagnostics := details.get("tilt_noise_advice"):
+                    if diagnostics["missing"]:
+                        gravity_summary.append(tr(
+                            "Tilt angle noise review needs a crossover RMS or a noise scale.",
+                            "La revisión de ruido del Ángulo Tilt requiere un RMS de cruces o una escala de ruido.",
+                            "A revisão de ruído do Ângulo Tilt requer RMS de cruzamentos ou uma escala de ruído.",
+                        ))
+                    else:
+                        gravity_summary.append(tr(
+                            "Tilt angle noise review · {flagged}/{cells} cells · scale {scale:.4g} nT/m",
+                            "Revisión de ruido del Ángulo Tilt · {flagged}/{cells} celdas · escala {scale:.4g} nT/m",
+                            "Revisão de ruído do Ângulo Tilt · {flagged}/{cells} células · escala {scale:.4g} nT/m",
+                        ).format(**diagnostics))
                 if "network" in details:
                     self.show_network_residuals(step)
                     network = details["network"]
@@ -2079,6 +2395,13 @@ class SurveyJobDialog(QDialog):
                         comparison_layers(self.store, self.database, plan, step, record)
                     except Exception as error:
                         self.status.setText(job_error(error))
+                if review := step["details"].get("tilt_noise_review"):
+                    diagnostic = QgsRasterLayer(
+                        str(self.store.root / review),
+                        tr("Tilt angle noise review", "Revisión de ruido del Ángulo Tilt", "Revisão de ruído do Ângulo Tilt"),
+                    )
+                    if diagnostic.isValid():
+                        QgsProject.instance().addMapLayer(diagnostic)
                 ternary = step["details"].get("ternary_raster")
                 raster_path = ternary or step["details"].get("raster")
                 if raster_path:

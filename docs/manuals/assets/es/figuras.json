@@ -15,10 +15,10 @@
   "linear_null_error": 0.0,
   "hash_scheme": "sha256: SVG text normalized to LF; PNG exact bytes",
   "files": {
-    "arquitectura.svg": "89543855369181ebca72a87e26d524fd695657a5b35dea93622c518013d58737",
-    "arquitectura_compacta.svg": "cc87a4b03bca25508ac8b1ddf41c735a774acec00a30e121757602ab4d97403f",
+    "arquitectura.svg": "f2a6179b8f28f3fe7ebfd9313ac72e3129a59ff009b27c036e9914898b8df337",
+    "arquitectura_compacta.svg": "30f66f35b1482ad202c2d1412896c720de6e88f8f957269c03b744517cade450",
     "continuacion.png": "38b5072b11a7f61635b2f7ab525444f87625d663e5eb1950c6caf05c5f086c6d",
-    "linaje.svg": "df797dd8210f3ca824b131c34cdf255ae7291ce368772068eadc067d6b569297",
+    "linaje.svg": "8cc17f3998afbcfcb115aebec349b11db3d529dbc52990d4b8636e78ba67171a",
     "no_unicidad.png": "14b910b9ba8910691fa3c5e7139c78acc32ac21dc14eeba403c974317d1f3d87"
   }
 }

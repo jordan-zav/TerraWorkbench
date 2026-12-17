@@ -90,6 +90,171 @@ def _recipe():
     return json.loads(SAMPLE.read_text(encoding="utf-8"))
 
 
+def test_linked_magnetic_template_and_geotiff(dialog, app, tmp_path):
+    from dataclasses import replace
+    import hashlib
+    import numpy as np
+    from osgeo import gdal
+    from qgis.core import QgsProject, QgsRasterLayer
+    from TerraWorkbench.ui.core_graph_snapshot import RasterBinding
+
+    project = QgsProject.instance()
+    raster = ROOT / "sample_data/synthetic/synthetic_magnetic_anomaly.tif"
+    original = project.addMapLayer(QgsRasterLayer(str(raster), "Synthetic magnetic anomaly"))
+    try:
+        window = dialog("en")
+        graph = window.graph
+        window.load_recipe(SAMPLE.with_name("magnetic_raster_phase.json"))
+        name = "magnetic · values"
+        assert graph.binding_status(name) == "Pending link"
+        graph.bind_source(RasterBinding(original.id(), 1), original.name(), ("values", "spacing"),
+                          "values", name=name)
+        assert set(graph.bindings) == {name, "magnetic · spacing"}
+        assert graph.plan == json.loads(SAMPLE.with_name("magnetic_raster_phase.json").read_text(encoding="utf-8"))
+        manual = tmp_path / "manual.npz"
+        np.savez(manual, extra=[42])
+        window.input_path.setText(str(manual))
+        window.output_path.setText(str(tmp_path))
+        window.start()
+        _wait(window, app)
+        assert window.result, window.status.text()
+        archive, = tmp_path.glob("inputs_*/inputs.npz")
+        provenance = json.loads(archive.with_name("provenance.json").read_text(encoding="utf-8"))
+        source = gdal.Open(str(raster))
+        with np.load(archive) as arrays:
+            np.testing.assert_array_equal(arrays["extra"], [42])
+            np.testing.assert_array_equal(arrays[name], source.ReadAsArray()[::-1, :])
+            np.testing.assert_array_equal(arrays["magnetic · spacing"], [100, 100])
+            assert provenance["sources"][0]["arrays"][name]["sha256"] == hashlib.sha256(arrays[name]).hexdigest()
+        sha = hashlib.sha256(archive.read_bytes()).hexdigest()
+        assert sha == provenance["sha256"] == graph.run_summary["input_archive_sha256"]
+        assert provenance["manual"]["file"] == manual.name
+        assert str(tmp_path) not in json.dumps(provenance)
+        export = graph.outputs.grid_export
+        assert export.button.isEnabled()
+        export.choices.setCurrentText("phase_symmetry")
+        export.button.click()
+        _wait(window, app)
+        layer, = [layer for layer in project.mapLayers().values() if layer != original]
+        target = gdal.Open(layer.source())
+        assert layer.crs() == original.crs()
+        assert target.GetGeoTransform() == source.GetGeoTransform()
+        from TerraWorkbench.terraworkbench_core.operation_jobs import load_core_job
+
+        phase = load_core_job(Path(window.result["folder"]) / "phase")["result"]["phase_symmetry"]
+        np.testing.assert_array_equal(target.ReadAsArray(), phase[::-1, :])
+        target = None
+        project.removeMapLayer(layer)
+        ref, = graph.raster_references["phase"]
+        graph.raster_references["phase"] = (replace(ref, shape=(2, 3)),)
+        graph.show_outputs()
+        assert not export.button.isEnabled()
+        assert "matches" in export.button.toolTip()
+        np.savez(manual, **{name: [1]})
+        window.start()
+        _wait(window, app)
+        assert "Duplicate input keys" in window.status.text()
+        graph.load_plan(graph.plan)
+        assert not graph.bindings
+    finally:
+        project.removeMapLayer(original)
+
+
+def test_raster_orientation_nodata_and_rejections(dialog, tmp_path):
+    import numpy as np
+    from osgeo import gdal, osr
+    from qgis.core import QgsProject, QgsRasterLayer, QgsRasterRange
+    from TerraWorkbench.ui.core_graph_snapshot import RasterBinding
+
+    dialog("en")
+    project = QgsProject.instance()
+
+    def raster(name, epsg, transform, band_type, *, user_nodata=False):
+        path = str(tmp_path / f"{name}.tif")
+        dataset = gdal.GetDriverByName("GTiff").Create(path, 3, 2, 1, band_type)
+        dataset.SetGeoTransform(transform)
+        spatial_ref = osr.SpatialReference()
+        spatial_ref.ImportFromEPSG(epsg)
+        dataset.SetProjection(spatial_ref.ExportToWkt())
+        band = dataset.GetRasterBand(1)
+        band.SetNoDataValue(-999)
+        band.WriteArray(np.array([[30, 41, -999], [4, 5, 6]], dtype=float))
+        dataset = None
+        layer = project.addMapLayer(QgsRasterLayer(path, name))
+        try:
+            if user_nodata:
+                layer.dataProvider().setUserNoDataValue(1, [QgsRasterRange(5, 6, QgsRasterRange.IncludeMin)])
+            return RasterBinding(layer.id(), 1).prepare()
+        finally:
+            project.removeMapLayer(layer)
+
+    transform = (10, 2, 0, 40, 0, -7)
+    source = raster("asymmetric", 32618, transform, gdal.GDT_Float32)
+    roles = {"values", "spacing"}
+    arrays, provenance, reference = source.read(roles, 1024, "step", None)
+    np.testing.assert_array_equal(arrays["values"], [[4, 5, 6], [30, 41, np.nan]])
+    np.testing.assert_array_equal(arrays["spacing"], [7, 2])
+    np.testing.assert_array_equal(reference.storage_order(arrays["values"]), [[30, 41, np.nan], [4, 5, 6]])
+    assert provenance["nodata_cells"] == 1
+    with_range = raster("nodata_range", 32618, transform, gdal.GDT_Float32, user_nodata=True)
+    filtered, provenance, _ = with_range.read(roles, 1024, None, None)
+    np.testing.assert_array_equal(filtered["values"], [[4, np.nan, 6], [30, 41, np.nan]])
+    assert provenance["nodata_cells"] == 2
+    with pytest.raises(ValueError, match="256 MiB"):
+        source.read(roles, 20, None, None)
+    rotated = raster("rotated", 32618, (10, 2, 1, 40, 0, -7), gdal.GDT_Float32)
+    with pytest.raises(ValueError, match="rotation"):
+        rotated.read(roles, 1024, None, None)
+    geographic = raster("geographic", 4326, transform, gdal.GDT_Float32)
+    with pytest.raises(ValueError, match="projected CRS in metres"):
+        geographic.read(roles, 1024, "lowpass", None)
+    geographic.read(roles, 1024, None, None)
+    complex_raster = raster("complex", 32618, transform, gdal.GDT_CFloat32)
+    with pytest.raises(ValueError, match="real numeric"):
+        complex_raster.read(roles, 1024, None, None)
+
+
+def test_historical_channel_and_one_line_keep_rows(dialog, tmp_path):
+    import numpy as np
+    from qgis.PyQt.QtWidgets import QDialog, QDialogButtonBox, QLineEdit
+    from TerraWorkbench.terraworkbench_core.survey_store import SurveyStore
+
+    window = dialog("en")
+    graph = window.graph
+    path = tmp_path / "points.csv"
+    path.write_text("line,x,y,mag\n001,10,40,100\n002,11,42,210\n001,12,41,\n", encoding="utf-8")
+    store = SurveyStore(tmp_path / "workspace", create=True)
+    db = store.import_file(path)
+    store.configure_geometry(db, "x", "y", "EPSG:32718", line="line")
+    version = next(row["id"] for row in store.channel_versions(db) if row["name"] == "mag")
+    appended = tmp_path / "append.csv"
+    appended.write_text("line,x,y,mag\n001,50,60,300\n", encoding="utf-8")
+    store.append_file(db, appended)
+    graph.survey_store = lambda: store
+
+    def select_channel():
+        picker, = [child for child in graph.findChildren(QDialog) if child.isVisible()]
+        database, channel, versions = picker.findChildren(QComboBox)
+        channel.setCurrentText("mag")
+        versions.setCurrentText("1")
+        picker.findChild(QLineEdit).setText("001")
+        picker.findChild(QDialogButtonBox).button(qt_enum(QDialogButtonBox, "StandardButton", "Ok")).click()
+
+    QTimer.singleShot(25, select_channel)
+    next(button for button in graph.findChildren(QPushButton) if button.text() == "Add channel…").click()
+    assert {role for _, role in graph.bindings.values()} == {"values", "x", "y"}
+    sources = {item for item, _ in graph.bindings.values()}
+    source, = sources
+    assert source.version_id == version
+    arrays, provenance, reference = source.read({"values", "x", "y"}, 1024, None, None)
+    np.testing.assert_array_equal(arrays["values"], [100, np.nan])
+    np.testing.assert_array_equal(arrays["x"], [10, 12])
+    np.testing.assert_array_equal(arrays["y"], [40, 41])
+    assert provenance["version"] == provenance["columns"]["x"]["version"] == 1
+    assert provenance["extent"] == [10, 40, 12, 41]
+    assert reference is None
+
+
 @pytest.mark.parametrize(
     ("locale", "builder", "parameters", "badge"),
     [

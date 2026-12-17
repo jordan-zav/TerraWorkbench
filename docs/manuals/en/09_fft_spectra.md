@@ -42,7 +42,7 @@ Enable Live preview in the TerraWorkbench Workflow. Edits and map navigation deb
 
 The preview reads the visible extent with a 50% observation margin on each side, clipped to the source, at screen resolution (visible side capped at 512 samples). FFT filters retain their reflection/taper settings; other stacks receive an additional reflected and tapered margin. Regional wavelengths, sharp cutoffs and unstable RTP can require observations beyond the window. Compare the native result before interpretation.
 
-Adjust colours (GeoRamp) opens interactive scientific palettes and histograms for the preview or input. Magnetic products use classic_geophysics; signed derivatives and tilt use blue_white_red with symmetric limits around zero. Install GeoRamp opens its plugin-manager entry when unavailable. GeoRamp is optional and can be installed separately; built-in geophysical ramps work without it.
+Adjust colours (GeoRamp) opens interactive scientific palettes and histograms for the preview or input. Magnetic products use classic_geophysics; signed derivatives and Tilt angle products use blue_white_red with symmetric limits around zero. Install GeoRamp opens its plugin-manager entry when unavailable. GeoRamp is optional and can be installed separately; built-in geophysical ramps work without it.
 
 radial_power_spectrum and spectral_analysis offer PSDs, binning and depth fits. Check detrending, normalisation, rings/sectors, k range and samples per bin. Spectral slope depends on the source model and fitted interval: regression error is not geological depth uncertainty.
 

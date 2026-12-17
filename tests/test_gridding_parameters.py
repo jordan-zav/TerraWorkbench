@@ -21,7 +21,7 @@ from terraworkbench_core.gridding_parameters import (
          "RANGRID_SEARCH_RADIUS", "RANGRID_BLANKING", "RANGRID_DESAMPLE",
          "RANGRID_WEIGHT_POWER", "RANGRID_WEIGHT_SLOPE",
          "ALLOW_LARGE_MINIMUM_CURVATURE_GRID"}),
-    (6, {"CROSS_METHOD", "GRADIENT_FIELD", "LINE_TREND", "LINE_GAP", "SAMPLE_GAP", "LINE_BLANKING"}),
+    (6, {"CROSS_METHOD", "WORKING_FACTOR", "GRID_LINE_AZIMUTH", "GRADIENT_FIELD", "LINE_TREND", "LINE_GAP", "SAMPLE_GAP", "LINE_BLANKING"}),
 ])
 def test_only_consumed_controls_belong_to_each_method(method, expected):
     assert set(parameters_for_method(method)) == set(COMMON_PARAMETERS) | expected

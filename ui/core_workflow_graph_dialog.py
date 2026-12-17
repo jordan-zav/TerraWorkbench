@@ -50,6 +50,8 @@ from ..terraworkbench_core import workflow_graph as _wg
 from ..terraworkbench_core.operations import list_operations
 from ._paths import PLUGIN_ROOT
 from .core_presentation import domain_label, operation_guidance_html, operation_title
+from .core_graph_exports import GridExport
+from .core_graph_sources import CHANNEL, RASTER, choose_channel, choose_raster
 from .core_workflow_dialog import CoreWorkflowDialog
 from .parameter_json import _invalid_constant, _unique, read_parameter_json
 from .survey_workspace_dialog import tr
@@ -119,7 +121,7 @@ def _array_labels(folder, step):
     def visit(node, path):
         kind = node["kind"]
         if kind == "array":
-            labels.setdefault(node["name"], _path_text(path) if path else node["name"])
+            labels.setdefault(node["name"], (_path_text(path) if path else node["name"], path))
         elif kind == "mapping":
             for key, value in node["entries"]:
                 visit(value, [*path, key.get("value", str(key))])
@@ -343,6 +345,7 @@ class _Card(_GraphCard):
     def __init__(self, graph, node, inputs, outputs):
         super().__init__(0, 0, _WIDTH, 82 + 19 * max(len(inputs), len(outputs)))
         self.graph, self.key = graph, node["id"]
+        self.array_name = node.get("array_name")
         self.inputs, self.outputs = {}, {}
         self.setBrush(QBrush(QColor("#f8fafc")))
         self.setZValue(1)
@@ -382,7 +385,7 @@ class _Card(_GraphCard):
         status = self.graph.node_status.get(self.key, "idle")
         color = QColor(_COLORS[status])
         self.setPen(QPen(color, 2))
-        self.badge.setText(_status(status))
+        self.badge.setText(self.graph.binding_status(self.array_name) if self.array_name else _status(status))
         self.badge.setBrush(QBrush(color))
 
     def paint(self, painter, option, widget=None):
@@ -583,7 +586,7 @@ class _OutputPreview(QLabel):
 
 
 class _ExecutionOutputs(QWidget):
-    def __init__(self, export_report):
+    def __init__(self, export_report, load_grid):
         super().__init__()
         layout = QVBoxLayout(self)
         self.report_button = _button(
@@ -591,6 +594,7 @@ class _ExecutionOutputs(QWidget):
             tr("Export HTML report…", "Exportar reporte HTML…", "Exportar relatório HTML…"),
             export_report,
         )
+        self.grid_export = GridExport(layout, load_grid)
         self.preview = _OutputPreview()
         self.preview.setAccessibleName(
             tr("Output preview", "Vista previa de la salida", "Prévia da saída")
@@ -609,11 +613,15 @@ class CoreWorkflowGraphWidget(QWidget):
 
     recipe_changed = pyqtSignal(object)
     recipe_path_changed = pyqtSignal(str)
+    grid_requested = pyqtSignal(object)
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, *, survey_store=None):
         super().__init__(parent)
         self.nodes, self.edges, self.cards, self.wires = {}, [], {}, []
         self.node_status, self.run_summary, self.port_specs = {}, {}, {}
+        self.bindings = {}
+        self.has_manual_npz = False
+        self.survey_store = survey_store or (lambda: None)
         self.plan = self.active_step = None
         self._run_folder = None
         self._run_array_labels = {}
@@ -673,6 +681,7 @@ class CoreWorkflowGraphWidget(QWidget):
         self.tabs.setMinimumWidth(205)
         splitter.addWidget(self.tabs)
         splitter.setChildrenCollapsible(False)
+        splitter.setStretchFactor(1, 1)
         splitter.setSizes([210, 520, 350])
 
         details = QScrollArea()
@@ -713,7 +722,7 @@ class CoreWorkflowGraphWidget(QWidget):
             self.save_recipe,
         )
 
-        self.outputs = _ExecutionOutputs(self.export_report)
+        self.outputs = _ExecutionOutputs(self.export_report, self.request_grid)
         self.tabs.addTab(
             self.outputs, tr("Execution && Outputs", "Ejecución y salidas", "Execução e saídas")
         )
@@ -782,6 +791,10 @@ class CoreWorkflowGraphWidget(QWidget):
             tr("Add external array", "Añadir matriz externa", "Adicionar matriz externa")
         )
         self.edit_controls.append(array_button)
+        for caption, picker in ((RASTER, choose_raster), (CHANNEL, self._choose_channel)):
+            self.edit_controls.append(_button(
+                layout, tr(*caption), lambda checked=False, select=picker: self._pick_source(select)
+            ))
         self.templates = QComboBox()
         self.templates.setAccessibleName(
             tr("Workflow templates", "Plantillas de flujo", "Modelos de fluxo")
@@ -865,6 +878,60 @@ class CoreWorkflowGraphWidget(QWidget):
         else:
             self.select_node(key)
         return key
+
+    def binding_status(self, name):
+        if name in self.bindings:
+            return tr("Linked source", "Fuente vinculada", "Fonte vinculada")
+        if self.has_manual_npz:
+            return tr("Input NPZ", "NPZ de entrada", "NPZ de entrada")
+        return tr("Pending link", "Pendiente de vincular", "Aguardando vínculo")
+
+    def set_manual_npz(self, path):
+        self.has_manual_npz = bool(path.strip())
+        self.validate()
+        self._refresh_status()
+
+    def _choose_channel(self, parent, current):
+        return choose_channel(parent, self.survey_store(), current)
+
+    def _pick_source(self, picker, name=None):
+        def select():
+            current = (name.rsplit(" · ", 1)[-1] if name else None)
+            choice = picker(self, current)
+            if choice:
+                self.bind_source(*choice, name=name)
+
+        self._attempt(select)
+
+    def bind_source(self, source, label, roles, component=None, *, name=None):
+        """Bind a source to new arrays or rebind a portable recipe's input."""
+        if name is None:
+            stem = re.sub(r'[/\\\x00-\x1f]', "_", label).strip()[:100] or "input"
+            unique = stem
+            index = 2
+            while any(f"$array:{unique} · {role}" in self.nodes for role in roles):
+                unique = f"{stem} ({index})"
+                index += 1
+            for role in roles:
+                key = f"{unique} · {role}"
+                self.bindings[key] = (source, role)
+                self.add_external_array(key)
+                self.nodes["$array:" + key]["source_label"] = label
+            self.show_selection()
+        else:
+            previous = self.bindings.get(name, (None, None))[0]
+            self.bindings[name] = (source, component)
+            self.nodes["$array:" + name]["source_label"] = label
+            # The names generated by this editor let recipe siblings be linked together.
+            stem, separator, suffix = name.rpartition(" · ")
+            if separator and suffix == component:
+                for role in roles:
+                    sibling = f"{stem} · {role}"
+                    sibling_key = "$array:" + sibling
+                    if sibling_key in self.nodes and self.bindings.get(sibling, (previous,))[0] == previous:
+                        self.bindings[sibling] = (source, role)
+                        self.nodes[sibling_key]["source_label"] = label
+            self._changed("$array:" + name)
 
     def add_step(self, operation, step_id=None, parameters=None):
         spec = self._ports(operation)
@@ -1061,7 +1128,8 @@ class CoreWorkflowGraphWidget(QWidget):
         wires = {item.edge["id"] for item in selected if isinstance(item, _Wire)}
         if nodes or wires:
             for key in nodes:
-                self.nodes.pop(key)
+                node = self.nodes.pop(key)
+                self.bindings.pop(node.get("array_name"), None)
             self.edges[:] = [
                 edge
                 for edge in self.edges
@@ -1075,6 +1143,7 @@ class CoreWorkflowGraphWidget(QWidget):
         if self.nodes:
             self.nodes.clear()
             self.edges.clear()
+            self.bindings.clear()
             self._changed()
 
     def _changed(self, selected=None):
@@ -1192,6 +1261,15 @@ class CoreWorkflowGraphWidget(QWidget):
             self.validation.setText(f"{message} · {detail}")
         else:
             order = " → ".join(f"{i}. {step['id']}" for i, step in enumerate(plan["steps"], 1))
+            if not self.has_manual_npz and any(
+                edge["kind"] == "array" and self.nodes[edge["source"]]["array_name"] not in self.bindings
+                for edge in self.edges
+            ):
+                order += "\n" + tr(
+                    "Select a pending array to link a raster layer or survey channel, or choose an input NPZ.",
+                    "Selecciona una matriz pendiente para vincular una capa ráster o un canal, o elige un NPZ de entrada.",
+                    "Selecione uma matriz pendente para vincular uma camada raster ou um canal, ou escolha um NPZ de entrada.",
+                )
             self.validation.setText(order)
             for step in plan["steps"]:
                 self.nodes[step["id"]]["parameters"] = deepcopy(step["parameters"])
@@ -1203,6 +1281,7 @@ class CoreWorkflowGraphWidget(QWidget):
 
     def load_plan(self, plan):
         graph = _wg.recipe_to_workflow_graph(plan)
+        self.bindings.clear()
         self.nodes = {node["id"]: node for node in graph["nodes"]}
         self.edges = graph["edges"]
         self._changed()
@@ -1266,10 +1345,19 @@ class CoreWorkflowGraphWidget(QWidget):
             if node["kind"] == "step":
                 self._show_step(node)
             else:
-                label = QLabel(f"$array · {node['array_name']}")
+                caption = f"$array · {node['array_name']}"
+                if node.get("source_label"):
+                    caption += "\n" + node["source_label"]
+                label = QLabel(caption)
                 label.setTextFormat(qt_enum(Qt, "TextFormat", "PlainText"))
                 label.setWordWrap(True)
                 self.step_layout.addWidget(label)
+                for caption, picker in (
+                    (("Link raster layer…", "Vincular capa ráster…", "Vincular camada raster…"), choose_raster),
+                    (("Link channel…", "Vincular canal…", "Vincular canal…"), self._choose_channel),
+                ):
+                    _button(self.step_layout, tr(*caption), lambda checked=False, select=picker:
+                            self._pick_source(select, node["array_name"]))
         elif isinstance(selected, _Wire):
             self._show_wire(self.step_layout, selected.edge)
         else:
@@ -1479,12 +1567,15 @@ class CoreWorkflowGraphWidget(QWidget):
             widget.setEnabled(editable)
         for card in self.cards.values():
             card.setFlag(qt_enum(QGraphicsItem, "GraphicsItemFlag", "ItemIsMovable"), editable)
+        self.show_outputs()
 
     def reset_execution(self):
         self.node_status.clear()
         self.run_summary = {}
         self._run_folder = None
         self._run_array_labels.clear()
+        self.raster_references = {}
+        self.run_notices = []
         self.active_step = None
         self._refresh_status()
 
@@ -1553,12 +1644,16 @@ class CoreWorkflowGraphWidget(QWidget):
         lines = []
         preview_path = None
         if self.run_summary:
-            lines.append(f"{_status(self.run_summary['status'])} · {self._run_folder}")
+            lines.append(f"{_status(self.run_summary['status'])} · {Path(self._run_folder).name}")
+        self.outputs.details.setToolTip(self._run_folder or "")
+        lines.extend(getattr(self, "run_notices", ()))
         for key, node in self.nodes.items():
             if node["kind"] == "step":
                 caption = _status(self.node_status.get(key, "idle"))
                 lines.append(f"{key} · {caption}")
         selected = self._selection()
+        step = None
+        labels = {}
         if isinstance(selected, _Card):
             step = self.run_summary.get("steps", {}).get(selected.key)
             if step:
@@ -1571,7 +1666,7 @@ class CoreWorkflowGraphWidget(QWidget):
                 lines.append(tr("Arrays", "Matrices", "Matrizes"))
                 labels = self._run_array_labels.get(selected.key, {})
                 for item in step["arrays"]:
-                    name = labels.get(item["name"], item["name"])
+                    name = labels.get(item["name"], (item["name"], None))[0]
                     lines.append(
                         f"{name} · {item['shape']} · {item['dtype']} · "
                         f"min {item['min']} · max {item['max']}"
@@ -1589,6 +1684,17 @@ class CoreWorkflowGraphWidget(QWidget):
         self.outputs.details.setPlainText("\n".join(lines))
         self.outputs.preview.set_path(preview_path)
         self.outputs.report_button.setEnabled(bool(self._run_folder))
+        key = selected.key if isinstance(selected, _Card) else None
+        self.outputs.grid_export.refresh(
+            step, labels, getattr(self, "raster_references", {}).get(key, ()), self.editable,
+            self.nodes.get(key, {}).get("operation"),
+        )
+
+    def request_grid(self):
+        selected = self._selection()
+        choice = self.outputs.grid_export.choices.currentData()
+        if self.editable and self._run_folder and isinstance(selected, _Card) and choice:
+            self.grid_requested.emit((self._run_folder, selected.key, *choice))
 
     def export_report(self):
         if not self._run_folder:

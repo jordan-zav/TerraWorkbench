@@ -2,14 +2,14 @@
   "schema_version": 2,
   "scope": "AST inventory; not all definitions are stable user API or registered GUI processes",
   "source_hash_scheme": "sha256 UTF-8 source with LF newlines",
-  "module_count": 138,
-  "registered_operation_count": 127,
-  "definition_count": 738,
+  "module_count": 159,
+  "registered_operation_count": 128,
+  "definition_count": 779,
   "modules": [
     {
       "module": "__init__",
       "chapter": "01_inicio.md",
-      "source_sha256": "4b199a3abf74d8fef23a64e79d4a1e3c7a41447ceb0e0a0a784d37dd18815c8a",
+      "source_sha256": "fd774d0c7f76adefd55b9d295b6f3237686313dbaeb51225219e1705f1e1ec0d",
       "description": "Shared scientific kernels, with no QGIS/Qt dependency.\n\nImport individual modules to avoid loading optional scientific libraries.",
       "summary": "Shared scientific kernels, with no QGIS/Qt dependency.",
       "definitions": [],
@@ -165,7 +165,7 @@
     {
       "module": "api",
       "chapter": "25_api_workflows.md",
-      "source_sha256": "e2a5966cb350907d4e06bd82d31d802197feac5b32754b58a43d83e97b4f10c3",
+      "source_sha256": "2cb7f5016851eb46f7036465f06aefbc2a2af42420fc1112d928cc45b4b84c3e",
       "description": "Supported public facade for TerraWorkbench 1.x.\n\nExports are lazy aliases, preserving implementation signatures, types, docstrings\nand exceptions. Inspect __all__ for the supported surface. New optional\nparameters may be added in minor versions; removal or incompatible changes need\na major version and a DeprecationWarning in at least one prior minor release.\nImplementation modules and private identifiers have no such guarantee.\n\nSurveyStore.append_file adds observations to an existing workspace database.\nArrays use NumPy array-like inputs; workspace paths accept pathlib.Path or str.\nUnits belong to individual contracts: metres/seconds, nT, mGal, SI susceptibility,\ndensity contrast g/cm3, and angles in degrees unless explicitly named otherwise.\nNo CRS, datum, calibration acceptance or geological recovery is inferred.\n\nValueError/TypeError: invalid data or parameters. ImportError: optional engine.\nOSError: I/O. InterruptedError: cancellation. RuntimeError: execution/solver\nfailure. Existing more specific subclasses are preserved, including\nMirageUnavailable. Callers should catch these categories, not message strings.",
       "summary": "Supported public facade for TerraWorkbench 1.x.",
       "definitions": [],
@@ -281,6 +281,25 @@
           "description_origin": "source_docstring",
           "fields": [],
           "summary": "Publish analysis into a new directory and verify immutable source provenance."
+        }
+      ],
+      "operations": []
+    },
+    {
+      "module": "base_station_levels",
+      "chapter": "06_perfiles_qc.md",
+      "source_sha256": "5afa18b8e18ea87eefa4784e98305cf3d655a557bc912c3038940bd90721a8fc",
+      "description": "Detect base-station relocations from sustained changes of the base level.\n\nMoving a base magnetometer shifts its record by the local field difference. One\nshared reference would carry that shift into every survey line flown afterwards.",
+      "summary": "Detect base-station relocations from sustained changes of the base level.",
+      "definitions": [
+        {
+          "name": "base_station_levels",
+          "line": 13,
+          "signature": "base_station_levels(values, *, groups=None, minimum_nt=MINIMUM_SHIFT_NT, minimum_samples=MINIMUM_SAMPLES)",
+          "description": "Return the base variation, a level index per row and the level report.\n\nRows must follow acquisition order within each group. Levels closer than\nminimum_nt form one station, so a return to the first site keeps its\nreference. Each level uses the median of its own rows as reference. Records\nshorter than minimum_samples join the nearest level and never create one.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Return the base variation, a level index per row and the level report."
         }
       ],
       "operations": []
@@ -590,13 +609,13 @@
     {
       "module": "cli",
       "chapter": "25_api_workflows.md",
-      "source_sha256": "732e2db174526ca56a09a7cd5312b7b98c86de9c8a110d1d07adf3ebb4b7ab22",
+      "source_sha256": "4b1008923eb0c2f908f27bec1443b760846974ab8b7b167f9324eda89fcd61b9",
       "description": "Headless JSON CLI. Exit: 0 success, 2 input, 3 dependency, 4 I/O,\n5 execution failure, 130 cancellation. Diagnostics go to stderr.\n\nRun/validate accept a core workflow (steps), a versioned survey job (--workspace),\nor registered operation parameters (--operation). Grid evaluates explicit query\naxes in metres; no domain, cell size or CRS is inferred.",
       "summary": "Headless JSON CLI. Exit: 0 success, 2 input, 3 dependency, 4 I/O, 5 execution failure, 130 cancellation. Diagnostics go to stderr.",
       "definitions": [
         {
           "name": "main",
-          "line": 360,
+          "line": 378,
           "signature": "main(argv: list[str] | None=None)",
           "description": "Return a process exit code and emit JSON for subcommand requests.",
           "description_origin": "source_docstring",
@@ -750,6 +769,25 @@
           "extra": "coordinates"
         }
       ]
+    },
+    {
+      "module": "crossover_advice",
+      "chapter": "07_nivelacion_gridding.md",
+      "source_sha256": "03e7e0693db97a862a01d71f3e5c66b9c74a820f65c5798807221ea923b62f21",
+      "description": "Survey-relative review of crossover uncertainty measurements.",
+      "summary": "Survey-relative review of crossover uncertainty measurements.",
+      "definitions": [
+        {
+          "name": "add_crossover_advice",
+          "line": 6,
+          "signature": "add_crossover_advice(details, measurements)",
+          "description": "Annotate existing rows using the upper Tukey fence, an orientative rule.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Annotate existing rows using the upper Tukey fence, an orientative rule."
+        }
+      ],
+      "operations": []
     },
     {
       "module": "crossovers",
@@ -1352,6 +1390,25 @@
       ]
     },
     {
+      "module": "flight_direction_advice",
+      "chapter": "07_nivelacion_gridding.md",
+      "source_sha256": "4a05cae252e54047605b2ee6e2d931ea21ef0d30d04ad22e62dda6718501eb17",
+      "description": "Compare opposite flight directions in named quiet sectors.",
+      "summary": "Compare opposite flight directions in named quiet sectors.",
+      "definitions": [
+        {
+          "name": "flight_direction_advice",
+          "line": 8,
+          "signature": "flight_direction_advice(xy, tracks, stages, sectors, *, minimum_overlap, sample_step, gradient_channel=None, maximum_gradient=None, azimuth=None, spacing_range=None)",
+          "description": "Measure positive minus negative direction using distance-weighted neighbours.\n\nSectors map names to (west, east, south, north) in projected metres. Stages\nand the gradient channel are row-aligned magnetic observations in nT.\nPositive flight is toward the azimuth (clockwise from grid north).\nThe optional gradient limit in nT/m discards steep samples. It can also\ndiscard a real offset on a smooth regional slope, so each stage reports the\nlines used and the opposing lines available before the limit.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Measure positive minus negative direction using distance-weighted neighbours."
+        }
+      ],
+      "operations": []
+    },
+    {
       "module": "gdb_archive",
       "chapter": "04_importacion.md",
       "source_sha256": "3605338723164320dfdef1c158148ab0f94148f0d163c6c5ec46f1adfab2ae8a",
@@ -1558,7 +1615,7 @@
     {
       "module": "geophysical_presets",
       "chapter": "25_api_workflows.md",
-      "source_sha256": "da8c1e9593b5e653e0deba1d55a99f0a4da88428fec2c75722f916091888dd7c",
+      "source_sha256": "8fe9eaf9a1dc457b64a68930a839d957778068da00237d4c17448c63de0e4445",
       "description": "Display defaults for scalar geophysical products.",
       "summary": "Display defaults for scalar geophysical products.",
       "definitions": [
@@ -1967,6 +2024,184 @@
       ]
     },
     {
+      "module": "grid_check_files",
+      "chapter": "07_nivelacion_gridding.md",
+      "source_sha256": "e20553f1bed51a61765c174ccb5b135dbf06d6c66da0f5317fbc9c6c9691dc3c",
+      "description": "Raster interchange for survey quality checks.",
+      "summary": "Raster interchange for survey quality checks.",
+      "definitions": [
+        {
+          "name": "read_grid",
+          "line": 18,
+          "signature": "read_grid(path, unit=None, *, backend=None)",
+          "description": "Load an unrotated north-up single-band GeoTIFF as a south-to-north grid.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Load an unrotated north-up single-band GeoTIFF as a south-to-north grid."
+        },
+        {
+          "name": "write_check_raster",
+          "line": 53,
+          "signature": "write_check_raster(path, values, x_axis, y_axis, crs, unit, *, backend=None)",
+          "description": "Write a diagnostic raster with its own unit and explicit NaN NoData.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Write a diagnostic raster with its own unit and explicit NaN NoData."
+        }
+      ],
+      "operations": []
+    },
+    {
+      "module": "grid_check_stats",
+      "chapter": "07_nivelacion_gridding.md",
+      "source_sha256": "ef4784893008ba46ec75ad16e94ddb281bdf4f50f0754bfc1c22b59e1c110580",
+      "description": "Shared residual summaries and geographic sectors for grid checks.",
+      "summary": "Shared residual summaries and geographic sectors for grid checks.",
+      "definitions": [
+        {
+          "name": "residual_stats",
+          "line": 6,
+          "signature": "residual_stats(residual, available, reference=None)",
+          "description": "Summarize signed residuals and the largest 1% contribution to RMS².",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Summarize signed residuals and the largest 1% contribution to RMS²."
+        },
+        {
+          "name": "point_sectors",
+          "line": 33,
+          "signature": "point_sectors(xy, sectors)",
+          "description": "Return membership in named polygons (coordinate rings or GeoJSON geometry).",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Return membership in named polygons (coordinate rings or GeoJSON geometry)."
+        }
+      ],
+      "operations": []
+    },
+    {
+      "module": "grid_compare",
+      "chapter": "07_nivelacion_gridding.md",
+      "source_sha256": "04eaac5c39d590961ade9cda4a8c31989712335af8916e72de7a9b7b24251140",
+      "description": "Align potential-field rasters onto explicit cell centres and compare them.",
+      "summary": "Align potential-field rasters onto explicit cell centres and compare them.",
+      "definitions": [
+        {
+          "name": "compare_grids",
+          "line": 12,
+          "signature": "compare_grids(first, second, x_axis, y_axis, *, crs, threshold=None, line_check=None, method=None, sectors=None, crs_backend=None)",
+          "description": "Measure first minus second on a caller-declared lattice, with strict NoData support.\n\nEach source provides values, cell-centre axes, CRS and field unit. Units and\nCRS must match. A line-check threshold uses the named method's field RMS.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Measure first minus second on a caller-declared lattice, with strict NoData support."
+        }
+      ],
+      "operations": []
+    },
+    {
+      "module": "grid_lattice",
+      "chapter": "07_nivelacion_gridding.md",
+      "source_sha256": "62854cca462ce29a21a1e82262cd500e2f0d10594ec198a577fcfebfb91bf5fd",
+      "description": "Validate explicit regular raster cell-centre axes.",
+      "summary": "Validate explicit regular raster cell-centre axes.",
+      "definitions": [
+        {
+          "name": "explicit_axes",
+          "line": 6,
+          "signature": "explicit_axes(x_axis, y_axis)",
+          "description": "Return increasing, uniformly spaced finite axes.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Return increasing, uniformly spaced finite axes."
+        },
+        {
+          "name": "sample_grid",
+          "line": 18,
+          "signature": "sample_grid(gx, gy, values, xy)",
+          "description": "Bilinear sampling using only finite contributing cells, strictly in bounds.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Bilinear sampling using only finite contributing cells, strictly in bounds."
+        },
+        {
+          "name": "grid_crs",
+          "line": 72,
+          "signature": "grid_crs(definition, backend=None)",
+          "description": "Resolve raster CRS using the host GDAL runtime or standalone pyproj.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Resolve raster CRS using the host GDAL runtime or standalone pyproj."
+        }
+      ],
+      "operations": []
+    },
+    {
+      "module": "grid_line_check",
+      "chapter": "07_nivelacion_gridding.md",
+      "source_sha256": "e261a323665749571131de96cdcce181285f9a03b5477a64b1b2d2010db52c65",
+      "description": "Measure gridding error on withheld lines using a common prediction support.",
+      "summary": "Measure gridding error on withheld lines using a common prediction support.",
+      "definitions": [
+        {
+          "name": "grid_line_check",
+          "line": 98,
+          "signature": "grid_line_check(channels, methods, x_axis, y_axis, *, crs, unit, every=None, control_lines=(), azimuth=None, gradient_step, sectors=None, outer_lines=(), canceled=None, crs_backend=None)",
+          "description": "Regrid each split and score predictions minus observations.\n\nMethods map labels to connected-job gridding settings. Explicit axes are\ncell centres in projected metres. Order is an optional acquisition channel.\nWithholding production lines doubles the blanking, line-gap and search limits,\nsince each withheld line doubles the local spacing.\nOuter lines stay untouched during inner comparison. A separate call with a\nsingle frozen method and those control lines measures the outer result.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Regrid each split and score predictions minus observations."
+        }
+      ],
+      "operations": []
+    },
+    {
+      "module": "grid_review",
+      "chapter": "07_nivelacion_gridding.md",
+      "source_sha256": "fbb5b0d55a0b1ed250f07edabdcebd2daee7f02019d52e508f088a4d2ac60ad6",
+      "description": "Directional illumination and first vertical derivative on a common footprint.",
+      "summary": "Directional illumination and first vertical derivative on a common footprint.",
+      "definitions": [
+        {
+          "name": "raster_hillshade",
+          "line": 11,
+          "signature": "raster_hillshade(values, dx, dy, azimuth_deg, altitude_deg)",
+          "description": "Illuminate a north-up raster whose rows increase southward.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Illuminate a north-up raster whose rows increase southward."
+        },
+        {
+          "name": "review_grid",
+          "line": 36,
+          "signature": "review_grid(values, x_axis, y_axis, *, crs, unit, xy, tracks, azimuth=None, traces=False, height_scale=None, relief_percentile=50.0, wavelengths=None, taper_distance=None, detrend_order=1, padding_percent=25.0, taper_percent=100.0, hillshade=raster_hillshade, crs_backend=None)",
+          "description": "Return along-flight and cross-flight lighting plus upward-positive 1VD.\n\nRelief exaggeration converts field units to metres for display. By default\nthe median horizontal gradient becomes a 45 degree slope, which keeps the\ntexture of quiet areas visible beside strong anomalies. A lower relief\npercentile favours quiet areas and a higher one favours strong anomalies.\nBoth illuminations share the exaggeration so their textures are comparable.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Return along-flight and cross-flight lighting plus upward-positive 1VD."
+        }
+      ],
+      "operations": []
+    },
+    {
+      "module": "grid_review_figure",
+      "chapter": "07_nivelacion_gridding.md",
+      "source_sha256": "928123ffc17ccb1eb5485bcac30e0cff14383ff53329fd8399116bed5ad4028b",
+      "description": "Three aligned diagnostic maps for the grid review.",
+      "summary": "Three aligned diagnostic maps for the grid review.",
+      "definitions": [
+        {
+          "name": "review_figure",
+          "line": 6,
+          "signature": "review_figure(result, titles)",
+          "description": "Create a Matplotlib figure using the same extent and neutral shade scale.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Create a Matplotlib figure using the same extent and neutral shade scale."
+        }
+      ],
+      "operations": []
+    },
+    {
       "module": "grid_tools",
       "chapter": "08_filtros_espaciales.md",
       "source_sha256": "dee61c5be9990e90904d19f8e4f5530370f01dad0e975b9ed0ef7aca26480ffd",
@@ -2033,7 +2268,7 @@
     {
       "module": "gridding_methods",
       "chapter": "07_nivelacion_gridding.md",
-      "source_sha256": "27497f5e81ca8bc02570b3f3c94b11c31d4c1af72090661189d73af5f804f199",
+      "source_sha256": "69b0f7950bb82bb091279bb2f399fa1f914659c9b80cdaa154c02b1d77530325",
       "description": "Independent gridders used by TerraWorkbench survey processing.\n\nMinimum curvature defaults to multilevel finite-difference collocation with\nBriggs curvature constraints at spatially averaged observations. A direct\nvariational solver remains available.\n\nThe sinc implementation is an interpolator, not a raster filter.  It uses a\nseparable windowed cardinal sinc kernel on a regular sample lattice.\nScattered GPS samples must be gridded before sinc expansion.",
       "summary": "Independent gridders used by TerraWorkbench survey processing.",
       "definitions": [
@@ -2102,17 +2337,17 @@
         },
         {
           "name": "BidirectionalGridder",
-          "line": 721,
+          "line": 751,
           "signature": "class BidirectionalGridder",
-          "description": "Grid approximately parallel profiles in two passes on a flight-aligned grid.\n\nLinear interpolation follows each flight's projected track. Cross-track\ninterpolation is linear or shape-preserving cubic (PCHIP). The resulting\naligned grid is sampled bilinearly at the requested output centers.",
+          "description": "Grid approximately parallel profiles in two passes on a flight-aligned grid.\n\nLinear interpolation follows each flight's projected track. Cross-track\ninterpolation is linear, shape-preserving cubic (PCHIP), or natural cubic.\nA working_factor of 2 to 4 subdivides each output cell and uses cubic\nresampling. Use factor 1 for the historical output-cell lattice and\nbilinear resampling. The optional line azimuth is clockwise from north.",
           "description_origin": "source_docstring",
           "fields": [],
           "summary": "Grid approximately parallel profiles in two passes on a flight-aligned grid."
         },
         {
           "name": "BidirectionalGridder.__init__",
-          "line": 729,
-          "signature": "BidirectionalGridder.__init__(self, coordinates, values, line_ids, *, trend=False, cross_method='linear', blanking_distance=0.0, max_line_gap=0.0, max_sample_gap=0.0, transverse_gradient=None)",
+          "line": 761,
+          "signature": "BidirectionalGridder.__init__(self, coordinates, values, line_ids, *, trend=False, cross_method='linear', blanking_distance=0.0, max_line_gap=0.0, max_sample_gap=0.0, transverse_gradient=None, working_factor=None, line_azimuth=None)",
           "description": "Configure flight profiles, cross-line interpolation and support limits.",
           "description_origin": "source_docstring",
           "fields": [],
@@ -2120,7 +2355,7 @@
         },
         {
           "name": "BidirectionalGridder.grid",
-          "line": 766,
+          "line": 812,
           "signature": "BidirectionalGridder.grid(self, x_axis, y_axis, canceled=None, *, boundary=None)",
           "description": "Return rows by ascending y and columns by ascending x, with NaN gaps.",
           "description_origin": "source_docstring",
@@ -2129,7 +2364,7 @@
         },
         {
           "name": "SincGridder",
-          "line": 922,
+          "line": 1013,
           "signature": "class SincGridder",
           "description": "Separable Lanczos-windowed cardinal sinc on a regular sample lattice.\n\nsinc(t) = sin(pi*t)/(pi*t); spacing is the ORIGINAL sample interval,\nindependent of the output cell size. Missing samples are not synthesized.\nCoordinates can be offset but the lattice is axis-aligned. This is an\nindependently specified windowed interpolator, not Geoplot parity.",
           "description_origin": "source_docstring",
@@ -2138,7 +2373,7 @@
         },
         {
           "name": "SincGridder.__init__",
-          "line": 931,
+          "line": 1022,
           "signature": "SincGridder.__init__(self, coordinates, values, spacing, *, radius=4, blanking_distance=0.0, fallback='nodata')",
           "description": "Prepare sinc interpolation with explicit coordinates, values and spacing. Radius, blanking and fallback define support for queries; review the sampling assumption.",
           "description_origin": "authored_manual_note",
@@ -2147,7 +2382,7 @@
         },
         {
           "name": "SincGridder.evaluate",
-          "line": 965,
+          "line": 1056,
           "signature": "SincGridder.evaluate(self, query, canceled=None)",
           "description": "Evaluate queries using the configured sinc interpolator, support policy and cancellation. No new sampling or CRS conversion is chosen.",
           "description_origin": "authored_manual_note",
@@ -2156,7 +2391,7 @@
         },
         {
           "name": "SincGridder.grid",
-          "line": 1002,
+          "line": 1093,
           "signature": "SincGridder.grid(self, x_axis, y_axis, canceled=None, progress=None)",
           "description": "Evaluate sinc on supplied X/Y axes, which define output lattice and size. Supports cancellation and progress.",
           "description_origin": "authored_manual_note",
@@ -2165,7 +2400,7 @@
         },
         {
           "name": "DistanceGridder",
-          "line": 1010,
+          "line": 1101,
           "signature": "class DistanceGridder",
           "description": "Evaluate nearest-neighbour and IDW in projected metres.\n\nA single neighbour gives nearest-neighbour interpolation. The search radius\nis in metres, power is dimensionless, and outputs retain the input field\nunit. Missing support uses nodata. Evaluation returns float32 grid values.",
           "description_origin": "source_docstring",
@@ -2174,7 +2409,7 @@
         },
         {
           "name": "DistanceGridder.__init__",
-          "line": 1018,
+          "line": 1109,
           "signature": "DistanceGridder.__init__(self, coordinates, values)",
           "description": "Build the index from sample coordinates in metres and field values.",
           "description_origin": "source_docstring",
@@ -2183,7 +2418,7 @@
         },
         {
           "name": "DistanceGridder.nearest_distances",
-          "line": 1025,
+          "line": 1116,
           "signature": "DistanceGridder.nearest_distances(self, query)",
           "description": "Return the nearest observation distance in metres for each query.",
           "description_origin": "source_docstring",
@@ -2192,7 +2427,7 @@
         },
         {
           "name": "DistanceGridder.evaluate",
-          "line": 1030,
+          "line": 1121,
           "signature": "DistanceGridder.evaluate(self, query, k, query_radius, power, nodata)",
           "description": "Evaluate a batch of projected east/north query coordinates.",
           "description_origin": "source_docstring",
@@ -2201,7 +2436,7 @@
         },
         {
           "name": "suggest_survey_cell_size",
-          "line": 1062,
+          "line": 1153,
           "signature": "suggest_survey_cell_size(coordinates, line_ids=None, divisor=4, line_spacing=None)",
           "description": "Automatic cell size in coordinate units, preserving Processing policy.\n\nPrefer a precomputed bidirectional line_spacing/divisor; otherwise use\nsuggest_flight_cell_size for line identifiers. Without lines use sqrt of\nbounding-box area / observation count (including repeated observations).\nSupply finite projected coordinates; no CRS/unit conversion is performed.",
           "description_origin": "source_docstring",
@@ -2214,7 +2449,7 @@
     {
       "module": "gridding_parameters",
       "chapter": "07_nivelacion_gridding.md",
-      "source_sha256": "775c8299eecfb3d77685abf65d35735e98a075dd00663f846ab76875311b5daf",
+      "source_sha256": "f10cc890ed527160095901d2131433b9e8b4d5f57625cdaf1754c74337f45c41",
       "description": "Stable Processing parameter IDs consumed by each survey interpolator.\n\nThis presentation contract has no host dependencies. Method indices and defaults\nremain compatible with existing recipes; it does not implement interpolation.",
       "summary": "Stable Processing parameter IDs consumed by each survey interpolator.",
       "definitions": [
@@ -2233,7 +2468,7 @@
     {
       "module": "harmonica_filters",
       "chapter": "09_fft_espectros.md",
-      "source_sha256": "9437c98ed5752219b9f7504e14f28977b9d183c0e91dff28f96a9901ae89b7e2",
+      "source_sha256": "7798597469f6c1777b54ecd79e96e23cea8fb07219f298d74885da513c41d458",
       "description": "Harmonica transformations on regular potential-field grids.",
       "summary": "Harmonica transformations on regular potential-field grids.",
       "definitions": [
@@ -2276,11 +2511,11 @@
         {
           "name": "harmonica_tilt",
           "line": 86,
-          "signature": "harmonica_tilt(data, *, backend=None, horizontal_method=0, cutoff=0.0, positive_down=False)",
-          "description": "Tilt in degrees, with historical Harmonica, FFT or central XY derivatives.",
+          "signature": "harmonica_tilt(data, *, backend=None, horizontal_method=0, cutoff=0.0, positive_down=False, product='tilt')",
+          "description": "Tilt in degrees or its TGA, using the same selected derivatives.",
           "description_origin": "source_docstring",
           "fields": [],
-          "summary": "Tilt in degrees, with historical Harmonica, FFT or central XY derivatives."
+          "summary": "Tilt in degrees or its TGA, using the same selected derivatives."
         }
       ],
       "operations": []
@@ -4246,7 +4481,7 @@
     {
       "module": "microlevel",
       "chapter": "07_nivelacion_gridding.md",
-      "source_sha256": "c958311e4c86d52d3fe60ad64a69aef58e94c8cccc6455fd6b5e11928631655a",
+      "source_sha256": "a41effc51927bd85966afea950c4a4b6fa118e1d9d939b42318ee162117281a3",
       "description": "Directional frequency-domain microleveling helpers.",
       "summary": "Directional frequency-domain microleveling helpers.",
       "definitions": [
@@ -4285,6 +4520,61 @@
           "description_origin": "source_docstring",
           "fields": [],
           "summary": "RMS in a directional frequency band, in the input grid's units."
+        },
+        {
+          "name": "suggest_microlevel_controls",
+          "line": 106,
+          "signature": "suggest_microlevel_controls(correction, line_spacing_m=None, crossover_rms=None, *, line_ids=None)",
+          "description": "Propose a maximum correction and longitudinal FWHM in survey units and metres.\n\nUse the 75th percentile of absolute per-line median corrugations when\nline IDs are available, or absolute raster corrugation otherwise. Limit\nit to the post-leveling crossover RMS when available. Use twice the\nmedian traverse spacing for smoothing, or 500 m if it is unknown.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Propose a maximum correction and longitudinal FWHM in survey units and metres."
+        },
+        {
+          "name": "limit_profile_correction",
+          "line": 165,
+          "signature": "limit_profile_correction(correction, x, y, line_ids, *, maximum_correction=None, along_smoothing=None, line_spacing_m=None, crossover_rms=None, canceled=None)",
+          "description": "Cap correction and smooth it along acquisition profiles, splitting gaps.\n\nMaximum correction is in field units. Smoothing is Gaussian FWHM in\nmetres. None uses the data-based proposals. Return the applied correction\nand diagnostics over finite samples, including mean square in field units².",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Cap correction and smooth it along acquisition profiles, splitting gaps."
+        },
+        {
+          "name": "limit_grid_correction",
+          "line": 214,
+          "signature": "limit_grid_correction(correction, dx, dy, azimuth, *, maximum_correction=None, along_smoothing=None, crossover_rms=None, canceled=None)",
+          "description": "Cap and Gaussian-smooth a correction raster along the traverse azimuth.\n\nRows and columns follow the signs of dy and dx. Return the applied\ncorrection and the same diagnostics as limit_profile_correction.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Cap and Gaussian-smooth a correction raster along the traverse azimuth."
+        },
+        {
+          "name": "directional_stripe_ratio",
+          "line": 261,
+          "signature": "directional_stripe_ratio(values, dx, dy, azimuth, *, wavelengths, taper_distance, sector_half_width=4.0, adjacent=(12.0, 28.0), derivative_order=1)",
+          "description": "Compare mean spectral power across flight lines with neighboring sectors.\n\nRows increase northward. Distances and wavelengths use the same units.\nThe inner sector is perpendicular to the traverse azimuth. A ratio near\none indicates comparable power per Fourier bin. Return NaN if either\nsector is unresolved or the reference power is zero.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Compare mean spectral power across flight lines with neighboring sectors."
+        }
+      ],
+      "operations": []
+    },
+    {
+      "module": "microlevel_advice",
+      "chapter": "07_nivelacion_gridding.md",
+      "source_sha256": "d6dfb5489bc60d71533c9f51adef6497a6c47b627e5b8d7c909606bc3bf43a83",
+      "description": "Compare the proposed microleveling correction with measured scales.",
+      "summary": "Compare the proposed microleveling correction with measured scales.",
+      "definitions": [
+        {
+          "name": "microlevel_advice",
+          "line": 6,
+          "signature": "microlevel_advice(correction, field, crossover_rms=None)",
+          "description": "Compare correction RMS with crossover RMS and the field's P95−P05 span.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Compare correction RMS with crossover RMS and the field's P95−P05 span."
         }
       ],
       "operations": []
@@ -4347,7 +4637,7 @@
     {
       "module": "multisensor_project",
       "chapter": "23_integracion_experimentos.md",
-      "source_sha256": "7852d00013afeead0ebe2e8289320419dcb834ea1064d5a39aba1cb28fb429be",
+      "source_sha256": "c29f68632a0d658a0a3b82d39bb38a86bb84dc05509aaa53f685861db5aaf93b",
       "description": "Portable raster/vector integration workflow without desktop GIS dependencies.",
       "summary": "Portable raster/vector integration workflow without desktop GIS dependencies.",
       "definitions": [
@@ -4449,13 +4739,13 @@
     {
       "module": "operations",
       "chapter": "25_api_workflows.md",
-      "source_sha256": "f9adb8948d34b888af3138023248f7de39ef0339d9f718307d030d8a013299a4",
+      "source_sha256": "63b4503906d7d0f2a86e0c8ce40116877bc996e15f95456a2b89c0f80f2ff045",
       "description": "Discoverable standalone operations, lazy engines and execution provenance.\n\nOnly actual implemented operations are registered. Backlog links identify\nrelated proposals, NOT completion of every requirement in that proposal.\nMetadata feeds the process centre and its explicit advanced Core console.",
       "summary": "Discoverable standalone operations, lazy engines and execution provenance.",
       "definitions": [
         {
           "name": "list_operations",
-          "line": 799,
+          "line": 802,
           "signature": "list_operations()",
           "description": "Return implemented API metadata without importing optional engines.\n\nExisting legacy kernels are still accessible directly. This registry\ncovers the new expansion and selected historical source-depth methods,\nnot the complete historical Core inventory.",
           "description_origin": "source_docstring",
@@ -4464,7 +4754,7 @@
         },
         {
           "name": "operation_info",
-          "line": 821,
+          "line": 824,
           "signature": "operation_info(operation_id)",
           "description": "Function contract for the future per-process information panel.",
           "description_origin": "source_docstring",
@@ -4473,7 +4763,7 @@
         },
         {
           "name": "run_operation",
-          "line": 913,
+          "line": 916,
           "signature": "run_operation(operation_id, **parameters)",
           "description": "Execute an implemented operation with input/source hashes and versions.\n\nPlot operations write their figure to the explicit output path. No data\nvalues enter the provenance envelope. A hash identifies explicit inputs, not\nomitted defaults, external files, callback state or the entire dependency\ntree. Failed/cancelled operations raise; solver success=False is explicitly\nrecorded as not_converged, never a completed numerical solve.",
           "description_origin": "source_docstring",
@@ -4711,6 +5001,32 @@
       ]
     },
     {
+      "module": "prepared_gradient",
+      "chapter": "09_fft_espectros.md",
+      "source_sha256": "7fed8457dd7c603912e571aacb31a09e7d96d8bc78847b1a6ffc5fd0a4812e74",
+      "description": "Tilt and TGA with explicit FFT preparation and an unchanged output lattice.",
+      "summary": "Tilt and TGA with explicit FFT preparation and an unchanged output lattice.",
+      "definitions": [
+        {
+          "name": "prepared_gradient",
+          "line": 11,
+          "signature": "prepared_gradient(values, x_axis, y_axis, *, product, detrend_order=1, padding_percent=25.0, taper_percent=100.0, transition_distance=0.0, edge_distance=0.0, horizontal_method=0, cutoff=0.0, positive_down=False, backend=None)",
+          "description": "Compute a gradient product on increasing northing and easting axes.\n\nA positive transition distance extends by nearest valid neighbour with\ncosine-squared decay in coordinate units. It preserves the established\nderivative backend after extending the residual. Zero uses reflected\npadding with the usual FFT taper. Crop the workspace and restore NoData.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Compute a gradient product on increasing northing and easting axes."
+        }
+      ],
+      "operations": [
+        {
+          "id": "potential.prepared_gradient",
+          "function": "prepared_gradient",
+          "domain": "wavenumber",
+          "extra": "harmonica"
+        }
+      ]
+    },
+    {
       "module": "preprocessing",
       "chapter": "06_perfiles_qc.md",
       "source_sha256": "65b74bc3a7fae4d8a7b9ce3bc0c54c7ea9b8575187755c233c8ca84168339282",
@@ -4916,6 +5232,25 @@
       "operations": []
     },
     {
+      "module": "production_compensation",
+      "chapter": "06_perfiles_qc.md",
+      "source_sha256": "38efa39b8beeb112406f1444b6935f9ceb07cb61bff9db8e7592a8bffbc46b54",
+      "description": "Estimate scalar Tolles-Lawson terms from production lines.\n\nUse it when no calibration flight is available. Manoeuvre noise is fitted in a\nfrequency band above most of the geology, over the quietest part of the lines.\nThe band-passed design keeps the same 18 terms as the calibration-flight model,\nso the result is applied by the same compensation step.",
+      "summary": "Estimate scalar Tolles-Lawson terms from production lines.",
+      "definitions": [
+        {
+          "name": "fit_compensation_from_lines",
+          "line": 76,
+          "signature": "fit_compensation_from_lines(frame, *, magnetic_column, vector_columns, time_column, line_column, band=(0.2, 1.5), quiet_fraction=0.25, window_seconds=20.0, max_gap_seconds=2.0, ridge=0.0001, canceled=None)",
+          "description": "Fit one sensor on one aircraft, over one or more dates.\n\nReturn the reviewed-calibration result and the compensated channel. Held-out\nfigures come from alternate pairs of line runs and describe the band only. They do\nnot validate a heading correction.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Fit one sensor on one aircraft, over one or more dates."
+        }
+      ],
+      "operations": []
+    },
+    {
       "module": "profile_distance",
       "chapter": "06_perfiles_qc.md",
       "source_sha256": "ca5e1ae2792551750b32508824be1ef60554dc0fab2af894840c01e2262fe322",
@@ -4937,7 +5272,7 @@
     {
       "module": "profile_preparation",
       "chapter": "06_perfiles_qc.md",
-      "source_sha256": "39ec8e86ab82939fa124c769c9dde23305f74ed2f878256417635de61f270990",
+      "source_sha256": "d616eae6bfc5792f843b584eb6d9f51c5bfc20bb1e7f92374363c6b3620be1b5",
       "description": "Native row-preserving survey preparation and inspectable 1D spectra.\n\nLag convention matches Forge: GPS(t + lag) belongs to magnetic sample(t).\nNo interpolation across nulls, timestamp resets or explicitly configured gaps.",
       "summary": "Native row-preserving survey preparation and inspectable 1D spectra.",
       "definitions": [
@@ -6377,6 +6712,25 @@
       ]
     },
     {
+      "module": "sensor_despike",
+      "chapter": "06_perfiles_qc.md",
+      "source_sha256": "78bebbe6a1c73e8a1ad5a0a9160702b5dc4ea25ae6cb49494c9edd26d73e15a5",
+      "description": "Remove short instrument spikes with the fourth difference of a field channel.\n\nA second sensor on the same platform records nearly the same geology. The\nfourth difference of the sensor difference therefore isolates a spike that\naffects only one of them, and the healthy sensor guides the repair.",
+      "summary": "Remove short instrument spikes with the fourth difference of a field channel.",
+      "definitions": [
+        {
+          "name": "despike_sensor",
+          "line": 39,
+          "signature": "despike_sensor(values, time, line, *, companion=None, minimum_nt=10.0, ratio=15.0, maximum_samples=30, max_gap_seconds=2.0, canceled=None)",
+          "description": "Return cleaned values, the removed component, row flags and diagnostics.\n\nminimum_nt is the smallest fourth difference to consider and ratio its\nmultiple of the local robust level. Events longer than maximum_samples, level\nshifts and events at the end of a run keep their values and receive flag 2 for manual\nreview. Flag 1 marks repaired rows. With a companion sensor, an event is\nassigned to the sensor that departs more from its surroundings.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Return cleaned values, the removed component, row flags and diagnostics."
+        }
+      ],
+      "operations": []
+    },
+    {
       "module": "source_depth",
       "chapter": "14_estructura_profundidad.md",
       "source_sha256": "5310de57dcdfec000f473a91f292ba66fd738f7fdd68b8e86c510132d7376c7a",
@@ -6533,18 +6887,18 @@
     {
       "module": "spectral",
       "chapter": "09_fft_espectros.md",
-      "source_sha256": "210a64a04b8cdd9c9e0c140fb5a07a5bc762085b7d547ce4bf81b6ae0c98f7f9",
+      "source_sha256": "ff6cd5008838f25938637ab1810e86bac4163448f1f56281a268a216ae18ba44",
       "description": "Numerical helpers for two-dimensional Fourier-domain raster filters.",
       "summary": "Numerical helpers for two-dimensional Fourier-domain raster filters.",
       "definitions": [
         {
           "name": "tilt_from_prepared_grid",
           "line": 11,
-          "signature": "tilt_from_prepared_grid(values, east, north, radial, dy, dx, *, central_xy=False, cutoff=0.0, positive_down=True)",
-          "description": "Compute Tilt in degrees on a regular, filled spectral workspace.",
+          "signature": "tilt_from_prepared_grid(values, east, north, radial, dy, dx, *, central_xy=False, cutoff=0.0, positive_down=True, product='tilt')",
+          "description": "Compute Tilt in degrees or its TGA on a filled spectral workspace.",
           "description_origin": "source_docstring",
           "fields": [],
-          "summary": "Compute Tilt in degrees on a regular, filled spectral workspace."
+          "summary": "Compute Tilt in degrees or its TGA on a filled spectral workspace."
         },
         {
           "name": "prepare_fft_grid",
@@ -7066,6 +7420,25 @@
       "operations": []
     },
     {
+      "module": "survey_advice_cli",
+      "chapter": "25_api_workflows.md",
+      "source_sha256": "1a1656003e2a69756ba4e4e8d4e031921bbbc27e21ca428c293d07fd1e035ec5",
+      "description": "Read-only command dispatch for survey advice.",
+      "summary": "Read-only command dispatch for survey advice.",
+      "definitions": [
+        {
+          "name": "run_advice",
+          "line": 6,
+          "signature": "run_advice(kind, data, *, canceled=None, raster_backend=None)",
+          "description": "Evaluate a JSON/NPZ recipe using local files only.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Evaluate a JSON/NPZ recipe using local files only."
+        }
+      ],
+      "operations": []
+    },
+    {
       "module": "survey_calibration",
       "chapter": "05_bases_canales.md",
       "source_sha256": "2946fa70dd2f5cf555606566bcb6343e62f48e3152ffd5cace7490b41f22cdbb",
@@ -7132,7 +7505,7 @@
     {
       "module": "survey_compensation",
       "chapter": "05_bases_canales.md",
-      "source_sha256": "579ac18b22d4c5bc306e65b10320bd4d3221dbf03aa7087b0d4cb48f227e321d",
+      "source_sha256": "9fb59e62ac61be303270d0fd2b8313da7f932719e480a4366e16c26224baf719",
       "description": "Sensor-scoped UAV models and diagnostics; delegates every fit to the solver.\n\nTL coefficients contain structural gauge freedoms. Report the identifiable\nsubspace condition separately from the full design condition, never RMS alone.",
       "summary": "Sensor-scoped UAV models and diagnostics; delegates every fit to the solver.",
       "definitions": [
@@ -7165,7 +7538,7 @@
         },
         {
           "name": "sensor_gradient",
-          "line": 173,
+          "line": 176,
           "signature": "sensor_gradient(arrays, *, sensor_a, sensor_b, crs, minimum_baseline=0.01, date=None)",
           "description": "Signed finite difference B-A along A->B, placed on A rows; no pairing across dates.\n\nTime is exact normalized seconds. Coordinates must be sensor positions, not\nthe same GNSS antenna copied to both sensors. This is not a vector gradient.",
           "description_origin": "source_docstring",
@@ -7356,6 +7729,25 @@
       "operations": []
     },
     {
+      "module": "survey_datum_advice",
+      "chapter": "07_nivelacion_gridding.md",
+      "source_sha256": "9ee9f3b1e4f73c3bb5c7578d66e75589312014f970aa2068f12017d9600038d3",
+      "description": "Fit a horizontal terrain alignment without assigning a CRS.",
+      "summary": "Fit a horizontal terrain alignment without assigning a CRS.",
+      "definitions": [
+        {
+          "name": "datum_advice",
+          "line": 14,
+          "signature": "datum_advice(xy, tracks, barometric, radar, sample_elevation, *, radius=900.0, step=20.0, azimuth=None, crs=None, candidate_datum=None, canceled=None)",
+          "description": "Estimate east/north shifts and empirical uncertainty in projected metres.\n\nThe sampler accepts an N×2 array in the working frame and returns elevations\naligned with those coordinates. An arbitrary constant vertical offset is\nremoved from each direction. Tracks must be ordered in flight direction.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Estimate east/north shifts and empirical uncertainty in projected metres."
+        }
+      ],
+      "operations": []
+    },
+    {
       "module": "survey_dem",
       "chapter": "29_visor_inversiones.md",
       "source_sha256": "1944983afb0fed791217c0748ff82e29aeb8a1da71b4e115b35c1871cfb1c900",
@@ -7474,6 +7866,25 @@
       "operations": []
     },
     {
+      "module": "survey_elevation_file",
+      "chapter": "07_nivelacion_gridding.md",
+      "source_sha256": "89be1993795799d8120739b21aa97ac2cc76da2649d863d18abd12a98b356f7b",
+      "description": "Bilinear sampling of a local elevation raster for survey advice.",
+      "summary": "Bilinear sampling of a local elevation raster for survey advice.",
+      "definitions": [
+        {
+          "name": "elevation_sampler",
+          "line": 6,
+          "signature": "elevation_sampler(path, crs, xy, *, margin=0.0, max_cells=16000000)",
+          "description": "Load the survey window from a local raster; return an XY sampling function.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Load the survey window from a local raster; return an XY sampling function."
+        }
+      ],
+      "operations": []
+    },
+    {
       "module": "survey_explorer",
       "chapter": "05_bases_canales.md",
       "source_sha256": "ac81f1fb5a9ec6b67bd3ab118284f7474aab375a392798c04e969a403730212a",
@@ -7522,7 +7933,7 @@
     {
       "module": "survey_grid_pipeline",
       "chapter": "07_nivelacion_gridding.md",
-      "source_sha256": "87a090e6fd3755bc60f1aaedabf5fd9f4decab3c4fb225ee12436afa71efcd4a",
+      "source_sha256": "bb91dee20238b679b0618fa53558fbde7faddf4aad777e2a6b865539facf6c6d",
       "description": "Standalone database-to-grid runner. No GUI dependencies; GDAL is lazy.",
       "summary": "Standalone database-to-grid runner. No GUI dependencies; GDAL is lazy.",
       "definitions": [
@@ -7534,6 +7945,52 @@
           "description_origin": "authored_manual_note",
           "fields": [],
           "summary": "Coordinate database-channel processing and publication on a template grid. Geometry, correction and settings are explicit; retain support, versions and cancellation controls."
+        }
+      ],
+      "operations": []
+    },
+    {
+      "module": "survey_header_advice",
+      "chapter": "06_perfiles_qc.md",
+      "source_sha256": "da2ad5e2b8973a5002ffe008e2efef7538ad7f75be68d34917efe2f170c2c2c5",
+      "description": "Read coordinates, dates and a projected CRS declared in channel names.\n\nNames such as x_nad83_9n state a datum and a UTM zone. Nothing is inferred when\nthe name omits the datum, the zone or a hemisphere that the datum needs.",
+      "summary": "Read coordinates, dates and a projected CRS declared in channel names.",
+      "definitions": [
+        {
+          "name": "coordinate_declaration",
+          "line": 42,
+          "signature": "coordinate_declaration(name)",
+          "description": "Return axis, datum, zone and hemisphere declared by a name, or None.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Return axis, datum, zone and hemisphere declared by a name, or None."
+        },
+        {
+          "name": "declared_coordinates",
+          "line": 66,
+          "signature": "declared_coordinates(names)",
+          "description": "Find the only projected pair, or the only geographic pair, in the names.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Find the only projected pair, or the only geographic pair, in the names."
+        },
+        {
+          "name": "declared_date",
+          "line": 92,
+          "signature": "declared_date(names, samples)",
+          "description": "Find the only name with a date word whose sampled values are calendar days.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Find the only name with a date word whose sampled values are calendar days."
+        },
+        {
+          "name": "suggest_declared_crs",
+          "line": 103,
+          "signature": "suggest_declared_crs(x, y, names, rows)",
+          "description": "Propose the UTM CRS stated by both coordinate names and test it.\n\nRows are parsed records in the order of names. Geographic columns in the\nsame file give an independent position. The result status is checked,\nunchecked or inconsistent, with the median offset in metres when available.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Propose the UTM CRS stated by both coordinate names and test it."
         }
       ],
       "operations": []
@@ -7596,13 +8053,22 @@
     {
       "module": "survey_job_products",
       "chapter": "05_bases_canales.md",
-      "source_sha256": "1dcab457bccf1159dcaa4c5502c76b284aa8c30ba5510a9b97818f0f367f17ee",
+      "source_sha256": "75697585486d159ef1a63123216e41b0b210cca4f2f629af29edf60f020eee51",
       "description": "Connected survey products using the existing numerical engines.",
       "summary": "Connected survey products using the existing numerical engines.",
       "definitions": [
         {
+          "name": "survey_grid",
+          "line": 273,
+          "signature": "survey_grid(a, p, canceled=None, *, axes=None)",
+          "description": "Run the connected-job grid calculation on native or supplied cell centres.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Run the connected-job grid calculation on native or supplied cell centres."
+        },
+        {
           "name": "execute_product",
-          "line": 239,
+          "line": 426,
           "signature": "execute_product(operation, a, p, *, folder, completed, canceled, workspace, grid_filter_runner=None)",
           "description": "Execute a supported workspace product and return aligned outputs/artifacts.",
           "description_origin": "source_docstring",
@@ -7688,13 +8154,13 @@
     {
       "module": "survey_jobs",
       "chapter": "05_bases_canales.md",
-      "source_sha256": "58d09adf8dcda4302aa85cac642b2416e7cf7252f43e994513e8b00535e8b431",
+      "source_sha256": "69e86e60ea6fd112d65c34ff6c953f184f81336991b8b971b081f408602e9ea4",
       "description": "Replayable row-aligned survey jobs; numerical execution never imports Qt/QGIS.",
       "summary": "Replayable row-aligned survey jobs; numerical execution never imports Qt/QGIS.",
       "definitions": [
         {
           "name": "survey_job_channel_defaults",
-          "line": 88,
+          "line": 91,
           "signature": "survey_job_channel_defaults(rows, detected, metadata, previous, operation)",
           "description": "Prefer declared geometry and primary results for the requested field.",
           "description_origin": "source_docstring",
@@ -7702,8 +8168,17 @@
           "summary": "Prefer declared geometry and primary results for the requested field."
         },
         {
+          "name": "microlevel_crossover_rms",
+          "line": 213,
+          "signature": "microlevel_crossover_rms(rows_by_name, source)",
+          "description": "Follow the selected field to its own accepted crossover residuals.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Follow the selected field to its own accepted crossover residuals."
+        },
+        {
           "name": "published_survey_grids",
-          "line": 210,
+          "line": 230,
           "signature": "published_survey_grids(store, database, crs)",
           "description": "Find registered workspace grids with matching survey identity and CRS.",
           "description_origin": "source_docstring",
@@ -7712,7 +8187,7 @@
         },
         {
           "name": "survey_job_outputs",
-          "line": 266,
+          "line": 286,
           "signature": "survey_job_outputs(step)",
           "description": "List the outputs actually available from a reviewed step.",
           "description_origin": "source_docstring",
@@ -7721,7 +8196,7 @@
         },
         {
           "name": "validate_survey_job",
-          "line": 278,
+          "line": 298,
           "signature": "validate_survey_job(plan)",
           "description": "Validate version pins, typed backward outputs and ordered artifact inputs.",
           "description_origin": "source_docstring",
@@ -7730,16 +8205,16 @@
         },
         {
           "name": "create_survey_job",
-          "line": 360,
+          "line": 384,
           "signature": "create_survey_job(store, database, steps)",
-          "description": "Snapshot input channel versions, units, calibration hashes and base sources.",
+          "description": "Snapshot input channel versions, units, calibration hashes and base sources.\n\nAn optional magnetic level step with method=variable binds observation height\nin metres on a common vertical datum and supplies a projected metre CRS.\nIts outputs include the applied correction and nested holdout diagnostics.",
           "description_origin": "source_docstring",
           "fields": [],
           "summary": "Snapshot input channel versions, units, calibration hashes and base sources."
         },
         {
           "name": "read_channels",
-          "line": 419,
+          "line": 448,
           "signature": "read_channels(store, database, names)",
           "description": "Read named workspace channels in original row order without host imports.",
           "description_origin": "source_docstring",
@@ -7748,7 +8223,7 @@
         },
         {
           "name": "prepare_job_base",
-          "line": 439,
+          "line": 468,
           "signature": "prepare_job_base(store, specification)",
           "description": "Read declared station clocks/components; explicit duplicate-time averaging.",
           "description_origin": "source_docstring",
@@ -7757,7 +8232,7 @@
         },
         {
           "name": "run_survey_job",
-          "line": 934,
+          "line": 1001,
           "signature": "run_survey_job(store, plan, *, canceled=None, progress=None, grid_filter_runner=None, full_paths=False)",
           "description": "Run a reviewed chain into new channels; preserve partial/failed job records.",
           "description_origin": "source_docstring",
@@ -8109,6 +8584,43 @@
       "operations": []
     },
     {
+      "module": "survey_spacing_advice",
+      "chapter": "07_nivelacion_gridding.md",
+      "source_sha256": "a7b1565530290cf18a2600da5d8a9f1786758807046632db847af12081e26117",
+      "description": "Sampling advice for ordered traverses in projected metre coordinates.",
+      "summary": "Sampling advice for ordered traverses in projected metre coordinates.",
+      "definitions": [
+        {
+          "name": "traverse_profiles",
+          "line": 8,
+          "signature": "traverse_profiles(xy, tracks, azimuth=None)",
+          "description": "Project ordered tracks onto along-line and cross-line axes.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Project ordered tracks onto along-line and cross-line axes."
+        },
+        {
+          "name": "profile_interpolate",
+          "line": 40,
+          "signature": "profile_interpolate(query, distance, values)",
+          "description": "Interpolate in observed overlap without bridging large internal gaps.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Interpolate in observed overlap without bridging large internal gaps."
+        },
+        {
+          "name": "spacing_advice",
+          "line": 51,
+          "signature": "spacing_advice(xy, tracks, *, clearance=None, altitude=None, elevation=None, model_type=None, gradient=False, zone_breaks=(), azimuth=None)",
+          "description": "Return aligned ratios, coverage and summaries by supplied spacing bands.\n\nPass confirmed radar/laser clearance in metres or altitude and sampled\nelevations in the same vertical reference. Declare DTM or DSM for estimates.\nCoordinates are in projected metres; tracks are ordered traverse row indices.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Return aligned ratios, coverage and summaries by supplied spacing bands."
+        }
+      ],
+      "operations": []
+    },
+    {
       "module": "survey_store",
       "chapter": "05_bases_canales.md",
       "source_sha256": "e04d3c166b6579b76af05e379ae417d0f7b81e989f81a4cbfa68b0c1a4c05f42",
@@ -8409,7 +8921,7 @@
     {
       "module": "survey_text_import",
       "chapter": "04_importacion.md",
-      "source_sha256": "3f1c317eed531e54c59a4eeccc4e5ebe7e42a6eb6cac16809d36d0b64120a1bd",
+      "source_sha256": "84a3dd730867419b07f53fd76ecc58f42c282d216990e9e671b06062e2faab00",
       "description": "Standalone bounded survey text inspection and reproducible parsing.\n\nDetection is heuristic. Physical line numbers are one-based, header 0 means\nno header. The same parser serves preview and the full streaming import.",
       "summary": "Standalone bounded survey text inspection and reproducible parsing.",
       "definitions": [
@@ -8525,7 +9037,7 @@
         },
         {
           "name": "inspect_text",
-          "line": 675,
+          "line": 689,
           "signature": "inspect_text(path)",
           "description": "Return suggestions, warnings and numbered sample lines, never import.",
           "description_origin": "source_docstring",
@@ -8534,7 +9046,7 @@
         },
         {
           "name": "geosoft_records",
-          "line": 855,
+          "line": 869,
           "signature": "geosoft_records(path, options, canceled=None)",
           "description": "Read Line/Tie sections, slash comments and an explicit column header.\n\nSection IDs stay text, including leading zeroes. A given ID cannot change\ntype: that would silently merge traverse and tie observations downstream.\nRows before the first section are rejected. Repeated slash comments skip;\nmalformed sections/column counts fail at their physical line number.",
           "description_origin": "source_docstring",
@@ -8691,6 +9203,25 @@
       "operations": []
     },
     {
+      "module": "tilt_noise_advice",
+      "chapter": "09_fft_espectros.md",
+      "source_sha256": "9967ad2f694dcc6c0238b39afa4ef3cbd80f4b2a64f5f2f761a46a75c74a65ea",
+      "description": "Optional low-amplitude diagnostic for the Tilt angle.",
+      "summary": "Optional low-amplitude diagnostic for the Tilt angle.",
+      "definitions": [
+        {
+          "name": "tilt_noise_advice",
+          "line": 6,
+          "signature": "tilt_noise_advice(tga, cell_size, *, noise_scale=None, crossover_rms=None)",
+          "description": "Return a separate 0/1 grid with NaN outside TGA support, and its provenance.\n\nA declared gradient scale takes precedence. For rectangular cells pass the\nsmaller dimension in metres when using the orientative RMS proposal.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Return a separate 0/1 grid with NaN outside TGA support, and its provenance."
+        }
+      ],
+      "operations": []
+    },
+    {
       "module": "transient_processing",
       "chapter": "20_em_mt.md",
       "source_sha256": "57583e641d891e39e431a7160ad5cae6090c0f90363152f0b5f00ee4ae95264f",
@@ -8730,6 +9261,65 @@
           "extra": null
         }
       ]
+    },
+    {
+      "module": "variable_leveling",
+      "chapter": "07_nivelacion_gridding.md",
+      "source_sha256": "d9d49617c4296af913cc0ed34a7927506902886c52898e7963cc308627db20c5",
+      "description": "Robust traverse leveling with exponential along-track covariance.",
+      "summary": "Robust traverse leveling with exponential along-track covariance.",
+      "definitions": [
+        {
+          "name": "LevelSolution",
+          "line": 46,
+          "signature": "class LevelSolution",
+          "description": "Correction model in nT, evaluated at knots for dense observation tracks.",
+          "description_origin": "source_docstring",
+          "fields": [
+            "constants: np.ndarray",
+            "profiles: dict",
+            "reach: float"
+          ],
+          "summary": "Correction model in nT, evaluated at knots for dense observation tracks."
+        },
+        {
+          "name": "LevelSolution.predict",
+          "line": 53,
+          "signature": "LevelSolution.predict(self, line, position, *, interpolate=False)",
+          "description": "Return nT corrections at the requested along-track distances in metres.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Return nT corrections at the requested along-track distances in metres."
+        },
+        {
+          "name": "fit_variable_level",
+          "line": 118,
+          "signature": "fit_variable_level(traverse, control, position, before, sigma, reliable, line_count, *, canceled=None)",
+          "description": "Compare continuous exponential profiles and constants by nested control holdout.\n\nLine IDs are integer indices into one shared line index. Position and reach\nare in metres, and displacements, sigma and candidate amplitudes are in nT.\nReliability is a fixed physical mask established before fitting. The local\nterm tapers to zero within 1 km beyond the first and last reliable crossings.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Compare continuous exponential profiles and constants by nested control holdout."
+        },
+        {
+          "name": "crossover_uncertainty",
+          "line": 201,
+          "signature": "crossover_uncertainty(distance, positions, coords, values, heights)",
+          "description": "Combine base noise, local position error and vertical mismatch in nT.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Combine base noise, local position error and vertical mismatch in nT."
+        },
+        {
+          "name": "survey_variable_solution",
+          "line": 222,
+          "signature": "survey_variable_solution(arrays, keys, groups, controls, distances, crossovers, locations, measurements, *, canceled=None)",
+          "description": "Fit and report a variable leveling step on aligned survey rows.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Fit and report a variable leveling step on aligned survey rows."
+        }
+      ],
+      "operations": []
     },
     {
       "module": "vector_grid_audit",

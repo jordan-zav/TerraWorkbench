@@ -53,7 +53,7 @@ los scripts revisados no los convierte en funcionalidades solicitadas.
 | P0 | Controles de gridding | Existen controles para los métodos actuales | Definir celda, extensión/origen, búsqueda, enmascaramiento, tensión, tolerancia e iteraciones del nuevo método; documentar qué parámetros no son trasladables |
 | P1 | Suavizado de nueve puntos | Kernel binomial implementado y máscara preservada | Comparar con referencias; sin equivalencia propietaria certificada |
 | P1 | AGC | RMS local con piso y límite de ganancia implementado | Comparar con referencias; separar realce visual de amplitud física |
-| P1 | Derivadas, THDR, tilt y señal analítica | Candidatos en <code>algorithms/magnetic_filters.py</code> | Comparar signos, unidades, bordes, padding y máscaras con referencias |
+| P1 | Derivadas, THDR, tilt y amplitud del gradiente total (TGA) | Candidatos en <code>algorithms/magnetic_filters.py</code> | Comparar signos, unidades, bordes, padding y máscaras con referencias |
 | P1 | Continuación ascendente | Candidatos en <code>algorithms/transforms.py</code> y <code>algorithms/magnetic_filters.py</code> | Verificar altura, respuesta espectral y convenciones |
 | P2 | Entrada de puntos/canales y exportación | Infraestructura existente | Encadenar entrada abierta, selección de canal, procesamiento y GeoTIFF |
 | P2 | Recetas y procedencia | Infraestructura de workflow existente | Integrar los nuevos algoritmos sin cambiar IDs ni romper recetas guardadas |

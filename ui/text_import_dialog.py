@@ -1,5 +1,6 @@
 """Explicit text import review: format, physical lines, typed channels, preview."""
 
+import csv
 import json
 import re
 from dataclasses import replace
@@ -34,6 +35,7 @@ from qgis.gui import QgsProjectionSelectionWidget
 from .i18n import language
 from ..qgis_plugin.data_import import read_sidecar_metadata, _projection_from_metadata
 from ..qgis_plugin.qgis_compat import qt_enum
+from ..terraworkbench_core.survey_header_advice import suggest_declared_crs
 from ..compat.text_import import (
     ColumnSpec,
     TextImportOptions,
@@ -130,9 +132,9 @@ class TextImportDialog(QDialog):
         layout = QVBoxLayout(self)
         self.notice = QLabel(
             tr(
-                "Suggestions only. Review the numbered source, first data line and types. CRS is never guessed.",
-                "Son sugerencias. Revisa el texto numerado, la primera fila de datos y los tipos. No se adivina el CRS.",
-                "São sugestões. Revise o texto numerado, a primeira linha de dados e os tipos. O SRC não é inferido.",
+                "Suggestions only. Review the numbered source, first data line and types. A CRS is proposed only when the coordinate names declare its datum and zone.",
+                "Son sugerencias. Revisa el texto numerado, la primera fila de datos y los tipos. El CRS se propone solo si los nombres de las coordenadas declaran datum y zona.",
+                "São sugestões. Revise o texto numerado, a primeira linha de dados e os tipos. O SRC é proposto apenas se os nomes das coordenadas declararem datum e zona.",
             )
         )
         self.notice.setWordWrap(True)
@@ -369,6 +371,10 @@ class TextImportDialog(QDialog):
             for warning in warnings
         ))
         self.status.setWordWrap(True)
+        self.crs_note = QLabel()
+        self.crs_note.setWordWrap(True)
+        self.crs_note.setVisible(False)
+        layout.addWidget(self.crs_note)
         self.unit_note = QLabel()
         self.unit_note.setWordWrap(True)
         layout.addWidget(self.unit_note)
@@ -402,6 +408,8 @@ class TextImportDialog(QDialog):
         self.nulls.setText(";".join(v for v in detected.null_values if v))
         self._suggested_units = {}
         self.suggest_units(detected.columns)
+        self._proposed_crs = ""
+        self.propose_crs(detected, detected.columns)
         self._preview_signature = None
         self._preview_source = None
         self.mode.currentIndexChanged.connect(self.update_mode)
@@ -552,6 +560,43 @@ class TextImportDialog(QDialog):
             "Unidades sugeridas automaticamente: {n}. Revise-as antes de importar.",
         ).format(n=len(suggested)))
 
+    def propose_crs(self, options, columns):
+        """Offer the UTM CRS declared by the coordinate names; keep a chosen CRS."""
+        current = self.crs.crs()
+        if current.isValid() and current.authid() != self._proposed_crs:
+            return
+        roles = {column.role: column.name for column in columns if column.role}
+        names = [column.name for column in columns]
+        try:
+            rows = [row for _, row in preview(self.path, replace(options, columns=columns))]
+            found = suggest_declared_crs(roles.get("x"), roles.get("y"), names, rows)
+        except (OSError, UnicodeError, ValueError, csv.Error):
+            found = None
+        usable = found is not None and found["status"] != "inconsistent"
+        self._proposed_crs = found["crs"] if usable else ""
+        if usable or current.isValid():
+            self.crs.setCrs(QgsCoordinateReferenceSystem(self._proposed_crs))
+        self.crs_note.setVisible(found is not None)
+        if found is None:
+            return
+        label = f"{found['datum']} / UTM {found['zone']} ({found['crs']})"
+        offset = found["offset_m"]
+        self.crs_note.setText({
+            "checked": tr(
+                "CRS read from the channel names: {label}. It matches the latitude and longitude channels within {offset:.1f} m. Confirm it with the survey report.",
+                "CRS leído de los nombres de los canales: {label}. Coincide con los canales de latitud y longitud a {offset:.1f} m. Confírmalo con el informe del levantamiento.",
+                "SRC lido dos nomes dos canais: {label}. Coincide com os canais de latitude e longitude a {offset:.1f} m. Confirme com o relatório do levantamento."),
+            "unchecked": tr(
+                "CRS read from the channel names: {label}. There are no usable latitude and longitude channels to check it. Confirm it with the survey report.",
+                "CRS leído de los nombres de los canales: {label}. No hay canales de latitud y longitud utilizables para comprobarlo. Confírmalo con el informe del levantamiento.",
+                "SRC lido dos nomes dos canais: {label}. Não há canais de latitude e longitude utilizáveis para verificá-lo. Confirme com o relatório do levantamento."),
+            "inconsistent": tr(
+                "The channel names declare {label}, but the latitude and longitude channels disagree ({offset} m). Choose the CRS from the survey report.",
+                "Los nombres de los canales declaran {label}, pero los canales de latitud y longitud no coinciden ({offset} m). Elige el CRS según el informe del levantamiento.",
+                "Os nomes dos canais declaram {label}, mas os canais de latitude e longitude não coincidem ({offset} m). Escolha o SRC conforme o relatório do levantamento."),
+        }[found["status"]].format(label=label, offset=offset if found["status"] != "inconsistent"
+                                  else "–" if offset is None else f"{offset:.0f}"))
+
     def reload_source(self, options):
         import codecs
         from ..compat.text_import import SAMPLE_BYTES
@@ -577,6 +622,7 @@ class TextImportDialog(QDialog):
                 for i in range(self.channels.rowCount())
             }
             self.suggest_units(columns, existing)
+            self.propose_crs(options, columns)
             self._preview_signature = None
             self.tabs.setCurrentIndex(1)
             self.status.setText(

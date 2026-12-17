@@ -1,0 +1,46 @@
+{
+  "host": "QGIS 3.44.12-Solothurn, Windows, offscreen isolated profile",
+  "code_commit": "7383e5cf051df2a4303c98ace78f1a4258497156",
+  "script": "tests/qgis_survey_job_guide_smoke.py",
+  "sample": {
+    "gravity_workflow.csv": "c70addd637bbef91f6764a2f5091bdf36f6b2f5ba874097a0b6ff6e05ea20c78"
+  },
+  "captures": [
+    {
+      "asset": "guided-en-list.png",
+      "language": "en",
+      "view": "list",
+      "sha256": "d3c0165dd5a83624f05ef0a38a575c312e0553a59985993f7b4edaaa83243a6e"
+    },
+    {
+      "asset": "guided-en-step.png",
+      "language": "en",
+      "view": "step",
+      "sha256": "f47897627fb5c852265ad86093ed0bc410a76dfbadcb5bd24e257dbaa405aa45"
+    },
+    {
+      "asset": "guided-es-list.png",
+      "language": "es",
+      "view": "list",
+      "sha256": "65d85d33d59afeffab4e634875650f43cd6e9da34a6b46ee0f52860caa7d2408"
+    },
+    {
+      "asset": "guided-es-step.png",
+      "language": "es",
+      "view": "step",
+      "sha256": "c2454129c34542e19c6d9ed530428d35d38f81aec4acd79d4f5092fe8b85c2e3"
+    },
+    {
+      "asset": "guided-pt-list.png",
+      "language": "pt",
+      "view": "list",
+      "sha256": "6d10be5f0c9f665b3794034e472cbeddeddfab79cf0f48db0e2a1de5610f0044"
+    },
+    {
+      "asset": "guided-pt-step.png",
+      "language": "pt",
+      "view": "step",
+      "sha256": "8c0a91d3a82aa8ab41b41443c43483dda4ca730183ee4dece1b5e861cc05cfbb"
+    }
+  ]
+}

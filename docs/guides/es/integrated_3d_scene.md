@@ -250,7 +250,7 @@ Con la vista nativa abierta, QGIS muestra la escena en vivo. Las figuras identif
 
 ## Grillas geofísicas y DEM del área
 
-1. **Comprobar la detección.** Se arrastra una grilla TMI, RTP, Bouguer, tilt o un GeoTIFF de una banda. El asistente usa el nombre de la capa o del archivo y las unidades disponibles para distinguir los datos de elevación. Se confirma la acción **Mapa de color**. Si hay un DEM, se propone **Drapear sobre terreno**. Si falta, se propone **Cota fija** y se ofrece **Obtener DEM del área…**.
+1. **Comprobar la detección.** Se arrastra una grilla TMI, RTP, Bouguer, Ángulo Tilt o un GeoTIFF de una banda. El asistente usa el nombre de la capa o del archivo y las unidades disponibles para distinguir los datos de elevación. Se confirma la acción **Mapa de color**. Si hay un DEM, se propone **Drapear sobre terreno**. Si falta, se propone **Cota fija** y se ofrece **Obtener DEM del área…**.
 
    ![Grilla TMI detectada como mapa de color](../assets/integrated_3d/grid-wizard-es.png)
 

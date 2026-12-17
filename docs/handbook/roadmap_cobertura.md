@@ -1,6 +1,6 @@
 # Mapa de cobertura y brechas
 
-Investigación original del 22 de octubre de 2026; estado revisado el 2 de diciembre de 2026 para la integración 1.3.0. Los identificadores de propuestas no certifican que todos sus requisitos estén implementados.
+Investigación original del 22 de octubre de 2026; revisión el 16 de diciembre de 2026 sobre TerraWorkbench 1.5.0. Los identificadores de propuestas no certifican que todos sus requisitos estén implementados.
 
 Este mapa ordena la expansión científica. No promete fechas y no convierte una
 idea en algoritmo existente. La cobertura implementada detallada está en la
@@ -30,6 +30,8 @@ idea en algoritmo existente. La cobertura implementada detallada está en la
 
 | Capacidad | Estado y contraste |
 | --- | --- |
+| Magnetometría aérea desde canales crudos | **Kemess Search Phase III** documenta el retiro de picos, la compensación escalar desde líneas de producción, el lag conocido y la micronivelación acotada. La banda de compensación y el límite de 6 nT corresponden a ese levantamiento. [Recorrido Kemess](../guides/es/search_iii_kemess.md) |
+| Grillado cúbico natural y control del muestreo | **Altiplano 0530-004** contrasta el grillado bidireccional con la mínima curvatura y examina la separación de líneas frente a la altura de radar recuperada. El contraste con GLO-30 apoya PSAD56, que NOAA no declara. La separación entre líneas limita el detalle recuperable. [Recorrido Altiplano](../guides/es/altiplano_low_latitude.md) |
 | Red multibase terrestre y marea | Consolidadas con **Carson Sink CG-5**. Longman (1959) y ajuste disperso ponderado sobre 883 lecturas, 19 circuitos y cuatro bases fijas. La solución tuvo 182 grados de libertad y RMS ponderado de 0,00478 mGal. Los diagnósticos de apalancamiento identifican lecturas sin redundancia, incluida la estación 2490. La comparación de gravedad observada conserva esa estación. [Recorrido Carson Sink](../guides/es/carson_sink_gravity.md) · [Datos y procedencia](../datasets/en/usgs_carson_sink.md) |
 | Terreno TC_Omega y mínima curvatura conectada | Consolidados. Con plano a la cota de cada estación y MDE de 400 m, Carson Sink obtuvo 0,436 mGal de RMSE en 655 estaciones y 0,516 mGal en 8 479 nodos comunes de la grilla de mínima curvatura a 500 m. La huella del MDE deja fuera parte del terreno de detalle y de campo lejano del productor. **Bushveld** ejercitó el flujo regional con 3 877 estaciones. Allí el producto publicado es una perturbación geométrica con otro modelo de terreno y sirve para contrastar la perturbación a igual definición. [Guía de gravedad](../guides/es/gravity_workflow.md) · [Benchmark público](../validation/reports/public_processing_benchmark.md) |
 | Bouguer costera y marina | Consolidada desde aire libre publicado en **Monterey**. Se probó el reemplazo batimétrico de la lámina de agua y la salida hasta mínima curvatura en 254 muestras, 80 marinas, con IGPP v33 y SRTM15+. Se comprobó el signo de la losa contra la expresión analítica. La prueba de movimiento embarcado usa un caso controlado aparte. [Guía de gravedad](../guides/es/gravity_workflow.md) |
@@ -40,9 +42,9 @@ idea en algoritmo existente. La cobertura implementada detallada está en la
 
 ## Límites actuales
 
-- **AIRGrav desde aceleraciones crudas.** QUEST permite contrastar Eötvös y otras etapas por separado a partir de canales archivados. Falta la reducción inercial integral desde acelerómetros a plena tasa, sincronización, compensación de plataforma y procesamiento previo al recorte.
-- **Radón ascendente.** La reconstrucción requiere ventana ascendente y calibración específica de la aeronave. Si el levantamiento carece de esa calibración, solo procede usar un canal suministrado con procedencia y respuesta documentadas si está disponible. El archivo público de Tellus A9 tampoco incluye tiempo vivo ni ventana cósmica.
-- **Espectros completos.** Core expone ajuste de energía desde picos identificados, remuestreo, NASVD/MNF, integración de ventanas y propagación de covarianzas mediante operadores fijos. La descomposición de espectros de 256/1024 canales queda fuera de la cadena conectada de ventanas. La respuesta y la concentración con calibración suministrada tienen incertidumbre de primer orden. La identificación automática de picos, la estabilización de adquisición y la covarianza entre registros que comparten calibración siguen fuera de esa cobertura.
+- **AIRGrav desde aceleraciones crudas.** Pendiente la reducción inercial integral a plena tasa. [El módulo de Eötvös](../../terraworkbench_core/survey_corrections.py) aplica la corrección a partir de canales de navegación.
+- **Radón ascendente.** Implementada la corrección con ventana ascendente calibrada por aeronave y la ruta con canal suministrado. La cadena verifica los insumos en [survey_job_radiometry.py](../../terraworkbench_core/survey_job_radiometry.py). La disponibilidad de ventana y calibración sigue condicionada por el levantamiento. Tellus A9 tampoco publica tiempo vivo ni ventana cósmica.
+- **Espectros completos.** [radiometric_spectra.py](../../terraworkbench_core/radiometric_spectra.py) implementa calibración con picos identificados, remuestreo, NASVD/MNF, integración de ventanas, propagación por operadores fijos y ajuste de espectro completo con respuesta suministrada. [operations.py](../../terraworkbench_core/operations.py) registra el ajuste como operación independiente. Siguen pendientes la integración de la descomposición espectral en la cadena de ventanas, la identificación automática de picos, la estabilización de adquisición y la covarianza entre registros con calibración compartida.
 
 ## Prioridad A — cerrar el flujo 2D de producción
 
@@ -75,13 +77,13 @@ pseudogradientes, crosshatch y experimentos arqueológicos.
 
 ## Prioridad C — producto y reproducibilidad
 
-- biblioteca de datasets sintéticos pequeños con resultados esperados;
-- recetas versionadas de flujos completos y migración de esquemas JSON;
-- reporte HTML/PDF de parámetros, dependencias, CRS, unidades y advertencias;
-- comparación automatizada TerraWorkbench/Harmonica/GMT/SimPEG (CI QGIS ya ejecuta el catálogo compatible con Filter Stack);
-- caché y ejecución en background con cancelación segura en QGIS;
-- perfiles “rápido”, “conservador” y “publicación”, sin ocultar parámetros;
-- mantener la paridad EN/ES/PT de algoritmos, ayuda contextual y recetas nuevas.
+- **Datos sintéticos. Implementado para los ejemplos cubiertos.** El [manifiesto sintético](../../sample_data/synthetic/manifest.json) identifica los insumos y [las pruebas de flujos](../../tests/test_operation_workflows.py) verifican resultados y artefactos de cadenas pequeñas.
+- **Recetas versionadas. Implementado el esquema de trabajos de levantamiento.** [survey_jobs.py](../../terraworkbench_core/survey_jobs.py) fija versiones de canales y valida el esquema v1. El validador exige esa versión. Queda pendiente la migración general entre esquemas JSON.
+- **Informe de flujos. Implementado en HTML.** [workflow_report.py](../../terraworkbench_core/workflow_report.py) exporta el grafo, parámetros, dependencias entre pasos, resultados y avisos de la ejecución guardada. Los metadatos de CRS y unidades dependen de lo que registra cada paso. Queda pendiente un PDF equivalente.
+- **Comparación automatizada. Cobertura parcial.** [benchmark_public_processing.py](../../scripts/benchmark_public_processing.py) contrasta transformaciones con Harmonica y [benchmark_public_inversion.py](../../scripts/benchmark_public_inversion.py) reproduce un caso público de SimPEG. CI QGIS ejecuta la regresión del catálogo compatible con Filter Stack. Queda pendiente una comparación común con GMT.
+- **Caché, segundo plano y cancelación en QGIS. Cobertura parcial.** [live_preview.py](../../ui/live_preview.py) reutiliza la caché de ventana y cancela previsualizaciones obsoletas. [survey_workspace_dialog.py](../../ui/survey_workspace_dialog.py) ejecuta trabajos del almacén en un hilo con cancelación cooperativa. La cobertura se verifica por flujo.
+- **Perfiles de ejecución. Pendiente.** Los [ajustes predefinidos geofísicos](../../terraworkbench_core/geophysical_presets.py) cubren estilos de productos. Los perfiles generales «rápido», «conservador» y «publicación» siguen pendientes.
+- **Paridad EN/ES/PT. Mantenimiento continuo.** [check_manual.py](../../scripts/check_manual.py) verifica cobertura y estructura del manual. La ayuda, las recetas y las operaciones nuevas requieren revisión en los tres idiomas.
 
 ## Criterio de completitud por familia
 

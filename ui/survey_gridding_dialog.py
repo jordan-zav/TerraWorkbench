@@ -52,19 +52,23 @@ class SurveyGriddingDialog(AlgorithmDialog):
         if not self.isVisible():
             return
         prompt = QMessageBox(self)
-        prompt.setWindowTitle(self.algorithm().displayName())
-        prompt.setIcon(QMessageBox.Icon.Warning)
-        prompt.setText(message)
-        prompt.setInformativeText(
-            translate("A large grid can require substantially more memory and time.")
-        )
-        retry = prompt.addButton(
-            translate("Continue only this time"), QMessageBox.ButtonRole.AcceptRole
-        )
-        cancel = prompt.addButton(QMessageBox.StandardButton.Cancel)
-        prompt.setDefaultButton(cancel)
-        prompt.exec()
-        if prompt.clickedButton() is retry:
+        try:
+            prompt.setWindowTitle(self.algorithm().displayName())
+            prompt.setIcon(QMessageBox.Icon.Warning)
+            prompt.setText(message)
+            prompt.setInformativeText(
+                translate("A large grid can require substantially more memory and time.")
+            )
+            retry = prompt.addButton(
+                translate("Continue only this time"), QMessageBox.ButtonRole.AcceptRole
+            )
+            cancel = prompt.addButton(QMessageBox.StandardButton.Cancel)
+            prompt.setDefaultButton(cancel)
+            prompt.exec()
+            clicked = prompt.clickedButton()
+        finally:
+            prompt.deleteLater()
+        if clicked is retry:
             key = self.algorithm().ALLOW_LARGE_GRID
             self.setParameters({key: True})
             try:

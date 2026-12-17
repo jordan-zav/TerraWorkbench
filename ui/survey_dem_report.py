@@ -9,6 +9,7 @@ from qgis.PyQt.QtGui import QColor, QFontDatabase
 from qgis.PyQt.QtWidgets import QDialog, QDialogButtonBox, QPlainTextEdit, QVBoxLayout
 
 from .i18n import text
+from .terrain_quality import terrain_quality_note
 
 
 def product_names():
@@ -73,6 +74,7 @@ def report_text(result):
             lines.append(text("The EGM2008 grid is required to add this DEM to the ellipsoidal scene.",
                               "Se necesita la grilla EGM2008 para agregar este DEM a la escena elipsoidal.",
                               "A grade EGM2008 é necessária para adicionar este MDE à cena elipsoidal."))
+    lines.extend(("", terrain_quality_note()))
     return "\n".join(lines) + "\n"
 
 

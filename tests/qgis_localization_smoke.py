@@ -300,7 +300,7 @@ def main():
                 for key, value in translated.items()
                 if locale != "en"
                 and value == english[key]
-                and not (key.endswith(":title") and value == "TDR — Tilt")
+                and not (key.endswith(":title") and value == "Tilt angle")
                 and len(re.findall(r"[A-Za-z]{3,}", value)) >= 2
             }
             neutral = {

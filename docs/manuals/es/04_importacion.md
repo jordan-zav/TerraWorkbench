@@ -8,7 +8,13 @@ La detección automática propone codificación, separador, fila de encabezados,
 
 La importación de surveys usa survey_text_import. El módulo histórico text_import contiene otra API de tablas basada en pandas; no intercambiar sus opciones ni asumir que sus resultados son SurveyStore. La referencia de API conserva ambas firmas.
 
-Al inspeccionar el archivo y al pulsar **Sugerir canales**, el asistente propone unidades para encabezados numéricos reconocidos, como mGal para g_obs, cps para R_POT, % para F_POT y ppm para F_URA. Revisa el conteo de sugerencias y edita las celdas antes de importar. Al repetir la sugerencia se conservan las celdas de unidad con contenido. Verifica el CRS por separado.
+Al inspeccionar el archivo y al pulsar **Sugerir canales**, el asistente propone unidades para encabezados numéricos reconocidos, como mGal para g_obs, cps para R_POT, % para F_POT y ppm para F_URA. Revisa el conteo de sugerencias y edita las celdas antes de importar. Al repetir la sugerencia se conservan las celdas de unidad con contenido.
+
+Los nombres también pueden declarar coordenadas y fecha. Con encabezados como x_nad83_9n, y_nad83_9n y date_iso, el asistente asigna los roles X, Y y Fecha, y propone el CRS EPSG:26909. Para proponerlo exige el mismo datum y la misma zona UTM en ambos nombres, más el hemisferio cuando el datum lo necesita. La fecha se reconoce si los valores de muestra tienen la forma AAAA-MM-DD, AAAA/MM/DD o AAAAMMDD.
+
+Si el archivo trae latitud y longitud, el asistente las compara con la posición proyectada. Con más de 100 m de diferencia deja el CRS vacío y muestra la distancia. Así se detecta, por ejemplo, un par en WGS84 rotulado como PSAD56. El CRS se confirma con el informe del levantamiento.
+
+![Roles y CRS propuestos a partir de los nombres de los canales](../assets/es/survey-import-roles.png)
 
 ![Unidades sugeridas para encabezados numéricos](../assets/es/survey-import-units.png)
 

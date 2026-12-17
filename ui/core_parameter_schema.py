@@ -36,6 +36,16 @@ UNITS = {
 
 # Complete phrases, not automatic word-by-word machine translation.
 BASE_LABELS = {
+    "product": ("Product", "Producto", "Produto"),
+    "detrend_order": ("Trend order removed", "Orden de la tendencia retirada", "Ordem da tendência removida"),
+    "padding_percent": ("Padding per side (%)", "Extensión por lado (%)", "Extensão por lado (%)"),
+    "taper_percent": ("Margin taper (%)", "Transición del margen (%)", "Transição da margem (%)"),
+    "transition_distance": ("Transition distance", "Distancia de transición", "Distância de transição"),
+    "edge_distance": ("Edge exclusion distance", "Distancia de exclusión de borde", "Distância de exclusão de borda"),
+    "horizontal_method": ("Horizontal derivative method", "Método de la derivada horizontal", "Método da derivada horizontal"),
+    "cutoff": ("Low-pass cutoff wavelength", "Longitud de onda de corte pasabajos", "Comprimento de onda de corte passa-baixa"),
+    "positive_down": ("Vertical derivative positive downward", "Derivada vertical positiva hacia abajo", "Derivada vertical positiva para baixo"),
+    "backend": ("Calculation backend", "Motor de cálculo", "Motor de cálculo"),
     "x_axis": ("X axis coordinates", "Coordenadas del eje X", "Coordenadas do eixo X"),
     "y_axis": ("Y axis coordinates", "Coordenadas del eje Y", "Coordenadas do eixo Y"),
     "output_path": ("Output path", "Ruta de salida", "Caminho de saída"),
@@ -1698,6 +1708,8 @@ def choices_for(operation_id, name):
         return ("total", "vector")
     if operation_id == "inversion.stochastic_resolution" and name == "method":
         return ("rademacher", "basis")
+    if operation_id == "potential.prepared_gradient" and name == "product":
+        return ("tilt", "amplitude")
     if operation_id == "potential.ordinary_kriging" and name == "model":
         return ("spherical", "exponential", "gaussian")
     if operation_id in ("ip.stack_decay", "ip.fit_stack") and name == "stack_mode":

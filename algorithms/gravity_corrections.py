@@ -440,6 +440,9 @@ class TerrainCorrectionAlgorithm(GravityCorrectionBase):
         grid = self.input_grid(
             parameters, context, require_projected=True, require_metric=True
         )
+        from ..ui.terrain_quality import terrain_quality_note
+
+        feedback.pushInfo(terrain_quality_note())
         if nodata_mask(grid).any():
             raise QgsProcessingException(
                 "Terrain correction requires a complete DEM without NoData. Fill or crop gaps first."

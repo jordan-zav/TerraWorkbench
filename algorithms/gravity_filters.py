@@ -23,6 +23,7 @@ from .transforms import (
 
 
 class HistoricalGravityTilt(TiltAlgorithm):
+    enable_noise_review = False
     """Keep the Processing contract and positive-up convention of grav_tilt."""
 
     def initAlgorithm(self, config=None):

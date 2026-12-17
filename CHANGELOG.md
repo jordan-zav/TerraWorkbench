@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.0 — 2026-12-17
+
+Processes magnetic surveys from raw channels and adds cubic gridding along flight lines, capped microleveling, grid checks, survey advice and guided chains.
+[Release notes](docs/releases/en/1.5.0.md)
+
 ## 1.4.4 — 2026-12-14
 
 The tool reference registry was refreshed from QGIS after the Knowledge Base fix, and all public checks pass.

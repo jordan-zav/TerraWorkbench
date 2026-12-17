@@ -1,5 +1,7 @@
 # Gravimetria conectada no QGIS
 
+![Fluxo gravimétrico desde leituras relativas ou gravidade absoluta até Bouguer, inversão e mapas](../images/pt-workflow-gravity.svg)
+
 As predefinições de Bouguer e de anomalia isostática residual usam **blue_white_red** e mGal. Bouguer usa os percentis 2 e 98. A predefinição isostática amplia esses limites simetricamente em torno de zero na ausência de limites explícitos. **isobouguer** é um alias de **isostasy**. Os títulos padrão distinguem **Anomalia de Bouguer** e **Anomalia isostática residual**. RMI usa **Intensidade magnética residual**.
 
 ## Baixe os dados e comece
@@ -19,6 +21,16 @@ Baixe o [CSV sintético](../../../sample_data/synthetic/gravity_workflow.csv) e 
 Abra **Raster → TerraWorkbench → Bancos de levantamento**, crie um projeto e escolha **Banco de dados → Importar → Texto, CSV, XYZ ou TSV**. Depois, abra **Ferramentas → Trabalho conectado do levantamento**. Marque a caixa de revisão e selecione **OK** em cada formulário. Em seguida, selecione **Executar cadeia revisada**. As capturas usam etapas nomeadas. Em um trabalho novo, escolha o resultado correspondente na lista de etapas anteriores, que pode mostrar IDs como step1. O trabalho registra versões imutáveis dos canais e adiciona as grades como camadas do QGIS.
 
 As capturas mostram a interface usada no exemplo. Siga os nomes de controles e camadas indicados no texto.
+
+## Usar a cadeia guiada
+
+No trabalho conectado, selecione **Gravimetria** e clique em **Adicionar cadeia guiada…**. Indique se são leituras relativas de gravímetro ou gravidade absoluta. Marque a aquisição em linhas móveis quando aplicável e forneça um MDE compatível para incluir Bouguer completa. Revise a densidade Bouguer em cada formulário de correção. A regional e a residual guiadas usam filtros gaussianos complementares com a mesma grade e o mesmo corte.
+
+A lista indica a ordem e o objetivo de cada etapa. Uma etapa com canal ou requisito ausente fica desmarcada e informa o que falta. Clique em **Revisar etapas selecionadas** e confira os canais e parâmetros propostos. Cada formulário mostra o progresso e exige confirmação antes de **Aceitar etapa**. **Pular** recalcula as propostas para as etapas restantes. **Parar** permite manter as etapas aceitas ou descartar as adições do guia. Salve e execute a receita revisada no trabalho conectado.
+
+![Lista ordenada de etapas no exemplo de gravimetria](../images/guided-pt-list.png)
+
+![Revisão de uma etapa no exemplo de gravimetria](../images/guided-pt-step.png)
 
 ## 1. Importar o CSV
 
@@ -317,7 +329,7 @@ Se as bordas dominarem, revise o suporte, as lacunas e o ruído de onda curta an
 
 Selecione a anomalia publicada como raster de entrada na **Fluxo de trabalho TerraWorkbench**. Cada filtro da pilha usa o resultado anterior. Para obter quatro produtos independentes, execute cada filtro separadamente a partir do mesmo raster de entrada. Em um trabalho conectado, escolha a mesma etapa de grade micronivelada como apoio de cada filtro.
 
-O Fluxo de trabalho TerraWorkbench nomeia os produtos **base > filtro > filtro** com os nomes curtos dos operadores na ordem de execução. Uma grade chamada RMI, por exemplo, gera **RMI > RTP > TDR**. Ao renomear uma grade intermediária, esse nome vira a base dos filtros seguintes. Abra **TerraWorkbench → Ver histórico de processamento** no menu da camada raster para conferir entradas, parâmetros e avisos.
+O Fluxo de trabalho TerraWorkbench nomeia os produtos **base > filtro > filtro** com os nomes curtos dos operadores na ordem de execução. Uma grade chamada RMI, por exemplo, gera **RMI > RTP > Ângulo Tilt**. Ao renomear uma grade intermediária, esse nome vira a base dos filtros seguintes. Abra **TerraWorkbench → Ver histórico de processamento** no menu da camada raster para conferir entradas, parâmetros e avisos.
 
 ## Exemplo público com gravidade absoluta
 

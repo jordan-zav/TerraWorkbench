@@ -1,0 +1,28 @@
+{
+  "steps": [
+    {
+      "id": "lowpass",
+      "operation": "potential.radial_filter",
+      "parameters": {
+        "values": {"$array": "magnetic · values"},
+        "spacing": {"$array": "magnetic · spacing"},
+        "wavenumbers_rad_per_m": [0, 0.007, 0.02],
+        "gains": [1, 1, 0],
+        "max_abs_gain": 1
+      }
+    },
+    {
+      "id": "phase",
+      "operation": "structural.phase",
+      "parameters": {
+        "values": {"$result": ["lowpass", "filtered"]},
+        "spacing": {"$array": "magnetic · spacing"},
+        "wavelengths_m": [500, 1000],
+        "sigma_on_f": 0.55,
+        "noise_threshold": 0,
+        "padding_cells": [16, 16],
+        "edge_exclusion_cells": 4
+      }
+    }
+  ]
+}

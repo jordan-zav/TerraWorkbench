@@ -1,5 +1,7 @@
 # Connected airborne radiometry in QGIS
 
+![Radiometry workflow from raw windows or published concentrations to ternary maps](../images/en-workflow-radiometry.svg)
+
 > **Validated with airborne surveys** · The connected IAEA-TECDOC-1363 window workflow was tested on Hydraulic. In-line K, eU and eTh gave r > 0.994 with the supplied radon proxy and the 110 m narrative recipe. The Tellus A9 comparison validates gridding from released concentrations against the official 50 m grids (K/eU/eTh r = 0.9903/0.9979/0.9924). Upward-detector radon requires aircraft-specific calibration. NASVD on 256/1024-channel spectra is a separate spectral workflow.
 
 [English](../en/radiometry_workflow.md) · [Español](../es/radiometry_workflow.md) · [Português](../pt/radiometry_workflow.md)
@@ -11,6 +13,16 @@ Build a reviewed survey job from airborne gamma windows to concentrations, absor
 Import the [synthetic CSV](../../../sample_data/synthetic/radiometry_workflow.csv) into a survey workspace. Assign X and Y in metres in WGS 84 / UTM 31N (EPSG:32631), line as text and time_s as the clock in seconds. Use control_mask as the accepted tie-line mask. The four raw windows and the cosmic and radon channels are in cps, live_ms in ms, clearance_m in m, temperature_c in °C and pressure_kpa in kPa. The true_* columns hold independent targets for checking the results.
 
 Open the connected jobs dialog for the imported database. Add the stages in the following order and review the channel selectors in each form. K, eU and eTh preselect the available upstream outputs. Choose the matching total-count version when you want total rate and dose. Keep the detector calibration and reference clearance of the actual survey with its recipe.
+
+## Use the guided chain
+
+In the connected survey job, select **Radiometry** and click **Add guided chain…**. Choose raw count-rate windows or published concentrations. In the raw branch, use the acquisition calibration when reviewing the corrections. With accepted controls, each radioelement can be leveled separately before mapping and making the RGB ternary.
+
+The checklist shows the order and purpose of each step. Steps with missing inputs or prerequisites stay unchecked and show what is needed. Click **Review selected steps** and verify the proposed channels and parameters. Each form shows the step number and requires confirmation before **Accept step**. **Skip** recalculates the proposals for the remaining steps. **Stop** lets you keep the accepted steps or discard the additions from this guide. Save and run the reviewed recipe from the connected job.
+
+![Ordered checklist in the gravity example](../images/guided-en-list.png)
+
+![Reviewing an individual step in the gravity example](../images/guided-en-step.png)
 
 ## Radiometry channel QC
 

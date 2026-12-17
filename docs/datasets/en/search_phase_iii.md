@@ -11,7 +11,7 @@
 
 CGG Canada Services Ltd. (2018). *Search Project Phase III: MIDAS High Resolution Magnetic and Radiometric Survey, project 701503*. Prepared for Geoscience BC Society. Geoscience BC Report 2018-02, 72 pp. Survey flown in 2017 in the Omineca region of north-central British Columbia, Canada. Cite Geoscience BC as the data publisher and identify any clipping, decimation and further processing. [Official project](https://www.geosciencebc.com/projects/2017-sea02/) · [Project short link](https://geosciencebc.com/?p=2227) · [Technical report](https://cdn.geosciencebc.com/project_data/GBCReport2018-02/GBCR2018-02-Report.pdf).
 
-The project page provides public downloads. Explicit terms covering redistribution and model training are **pending confirmation**. The project page and report provide access and source attribution. Consult [Geoscience BC](https://www.geosciencebc.com/contactus/) for permission before redistributing originals or the Kemess extract or relying on the data for a training release.
+The project page provides public downloads. Geoscience BC confirmed in December 2026 that the derived maps and figures in these tutorials may be published, with full citation of the report and acknowledgement of Geoscience BC as the data source. The confirmation does not cover redistribution of the original data or the Kemess extract, or model training. Ask [Geoscience BC](https://www.geosciencebc.com/contactus/) before any of those uses.
 
 ## Download and prepare Kemess
 
@@ -38,6 +38,8 @@ Sigue los términos que Geoscience BC indique al descargar y confirma los permis
 Siga os termos que a Geoscience BC indicar no download e confirme as permissões antes de redistribuir os dados ou o recorte de Kemess. O relatório técnico inclui a ressalva da CGG sobre garantias.
 
 ### Build the tutorial CSV / Crear el CSV / Gerar o CSV
+
+**Local data verified for the interface captures.** Kemess_SearchIII_30km_5Hz.csv, NAD83 / UTM zone 9N (EPSG:26909). SHA-256: b5aad42bbb152b8a1f763dbcbb8749ebe51f1e55732c384d68478417c0050609.
 
 Extract the ASCII ZIP and run the [crop script](../../../scripts/prepare_kemess.py) with Python 3 from the TerraWorkbench folder. Pass the folder containing the three XYZ files. If your extraction tool rejects the ZIP, use a Deflate64-compatible extractor such as [7-Zip](https://www.7-zip.org/).
 

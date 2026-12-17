@@ -29,7 +29,8 @@ _COMMAND_HELP = {
     "import": "Import CSV / Geosoft XYZ into a survey workspace",
     "run": "Execute a workflow, survey job or core operation",
     "validate": "Validate a workflow, survey job or operation recipe",
-    "grid": "Minimum-curvature gridding on explicit axes (m)",
+    "survey-advice": "Measure survey QC from a JSON recipe and local inputs",
+    "grid": "Minimum curvature or bidirectional gridding on explicit axes (m)",
     "invert": "3D SimPEG inversion (gravity | susceptibility | mvi)",
 }
 
@@ -52,8 +53,9 @@ def _print_banner():
     print("Headless geophysical processing & workspaces (Python: import terraworkbench_core)")
     print("\nEngines:  " + "  ".join(statuses))
     print("\nCommands:")
+    width = max(map(len, _COMMAND_HELP))
     for name, help_text in _COMMAND_HELP.items():
-        print(f"  terraworkbench {name:8}   {help_text}")
+        print(f"  terraworkbench {name:{width}}   {help_text}")
     print("\nQuickstart:  from terraworkbench_core import api")
     print("Docs:        https://github.com/jordan-zav/TerraWorkbench")
 
@@ -153,12 +155,16 @@ def _parser():
     for name in ("run", "validate"):
         command = commands.add_parser(name, help=_COMMAND_HELP[name])
         command.add_argument("recipe")
-        command.add_argument("--workspace")
+        command.add_argument("--workspace", help="Survey workspace for a pinned survey-job recipe; level method=variable requires the height channel")
         command.add_argument("--operation")
         command.add_argument("--output")
         command.add_argument("--input", help="Optional NPZ for $array references")
+    advice = commands.add_parser("survey-advice", help=_COMMAND_HELP["survey-advice"])
+    advice.add_argument("kind", choices=("spacing", "microlevel", "tilt", "datum", "directions", "grid-lines", "grid-compare", "grid-review"))
+    advice.add_argument("recipe", help="JSON settings and inputs for survey or grid checks")
+    advice.add_argument("--input", metavar="NPZ", help="Input arrays referenced by the JSON recipe")
     grid = commands.add_parser("grid", help=_COMMAND_HELP["grid"])
-    grid.add_argument("recipe", help="coordinates, values, x_axis, y_axis, cell_size, options")
+    grid.add_argument("recipe", help="coordinates, values, x_axis, y_axis, options; add line_ids for bidirectional cubic (or cell_size for minimum curvature)")
     invert = commands.add_parser("invert", help=_COMMAND_HELP["invert"])
     invert.add_argument("--kind", required=True, choices=("gravity", "susceptibility", "mvi"))
     invert.add_argument("--input", required=True)
@@ -304,10 +310,22 @@ def _execute(args):
         return {"output": str(Path(args.output).resolve()),
                 "manifest": _read(Path(args.output) / "run.json")}
     plan = _read(args.recipe, getattr(args, "input", None))
+    if args.command == "survey-advice":
+        from .survey_advice_cli import run_advice
+
+        return run_advice(args.kind, plan)
     if args.command == "grid":
-        return {"values": api.MinimumCurvatureGridder(
-            plan["coordinates"], plan["values"], plan["cell_size"],
-            **plan.get("options", {})).grid(plan["x_axis"], plan["y_axis"])}
+        options = plan.get("options", {})
+        if "line_ids" in plan:
+            solver = api.BidirectionalGridder(
+                plan["coordinates"], plan["values"], plan["line_ids"],
+                **{"cross_method": "cubic", **options},
+            )
+        else:
+            solver = api.MinimumCurvatureGridder(
+                plan["coordinates"], plan["values"], plan["cell_size"], **options,
+            )
+        return {"values": solver.grid(plan["x_axis"], plan["y_axis"])}
     if args.operation:
         # Validate the exact registered signature without executing a solver.
         import importlib

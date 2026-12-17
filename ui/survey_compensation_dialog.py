@@ -24,29 +24,32 @@ class SurveyCompensationDialog(QDialog):
         self.setWindowTitle(tr("UAV sensor compensation", "Compensación de sensores UAV", "Compensação de sensores UAV"))
         self.resize(940, 850)
         layout = QVBoxLayout(self)
-        notice = QLabel(tr(
+        self.flight_notice = tr(
             "Choose one sensor and calibration date at a time, in the calibration database. Use body-frame vectors and an independent low-gradient reference. Reoriented earth-frame vectors do not identify aircraft interference. Review condition and excitation, not only RMS. Accepted models remain separate from scenarios and can be reused in Connected survey job. Long input uses the sensor role; wide input can be expanded below.",
             "Elige un sensor y una fecha por vez en la base de calibración. Usa vectores en ejes del sensor y una referencia independiente de bajo gradiente. Los vectores reorientados al terreno no identifican la interferencia de la aeronave. Revisa condición y excitación, además del RMS. Los modelos aceptados se separan de escenarios y se reutilizan en Trabajo conectado. El formato largo usa el rol sensor; el ancho se expande abajo.",
-            "Escolha um sensor e uma data por vez na base de calibração. Use vetores nos eixos do sensor e referência independente de baixo gradiente. Vetores reorientados ao terreno não identificam interferência da aeronave. Revise condição e excitação, além do RMS. Modelos aceitos ficam separados dos cenários e são reutilizados em Trabalho conectado. O formato longo usa o papel sensor; o largo pode ser expandido abaixo."))
-        notice.setWordWrap(True)
-        layout.addWidget(notice)
+            "Escolha um sensor e uma data por vez na base de calibração. Use vetores nos eixos do sensor e referência independente de baixo gradiente. Vetores reorientados ao terreno não identificam interferência da aeronave. Revise condição e excitação, além do RMS. Modelos aceitos ficam separados dos cenários e são reutilizados em Trabalho conectado. O formato longo usa o papel sensor; o largo pode ser expandido abaixo.")
+        self.notice = QLabel()
+        self.notice.setWordWrap(True)
+        layout.addWidget(self.notice)
         form = QFormLayout()
         layout.addLayout(form)
         self.method = QComboBox()
         self.method.addItem(tr("Scalar TL (18 terms)", "TL escalar (18 términos)", "TL escalar (18 termos)"), "tolles_lawson")
         self.method.addItem(tr("Static vector norm (orientation not identified)", "Módulo vectorial estático (orientación no identificada)", "Módulo vetorial estático (orientação não identificada)"), "vector_norm")
+        self.method.addItem(tr("Scalar TL from production lines (no calibration flight)", "TL escalar desde líneas de producción (sin vuelo de calibración)", "TL escalar a partir de linhas de produção (sem voo de calibração)"), "production_lines")
         form.addRow(tr("Model", "Modelo", "Modelo"), self.method)
         self.fields = {}
         metadata = self.store.channels(database)
         detected, dbmeta = survey_map_channels(self.store, database)
         by_id = {c["id"]: c["name"] for c in metadata}
-        defaults = {"time": detected.time, "date": detected.date,
+        defaults = {"time": detected.time, "date": detected.date, "line": detected.line,
                     "sensor": by_id.get(dbmeta.get("channel_roles", {}).get("sensor"))}
         for key, labels in (
             ("value", ("Scalar field (nT)", "Campo escalar (nT)", "Campo escalar (nT)")),
             ("bx", ("Body X (nT)", "X del sensor (nT)", "X do sensor (nT)")),
             ("by", ("Body Y (nT)", "Y del sensor (nT)", "Y do sensor (nT)")),
             ("bz", ("Body Z (nT)", "Z del sensor (nT)", "Z do sensor (nT)")),
+            ("line", ("Navigation line", "Línea de navegación", "Linha de navegação")),
             ("time", ("Normalized seconds", "Segundos normalizados", "Segundos normalizados")),
             ("reference", ("Reference channel or constant below", "Canal de referencia o constante abajo", "Canal de referência ou constante abaixo")),
             ("sensor", ("Sensor role or explicit ID below", "Rol sensor o ID explícito abajo", "Papel sensor ou ID explícito abaixo")),
@@ -74,6 +77,18 @@ class SurveyCompensationDialog(QDialog):
         self.gap.setValue(2)
         form.addRow(tr("Constant reference (nT)", "Referencia constante (nT)", "Referência constante (nT)"), self.reference_nt)
         form.addRow(tr("Maximum clock gap (s)", "Hueco máximo del reloj (s)", "Lacuna máxima do relógio (s)"), self.gap)
+        self.band_low, self.band_high = QDoubleSpinBox(), QDoubleSpinBox()
+        for editor, value in ((self.band_low, .2), (self.band_high, 1.5)):
+            editor.setDecimals(3)
+            editor.setRange(.001, 100)
+            editor.setValue(value)
+            editor.setToolTip(tr(
+                "Manoeuvre band for production lines. Start near speed / (1.4 × height above ground), where geology has decayed. The upper limit stops at 0.4 times the sampling rate.",
+                "Banda de maniobras para líneas de producción. Empieza cerca de velocidad / (1,4 × altura sobre el terreno), donde la geología ya decayó. El límite superior se detiene en 0,4 veces la frecuencia de muestreo.",
+                "Banda de manobras para linhas de produção. Comece perto de velocidade / (1,4 × altura sobre o terreno), onde a geologia já decaiu. O limite superior para em 0,4 vez a taxa de amostragem."))
+        form.addRow(tr("Manoeuvre band, lower (Hz)", "Banda de maniobras, inferior (Hz)", "Banda de manobras, inferior (Hz)"), self.band_low)
+        form.addRow(tr("Manoeuvre band, upper (Hz)", "Banda de maniobras, superior (Hz)", "Banda de manobras, superior (Hz)"), self.band_high)
+        self.form = form
         self.low_gradient = QCheckBox(tr("Independent low-gradient maneuver confirmed", "Maniobra independiente de bajo gradiente confirmada", "Manobra independente de baixo gradiente confirmada"))
         self.review = QCheckBox(tr("I reviewed condition, excitation, reference and sensor/date", "Revisé condición, excitación, referencia y sensor/fecha", "Revisei condição, excitação, referência e sensor/data"))
         layout.addWidget(self.low_gradient)
@@ -92,13 +107,81 @@ class SurveyCompensationDialog(QDialog):
         self.status = QLabel()
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
+        self.method.currentIndexChanged.connect(self.show_method)
+        self.show_method()
         self.preview = QTableWidget(0, 3)
         self.preview.setHorizontalHeaderLabels([tr("Original row", "Fila original", "Linha original"), tr("Before (nT)", "Antes (nT)", "Antes (nT)"), tr("After (nT)", "Después (nT)", "Depois (nT)")])
         layout.addWidget(self.preview)
 
+    def show_method(self):
+        """Show only the inputs used by the selected estimation."""
+        lines = self.method.currentData() == "production_lines"
+        self.notice.setText(tr(
+            "Use this estimate only when no calibration flight is available. It fits manoeuvre noise in a frequency band, on the quietest quarter of the lines. Choose one sensor on one aircraft. Remove spikes first. A calibration flight constrains the heading offset better, so compare opposing lines and crossings afterwards.",
+            "Usa esta estimación solo si no hay vuelo de calibración. Ajusta el ruido de maniobra en una banda de frecuencia, sobre la cuarta parte más tranquila de las líneas. Elige un sensor de una aeronave. Retira antes los picos. Un vuelo de calibración determina mejor el desfase por rumbo; compara después líneas opuestas y cruces.",
+            "Use esta estimativa somente se não houver voo de calibração. Ela ajusta o ruído de manobra em uma banda de frequência, no quarto mais calmo das linhas. Escolha um sensor de uma aeronave. Remova antes os picos. Um voo de calibração determina melhor o desvio por rumo; compare depois linhas opostas e cruzamentos.",
+        ) if lines else self.flight_notice)
+        for widget in (self.fields["reference"], self.reference_nt, self.reference, self.low_gradient):
+            widget.setVisible(not lines)
+        for widget in (self.fields["line"], self.band_low, self.band_high):
+            widget.setVisible(lines)
+        for widget in (self.fields["reference"], self.reference_nt, self.reference, self.fields["line"],
+                       self.band_low, self.band_high):
+            self.form.labelForField(widget).setVisible(widget.isVisibleTo(self))
+        self.date.setPlaceholderText(tr("YYYY-MM-DD, empty fits every date", "AAAA-MM-DD, vacío ajusta todas las fechas", "AAAA-MM-DD, vazio ajusta todas as datas") if lines else "YYYY-MM-DD")
+
+    def fit_lines(self):
+        """Fit one sensor over every selected date, without a calibration flight."""
+        fields = {k: self.fields[k].currentData() for k in ("value", "bx", "by", "bz", "time", "line", "sensor", "date")}
+        sensor, day = self.sensor.text().strip(), self.date.text().strip()
+        if not sensor or not (fields["date"] or day):
+            raise ValueError(tr("Declare the sensor and choose a date channel or a date.", "Declara el sensor y elige un canal de fecha o una fecha.", "Declare o sensor e escolha um canal de data ou uma data."))
+        rows = {r["name"]: r for r in self.store.channels(self.database)}
+        if any(rows[fields[k]]["unit"] != "nT" for k in ("value", "bx", "by", "bz")):
+            raise ValueError(tr("Declare field channels in nT first.", "Declara primero los canales de campo en nT.", "Declare primeiro os canais de campo em nT."))
+        if rows[fields["time"]]["unit"] != "s":
+            raise ValueError(tr("Normalize the clock to seconds first.", "Normaliza primero el reloj a segundos.", "Normalize primeiro o relógio para segundos."))
+        inputs = {name: rows[name]["version_id"] for name in fields.values() if name}
+        band, gap = (self.band_low.value(), self.band_high.value()), self.gap.value()
+        self.fit_result = None
+
+        def run(cancel, progress):
+            import pandas as pd
+            from ..terraworkbench_core.geomagnetism import survey_calendar_day
+            from ..terraworkbench_core.production_compensation import fit_compensation_from_lines
+
+            data = read_channels(self.store, self.database, inputs)
+            count = len(next(iter(data.values())))
+            selected = np.ones(count, dtype=bool)
+            if fields["sensor"]:
+                selected &= np.asarray([str(v) == sensor for v in data[fields["sensor"]]])
+            if fields["date"]:
+                names = {v: survey_calendar_day(v).isoformat() for v in set(data[fields["date"]]) if v is not None}
+                days = np.asarray([names.get(v, "") for v in data[fields["date"]]])
+            else:
+                days = np.full(count, survey_calendar_day(day).isoformat())
+            selected &= days == survey_calendar_day(day).isoformat() if day else days != ""
+            ids = np.flatnonzero(selected)
+            if not len(ids):
+                raise ValueError(tr("No rows match this sensor and date.", "Ninguna fila coincide con este sensor y fecha.", "Nenhuma linha corresponde a este sensor e data."))
+            frame = pd.DataFrame({k: np.asarray(data[fields[k]])[ids] for k in ("value", "bx", "by", "bz", "time", "line")})
+            for k in ("value", "bx", "by", "bz", "time"):
+                frame[k] = frame[k].astype(float)
+            result, after = fit_compensation_from_lines(
+                frame, magnetic_column="value", vector_columns=["bx", "by", "bz"], time_column="time",
+                line_column="line", band=band, max_gap_seconds=gap, canceled=cancel)
+            evidence = f"Production lines, {band[0]:g}-{result['model']['band_hz'][1]:g} Hz"
+            return result, ids, frame["value"].to_numpy(), after, dict(
+                sensor=sensor, date=days[ids], reference=evidence, inputs=inputs)
+
+        self.owner.start(run, self.display_fit)
+
     def fit(self):
         try:
-            fields = {k: v.currentData() for k, v in self.fields.items()}
+            if self.method.currentData() == "production_lines":
+                self.fit_lines()
+                return
+            fields = {k: v.currentData() for k, v in self.fields.items() if k != "line"}
             sensor, day = self.sensor.text().strip(), self.date.text().strip()
             evidence = self.reference.text().strip()
             if not sensor or not day or not evidence or fields["reference"] == fields["value"]:
@@ -144,6 +227,13 @@ class SurveyCompensationDialog(QDialog):
         result, ids, before, after, _ = value
         d = result["diagnostics"]
         self.status.setText(tr("Samples / RMS before / after / condition / rank: ", "Muestras / RMS antes / después / condición / rango: ", "Amostras / RMS antes / depois / condição / posto: ") + f"{result['samples']} / {d['rms_before']:.5g} / {d['rms_after']:.5g} / {d['identifiable_condition']:.5g} / {d.get('rank', 9)}\n" + tr("Review excitation and reference; this fit is not validated.", "Revisa excitación y referencia; este ajuste no está validado.", "Revise excitação e referência; este ajuste não está validado."))
+        if d.get("estimation") == "production_lines":
+            days = np.unique(value[4]["date"])
+            self.status.setText(tr("Samples / band noise before / after / dates: ", "Muestras / ruido en banda antes / después / fechas: ", "Amostras / ruído na banda antes / depois / datas: ") + f"{result['samples']} / {d['rms_before']:.3g} / {d['rms_after']:.3g} nT / {len(days)}\n" + (
+                tr("Withheld lines before / after: ", "Líneas reservadas antes / después: ", "Linhas reservadas antes / depois: ") + f"{d['heldout_rms_before']:.3g} / {d['heldout_rms_after']:.3g} nT\n" if d["heldout_rms_before"] else "") + tr(
+                "Part of the heading offset can remain. Compare opposing lines before accepting. Saving writes one model per date.",
+                "Puede quedar parte del desfase por rumbo. Compara líneas de sentidos opuestos antes de aceptar. Al guardar se escribe un modelo por fecha.",
+                "Parte do desvio por rumo pode permanecer. Compare linhas de sentidos opostos antes de aceitar. Ao salvar grava-se um modelo por data."))
         self.status.setToolTip(json.dumps(d, indent=2))
         ranges = "; ".join(f"{lo:.5g} … {hi:.5g}" for lo, hi in d["vector_range_nt"])
         self.status.setText(self.status.text() + "\n" + tr("Excitation: body vector ranges (nT): ", "Excitación: rangos vectoriales del sensor (nT): ", "Excitação: intervalos vetoriais do sensor (nT): ") + ranges)
@@ -160,9 +250,21 @@ class SurveyCompensationDialog(QDialog):
             current = {c["name"]: c["version_id"] for c in self.store.channels(self.database)}
             if any(current.get(k) != v for k, v in metadata["inputs"].items()):
                 raise ValueError(tr("Sources changed; estimate again.", "Las fuentes cambiaron; estima otra vez.", "As fontes mudaram; estime novamente."))
-            used = ids[result["used_positions"]]
-            path = save_calibration(self.store.root, result, row_ids=used, accepted=accepted, **metadata)
-            self.status.setText(tr("Saved: ", "Guardado: ", "Salvo: ") + str(path.relative_to(self.store.root)))
+            positions = np.asarray(result["used_positions"], dtype=int)
+            if isinstance(metadata["date"], str):
+                groups = {metadata["date"]: positions}
+            else:
+                days = metadata["date"][positions]
+                groups = {str(day): positions[days == day] for day in np.unique(days)}
+            for day, chosen in groups.items():
+                stored = {**result, "samples": len(chosen)}
+                if len(chosen) < len(positions) or not isinstance(metadata["date"], str):
+                    # The record already lists its source rows.
+                    stored.pop("used_positions")
+                path = save_calibration(self.store.root, stored, row_ids=ids[chosen], accepted=accepted, **{**metadata, "date": day})
+            self.status.setText(tr("Saved: ", "Guardado: ", "Salvo: ") + (
+                str(path.relative_to(self.store.root)) if len(groups) == 1 else
+                tr("{count} models, one per date", "{count} modelos, uno por fecha", "{count} modelos, um por data").format(count=len(groups))))
         except Exception as error:
             self.status.setText(str(error))
 

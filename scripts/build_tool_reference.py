@@ -51,6 +51,9 @@ def registered_tools():
                   if isinstance(n, ast.FunctionDef) and n.name == "loadAlgorithms")
     names = set()
     names.add('database:survey_properties')
+    if any(isinstance(node, ast.FunctionDef) and node.name == "open_survey_advice"
+           for node in ast.walk(tree("ui/survey_job_dialog.py"))):
+        names.add("database:survey_advice")
     for node in ast.walk(method):
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "addAlgorithm":
             call = node.args[0]
@@ -119,7 +122,7 @@ def content():
             if row["catalog"] and (not row.get("domain") or row["group"] not in item[locale]["path"]):
                 raise ValueError("Filter group or domain differs: " + row["key"])
             if row["key"] == "processing:AnalyticSignalAlgorithm":
-                if item["algorithm_id"] != "terraworkbench:total_gradient_amplitude" or "TGA / AS" not in row["name"]:
+                if item["algorithm_id"] != "terraworkbench:total_gradient_amplitude" or "TGA — " not in row["name"]:
                     raise ValueError("TGA must use the unified total gradient amplitude identity")
         for row in registry[locale]["actions"]:
             if data["tools"][row["key"]][locale]["name"] != row["name"]:
@@ -154,7 +157,7 @@ def products():
         lines = ["# " + words["title"], "", words["intro"], "",
                  "[" + words["index"] + "](README.md) · " + " · ".join(
                      f"[{loc.upper()}](../{loc}/tool_reference.md)" for loc in LOCALES), "",
-                 f'![{words["title"]}](../images/workflow_stages.svg)', "",
+                 f'![{words["title"]}](../images/{locale}-workflow-overview.svg)', "",
                  words["count"].format(count=len(data["tools"]), filters=sum(bool(t.get("filter_stack")) for t in data["tools"].values())), ""]
         for stage in range(1, 10):
             lines += [f'## {stage}. {data["stages"][locale][stage-1]}', "",

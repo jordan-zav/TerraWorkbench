@@ -1,0 +1,650 @@
+{
+  "hashes": {
+    "archive_sha256": "29f7c693a8244b5bc07ff48ce5ad8e64c7f2c9c8be0282cb453b48ea37b20dd4",
+    "member_sha256": "7f456f9a43a48b9912e45080e6300210bf0974fbad64ed81fc1d18535c994890",
+    "original_txt_sha256": "8a0bb3eaca18caec7d581026f9367d58f231635a4c0f9e57f7e011f799108291",
+    "csv_sha256": "ebbf2d9d1d34211e8f332d6fdf5a36b9e06eb0fa341b745a1746b5757833e2b7",
+    "rows": 132682
+  },
+  "original": {
+    "matching_rows_txt": {
+      "MAG_TOTOBS": 132682,
+      "FIDUCIAL": 132682,
+      "LAT": 132682,
+      "LON": 132682,
+      "ALT_BAROM": 132682,
+      "MAG_TOTCOR": 132682,
+      "LINEID": 132682,
+      "DATE": 132682,
+      "TIME": 132682
+    },
+    "matching_fields_dat": [
+      132682,
+      132682
+    ],
+    "identical_fmt": true,
+    "original_header": "BOLIVIAN ALTIPLANO - AREA 3     BOLIVIA  BGM AIRBORNE   SUN SPARC2",
+    "radar_original_m": [
+      173.0,
+      1459.0
+    ],
+    "radar_csv_matches": true
+  },
+  "geodesy": {
+    "source_crs": "EPSG:4248",
+    "intermediate_crs": "EPSG:4326",
+    "grid_crs": "EPSG:32719",
+    "center_lonlat_psad56": [
+      -69.34,
+      -17.27
+    ],
+    "center_lonlat_wgs84": [
+      -69.34175211971869,
+      -17.2736083429517
+    ],
+    "center_xy": [
+      463675.8169698805,
+      8090144.468711875
+    ],
+    "center_if_wgs84_xy": [
+      463861.34493270365,
+      8090543.987152662
+    ],
+    "center_shift_en_m": [
+      -185.52796282316558,
+      -399.5184407867491
+    ],
+    "center_shift_m": 440.49473267905154,
+    "all_shift_m": [
+      440.1364208413705,
+      440.8607619051269
+    ],
+    "convergence_deg": 0.10147930364847194,
+    "datum_operation": "PSAD56 to WGS 84 (2)",
+    "datum_operation_id": "EPSG:1202",
+    "datum_accuracy_m": 19.0
+  },
+  "model": {
+    "dates": {
+      "19910712": {
+        "rows": 64020,
+        "site_F_I_D": [
+          24825.701714400107,
+          -7.9639478739962035,
+          -2.098273333440636
+        ],
+        "site_F_at_5_1_and_5_3km": [
+          24826.777300333302,
+          24824.626190682655
+        ]
+      },
+      "19910715": {
+        "rows": 68662,
+        "site_F_I_D": [
+          24825.2507638644,
+          -7.964730947800543,
+          -2.0997425529699845
+        ],
+        "site_F_at_5_1_and_5_3km": [
+          24826.326321711356,
+          24824.175268230803
+        ]
+      }
+    },
+    "model": {
+      "date_utc": "1991-07-15T00:00:00",
+      "coordinate_system": "geodetic",
+      "height_units": "km",
+      "field_units": "nT",
+      "axes": "east,north,up",
+      "coefficient_file": "IGRF14.shc",
+      "coefficient_sha256": "717f6dce821a8f2bfcc6a77f79cc227ba91f61aeb458d5433e8c72450d48f8e0",
+      "epoch_range": [
+        1900.0,
+        2030.0
+      ],
+      "chunk_size": 2048,
+      "scope": "No CRS or vertical-datum transformation; no extrapolation"
+    },
+    "field_nt": [
+      24778.80816529752,
+      24869.707017196288
+    ],
+    "delta_nt": [
+      -41.05999999999767,
+      48.95000000000073
+    ],
+    "bias_nt": [
+      24826.975842714724,
+      24829.490749312994
+    ],
+    "bias_mean_nt": 24828.250486682522,
+    "bias_rms_nt": 0.4834408874342071,
+    "delta_corr_neg_F": 0.9997645498425727,
+    "delta_line_constant_rms_nt": 7.926751182442364,
+    "delta_time_correlation_by_day": {
+      "19910712": -0.8131478908231937,
+      "19910715": 0.3688549471273643
+    },
+    "unique_clock_day_pairs": 33221,
+    "same_clock_residual_rms_nt": 0.020086629663269878,
+    "median_inline_delta_range_nt": 21.375,
+    "line_610_delta_nt": [
+      -4.519999999996799,
+      18.75
+    ]
+  },
+  "survey": {
+    "bounds_lon": [
+      -69.6483,
+      -69.0309
+    ],
+    "bounds_lat": [
+      -17.488,
+      -17.0562
+    ],
+    "height_barom_m": [
+      5163.0,
+      5254.0
+    ],
+    "duplicate_line_fid": 0
+  },
+  "qc": {
+    "production": 86,
+    "tie_candidates": 8,
+    "production_azimuth_deg": 29.997371684548504,
+    "tie_azimuth_deg": 150.07864327506613,
+    "sample_median_m": 24.545365303204463,
+    "sample_p01_p99_m": [
+      15.334485676152566,
+      30.69071349379946
+    ],
+    "sample_max_m": 39.416200027604326,
+    "zero_steps": 0,
+    "nonadvancing_fiducials": 0,
+    "spacing_median_m": 518.8335394782371,
+    "central_spacing_count": 82,
+    "spacing_small_median_m": 504.4591296299768,
+    "spacing_large_median_m": 998.2409430368025,
+    "spacing_small_count": 61,
+    "spacing_large_count": 21,
+    "crossings_count": 298,
+    "cross_obs_rms_nt": 0.32265442388025595,
+    "cross_cor_rms_nt": 0.19626987050430997,
+    "cross_delta_rms_nt": 0.2678869289531532,
+    "cross_cor_abs_p95_nt": 0.39450004327027205,
+    "cross_cor_abs_median_nt": 0.027499863361299504,
+    "cross_cor_max_abs_nt": 1.2900000000008731
+  },
+  "validation": {
+    "control": {
+      "minimum": [
+        {
+          "rms": 1.3297272170435719,
+          "n": 5791,
+          "p95_abs": 1.2291290373104857
+        },
+        {
+          "rms": 5.677177275597465,
+          "n": 3616,
+          "p95_abs": 12.637056427101925
+        }
+      ],
+      "pchip": [
+        {
+          "rms": 1.2176989209654112,
+          "n": 5791,
+          "p95_abs": 1.3188006670934556
+        },
+        {
+          "rms": 6.021622881400591,
+          "n": 3616,
+          "p95_abs": 13.677298615339168
+        }
+      ],
+      "cubic": [
+        {
+          "rms": 1.0623351915389876,
+          "n": 5791,
+          "p95_abs": 1.1056292141256563
+        },
+        {
+          "rms": 4.944652596293048,
+          "n": 3616,
+          "p95_abs": 11.641491369960022
+        }
+      ]
+    },
+    "synthetic": {
+      "minimum": [
+        {
+          "rms": 0.2960544137448606,
+          "n": 56283,
+          "p95_abs": 0.3998397513212938
+        },
+        {
+          "rms": 6.531546913028544,
+          "n": 36884,
+          "p95_abs": 13.70762849104134
+        }
+      ],
+      "pchip": [
+        {
+          "rms": 0.5458998650458545,
+          "n": 56283,
+          "p95_abs": 0.8131169958246924
+        },
+        {
+          "rms": 8.201608069286086,
+          "n": 36884,
+          "p95_abs": 16.441631010972188
+        }
+      ],
+      "cubic": [
+        {
+          "rms": 0.19244917432481354,
+          "n": 56283,
+          "p95_abs": 0.20471483816491753
+        },
+        {
+          "rms": 5.424595244623838,
+          "n": 36884,
+          "p95_abs": 11.560235898636465
+        }
+      ]
+    },
+    "flight": {
+      "level_sd_nt": 0.4935530584203083,
+      "by_direction": {
+        "30": {
+          "lines": 42,
+          "triplets": 31,
+          "level_median_nt": 0.023416585481754737,
+          "lag_median_m": -12.5,
+          "lag_diagnostic_uncertainty_m": 14.279332613267789
+        },
+        "210": {
+          "lines": 44,
+          "triplets": 31,
+          "level_median_nt": 0.0232138784504059,
+          "lag_median_m": 12.5,
+          "lag_diagnostic_uncertainty_m": 19.72992839761704
+        }
+      }
+    },
+    "disagreement_cells": 3045,
+    "comparable_cells": 110169,
+    "support_cells": 110169,
+    "extent_m": [
+      431000,
+      8066250,
+      495250,
+      8114250
+    ],
+    "excluded_control_lines": [
+      7010,
+      7020,
+      7030,
+      7040,
+      7050,
+      7060,
+      7070,
+      7080
+    ]
+  },
+  "software": {
+    "numpy": "2.4.6",
+    "pandas": "2.3.3",
+    "pyproj": "3.7.2",
+    "ppigrf": "2.2.0",
+    "scipy": "1.17.1",
+    "shapely": "2.2.0"
+  },
+  "filters": {
+    "padding_percent": [
+      75,
+      50
+    ],
+    "interior_distance_m": 4500,
+    "interior_cells": 66167,
+    "p95_change": {
+      "rte": 8.942821502685545,
+      "rtp8": 54.71806335449218,
+      "rtp": 258.4818817138672,
+      "1vd": 0.00014412468299269677,
+      "tga": 9.12696123123169e-06,
+      "tilt-residual": 0.0656105041503906,
+      "tilt-rte": 4.220458090305324
+    },
+    "tilt_horizontal_method": "central finite differences",
+    "tilt_masked_low_tga_cells": 154,
+    "tilt_mapped_cells": 42258
+  },
+  "dipole": {
+    "source_depth_m": 1000.0,
+    "inclination_deg": -7.96,
+    "positive_vertical": "down",
+    "residual_at_source_deg": -74.35944735896688,
+    "rte_at_source_deg": -89.99945069428387
+  },
+  "sampling": {
+    "along_derivative_power_percent": {
+      "500": 9.798052112753604,
+      "1000": 29.93456551818381
+    },
+    "decimation_common_support": {
+      "cubic": {
+        "field_rms_nt": 4.659601343172542,
+        "field_percent": 12.102738788703554,
+        "along_gradient_percent": 46.89038831313615,
+        "n": 85706
+      },
+      "pchip": {
+        "field_rms_nt": 4.674489092394622,
+        "field_percent": 12.141407877905909,
+        "along_gradient_percent": 45.92796229563008,
+        "n": 85706
+      },
+      "minimum": {
+        "field_rms_nt": 4.702326406877584,
+        "field_percent": 12.21371186293672,
+        "along_gradient_percent": 47.512115707486785,
+        "n": 85706
+      }
+    },
+    "tilt_threshold_nt_per_m": 0.00157016,
+    "coarse_zone_acceptance": {
+      "max_both_folds_gradient_rms_error_percent": 20,
+      "max_both_folds_tilt_rms_error_deg": 10,
+      "min_retained_1vd_rms_percent": 50
+    },
+    "coarse_zone_repeatability": [
+      {
+        "height_m": 0,
+        "n": 21836,
+        "retained_1vd_percent": 100.0,
+        "folds": [
+          {
+            "1vd_error_percent": 49.6948213837587,
+            "tga_error_percent": 28.520020387161495,
+            "tilt_rms_deg": 21.809928633751763,
+            "tilt_n": 21829
+          },
+          {
+            "1vd_error_percent": 51.18088279141355,
+            "tga_error_percent": 30.332437403996842,
+            "tilt_rms_deg": 21.698008248335103,
+            "tilt_n": 21831
+          }
+        ]
+      },
+      {
+        "height_m": 500,
+        "n": 21836,
+        "retained_1vd_percent": 42.98996712023302,
+        "folds": [
+          {
+            "1vd_error_percent": 22.83339002888262,
+            "tga_error_percent": 13.675943376350466,
+            "tilt_rms_deg": 9.594305283205077,
+            "tilt_n": 21807
+          },
+          {
+            "1vd_error_percent": 23.716920380097324,
+            "tga_error_percent": 14.936233915686891,
+            "tilt_rms_deg": 10.153556791746686,
+            "tilt_n": 21814
+          }
+        ]
+      },
+      {
+        "height_m": 1000,
+        "n": 21836,
+        "retained_1vd_percent": 25.12376632056723,
+        "folds": [
+          {
+            "1vd_error_percent": 12.441929250002026,
+            "tga_error_percent": 7.681852893989357,
+            "tilt_rms_deg": 5.069573167570807,
+            "tilt_n": 21816
+          },
+          {
+            "1vd_error_percent": 13.178141848793697,
+            "tga_error_percent": 7.6114197057557185,
+            "tilt_rms_deg": 5.641737504232235,
+            "tilt_n": 21809
+          }
+        ]
+      }
+    ]
+  },
+  "interface": {
+    "es": {
+      "mask_matches": true,
+      "max_abs_nt": 0.0009765533650352154
+    },
+    "en": {
+      "mask_matches": true,
+      "max_abs_nt": 0.0009765533650352154
+    },
+    "pt": {
+      "mask_matches": true,
+      "max_abs_nt": 0.0009765533650352154
+    }
+  },
+  "synthetic_reference_sha256": "becd238d56f65c0380f0f109ffc5392e926a3f854fb7215d0feede9cc720c387",
+  "datum_test": {
+    "dem": "Copernicus_DSM_COG_10_S18_00_W070_00_DEM.tif",
+    "dem_sha256": "0bfa1133808742bf2e15682a230ed86682c24b8f6e4d88cb49c76ba32f68a0f6",
+    "dem_credit": "Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.",
+    "as_wgs84": {
+      "sigma_m": 44.432785622680434,
+      "bias_m": -111.88563320298408,
+      "correlation": 0.9702177177969066
+    },
+    "epsg1202": {
+      "sigma_m": 30.23068924623945,
+      "bias_m": -108.48083573136591,
+      "correlation": 0.9900914121477352
+    },
+    "candidates": {
+      "PSAD56 to WGS 84 (1)": {
+        "east_m": -207.51711130820652,
+        "north_m": -385.9371878015725,
+        "sigma_m": 30.18734892995772,
+        "bias_m": -108.58698620846553,
+        "correlation": 0.9901320769430597
+      },
+      "PSAD56 to WGS 84 (8)": {
+        "east_m": -199.10025196656238,
+        "north_m": -387.85442799647353,
+        "sigma_m": 30.199879991500385,
+        "bias_m": -108.56528265741258,
+        "correlation": 0.9901432769500436
+      },
+      "PSAD56 to WGS 84 (5)": {
+        "east_m": -204.02521370944666,
+        "north_m": -378.86858655058546,
+        "sigma_m": 30.142037161526464,
+        "bias_m": -108.5204264691447,
+        "correlation": 0.9901420223314488
+      },
+      "PSAD56 to WGS 84 (13)": {
+        "east_m": -199.27782051902216,
+        "north_m": -357.50048846286086,
+        "sigma_m": 30.284670710235265,
+        "bias_m": -108.4889359564113,
+        "correlation": 0.9900721017465469
+      },
+      "PSAD56 to WGS 84 (9)": {
+        "east_m": -214.77001431866475,
+        "north_m": -381.3459785416672,
+        "sigma_m": 30.173639457972374,
+        "bias_m": -108.60698941708893,
+        "correlation": 0.9901078733641366
+      },
+      "PSAD56 to WGS 84 (2)": {
+        "east_m": -186.09154431487448,
+        "north_m": -399.11076817259675,
+        "sigma_m": 30.23068924623945,
+        "bias_m": -108.48083573136591,
+        "correlation": 0.9900914121477352
+      },
+      "PSAD56 to WGS 84 (7)": {
+        "east_m": -222.52042252419443,
+        "north_m": -375.86055727036864,
+        "sigma_m": 30.147272706019095,
+        "bias_m": -108.64734773190276,
+        "correlation": 0.9900596605888189
+      },
+      "PSAD56 to WGS 84 (16)": {
+        "east_m": -186.6388746729601,
+        "north_m": -391.19093447200726,
+        "sigma_m": 30.198551338449775,
+        "bias_m": -108.49431915718606,
+        "correlation": 0.9901232392400254
+      },
+      "PSAD56 to WGS 84 (14)": {
+        "east_m": -179.42202763014552,
+        "north_m": -390.5615073580247,
+        "sigma_m": 30.25393446488307,
+        "bias_m": -108.49485303508118,
+        "correlation": 0.9900974383340361
+      },
+      "PSAD56 to WGS 84 (6)": {
+        "east_m": -199.57793312069828,
+        "north_m": -375.18800190786834,
+        "sigma_m": 30.177817220899065,
+        "bias_m": -108.49886818535697,
+        "correlation": 0.9901435973719666
+      },
+      "PSAD56 to WGS 84 (15)": {
+        "east_m": -186.34486433844103,
+        "north_m": -399.1284747350406,
+        "sigma_m": 30.23178448403816,
+        "bias_m": -108.47470725901871,
+        "correlation": 0.9900925807563055
+      },
+      "PSAD56 to WGS 84 (12)": {
+        "east_m": -235.3756065568449,
+        "north_m": -356.31415002805335,
+        "sigma_m": 30.348491256624033,
+        "bias_m": -108.73237772529455,
+        "correlation": 0.9898704420457937
+      },
+      "PSAD56 to WGS 84 (17)": {
+        "east_m": -186.82897373428017,
+        "north_m": -371.1453588909244,
+        "sigma_m": 30.23097192268143,
+        "bias_m": -108.48066426820014,
+        "correlation": 0.9901240450703279
+      },
+      "PSAD56 to WGS 84 (10)": {
+        "east_m": -181.74294739750647,
+        "north_m": -403.6964406650018,
+        "sigma_m": 30.259681775924452,
+        "bias_m": -108.52103606854871,
+        "correlation": 0.9900504542887002
+      },
+      "PSAD56 to WGS 84 (11)": {
+        "east_m": -194.04284717125648,
+        "north_m": -401.20251336174204,
+        "sigma_m": 30.219010520324066,
+        "bias_m": -108.53786045192805,
+        "correlation": 0.9900964588923715
+      }
+    },
+    "free_shift": {
+      "all": {
+        "east_m": -200,
+        "north_m": -420,
+        "sigma_m": 30.16866040355468,
+        "n": 18955
+      },
+      "northbound": {
+        "east_m": -280,
+        "north_m": -480,
+        "sigma_m": 30.210059267625542,
+        "n": 9357
+      },
+      "southbound": {
+        "east_m": -160,
+        "north_m": -300,
+        "sigma_m": 26.993217535209116,
+        "n": 9598
+      },
+      "controls": {
+        "east_m": -160,
+        "north_m": -540,
+        "sigma_m": 19.492917208326208,
+        "n": 1473
+      }
+    }
+  },
+  "radar_clearance": {
+    "zones": {
+      "1000": {
+        "lines": 25,
+        "samples": 31864,
+        "height_p05_p50_p95_m": [
+          537.0,
+          1006.0,
+          1223.8499999999985
+        ],
+        "ratio_p50_p95": [
+          1.001574591762735,
+          1.8819163539010877
+        ],
+        "percent_at_most_1": 49.742656289229224,
+        "percent_above_2": 3.634195330153151
+      },
+      "500": {
+        "lines": 61,
+        "samples": 90508,
+        "height_p05_p50_p95_m": [
+          719.3500000000004,
+          1178.0,
+          1347.0
+        ],
+        "ratio_p50_p95": [
+          0.4347805630060316,
+          0.7095471668349917
+        ],
+        "percent_at_most_1": 98.8686082998188,
+        "percent_above_2": 0.03977548945949529
+      }
+    },
+    "corridor": {
+      "bounds_m": [
+        454800,
+        464800,
+        8078600,
+        8103600
+      ],
+      "median_height_m": 760.0,
+      "percent_above_1": {
+        "1000": 86.66336960105507,
+        "500": 9.766646549989941
+      }
+    },
+    "radar_valid": 132682,
+    "radar_min_m": 173,
+    "radar_max_m": 1459
+  },
+  "texture_diagnostics": {
+    "east_window_km": [
+      472,
+      487,
+      8082,
+      8093
+    ],
+    "east_unfiltered_field_high_frequency_nt": 0.06479022928858258,
+    "east_unfiltered_fft_tilt_high_frequency_deg": 10.978834799530144,
+    "west_comb_unfiltered_fft_deg": 2.950497470152083,
+    "west_comb_unfiltered_central_deg": 1.4176079879970445,
+    "west_comb_diagnostic_butterworth_375m_fft_deg": 1.932971540428343,
+    "west_comb_diagnostic_butterworth_375m_central_deg": 0.6242318979068671,
+    "production_butterworth_m": 0
+  },
+  "interface_equal_across_languages": true
+}

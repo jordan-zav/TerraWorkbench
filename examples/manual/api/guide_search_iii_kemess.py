@@ -20,7 +20,7 @@ def comparison(actual, reference):
     difference = actual[common] - reference[common]
     assert difference.size
     return {"samples": int(difference.size), "mean_nt": float(difference.mean()),
-            "rms_nt": float(np.sqrt(np.mean(difference**2))),
+            "std_nt": float(difference.std()), "rms_nt": float(np.sqrt(np.mean(difference**2))),
             "max_abs_nt": float(np.max(np.abs(difference)))}
 
 
@@ -35,14 +35,19 @@ def connected_plan():
          "channels": {**XY, "value": "igrf_input", "date": "date_iso", "height": "gpsz"},
          "parameters": {"crs": CRS}},
         {"id": "level", "operation": "level",
-         "channels": {**XY, "line": "line", "control": "reviewed_control", "value": "rmi_raw"},
-         "parameters": {"outlier_sigma": 4.5}},
-        {"id": "support", "operation": "grid", "channels": {**XY, "value": "@level.value"},
-         "parameters": {"crs": CRS, "cell_size": 75., "search_radius": 500., "neighbours": 8}},
+         "channels": {**XY, "line": "line", "control": "reviewed_control",
+                      "value": "rmi_raw", "height": "gpsz"},
+         "parameters": {"method": "variable", "crs": CRS}},
+        {"id": "support", "operation": "grid",
+         "channels": {**XY, "value": "@level.value", "line": "line", "control": "reviewed_control"},
+         "parameters": {"crs": CRS, "cell_size": 50., "method": "traverse_cubic",
+                        "grid_line_azimuth": 55., "working_factor": 4, "blanking_distance": 500.,
+                        "max_line_gap": 500., "max_sample_gap": 100.}},
         {"id": "microlevel", "operation": "microlevel",
-         "channels": {**XY, "value": "@level.value"},
+         "channels": {**XY, "value": "@level.value", "line": "line"},
          "parameters": {"crs": CRS, "grid_step": "support", "line_azimuth": 55.,
-                        "across_wavelength": 500., "along_wavelength": 2500.}},
+                        "across_wavelength": 950., "along_wavelength": 3100.,
+                        "maximum_correction": 6., "along_smoothing": 500.}},
     ]
 
 
@@ -54,7 +59,8 @@ def final_products(output, xy, lines, microlevelled, baseline, traverse):
     fields = {}
     for name, values in (("rmi", microlevelled), ("contractor_input", baseline)):
         gridder = api.BidirectionalGridder(xy[usable], values[usable], lines[usable],
-                                           cross_method="pchip", blanking_distance=500.,
+                                           cross_method="cubic", line_azimuth=55., working_factor=4,
+                                           blanking_distance=500.,
                                            max_line_gap=500., max_sample_gap=100.)
         fields[name] = gridder.grid(x, y)
     filters = {"rtp": "RTP", "tilt": "TDR", "tga": "AS"}
@@ -149,11 +155,13 @@ def run(output):
         "median_speed_m_s": median_speed, "clearance_over_250_m": clearance,
         "diurnal": diurnal, "igrf": regional, "crossovers": level["details"]["crossovers"],
         "level_statistics": level["details"]["statistics"],
+        "level_validation": level["details"]["variable_leveling"],
+        "microlevel_candidate_diagnostics": micro["details"]["microlevel"],
         "level_vs_contractor": comparison(levelled[~controls], survey.mag_tie[~controls]),
         "microlevel_vs_contractor": comparison(corrected[~controls], survey.mag_rmi[~controls]),
-        "grids": final_products(output, xy, survey.line.to_numpy(), corrected,
+        "grids": final_products(output, xy, survey.line.to_numpy(), levelled,
                                 survey.mag_rmi.to_numpy(), ~controls),
-        "inversion": invert_window(output, xy, survey, corrected, ~controls),
+        "inversion": invert_window(output, xy, survey, levelled, ~controls),
     }
 
 

@@ -18,7 +18,7 @@ TerraWorkbench offers spatial finite-difference and explicit FFT variants. Spati
 
 **Formula:** DZ = ∂T/∂z; DZ2 = ∂²T/∂z².
 
-Vertical derivatives enhance short wavelengths and shallow sources but strongly amplify high-frequency noise and edge effects. DZ2 should be interpreted together with geology, the analytic signal and lower-order products.
+Vertical derivatives enhance short wavelengths and shallow sources but strongly amplify high-frequency noise and edge effects. DZ2 should be interpreted together with geology, the total gradient amplitude (TGA) and lower-order products.
 
 ### Upward continuation
 
@@ -32,11 +32,11 @@ The continuation distance is an explicit parameter in raster CRS units. Larger d
 
 Subtracting an upward-continued regional field emphasizes shallower components. The selected height controls the regional/residual separation and must be reported.
 
-### THDR, Tilt, analytic signal, TDX and Theta
+### THDR, Tilt angle, total gradient amplitude (TGA), TDX and Theta
 
 - **THDR:** sqrt(DX² + DY²), useful for lateral boundaries.
 - **Tilt:** atan2(DZ, THDR), normalizes amplitudes into an angle.
-- **Total gradient amplitude (analytic signal):** sqrt(DX² + DY² + DZ²), less sensitive to magnetization direction than the original field.
+- **Total gradient amplitude:** sqrt(DX² + DY² + DZ²), less sensitive to magnetization direction than the original field.
 - **TDX:** atan2(THDR, abs(DZ)), a boundary-focused horizontal tilt measure.
 - **Theta map:** a normalized derivative product for source-edge interpretation.
 
@@ -68,7 +68,7 @@ This operator transforms a source field direction into a configurable target inc
 
 ## 3. Gravity enhancement
 
-Gravity DX, DY, DZ, DZ2, upward continuation, regional/residual separation, THDR, Tilt and total-gradient amplitude follow the same derivative and spectral principles as their magnetic counterparts. Gravity responses reflect density contrast rather than magnetization. Regional/residual separation is scale dependent and is not a unique depth separation.
+Gravity DX, DY, DZ, DZ2, upward continuation, regional/residual separation, THDR, Tilt angle and total-gradient amplitude follow the same derivative and spectral principles as their magnetic counterparts. Gravity responses reflect density contrast rather than magnetization. Regional/residual separation is scale dependent and is not a unique depth separation.
 
 ## 4. Gravity corrections and anomalies
 

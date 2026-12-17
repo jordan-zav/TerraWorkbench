@@ -10,15 +10,15 @@ Use Jupyter with TerraWorkbench Core, independent of QGIS. The synthetic routes 
 4. [Gridding and grid filters](04_gridding_filters.ipynb)
 5. [Depth methods and a brief inversion](05_depth_inversion.ipynb)
 6. [Complete workflow tour, with database tools and spectral filters](06_workflow_tour.ipynb)
-7. [Search Phase III / Kemess magnetic survey](07_search_iii_kemess.ipynb) — corrections, contractor comparisons, 50 m grid, RTP, Tilt, TGA and a small MVI.
+7. [Search Phase III / Kemess magnetic survey](07_search_iii_kemess.ipynb) — corrections, contractor comparisons, 50 m grid, RTP, Tilt angle, TGA and a small MVI.
 8. [Terrestrial station network, Bouguer anomaly and density inversion](08_gravity_network_bouguer_inversion.ipynb)
 9. [Airborne radiometry, IAEA reductions and replayable ternary map](09_radiometry_iaea_ternary.ipynb)
 
 For notebook 07, prepare the CSV as described in the [dataset card](../docs/datasets/en/search_phase_iii.md). Set TW_KEMESS_CSV to its location or use the filename shown in the notebook when opening it directly in Jupyter. To run the notebook suite with the field data, set TW_KEMESS_CSV to the absolute CSV path before running the command below. The runner gives each kernel its own working directory. Without it, notebook 07 explains how to get the CSV and skips the field calculations. The checked-in results contain aggregate diagnostics only.
 
-For notebooks 08 and 09 use Python 3.11+ and a Core build with the connected terrain, network and radiometry features, installed with the terraworkbench[all] extras. The PyPI release 1.2.0.post1 predates these features. Use the first command for a published version with these features or the second from the checkout. With a compatible Core package installed in the kernel environment, you can open the two notebooks directly in Jupyter. Both generate their synthetic inputs.
+With Python 3.11 or later, the PyPI release terraworkbench==1.5.0 with its extras supports notebooks 01 through 09, including the connected gravity and radiometry workflows. Install it in the Jupyter kernel environment. Notebooks 08 and 09 generate their synthetic inputs.
 
-    pip install "terraworkbench[all]" nbformat nbclient ipykernel
+    python -m pip install "terraworkbench[all]==1.5.0" nbformat nbclient ipykernel
 
     python -m pip install ".[all]" nbformat nbclient ipykernel
 

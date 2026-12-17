@@ -117,13 +117,15 @@ class ChannelGriddingPanel(SurveyGriddingParametersPanel):
         return super().createProcessingParameters(QgsProcessingParametersGenerator.Flag.SkipValidation)
 
     def setParameters(self, parameters):
+        if parameters.get("METHOD") == 6 and "CROSS_METHOD" in parameters and "WORKING_FACTOR" not in parameters:
+            parameters = {**parameters, "WORKING_FACTOR": 4 if parameters["CROSS_METHOD"] in (3, 4) else 1}
         super().setParameters(parameters)
         self.changed()
 
     def changed(self, *_args):
         method = int(self.wrappers["METHOD"].parameterValue() or 0)
         self.visible_parameters = visible_parameters(method)
-        if int(self.wrappers["CROSS_METHOD"].parameterValue() or 0) != 2:
+        if int(self.wrappers["CROSS_METHOD"].parameterValue() or 0) not in (2, 4):
             self.visible_parameters.discard("GRADIENT_FIELD")
         if self.algorithm().survey_source:
             self.visible_parameters -= {"INPUT", "VALUE_FIELD", "LINE_FIELD"}

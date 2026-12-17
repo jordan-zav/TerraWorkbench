@@ -8,7 +8,7 @@
 2. In QGIS choose **Raster → TerraWorkbench → Survey databases**, create a workspace and open the CSV with **Import text / Parquet**. Follow the [import exercise](../../guides/en/quick_start.md) for the controls. Use the CSV's own CRS and metadata from the [sample data README](../../../sample_data/README.md). Assign easting and northing to X/Y, line_id to Line and EPSG:32718 as the survey CRS. Run the import to draw the survey lines.
 3. For a real survey, choose [Kemess](../../guides/en/search_iii_kemess.md), [Carson Sink](../../guides/en/carson_sink_gravity.md) or [Hydraulic/Tellus A9](../../guides/en/hydraulic_radiometry.md). Each guide starts with its download and first operation.
 
-Reviewed 16 November 2026 · TerraWorkbench 1.2.0.
+Updated 16 December 2026 · chapters 07 and 10. General review, 16 November 2026.
 
 This manual develops the available modules from first principles through procedures, contracts and limits. It complements the interface EN/ES/PT practical handbook and existing scientific campaigns. Documentation is not a new field campaign or a declaration that all geophysics is solved.
 

@@ -18,7 +18,7 @@ O TerraWorkbench oferece variantes por diferença finita espacial e por FFT expl
 
 **Fórmula:** DZ = ∂T/∂z; DZ2 = ∂²T/∂z².
 
-As derivadas verticais realçam comprimentos de onda curtos e fontes rasas, mas amplificam fortemente ruído de alta frequência e efeitos de borda. Interprete DZ2 junto com geologia, sinal analítico e produtos de menor ordem.
+As derivadas verticais realçam comprimentos de onda curtos e fontes rasas, mas amplificam fortemente ruído de alta frequência e efeitos de borda. Interprete DZ2 junto com geologia, amplitude do gradiente total (TGA) e produtos de menor ordem.
 
 ### Continuação ascendente
 
@@ -32,11 +32,11 @@ A distância de continuação é um parâmetro explícito nas unidades do SRC do
 
 Subtrair um campo regional continuado para cima realça componentes mais rasas. A altura escolhida controla a separação regional/residual e deve ser documentada.
 
-### THDR, Tilt, sinal analítico, TDX e Theta
+### THDR, Ângulo Tilt, amplitude do gradiente total (TGA), TDX e Theta
 
 - **THDR:** sqrt(DX² + DY²), útil para limites laterais.
 - **Tilt:** atan2(DZ, THDR), normaliza amplitudes em um ângulo.
-- **Amplitude do gradiente total (sinal analítico):** sqrt(DX² + DY² + DZ²), menos sensível à direção de magnetização que o campo original.
+- **Amplitude do gradiente total:** sqrt(DX² + DY² + DZ²), menos sensível à direção de magnetização que o campo original.
 - **TDX:** atan2(THDR, abs(DZ)), medida de tilt horizontal voltada a bordas.
 - **Mapa Theta:** atributo normalizado de derivadas para interpretação de bordas de fontes.
 
@@ -68,7 +68,7 @@ Transforma uma direção de campo de origem em inclinação e declinação alvo 
 
 ## 3. Realce gravimétrico
 
-DX, DY, DZ, DZ2, continuação ascendente, separação regional/residual, THDR, Tilt e amplitude do gradiente total seguem os mesmos princípios espaciais e espectrais dos equivalentes magnéticos. A gravidade responde ao contraste de densidade, não à magnetização. A separação regional/residual depende da escala e não é uma separação única por profundidade.
+DX, DY, DZ, DZ2, continuação ascendente, separação regional/residual, THDR, Ângulo Tilt e amplitude do gradiente total seguem os mesmos princípios espaciais e espectrais dos equivalentes magnéticos. A gravidade responde ao contraste de densidade, não à magnetização. A separação regional/residual depende da escala e não é uma separação única por profundidade.
 
 ## 4. Correções e anomalias gravimétricas
 

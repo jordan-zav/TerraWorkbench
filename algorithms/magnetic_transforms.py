@@ -364,7 +364,7 @@ class RtpTiltAlgorithm(ReductionToPoleIgrfAlgorithm):
         return "rtp_tilt"
 
     def displayName(self):
-        return text("RTP + Tilt", "RTP + inclinación magnética (Tilt)", "RTP + inclinação magnética (Tilt)")
+        return text("RTP + Tilt angle", "RTP + Ángulo Tilt", "RTP + Ângulo Tilt")
 
     def initAlgorithm(self, config=None):
         self.add_raster_parameters()
@@ -375,18 +375,18 @@ class RtpTiltAlgorithm(ReductionToPoleIgrfAlgorithm):
             optional=True,
         ))
         self.addParameter(QgsProcessingParameterRasterDestination(
-            self.TILT, text("Tilt GeoTIFF", "GeoTIFF de Tilt", "GeoTIFF de Tilt"),
+            self.TILT, text("Tilt angle GeoTIFF", "GeoTIFF del ángulo Tilt", "GeoTIFF do ângulo Tilt"),
         ))
         self.addParameter(QgsProcessingParameterNumber(
             self.TILT_LOWPASS,
-            text("Tilt Butterworth cutoff (m, 0 = off)",
-                 "Corte Butterworth para Tilt (m, 0 = desactivado)",
-                 "Corte Butterworth para Tilt (m, 0 = desativado)"),
+            text("Tilt angle Butterworth cutoff (m, 0 = off)",
+                 "Corte Butterworth para ángulo Tilt (m, 0 = desactivado)",
+                 "Corte Butterworth para ângulo Tilt (m, 0 = desativado)"),
             type=PROCESSING_NUMBER_DOUBLE, defaultValue=0.0, minValue=0.0,
         ))
         self.addParameter(QgsProcessingParameterEnum(
             self.TILT_HORIZONTAL_METHOD,
-            text("Tilt X/Y derivatives", "Derivadas X/Y del Tilt", "Derivadas X/Y do Tilt"),
+            text("Tilt angle X/Y derivatives", "Derivadas X/Y del ángulo Tilt", "Derivadas X/Y do ângulo Tilt"),
             options=[
                 text("FFT (default)", "FFT (predeterminado)", "FFT (padrão)"),
                 text("Central differences", "Diferencias centrales", "Diferenças centrais"),
@@ -397,9 +397,9 @@ class RtpTiltAlgorithm(ReductionToPoleIgrfAlgorithm):
 
     def shortHelpString(self):
         return text(
-            "Select the final extent within a projected magnetic RMI raster. RTP and positive-down Tilt in degrees are calculated together using up to 10 km of available data around the extent. If the extent is blank, the whole raster is used. Central differences change only the X/Y derivatives. The optional order-2 Butterworth affects Tilt only.",
-            "Selecciona la extensión final dentro de una grilla RMI magnética proyectada. El RTP y el Tilt positivo hacia abajo en grados se calculan juntos con hasta 10 km de datos disponibles alrededor. Si dejas la extensión vacía, se usa el ráster completo. Las diferencias centrales solo cambian las derivadas X/Y. El Butterworth opcional de orden 2 solo afecta al Tilt.",
-            "Selecione a extensão final dentro de uma grade RMI magnética projetada. O RTP e o Tilt positivo para baixo em graus são calculados juntos com até 10 km de dados disponíveis ao redor. Com a extensão vazia, usa-se todo o raster. As diferenças centrais mudam apenas as derivadas X/Y. O Butterworth opcional de ordem 2 afeta apenas o Tilt.",
+            "Select the final extent within a projected magnetic RMI raster. RTP and the positive-down Tilt angle in degrees are calculated together using up to 10 km of available data around the extent. If the extent is blank, the whole raster is used. Central differences change only the X/Y derivatives. The optional order-2 Butterworth affects the Tilt angle only.",
+            "Selecciona la extensión final dentro de una grilla RMI magnética proyectada. El RTP y el ángulo Tilt positivo hacia abajo en grados se calculan juntos con hasta 10 km de datos disponibles alrededor. Si dejas la extensión vacía, se usa el ráster completo. Las diferencias centrales solo cambian las derivadas X/Y. El Butterworth opcional de orden 2 solo afecta al ángulo Tilt.",
+            "Selecione a extensão final dentro de uma grade RMI magnética projetada. O RTP e o ângulo Tilt positivo para baixo em graus são calculados juntos com até 10 km de dados disponíveis ao redor. Com a extensão vazia, usa-se todo o raster. As diferenças centrais mudam apenas as derivadas X/Y. O Butterworth opcional de ordem 2 afeta apenas o ângulo Tilt.",
         )
 
     def processAlgorithm(self, parameters, context, feedback):
@@ -456,7 +456,7 @@ class RtpTiltAlgorithm(ReductionToPoleIgrfAlgorithm):
                 write_geotiff(str(paths[0]), rtp[out_slice], final, self.output_description,
                               output_nodata=np.nan, history_operation=pole_history)
             tilt_parameters = {"LOWPASS": cutoff, "HORIZONTAL_METHOD": int(central_xy)}
-            with recording("filter", "TDR — Tilt", "terraworkbench:tilt", tilt_parameters) as (tilt_history, _):
+            with recording("filter", "Tilt angle", "terraworkbench:tilt", tilt_parameters) as (tilt_history, _):
                 write_geotiff(str(paths[1]), tilt[out_slice],
                               replace(final, metadata=dict(metadata, TW_TILT_UNITS="degrees")),
                               "Tilt angle in degrees (positive down)", output_nodata=np.nan, unit="degrees",

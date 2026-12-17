@@ -13,7 +13,7 @@
 
 CGG Canada Services Ltd. (2018). *Search Project Phase III: MIDAS High Resolution Magnetic and Radiometric Survey, project 701503*. Preparado para Geoscience BC Society. Informe de Geoscience BC 2018-02, 72 pp. El levantamiento se realizó en 2017 en la región de Omineca, en el centro-norte de Columbia Británica, Canadá. Cita a Geoscience BC como entidad editora de los datos e identifica los recortes, la decimación y el procesamiento posterior. [Proyecto oficial](https://www.geosciencebc.com/projects/2017-sea02/) · [Enlace corto al proyecto](https://geosciencebc.com/?p=2227) · [Informe técnico](https://cdn.geosciencebc.com/project_data/GBCReport2018-02/GBCR2018-02-Report.pdf).
 
-La página del proyecto ofrece descargas públicas. Sigue **pendiente de confirmación** la autorización expresa para redistribuir los datos y usarlos en entrenamiento de modelos. La página y el informe proporcionan el acceso y la atribución de la fuente. Pide permiso a [Geoscience BC](https://www.geosciencebc.com/contactus/) antes de redistribuir los originales o el recorte de Kemess, o de utilizar los datos en una publicación para entrenamiento.
+La página del proyecto ofrece descargas públicas. Geoscience BC confirmó en diciembre de 2026 que se pueden publicar los mapas y figuras derivados de estos tutoriales, con cita completa del informe y reconocimiento de Geoscience BC como fuente de los datos. La confirmación no incluye la redistribución de los datos originales ni del recorte de Kemess, ni el entrenamiento de modelos. Consulta a [Geoscience BC](https://www.geosciencebc.com/contactus/) antes de esos usos.
 
 <a id="download-and-prepare-kemess"></a>
 
@@ -78,3 +78,5 @@ La plataforma MIDAS instalada en un helicóptero llevaba sensores magnéticos a 
 | fx, fy, fz | Componentes del magnetómetro fluxgate en nT, usadas para la compensación. |
 
 La estructura de los datos magnéticos de línea se describe en la página 33 del [informe técnico](https://cdn.geosciencebc.com/project_data/GBCReport2018-02/GBCR2018-02-Report.pdf). Los campos publicados se conservan como referencia de procesamiento. Contienen observaciones procesadas y carecen de una referencia comprobada del subsuelo.
+
+**Datos locales verificados para las capturas de interfaz.** Kemess_SearchIII_30km_5Hz.csv, NAD83 / UTM zona 9N (EPSG:26909). SHA-256: b5aad42bbb152b8a1f763dbcbb8749ebe51f1e55732c384d68478417c0050609.

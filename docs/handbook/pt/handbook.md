@@ -176,7 +176,7 @@ Contexto do capítulo:
 
 ## Derivadas magnéticas e direção do campo
 
-DX e DY dependem da orientação das coordenadas; DZ depende do sinal vertical. Derivadas amplificam ruído de onda curta. Compare gradiente horizontal, amplitude do gradiente total (sinal analítico) e tilt com a anomalia original. RTP e RTE exigem direção do campo e uma direção de magnetização assumida. IGRF precisa de data e altitude; não substitua silenciosamente altitude do sensor por elevação do terreno. RTP em baixa inclinação pode ser instável mesmo com um mapa suave. Remanência pode invalidar uma interpretação apenas induzida. Um máximo não prova falha, profundidade ou litologia; confronte observações independentes.
+DX e DY dependem da orientação das coordenadas; DZ depende do sinal vertical. Derivadas amplificam ruído de onda curta. Compare gradiente horizontal, amplitude do gradiente total e o ângulo Tilt com a anomalia original. RTP e RTE exigem direção do campo e uma direção de magnetização assumida. IGRF precisa de data e altitude; não substitua silenciosamente altitude do sensor por elevação do terreno. RTP em baixa inclinação pode ser instável mesmo com um mapa suave. Remanência pode invalidar uma interpretação apenas induzida. Um máximo não prova falha, profundidade ou litologia; confronte observações independentes.
 
 Fontes e alcance: contexto metodológico ou documentação de bibliotecas; estes links não validam de forma independente a implementação local, suas equações ou equivalência numérica. A ficha acima define suas hipóteses e limites reais.
 
@@ -221,7 +221,7 @@ Fontes de contexto:
 
 ### Atributos de gradiente e angulares
 
-O gradiente horizontal e a amplitude do gradiente total (sinal analítico) têm unidades físicas de derivada; tilt e atributos normalizados são ângulos ou razões adimensionais. Uma derivada horizontal direcional deve declarar referência do azimute e convergência das coordenadas. Normalizar pode realçar visualmente áreas fracas e ruidosas; examine uma máscara de amplitude junto aos atributos angulares. Picos se deslocam com geometria e interferência das fontes. Para comparar THDR, TGA e Tilt após RTP, calcule cada derivado a partir do mesmo raster RTP salvo. Um limiar angular não classifica falhas sem evidência independente.
+O gradiente horizontal e a amplitude do gradiente total têm unidades físicas de derivada; o ângulo Tilt e os atributos normalizados são ângulos ou razões adimensionais. Uma derivada horizontal direcional deve declarar referência do azimute e convergência das coordenadas. Normalizar pode realçar visualmente áreas fracas e ruidosas; examine uma máscara de amplitude junto aos atributos angulares. Picos se deslocam com geometria e interferência das fontes. Para comparar THDR, TGA e ângulo Tilt após RTP, calcule cada derivado a partir do mesmo raster RTP salvo. Um limiar angular não classifica falhas sem evidência independente.
 
 HGM = sqrt(Tx²+Ty²); TGA = sqrt(Tx²+Ty²+Tz²); tilt = atan2(Tz,HGM)
 

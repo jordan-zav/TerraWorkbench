@@ -18,6 +18,7 @@ from .survey_job_radiometry import (
 )
 
 OPERATIONS = (
+    "despike",
     "compensation",
     "sensor_gradient",
     "formula",
@@ -40,6 +41,7 @@ OPERATIONS = (
     "inversion",
 )
 OUTPUT_CHANNELS = {
+    "despike": ("value", "removed", "flags"),
     "compensation": ("value", "removed"),
     "sensor_gradient": ("value", "baseline"),
     "formula": ("value",),
@@ -64,6 +66,7 @@ OUTPUT_CHANNELS = {
     "inversion": ("predicted", "residual"),
 }
 REQUIRED_CHANNELS = {
+    "despike": ("value", "time", "line"),
     "compensation": ("value", "bx", "by", "bz", "time"),
     "sensor_gradient": ("value", "sensor", "time", "x", "y", "height"),
     "clock": ("time",),
@@ -90,7 +93,7 @@ def survey_job_channel_defaults(rows, detected, metadata, previous, operation):
     names = {row["name"].casefold(): row["name"] for row in rows}
     by_id = {row["id"]: row["name"] for row in rows}
     roles = {role: by_id.get(identifier) for role, identifier in metadata.get("channel_roles", {}).items()}
-    magnetic_steps = {"compensation": "value", "formula": "value", "magnetic": "corrected",
+    magnetic_steps = {"despike": "value", "compensation": "value", "formula": "value", "magnetic": "corrected",
                       "igrf": "value", "level": "value", "microlevel": "value"}
     gravity = operation in GRAVITY_STEPS
     calculated, observed, gravity_products = [], [], {}
@@ -207,6 +210,23 @@ def survey_job_channel_defaults(rows, detected, metadata, previous, operation):
     return defaults
 
 
+def microlevel_crossover_rms(rows_by_name, source):
+    """Follow the selected field to its own accepted crossover residuals."""
+    seen = set()
+    while source in rows_by_name and source not in seen:
+        seen.add(source)
+        provenance = json.loads(rows_by_name[source].get("provenance") or "{}")
+        if provenance.get("job_outputs", {}).get("value") != source:
+            break
+        operation = provenance.get("step", {}).get("operation")
+        if operation == "level":
+            return provenance.get("details", {}).get("statistics", {}).get("rms_after")
+        if operation not in ("grid", "microlevel"):
+            break
+        source = provenance.get("bindings", {}).get("value")
+    return None
+
+
 def published_survey_grids(store, database, crs):
     """Find registered workspace grids with matching survey identity and CRS."""
     from pyproj import CRS
@@ -310,10 +330,14 @@ def validate_survey_job(plan):
             required = required_radiometry_bindings(step["operation"], step.get("parameters", {}))
         missing = required - step["channels"].keys()
         if (step["operation"] == "grid"
-                and step.get("parameters", {}).get("method") == "traverse_pchip"):
+                and step.get("parameters", {}).get("method") in ("traverse_pchip", "traverse_cubic")):
             missing |= {"line", "control"} - step["channels"].keys()
+        if step["operation"] == "level" and step.get("parameters", {}).get("method") == "variable":
+            missing |= {"height"} - step["channels"].keys()
         if step["operation"] == "grid" and step.get("parameters", {}).get("pre_grid_smooth", "none") != "none":
             missing |= {"line", "time"} - step["channels"].keys()
+        if step["operation"] == "microlevel" and {"maximum_correction", "along_smoothing"} & step.get("parameters", {}).keys():
+            missing |= {"line"} - step["channels"].keys()
         if missing:
             raise ValueError("Missing step channel bindings: " + str(sorted(missing)))
         for channel in step["channels"].values():
@@ -358,7 +382,12 @@ def validate_survey_job(plan):
 
 
 def create_survey_job(store, database, steps):
-    """Snapshot input channel versions, units, calibration hashes and base sources."""
+    """Snapshot input channel versions, units, calibration hashes and base sources.
+
+    An optional magnetic level step with method=variable binds observation height
+    in metres on a common vertical datum and supplies a projected metre CRS.
+    Its outputs include the applied correction and nested holdout diagnostics.
+    """
     import copy
 
     steps = copy.deepcopy(steps)
@@ -438,6 +467,7 @@ def _read_channels(store, database, names, group_channels=()):
 
 def prepare_job_base(store, specification):
     """Read declared station clocks/components; explicit duplicate-time averaging."""
+    from .base_station_levels import base_station_levels
     from .survey_acquisition import normalize_survey_clock
 
     time_parts, values, sources = [], [], []
@@ -465,8 +495,14 @@ def prepare_job_base(store, specification):
     if not time_parts:
         raise ValueError("Select at least one base-station database.")
     time, value = np.concatenate(time_parts), np.concatenate(values)
+    station = np.repeat(np.arange(len(time_parts)), [len(part) for part in time_parts])
     valid = np.isfinite(time) & np.isfinite(value)
-    time, value = time[valid], value[valid]
+    time, value, station = time[valid], value[valid], station[valid]
+    order = np.lexsort((time, station))
+    time, value, station = time[order], value[order], station[order]
+    variation, _, levels = base_station_levels(value, groups=station)
+    if specification.get("reference_mode") == "per_station":
+        value = variation
     order = np.argsort(time, kind="stable")
     time, value = time[order], value[order]
     unique, inverse, counts = np.unique(time, return_inverse=True, return_counts=True)
@@ -484,6 +520,7 @@ def prepare_job_base(store, specification):
             "nonfinite_rows": int((~valid).sum()),
             "unique_timestamps": len(unique),
             "duplicate_policy": specification.get("duplicate_policy", "reject"),
+            "base_levels": levels,
             "observations_sha256": hashlib.sha256(
                 np.column_stack((unique, value)).astype("<f8").tobytes()
             ).hexdigest(),
@@ -621,6 +658,13 @@ def _execute(operation, a, p, *, store, database, folder, completed, canceled,
         from .survey_job_gravity import execute_gravity
 
         return execute_gravity(operation, a, p, canceled)
+    if operation == "despike":
+        from .sensor_despike import despike_sensor
+
+        cleaned, removed, flags, details = despike_sensor(
+            a["value"], a["time"], a["line"], companion=a.get("companion"), canceled=canceled, **p)
+        return ({"value": cleaned, "removed": removed, "flags": flags},
+                {"value": "nT", "removed": "nT", "flags": "1"}, details)
     if operation == "compensation":
         from .survey_compensation import apply_compensation
 
@@ -655,6 +699,12 @@ def _execute(operation, a, p, *, store, database, folder, completed, canceled,
         expression = Formula(p["expression"])
         if set(expression.channels) - set(a):
             raise ValueError("Formula uses an unbound channel alias.")
+        if p.get("base_levels"):
+            from .base_station_levels import base_station_levels
+
+            a = dict(a)
+            a["reference"], _, details["base_levels"] = base_station_levels(
+                a["reference"], minimum_nt=p["base_levels"]["minimum_nt"])
         out = {
             "value": expression.calculate(
                 {key: np.asarray(a[key], dtype=float) for key in expression.channels}
@@ -726,11 +776,23 @@ def _execute(operation, a, p, *, store, database, folder, completed, canceled,
             if nonzero
             else "disabled corrections / explicit zero; no calibration claim"
         )
+        if known := p.get("known_lag"):
+            seconds, evidence = float(known["seconds"]), str(known.get("evidence", "")).strip()
+            if not np.isfinite(seconds) or not evidence:
+                raise ValueError("A known lag needs finite seconds and the test that supports it.")
+            if options.get("lag_seconds") is not None:
+                raise ValueError("Use either a known lag or an accepted lag calibration for the same rows.")
+            options["lag_seconds"] = seconds
+            details["known_lag"] = {"seconds": seconds, "evidence": evidence}
+            if not nonzero:
+                details["scope"] = "known lag declared by the operator"
         base_time = base_value = None
         if p.get("base"):
             base = p["base"]
             if "stations" in base:
-                base_time, base_value, source = prepare_job_base(store, base)
+                per_station = p.get("base_reference_mode") == "per_station"
+                base_time, base_value, source = prepare_job_base(
+                    store, {**base, "reference_mode": "per_station"} if per_station else base)
                 details["base"] = {
                     **validate_base_clock(
                         a["time"],
@@ -762,6 +824,8 @@ def _execute(operation, a, p, *, store, database, folder, completed, canceled,
         base_reference = p.get("base_reference")
         if base_time is not None and p.get("base_reference_mode") == "median":
             base_reference = float(np.median(base_value))
+        elif base_time is not None and p.get("base_reference_mode") == "per_station":
+            base_reference = 0.
         out, correction = correct_magnetic_arrays(
             raw,
             a["time"],
@@ -827,7 +891,10 @@ def _execute(operation, a, p, *, store, database, folder, completed, canceled,
 # Processing IDs now accept any potential-field grid.
 POTENTIAL_FIELD_PRODUCTS = {
     "gaussian_lowpass": ("regional", 0),
+    "gaussian_highpass": ("residual", 0),
     "continuation_residual": ("residual", 0),
+    "reduction_to_pole_igrf": ("rtp", 0),
+    "reduction_to_equator": ("rte", 0),
     "upward_continuation": ("upward_continuation", 0),
     "derivative_easting": ("dx", 1),
     "derivative_northing": ("dy", 1),
@@ -856,7 +923,7 @@ def _readable_output_name(operation, key, bindings, parameters=None):
     """Short public channel stem; job/step IDs belong only in provenance."""
     suffix = {"formula": "calc", "clock": "utc", "segments": "line",
               "magnetic": "corr", "level": "lev", "microlevel": "mlev",
-              "sensor_gradient": "grad", "compensation": "comp",
+              "sensor_gradient": "grad", "compensation": "comp", "despike": "desp",
               "gravity_record": "gcorr", "gravity_normal": "grs80",
               "gravity_free_air": "faa", "gravity_bouguer": "sba",
               "gravity_complete": "cba", "gravity_density": "rho"}.get(operation, operation)
@@ -1011,6 +1078,31 @@ def run_survey_job(store, plan, *, canceled=None, progress=None, grid_filter_run
             observation_unit = rows_by_name[bindings["value"]]["unit"] if "value" in bindings else ""
             if operation in ("grid", "level", "microlevel") and observation_unit:
                 parameters.setdefault("unit", observation_unit)
+            if operation == "level" and parameters.get("method") == "variable":
+                height_unit = rows_by_name[bindings["height"]]["unit"]
+                if height_unit and height_unit.strip().lower() not in ("m", "meter", "metre", "meters", "metres"):
+                    raise ValueError("Variable leveling requires observation heights in metres.")
+            if operation == "level" and parameters.get("method") != "variable":
+                if "crs" not in parameters:
+                    from .survey_map import survey_map_channels
+
+                    geometry, _ = survey_map_channels(store, database)
+                    if geometry.crs and (geometry.x, geometry.y) == (bindings["x"], bindings["y"]):
+                        parameters["crs"] = geometry.crs
+                if "height" in bindings:
+                    height_unit = rows_by_name[bindings["height"]]["unit"].strip().lower()
+                    parameters["advice_height_m"] = height_unit in ("", "m", "meter", "metre", "meters", "metres")
+            if operation == "microlevel":
+                crossover_rms = microlevel_crossover_rms(rows_by_name, bindings["value"])
+                parameters["advice_crossover_rms"] = parameters.get("crossover_rms", crossover_rms)
+                if {"maximum_correction", "along_smoothing"} & parameters.keys():
+                    parameters.setdefault("crossover_rms", crossover_rms)
+            if operation == "filter" and parameters.get("product") == "Tilt" and parameters.get("noise_review") == {}:
+                support = completed.get(parameters.get("grid_step"), {}).get("channels", {}).get("value")
+                if not support:
+                    support = parameters.get("published_grid", {}).get("observation")
+                rms = microlevel_crossover_rms(rows_by_name, support)
+                parameters["noise_review"] = {"crossover_rms": rms}
             if operation == "grid" and parameters.get("pre_grid_smooth", "none") != "none":
                 from .survey_job_radiometry import check_radiometry_units
 

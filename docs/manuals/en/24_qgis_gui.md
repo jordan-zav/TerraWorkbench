@@ -56,9 +56,9 @@ Offscreen rendering does not replace accessibility, interaction or display tests
 
 See [workbench guide](../../guides/technical/geophysical_workbench_gui.md), [localisation](../../guides/technical/localization.md), [capture API](../../guides/technical/api_evidence.md) and [QGIS catalogue](../../reference/catalogues/en/qgis.md).
 
-![Actual 28-chapter reader captured through the offscreen API. The reader language does not change global user preferences.](../assets/en/manual_completo.png)
+![Actual 31-chapter reader captured through the offscreen API. The reader language does not change global user preferences.](../assets/en/manual_completo.png)
 
-Figure 6. Actual 28-chapter reader captured through the offscreen API. The reader language does not change global user preferences.
+Figure 6. Actual 31-chapter reader captured through the offscreen API. The reader language does not change global user preferences.
 
 ---
 

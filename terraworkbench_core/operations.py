@@ -22,6 +22,9 @@ import scipy
 _OPERATIONS = {
     "plot.magnetogram": ("rendering", "render_magnetogram", "space", None, None),
     "plot.stacked_profiles": ("rendering", "render_stacked_profiles", "distance", None, None),
+    "potential.prepared_gradient": (
+        "prepared_gradient", "prepared_gradient", "wavenumber", "POT-03", "harmonica",
+    ),
     "plot.map": ("rendering", "render_map", "space", None, None),
     "potential.profile_forward": (
         "potential_forward", "forward_profile", "space", "POT-10", None,

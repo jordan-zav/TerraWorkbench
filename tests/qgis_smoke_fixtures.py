@@ -40,11 +40,25 @@ def qgis_smoke_application(app):
     try:
         yield
     finally:
+        import time
+
+        # Drain any background tasks before destroying widgets or exiting QGIS.
+        task_manager = app.taskManager()
+        deadline = time.monotonic() + 5.0
+        while task_manager.countActiveTasks() > 0 and time.monotonic() < deadline:
+            app.processEvents()
+            time.sleep(0.01)
         # Some closed dialogs still have a C++ owner or a Python callback.
         QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
-        for widget in app.topLevelWidgets():
-            if widget not in original_widgets and not sip.isdeleted(widget):
-                sip.delete(widget)
+        while True:
+            pending = [
+                widget for widget in app.topLevelWidgets()
+                if widget not in original_widgets and not sip.isdeleted(widget)
+            ]
+            if not pending:
+                break
+            target = next((w for w in pending if w.parent() is None), pending[0])
+            sip.delete(target)
         QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
         QgsProject.instance().clear()
         processing_module = sys.modules.get("processing.core.Processing")

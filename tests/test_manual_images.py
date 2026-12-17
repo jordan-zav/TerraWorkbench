@@ -1,6 +1,7 @@
 """Offline figure labels, public URL scope and persistent cache behavior."""
 
 import pytest
+from pathlib import Path
 
 try:
     from tests.manual_network_fixture import raw_docs_base
@@ -80,3 +81,10 @@ def test_offline_figure_keeps_alt_text_and_public_link(locale, action):
         f"Map & terrain · {action}", url
     )
     assert figure_placeholder("", "map.png", None, locale) == ("map.png", None)
+
+
+def test_reader_svgs_avoid_markers_ignored_by_qt5():
+    root = Path(__file__).resolve().parents[1]
+    for folder in ("docs/manuals/assets", "docs/guides/images"):
+        for path in (root / folder).rglob("*.svg"):
+            assert "<marker" not in path.read_text(encoding="utf-8"), path

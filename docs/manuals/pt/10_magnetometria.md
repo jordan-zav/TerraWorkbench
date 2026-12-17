@@ -22,23 +22,25 @@ magnetic_components oferece conversão de componentes e reconstrução de TMI a 
 | --- | --- | --- |
 | Derivadas horizontais e THDR | Variação lateral | Sensibilidade a ruído e orientação |
 | Derivada vertical | Ondas curtas | Amplifica erros de alta frequência |
-| Amplitude do gradiente total (sinal analítico) | Combinação de gradientes | Não é suscetibilidade |
-| Tilt, theta e TDX | Contrastes e razões de gradientes | Instabilidade com denominadores pequenos |
+| Amplitude do gradiente total | Combinação de gradientes | Não é suscetibilidade |
+| Ângulo Tilt, theta e TDX | Contrastes e razões de gradientes | Instabilidade com denominadores pequenos |
 | Pseudogravidade | Transformação sob modelo de fonte | Requer hipóteses; não é gravidade medida |
 
 Unidades e restauração de tendência dependem do produto. Preservar uma grade corrigida sem realces como referência da modelagem quantitativa.
 
-## RTP + Tilt com contexto do levantamento
+## RTP + Ângulo Tilt com contexto do levantamento
 
-Na pilha de filtros, seleciona-se uma grade magnética residual projetada e abre-se **RTP + inclinação magnética (Tilt)**. Define-se a extensão final dentro da grade. São usados até 10 km de dados disponíveis ao redor da extensão antes de recortar os dois GeoTIFFs. Uma extensão vazia processa toda a entrada. No modo IGRF automático, usa-se uma data válida do levantamento nos metadados ou informa-se a data explicitamente.
+Na pilha de filtros, seleciona-se uma grade magnética residual projetada e abre-se **RTP + Ângulo Tilt**. Define-se a extensão final dentro da grade. São usados até 10 km de dados disponíveis ao redor da extensão antes de recortar os dois GeoTIFFs. Uma extensão vazia processa toda a entrada. No modo IGRF automático, usa-se uma data válida do levantamento nos metadados ou informa-se a data explicitamente.
 
-O Tilt é dado em graus, positivo para baixo. Usa-se FFT por padrão. **Diferenças centrais** muda apenas as derivadas X/Y. A derivada vertical continua usando FFT. O filtro Butterworth opcional de segunda ordem afeta apenas o Tilt. Um corte igual a zero o desativa.
+O Ângulo Tilt é dado em graus, positivo para baixo. Usa-se FFT por padrão. **Diferenças centrais** muda apenas as derivadas X/Y. A derivada vertical continua usando FFT. O filtro Butterworth opcional de segunda ordem afeta apenas o Ângulo Tilt. Um corte igual a zero o desativa.
 
-![Formulário RTP + Tilt com extensão final dentro do RMI de Kemess, diferenças centrais e Butterworth desativado.](../assets/pt/release120-rtp-tilt.png)
+Se o Ângulo Tilt mostrar textura fina, comece com um corte de duas vezes o espaçamento entre linhas. Nesse comprimento de onda o filtro conserva 71% da amplitude, e 97% no dobro do corte. Um corte mais longo limpa mais o mapa e apaga detalhes que os voos resolvem. Para usar o mesmo corte na TGA e na primeira derivada vertical, adicione antes de cada uma **Butterworth passa-baixa** de ordem 2, e conserve a grade e o RTP sem filtro.
 
-No filtro **TDR — Tilt** independente, seleciona-se a convenção de sinal vertical da grade de referência. A convenção histórica é positiva para cima. A opção positiva para baixo segue a convenção do Tilt da CGG.
+![Formulário RTP + Ângulo Tilt com extensão final dentro do RMI de Kemess, diferenças centrais e Butterworth desativado.](../assets/pt/release120-rtp-tilt.png)
 
-![Formulário de Tilt independente com o sinal positivo para baixo selecionado.](../assets/pt/release120-tilt.png)
+No filtro **Ângulo Tilt** independente, seleciona-se a convenção de sinal vertical da grade de referência. A convenção histórica é positiva para cima. A opção positiva para baixo segue a convenção da grade Ângulo Tilt publicada no Search Phase III.
+
+![Formulário de Ângulo Tilt independente com o sinal positivo para baixo selecionado.](../assets/pt/release120-tilt.png)
 
 ## Dipolos e objetos compactos
 
@@ -48,13 +50,13 @@ Ver [componentes magnéticas](../../reference/methods/magnetic_component_api.md)
 
 RTP e RTE são transformações do campo magnético. A pseudogravidade magnética aplica integração vertical escalonada a uma anomalia reduzida à vertical, como o resultado da RTP. A RTE mantém direções horizontais. Informe a pseudogravidade em unidades interpretativas de escala, a menos que haja calibração independente em unidades de gravidade.
 
-DX, DY, 1VD, 2VD, THDR e TGA / AS se aplicam a qualquer campo potencial. TDR — Tilt usa por padrão as derivadas X/Y históricas do Harmonica, FFT para Z, sinal positivo para cima e Butterworth desligado. O método X/Y também aceita FFT ou diferenças centrais. Etapas salvas com grav_tilt são executadas com os parâmetros originais positivos para cima. Gere TGA / AS, THDR e Tilt em paralelo a partir do mesmo campo ou resultado da RTP. Aplicar um segundo TGA deriva a amplitude e amplifica o ruído.
+DX, DY, 1VD, 2VD, THDR e TGA se aplicam a qualquer campo potencial. Ângulo Tilt usa por padrão as derivadas X/Y históricas do Harmonica, FFT para Z, sinal positivo para cima e Butterworth desligado. O método X/Y também aceita FFT ou diferenças centrais. Etapas salvas com grav_tilt são executadas com os parâmetros originais positivos para cima. Gere TGA, THDR e Ângulo Tilt em paralelo a partir do mesmo campo ou resultado da RTP. Aplicar um segundo TGA deriva a amplitude e amplifica o ruído.
 
 ## Implementação relacionada
 
 [geomagnetism](../../../terraworkbench_core/geomagnetism.py), [magnetic_components](../../../terraworkbench_core/magnetic_components.py), [magnetic_pipeline](../../../terraworkbench_core/magnetic_pipeline.py), [magnetic_products](../../../terraworkbench_core/magnetic_products.py), [compact_magnetics](../../../terraworkbench_core/compact_magnetics.py)
 
-![Tilt de Kemess positivo para baixo, com diferenças centrais em X/Y, no QGIS.](../assets/shared/release120-tilt-map.png)
+![Ângulo Tilt de Kemess positivo para baixo, com diferenças centrais em X/Y e corte Butterworth de 500 m, no QGIS.](../../guides/images/kemess-visual-pt-08-tilt-result.png)
 
 ---
 
@@ -72,4 +74,8 @@ H=1-B_HP(k) C(delta), com C=cos(pi delta/(2 w))^2 dentro da semilargura angular 
 
 P_j=A_j exp(-2 k h_j); H_j=P_j/(P_rasa+P_profunda). Ajusta potências positivas ao espectro radial. Profundidades zero solicitam ajustes lineares do logaritmo da potência nos terços alto e baixo; revise estas profundidades estatísticas antes de interpretar. Separa regional e residual de conjuntos independentes. Sobreposição espectral e geologia correlacionada impedem separação exata. Spector e Grant (1970), doi:10.1190/1.1440092; Syberg (1972), doi:10.1111/j.1365-2478.1972.tb00619.x.
 
-TGA / AS é o nome preferido da amplitude do gradiente total (sinal analítico), sqrt(DX² + DY² + DZ²). Em dados magnéticos é a amplitude convencional do sinal analítico 3D; a denominação segue Nabighian (1972), Roest et al. (1992) e Li (2006). Permanecem o ruído das derivadas e os efeitos de magnetização 3D. As novas etapas do catálogo usam total_gradient_amplitude. O ID mag_as do Processing, a chave de produto AS e os nomes históricos de saída explícitos continuam válidos.
+A amplitude do gradiente total (TGA) é sqrt(DX² + DY² + DZ²), a norma do vetor gradiente. O ângulo Tilt é atan2(DZ, THDR), um ângulo expresso em graus. Outros programas chamam esses produtos de sinal analítico (AS, ASIG) e derivada tilt (TDR). Esses nomes funcionam como termos de busca no catálogo. O nome TGA segue Li (2006); a formulação parte de Nabighian (1972) e Roest et al. (1992). Permanecem o ruído das derivadas e os efeitos de magnetização 3D. As receitas salvas continuam funcionando com os identificadores anteriores.
+
+### Preparação FFT do Ângulo Tilt e da TGA
+
+Na Pilha de filtros, escolha **Histórica** para reproduzir receitas anteriores. **Extensão refletida** permite definir a tendência (−1 nenhuma, 0 média, 1 plano), a extensão percentual por lado e a transição da margem. **Extensão por vizinho com transição** aplica um cosseno ao quadrado em função da distância aos dados válidos. A saída recupera a grade e o NoData originais. A exclusão de borda opcional define como NoData as células dentro da distância indicada e informa a cobertura. A tendência removida não é adicionada aos produtos de derivadas. No Desktop, use preparation com historical, reflect ou nearest. Na CLI use terraworkbench run RECEITA.json --operation potential.prepared_gradient --output RESULTADO, com os parâmetros da [referência da API](../../reference/api/en.md).

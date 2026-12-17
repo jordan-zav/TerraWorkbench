@@ -4,15 +4,15 @@
 
 ## TerraWorkbench Workflow search
 
-Open the filter selector and type a name, alias, abbreviation, group or domain. The selector matches words in the active language and in English, regardless of case or accents. ASIG finds the single TGA / AS filter for magnetic and gravity grids. The QGIS Processing Toolbox also indexes these terms. [Filter aliases in EN, ES and PT](../../guides/en/tool_reference.md#filter-search-aliases).
+Open the filter selector and type a name, alias, abbreviation, group or domain. The selector matches words in the active language and in English, regardless of case or accents. The QGIS Processing Toolbox also indexes these terms. [Filter aliases in EN, ES and PT](../../guides/en/tool_reference.md#filter-search-aliases).
 
-TerraWorkbench Workflow products read the unit of the selected band. For a projected grid in metres, field products retain nT or mGal, first derivatives use nT/m or mGal/m, and 2VD uses nT/m² or mGal/m². Tilt, TDX and theta are in degrees. Without a field unit, the export labels it input unit, with the appropriate length denominator for a derivative.
+TerraWorkbench Workflow products read the unit of the selected band. For a projected grid in metres, field products retain nT or mGal, first derivatives use nT/m or mGal/m, and 2VD uses nT/m² or mGal/m². Tilt angle, TDX and theta are in degrees. Without a field unit, the export labels it input unit, with the appropriate length denominator for a derivative.
 
 ## Layer names
 
 When you choose an output file, the layer uses the filename without its extension. A temporary grid shows the channel, cell size and unit, for example **Grid MAG 25 m**. Project layer selectors reflect added, removed and renamed layers.
 
-The filter stack uses the current name when you apply it, for example **MAG_final > TDR**. When you chain results that still have their automatic names, the stack keeps the base name and lists every operator in order, for example **MAG_final > RTP > 1VD > TDR**. If you rename a result, that name becomes the new base. The layer and recipe store all operators and their parameters.
+The filter stack uses the current name when you apply it, for example **MAG_final > Tilt angle**. When you chain results that still have their automatic names, the stack keeps the base name and lists every operator in order, for example **MAG_final > RTP > 1VD > Tilt angle**. If you rename a result, that name becomes the new base. The layer and recipe store all operators and their parameters.
 
 ## Space versus frequency domain
 

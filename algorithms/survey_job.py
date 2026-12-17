@@ -103,7 +103,7 @@ class SurveyJobAlgorithm(ProcessingAlgorithmBase):
 
     def shortHelpString(self):
         return tr(
-            "Run the exact reviewed channel versions and backward references saved by the workspace chain editor. Raw channels and prior runs are preserved. Review QC and inversion stopping diagnostics separately from execution success.",
-            "Ejecuta las versiones revisadas y referencias a pasos previos guardadas por el editor del workspace. Se conservan originales y trabajos anteriores. Revisa el QC y la parada de inversión por separado del éxito de ejecución.",
-            "Executa as versões revisadas e referências às etapas anteriores salvas pelo editor do workspace. Originais e trabalhos anteriores são preservados. Revise QC e parada da inversão separadamente do sucesso da execução.",
+            "Run the exact reviewed channel versions and backward references saved by the workspace chain editor. Raw channels and prior runs are preserved. Review QC and inversion stopping diagnostics separately from execution success. A magnetic level step can select variable along-line correction with a common-datum observation height in metres. Inspect the nested control holdout and the correction channel.",
+            "Ejecuta las versiones revisadas y referencias a pasos previos guardadas por el editor del workspace. Se conservan originales y trabajos anteriores. Revisa el QC y la parada de inversión por separado del éxito de ejecución. La nivelación magnética admite corrección variable a lo largo de la línea con cotas de observación en metros y datum común. Revisa la reserva anidada de controles y el canal de corrección.",
+            "Executa as versões revisadas e referências às etapas anteriores salvas pelo editor do workspace. Originais e trabalhos anteriores são preservados. Revise QC e parada da inversão separadamente do sucesso da execução. O nivelamento magnético admite correção variável ao longo da linha com altitudes de observação em metros e datum comum. Revise a reserva aninhada de controles e o canal de correção.",
         )

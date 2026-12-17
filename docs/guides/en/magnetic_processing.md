@@ -1,5 +1,7 @@
 # Magnetic processing with a saved recipe
 
+![Magnetic workflow with crossover leveling, regridding after microleveling, and inversion based on remanence](../images/en-workflow-magnetic.svg)
+
 [English](../en/magnetic_processing.md) · [Español](../es/magnetic_processing.md) · [Português](../pt/magnetic_processing.md)
 
 Start with reviewed geometry, clock, calibration and accepted control lines. The pictured values illustrate the form, rather than recommended survey parameters.
@@ -7,6 +9,18 @@ Start with reviewed geometry, clock, calibration and accepted control lines. The
 The bundled synthetic point CSV has no acquisition clock, survey date or accepted tie controls. Use a survey with those inputs to run the complete chain.
 
 The screenshots show the interface used for the example. Follow the control names and layer names in this text.
+
+## Use the guided chain
+
+In the connected survey job, select **Magnetometry** and click **Add guided chain…**. Indicate whether the input field already has IGRF removed. Enter the reviewed field inclination to propose RTP, or RTE when its absolute value is below 20°. Select directional microleveling when needed to enable the second interpolation.
+
+The checklist shows the order and purpose of each step. Steps with missing inputs or prerequisites stay unchecked and show what is needed. Click **Review selected steps** and verify the proposed channels and parameters. Each form shows the step number and requires confirmation before **Accept step**. **Skip** recalculates the proposals for the remaining steps. **Stop** lets you keep the accepted steps or discard the additions from this guide. Save and run the reviewed recipe from the connected job.
+
+![Ordered checklist in the gravity example](../images/guided-en-list.png)
+
+![Reviewing an individual step in the gravity example](../images/guided-en-step.png)
+
+## Manual steps
 
 1. Choose Tools > Connected survey job… and enter a recipe name. Use Add step… to build the chain, checking input channels and previous-step references.
 
@@ -38,7 +52,7 @@ The screenshots show the interface used for the example. Follow the control name
 
    *Historical screenshot of two runs of the same BAS magnetic recipe. The second group shows the suffix (2). Layer names reflect the earlier recipe.*
 
-The TerraWorkbench Workflow names products **base > filter > filter**, using short operator names in execution order. For example, a grid named RMI produces **RMI > RTP > TDR**. Renaming an intermediate grid makes that name the base for the next filters. Open **TerraWorkbench → View processing history** from the raster layer menu to check inputs, parameters and warnings.
+The TerraWorkbench Workflow names products **base > filter > filter**, using short operator names in execution order. For example, a grid named RMI produces **RMI > RTP > Tilt angle**. Renaming an intermediate grid makes that name the base for the next filters. Open **TerraWorkbench → View processing history** from the raster layer menu to check inputs, parameters and warnings.
 
 [← Workflow index](README.md) · [Manual](../../manuals/en/README.md)
 

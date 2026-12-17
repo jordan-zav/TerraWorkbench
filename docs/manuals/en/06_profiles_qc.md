@@ -20,6 +20,38 @@ A base station corrects temporal variation under assumptions about synchronisati
 
 Heading correction models orientation-dependent effects. Tolles–Lawson needs appropriate vector data, calibration and geometry; a regression that absorbs geology is not demonstrated instrument compensation. Preserve design, coefficients and calibration windows for reproduction.
 
+## Magnetics from raw channels
+
+The steps are under **Tools > Connected survey job**. The compensation fit is under **Tools > UAV sensor compensation**. Import the file with time in seconds and fields in nT.
+
+1. **Flight QC.** Review speed, gaps and clearance before any correction.
+2. **Remove sensor spikes.** Run it once per sensor on the raw channel. With two sensors on the same platform, geology nearly cancels in their difference and the healthy sensor guides the repair. Flag 1 marks repaired rows. Flag 2 marks level shifts, long events and line ends, which keep their values. A single sensor leaves more events to review in the profile.
+3. **Estimate the compensation.** With a calibration flight, use **Scalar TL (18 terms)**. Without one, **Scalar TL from production lines** fits the same terms in a manoeuvre band, on the quietest quarter of the lines. Fit one sensor on one aircraft at a time. An empty date uses every date and saves one model per date.
+4. **Apply UAV sensor models.** The form selects the newest model for each date fitted on the chosen channel.
+5. **Base, lag and heading.** Enter a lag measured in a test under **Known lag**, with the test or report that supports it. The value applies to every row of the step.
+6. **Base, IGRF, leveling and gridding.** Continue with chapter 07 and the [Kemess](../../guides/en/search_iii_kemess.md) walkthrough.
+
+![Form that removes spikes with the second sensor as a guide.](../assets/en/raw-survey-despike.png)
+
+![Compensation fit from production lines, with the manoeuvre band and withheld lines.](../assets/en/raw-survey-compensation.png)
+
+Estimate the lower band limit as speed / (1.4 × height above ground). At 26.5 m/s and 94 m it gives 0.2 Hz. Below that value the fit starts to absorb geology. The withheld lines check the band and do not validate the heading offset. Compare opposing lines and crossings before accepting the model.
+
+When a survey has several aircraft, create the identifier in the calculator, for example **where(c('flight') < 55000, 51, 55)**. Enter that numeric channel as **51.0** in the sensor ID.
+
+### Base-station change
+
+When the base moves, its record jumps by the field difference between the two sites. With a single reference, that jump passes to the lines flown afterwards. The **Combine channels** and **Base, lag and heading** forms warn when the record has levels more than 100 nT apart.
+
+- If the base is a survey channel, choose **Observed − base variation, one reference per station** in **Combine channels**.
+- If the base is a separate record, choose **One median per detected station** in **Base, lag and heading**.
+
+Each level uses the median of its own samples. If the base returns to the first site, it recovers the same reference. Continuous drift, such as a magnetic storm, stays in one level. A change below 100 nT raises no warning, so check the base-station log. Leveling with tie lines removes the remaining offset between stations.
+
+![Warning about two base levels when subtracting the diurnal channel.](../assets/en/raw-survey-base-levels.png)
+
+On the raw Kemess channels, the production-line estimate reduced the spread against the published compensated channel from 3.45 to 0.86 nT on the port sensor and from 2.40 to 0.80 nT on the starboard sensor. The 30 samples with spikes above 50 nT were repaired. The band and thresholds were tested on that single survey. Lag correction trims both ends of each line, so plan a few extra seconds of flight beyond the block.
+
 ## Choosing a channel filter
 
 | Process | Decisive parameter | Risk |

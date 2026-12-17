@@ -83,11 +83,11 @@ def harmonica_product(data, product, *, backend=None, azimuth=0.0, height=None):
     return data.copy(data=np.asarray(values, dtype=np.float64))
 
 
-def harmonica_tilt(data, *, backend=None, horizontal_method=0, cutoff=0.0, positive_down=False):
-    """Tilt in degrees, with historical Harmonica, FFT or central XY derivatives."""
+def harmonica_tilt(data, *, backend=None, horizontal_method=0, cutoff=0.0, positive_down=False, product="tilt"):
+    """Tilt in degrees or its TGA, using the same selected derivatives."""
     if horizontal_method == 0 and cutoff <= 0.0:
-        tilt = harmonica_product(data, "tilt", backend=backend)
-        return -tilt if positive_down else tilt
+        result = harmonica_product(data, product, backend=backend)
+        return -result if positive_down and product == "tilt" else result
 
     from .spectral import finish_fft_grid, frequency_grid, prepare_fft_grid, tilt_from_prepared_grid
 
@@ -97,6 +97,6 @@ def harmonica_tilt(data, *, backend=None, horizontal_method=0, cutoff=0.0, posit
     frequencies = frequency_grid(prepared.shape, dy, dx)
     tilt = tilt_from_prepared_grid(
         prepared, *frequencies, dy, dx, central_xy=horizontal_method != 1,
-        cutoff=cutoff, positive_down=positive_down,
+        cutoff=cutoff, positive_down=positive_down, product=product,
     )
     return data.copy(data=finish_fft_grid(tilt, state, False))

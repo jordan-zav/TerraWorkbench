@@ -8,7 +8,7 @@
 2. En QGIS, entra en **Ráster → TerraWorkbench → Bases de levantamientos**, crea un espacio de trabajo y abre el CSV con **Importar texto / Parquet**. Consulta el [ejercicio de importación](../../guides/es/quick_start.md) para ver los controles. Usa el CRS y los metadatos del CSV en el [README de datos de ejemplo](../../../sample_data/README.md). Asigna easting y northing a X/Y, line_id a Línea y EPSG:32718 como CRS del levantamiento. Ejecuta la importación para dibujar las líneas.
 3. Para un levantamiento real, elige [Kemess](../../guides/es/search_iii_kemess.md), [Carson Sink](../../guides/es/carson_sink_gravity.md) o [Hydraulic/Tellus A9](../../guides/es/hydraulic_radiometry.md). Cada guía empieza por la descarga y la primera acción.
 
-Revisado el 16 de noviembre de 2026 · TerraWorkbench 1.2.0.
+Actualizado el 16 de diciembre de 2026 · capítulos 07 y 10. Revisión general, 16 de noviembre de 2026.
 
 Este manual desarrolla desde cero los conceptos, procedimientos, contratos y límites de los módulos disponibles. Complementa el manual práctico EN/ES/PT de la interfaz y las campañas científicas existentes. La documentación no equivale a nuevas pruebas de campo ni declara resuelta toda la geofísica.
 

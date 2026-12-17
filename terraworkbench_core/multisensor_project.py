@@ -288,7 +288,7 @@ def run_project(recipe, progress=None, canceled=None):
             import geopandas as gpd
             from pyproj.aoi import AreaOfInterest
             from pyproj.transformer import TransformerGroup
-            from shapely.ops import transform as transform_geometry
+            from shapely import transform as transform_geometry
 
             details = vector_operations(
                 config["vector_path"],
@@ -354,11 +354,14 @@ def run_project(recipe, progress=None, canceled=None):
                 source_centers.x.to_numpy(), source_centers.y.to_numpy(), errcheck=True
             )
 
-            def horizontal(x, y, z=None):
-                xx, yy = transformer.transform(x, y, errcheck=True)
-                return (xx, yy, z) if z is not None else (xx, yy)
+            def horizontal(coords):
+                x, y = transformer.transform(coords[:, 0], coords[:, 1], errcheck=True)
+                return np.column_stack((x, y, coords[:, 2]))
 
-            geometries = [transform_geometry(horizontal, g) for g in frame.geometry]
+            geometries = [
+                transform_geometry(g, horizontal, include_z=True)
+                for g in frame.geometry
+            ]
             original_crs = str(frame.crs)
             frame = frame.copy()
             frame.geometry = geometries

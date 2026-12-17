@@ -262,8 +262,8 @@ def main():
             raise AssertionError(
                 f"Missing algorithms: {sorted(expected - algorithm_ids)}"
             )
-        if len(algorithm_ids) != 121:
-            raise AssertionError(f"Expected 121 algorithms, found {len(algorithm_ids)}")
+        if len(algorithm_ids) != 124:
+            raise AssertionError(f"Expected 124 algorithms, found {len(algorithm_ids)}")
 
         with tempfile.TemporaryDirectory(
             prefix="terraworkbench_", ignore_cleanup_errors=True

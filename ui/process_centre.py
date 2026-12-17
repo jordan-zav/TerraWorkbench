@@ -75,8 +75,9 @@ def parameter_summary(parameter):
 
 
 class ProcessCentre(QDialog):
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, *, survey_store=None):
         super().__init__(parent)
+        self.survey_store = survey_store
         self.resize(1180, 780)
         self.setMinimumSize(820, 580)
         layout = QVBoxLayout(self)
@@ -414,7 +415,7 @@ class ProcessCentre(QDialog):
     def open_workflow(self):
         from .core_workflow_dialog import CoreWorkflowDialog
 
-        dialog = CoreWorkflowDialog(self)
+        dialog = CoreWorkflowDialog(self, survey_store=self.survey_store)
         dialog.exec()
         dialog.deleteLater()
 

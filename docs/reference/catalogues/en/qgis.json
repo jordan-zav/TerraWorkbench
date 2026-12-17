@@ -2,6 +2,7 @@
   "qgis_version": "3.44.12-Solothurn",
   "locale": "en",
   "scope": "Actual provider inventory, not numerical or field validation",
+  "survey_job_leveling": "The connected survey job supports variable magnetic leveling with a common-datum height channel in metres. Whole-control validation determines whether to apply the variable term.",
   "algorithms": [
     {
       "id": "terraworkbench:airy_isostatic_anomaly",
@@ -797,6 +798,8 @@
         "EXCLUDE_LINES",
         "LINE_SPACING_DIVISOR",
         "CROSS_METHOD",
+        "WORKING_FACTOR",
+        "GRID_LINE_AZIMUTH",
         "GRADIENT_FIELD",
         "LINE_TREND",
         "LINE_GAP",
@@ -1088,6 +1091,9 @@
         "AZIMUTH",
         "ACROSS_WAVELENGTH",
         "ALONG_WAVELENGTH",
+        "MAXIMUM_CORRECTION",
+        "ALONG_SMOOTHING",
+        "CROSSOVER_RMS",
         "CORRECTION"
       ]
     },
@@ -1476,7 +1482,7 @@
     },
     {
       "id": "terraworkbench:rtp_tilt",
-      "name": "RTP + Tilt",
+      "name": "RTP + Tilt angle",
       "group": "Magnetic field transformations",
       "parameters": [
         "INPUT",
@@ -1667,7 +1673,7 @@
     },
     {
       "id": "terraworkbench:tilt",
-      "name": "TDR — Tilt",
+      "name": "Tilt angle",
       "group": "Derivatives and edge enhancement",
       "parameters": [
         "INPUT",
@@ -1681,7 +1687,7 @@
     },
     {
       "id": "terraworkbench:total_gradient_amplitude",
-      "name": "TGA / AS — Total gradient amplitude (analytic signal)",
+      "name": "TGA — Total gradient amplitude",
       "group": "Derivatives and edge enhancement",
       "parameters": [
         "INPUT",

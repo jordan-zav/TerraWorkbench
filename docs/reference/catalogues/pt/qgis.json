@@ -2,6 +2,7 @@
   "qgis_version": "3.44.12-Solothurn",
   "locale": "pt",
   "scope": "Inventário do provedor ativo; não constitui validação numérica ou de campo",
+  "survey_job_leveling": "O trabalho conectado admite nivelamento magnético variável com um canal de altitude em metros e datum comum. A validação com controles completos determina se o termo variável é aplicado.",
   "algorithms": [
     {
       "id": "terraworkbench:airy_isostatic_anomaly",
@@ -797,6 +798,8 @@
         "EXCLUDE_LINES",
         "LINE_SPACING_DIVISOR",
         "CROSS_METHOD",
+        "WORKING_FACTOR",
+        "GRID_LINE_AZIMUTH",
         "GRADIENT_FIELD",
         "LINE_TREND",
         "LINE_GAP",
@@ -856,7 +859,7 @@
     },
     {
       "id": "terraworkbench:horizontal_tilt",
-      "name": "TDX — Ângulo de inclinação horizontal",
+      "name": "TDX — Ângulo Tilt horizontal",
       "group": "Derivadas e realce de bordas",
       "parameters": [
         "INPUT",
@@ -1088,6 +1091,9 @@
         "AZIMUTH",
         "ACROSS_WAVELENGTH",
         "ALONG_WAVELENGTH",
+        "MAXIMUM_CORRECTION",
+        "ALONG_SMOOTHING",
+        "CROSSOVER_RMS",
         "CORRECTION"
       ]
     },
@@ -1476,7 +1482,7 @@
     },
     {
       "id": "terraworkbench:rtp_tilt",
-      "name": "RTP + inclinação magnética (Tilt)",
+      "name": "RTP + Ângulo Tilt",
       "group": "Transformações do campo magnético",
       "parameters": [
         "INPUT",
@@ -1667,7 +1673,7 @@
     },
     {
       "id": "terraworkbench:tilt",
-      "name": "TDR — Tilt",
+      "name": "Ângulo Tilt",
       "group": "Derivadas e realce de bordas",
       "parameters": [
         "INPUT",
@@ -1681,7 +1687,7 @@
     },
     {
       "id": "terraworkbench:total_gradient_amplitude",
-      "name": "TGA / AS — Amplitude do gradiente total (sinal analítico)",
+      "name": "TGA — Amplitude do gradiente total",
       "group": "Derivadas e realce de bordas",
       "parameters": [
         "INPUT",

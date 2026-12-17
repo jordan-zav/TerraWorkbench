@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="es" role="img" aria-labelledby="title description" width="880" height="2232" viewBox="0 0 880 2232">
+<title id="title">Gravimetría</title>
+<desc id="description">Reducción desde lecturas relativas o gravedad absoluta corregida. Las alternativas de Bouguer parten de aire libre y usan la densidad elegida. Airy se aplica a una grilla de Bouguer completa.</desc>
+<rect width="880" height="2232" fill="white"/>
+<g font-family="Arial" fill="#17394c">
+<text x="34" y="49" font-size="32" text-anchor="start" font-weight="bold">Gravimetría</text>
+<rect x="34" y="76" width="24" height="18" rx="4" fill="#edf4ff" stroke="#577da7" stroke-width="2"/>
+<text x="67" y="92" font-size="19" text-anchor="start">Datos</text>
+<rect x="208" y="76" width="24" height="18" rx="4" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="241" y="92" font-size="19" text-anchor="start">Proceso</text>
+<polygon points="400,85 405,76 419,76 424,85 419,94 405,94" fill="#fff3d9" stroke="#9b6c29" stroke-width="2"/>
+<text x="433" y="92" font-size="19" text-anchor="start">Decisión</text>
+<rect x="597" y="76" width="24" height="18" rx="4" fill="#e9f6ee" stroke="#56836b" stroke-width="2"/>
+<text x="630" y="92" font-size="19" text-anchor="start">Resultado</text>
+<path d="M34,108 H846" stroke="#d6e2ea"/>
+<polyline points="440,213 440,248" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,248 445,238 435,238" fill="#31556c"/>
+<polyline points="440,325 440,342" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="228,342 652,342" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="228,342 228,379" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="228,379 233,369 223,369" fill="#31556c"/>
+<polyline points="652,342 652,379" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="652,379 657,369 647,369" fill="#31556c"/>
+<circle cx="440" cy="342" r="4" fill="#31556c"/>
+<polyline points="228,489 228,516" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="652,489 652,516" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="228,516 652,516" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="440" cy="516" r="4" fill="#31556c"/>
+<polyline points="440,516 440,534" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,534 445,524 435,524" fill="#31556c"/>
+<polyline points="440,620 440,655" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,655 445,645 435,645" fill="#31556c"/>
+<polyline points="440,741 440,776" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,776 445,766 435,766" fill="#31556c"/>
+<polyline points="440,862 440,879" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="152,879 728,879" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="152,879 152,897" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="152,897 157,887 147,887" fill="#31556c"/>
+<polyline points="440,879 440,897" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,897 445,887 435,887" fill="#31556c"/>
+<polyline points="728,879 728,897" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="728,897 733,887 723,887" fill="#31556c"/>
+<circle cx="440" cy="879" r="4" fill="#31556c"/>
+<polyline points="152,1007 152,1034" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="440,1007 440,1034" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="728,1007 728,1034" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="152,1034 728,1034" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="440" cy="1034" r="4" fill="#31556c"/>
+<polyline points="440,1034 440,1052" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,1052 445,1042 435,1042" fill="#31556c"/>
+<polyline points="440,1129 440,1164" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,1164 445,1154 435,1154" fill="#31556c"/>
+<polyline points="440,1250 440,1285" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,1285 445,1275 435,1275" fill="#31556c"/>
+<polyline points="155,1090 54,1090 54,1269 440,1269" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="440" cy="1269" r="4" fill="#31556c"/>
+<polyline points="440,1371 440,1406" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,1406 445,1396 435,1396" fill="#31556c"/>
+<polyline points="725,1444 736,1444 736,1505" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="736,1505 741,1495 731,1495" fill="#31556c"/>
+<polyline points="860,1560 869,1560 869,1328 724,1328" fill="none" stroke="#387367" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="724,1328 734,1333 734,1323" fill="#387367"/>
+<polyline points="440,1483 440,1640" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,1640 445,1630 435,1630" fill="#31556c"/>
+<polyline points="440,1717 440,1752" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,1752 445,1742 435,1742" fill="#31556c"/>
+<polyline points="440,1838 440,1873" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,1873 445,1863 435,1863" fill="#31556c"/>
+<polyline points="155,1678 54,1678 54,1857 440,1857" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="440" cy="1857" r="4" fill="#31556c"/>
+<polyline points="440,1959 440,1994" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,1994 445,1984 435,1984" fill="#31556c"/>
+<polyline points="440,2080 440,2115" fill="none" stroke="#31556c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="440,2115 445,2105 435,2105" fill="#31556c"/>
+<g data-kind="data">
+<rect x="156" y="127" width="568" height="86" rx="10" fill="#edf4ff" stroke="#577da7" stroke-width="2"/>
+<text x="440" y="165" font-size="22" text-anchor="middle" font-weight="bold">Importar el levantamiento</text>
+<text x="440" y="189" font-size="19" text-anchor="middle">Lecturas, coordenadas, cotas y datum</text>
+</g>
+<g data-kind="decision">
+<polygon points="198,248 682,248 725,286 682,325 198,325 155,286" fill="#fff3d9" stroke="#9b6c29" stroke-width="2"/>
+<text x="440" y="293" font-size="22" text-anchor="middle" font-weight="bold">¿Lecturas relativas?</text>
+</g>
+<g data-kind="process">
+<rect x="41" y="379" width="374" height="110" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="228" y="405" font-size="20" text-anchor="middle" font-weight="bold">Gravímetro, deriva, marea y</text>
+<text x="228" y="429" font-size="20" text-anchor="middle" font-weight="bold">Eötvös</text>
+<text x="228" y="453" font-size="18" text-anchor="middle">Red multibase si aplica</text>
+<text x="228" y="477" font-size="18" text-anchor="middle">Eötvös solo con sensor móvil</text>
+</g>
+<g data-kind="process">
+<rect x="465" y="379" width="374" height="110" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="652" y="441" font-size="20" text-anchor="middle" font-weight="bold">Gravedad absoluta corregida</text>
+</g>
+<g data-kind="process">
+<rect x="156" y="534" width="568" height="86" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="440" y="572" font-size="22" text-anchor="middle" font-weight="bold">Gravedad normal (GRS80)</text>
+<text x="440" y="596" font-size="19" text-anchor="middle">Latitud geodésica</text>
+</g>
+<g data-kind="process">
+<rect x="156" y="655" width="568" height="86" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="440" y="693" font-size="22" text-anchor="middle" font-weight="bold">Anomalía gravimétrica de aire libre</text>
+<text x="440" y="717" font-size="19" text-anchor="middle">Altura ortométrica</text>
+</g>
+<g data-kind="process">
+<rect x="156" y="776" width="568" height="86" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="440" y="814" font-size="22" text-anchor="middle" font-weight="bold">Estimar densidad de Bouguer</text>
+<text x="440" y="838" font-size="19" text-anchor="middle">Ajuste sobre la anomalía de aire libre</text>
+</g>
+<g data-kind="process">
+<rect x="20" y="897" width="264" height="110" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="152" y="935" font-size="20" text-anchor="middle" font-weight="bold">Anomalía de Bouguer</text>
+<text x="152" y="959" font-size="20" text-anchor="middle" font-weight="bold">simple</text>
+<text x="152" y="983" font-size="18" text-anchor="middle">Corrección de lámina</text>
+</g>
+<g data-kind="process">
+<rect x="308" y="897" width="264" height="110" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="440" y="923" font-size="20" text-anchor="middle" font-weight="bold">Bouguer completa</text>
+<text x="440" y="947" font-size="20" text-anchor="middle" font-weight="bold">con MDE</text>
+<text x="440" y="971" font-size="18" text-anchor="middle">Lámina, terreno y</text>
+<text x="440" y="995" font-size="18" text-anchor="middle">curvatura</text>
+</g>
+<g data-kind="process">
+<rect x="596" y="897" width="264" height="110" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="728" y="923" font-size="20" text-anchor="middle" font-weight="bold">Anomalía de Bouguer</text>
+<text x="728" y="947" font-size="20" text-anchor="middle" font-weight="bold">marina y costera</text>
+<text x="728" y="971" font-size="18" text-anchor="middle">Profundidad del agua</text>
+<text x="728" y="995" font-size="18" text-anchor="middle">MDE con fondo (CBA)</text>
+</g>
+<g data-kind="decision">
+<polygon points="198,1052 682,1052 725,1090 682,1129 198,1129 155,1090" fill="#fff3d9" stroke="#9b6c29" stroke-width="2"/>
+<text x="440" y="1097" font-size="22" text-anchor="middle" font-weight="bold">¿Controles aceptados?</text>
+</g>
+<g data-kind="process">
+<rect x="156" y="1164" width="568" height="86" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="440" y="1202" font-size="22" text-anchor="middle" font-weight="bold">Nivelar con controles aceptados</text>
+<text x="440" y="1226" font-size="19" text-anchor="middle">Usar la anomalía elegida</text>
+</g>
+<g data-kind="process">
+<rect x="156" y="1285" width="568" height="86" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="440" y="1323" font-size="22" text-anchor="middle" font-weight="bold">Interpolar todo el levantamiento</text>
+<text x="440" y="1347" font-size="19" text-anchor="middle">Anomalía elegida en mGal</text>
+</g>
+<g data-kind="decision">
+<polygon points="198,1406 682,1406 725,1444 682,1483 198,1483 155,1444" fill="#fff3d9" stroke="#9b6c29" stroke-width="2"/>
+<text x="440" y="1451" font-size="22" text-anchor="middle" font-weight="bold">¿Franjas en líneas aéreas o marinas?</text>
+</g>
+<g data-kind="process">
+<rect x="568" y="1505" width="292" height="110" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="714" y="1531" font-size="20" text-anchor="middle" font-weight="bold">Micronivelación</text>
+<text x="714" y="1555" font-size="20" text-anchor="middle" font-weight="bold">direccional</text>
+<text x="714" y="1579" font-size="18" text-anchor="middle">Solo si se justifica</text>
+<text x="714" y="1603" font-size="18" text-anchor="middle">Publicar canal corregido</text>
+</g>
+<g data-kind="decision">
+<polygon points="198,1640 682,1640 725,1678 682,1717 198,1717 155,1678" fill="#fff3d9" stroke="#9b6c29" stroke-width="2"/>
+<text x="440" y="1685" font-size="22" text-anchor="middle" font-weight="bold">¿Aplicar Airy a Bouguer completa?</text>
+</g>
+<g data-kind="process">
+<rect x="156" y="1752" width="568" height="86" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="440" y="1790" font-size="22" text-anchor="middle" font-weight="bold">Anomalía residual isostática de Airy</text>
+<text x="440" y="1814" font-size="19" text-anchor="middle">Grilla de Bouguer completa + MDE</text>
+</g>
+<g data-kind="process">
+<rect x="156" y="1873" width="568" height="86" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="440" y="1911" font-size="22" text-anchor="middle" font-weight="bold">Realces gravimétricos</text>
+<text x="440" y="1935" font-size="19" text-anchor="middle">Regional / residual · continuación · 1VD</text>
+</g>
+<g data-kind="process">
+<rect x="156" y="1994" width="568" height="86" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="440" y="2020" font-size="22" text-anchor="middle" font-weight="bold">Inversión 3D de densidad gravimétrica</text>
+<text x="440" y="2044" font-size="22" text-anchor="middle" font-weight="bold">(SimPEG)</text>
+<text x="440" y="2068" font-size="19" text-anchor="middle">Anomalía residual en receptores</text>
+</g>
+<g data-kind="result">
+<rect x="156" y="2115" width="568" height="86" rx="10" fill="#e9f6ee" stroke="#56836b" stroke-width="2"/>
+<text x="440" y="2153" font-size="22" text-anchor="middle" font-weight="bold">Salidas y mapas</text>
+<text x="440" y="2177" font-size="19" text-anchor="middle">Grillas, contraste de densidad e historial</text>
+</g>
+<text x="241" y="367" font-size="19" text-anchor="start" font-weight="bold">Sí</text>
+<text x="665" y="367" font-size="19" text-anchor="start" font-weight="bold">No</text>
+<text x="85" y="1078" font-size="19" text-anchor="middle" font-weight="bold">No</text>
+<text x="455" y="1153" font-size="19" text-anchor="start" font-weight="bold">Sí</text>
+<text x="746" y="1493" font-size="19" text-anchor="start" font-weight="bold">Sí</text>
+<text x="455" y="1509" font-size="19" text-anchor="start" font-weight="bold">No</text>
+<text x="85" y="1666" font-size="19" text-anchor="middle" font-weight="bold">No</text>
+<text x="455" y="1741" font-size="19" text-anchor="start" font-weight="bold">Sí</text>
+</g>
+</svg>

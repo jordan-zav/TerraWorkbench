@@ -69,3 +69,34 @@ def test_large_extent_reports_actionable_minimum_curvature_cell_size():
     step = minimum_curvature_cell_size(span, span)
     assert step == pytest.approx(71.5)
     assert (np.ceil(span/step)+7)**2 <= 500_000
+
+
+def test_natural_cubic_fine_grid_joins_segments_and_limits_support():
+    x, y = np.meshgrid(np.arange(41.), np.array([0., 10., 20., 30., 60., 70., 80.]))
+    labels = np.repeat(np.arange(len(y))[:, None], x.shape[1], axis=1)
+    labels[1, 20:] = 100
+    values = np.sin(x / 8 + y / 20)
+    values[:, 28:34] = np.nan
+    xy = np.column_stack((x.ravel(), y.ravel()))
+    solver = BidirectionalGridder(xy, values.ravel(), labels.ravel(), cross_method="cubic",
+                                 max_sample_gap=2, max_line_gap=15)
+    assert solver.working_factor == 4
+    surface = solver.grid(np.arange(0., 42., 2.), np.arange(0., 82., 2.))
+    assert np.isfinite(surface[5, 10])
+    np.testing.assert_allclose(surface[5, 10], values[1, 20], atol=.005)
+    assert np.isnan(surface[16:30]).all()
+    assert np.isnan(surface[:, 14:17]).all()
+    with pytest.raises(InterruptedError):
+        solver.grid(np.arange(0., 42., 2.), np.arange(0., 82., 2.), canceled=lambda: True)
+
+
+def test_cubic_accepts_measured_transverse_gradient():
+    x, y = np.meshgrid(np.arange(101.), np.arange(0., 101., 10.))
+    xy = np.column_stack((x.ravel(), y.ravel()))
+    z = np.sin(y.ravel()/20 + x.ravel()/40)
+    slope = np.cos(y.ravel()/20 + x.ravel()/40)/20
+    solver = BidirectionalGridder(xy, z, np.repeat(np.arange(len(y)), x.shape[1]),
+                                 cross_method="cubic", transverse_gradient=slope)
+    surface = solver.grid(np.arange(0., 101., 2.), np.arange(0., 101., 2.))
+    assert np.isfinite(surface[25, 25])
+    assert solver.transverse_gradient_sign in (-1, 1)
