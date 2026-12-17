@@ -18,7 +18,7 @@ Start with reviewed observations in a projected metric CRS. Steps 2–4 compare 
 
    ![3. Grid a survey channel](../images/en-grid-curvature.png)
 
-4. For roughly parallel flight lines, choose Bidirectional flight-line gridding. Check Flight-line ID field and exclude control lines before setting line/sample gap limits.
+4. For roughly parallel flight lines, choose **Bidirectional flight-line gridding** under **Interpolation method**. The example uses **Samples [EPSG:3031]**, **Channel** MagRTC and **Flight-line ID field** line_2. Set **Cross-line interpolation** to **Natural cubic spline** and **Working subdivisions per output cell** to **4**. Leave **Remove and restore a planar trend** unchecked and set **blanking distance** to **−1** (twice the line spacing). Use **Exclude control lines** to omit control lines if the survey includes them.
 
    ![4. Grid a survey channel](../images/en-grid-bidirectional.png)
 

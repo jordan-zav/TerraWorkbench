@@ -2391,48 +2391,22 @@
   {
     "asset": "en-grid-bidirectional.png",
     "source_file": "e2e/en-grid-bidirectional.png",
-    "source_sha256": "cbcf2944ccf4d18832360a8f64a470018a085a929705e67054551ac585a87b46",
+    "source_sha256": "82a175d3540996fa6a30a3e2dd8ec51b24969d04f113bb57f1914bbc87e1dbb2",
     "certification": "OK VISUAL; REVISADA INDIVIDUALMENTE",
     "locale": "en",
     "crop_pixels": [
       0,
       0,
       1150,
-      900
+      960
     ],
     "size": [
       1150,
-      900
+      960
     ],
-    "bytes": 30549,
-    "sha256": "2050f9fbe615ccc682a09013bc143c65dd7582827ee15101d50892f3eebd3391",
-    "privacy_redaction": {
-      "date": "2026-11-22",
-      "input_sha256": "24fbd4a5dfb0dc091a06d9d117c6b01a04d4ec920ae641a28cb53c8ab0e8d6b7",
-      "operation": "neutral_rectangle",
-      "rectangle_xyxy": [
-        274,
-        390,
-        1045,
-        410
-      ],
-      "fill_rgb": [
-        239,
-        239,
-        239
-      ],
-      "reason": "Local output GeoTIFF path"
-    },
-    "source_context": "Trilingual tutorial capture",
-    "operations": [
-      {
-        "operation": "lossless_png_optimization",
-        "previous_bytes": 48919,
-        "previous_sha256": "db4f09318c7bea41ad9fb5fb08b3e963b546eb71787fd98fae366a83008513fd",
-        "bytes": 30549,
-        "sha256": "2050f9fbe615ccc682a09013bc143c65dd7582827ee15101d50892f3eebd3391"
-      }
-    ]
+    "bytes": 76393,
+    "sha256": "82a175d3540996fa6a30a3e2dd8ec51b24969d04f113bb57f1914bbc87e1dbb2",
+    "source_context": "QGIS 3.44.12 offscreen ChannelGriddingDialog; TerraWorkbench 1.5.0; synthetic samples"
   },
   {
     "asset": "en-grid-curvature.png",
@@ -3447,48 +3421,22 @@
   {
     "asset": "es-grid-bidirectional.png",
     "source_file": "e2e/es-grid-bidirectional.png",
-    "source_sha256": "d7fc7ca5d9e35bc9e4e107c1370af771492c91d60bf442f835720a6df80df0c6",
+    "source_sha256": "fb0cb769b75f6b9f9e84922a28f666aa010e8ae38ebe56f53d10ee5b26ba0d48",
     "certification": "OK VISUAL; REVISADA INDIVIDUALMENTE",
     "locale": "es",
     "crop_pixels": [
       0,
       0,
       1150,
-      900
+      960
     ],
     "size": [
       1150,
-      900
+      960
     ],
-    "bytes": 32591,
-    "sha256": "7fa405025b454504eb8173f15bb298d9e5741439160270bac1a3fa12cb94131b",
-    "privacy_redaction": {
-      "date": "2026-11-22",
-      "input_sha256": "d416e36894e522ca4dad1578b7fcfea55eb0edac47cb0a36775a31b9a617bdab",
-      "operation": "neutral_rectangle",
-      "rectangle_xyxy": [
-        274,
-        431,
-        1045,
-        451
-      ],
-      "fill_rgb": [
-        239,
-        239,
-        239
-      ],
-      "reason": "Local output GeoTIFF path"
-    },
-    "source_context": "Trilingual tutorial capture",
-    "operations": [
-      {
-        "operation": "lossless_png_optimization",
-        "previous_bytes": 52284,
-        "previous_sha256": "6ce7d5dc9808c41e4ff1f2f3e70d2050d9bf78197d223362713f2e0d362aa257",
-        "bytes": 32591,
-        "sha256": "7fa405025b454504eb8173f15bb298d9e5741439160270bac1a3fa12cb94131b"
-      }
-    ]
+    "bytes": 83015,
+    "sha256": "fb0cb769b75f6b9f9e84922a28f666aa010e8ae38ebe56f53d10ee5b26ba0d48",
+    "source_context": "QGIS 3.44.12 offscreen ChannelGriddingDialog; TerraWorkbench 1.5.0; synthetic samples"
   },
   {
     "asset": "es-grid-curvature.png",
@@ -6258,48 +6206,22 @@
   {
     "asset": "pt-grid-bidirectional.png",
     "source_file": "e2e/pt-grid-bidirectional.png",
-    "source_sha256": "cc27f54b9060c0c6141bcc0b4285cce912ffd4d6c0b58892c793d680c929509a",
+    "source_sha256": "64597a6821a6769c66e8de5ac04e5bc9f2eb1599e781b8ae40c1c7a398ff200d",
     "certification": "OK VISUAL; REVISADA INDIVIDUALMENTE",
     "locale": "pt",
     "crop_pixels": [
       0,
       0,
       1150,
-      900
+      960
     ],
     "size": [
       1150,
-      900
+      960
     ],
-    "bytes": 32407,
-    "sha256": "5cbbe2b3a77d7ec395c9c3652759416f9e44c958013fa10ce11a5a1cc93b7c4c",
-    "privacy_redaction": {
-      "date": "2026-11-22",
-      "input_sha256": "658ce9fe9f4ddef19c5bc067bc13080b7a0828107ce496fd01ce99ef3e306065",
-      "operation": "neutral_rectangle",
-      "rectangle_xyxy": [
-        274,
-        431,
-        1045,
-        451
-      ],
-      "fill_rgb": [
-        239,
-        239,
-        239
-      ],
-      "reason": "Local output GeoTIFF path"
-    },
-    "source_context": "Trilingual tutorial capture",
-    "operations": [
-      {
-        "operation": "lossless_png_optimization",
-        "previous_bytes": 52101,
-        "previous_sha256": "8920c68fdf79c15159661741f1ebce2aac9c9de69f50b5288752ac2338c951c1",
-        "bytes": 32407,
-        "sha256": "5cbbe2b3a77d7ec395c9c3652759416f9e44c958013fa10ce11a5a1cc93b7c4c"
-      }
-    ]
+    "bytes": 83116,
+    "sha256": "64597a6821a6769c66e8de5ac04e5bc9f2eb1599e781b8ae40c1c7a398ff200d",
+    "source_context": "QGIS 3.44.12 offscreen ChannelGriddingDialog; TerraWorkbench 1.5.0; synthetic samples"
   },
   {
     "asset": "pt-grid-curvature.png",

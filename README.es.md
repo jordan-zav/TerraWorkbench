@@ -293,7 +293,7 @@ Consulta el [capítulo de instalación](docs/manuals/es/02_instalacion.md) para 
 2. Abre **Flujo de trabajo TerraWorkbench**, agrega una derivada magnética como DX, ejecútala y revisa el ráster; guarda la receta JSON si lo necesitas.
 3. Abre **Ráster → TerraWorkbench → Bases de levantamientos…**, crea un espacio de trabajo en una carpeta nueva vacía e importa <code>sample_data/synthetic/synthetic_survey_points.csv</code> mediante el asistente de revisión. Confirma canales, unidades y CRS explícitamente.
 
-Los ejemplos incluidos son datos sintéticos educativos pequeños en EPSG:32718, bajo CC0-1.0; no son observaciones de campo ni evidencia geológica. La [captura existente del Flujo de trabajo TerraWorkbench](docs/assets/filter-stack.png) ilustra la interfaz. Los originales locales de terceros siguen excluidos de los paquetes salvo que se acrediten derechos de redistribución.
+Los ejemplos incluidos son datos sintéticos educativos pequeños en EPSG:32718, bajo CC0-1.0; no son observaciones de campo ni evidencia geológica. La [captura del panel TerraWorkbench Workflow](docs/assets/filter-stack.png) ilustra la interfaz. Los originales locales de terceros siguen excluidos de los paquetes salvo que se acrediten derechos de redistribución.
 
 ### Python
 
@@ -330,7 +330,7 @@ Los requisitos y límites científicos permanecen en los desplegables de procesa
 
 ## Cómo citar
 
-Usa [CITATION.cff](CITATION.cff) para citar el software y registra la revisión exacta utilizada. DOI archivístico del software para todas las versiones: [10.5281/zenodo.24119093](https://doi.org/10.5281/zenodo.24119093); cada versión tiene además su DOI propio en Zenodo (1.0.0: [10.5281/zenodo.24119094](https://doi.org/10.5281/zenodo.24119094)). El archivo deja como comentarios los identificadores aún sin asignar, como el ORCID.
+Usa [CITATION.cff](CITATION.cff) para citar el software y registra la revisión exacta utilizada. DOI archivístico del software para todas las versiones: [10.5281/zenodo.24119093](https://doi.org/10.5281/zenodo.24119093). DOI por versión: 1.5.0 ([10.5281/zenodo.25316016](https://doi.org/10.5281/zenodo.25316016)) y 1.0.0 ([10.5281/zenodo.24119094](https://doi.org/10.5281/zenodo.24119094)). El archivo deja como comentarios los identificadores aún sin asignar, como el ORCID.
 
 ## Contribuir
 
@@ -350,7 +350,7 @@ TerraWorkbench usa [GPL-3.0-or-later](LICENSE). Las bibliotecas de terceros cons
 
 Las [notas de la versión 1.5.0](docs/releases/es/1.5.0.md) describen los cambios. El [catálogo de complementos de QGIS](https://plugins.qgis.org/plugins/TerraWorkbench/) indica las versiones aprobadas para instalar desde QGIS.
 
-El [DOI de la versión 1.2.0](https://doi.org/10.5281/zenodo.24729233) forma parte del historial de versiones. [CITATION.cff](CITATION.cff) conserva el DOI de concepto.
+La versión 1.5.0 está archivada con el DOI [10.5281/zenodo.25316016](https://doi.org/10.5281/zenodo.25316016). El DOI de concepto [10.5281/zenodo.24119093](https://doi.org/10.5281/zenodo.24119093) abarca todas las versiones. El [DOI de la versión 1.2.0](https://doi.org/10.5281/zenodo.24729233) forma parte del historial de versiones.
 
 Los métodos experimentales conservan sus límites. Las pruebas y capturas no certifican recuperación geológica. Sigue siendo necesaria la revisión científica independiente de las novedades.
 

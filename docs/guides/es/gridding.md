@@ -18,7 +18,7 @@ Partir de observaciones revisadas en un CRS proyectado en metros. Los pasos 2–
 
    ![3. Crear una grilla de un canal](../images/es-grid-curvature.png)
 
-4. Con líneas aproximadamente paralelas, elegir Interpolación bidireccional de líneas de vuelo. Comprobar Campo identificador de línea de vuelo y excluir controles antes de fijar límites de huecos.
+4. Con líneas aproximadamente paralelas, elige **Interpolación bidireccional de líneas de vuelo** en **Método de interpolación**. El ejemplo usa **Samples [EPSG:3031]**, **Canal** MagRTC y **Campo identificador de línea de vuelo** line_2. En **Interpolación entre líneas** elige **Spline cúbico natural** y fija **Subdivisiones de trabajo por celda de salida** en **4**. Deja **Retirar y reponer una tendencia plana** desmarcado y fija la **distancia de enmascarado** en **−1** (dos veces el espaciado). Usa **Excluir líneas de control** si el levantamiento las incluye.
 
    ![4. Crear una grilla de un canal](../images/es-grid-bidirectional.png)
 

@@ -289,7 +289,7 @@ See the [installation chapter](docs/manuals/en/02_installation.md) for the Windo
 2. Open **TerraWorkbench Workflow**, add a magnetic derivative such as DX, run it and inspect the raster; save the JSON recipe if needed.
 3. Open **Raster → TerraWorkbench → Survey databases…**, create a workspace in a new empty folder and import <code>sample_data/synthetic/synthetic_survey_points.csv</code> through the review wizard. Confirm channels, units and CRS explicitly.
 
-The included examples are small synthetic educational data in EPSG:32718, under CC0-1.0; they are not field observations or geological evidence. The existing [TerraWorkbench Workflow screenshot](docs/assets/filter-stack.png) illustrates the interface. Original local third-party survey files remain excluded from release packages unless redistribution rights are established.
+The included examples are small synthetic educational data in EPSG:32718, under CC0-1.0; they are not field observations or geological evidence. The [TerraWorkbench Workflow screenshot](docs/assets/filter-stack.png) illustrates the interface. Original local third-party survey files remain excluded from release packages unless redistribution rights are established.
 
 ### Python
 
@@ -326,7 +326,7 @@ Filter prerequisites and scientific limits remain in the expandable processing s
 
 ## How to cite
 
-Use [CITATION.cff](CITATION.cff) for the software citation and record the exact source revision used. Archival software DOI for all versions: [10.5281/zenodo.24119093](https://doi.org/10.5281/zenodo.24119093); each release also has its own version DOI on Zenodo (1.0.0: [10.5281/zenodo.24119094](https://doi.org/10.5281/zenodo.24119094)). The citation file leaves still-unassigned identifiers, such as ORCID, as comments.
+Use [CITATION.cff](CITATION.cff) for the software citation and record the exact source revision used. Archival software DOI for all versions: [10.5281/zenodo.24119093](https://doi.org/10.5281/zenodo.24119093). DOI by version: 1.5.0 ([10.5281/zenodo.25316016](https://doi.org/10.5281/zenodo.25316016)) and 1.0.0 ([10.5281/zenodo.24119094](https://doi.org/10.5281/zenodo.24119094)). The citation file leaves still-unassigned identifiers, such as ORCID, as comments.
 
 ## Contributing
 
@@ -346,7 +346,7 @@ Mark Jessell's QGIS plugins [GRD_Loader](https://github.com/Loop3D/grd_loader) (
 
 The [1.5.0 release notes](docs/releases/en/1.5.0.md) describe the changes. The [QGIS plugin catalogue](https://plugins.qgis.org/plugins/TerraWorkbench/) lists the versions approved for installation through QGIS.
 
-The [1.2.0 version DOI](https://doi.org/10.5281/zenodo.24729233) remains part of the release history. [CITATION.cff](CITATION.cff) keeps the concept DOI.
+The archived 1.5.0 release has DOI [10.5281/zenodo.25316016](https://doi.org/10.5281/zenodo.25316016). The concept DOI [10.5281/zenodo.24119093](https://doi.org/10.5281/zenodo.24119093) covers all versions. The [1.2.0 version DOI](https://doi.org/10.5281/zenodo.24729233) remains part of the release history.
 
 Experimental methods retain their documented limits. Software tests and screenshots do not certify geological recovery. Independent scientific review of the new workflows remains necessary.
 

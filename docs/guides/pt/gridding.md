@@ -18,7 +18,7 @@ Partir de observações revisadas em um SRC projetado em metros. As etapas 2–4
 
    ![3. Criar uma grade de um canal](../images/pt-grid-curvature.png)
 
-4. Com linhas aproximadamente paralelas, escolher Interpolação bidirecional de linhas de voo. Conferir Campo identificador de linha de voo e excluir controles antes de definir os limites de lacunas.
+4. Com linhas aproximadamente paralelas, escolha **Interpolação bidirecional de linhas de voo** em **Método de interpolação**. O exemplo usa **Samples [EPSG:3031]**, **Canal** MagRTC e **Campo identificador de linha de voo** line_2. Em **Interpolação entre linhas**, escolha **Spline cúbica natural** e defina **Subdivisões de trabalho por célula de saída** como **4**. Deixe **Remover e repor uma tendência planar** desmarcado e defina a **distância de mascaramento** como **−1** (duas vezes o espaçamento). Use **Excluir linhas de controle** se o levantamento as incluir.
 
    ![4. Criar uma grade de um canal](../images/pt-grid-bidirectional.png)
 
