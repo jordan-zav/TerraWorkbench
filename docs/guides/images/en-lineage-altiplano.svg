@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1336" height="519" viewBox="0 0 1336 519">
+<rect width="1336" height="519" rx="12" fill="#f8fbfd"/>
+<g font-family="Arial" fill="#17394c">
+<text x="32" y="38" font-size="26" font-weight="bold">Altiplano · 0530-004</text>
+<rect x="38" y="75" width="204" height="66" rx="10" fill="#edf4ff" stroke="#577da7" stroke-width="2"/>
+<text x="50" y="94" font-size="13">Database</text>
+<text x="50" y="115" font-size="15" font-weight="bold">Altiplano · 0530-004</text>
+<rect x="302" y="75" width="204" height="70" rx="10" fill="#e9f6ee" stroke="#56836b" stroke-width="2"/>
+<text x="314" y="94" font-size="13">Grid</text>
+<text x="314" y="115" font-size="15" font-weight="bold">Grid flight lines</text>
+<text x="314" y="132" font-size="13">Cell size: 125 m</text>
+<rect x="566" y="75" width="204" height="89" rx="10" fill="#fff3d9" stroke="#9b6c29" stroke-width="2"/>
+<text x="578" y="94" font-size="13">Filter</text>
+<text x="578" y="115" font-size="15" font-weight="bold">Reduction to the</text>
+<text x="578" y="134" font-size="15" font-weight="bold">equator (RTE)</text>
+<text x="578" y="151" font-size="13">Max. gain 100</text>
+<rect x="566" y="181" width="204" height="89" rx="10" fill="#fff3d9" stroke="#9b6c29" stroke-width="2"/>
+<text x="578" y="200" font-size="13">Filter</text>
+<text x="578" y="221" font-size="15" font-weight="bold">First vertical</text>
+<text x="578" y="240" font-size="15" font-weight="bold">derivative (1VD)</text>
+<text x="578" y="257" font-size="13">Order 1</text>
+<rect x="566" y="287" width="204" height="106" rx="10" fill="#fff3d9" stroke="#9b6c29" stroke-width="2"/>
+<text x="578" y="306" font-size="13">Filter</text>
+<text x="578" y="327" font-size="15" font-weight="bold">Reduction to the pole</text>
+<text x="578" y="346" font-size="15" font-weight="bold">(RTP)</text>
+<text x="578" y="363" font-size="13">Comparison discarded</text>
+<text x="578" y="380" font-size="13">Max. gain 8</text>
+<rect x="566" y="410" width="204" height="66" rx="10" fill="#fff3d9" stroke="#9b6c29" stroke-width="2"/>
+<text x="578" y="429" font-size="13">Filter</text>
+<text x="578" y="450" font-size="15" font-weight="bold">Remove planar trend</text>
+<rect x="830" y="75" width="204" height="66" rx="10" fill="#fff3d9" stroke="#9b6c29" stroke-width="2"/>
+<text x="842" y="94" font-size="13">Filter</text>
+<text x="842" y="115" font-size="15" font-weight="bold">FFT edge extension</text>
+<rect x="830" y="158" width="204" height="66" rx="10" fill="#fff3d9" stroke="#9b6c29" stroke-width="2"/>
+<text x="842" y="177" font-size="13">Filter</text>
+<text x="842" y="198" font-size="15" font-weight="bold">FFT edge extension</text>
+<rect x="1094" y="75" width="204" height="70" rx="10" fill="#fff3d9" stroke="#9b6c29" stroke-width="2"/>
+<text x="1106" y="94" font-size="13">Filter</text>
+<text x="1106" y="115" font-size="15" font-weight="bold">Tilt angle</text>
+<text x="1106" y="132" font-size="13">Input: RTE field</text>
+<rect x="1094" y="162" width="204" height="72" rx="10" fill="#fff3d9" stroke="#9b6c29" stroke-width="2"/>
+<text x="1106" y="181" font-size="13">Filter</text>
+<text x="1106" y="202" font-size="15" font-weight="bold">Total gradient</text>
+<text x="1106" y="221" font-size="15" font-weight="bold">amplitude (TGA)</text>
+<rect x="1094" y="251" width="204" height="70" rx="10" fill="#fff3d9" stroke="#9b6c29" stroke-width="2"/>
+<text x="1106" y="270" font-size="13">Filter</text>
+<text x="1106" y="291" font-size="15" font-weight="bold">Tilt angle</text>
+<text x="1106" y="308" font-size="13">Input: residual field</text>
+<path d="M242,108 C272,108 272,110 302,110" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="302,110 295,106 295,114" fill="#31556c"/>
+<path d="M506,89 C536,89 536,119 566,119" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="566,119 559,115 559,123" fill="#31556c"/>
+<path d="M506,103 C536,103 536,225 566,225" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="566,225 559,221 559,229" fill="#31556c"/>
+<path d="M506,117 C536,117 536,340 566,340" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="566,340 559,336 559,344" fill="#31556c"/>
+<path d="M506,131 C536,131 536,443 566,443" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="566,443 559,439 559,447" fill="#31556c"/>
+<path d="M770,443 C800,443 800,191 830,191" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="830,191 823,187 823,195" fill="#31556c"/>
+<path d="M1034,180 C1064,180 1064,198 1094,198" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="1094,198 1087,194 1087,202" fill="#31556c"/>
+<path d="M770,119 C800,119 800,108 830,108" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="830,108 823,104 823,112" fill="#31556c"/>
+<path d="M1034,108 C1064,108 1064,110 1094,110" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="1094,110 1087,106 1087,114" fill="#31556c"/>
+<path d="M1034,202 C1064,202 1064,286 1094,286" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="1094,286 1087,282 1087,290" fill="#31556c"/>
+</g>
+</svg>

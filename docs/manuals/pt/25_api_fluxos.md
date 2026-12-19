@@ -47,6 +47,10 @@ Ver [workflows](../../guides/technical/core_workflows.md), [receita artificial d
 
 ![Editor de grafos do QGIS com o raster magnético sintético vinculado e as etapas de filtragem e fase](../assets/pt/core-workflow-graph.png)
 
+No editor de grafos, abra **Receita JSON** e selecione **Exportar diagrama…**. Escolha SVG ou PNG na janela de salvamento. A exportação usa a receita válida atual, incluindo alterações ainda não salvas. Os números nas setas remetem à lista de portas conectadas. Os cartões mostram a operação e os parâmetros principais.
+
+![Diagrama exportado da receita de filtragem magnética e fase](../assets/pt/core-workflow-recipe-diagram.png)
+
 4. Escolha uma **Pasta de saída** existente e clique em **Executar fluxo**. As entradas vinculadas são gravadas em uma subpasta como **inputs.npz** e **provenance.json**, com hashes SHA-256. No Core, as linhas e colunas do raster crescem para norte e leste, com espaçamentos positivos nessa ordem. As células NoData contam para o limite de entrada e são preservadas como NaN. Operações que exigem grades completas podem rejeitá-las. O filtro e o cálculo de fase exigem um SRC projetado em metros.
 5. Selecione **phase** e depois **phase_symmetry** em **Execução e saídas**. Clique em **Carregar como camada**. O GeoTIFF é adicionado ao projeto com o SRC, a geotransformação e a ordem das linhas originais. A ação informa o motivo quando a etapa selecionada não tem uma saída com forma compatível. **Exportar relatório HTML…** salva o relatório da execução.
 
@@ -172,7 +176,7 @@ Opções de importação usam columns como lista de ColumnSpec: [{"name":"time",
 | grid GRID.json | coordinates, values, cell_size, x_axis, y_axis, options opcional |
 | invert --kind susceptibility/gravity/mvi --input INPUT.npz --recipe RECIPE.json --output PATH | Arrays xyz, observed, standard_deviation; --mesh-ubc opcional |
 | info --operation ID | Metadados e portas da operação |
-| graph ports / inspect-recipe / compile / inspect-run | Consultar portas, converter receitas em grafos, compilar grafos e inspecionar execuções |
+| graph ports / inspect-recipe [--svg PATH --language CODE] / compile / inspect-run | Consultar portas, converter receitas em grafos, compilar grafos e inspecionar execuções |
 | lineage --workspace PATH --database ID [--channel NAME] | Linhagem do banco de dados e de seus canais em JSON |
 | report WORKFLOW_FOLDER --output REPORT.html [--no-figures] | HTML autônomo com grafo navegável, hashes e prévias PNG opcionais |
 | sweep RECIPE.json --step ID --parameter NAME --values LIST --output FOLDER | Uma execução salva por valor com manifesto da varredura |

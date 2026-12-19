@@ -147,3 +147,17 @@ def test_grid_command_with_line_ids_defaults_to_cubic(tmp_path):
     assert result.returncode == 0, result.stderr
     expected = api.BidirectionalGridder(xy, z, line, cross_method="cubic").grid(axes, axes)
     np.testing.assert_allclose(np.asarray(json.loads(result.stdout)["values"], dtype=float), expected)
+
+
+def test_lineage_cli_exports_filtered_svg(tmp_path):
+    store = api.SurveyStore(tmp_path / "workspace", create=True)
+    table = tmp_path / "survey.csv"
+    table.write_text("X,Y,mag\n200,300,42\n", encoding="utf-8")
+    database = store.import_file(table)
+    svg = tmp_path / "lineage.svg"
+    result = call("lineage", "--workspace", store.root, "--database", database,
+                  "--channel", "mag", "--svg", svg, "--language", "pt")
+    assert result.returncode == 0, result.stderr
+    graph = json.loads(result.stdout)
+    assert [node["channel"] for node in graph["nodes"] if node["kind"] == "channel"] == ["mag"]
+    assert svg.read_text(encoding="utf-8") == api.lineage_graph_to_svg(graph, language="pt")

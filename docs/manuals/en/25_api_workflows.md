@@ -47,6 +47,10 @@ See [workflows](../../guides/technical/core_workflows.md), [artificial layer rec
 
 ![QGIS graph editor with the linked synthetic magnetic raster and the filter and phase steps](../assets/en/core-workflow-graph.png)
 
+In the graph editor, open **Recipe JSON** and select **Export diagram…**. Choose SVG or PNG in the save dialog. The export uses the current valid recipe, including unsaved changes. Follow the arrow numbers to the list of connected ports. The cards show the operation and key settings.
+
+![Diagram exported from the magnetic filtering and phase example](../assets/en/core-workflow-recipe-diagram.png)
+
 4. Choose an existing **Output folder** and click **Run workflow**. The linked inputs are saved in a separate subfolder as **inputs.npz** and **provenance.json**, with SHA-256 hashes. For a raster, rows and columns increase northward and eastward in the Core, with positive spacing in that order. NoData cells count toward the input size and stay NaN. Operations that require complete grids can reject them. The filter and phase steps require a projected CRS in metres.
 5. Select **phase**, then **phase_symmetry** in **Execution & Outputs**. Click **Load as layer**. The new GeoTIFF appears in the QGIS project with the source CRS, geotransform and raster row order. The action gives a reason when the selected step has no eligible output shape. **Export HTML report…** saves a report of the recorded run.
 
@@ -172,7 +176,7 @@ Import options use columns as a list of ColumnSpec objects, for example [{"name"
 | grid GRID.json | coordinates, values, cell_size, x_axis, y_axis, optional options |
 | invert --kind susceptibility/gravity/mvi --input INPUT.npz --recipe RECIPE.json --output PATH | xyz, observed, standard_deviation arrays; optional --mesh-ubc |
 | info --operation ID | Operation metadata and ports |
-| graph ports / inspect-recipe / compile / inspect-run | Inspect ports, convert recipes to graphs, compile graphs and inspect saved runs |
+| graph ports / inspect-recipe [--svg PATH --language CODE] / compile / inspect-run | Inspect ports, convert recipes to graphs, compile graphs and inspect saved runs |
 | lineage --workspace PATH --database ID [--channel NAME] | Database and channel lineage as JSON |
 | report WORKFLOW_FOLDER --output REPORT.html [--no-figures] | Self-contained HTML with a linked graph, hashes and optional PNG previews |
 | sweep RECIPE.json --step ID --parameter NAME --values LIST --output FOLDER | One saved run per value with a sweep manifest |

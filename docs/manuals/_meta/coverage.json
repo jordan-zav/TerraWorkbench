@@ -128,6 +128,7 @@
       "survey_processing",
       "survey_grid_pipeline",
       "provenance",
+      "lineage_diagram",
       "equivalent_sources",
       "geostatistics",
       "variable_leveling",

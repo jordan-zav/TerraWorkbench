@@ -4,17 +4,17 @@
 
 Los informes de flujo de trabajo HTML usan rótulos en inglés. La ayuda de la CLI y los títulos predeterminados de perfiles también están en inglés. La opción de idioma de la CLI localiza los rótulos generados en mapas y magnetogramas.
 
-Ejecuta flujos versionados en terminal, servidor o cuaderno con la [distribución TerraWorkbench en PyPI](https://pypi.org/project/terraworkbench/1.5.0/). El paquete se instala como **terraworkbench** y se importa como **terraworkbench_core**.
+Ejecuta flujos versionados en terminal, servidor o cuaderno con la [distribución TerraWorkbench en PyPI](https://pypi.org/project/terraworkbench/1.6.0/). El paquete se instala como **terraworkbench** y se importa como **terraworkbench_core**.
 
 ## 1. Instalar y comprobar los motores
 
-Use una carpeta de trabajo con permiso de escritura y active un entorno Python aislado. Este recorrido usa la rueda de TerraWorkbench 1.5.0. El paquete base requiere Python 3.10 o posterior. La inversión y los lineamientos requieren Python 3.11 o posterior.
+Use una carpeta de trabajo con permiso de escritura y active un entorno Python aislado. Este recorrido usa la rueda de TerraWorkbench 1.6.0. El paquete base requiere Python 3.10 o posterior. La inversión y los lineamientos requieren Python 3.11 o posterior.
 
-    python -m pip install terraworkbench==1.5.0
+    python -m pip install terraworkbench==1.6.0
 
 Instale los extras para el almacén de levantamientos, las coordenadas, la exportación GeoTIFF, la inversión y las figuras.
 
-    python -m pip install "terraworkbench[storage,tables,coordinates,export,inversion,documentation]==1.5.0"
+    python -m pip install "terraworkbench[storage,tables,coordinates,export,inversion,documentation]==1.6.0"
 
 | Extra | Capacidad |
 | --- | --- |
@@ -28,7 +28,7 @@ Instale los extras para el almacén de levantamientos, las coordenadas, la expor
 | **all** | Todos los extras salvo **native-export**, de instalación separada |
 | **export** | Rasterio y Fiona para exportar rásteres y vectores portables |
 
-Ejecute **terraworkbench --version** para confirmar la versión 1.5.0 y **terraworkbench --help** para consultar los comandos. **terraworkbench** sin argumentos muestra los módulos opcionales detectados. **terraworkbench info** devuelve la API y el catálogo de operaciones en JSON.
+Ejecute **terraworkbench --version** para confirmar la versión 1.6.0 y **terraworkbench --help** para consultar los comandos. **terraworkbench** sin argumentos muestra los módulos opcionales detectados. **terraworkbench info** devuelve la API y el catálogo de operaciones en JSON.
 
 ## 2. Importar un CSV a una carpeta de trabajo versionada
 
@@ -165,7 +165,7 @@ Consulta el ajuste en **run.json** y los valores observados, predichos y residuo
 
 ## 5. Leer el historial portable, repetir RGBA y anexar un día desde Python
 
-Ejecuta el bloque en la misma carpeta con Core 1.5.0. Lee los metadatos del GeoTIFF con Rasterio, recupera la receta conectada, ejecuta **run_survey_job** con las mismas versiones y comprueba la igualdad de píxeles en las cuatro bandas. Anexa el nuevo día después de repetir la receta. El CSV diario incluye todos los canales originales. Aquí **allow_missing_channels=True** deja nulos los canales derivados en las nuevas filas. **append_file** valida el esquema existente y devuelve el conteo de filas añadidas y las nuevas versiones. Guarda otra receta con las versiones nuevas para usar las observaciones anexadas.
+Ejecuta el bloque en la misma carpeta con Core 1.6.0. Lee los metadatos del GeoTIFF con Rasterio, recupera la receta conectada, ejecuta **run_survey_job** con las mismas versiones y comprueba la igualdad de píxeles en las cuatro bandas. Anexa el nuevo día después de repetir la receta. El CSV diario incluye todos los canales originales. Aquí **allow_missing_channels=True** deja nulos los canales derivados en las nuevas filas. **append_file** valida el esquema existente y devuelve el conteo de filas añadidas y las nuevas versiones. Guarda otra receta con las versiones nuevas para usar las observaciones anexadas.
 
     import json
     from pathlib import Path
@@ -225,10 +225,20 @@ Descarga la [receta de la capa gravimétrica](../../../sample_data/workflows/gra
 
 **inspect-recipe** devuelve los nodos, las aristas y el orden de ejecución. Una arista de resultado indica la clave del paso anterior y el parámetro que la consume. **compile** valida las conexiones y guarda una receta nueva en orden de dependencias. **run** crea una subcarpeta única dentro de la carpeta de salida existente. Sustituye **WORKFLOW_FOLDER** por la carpeta exacta devuelta por run. **inspect-run** muestra el estado de los pasos, los hashes de los manifiestos y las dimensiones de las matrices resultantes.
 
+Añade **--svg** para guardar un diagrama de la receta y conservar el grafo JSON en la salida estándar. Elige el idioma con **--language**. El diagrama muestra los parámetros principales y los puertos conectados sin ejecutar la receta.
+
+    terraworkbench graph inspect-recipe magnetic_raster_phase.json --svg phase.svg --language es
+
+En Python, **api.recipe_to_workflow_svg(plan, language='es')** devuelve el texto SVG. Usa **parameter_labels** para pasar las etiquetas visibles por nombre de parámetro de la receta.
+
 Para el linaje, sustituye **DATABASE_ID** por el ID de **import-result.json** del paso 2. El primer comando muestra el historial de esa base de datos. El segundo conserva los antecedentes y descendientes del canal bouguer. Omite el filtro para ver los demás canales y ramas.
 
     terraworkbench lineage --workspace workspace --database DATABASE_ID
     terraworkbench lineage --workspace workspace --database DATABASE_ID --channel bouguer
+
+También se puede guardar el diagrama SVG del linaje filtrado. La salida de la consola sigue siendo JSON.
+
+    terraworkbench lineage --workspace workspace --database DATABASE_ID --channel bouguer --svg lineage.svg --language es
 
 Las mismas llamadas de API sirven en un cuaderno o script. El ejemplo usa la receta de la capa gravimétrica y la carpeta de trabajo del paso 2. El DAG describe el cálculo previsto. El linaje sigue las versiones de canales, los pasos ejecutados y los productos registrados.
 
@@ -250,6 +260,13 @@ Las mismas llamadas de API sirven en un cuaderno o script. El ejemplo usa la rec
     store = api.SurveyStore("workspace")
     lineage = api.build_workspace_lineage_graph(store, catalogue_id)
     print(api.filter_workspace_lineage_graph(lineage, "bouguer")["edges"])
+
+También se puede guardar el SVG desde Python.
+
+    from pathlib import Path
+
+    filtered = api.filter_workspace_lineage_graph(lineage, "bouguer")
+    Path("lineage.svg").write_text(api.lineage_graph_to_svg(filtered, language="es"), encoding="utf-8")
 
 ### Generar informes y barrer un parámetro
 

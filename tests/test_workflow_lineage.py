@@ -116,7 +116,7 @@ def test_portable_filter_stack_extends_only_a_registered_branch(workspace):
     assert "product:other" not in nodes
 
 
-def test_qgis_lineage_canvas_and_channel_glide(workspace, monkeypatch):
+def test_qgis_lineage_canvas_and_channel_glide(workspace, monkeypatch, tmp_path):
     monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
     pytest.importorskip("qgis.core")
     from test_core_workflow_graph_ui import graph_ui, qt_enum, language, set_language
@@ -125,6 +125,7 @@ def test_qgis_lineage_canvas_and_channel_glide(workspace, monkeypatch):
     from qgis.PyQt import sip
     from qgis.PyQt.QtCore import QPointF, QRectF, Qt
     from qgis.PyQt.QtGui import QImage, QPainter
+    from qgis.PyQt.QtWidgets import QFileDialog, QPushButton
 
     store, database = workspace
     graph = provenance.build_workspace_lineage_graph(store, database)
@@ -168,6 +169,22 @@ def test_qgis_lineage_canvas_and_channel_glide(workspace, monkeypatch):
                 window.channels.setCurrentIndex(window.channels.findData(channel))
                 filtered = provenance.filter_workspace_lineage_graph(graph, channel)
                 assert set(window.cards) == {node["id"] for node in filtered["nodes"]}
+                svg = tmp_path / f"{locale}.svg"
+                png = tmp_path / f"{locale}.png"
+                for path in (svg, png):
+                    monkeypatch.setattr(QFileDialog, "getSaveFileName",
+                                        lambda *_, result=path: (str(result), ""))
+                    button = next(button for button in window.findChildren(QPushButton)
+                                  if button.text() in {"Export diagram…", "Exportar diagrama…"})
+                    button.click()
+                from terraworkbench_core import api
+                from TerraWorkbench.ui.survey_job_dialog import LABELS as job_labels
+                from TerraWorkbench.ui.i18n import text
+                labels = {key: text(*value) for key, value in job_labels.items()}
+                labels.update({f"kind:{key}": value for key, value in window.labels.items()})
+                assert svg.read_text(encoding="utf-8") == api.lineage_graph_to_svg(
+                    filtered, language=locale, labels=labels)
+                assert not QImage(str(png)).isNull()
                 card = window.cards[key]
                 assert view._layout_animation.isActive()
                 assert card.pos() == start

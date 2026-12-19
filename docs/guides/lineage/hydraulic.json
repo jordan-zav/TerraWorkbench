@@ -1,0 +1,176 @@
+{
+  "root": "0",
+  "nodes": [
+    {
+      "id": "0",
+      "title": "Hydraulic",
+      "kind": "database",
+      "parameters": {}
+    },
+    {
+      "id": "1",
+      "title": "rad qc",
+      "kind": "job",
+      "parameters": {}
+    },
+    {
+      "id": "2",
+      "title": "rad live",
+      "kind": "job",
+      "parameters": {}
+    },
+    {
+      "id": "3",
+      "title": "rad background",
+      "kind": "job",
+      "parameters": {
+        "gap_seconds": 2
+      }
+    },
+    {
+      "id": "4",
+      "title": "rad radon",
+      "kind": "job",
+      "parameters": {
+        "mode": "channel"
+      }
+    },
+    {
+      "id": "5",
+      "title": "rad stripping",
+      "kind": "job",
+      "parameters": {
+        "alpha": 0.224,
+        "beta": 0.375,
+        "gamma": 0.714
+      }
+    },
+    {
+      "id": "6",
+      "title": "rad height",
+      "kind": "job",
+      "parameters": {
+        "reference_m": 110
+      }
+    },
+    {
+      "id": "7",
+      "title": "rad concentration",
+      "kind": "job",
+      "parameters": {}
+    },
+    {
+      "id": "8",
+      "title": "rad ratios point",
+      "kind": "job",
+      "parameters": {
+        "mode": "point"
+      }
+    },
+    {
+      "id": "9",
+      "title": "rad ratios accumulated",
+      "kind": "job",
+      "parameters": {
+        "mode": "accumulated",
+        "radius": 20,
+        "gap_seconds": 2
+      }
+    },
+    {
+      "id": "10",
+      "title": "level k",
+      "kind": "job",
+      "parameters": {}
+    },
+    {
+      "id": "11",
+      "title": "level u",
+      "kind": "job",
+      "parameters": {}
+    },
+    {
+      "id": "12",
+      "title": "level th",
+      "kind": "job",
+      "parameters": {}
+    },
+    {
+      "id": "13",
+      "title": "radioelement ternary rgb",
+      "kind": "grid",
+      "parameters": {
+        "crs": "EPSG:26910",
+        "cell_size": 125,
+        "method": "minimum_curvature",
+        "blanking_distance": 375,
+        "pre_grid_smooth": "hann",
+        "smooth_samples": 5,
+        "ternary_stretch": "percentile"
+      },
+      "subtitle": "minimum curvature"
+    }
+  ],
+  "edges": [
+    {
+      "source": "0",
+      "target": "1"
+    },
+    {
+      "source": "1",
+      "target": "2"
+    },
+    {
+      "source": "2",
+      "target": "3"
+    },
+    {
+      "source": "3",
+      "target": "4"
+    },
+    {
+      "source": "4",
+      "target": "5"
+    },
+    {
+      "source": "5",
+      "target": "6"
+    },
+    {
+      "source": "6",
+      "target": "7"
+    },
+    {
+      "source": "7",
+      "target": "8"
+    },
+    {
+      "source": "7",
+      "target": "9"
+    },
+    {
+      "source": "7",
+      "target": "10"
+    },
+    {
+      "source": "7",
+      "target": "11"
+    },
+    {
+      "source": "7",
+      "target": "12"
+    },
+    {
+      "source": "10",
+      "target": "13"
+    },
+    {
+      "source": "11",
+      "target": "13"
+    },
+    {
+      "source": "12",
+      "target": "13"
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "root": "0",
+  "nodes": [
+    {
+      "id": "0",
+      "title": "Carson Sink · CG-5",
+      "kind": "database",
+      "parameters": {}
+    },
+    {
+      "id": "1",
+      "title": "gravity record",
+      "kind": "job",
+      "parameters": {
+        "crs": "EPSG:26911",
+        "drift_mode": "network",
+        "tide_mode": "longman",
+        "tide_factor": 1.16
+      },
+      "subtitle": "Longman 1959"
+    },
+    {
+      "id": "2",
+      "title": "gravity normal",
+      "kind": "job",
+      "parameters": {
+        "crs": "EPSG:26911"
+      }
+    },
+    {
+      "id": "3",
+      "title": "gravity free air",
+      "kind": "job",
+      "parameters": {
+        "height_reference": "MSL",
+        "vertical_gradient": 0.3086
+      }
+    },
+    {
+      "id": "4",
+      "title": "gravity complete",
+      "kind": "job",
+      "parameters": {
+        "crs": "EPSG:26911",
+        "height_reference": "MSL",
+        "density": 2670,
+        "terrain_mode": "station_relative",
+        "dem_height_tolerance": 37,
+        "minimum_clearance": 0.1
+      },
+      "subtitle": "carson terrain"
+    },
+    {
+      "id": "5",
+      "title": "carson grid",
+      "kind": "grid",
+      "parameters": {
+        "crs": "EPSG:26911",
+        "method": "minimum_curvature",
+        "cell_size": 500,
+        "blanking_distance": 3000,
+        "convex_hull": true,
+        "max_iterations": 200
+      },
+      "subtitle": "minimum curvature"
+    },
+    {
+      "id": "6",
+      "title": "first vertical derivative",
+      "kind": "filter",
+      "parameters": {
+        "ORDER": 1
+      }
+    },
+    {
+      "id": "7",
+      "title": "airy isostatic anomaly",
+      "kind": "filter",
+      "parameters": {
+        "reference_depth": 25000,
+        "density_crust": 2670,
+        "density_mantle": 3070,
+        "block_size": 1,
+        "regional_cell_m": 1200
+      },
+      "subtitle": "carson airy regional"
+    }
+  ],
+  "edges": [
+    {
+      "source": "0",
+      "target": "1"
+    },
+    {
+      "source": "0",
+      "target": "2"
+    },
+    {
+      "source": "1",
+      "target": "3"
+    },
+    {
+      "source": "2",
+      "target": "3"
+    },
+    {
+      "source": "3",
+      "target": "4"
+    },
+    {
+      "source": "4",
+      "target": "5"
+    },
+    {
+      "source": "5",
+      "target": "6"
+    },
+    {
+      "source": "5",
+      "target": "7"
+    }
+  ]
+}

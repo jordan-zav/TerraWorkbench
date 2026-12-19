@@ -1,5 +1,7 @@
 # Carson Sink CG-5 · gravimetría terrestre e inversión 3D de densidad
 
+![Linaje de Carson Sink desde las ocupaciones CG-5 hasta la grilla de Bouguer completa, 1VD y residual Airy](../images/es-lineage-carson.svg)
+
 [English](../en/carson_sink_gravity.md) · [Português](../pt/carson_sink_gravity.md) · [Índice de guías](README.md)
 
 ## Descarga los datos y empieza

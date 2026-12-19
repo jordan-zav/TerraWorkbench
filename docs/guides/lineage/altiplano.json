@@ -1,0 +1,170 @@
+{
+  "root": "0",
+  "nodes": [
+    {
+      "id": "0",
+      "title": "Altiplano · 0530-004",
+      "kind": "database",
+      "parameters": {}
+    },
+    {
+      "id": "1",
+      "title": "grid survey points",
+      "kind": "grid",
+      "parameters": {
+        "METHOD": 6,
+        "CELL_SIZE": 125,
+        "TARGET_CRS": "EPSG:32719",
+        "CROSS_METHOD": 3,
+        "WORKING_FACTOR": 4
+      }
+    },
+    {
+      "id": "2",
+      "title": "reduction to equator",
+      "kind": "filter",
+      "parameters": {
+        "DECLINATION": -2.1,
+        "FFT_DETREND_ORDER": 1,
+        "FFT_PADDING_PERCENT": 75.0,
+        "FFT_RESTORE_TREND": 0,
+        "FFT_TAPER_PERCENT": 100.0,
+        "INCLINATION": -7.96,
+        "MAX_GAIN": 100.0
+      }
+    },
+    {
+      "id": "4",
+      "title": "fft derivative upward",
+      "kind": "filter",
+      "parameters": {
+        "FFT_DETREND_ORDER": 1,
+        "FFT_PADDING_PERCENT": 75,
+        "FFT_RESTORE_TREND": 0,
+        "FFT_TAPER_PERCENT": 100,
+        "ORDER": 1
+      }
+    },
+    {
+      "id": "5",
+      "title": "reduction to pole igrf",
+      "kind": "filter",
+      "parameters": {
+        "DECLINATION": -2.1,
+        "FFT_DETREND_ORDER": 1,
+        "FFT_PADDING_PERCENT": 75.0,
+        "FFT_RESTORE_TREND": 0,
+        "FFT_TAPER_PERCENT": 100.0,
+        "INCLINATION": -7.96,
+        "MAX_GAIN": 8.0
+      },
+      "subtitle": "rtp discarded"
+    },
+    {
+      "id": "6",
+      "title": "remove planar trend",
+      "kind": "filter",
+      "parameters": {
+        "degree": 1
+      }
+    },
+    {
+      "id": "7",
+      "title": "prepare fft grid",
+      "kind": "filter",
+      "parameters": {
+        "padding_percent": 75,
+        "taper_m": 6000
+      }
+    },
+    {
+      "id": "8",
+      "title": "total gradient amplitude",
+      "kind": "filter",
+      "parameters": {
+        "FFT_DETREND_ORDER": 1,
+        "FFT_PADDING_PERCENT": 25.0,
+        "FFT_TAPER_PERCENT": 100.0
+      }
+    },
+    {
+      "id": "9",
+      "title": "prepare fft grid",
+      "kind": "filter",
+      "parameters": {
+        "padding_percent": 75,
+        "taper_m": 6000
+      }
+    },
+    {
+      "id": "10",
+      "title": "tilt",
+      "kind": "filter",
+      "parameters": {
+        "FFT_DETREND_ORDER": 1,
+        "FFT_PADDING_PERCENT": 25.0,
+        "FFT_TAPER_PERCENT": 100.0,
+        "HORIZONTAL_METHOD": 2,
+        "LOWPASS": 0.0,
+        "VERTICAL_POSITIVE": 1
+      },
+      "subtitle": "tilt rte"
+    },
+    {
+      "id": "11",
+      "title": "tilt",
+      "kind": "filter",
+      "parameters": {
+        "FFT_DETREND_ORDER": 1,
+        "FFT_PADDING_PERCENT": 25.0,
+        "FFT_TAPER_PERCENT": 100.0,
+        "HORIZONTAL_METHOD": 2,
+        "LOWPASS": 0.0,
+        "VERTICAL_POSITIVE": 1
+      },
+      "subtitle": "tilt residual"
+    }
+  ],
+  "edges": [
+    {
+      "source": "0",
+      "target": "1"
+    },
+    {
+      "source": "1",
+      "target": "2"
+    },
+    {
+      "source": "1",
+      "target": "4"
+    },
+    {
+      "source": "1",
+      "target": "5"
+    },
+    {
+      "source": "1",
+      "target": "6"
+    },
+    {
+      "source": "6",
+      "target": "7"
+    },
+    {
+      "source": "7",
+      "target": "8"
+    },
+    {
+      "source": "2",
+      "target": "9"
+    },
+    {
+      "source": "9",
+      "target": "10"
+    },
+    {
+      "source": "7",
+      "target": "11"
+    }
+  ]
+}

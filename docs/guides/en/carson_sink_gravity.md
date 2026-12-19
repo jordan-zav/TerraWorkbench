@@ -1,5 +1,7 @@
 # Carson Sink CG-5 · ground gravity and 3D density inversion
 
+![Carson Sink lineage from CG-5 occupations to the complete Bouguer grid, 1VD, and Airy residual](../images/en-lineage-carson.svg)
+
 [Español](../es/carson_sink_gravity.md) · [Português](../pt/carson_sink_gravity.md) · [Guide index](README.md)
 
 ## Download the data and start

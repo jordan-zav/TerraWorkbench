@@ -153,6 +153,7 @@ PLUGIN_FILES = (
     "ui/host_errors.py",
     "ui/quantities.py",
     "terraworkbench_core/api.py",
+    "terraworkbench_core/lineage_diagram.py",
     "terraworkbench_core/api.pyi",
     "terraworkbench_core/workflow_graph.py",
     "terraworkbench_core/workflow_report.py",
@@ -321,6 +322,11 @@ RUNTIME_DOC_FILES = (
     "docs/manuals/_meta/coverage.json",
     "docs/path_migrations.json",
     "docs/published_paths_v1.3.1.json",
+    *(
+        f"docs/guides/images/{locale}-lineage-{tutorial}.svg"
+        for locale in ("en", "es", "pt")
+        for tutorial in ("kemess", "altiplano", "hydraulic", "carson")
+    ),
     *(
         f"docs/guides/images/{locale}-workflow-{method}.svg"
         for locale in ("en", "es", "pt")

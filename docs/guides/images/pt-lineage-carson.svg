@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="808" height="547" viewBox="0 0 808 547">
+<rect width="808" height="547" rx="12" fill="#f8fbfd"/>
+<g font-family="Arial" fill="#17394c">
+<text x="32" y="38" font-size="26" font-weight="bold">Carson Sink · CG-5</text>
+<text x="32" y="67" font-size="15">Os links numerados continuam no mesmo número.</text>
+<rect x="38" y="94" width="204" height="66" rx="10" fill="#edf4ff" stroke="#577da7" stroke-width="2"/>
+<text x="50" y="113" font-size="13">Banco de dados</text>
+<text x="50" y="134" font-size="15" font-weight="bold">Carson Sink · CG-5</text>
+<rect x="302" y="94" width="204" height="89" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="314" y="113" font-size="13">Processamento</text>
+<text x="314" y="134" font-size="15" font-weight="bold">Maré e deriva</text>
+<text x="314" y="153" font-size="15" font-weight="bold">multibase</text>
+<text x="314" y="170" font-size="13">Longman 1959</text>
+<rect x="302" y="200" width="204" height="66" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="314" y="219" font-size="13">Processamento</text>
+<text x="314" y="240" font-size="15" font-weight="bold">Gravidade normal GRS80</text>
+<rect x="566" y="94" width="204" height="66" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="578" y="113" font-size="13">Processamento</text>
+<text x="578" y="134" font-size="15" font-weight="bold">Anomalia de ar livre</text>
+<rect x="38" y="309" width="204" height="70" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="50" y="328" font-size="13">Processamento</text>
+<text x="50" y="349" font-size="15" font-weight="bold">Bouguer completa</text>
+<text x="50" y="366" font-size="13">TC_Omega · MDE de 400 m</text>
+<rect x="302" y="309" width="204" height="87" rx="10" fill="#e9f6ee" stroke="#56836b" stroke-width="2"/>
+<text x="314" y="328" font-size="13">Grade</text>
+<text x="314" y="349" font-size="15" font-weight="bold">Grade CBA</text>
+<text x="314" y="366" font-size="13">Mínima curvatura</text>
+<text x="314" y="383" font-size="13">Célula: 500 m</text>
+<rect x="566" y="309" width="204" height="89" rx="10" fill="#fff3d9" stroke="#9b6c29" stroke-width="2"/>
+<text x="578" y="328" font-size="13">Filtro</text>
+<text x="578" y="349" font-size="15" font-weight="bold">Primeira derivada</text>
+<text x="578" y="368" font-size="15" font-weight="bold">vertical (1VD)</text>
+<text x="578" y="385" font-size="13">Ordem 1</text>
+<rect x="566" y="415" width="204" height="89" rx="10" fill="#fff3d9" stroke="#9b6c29" stroke-width="2"/>
+<text x="578" y="434" font-size="13">Filtro</text>
+<text x="578" y="455" font-size="15" font-weight="bold">Residual isostático</text>
+<text x="578" y="474" font-size="15" font-weight="bold">Airy</text>
+<text x="578" y="491" font-size="13">MDE regional de 1200 m</text>
+<path d="M242,116 C272,116 272,138 302,138" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="302,138 295,134 295,142" fill="#31556c"/>
+<path d="M242,138 C272,138 272,233 302,233" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="302,233 295,229 295,237" fill="#31556c"/>
+<path d="M506,138 C536,138 536,116 566,116" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="566,116 559,112 559,120" fill="#31556c"/>
+<path d="M506,233 C536,233 536,138 566,138" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="566,138 559,134 559,142" fill="#31556c"/>
+<text x="777" y="131" font-size="11" font-weight="bold">1</text>
+<text x="5" y="348" font-size="11" font-weight="bold">1</text>
+<path d="M23,344 C30,344 30,344 38,344" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="38,344 31,340 31,348" fill="#31556c"/>
+<path d="M242,344 C272,344 272,352 302,352" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="302,352 295,348 295,356" fill="#31556c"/>
+<path d="M506,338 C536,338 536,353 566,353" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="566,353 559,349 559,357" fill="#31556c"/>
+<path d="M506,367 C536,367 536,459 566,459" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="566,459 559,455 559,463" fill="#31556c"/>
+</g>
+</svg>

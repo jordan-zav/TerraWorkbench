@@ -1,5 +1,7 @@
 # Airborne radiometry at Hydraulic · visual walkthrough
 
+![Hydraulic lineage from gamma windows to ratios and the ternary map](../images/en-lineage-hydraulic.svg)
+
 [Español](../es/hydraulic_radiometry.md) · [Português](../pt/hydraulic_radiometry.md) · [Workflow index](README.md)
 
 ## Download the data and start

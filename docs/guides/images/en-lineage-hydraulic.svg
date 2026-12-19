@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1336" height="654" viewBox="0 0 1336 654">
+<rect width="1336" height="654" rx="12" fill="#f8fbfd"/>
+<g font-family="Arial" fill="#17394c">
+<text x="32" y="38" font-size="26" font-weight="bold">Hydraulic</text>
+<text x="32" y="67" font-size="15">Numbered links continue at the matching number.</text>
+<rect x="38" y="94" width="204" height="66" rx="10" fill="#edf4ff" stroke="#577da7" stroke-width="2"/>
+<text x="50" y="113" font-size="13">Database</text>
+<text x="50" y="134" font-size="15" font-weight="bold">Hydraulic</text>
+<rect x="302" y="94" width="204" height="66" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="314" y="113" font-size="13">Processing</text>
+<text x="314" y="134" font-size="15" font-weight="bold">Gamma window checks</text>
+<rect x="566" y="94" width="204" height="66" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="578" y="113" font-size="13">Processing</text>
+<text x="578" y="134" font-size="15" font-weight="bold">Dead-time correction</text>
+<rect x="830" y="94" width="204" height="72" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="842" y="113" font-size="13">Processing</text>
+<text x="842" y="134" font-size="15" font-weight="bold">Aircraft and cosmic</text>
+<text x="842" y="153" font-size="15" font-weight="bold">background</text>
+<rect x="1094" y="94" width="204" height="66" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="1106" y="113" font-size="13">Processing</text>
+<text x="1106" y="134" font-size="15" font-weight="bold">Radon correction</text>
+<rect x="38" y="209" width="204" height="66" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="50" y="228" font-size="13">Processing</text>
+<text x="50" y="249" font-size="15" font-weight="bold">Compton stripping</text>
+<rect x="302" y="209" width="204" height="70" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="314" y="228" font-size="13">Processing</text>
+<text x="314" y="249" font-size="15" font-weight="bold">Height attenuation</text>
+<text x="314" y="266" font-size="13">STP reference: 110 m</text>
+<rect x="566" y="209" width="204" height="77" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="578" y="228" font-size="13">Processing</text>
+<text x="578" y="249" font-size="15" font-weight="bold">Concentrations and</text>
+<text x="578" y="268" font-size="15" font-weight="bold">dose</text>
+<rect x="830" y="209" width="204" height="66" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="842" y="228" font-size="13">Processing</text>
+<text x="842" y="249" font-size="15" font-weight="bold">Ratios per sample</text>
+<rect x="830" y="292" width="204" height="70" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="842" y="311" font-size="13">Processing</text>
+<text x="842" y="332" font-size="15" font-weight="bold">Accumulated ratios</text>
+<text x="842" y="349" font-size="13">Radius: 20 samples</text>
+<rect x="830" y="379" width="204" height="66" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="842" y="398" font-size="13">Processing</text>
+<text x="842" y="419" font-size="15" font-weight="bold">Level K</text>
+<rect x="830" y="462" width="204" height="66" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="842" y="481" font-size="13">Processing</text>
+<text x="842" y="502" font-size="15" font-weight="bold">Level eU</text>
+<rect x="830" y="545" width="204" height="66" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="842" y="564" font-size="13">Processing</text>
+<text x="842" y="585" font-size="15" font-weight="bold">Level eTh</text>
+<rect x="1094" y="209" width="204" height="104" rx="10" fill="#e9f6ee" stroke="#56836b" stroke-width="2"/>
+<text x="1106" y="228" font-size="13">Grid</text>
+<text x="1106" y="249" font-size="15" font-weight="bold">Radioelement ternary</text>
+<text x="1106" y="266" font-size="13">Minimum curvature</text>
+<text x="1106" y="283" font-size="13">Cell size: 125 m</text>
+<text x="1106" y="300" font-size="13">Hann: 5 samples</text>
+<path d="M242,127 C272,127 272,127 302,127" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="302,127 295,123 295,131" fill="#31556c"/>
+<path d="M506,127 C536,127 536,127 566,127" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="566,127 559,123 559,131" fill="#31556c"/>
+<path d="M770,127 C800,127 800,130 830,130" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="830,130 823,126 823,134" fill="#31556c"/>
+<path d="M1034,130 C1064,130 1064,127 1094,127" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="1094,127 1087,123 1087,131" fill="#31556c"/>
+<text x="1305" y="131" font-size="11" font-weight="bold">1</text>
+<text x="5" y="246" font-size="11" font-weight="bold">1</text>
+<path d="M23,242 C30,242 30,242 38,242" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="38,242 31,238 31,246" fill="#31556c"/>
+<path d="M242,242 C272,242 272,244 302,244" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="302,244 295,240 295,248" fill="#31556c"/>
+<path d="M506,244 C536,244 536,247 566,247" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="566,247 559,243 559,251" fill="#31556c"/>
+<path d="M770,221 C800,221 800,242 830,242" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="830,242 823,238 823,246" fill="#31556c"/>
+<path d="M770,234 C800,234 800,327 830,327" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="830,327 823,323 823,331" fill="#31556c"/>
+<path d="M770,247 C800,247 800,412 830,412" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="830,412 823,408 823,416" fill="#31556c"/>
+<path d="M770,260 C800,260 800,495 830,495" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="830,495 823,491 823,499" fill="#31556c"/>
+<path d="M770,273 C800,273 800,578 830,578" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="830,578 823,574 823,582" fill="#31556c"/>
+<path d="M1034,412 C1064,412 1064,235 1094,235" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="1094,235 1087,231 1087,239" fill="#31556c"/>
+<path d="M1034,495 C1064,495 1064,261 1094,261" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="1094,261 1087,257 1087,265" fill="#31556c"/>
+<path d="M1034,578 C1064,578 1064,287 1094,287" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="1094,287 1087,283 1087,291" fill="#31556c"/>
+</g>
+</svg>

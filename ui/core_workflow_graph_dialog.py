@@ -49,10 +49,12 @@ from ..terraworkbench_core import api
 from ..terraworkbench_core import workflow_graph as _wg
 from ..terraworkbench_core.operations import list_operations
 from ._paths import PLUGIN_ROOT
+from .core_parameter_schema import parameter_label
 from .core_presentation import domain_label, operation_guidance_html, operation_title
-from .core_graph_exports import GridExport
+from .core_graph_exports import GridExport, save_diagram
 from .core_graph_sources import CHANNEL, RASTER, choose_channel, choose_raster
 from .core_workflow_dialog import CoreWorkflowDialog
+from .i18n import language
 from .parameter_json import _invalid_constant, _unique, read_parameter_json
 from .survey_workspace_dialog import tr
 
@@ -722,6 +724,12 @@ class CoreWorkflowGraphWidget(QWidget):
             self.save_recipe,
         )
 
+        self.diagram_button = _button(
+            recipe_layout,
+            tr("Export diagram…", "Exportar diagrama…", "Exportar diagrama…"),
+            self.export_diagram,
+        )
+
         self.outputs = _ExecutionOutputs(self.export_report, self.request_grid)
         self.tabs.addTab(
             self.outputs, tr("Execution && Outputs", "Ejecución y salidas", "Execução e saídas")
@@ -1276,6 +1284,7 @@ class CoreWorkflowGraphWidget(QWidget):
         self.plan = plan
         self.recipe_preview.setPlainText(preview)
         self.save_button.setEnabled(plan is not None)
+        self.diagram_button.setEnabled(plan is not None)
         self.recipe_changed.emit(plan)
         return plan
 
@@ -1329,6 +1338,22 @@ class CoreWorkflowGraphWidget(QWidget):
                 self.recipe_path_changed.emit(path)
 
             self._attempt(save)
+
+    def export_diagram(self):
+        plan = self.plan
+        if plan is None:
+            return
+        labels = {step["operation"]: operation_title(step["operation"]) for step in plan["steps"]}
+        locale = language()
+        arguments = {}
+        for name in {name for step in plan["steps"] for name in step.get("parameters", {})}:
+            try:
+                arguments[name] = parameter_label(name, locale)
+            except KeyError:
+                arguments[name] = name.replace("_", " ").capitalize()
+        save_diagram(self, "workflow", lambda: api.recipe_to_workflow_svg(
+            plan, language=locale, operation_labels=labels, parameter_labels=arguments,
+        ))
 
     def _selection(self):
         return next(iter(self.scene.selectedItems()), None)

@@ -8,7 +8,7 @@ Generated from source. Signatures, IDs and original docstrings retain their tech
 
 [API / CLI](../../manuals/en/25_api_workflows.md#package-api)
 
-159 module · 779 definitions · 128 registered operations.
+160 module · 781 definitions · 128 registered operations.
 
 | Module | Chapter | Definitions | Registered operations |
 | --- | --- | ---: | ---: |
@@ -82,6 +82,7 @@ Generated from source. Signatures, IDs and original docstrings retain their tech
 | layered_em | [20](../../manuals/en/20_em_mt.md) | 6 | 6 |
 | line_operations | [05](../../manuals/en/05_workspaces_channels.md) | 4 | 0 |
 | line_processing | [07](../../manuals/en/07_leveling_gridding.md) | 10 | 0 |
+| lineage_diagram | [07](../../manuals/en/07_leveling_gridding.md) | 2 | 0 |
 | lineament_geometry | [14](../../manuals/en/14_structure_depth.md) | 1 | 1 |
 | lineaments | [31](../../manuals/en/31_lineaments.md) | 6 | 0 |
 | live_preview | [09](../../manuals/en/09_fft_spectra.md) | 7 | 0 |
@@ -3685,6 +3686,39 @@ Evaluate and add a field-unit correction at a projected line position.
     corrected_crossover_residual(residual, corrections, order, first, second, u, v)
 
 Update a field-unit crossover residual at normalized positions u and v.
+
+
+## lineage_diagram
+
+Render a workspace lineage DAG as a portable, layered SVG.
+
+[Source](../../../terraworkbench_core/lineage_diagram.py) · [Chapter](../../manuals/en/07_leveling_gridding.md)
+
+### lineage_graph_to_svg
+
+    lineage_graph_to_svg(graph, *, language='es', title=None, collapse=True, labels=None)
+
+Render a workspace lineage graph as a standalone Qt5-compatible SVG.
+
+Use a graph from build_workspace_lineage_graph, optionally filtered by
+channel. Language is es, en or pt. Title replaces the localized heading.
+Collapse groups equivalent channels and repeated publication/calculation
+steps. Labels maps normalized operation titles and kind-prefixed keys
+such as kind:grid to captions in the selected language. The SVG omits catalogue metadata and file paths.
+
+### recipe_to_workflow_svg
+
+    recipe_to_workflow_svg(plan, *, language='es', title=None, operation_labels=None, parameter_labels=None)
+
+Render a validated Core recipe as a standalone Qt5-compatible SVG.
+
+Pass a recipe dictionary with steps, including any external array references.
+Numbered arrows identify the source and target ports in the connection list.
+Cards summarize up to four scalar or short list parameters per step.
+Language is es, en or pt. Title overrides the localized heading.
+Operation labels optionally map registered operation IDs to display names.
+Parameter labels optionally map argument names to display names.
+The export does not run the recipe or need the referenced input arrays.
 
 
 ## lineament_geometry

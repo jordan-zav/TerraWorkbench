@@ -52,6 +52,8 @@ Derivation retains input versions. If content changed after recipe review, stop 
 3. Click a box to inspect its timestamp, parameters, units, metadata, outputs and warnings. Open **Log** to read the associated file when available. Use **Fit graph**, zoom and drag the background to navigate.
 4. Choose a channel to keep its upstream path and the operations downstream of its versions. Switch channels to compare parameters and outputs across workflows. For editing or reusing a channel recipe, use **Channel pipeline…**.
 
+**Export diagram…** saves the displayed graph as SVG or PNG. The export follows the active channel filter.
+
 In TerraWorkbench Desktop, select a database and open **Workflow graph…** from the Survey menu. Use the channel selector to filter the recorded lineage and select a node to inspect its parameters, outputs and available log.
 
 ## Publishing external calculations

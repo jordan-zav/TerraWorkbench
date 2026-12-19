@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1336" height="654" viewBox="0 0 1336 654">
+<rect width="1336" height="654" rx="12" fill="#f8fbfd"/>
+<g font-family="Arial" fill="#17394c">
+<text x="32" y="38" font-size="26" font-weight="bold">Hydraulic</text>
+<text x="32" y="67" font-size="15">Os links numerados continuam no mesmo número.</text>
+<rect x="38" y="94" width="204" height="66" rx="10" fill="#edf4ff" stroke="#577da7" stroke-width="2"/>
+<text x="50" y="113" font-size="13">Banco de dados</text>
+<text x="50" y="134" font-size="15" font-weight="bold">Hydraulic</text>
+<rect x="302" y="94" width="204" height="72" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="314" y="113" font-size="13">Processamento</text>
+<text x="314" y="134" font-size="15" font-weight="bold">Controle das janelas</text>
+<text x="314" y="153" font-size="15" font-weight="bold">gama</text>
+<rect x="566" y="94" width="204" height="72" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="578" y="113" font-size="13">Processamento</text>
+<text x="578" y="134" font-size="15" font-weight="bold">Correção de tempo</text>
+<text x="578" y="153" font-size="15" font-weight="bold">morto</text>
+<rect x="830" y="94" width="204" height="72" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="842" y="113" font-size="13">Processamento</text>
+<text x="842" y="134" font-size="15" font-weight="bold">Fundo da aeronave e</text>
+<text x="842" y="153" font-size="15" font-weight="bold">cósmico</text>
+<rect x="1094" y="94" width="204" height="66" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="1106" y="113" font-size="13">Processamento</text>
+<text x="1106" y="134" font-size="15" font-weight="bold">Correção de radônio</text>
+<rect x="38" y="209" width="204" height="66" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="50" y="228" font-size="13">Processamento</text>
+<text x="50" y="249" font-size="15" font-weight="bold">Separação Compton</text>
+<rect x="302" y="209" width="204" height="70" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="314" y="228" font-size="13">Processamento</text>
+<text x="314" y="249" font-size="15" font-weight="bold">Atenuação por altitude</text>
+<text x="314" y="266" font-size="13">Referência STP: 110 m</text>
+<rect x="566" y="209" width="204" height="77" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="578" y="228" font-size="13">Processamento</text>
+<text x="578" y="249" font-size="15" font-weight="bold">Concentrações e dose</text>
+<rect x="830" y="209" width="204" height="66" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="842" y="228" font-size="13">Processamento</text>
+<text x="842" y="249" font-size="15" font-weight="bold">Razões por amostra</text>
+<rect x="830" y="292" width="204" height="70" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="842" y="311" font-size="13">Processamento</text>
+<text x="842" y="332" font-size="15" font-weight="bold">Razões acumuladas</text>
+<text x="842" y="349" font-size="13">Raio: 20 amostras</text>
+<rect x="830" y="379" width="204" height="66" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="842" y="398" font-size="13">Processamento</text>
+<text x="842" y="419" font-size="15" font-weight="bold">Nivelar K</text>
+<rect x="830" y="462" width="204" height="66" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="842" y="481" font-size="13">Processamento</text>
+<text x="842" y="502" font-size="15" font-weight="bold">Nivelar eU</text>
+<rect x="830" y="545" width="204" height="66" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="842" y="564" font-size="13">Processamento</text>
+<text x="842" y="585" font-size="15" font-weight="bold">Nivelar eTh</text>
+<rect x="1094" y="209" width="204" height="123" rx="10" fill="#e9f6ee" stroke="#56836b" stroke-width="2"/>
+<text x="1106" y="228" font-size="13">Grade</text>
+<text x="1106" y="249" font-size="15" font-weight="bold">Ternário</text>
+<text x="1106" y="268" font-size="15" font-weight="bold">radioelementar</text>
+<text x="1106" y="285" font-size="13">Mínima curvatura</text>
+<text x="1106" y="302" font-size="13">Célula: 125 m</text>
+<text x="1106" y="319" font-size="13">Hann: 5 amostras</text>
+<path d="M242,127 C272,127 272,130 302,130" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="302,130 295,126 295,134" fill="#31556c"/>
+<path d="M506,130 C536,130 536,130 566,130" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="566,130 559,126 559,134" fill="#31556c"/>
+<path d="M770,130 C800,130 800,130 830,130" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="830,130 823,126 823,134" fill="#31556c"/>
+<path d="M1034,130 C1064,130 1064,127 1094,127" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="1094,127 1087,123 1087,131" fill="#31556c"/>
+<text x="1305" y="131" font-size="11" font-weight="bold">1</text>
+<text x="5" y="246" font-size="11" font-weight="bold">1</text>
+<path d="M23,242 C30,242 30,242 38,242" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="38,242 31,238 31,246" fill="#31556c"/>
+<path d="M242,242 C272,242 272,244 302,244" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="302,244 295,240 295,248" fill="#31556c"/>
+<path d="M506,244 C536,244 536,247 566,247" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="566,247 559,243 559,251" fill="#31556c"/>
+<path d="M770,221 C800,221 800,242 830,242" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="830,242 823,238 823,246" fill="#31556c"/>
+<path d="M770,234 C800,234 800,327 830,327" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="830,327 823,323 823,331" fill="#31556c"/>
+<path d="M770,247 C800,247 800,412 830,412" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="830,412 823,408 823,416" fill="#31556c"/>
+<path d="M770,260 C800,260 800,495 830,495" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="830,495 823,491 823,499" fill="#31556c"/>
+<path d="M770,273 C800,273 800,578 830,578" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="830,578 823,574 823,582" fill="#31556c"/>
+<path d="M1034,412 C1064,412 1064,239 1094,239" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="1094,239 1087,235 1087,243" fill="#31556c"/>
+<path d="M1034,495 C1064,495 1064,270 1094,270" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="1094,270 1087,266 1087,274" fill="#31556c"/>
+<path d="M1034,578 C1064,578 1064,301 1094,301" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="1094,301 1087,297 1087,305" fill="#31556c"/>
+</g>
+</svg>

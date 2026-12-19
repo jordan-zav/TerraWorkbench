@@ -81,9 +81,9 @@ _LOCALE_TEXT: dict[str, tuple[str, str, str]] = {
         "{cells_used}/{cells_available} células · {profiles_used}/{profiles_available} linhas · {azimuth_samples_used}/{azimuth_samples_available} estações para azimute",
     ),
     "grid.review.guidance": (
-        'Stripes follow flight lines. Beads interrupt oblique features into aligned patches. <a href="https://github.com/jordan-zav/TerraWorkbench/blob/v1.5.0/docs/manuals/en/07_leveling_gridding.md#how-to-distinguish-artifacts">How to distinguish artifacts</a>',
-        'Las franjas siguen las líneas de vuelo. Las cuentas interrumpen los rasgos oblicuos en manchas alineadas. <a href="https://github.com/jordan-zav/TerraWorkbench/blob/v1.5.0/docs/manuals/es/07_nivelacion_gridding.md#cómo-distinguir-artefactos">Cómo distinguir artefactos</a>',
-        'As faixas seguem as linhas de voo. As contas interrompem feições oblíquas em manchas alinhadas. <a href="https://github.com/jordan-zav/TerraWorkbench/blob/v1.5.0/docs/manuals/pt/07_nivelamento_interpolacao.md#como-distinguir-artefatos">Como distinguir artefatos</a>',
+        'Stripes follow flight lines. Beads interrupt oblique features into aligned patches. <a href="https://github.com/jordan-zav/TerraWorkbench/blob/v1.6.0/docs/manuals/en/07_leveling_gridding.md#how-to-distinguish-artifacts">How to distinguish artifacts</a>',
+        'Las franjas siguen las líneas de vuelo. Las cuentas interrumpen los rasgos oblicuos en manchas alineadas. <a href="https://github.com/jordan-zav/TerraWorkbench/blob/v1.6.0/docs/manuals/es/07_nivelacion_gridding.md#cómo-distinguir-artefactos">Cómo distinguir artefactos</a>',
+        'As faixas seguem as linhas de voo. As contas interrompem feições oblíquas em manchas alinhadas. <a href="https://github.com/jordan-zav/TerraWorkbench/blob/v1.6.0/docs/manuals/pt/07_nivelamento_interpolacao.md#como-distinguir-artefatos">Como distinguir artefatos</a>',
     ),
     "raster.hillshade": ("Hillshade", "Sombreado", "Sombreamento"),
     "raster.azimuth": ("Azimuth (°)", "Azimut (°)", "Azimute (°)"),

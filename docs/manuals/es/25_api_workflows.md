@@ -47,6 +47,10 @@ Ver [workflows](../../guides/technical/core_workflows.md), [ejemplo artificial d
 
 ![Editor de grafos de QGIS con el ráster magnético sintético vinculado y los pasos de filtrado y fase](../assets/es/core-workflow-graph.png)
 
+En el editor de grafos, abre **Receta JSON** y elige **Exportar diagrama…**. Selecciona SVG o PNG en el cuadro de guardado. Se exporta la receta válida que tienes abierta, incluidos los cambios sin guardar. Los números de las flechas remiten a la lista de puertos conectados. Las tarjetas muestran la operación y los parámetros principales.
+
+![Diagrama exportado de la receta de filtrado magnético y fase](../assets/es/core-workflow-recipe-diagram.png)
+
 4. Elija una **Carpeta de salida** existente y pulse **Ejecutar flujo**. Las entradas vinculadas se guardan en una subcarpeta como **inputs.npz** y **provenance.json**, con hashes SHA-256. En el Core, las filas y columnas del ráster crecen hacia el norte y el este, con espaciados positivos en ese orden. Las celdas NoData cuentan para el límite de entrada y se conservan como NaN. Las operaciones que requieren grillas completas pueden rechazarlas. El filtro y el cálculo de fase requieren un CRS proyectado en metros.
 5. Seleccione **phase** y luego **phase_symmetry** en **Ejecución y salidas**. Pulse **Cargar como capa**. El GeoTIFF se añade al proyecto con el CRS, la geotransformación y el orden de filas originales. La acción muestra el motivo si el paso seleccionado no tiene una salida de forma compatible. **Exportar reporte HTML…** guarda el informe de la ejecución.
 
@@ -172,7 +176,7 @@ Las opciones de importación usan columns como lista de ColumnSpec: [{"name":"ti
 | grid GRID.json | coordinates, values, cell_size, x_axis, y_axis, options opcional |
 | invert --kind susceptibility/gravity/mvi --input INPUT.npz --recipe RECIPE.json --output PATH | Arrays xyz, observed, standard_deviation; --mesh-ubc opcional |
 | info --operation ID | Metadatos y puertos de la operación |
-| graph ports / inspect-recipe / compile / inspect-run | Consultar puertos, convertir recetas a grafos, compilar grafos e inspeccionar ejecuciones |
+| graph ports / inspect-recipe [--svg PATH --language CODE] / compile / inspect-run | Consultar puertos, convertir recetas a grafos, compilar grafos e inspeccionar ejecuciones |
 | lineage --workspace PATH --database ID [--channel NAME] | Linaje de la base de datos y sus canales en JSON |
 | report WORKFLOW_FOLDER --output REPORT.html [--no-figures] | HTML autónomo con grafo navegable, hashes y vistas previas PNG opcionales |
 | sweep RECIPE.json --step ID --parameter NAME --values LIST --output FOLDER | Una ejecución guardada por valor con un manifiesto del barrido |

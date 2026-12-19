@@ -1,16 +1,77 @@
-"""Load a spatial grid from a verified workflow run as a QGIS layer."""
+"""Export workflow diagrams and load verified grids as QGIS layers."""
 
 from pathlib import Path
 from uuid import uuid4
 
 import numpy as np
-from qgis.PyQt.QtWidgets import QComboBox, QHBoxLayout, QLabel, QPushButton
+from qgis.PyQt.QtCore import QByteArray, QIODevice, QSaveFile
+from qgis.PyQt.QtGui import QImage, QPainter
+from qgis.PyQt.QtSvg import QSvgRenderer
+from qgis.PyQt.QtWidgets import QComboBox, QFileDialog, QHBoxLayout, QLabel, QMessageBox, QPushButton
 
+from ..qgis_plugin.qgis_compat import qt_enum
 from ..qgis_plugin.raster_io import RasterGrid, write_geotiff
 from ..terraworkbench_core.operation_jobs import _cancel, load_core_job
+from .i18n import text
 from .survey_workspace_dialog import tr
 
 
+def _render_png(svg):
+    renderer = QSvgRenderer(QByteArray(svg))
+    if not renderer.isValid():
+        raise ValueError(text("Invalid SVG.", "SVG no válido.", "SVG inválido."))
+    image = QImage(renderer.defaultSize(), qt_enum(QImage, "Format", "Format_ARGB32"))
+    if image.isNull():
+        raise ValueError(text("Image too large.", "Imagen demasiado grande.", "Imagem muito grande."))
+    image.fill(0)
+    painter = QPainter(image)
+    try:
+        renderer.render(painter)
+    finally:
+        painter.end()
+    return image
+
+
+def save_diagram(parent, stem, render):
+    """Choose a diagram format and save the shared SVG or its Qt-rendered PNG."""
+    caption = text("Export diagram…", "Exportar diagrama…", "Exportar diagrama…")
+    svg_filter, png_filter = "SVG (*.svg)", "PNG (*.png)"
+    filename, selected = QFileDialog.getSaveFileName(
+        parent, caption, stem, f"{svg_filter};;{png_filter}")
+    if not filename:
+        return
+    suffix = ".png" if selected == png_filter else ".svg"
+    path = Path(filename)
+    if path.suffix.lower() in {".svg", ".png"}:
+        suffix = path.suffix.lower()
+    else:
+        path = path.with_name(path.name + suffix)
+        if path.exists():
+            question = text("Replace the existing file?", "¿Reemplazar el archivo existente?",
+                            "Substituir o arquivo existente?")
+            yes, no = (qt_enum(QMessageBox, "StandardButton", item) for item in ("Yes", "No"))
+            if QMessageBox.question(parent, caption, question, yes | no, no) != yes:
+                return
+    try:
+        svg = render().encode("utf-8")
+        output = QSaveFile(str(path))
+        if not output.open(qt_enum(QIODevice, "OpenModeFlag", "WriteOnly")):
+            raise OSError(output.errorString())
+        try:
+            if suffix == ".svg":
+                if output.write(svg) != len(svg):
+                    raise OSError(output.errorString())
+            elif not _render_png(svg).save(output, "PNG"):
+                raise OSError(path.name)
+        except (OSError, ValueError):
+            output.cancelWriting()
+            raise
+        if not output.commit():
+            raise OSError(output.errorString())
+    except (ValueError, OSError, TypeError, KeyError, RecursionError) as error:
+        message = text("Could not save the diagram.", "No se pudo guardar el diagrama.",
+                       "Não foi possível salvar o diagrama.")
+        QMessageBox.warning(parent, caption, f"{message}\n{error}")
 def _array_at_path(value, path):
     for key in path:
         value = value[key]

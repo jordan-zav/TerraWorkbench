@@ -188,8 +188,8 @@
       "file": "05_bases_canales.md",
       "versions": {
         "es": {
-          "sha256_lf": "12a88d70293e27b0a6d2432835e72f6c7f12cd6a41d5d746c47cacaac979b09b",
-          "words": 3988,
+          "sha256_lf": "bc24fc738b1096b0ba9e48f97df0fa900423dd135415f92a2e6463759ed02cd3",
+          "words": 4006,
           "sections": 16,
           "images": 4,
           "table_rows": 25,
@@ -206,8 +206,8 @@
           "external_urls": []
         },
         "en": {
-          "sha256_lf": "57c9b3d43b2801fa4d32ca41c879511cba9f8ce2d8ca73aa52897281586e6e73",
-          "words": 3543,
+          "sha256_lf": "9f02487fa239dfbfdd49ef5bc5b88b13a09e03e08823c2e875fa90a187144914",
+          "words": 3560,
           "sections": 16,
           "images": 4,
           "table_rows": 25,
@@ -224,8 +224,8 @@
           "external_urls": []
         },
         "pt": {
-          "sha256_lf": "2c77d5b036645352a091e5994f440965fb4cfc375de282b1ba6dce7e49269e76",
-          "words": 3790,
+          "sha256_lf": "ba2216660763a4128ba39e4d6fe4ccf18d5dbd6b8587a71cff07e9e1df0be284",
+          "words": 3808,
           "sections": 16,
           "images": 4,
           "table_rows": 25,
@@ -1224,10 +1224,10 @@
       "file": "25_api_workflows.md",
       "versions": {
         "es": {
-          "sha256_lf": "a6c1b0e6904f66b81eaffed963272c03f4d5d639df3035791464ba4c822af941",
-          "words": 3433,
+          "sha256_lf": "b6e06e4088f7436ce5cec852f98c0f365ffe67dc8dd8c508d7a1bd98d6908d5e",
+          "words": 3502,
           "sections": 15,
-          "images": 2,
+          "images": 3,
           "table_rows": 47,
           "source_modules": [
             "geodesy_diagram.py",
@@ -1241,10 +1241,10 @@
           "external_urls": []
         },
         "en": {
-          "sha256_lf": "a4ab9bf75ccd8358f5dffb71f9bb2111aa544748f161efa867b79a16a7ed816e",
-          "words": 3150,
+          "sha256_lf": "646733f1f7e12f30ac5c26ad1fe7e834a42c86b7028339082f1967b25ab0b230",
+          "words": 3210,
           "sections": 15,
-          "images": 2,
+          "images": 3,
           "table_rows": 47,
           "source_modules": [
             "geodesy_diagram.py",
@@ -1258,10 +1258,10 @@
           "external_urls": []
         },
         "pt": {
-          "sha256_lf": "00d8b9a1fdf7836601f67650135011115b5198bac04b74b79d3e7e24e8fa8218",
-          "words": 3306,
+          "sha256_lf": "fc89e32a4b27a185c8f73093af802df781eef243e9214fe0d4f220682ded8f6d",
+          "words": 3369,
           "sections": 15,
-          "images": 2,
+          "images": 3,
           "table_rows": 47,
           "source_modules": [
             "geodesy_diagram.py",

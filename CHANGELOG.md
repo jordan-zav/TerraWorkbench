@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.0 — 2026-12-19
+
+Survey workspace lineage and workflow recipes can be exported as diagrams. The four field tutorials include diagrams generated from recorded runs, and the workflow and gridding screenshots have been updated.
+[Release notes](docs/releases/en/1.6.0.md)
+
 ## 1.5.0 — 2026-12-17
 
 Processes magnetic surveys from raw channels and adds cubic gridding along flight lines, capped microleveling, grid checks, survey advice and guided chains.

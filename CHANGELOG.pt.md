@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 1.6.0 — 2026-12-19
+
+A linhagem do levantamento e as receitas do editor de grafos podem ser exportadas como diagramas. Os quatro tutoriais de campo incluem diagramas gerados de execuções registradas, e as capturas de fluxos e interpolação foram atualizadas.
+[Notas de versão](docs/releases/pt/1.6.0.md)
+
 ## 1.5.0 — 2026-12-17
 
 Processa levantamentos magnéticos a partir de canais brutos e acrescenta interpolação cúbica ao longo das linhas de voo, micronivelamento com limite, verificações de grade, avisos do levantamento e cadeias guiadas.

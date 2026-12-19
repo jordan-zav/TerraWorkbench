@@ -100,6 +100,8 @@ _EXPORTS = {
     "export_workflow_report": ("workflow_report", "export_workflow_report"),
     "run_workflow_sweep": ("workflow_report", "run_workflow_sweep"),
     "build_workspace_lineage_graph": ("provenance", "build_workspace_lineage_graph"),
+    "recipe_to_workflow_svg": ("lineage_diagram", "recipe_to_workflow_svg"),
+    "lineage_graph_to_svg": ("lineage_diagram", "lineage_graph_to_svg"),
     "filter_workspace_lineage_graph": ("provenance", "filter_workspace_lineage_graph"),
     "list_color_ramps": ("color_ramps", "list_color_ramps"),
     "load_georamp_recipe": ("color_ramps", "load_georamp_recipe"),

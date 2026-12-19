@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "terraworkbench"
-version = "1.5.0"
+version = "1.6.0"
 description = "QGIS-independent scientific kernels for TerraWorkbench"
 requires-python = ">=3.10"
 license = "GPL-3.0-or-later"
@@ -13,20 +13,21 @@ authors = [{name = "Jordan Zavaleta"}]
 readme = {content-type = "text/markdown", text = """
 # TerraWorkbench scientific core
 
-**terraworkbench 1.5.0** is a headless Python package for geophysical survey processing,
+**terraworkbench 1.6.0** is a headless Python package for geophysical survey processing,
 reproducible jobs, gridding and potential-field inversion. Install the distribution
 as `terraworkbench` and import it as `terraworkbench_core`. The stable Python interface
 is `terraworkbench_core.api`. The terraworkbench command reads JSON recipes and emits
 JSON results. Both interfaces run without QGIS or Qt.
 
-Core 1.5.0 manages versioned survey databases and runs connected magnetic workflows
+Core 1.6.0 manages versioned survey databases and runs connected magnetic workflows
 from raw channels, including spike removal, scalar compensation and known lag.
 Gravity workflows include multibase network adjustment, terrain correction
 relative to the station plane and Harlan airborne Eötvös correction. Connected
 IAEA-TECDOC-1363 radiometry supports effective-height STP modes and reproducible
 ternary RGBA maps. The Core provides minimum-curvature and bidirectional natural
 cubic gridding aligned to flight lines, survey QC advice, grid checks and 3D
-potential-field inversion with SimPEG.
+potential-field inversion with SimPEG. Survey lineage and workflow recipe
+diagrams can be exported as SVG from the Python API and CLI.
 
 ## Installation
 

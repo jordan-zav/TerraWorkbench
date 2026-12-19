@@ -653,3 +653,37 @@ def test_wheel_zoom_keeps_cursor_anchor_during_animation(dialog, app, monkeypatc
         view._camera_animation.timeout.emit()
         assert (view.mapToScene(point) - origin).manhattanLength() <= 3
     assert view.transform().m11() == 1.25**2
+
+
+@pytest.mark.parametrize("locale", ("es", "en", "pt"))
+def test_export_diagram_button(dialog, tmp_path, monkeypatch, locale):
+    from xml.etree import ElementTree
+
+    from qgis.PyQt.QtGui import QImage
+    from qgis.PyQt.QtWidgets import QFileDialog
+    from TerraWorkbench.ui.core_parameter_schema import parameter_label
+
+    window = dialog(locale, CoreWorkflowGraphDialog)
+    graph = window.graph
+    assert not graph.diagram_button.isEnabled()
+    window.load_recipe(SAMPLE.with_name("magnetic_raster_phase.json"))
+    assert graph.diagram_button.isEnabled()
+    assert graph.diagram_button.text() == ("Export diagram…" if locale == "en" else "Exportar diagrama…")
+    # Export the edited plan even though its raster inputs have yet to be linked.
+    graph.nodes["lowpass"]["literal_parameters"]["max_abs_gain"] = 2
+    graph.validate()
+    for suffix in ("svg", "png"):
+        monkeypatch.setattr(QFileDialog, "getSaveFileName",
+                            lambda *_, ext=suffix: (str(tmp_path / locale), f"{ext.upper()} (*.{ext})"))
+        graph.diagram_button.click()
+    svg = (tmp_path / f"{locale}.svg").read_text(encoding="utf-8")
+    assert "lowpass.filtered → phase.values" in svg
+    root = ElementTree.fromstring(svg)
+    texts = ["".join(item.itertext()) for item in root.findall(".//{*}text")]
+    visible = " ".join(texts)
+    for name in ("wavenumbers_rad_per_m", "sigma_on_f", "noise_threshold", "padding_cells"):
+        assert parameter_label(name, locale) + ":" in visible
+    assert parameter_label("max_abs_gain", locale) + ": 2" in visible
+    assert "lowpass" not in texts and "phase" not in texts
+    assert any(path.get("d", "").endswith(" h15") for path in root.findall(".//{*}path"))
+    assert not QImage(str(tmp_path / f"{locale}.png")).isNull()

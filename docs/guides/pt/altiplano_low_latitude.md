@@ -4,6 +4,10 @@
 
 Do bloco NOAA NCEI G01285, 0530-004, a uma prancha no QGIS. O canal corrigido MAG_TOTCOR contém 132 682 observações de 12 e 15 de julho de 1991.
 
+A linhagem deste roteiro é exportada no QGIS com **Exportar diagrama…**. A figura mostra as etapas do processamento.
+
+![Linhagem do Altiplano de MAG_TOTCOR até a grade, RTE e derivadas](../images/pt-lineage-altiplano.svg)
+
 ## 1. Preparar e importar
 
 Obtenha o ZIP na [ficha do levantamento](../../datasets/pt/noaa_bolivian_altiplano.md). Execute **python scripts/prepare_altiplano.py --archive bolivian_altiplano.zip --output 0530-004.csv**. Em **Bases de levantamentos → Importar texto / Parquet…**, atribua LON a Longitude, LAT a Latitude, LINEID a Linha e DATE a Data. Mantenha TIME em HHMMSS com fuso horário não declarado, ALT_BAROM / ALT_RADAR em m e ambos os campos magnéticos em nT.

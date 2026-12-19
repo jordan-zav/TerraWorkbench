@@ -72,7 +72,11 @@ def test_guides_and_manual_resolve_local_links():
         for method in ("overview", "magnetic", "gravity", "radiometry")
     }
     assert {path for path in packaged if guides in path.parents and path.suffix not in {".md", ".txt"}} == (
-        offline_examples | offline_diagrams
+        offline_examples | offline_diagrams | {
+            guides / "images" / f"{locale}-lineage-{tutorial}.svg"
+            for locale in reference.LOCALES
+            for tutorial in ("kemess", "altiplano", "hydraulic", "carson")
+        }
     )
     for folder in (ROOT / "docs/guides", ROOT / "docs/manuals"):
         for path in folder.rglob("*.md"):

@@ -506,7 +506,10 @@
     "docs/manuals/assets/es/survey-import-roles.png": "253f2a936abb83c5cf788232f09be43850a1b17abe4ac16aab3e1b57680d5101",
     "docs/manuals/assets/es/raw-survey-base-levels.png": "5d7b5bb2945d31f1cb83adc87594036f345acbba5ba07e5bc847590ca794178b",
     "docs/manuals/assets/pt/survey-import-roles.png": "8ff0083467f452baeeaef45c9bccdee95f759e001051dc544dc6a3942f9ff390",
-    "docs/manuals/assets/pt/raw-survey-base-levels.png": "685ab52fb94bb8b30daf1b40a6aabcdc4302097db330bdee5d76038d65941ea8"
+    "docs/manuals/assets/pt/raw-survey-base-levels.png": "685ab52fb94bb8b30daf1b40a6aabcdc4302097db330bdee5d76038d65941ea8",
+    "docs/manuals/assets/en/core-workflow-recipe-diagram.png": "2ca316af3ed72c9e084de270d16b0ad4596332238f22beb5484ac378855ef553",
+    "docs/manuals/assets/es/core-workflow-recipe-diagram.png": "ccaeaeeca897fcaf183eba3259ff9876c3a15128bd5b66d1261a70c26d8f00f4",
+    "docs/manuals/assets/pt/core-workflow-recipe-diagram.png": "92432b2a88b2cc0a9e21dbe6c92c770b17808091e4ada8f66224994a8c6214b3"
   },
   "ui_sources_sha256_lf": {
     "algorithms/inversion.py": "63cdeab9c9cf11c61ef5f113a6e846059ef01871420e3a103085b87b73e3e815",
@@ -536,7 +539,7 @@
     "qgis_plugin/survey_dem_source.py": "799637e8d428e793970bbf68ed54dc1fc4de0f8966f28b21e0782e4adf8d9b59",
     "qgis_plugin/survey_map_layers.py": "2cb9a382086504163829c35e596be5407331c7de502695d86192089580b2a764",
     "scripts/capture_documentation.py": "9625b391fbf1d63b635ee3e4c35bed29546cdfec858d5caaa07fd6a71a71cbf1",
-    "scripts/capture_kemess.py": "541f95765e02700a76b31a467852af9d8a88014842bc222b8aa952c9813186fc",
+    "scripts/capture_kemess.py": "a3ab7df70b3b1539627c577980aab67aad5088b6faa417cccbbd90c6eecf2687",
     "scripts/capture_manual_ui.py": "3a8bfe0fcbc8df707fb0cdca282381ac7d8a256f47f156db1a37abcd8d17b084",
     "scripts/compare_kemess.py": "11106804362c9d42d60492f13772716feb1e39a663d80269fa506c3cc1474d0e",
     "scripts/kemess_images.py": "a84be53b69fa24c2be337ea773a11e14db98a210d25821991465a85fb33a55ec",
@@ -553,11 +556,11 @@
     "tests/qgis_survey_compensation_smoke.py": "e00528c759dff9ca344d93a55ad011f83019b9564c81d3b60e56e75c6cab3ca4",
     "ui/channel_histogram_dialog.py": "6f045fb16e14c5138ffb5bfc78fe69756b57a65a8fdb95cf7d0b843222e918fd",
     "ui/channel_operation_dialog.py": "0a3720b7be850cb188007de7001655ddf72fce854caed8d36967ef159faf0360",
-    "ui/core_graph_exports.py": "d032bd4d3c1b108aad56f27baf45050870b5b8d6d8cf888edd02cfb1b4d86097",
+    "ui/core_graph_exports.py": "3bf9dd08308c1d8f904ea583367955b71739f8a5e6a04d4edff028bdee56d87e",
     "ui/core_graph_snapshot.py": "06d2b271b0fed64c3a2ab94f268c21b6549ce6e8ac2b7cdc626183c4cb75d052",
     "ui/core_graph_sources.py": "393f90c8be5ee3dbda2707e7dd7a88b8836ec5b51a5d714e6b409d10788e0ab9",
     "ui/core_workflow_dialog.py": "8097123402b153d634390e836a4dd383b4a4e5feaf46b651fccc1aa8bc867e2e",
-    "ui/core_workflow_graph_dialog.py": "3754fdf573bcd293116f7e307d96b0228c3586e3a6023225c3f3344bbaf57259",
+    "ui/core_workflow_graph_dialog.py": "3bd88a4152e79771d200fb38631a53a2a7e9b3352c46c6b8cea19c81459d23b2",
     "ui/database_structure_dialog.py": "5753ef901d5d19cae7ec97d2bef67be1659d1a2db9e80afb365d6cecc63f30e7",
     "ui/database_tools_dialog.py": "77fa3061f0aeea9e18814857b71ccf75b2e3e796b983539622233af2d9e23c8d",
     "ui/evidence_api.py": "f991d5745f95635f8634cc21d172a8fd592629bdf72d328bd24ff2d7e474f1cc",
@@ -605,7 +608,8 @@
     "ui/terrain_quality.py": "9e54cfc77daba9658408f46ba0943cda96f5a793a781af7f46570bb3269d78f3",
     "ui/text_import_dialog.py": "a11587d66c29e54be9703adbffe5f29817abefa709b727c282049000f197b668",
     "ui/workflow_dock.py": "f5aee851a7fea6a57928397f2b8275fba5d2210faceb79f286eced712f2c6c6a",
-    "ui/workflow_lineage_dialog.py": "f61b655ed38e7eafb314bda6c1d51841b3ac9386e808bd98141ac89002df9f23"
+    "ui/workflow_lineage_dialog.py": "5c6c74642895c6deb1b872147045bb82e2eb3819dc45853dc021720223fcc6a6",
+    "scripts/altiplano_qgis_products.py": "7fc40f269d59117171bffda051b34e6966487b50b7e687894e55cd2ee4fa75bd"
   },
   "database_rows": 2304,
   "refresh_provenance": {
@@ -5872,5 +5876,35 @@
       "docs/manuals/assets/pt/survey-import-roles.png",
       "docs/manuals/assets/pt/raw-survey-base-levels.png"
     ]
+  },
+  "workflow_recipe_diagram_exports": {
+    "date": "2026-12-19",
+    "qgis": "3.44.12",
+    "qt_platform": "offscreen",
+    "recipe": "sample_data/workflows/magnetic_raster_phase.json",
+    "export": "Recipe JSON > Export diagram > PNG",
+    "images": {
+      "docs/manuals/assets/en/core-workflow-recipe-diagram.png": {
+        "locale": "en",
+        "dimensions_px": [
+          808,
+          419
+        ]
+      },
+      "docs/manuals/assets/es/core-workflow-recipe-diagram.png": {
+        "locale": "es",
+        "dimensions_px": [
+          808,
+          436
+        ]
+      },
+      "docs/manuals/assets/pt/core-workflow-recipe-diagram.png": {
+        "locale": "pt",
+        "dimensions_px": [
+          808,
+          436
+        ]
+      }
+    }
   }
 }

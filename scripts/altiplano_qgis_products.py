@@ -14,6 +14,7 @@ from qgis.core import QgsApplication, QgsCoordinateReferenceSystem, QgsProject, 
 from qgis.PyQt.QtWidgets import QMessageBox
 
 from TerraWorkbench.algorithms.survey_gridding import SurveyPointGriddingAlgorithm
+from TerraWorkbench.terraworkbench_core import provenance
 from TerraWorkbench.terraworkbench_core.spectral import finish_fft_grid, prepare_fft_grid
 from TerraWorkbench.ui.channel_gridding_dialog import ChannelGriddingDialog
 from TerraWorkbench.ui.evidence_api import capture_widget
@@ -201,7 +202,7 @@ def run_products(args, store, database, record, translate, metrics):
             raise RuntimeError(f"Incorrect number of workflow outputs for {key}")
         shutil.copyfile(dock.last_recipe, folder / "recipes" / f"{key}.json")
         dock.close()
-        return read(paths[0])[0]
+        return read(paths[0])[0], provenance.read_raster_history(paths[0])
 
     comparison = {}
     languages = (args.language,)
@@ -228,7 +229,7 @@ def run_products(args, store, database, record, translate, metrics):
         dialog.setParameters(dict(settings, OUTPUT="MAG_TOTCOR.tif"))
         dialog.mainWidget().stop_preview()
         shot(dialog, language, "grid", 1090, 1000)
-        grid_path = folder / "mag_totcor.tif"
+        grid_path = store.root / "mag_totcor.tif"
         dialog.setParameters(dict(settings, OUTPUT=str(grid_path)))
         signals = []
         dialog.algorithmFinished.connect(lambda ok, result: signals.append((ok, result)))
@@ -256,6 +257,16 @@ def run_products(args, store, database, record, translate, metrics):
         diff = float(np.nanmax(abs(core - reference[0])))
         if diff > .005:
             raise ValueError(f"QGIS gridding and Core differ by {diff} nT")
+        history = provenance.read_raster_history(grid_path)
+        if not history:
+            raise ValueError("The Altiplano grid has no processing history.")
+        store.record_processing_result(database, {
+            "algorithm": configured.id(),
+            "input": {"value": descriptor["value"]},
+            "input_versions": {key: versions[key] for key in
+                               (descriptor["value"], descriptor["x"], descriptor["y"], descriptor["line"])},
+            "parameters": {**settings, "TARGET_CRS": crs.authid()},
+        }, {"OUTPUT": grid_path.relative_to(store.root).as_posix()})
         comparison[language] = dict(mask_matches=True, max_abs_nt=diff)
         if args.grid_only:
             break
@@ -263,7 +274,12 @@ def run_products(args, store, database, record, translate, metrics):
         (folder / "recipes").mkdir()
         raw = layer(grid_path, "0530-004 · MAG_TOTCOR")
         residual = residual_grid(reference)
+        residual_history = provenance.document({"name": "Residual"}, [
+            provenance.step("filter", "Remove planar trend", "terraworkbench:remove_planar_trend",
+                            parameters={"degree": 1}),
+        ], parents=[history])
         products = {"residual": residual}
+        histories = {"residual": residual_history}
         margins = (75, 50) if language == "es" else (75,)
         for margin in margins:
             suffix = "" if margin == 75 else "-50"
@@ -273,7 +289,7 @@ def run_products(args, store, database, record, translate, metrics):
                 ("rtp", RTP, dict(angular, MAX_GAIN=1e6, PRESERVE_MEAN=0)),
                 ("1vd", VD, {"ORDER": 1}),
             ):
-                products[key + suffix] = run_stack(
+                products[key + suffix], histories[key + suffix] = run_stack(
                     raw, name, dict(params, **fft(margin)), key + suffix, folder, language)
 
             for stem, values, names in (
@@ -282,9 +298,14 @@ def run_products(args, store, database, record, translate, metrics):
             ):
                 path, state = ready_grid(folder / f"fft-{stem}-{margin}.tif",
                                          (values, *reference[1:]), margin)
+                parent_history = histories["residual" if stem == "residual" else "rte" + suffix]
+                provenance.write_sidecar(path, provenance.document({"name": stem}, [
+                    provenance.step("filter", "FFT edge extension", "terraworkbench:prepare_fft_grid",
+                                    parameters={"padding_percent": margin, "taper_m": 6000}),
+                ], parents=[parent_history]))
                 padded = layer(path, f"0530-004 · {stem.upper()} · {margin}%")
                 for key, name, params in names:
-                    result = run_stack(padded, name, params, key + suffix, folder, language,
+                    result, histories[key + suffix] = run_stack(padded, name, params, key + suffix, folder, language,
                                        capture=key == "tilt-residual" and not suffix)
                     products[key + suffix] = finish_fft_grid(result, state, False)
 

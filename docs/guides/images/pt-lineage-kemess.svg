@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1072" height="826" viewBox="0 0 1072 826">
+<rect width="1072" height="826" rx="12" fill="#f8fbfd"/>
+<g font-family="Arial" fill="#17394c">
+<text x="32" y="38" font-size="26" font-weight="bold">Kemess · Search III</text>
+<text x="32" y="67" font-size="15">Os links numerados continuam no mesmo número.</text>
+<rect x="38" y="94" width="204" height="66" rx="10" fill="#edf4ff" stroke="#577da7" stroke-width="2"/>
+<text x="50" y="113" font-size="13">Banco de dados</text>
+<text x="50" y="134" font-size="15" font-weight="bold">Kemess · Search III</text>
+<rect x="302" y="94" width="204" height="66" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="314" y="113" font-size="13">Processamento</text>
+<text x="314" y="134" font-size="15" font-weight="bold">Controle de qualidade</text>
+<rect x="302" y="177" width="204" height="66" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="314" y="196" font-size="13">Processamento</text>
+<text x="314" y="217" font-size="15" font-weight="bold">Diurna · bombordo</text>
+<rect x="302" y="260" width="204" height="72" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="314" y="279" font-size="13">Processamento</text>
+<text x="314" y="300" font-size="15" font-weight="bold">Aceitar linhas de</text>
+<text x="314" y="319" font-size="15" font-weight="bold">controle</text>
+<rect x="302" y="349" width="204" height="66" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="314" y="368" font-size="13">Processamento</text>
+<text x="314" y="389" font-size="15" font-weight="bold">Diurna · estibordo</text>
+<rect x="566" y="94" width="204" height="66" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="578" y="113" font-size="13">Processamento</text>
+<text x="578" y="134" font-size="15" font-weight="bold">Média dos sensores</text>
+<rect x="830" y="94" width="204" height="66" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="842" y="113" font-size="13">Processamento</text>
+<text x="842" y="134" font-size="15" font-weight="bold">Remover IGRF</text>
+<rect x="38" y="458" width="204" height="72" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="50" y="477" font-size="13">Processamento</text>
+<text x="50" y="498" font-size="15" font-weight="bold">Nivelamento em</text>
+<text x="50" y="517" font-size="15" font-weight="bold">cruzamentos</text>
+<rect x="302" y="458" width="204" height="70" rx="10" fill="#e9f6ee" stroke="#56836b" stroke-width="2"/>
+<text x="314" y="477" font-size="13">Grade</text>
+<text x="314" y="498" font-size="15" font-weight="bold">Grade de apoio</text>
+<text x="314" y="515" font-size="13">Célula: 50 m</text>
+<rect x="566" y="458" width="204" height="70" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="578" y="477" font-size="13">Processamento</text>
+<text x="578" y="498" font-size="15" font-weight="bold">Micronivelamento</text>
+<text x="578" y="515" font-size="13">Limite: 6 nT</text>
+<rect x="830" y="458" width="204" height="89" rx="10" fill="#e9f6ee" stroke="#56836b" stroke-width="2"/>
+<text x="842" y="477" font-size="13">Grade</text>
+<text x="842" y="498" font-size="15" font-weight="bold">Interpolar linhas de</text>
+<text x="842" y="517" font-size="15" font-weight="bold">voo</text>
+<text x="842" y="534" font-size="13">Célula: 50 m</text>
+<rect x="38" y="590" width="204" height="70" rx="10" fill="#fff3d9" stroke="#9b6c29" stroke-width="2"/>
+<text x="50" y="609" font-size="13">Filtro</text>
+<text x="50" y="630" font-size="15" font-weight="bold">Redução ao polo (RTP)</text>
+<text x="50" y="647" font-size="13">Ganho máx. 100</text>
+<rect x="302" y="590" width="204" height="70" rx="10" fill="#fff3d9" stroke="#9b6c29" stroke-width="2"/>
+<text x="314" y="609" font-size="13">Filtro</text>
+<text x="314" y="630" font-size="15" font-weight="bold">Ângulo Tilt</text>
+<text x="314" y="647" font-size="13">Corte: 500 m</text>
+<rect x="302" y="677" width="204" height="106" rx="10" fill="#fff3d9" stroke="#9b6c29" stroke-width="2"/>
+<text x="314" y="696" font-size="13">Filtro</text>
+<text x="314" y="717" font-size="15" font-weight="bold">Butterworth passa-</text>
+<text x="314" y="736" font-size="15" font-weight="bold">baixa</text>
+<text x="314" y="753" font-size="13">Corte: 500 m</text>
+<text x="314" y="770" font-size="13">Ordem 2</text>
+<rect x="566" y="590" width="204" height="72" rx="10" fill="#fff3d9" stroke="#9b6c29" stroke-width="2"/>
+<text x="578" y="609" font-size="13">Filtro</text>
+<text x="578" y="630" font-size="15" font-weight="bold">Amplitude do gradiente</text>
+<text x="578" y="649" font-size="15" font-weight="bold">total (TGA)</text>
+<rect x="566" y="679" width="204" height="89" rx="10" fill="#fff3d9" stroke="#9b6c29" stroke-width="2"/>
+<text x="578" y="698" font-size="13">Filtro</text>
+<text x="578" y="719" font-size="15" font-weight="bold">Primeira derivada</text>
+<text x="578" y="738" font-size="15" font-weight="bold">vertical (1VD)</text>
+<text x="578" y="755" font-size="13">Ordem 1</text>
+<path d="M242,107 C272,107 272,127 302,127" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="302,127 295,123 295,131" fill="#31556c"/>
+<path d="M770,127 C800,127 800,127 830,127" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="830,127 823,123 823,131" fill="#31556c"/>
+<text x="1041" y="131" font-size="11" font-weight="bold">1</text>
+<text x="5" y="486" font-size="11" font-weight="bold">1</text>
+<path d="M23,482 C30,482 30,482 38,482" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="38,482 31,478 31,486" fill="#31556c"/>
+<text x="513" y="300" font-size="11" font-weight="bold">2</text>
+<text x="5" y="510" font-size="11" font-weight="bold">2</text>
+<path d="M23,506 C30,506 30,506 38,506" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="38,506 31,502 31,510" fill="#31556c"/>
+<path d="M242,494 C272,494 272,493 302,493" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="302,493 295,489 295,497" fill="#31556c"/>
+<path d="M506,493 C536,493 536,493 566,493" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="566,493 559,489 559,497" fill="#31556c"/>
+<path d="M770,493 C800,493 800,502 830,502" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="830,502 823,498 823,506" fill="#31556c"/>
+<path d="M506,210 C536,210 536,116 566,116" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="566,116 559,112 559,120" fill="#31556c"/>
+<path d="M506,382 C536,382 536,138 566,138" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="566,138 559,134 559,142" fill="#31556c"/>
+<path d="M242,120 C272,120 272,210 302,210" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="302,210 295,206 295,214" fill="#31556c"/>
+<path d="M242,133 C272,133 272,296 302,296" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="302,296 295,292 295,300" fill="#31556c"/>
+<path d="M242,146 C272,146 272,382 302,382" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="302,382 295,378 295,386" fill="#31556c"/>
+<text x="1041" y="506" font-size="11" font-weight="bold">3</text>
+<text x="5" y="629" font-size="11" font-weight="bold">3</text>
+<path d="M23,625 C30,625 30,625 38,625" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="38,625 31,621 31,629" fill="#31556c"/>
+<path d="M242,613 C272,613 272,625 302,625" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="302,625 295,621 295,629" fill="#31556c"/>
+<path d="M242,636 C272,636 272,730 302,730" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="302,730 295,726 295,734" fill="#31556c"/>
+<path d="M506,712 C536,712 536,626 566,626" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="566,626 559,622 559,630" fill="#31556c"/>
+<path d="M506,747 C536,747 536,723 566,723" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="566,723 559,719 559,727" fill="#31556c"/>
+</g>
+</svg>

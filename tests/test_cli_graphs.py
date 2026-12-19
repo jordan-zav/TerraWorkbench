@@ -281,3 +281,20 @@ def test_lineage_rejects_unknown_database_and_pending_recovery(capsys, tmp_path)
     assert cli.main(args) == 2
     assert "pending deletion recovery" in json.loads(capsys.readouterr().err)["message"]
     assert pending.is_dir()
+
+
+def test_recipe_diagram_cli(tmp_path, capsys):
+    recipe = Path("sample_data/workflows/magnetic_raster_phase.json")
+    plan = json.loads(recipe.read_text(encoding="utf-8"))
+    output = tmp_path / "recipe.svg"
+    args = ("graph", "inspect-recipe", str(recipe), "--svg", str(output), "--language", "pt")
+    assert _run_json(capsys, *args) == api.recipe_to_workflow_graph(plan)
+    svg = output.read_text(encoding="utf-8")
+    assert svg == api.recipe_to_workflow_svg(plan, language="pt")
+    assert "Diagrama da receita" in svg and "Portas conectadas" in svg
+    assert "lowpass.filtered → phase.values" in svg
+    assert "magnetic · spacing.array → phase.spacing" in svg
+    assert "wavenumbers rad per m" in svg
+    assert not any(element in svg for element in ("<marker", "<foreignObject", "<style"))
+    assert cli.main(list(args)) == 4
+    assert output.read_text(encoding="utf-8") == svg

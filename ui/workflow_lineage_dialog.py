@@ -13,9 +13,11 @@ from qgis.PyQt.QtWidgets import (
 
 from ..qgis_plugin.processing_history import locate_log
 from ..qgis_plugin.qgis_compat import qt_enum
+from ..terraworkbench_core.lineage_diagram import lineage_graph_to_svg
 from ..terraworkbench_core.provenance import filter_workspace_lineage_graph
+from .core_graph_exports import save_diagram
 from .core_workflow_graph_dialog import _GraphCard, _GraphView, _curve
-from .i18n import text
+from .i18n import language, text
 
 
 class _LineageCard(_GraphCard):
@@ -101,6 +103,7 @@ class WorkflowLineageDialog(QDialog):
         for caption, callback in (
             (text("Zoom in", "Acercar", "Ampliar"), lambda: self.view.zoom(1.25)),
             (text("Zoom out", "Alejar", "Reduzir"), lambda: self.view.zoom(0.8)),
+            (text("Export diagram…", "Exportar diagrama…", "Exportar diagrama…"), self.export_diagram),
             (text("Fit graph", "Ajustar grafo", "Ajustar grafo"), self.fit),
         ):
             button = QPushButton(caption)
@@ -130,6 +133,14 @@ class WorkflowLineageDialog(QDialog):
         self.scene.selectionChanged.connect(self.show_selection)
         self.channels.currentIndexChanged.connect(self.draw)
         self.draw()
+
+    def export_diagram(self):
+        from .survey_job_dialog import LABELS as job_labels
+
+        labels = {key: text(*names) for key, names in job_labels.items()}
+        labels.update({f"kind:{key}": label for key, label in self.labels.items()})
+        graph = filter_workspace_lineage_graph(self.graph, self.channels.currentData())
+        save_diagram(self, "lineage", lambda: lineage_graph_to_svg(graph, language=language(), labels=labels))
 
     def draw(self):
         self.view.stop_layout()

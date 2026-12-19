@@ -2,6 +2,10 @@
 
 [English](../en/search_iii_kemess.md) · [Español](../es/search_iii_kemess.md) · [Índice de fluxos](README.md)
 
+A linhagem deste roteiro é exportada no QGIS com **Exportar diagrama…**. A figura mostra as etapas do processamento. [Geoscience BC](../../datasets/pt/search_phase_iii.md)
+
+![Linhagem Search III do controle de voo e da correção diurna até RTP, Ângulo Tilt, TGA e 1VD](../images/pt-lineage-kemess.svg)
+
 ## Baixe os dados e comece
 
 1. [Baixe o ZIP magnético ASCII original da Geoscience BC (2,1 GB)](https://www.geosciencebc.com/i/pdf/SearchIII/GBCR2018-02-ASCII-Magnetics.zip). Na [página oficial](https://www.geosciencebc.com/projects/2017-sea02/), ele está em **Deliverables → Final Deliverables → Survey Data → Magnetic Database**.

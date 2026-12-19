@@ -4,6 +4,10 @@
 
 From NOAA NCEI G01285 block 0530-004 to a QGIS map sheet. The corrected channel MAG_TOTCOR contains 132,682 observations from 12 and 15 July 1991.
 
+The lineage for this walkthrough is exported in QGIS with **Export diagram…**. The figure shows the processing steps.
+
+![Altiplano lineage from MAG_TOTCOR through gridding, RTE and derivatives](../images/en-lineage-altiplano.svg)
+
 ## 1. Prepare and import
 
 Obtain the ZIP from the [survey dataset entry](../../datasets/en/noaa_bolivian_altiplano.md). Run **python scripts/prepare_altiplano.py --archive bolivian_altiplano.zip --output 0530-004.csv**. In **Survey databases → Import text / Parquet…**, assign LON to Longitude, LAT to Latitude, LINEID to Line and DATE to Date. Keep TIME as HHMMSS with the time zone unspecified, ALT_BAROM / ALT_RADAR in m and both magnetic fields in nT.

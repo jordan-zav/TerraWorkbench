@@ -4,6 +4,7 @@ import argparse
 import importlib.util
 import json
 import os
+import shutil
 from pathlib import Path
 import sys
 from types import SimpleNamespace
@@ -34,6 +35,8 @@ def main():
                         help="Reuse the saved survey and leveling checkpoint in --work")
     parser.add_argument("--mvi-form-only", action="store_true",
                         help="Capture the clipped MVI setup without executing the inversion")
+    parser.add_argument("--lineage-products", action="store_true",
+                        help="Register the final grid and run the tutorial's filtered TGA and 1VD branches")
     parser.add_argument("--mvi", action="store_true", help="Also run the optional 4 km MVI exercise")
     args = parser.parse_args()
     args.work.mkdir(parents=True, exist_ok=True)
@@ -97,6 +100,7 @@ def main():
     from TerraWorkbench.qgis_plugin.hillshade import ShadeStyle, apply_effect, visual_statistics
     from TerraWorkbench.qgis_plugin.processing_history import layer_history
     from TerraWorkbench.qgis_plugin.data_import import import_survey_grid
+    from TerraWorkbench.terraworkbench_core import provenance
     from TerraWorkbench.terraworkbench_core.survey_jobs import create_survey_job, run_survey_job
     from TerraWorkbench.terraworkbench_core.survey_store import SurveyStore
     from TerraWorkbench.terraworkbench_core.database_operations import execute_database_operation
@@ -447,6 +451,31 @@ def main():
             assert abs(shading.classificationMin()) <= 90 and abs(shading.classificationMax()) <= 90
         capture(map_widget([layer], [layer.name(), unit, "EPSG:26909"], layer.extent()),
                 "08-" + stem + "-result", 940, 650)
+
+    if args.lineage_products:
+        if "lineage_grid" not in state:
+            relative = Path("kemess-rmi.tif")
+            recorded_grid = store.root / relative
+            shutil.copyfile(target, recorded_grid)
+            shutil.copyfile(provenance.sidecar(target), provenance.sidecar(recorded_grid))
+            store.record_processing_result(database, {
+                "algorithm": gridding_algorithm().id(),
+                "input": {"value": mlev, "versions": {key: source["versions"][key]
+                                                      for key in dict.fromkeys([*nav.values(), mlev])}},
+                "parameters": {**gridding, "TARGET_CRS": crs.authid(), "OUTPUT": relative.as_posix()},
+            }, {"OUTPUT": relative.as_posix()})
+            state["lineage_grid"] = True
+            checkpoint()
+        destination = profile / "lineage-derivatives"
+        destination.mkdir()
+        lowpass = PipelineStep("terraworkbench:butterworth_lowpass", {"WAVELENGTH": 500, "ORDER": 2})
+        _, filtered = run_filter_stack(rtp_layer, 1, [lowpass], output_directory=destination,
+                                       keep_intermediate=True)
+        filtered_rtp = QgsRasterLayer(filtered[-1], "Filtered RTP")
+        for algorithm, parameters in (("total_gradient_amplitude", {}),
+                                      ("fft_derivative_upward", {"ORDER": 1})):
+            run_filter_stack(filtered_rtp, 1, [PipelineStep(f"terraworkbench:{algorithm}", parameters)],
+                             output_directory=destination, keep_intermediate=True)
 
     shade = QgsRasterLayer(stack_outputs[0], "Hillshade")
     apply_effect(rtp_layer, shade, ShadeStyle(), visual_statistics(rtp_layer))

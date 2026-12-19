@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.6.0 — 2026-12-19
+
+Se pueden exportar diagramas del linaje del levantamiento y de las recetas del editor de grafos. Los cuatro tutoriales de campo incorporan diagramas de ejecuciones registradas y se actualizaron las capturas de flujos y grillado.
+[Notas de versión](docs/releases/es/1.6.0.md)
+
 ## 1.5.0 — 2026-12-17
 
 Procesa levantamientos magnéticos desde canales crudos y añade grillado cúbico a lo largo de las líneas de vuelo, micronivelación con límite, comprobaciones de grilla, avisos del levantamiento y cadenas guiadas.

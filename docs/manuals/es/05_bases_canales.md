@@ -52,6 +52,8 @@ La derivación conserva versiones de entrada. Si el contenido cambió desde la r
 3. Haz clic en una caja para consultar su fecha y hora, parámetros, unidades, metadatos, salidas y advertencias. Abre **Registro** para leer el archivo asociado cuando esté disponible. Usa **Ajustar grafo**, el zoom y el arrastre del fondo para navegar.
 4. Elige un canal para seguir su procedencia y las operaciones que consumieron sus versiones o sus derivados. Cambia de canal para comparar parámetros y salidas entre flujos. Para editar o reutilizar una receta de canal, usa **Pipeline del canal…**.
 
+**Exportar diagrama…** guarda el grafo visible en SVG o PNG. La exportación conserva el filtro de canal activo.
+
 En TerraWorkbench Desktop, se selecciona una base y se abre **Levantamiento → Grafo de flujo…**. El selector de canales filtra el linaje registrado. Al seleccionar un nodo se muestran sus parámetros, sus salidas y el registro disponible.
 
 ## Publicar cálculos externos

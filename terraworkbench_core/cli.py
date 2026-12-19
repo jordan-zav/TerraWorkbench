@@ -79,6 +79,9 @@ def _parser():
     ports.add_argument("operation_id")
     inspect_recipe = actions.add_parser("inspect-recipe", help="Convert recipe JSON to a graph")
     inspect_recipe.add_argument("recipe_json")
+    inspect_recipe.add_argument("--svg", type=Path, help="Also write the recipe diagram to a new SVG file")
+    inspect_recipe.add_argument("--language", choices=("es", "en", "pt"), default="es",
+                                help="Diagram language (default: es)")
     compile_graph = actions.add_parser("compile", help="Compile graph JSON into a workflow recipe")
     compile_graph.add_argument("graph_json")
     compile_graph.add_argument("--output", help="Write the recipe to a new JSON file")
@@ -100,6 +103,9 @@ def _parser():
     lineage.add_argument("--workspace", required=True)
     lineage.add_argument("--database", required=True)
     lineage.add_argument("--channel", help="Keep lineage paths through this channel")
+    lineage.add_argument("--svg", type=Path, metavar="PATH", help="Also write an SVG lineage diagram")
+    lineage.add_argument("--language", choices=("es", "en", "pt"), default="es",
+                         help="SVG caption language (default: es)")
     commands.add_parser("ramps", help=_COMMAND_HELP["ramps"])
     render = commands.add_parser("render", help=_COMMAND_HELP["render"])
     render_actions = render.add_subparsers(dest="action", required=True)
@@ -198,7 +204,13 @@ def _execute_graph(args):
     if args.action == "ports":
         return api.operation_signature_ports(args.operation_id)
     if args.action == "inspect-recipe":
-        return api.recipe_to_workflow_graph(_read(args.recipe_json, preserve_array_refs=True))
+        plan = _read(args.recipe_json, preserve_array_refs=True)
+        graph = api.recipe_to_workflow_graph(plan)
+        if args.svg:
+            svg = api.recipe_to_workflow_svg(plan, language=args.language)
+            with args.svg.open("x", encoding="utf-8", newline="\n") as output:
+                output.write(svg)
+        return graph
     if args.action == "inspect-run":
         return api.inspect_workflow_run(args.workflow_folder)
 
@@ -291,9 +303,12 @@ def _execute(args):
             raise ValueError("Workspace has a pending deletion recovery")
         store = api.SurveyStore(args.workspace)
         try:
-            return api.build_workspace_lineage_graph(store, args.database, channel_filter=args.channel)
+            graph = api.build_workspace_lineage_graph(store, args.database, channel_filter=args.channel)
         except StopIteration as error:
             raise ValueError(f"Unknown workspace database: {args.database}") from error
+        if args.svg is not None:
+            args.svg.write_text(api.lineage_graph_to_svg(graph, language=args.language), encoding="utf-8")
+        return graph
     if args.command == "import":
         options = _read(args.options)
         options["columns"] = [api.ColumnSpec(**item) for item in options.get("columns", [])]

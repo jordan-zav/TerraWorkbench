@@ -2,6 +2,10 @@
 
 [Español](../es/search_iii_kemess.md) · [Português](../pt/search_iii_kemess.md) · [Workflow index](README.md)
 
+The lineage for this walkthrough is exported in QGIS with **Export diagram…**. The figure shows the processing steps. [Geoscience BC](../../datasets/en/search_phase_iii.md)
+
+![Search III lineage from flight QC and diurnal correction to RTP, Tilt angle, TGA and 1VD](../images/en-lineage-kemess.svg)
+
 ## Download the data and start
 
 1. [Download the original Geoscience BC magnetic ASCII ZIP (2.1 GB)](https://www.geosciencebc.com/i/pdf/SearchIII/GBCR2018-02-ASCII-Magnetics.zip). The [project download page](https://www.geosciencebc.com/projects/2017-sea02/) lists it under **Deliverables → Final Deliverables → Survey Data → Magnetic Database**.

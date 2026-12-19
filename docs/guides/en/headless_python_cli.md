@@ -4,17 +4,17 @@
 
 Workflow reports produced by the HTML exporter use English labels. CLI help and default profile titles are also in English. The CLI language option localizes generated labels on maps and magnetograms.
 
-Run versioned surveys in a terminal, server or notebook with the [TerraWorkbench distribution on PyPI](https://pypi.org/project/terraworkbench/1.5.0/). The distribution is **terraworkbench**, and the Python import is **terraworkbench_core**.
+Run versioned surveys in a terminal, server or notebook with the [TerraWorkbench distribution on PyPI](https://pypi.org/project/terraworkbench/1.6.0/). The distribution is **terraworkbench**, and the Python import is **terraworkbench_core**.
 
 ## 1. Install and check the engines
 
-Use a writable working folder and activate an isolated Python environment. This walkthrough uses the TerraWorkbench 1.5.0 wheel. Use Python 3.10 or later for the base package and Python 3.11 or later for inversion and lineaments.
+Use a writable working folder and activate an isolated Python environment. This walkthrough uses the TerraWorkbench 1.6.0 wheel. Use Python 3.10 or later for the base package and Python 3.11 or later for inversion and lineaments.
 
-    python -m pip install terraworkbench==1.5.0
+    python -m pip install terraworkbench==1.6.0
 
 Install the extras used for survey storage, coordinates, GeoTIFF export, inversion and figures.
 
-    python -m pip install "terraworkbench[storage,tables,coordinates,export,inversion,documentation]==1.5.0"
+    python -m pip install "terraworkbench[storage,tables,coordinates,export,inversion,documentation]==1.6.0"
 
 | Extra | Capability |
 | --- | --- |
@@ -28,7 +28,7 @@ Install the extras used for survey storage, coordinates, GeoTIFF export, inversi
 | **all** | All extras except the separately installed **native-export** |
 | **export** | Rasterio and Fiona for portable raster and vector output |
 
-Run **terraworkbench --version** to confirm 1.5.0 and **terraworkbench --help** for commands. Running **terraworkbench** without arguments shows which optional modules were found. **terraworkbench info** returns the API and the operation catalogue as JSON.
+Run **terraworkbench --version** to confirm 1.6.0 and **terraworkbench --help** for commands. Running **terraworkbench** without arguments shows which optional modules were found. **terraworkbench info** returns the API and the operation catalogue as JSON.
 
 ## 2. Import a CSV into a versioned workspace
 
@@ -165,7 +165,7 @@ Check **run.json** for the fit and **data.csv** for observed, predicted and resi
 
 ## 5. Read portable history, replay RGBA and append a day from Python
 
-Run this from the same folder with Core 1.5.0. It reads the GeoTIFF metadata with Rasterio, extracts the original connected recipe, runs **run_survey_job** against the same source versions and checks all four bands for pixel equality. Append the new day after replay. The daily CSV contains all original channels. Here **allow_missing_channels=True** pads the already derived channels with nulls in the new rows. **append_file** validates the existing channel schema and returns the added row count and new versions. Pin a new recipe to use the appended observations.
+Run this from the same folder with Core 1.6.0. It reads the GeoTIFF metadata with Rasterio, extracts the original connected recipe, runs **run_survey_job** against the same source versions and checks all four bands for pixel equality. Append the new day after replay. The daily CSV contains all original channels. Here **allow_missing_channels=True** pads the already derived channels with nulls in the new rows. **append_file** validates the existing channel schema and returns the added row count and new versions. Pin a new recipe to use the appended observations.
 
     import json
     from pathlib import Path
@@ -225,10 +225,20 @@ Download the [gravity layer recipe](../../../sample_data/workflows/gravity_layer
 
 **inspect-recipe** emits nodes, edges and execution order. A result edge records the upstream key and the downstream parameter that consumes it. **compile** validates the connections and writes a new recipe in dependency order. **run** creates a unique subfolder in the existing output directory. Replace **WORKFLOW_FOLDER** with the exact folder returned by run. **inspect-run** reports step status, manifest hashes and result array shapes.
 
+Add **--svg** to save a portable recipe diagram while keeping the JSON graph on standard output. Use **--language** for the diagram labels. The export shows key settings and the connected ports without running the recipe.
+
+    terraworkbench graph inspect-recipe magnetic_raster_phase.json --svg phase.svg --language en
+
+In Python, **api.recipe_to_workflow_svg(plan, language='en')** returns the SVG text. Pass **parameter_labels** to display custom captions keyed by recipe parameter name.
+
 For lineage, replace **DATABASE_ID** with the ID in **import-result.json** from step 2. The first command shows the workspace history for that database. The second keeps the ancestry and descendants of the bouguer channel. Omit the filter to see other channels and branches.
 
     terraworkbench lineage --workspace workspace --database DATABASE_ID
     terraworkbench lineage --workspace workspace --database DATABASE_ID --channel bouguer
+
+To save the filtered lineage diagram, add the SVG destination and caption language. The console still prints JSON.
+
+    terraworkbench lineage --workspace workspace --database DATABASE_ID --channel bouguer --svg lineage.svg --language en
 
 The same API calls work in a notebook or script. This example uses the gravity layer recipe and the workspace from step 2. The workflow DAG describes planned computation. Workspace lineage follows recorded channel versions, processing steps and registered products.
 
@@ -250,6 +260,13 @@ The same API calls work in a notebook or script. This example uses the gravity l
     store = api.SurveyStore("workspace")
     lineage = api.build_workspace_lineage_graph(store, catalogue_id)
     print(api.filter_workspace_lineage_graph(lineage, "bouguer")["edges"])
+
+The SVG can also be saved from Python.
+
+    from pathlib import Path
+
+    filtered = api.filter_workspace_lineage_graph(lineage, "bouguer")
+    Path("lineage.svg").write_text(api.lineage_graph_to_svg(filtered, language="en"), encoding="utf-8")
 
 ### Report saved runs and sweep a parameter
 

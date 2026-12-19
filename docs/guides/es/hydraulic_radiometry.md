@@ -1,5 +1,7 @@
 # Radiometría aérea en Hydraulic · recorrido visual
 
+![Linaje de Hydraulic desde las ventanas gamma hasta las razones y el ternario](../images/es-lineage-hydraulic.svg)
+
 [English](../en/hydraulic_radiometry.md) · [Português](../pt/hydraulic_radiometry.md) · [Índice de flujos](README.md)
 
 ## Descarga los datos y empieza

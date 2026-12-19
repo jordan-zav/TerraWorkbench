@@ -6,8 +6,8 @@ authors:
   - family-names: Zavaleta
     given-names: Jordan
     # orcid: "[ORCID PENDIENTE]"
-version: "1.5.0"
-date-released: 2026-12-17
+version: "1.6.0"
+date-released: 2026-12-19
 license: GPL-3.0-or-later
 url: "https://github.com/jordan-zav/TerraWorkbench"
 repository-code: "https://github.com/jordan-zav/TerraWorkbench"

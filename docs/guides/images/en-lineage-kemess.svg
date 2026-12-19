@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1072" height="786" viewBox="0 0 1072 786">
+<rect width="1072" height="786" rx="12" fill="#f8fbfd"/>
+<g font-family="Arial" fill="#17394c">
+<text x="32" y="38" font-size="26" font-weight="bold">Kemess · Search III</text>
+<text x="32" y="67" font-size="15">Numbered links continue at the matching number.</text>
+<rect x="38" y="94" width="204" height="66" rx="10" fill="#edf4ff" stroke="#577da7" stroke-width="2"/>
+<text x="50" y="113" font-size="13">Database</text>
+<text x="50" y="134" font-size="15" font-weight="bold">Kemess · Search III</text>
+<rect x="302" y="94" width="204" height="66" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="314" y="113" font-size="13">Processing</text>
+<text x="314" y="134" font-size="15" font-weight="bold">Quality control</text>
+<rect x="302" y="177" width="204" height="66" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="314" y="196" font-size="13">Processing</text>
+<text x="314" y="217" font-size="15" font-weight="bold">Diurnal · port</text>
+<rect x="302" y="260" width="204" height="66" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="314" y="279" font-size="13">Processing</text>
+<text x="314" y="300" font-size="15" font-weight="bold">Accept control lines</text>
+<rect x="302" y="343" width="204" height="66" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="314" y="362" font-size="13">Processing</text>
+<text x="314" y="383" font-size="15" font-weight="bold">Diurnal · starboard</text>
+<rect x="566" y="94" width="204" height="66" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="578" y="113" font-size="13">Processing</text>
+<text x="578" y="134" font-size="15" font-weight="bold">Average sensors</text>
+<rect x="830" y="94" width="204" height="66" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="842" y="113" font-size="13">Processing</text>
+<text x="842" y="134" font-size="15" font-weight="bold">Remove IGRF</text>
+<rect x="38" y="452" width="204" height="66" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="50" y="471" font-size="13">Processing</text>
+<text x="50" y="492" font-size="15" font-weight="bold">Crossover leveling</text>
+<rect x="302" y="452" width="204" height="70" rx="10" fill="#e9f6ee" stroke="#56836b" stroke-width="2"/>
+<text x="314" y="471" font-size="13">Grid</text>
+<text x="314" y="492" font-size="15" font-weight="bold">Support grid</text>
+<text x="314" y="509" font-size="13">Cell size: 50 m</text>
+<rect x="566" y="452" width="204" height="70" rx="10" fill="#eef5f8" stroke="#7194a8" stroke-width="2"/>
+<text x="578" y="471" font-size="13">Processing</text>
+<text x="578" y="492" font-size="15" font-weight="bold">Microleveling</text>
+<text x="578" y="509" font-size="13">Correction cap: 6 nT</text>
+<rect x="830" y="452" width="204" height="70" rx="10" fill="#e9f6ee" stroke="#56836b" stroke-width="2"/>
+<text x="842" y="471" font-size="13">Grid</text>
+<text x="842" y="492" font-size="15" font-weight="bold">Grid flight lines</text>
+<text x="842" y="509" font-size="13">Cell size: 50 m</text>
+<rect x="38" y="565" width="204" height="89" rx="10" fill="#fff3d9" stroke="#9b6c29" stroke-width="2"/>
+<text x="50" y="584" font-size="13">Filter</text>
+<text x="50" y="605" font-size="15" font-weight="bold">Reduction to the pole</text>
+<text x="50" y="624" font-size="15" font-weight="bold">(RTP)</text>
+<text x="50" y="641" font-size="13">Max. gain 100</text>
+<rect x="302" y="565" width="204" height="70" rx="10" fill="#fff3d9" stroke="#9b6c29" stroke-width="2"/>
+<text x="314" y="584" font-size="13">Filter</text>
+<text x="314" y="605" font-size="15" font-weight="bold">Tilt angle</text>
+<text x="314" y="622" font-size="13">Cutoff: 500 m</text>
+<rect x="302" y="652" width="204" height="87" rx="10" fill="#fff3d9" stroke="#9b6c29" stroke-width="2"/>
+<text x="314" y="671" font-size="13">Filter</text>
+<text x="314" y="692" font-size="15" font-weight="bold">Butterworth low-pass</text>
+<text x="314" y="709" font-size="13">Cutoff: 500 m</text>
+<text x="314" y="726" font-size="13">Order 2</text>
+<rect x="566" y="565" width="204" height="72" rx="10" fill="#fff3d9" stroke="#9b6c29" stroke-width="2"/>
+<text x="578" y="584" font-size="13">Filter</text>
+<text x="578" y="605" font-size="15" font-weight="bold">Total gradient</text>
+<text x="578" y="624" font-size="15" font-weight="bold">amplitude (TGA)</text>
+<rect x="566" y="654" width="204" height="89" rx="10" fill="#fff3d9" stroke="#9b6c29" stroke-width="2"/>
+<text x="578" y="673" font-size="13">Filter</text>
+<text x="578" y="694" font-size="15" font-weight="bold">First vertical</text>
+<text x="578" y="713" font-size="15" font-weight="bold">derivative (1VD)</text>
+<text x="578" y="730" font-size="13">Order 1</text>
+<path d="M242,107 C272,107 272,127 302,127" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="302,127 295,123 295,131" fill="#31556c"/>
+<path d="M770,127 C800,127 800,127 830,127" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="830,127 823,123 823,131" fill="#31556c"/>
+<text x="1041" y="131" font-size="11" font-weight="bold">1</text>
+<text x="5" y="478" font-size="11" font-weight="bold">1</text>
+<path d="M23,474 C30,474 30,474 38,474" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="38,474 31,470 31,478" fill="#31556c"/>
+<text x="513" y="297" font-size="11" font-weight="bold">2</text>
+<text x="5" y="500" font-size="11" font-weight="bold">2</text>
+<path d="M23,496 C30,496 30,496 38,496" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="38,496 31,492 31,500" fill="#31556c"/>
+<path d="M242,485 C272,485 272,487 302,487" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="302,487 295,483 295,491" fill="#31556c"/>
+<path d="M506,487 C536,487 536,487 566,487" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="566,487 559,483 559,491" fill="#31556c"/>
+<path d="M770,487 C800,487 800,487 830,487" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="830,487 823,483 823,491" fill="#31556c"/>
+<path d="M506,210 C536,210 536,116 566,116" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="566,116 559,112 559,120" fill="#31556c"/>
+<path d="M506,376 C536,376 536,138 566,138" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="566,138 559,134 559,142" fill="#31556c"/>
+<path d="M242,120 C272,120 272,210 302,210" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="302,210 295,206 295,214" fill="#31556c"/>
+<path d="M242,133 C272,133 272,293 302,293" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="302,293 295,289 295,297" fill="#31556c"/>
+<path d="M242,146 C272,146 272,376 302,376" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="302,376 295,372 295,380" fill="#31556c"/>
+<text x="1041" y="491" font-size="11" font-weight="bold">3</text>
+<text x="5" y="613" font-size="11" font-weight="bold">3</text>
+<path d="M23,609 C30,609 30,609 38,609" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="38,609 31,605 31,613" fill="#31556c"/>
+<path d="M242,594 C272,594 272,600 302,600" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="302,600 295,596 295,604" fill="#31556c"/>
+<path d="M242,624 C272,624 272,695 302,695" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="302,695 295,691 295,699" fill="#31556c"/>
+<path d="M506,681 C536,681 536,601 566,601" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="566,601 559,597 559,605" fill="#31556c"/>
+<path d="M506,710 C536,710 536,698 566,698" fill="none" stroke="#31556c" stroke-width="1.5"/>
+<polygon points="566,698 559,694 559,702" fill="#31556c"/>
+</g>
+</svg>

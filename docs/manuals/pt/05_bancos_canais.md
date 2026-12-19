@@ -52,6 +52,8 @@ A derivação conserva versões de entrada. Se o conteúdo mudou após a revisã
 3. Clique em uma caixa para consultar data e hora, parâmetros, unidades, metadados, saídas e avisos. Abra **Registro** para ler o arquivo associado quando estiver disponível. Use **Ajustar grafo**, o zoom e o arraste do fundo para navegar.
 4. Escolha um canal para seguir sua origem e as operações que consumiram suas versões ou seus derivados. Alterne entre canais para comparar parâmetros e saídas dos fluxos. Para editar ou reutilizar uma receita de canal, use **Pipeline do canal…**.
 
+**Exportar diagrama…** salva o grafo exibido em SVG ou PNG. A exportação respeita o filtro de canal ativo.
+
 No TerraWorkbench Desktop, selecione um banco e abra **Grafo de fluxo…** no menu de levantamento. Use o seletor de canais para filtrar a linhagem registrada e selecione um nó para consultar seus parâmetros, saídas e registro, quando disponível.
 
 ## Publicar cálculos externos

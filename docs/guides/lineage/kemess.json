@@ -1,0 +1,218 @@
+{
+  "root": "0",
+  "nodes": [
+    {
+      "id": "0",
+      "title": "Kemess · Search III",
+      "kind": "database",
+      "parameters": {}
+    },
+    {
+      "id": "1",
+      "title": "qc",
+      "kind": "job",
+      "parameters": {}
+    },
+    {
+      "id": "2",
+      "title": "igrf",
+      "kind": "job",
+      "parameters": {
+        "crs": "EPSG:26909"
+      }
+    },
+    {
+      "id": "3",
+      "title": "level",
+      "kind": "job",
+      "parameters": {
+        "method": "variable",
+        "crs": "EPSG:26909"
+      }
+    },
+    {
+      "id": "4",
+      "title": "support grid",
+      "kind": "grid",
+      "parameters": {
+        "method": "traverse_cubic",
+        "working_factor": 4,
+        "cell_size": 50.0,
+        "blanking_distance": 500.0,
+        "crs": "EPSG:26909"
+      }
+    },
+    {
+      "id": "5",
+      "title": "microlevel",
+      "kind": "job",
+      "parameters": {
+        "maximum_correction": 6.0,
+        "along_smoothing": 500.0,
+        "across_wavelength": 950.0,
+        "along_wavelength": 3100.0,
+        "crs": "EPSG:26909"
+      }
+    },
+    {
+      "id": "6",
+      "title": "grid survey points",
+      "kind": "grid",
+      "parameters": {
+        "METHOD": 6,
+        "CROSS_METHOD": 3,
+        "WORKING_FACTOR": 4,
+        "CELL_SIZE": 50,
+        "TARGET_CRS": "EPSG:26909"
+      }
+    },
+    {
+      "id": "7",
+      "title": "formula ave diu",
+      "kind": "job",
+      "parameters": {}
+    },
+    {
+      "id": "8",
+      "title": "formula port diu",
+      "kind": "job",
+      "parameters": {}
+    },
+    {
+      "id": "9",
+      "title": "reviewed map controls",
+      "kind": "job",
+      "parameters": {}
+    },
+    {
+      "id": "10",
+      "title": "formula star diu",
+      "kind": "job",
+      "parameters": {}
+    },
+    {
+      "id": "11",
+      "title": "reduction to pole igrf",
+      "kind": "filter",
+      "parameters": {
+        "DECLINATION": 19.11,
+        "FFT_DETREND_ORDER": 0,
+        "FFT_PADDING_PERCENT": 25.0,
+        "FFT_RESTORE_TREND": 0,
+        "FFT_TAPER_PERCENT": 100.0,
+        "INCLINATION": 75.15,
+        "MAX_GAIN": 100.0
+      }
+    },
+    {
+      "id": "12",
+      "title": "tilt",
+      "kind": "filter",
+      "parameters": {
+        "FFT_DETREND_ORDER": 1,
+        "FFT_PADDING_PERCENT": 25.0,
+        "FFT_TAPER_PERCENT": 100.0,
+        "HORIZONTAL_METHOD": 2,
+        "LOWPASS": 500.0,
+        "VERTICAL_POSITIVE": 1
+      }
+    },
+    {
+      "id": "13",
+      "title": "butterworth lowpass",
+      "kind": "filter",
+      "parameters": {
+        "WAVELENGTH": 500,
+        "ORDER": 2
+      }
+    },
+    {
+      "id": "14",
+      "title": "total gradient amplitude",
+      "kind": "filter",
+      "parameters": {
+        "FFT_DETREND_ORDER": 1,
+        "FFT_PADDING_PERCENT": 25,
+        "FFT_TAPER_PERCENT": 100
+      }
+    },
+    {
+      "id": "15",
+      "title": "fft derivative upward",
+      "kind": "filter",
+      "parameters": {
+        "ORDER": 1
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "0",
+      "target": "1"
+    },
+    {
+      "source": "7",
+      "target": "2"
+    },
+    {
+      "source": "2",
+      "target": "3"
+    },
+    {
+      "source": "9",
+      "target": "3"
+    },
+    {
+      "source": "3",
+      "target": "4"
+    },
+    {
+      "source": "4",
+      "target": "5"
+    },
+    {
+      "source": "5",
+      "target": "6"
+    },
+    {
+      "source": "8",
+      "target": "7"
+    },
+    {
+      "source": "10",
+      "target": "7"
+    },
+    {
+      "source": "0",
+      "target": "8"
+    },
+    {
+      "source": "0",
+      "target": "9"
+    },
+    {
+      "source": "0",
+      "target": "10"
+    },
+    {
+      "source": "6",
+      "target": "11"
+    },
+    {
+      "source": "11",
+      "target": "12"
+    },
+    {
+      "source": "11",
+      "target": "13"
+    },
+    {
+      "source": "13",
+      "target": "14"
+    },
+    {
+      "source": "13",
+      "target": "15"
+    }
+  ]
+}
