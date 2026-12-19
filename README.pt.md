@@ -325,7 +325,7 @@ Requisitos e limites científicos permanecem nas seções expansíveis: FFT exig
 
 ## Como citar
 
-Use [CITATION.cff](CITATION.cff) para citar o software e registre a revisão exata utilizada. DOI arquivístico do software para todas as versões: [10.5281/zenodo.24119093](https://doi.org/10.5281/zenodo.24119093). DOI por versão: 1.5.0 ([10.5281/zenodo.25316016](https://doi.org/10.5281/zenodo.25316016)) e 1.0.0 ([10.5281/zenodo.24119094](https://doi.org/10.5281/zenodo.24119094)). O arquivo deixa como comentários os identificadores ainda não atribuídos, como o ORCID.
+Use [CITATION.cff](CITATION.cff) para citar o software e registre a revisão exata utilizada. DOI arquivístico do software para todas as versões: [10.5281/zenodo.24119093](https://doi.org/10.5281/zenodo.24119093). DOI por versão: 1.6.0 ([10.5281/zenodo.25425767](https://doi.org/10.5281/zenodo.25425767)), 1.5.0 ([10.5281/zenodo.25316016](https://doi.org/10.5281/zenodo.25316016)) e 1.0.0 ([10.5281/zenodo.24119094](https://doi.org/10.5281/zenodo.24119094)). O arquivo deixa como comentários os identificadores ainda não atribuídos, como o ORCID.
 
 ## Contribuir
 
@@ -341,7 +341,7 @@ TerraWorkbench usa [GPL-3.0-or-later](LICENSE). Bibliotecas de terceiros mantêm
 
 As [notas da versão 1.6.0](docs/releases/pt/1.6.0.md) descrevem as mudanças. O [catálogo de complementos do QGIS](https://plugins.qgis.org/plugins/TerraWorkbench/) lista as versões aprovadas para instalação pelo QGIS.
 
-A versão 1.5.0 está arquivada com o DOI [10.5281/zenodo.25316016](https://doi.org/10.5281/zenodo.25316016). O DOI de conceito [10.5281/zenodo.24119093](https://doi.org/10.5281/zenodo.24119093) abrange todas as versões. O [DOI da versão 1.2.0](https://doi.org/10.5281/zenodo.24729233) faz parte do histórico de versões.
+A versão 1.6.0 está arquivada com o DOI [10.5281/zenodo.25425767](https://doi.org/10.5281/zenodo.25425767). A versão 1.5.0 está arquivada com o DOI [10.5281/zenodo.25316016](https://doi.org/10.5281/zenodo.25316016). O DOI de conceito [10.5281/zenodo.24119093](https://doi.org/10.5281/zenodo.24119093) abrange todas as versões. O [DOI da versão 1.2.0](https://doi.org/10.5281/zenodo.24729233) faz parte do histórico de versões.
 
 Métodos experimentais mantêm seus limites. Testes e capturas não certificam recuperação geológica. A revisão científica independente das novidades continua necessária.
 
