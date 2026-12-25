@@ -328,7 +328,7 @@ Filter prerequisites and scientific limits remain in the expandable processing s
 
 ## How to cite
 
-Use [CITATION.cff](CITATION.cff) for the software citation and record the exact source revision used. Archival software DOI for all versions: [10.5281/zenodo.24119093](https://doi.org/10.5281/zenodo.24119093). DOI by version: 1.6.0 ([10.5281/zenodo.25425767](https://doi.org/10.5281/zenodo.25425767)), 1.5.0 ([10.5281/zenodo.25316016](https://doi.org/10.5281/zenodo.25316016)) and 1.0.0 ([10.5281/zenodo.24119094](https://doi.org/10.5281/zenodo.24119094)). The citation file leaves still-unassigned identifiers, such as ORCID, as comments.
+Use [CITATION.cff](CITATION.cff) for the software citation and record the exact source revision used. Archival software DOI for all versions: [10.5281/zenodo.24119093](https://doi.org/10.5281/zenodo.24119093). DOI by version: 1.7.0 ([10.5281/zenodo.25622567](https://doi.org/10.5281/zenodo.25622567)), 1.6.0 ([10.5281/zenodo.25425767](https://doi.org/10.5281/zenodo.25425767)), 1.5.0 ([10.5281/zenodo.25316016](https://doi.org/10.5281/zenodo.25316016)) and 1.0.0 ([10.5281/zenodo.24119094](https://doi.org/10.5281/zenodo.24119094)). The citation file leaves still-unassigned identifiers, such as ORCID, as comments.
 
 ## Contributing
 
@@ -348,7 +348,7 @@ Mark Jessell's QGIS plugins [GRD_Loader](https://github.com/Loop3D/grd_loader) (
 
 The [1.7.0 release notes](docs/releases/en/1.7.0.md) describe the changes. The [QGIS plugin catalogue](https://plugins.qgis.org/plugins/TerraWorkbench/) lists the versions approved for installation through QGIS.
 
-The archived 1.6.0 release has DOI [10.5281/zenodo.25425767](https://doi.org/10.5281/zenodo.25425767). The archived 1.5.0 release has DOI [10.5281/zenodo.25316016](https://doi.org/10.5281/zenodo.25316016). The concept DOI [10.5281/zenodo.24119093](https://doi.org/10.5281/zenodo.24119093) covers all versions. The [1.2.0 version DOI](https://doi.org/10.5281/zenodo.24729233) remains part of the release history.
+The archived 1.7.0 release has DOI [10.5281/zenodo.25622567](https://doi.org/10.5281/zenodo.25622567). The archived 1.6.0 release has DOI [10.5281/zenodo.25425767](https://doi.org/10.5281/zenodo.25425767). The archived 1.5.0 release has DOI [10.5281/zenodo.25316016](https://doi.org/10.5281/zenodo.25316016). The concept DOI [10.5281/zenodo.24119093](https://doi.org/10.5281/zenodo.24119093) covers all versions. The [1.2.0 version DOI](https://doi.org/10.5281/zenodo.24729233) remains part of the release history.
 
 Experimental methods retain their documented limits. Software tests and screenshots do not certify geological recovery. Independent scientific review of the new workflows remains necessary.
 

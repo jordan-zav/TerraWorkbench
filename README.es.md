@@ -332,7 +332,7 @@ Los requisitos y límites científicos permanecen en los desplegables de procesa
 
 ## Cómo citar
 
-Usa [CITATION.cff](CITATION.cff) para citar el software y registra la revisión exacta utilizada. DOI archivístico del software para todas las versiones: [10.5281/zenodo.24119093](https://doi.org/10.5281/zenodo.24119093). DOI por versión: 1.6.0 ([10.5281/zenodo.25425767](https://doi.org/10.5281/zenodo.25425767)), 1.5.0 ([10.5281/zenodo.25316016](https://doi.org/10.5281/zenodo.25316016)) y 1.0.0 ([10.5281/zenodo.24119094](https://doi.org/10.5281/zenodo.24119094)). El archivo deja como comentarios los identificadores aún sin asignar, como el ORCID.
+Usa [CITATION.cff](CITATION.cff) para citar el software y registra la revisión exacta utilizada. DOI archivístico del software para todas las versiones: [10.5281/zenodo.24119093](https://doi.org/10.5281/zenodo.24119093). DOI por versión: 1.7.0 ([10.5281/zenodo.25622567](https://doi.org/10.5281/zenodo.25622567)), 1.6.0 ([10.5281/zenodo.25425767](https://doi.org/10.5281/zenodo.25425767)), 1.5.0 ([10.5281/zenodo.25316016](https://doi.org/10.5281/zenodo.25316016)) y 1.0.0 ([10.5281/zenodo.24119094](https://doi.org/10.5281/zenodo.24119094)). El archivo deja como comentarios los identificadores aún sin asignar, como el ORCID.
 
 ## Contribuir
 
@@ -352,7 +352,7 @@ TerraWorkbench usa [GPL-3.0-or-later](LICENSE). Las bibliotecas de terceros cons
 
 Las [notas de la versión 1.7.0](docs/releases/es/1.7.0.md) describen los cambios. El [catálogo de complementos de QGIS](https://plugins.qgis.org/plugins/TerraWorkbench/) indica las versiones aprobadas para instalar desde QGIS.
 
-La versión 1.6.0 está archivada con el DOI [10.5281/zenodo.25425767](https://doi.org/10.5281/zenodo.25425767). La versión 1.5.0 está archivada con el DOI [10.5281/zenodo.25316016](https://doi.org/10.5281/zenodo.25316016). El DOI de concepto [10.5281/zenodo.24119093](https://doi.org/10.5281/zenodo.24119093) abarca todas las versiones. El [DOI de la versión 1.2.0](https://doi.org/10.5281/zenodo.24729233) forma parte del historial de versiones.
+La versión 1.7.0 está archivada con el DOI [10.5281/zenodo.25622567](https://doi.org/10.5281/zenodo.25622567). La versión 1.6.0 está archivada con el DOI [10.5281/zenodo.25425767](https://doi.org/10.5281/zenodo.25425767). La versión 1.5.0 está archivada con el DOI [10.5281/zenodo.25316016](https://doi.org/10.5281/zenodo.25316016). El DOI de concepto [10.5281/zenodo.24119093](https://doi.org/10.5281/zenodo.24119093) abarca todas las versiones. El [DOI de la versión 1.2.0](https://doi.org/10.5281/zenodo.24729233) forma parte del historial de versiones.
 
 Los métodos experimentales conservan sus límites. Las pruebas y capturas no certifican recuperación geológica. Sigue siendo necesaria la revisión científica independiente de las novedades.
 
