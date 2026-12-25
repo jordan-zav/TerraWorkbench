@@ -183,7 +183,7 @@ def test_raster_orientation_nodata_and_rejections(dialog, tmp_path):
         layer = project.addMapLayer(QgsRasterLayer(path, name))
         try:
             if user_nodata:
-                layer.dataProvider().setUserNoDataValue(1, [QgsRasterRange(5, 6, QgsRasterRange.IncludeMin)])
+                layer.dataProvider().setUserNoDataValue(1, [QgsRasterRange(5, 6, QgsRasterRange.BoundsType.IncludeMin)])
             return RasterBinding(layer.id(), 1).prepare()
         finally:
             project.removeMapLayer(layer)

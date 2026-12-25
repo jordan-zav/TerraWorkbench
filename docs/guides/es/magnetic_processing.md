@@ -67,3 +67,5 @@ Indicar el azimut de las líneas de vuelo, aplicar la [decorrugación](../../man
 ## Filtro adaptado (capa somera / profunda)
 
 Aplicar el [filtro adaptado](../../manuals/es/10_magnetometria.md#filtro-adaptado-capa-somera--profunda) a la grilla magnética, revisar las profundidades ajustadas y comparar las salidas somera y profunda.
+
+[Solución de problemas · La RTP genera bandas a baja inclinación](troubleshooting.md#la-rtp-genera-bandas-a-baja-inclinación)

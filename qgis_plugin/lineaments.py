@@ -15,7 +15,7 @@ from .raster_io import read_raster
 def input_source(layer):
     """Snapshot host metadata on the main thread; do not read pixel arrays."""
     from .raster_io import _physical_source
-    if layer is None or not layer.isValid() or layer.crs().isGeographic() or layer.crs().mapUnits() != QgsUnitTypes.DistanceMeters:
+    if layer is None or not layer.isValid() or layer.crs().isGeographic() or layer.crs().mapUnits() != QgsUnitTypes.DistanceUnit.DistanceMeters:
         raise QgsProcessingException(label('metric'))
     return _physical_source(layer)
 
@@ -69,7 +69,7 @@ def read_input(layer):
         raise QgsProcessingException(label('metric'))
     grid = read_raster(layer, 1)
     gt = grid.geotransform
-    if layer.crs().isGeographic() or layer.crs().mapUnits() != QgsUnitTypes.DistanceMeters or not np.allclose([gt[2],gt[4]],0) or gt[1] <= 0 or gt[5] >= 0 or not np.isclose(gt[1],-gt[5]) or not np.isfinite(grid.values).all():
+    if layer.crs().isGeographic() or layer.crs().mapUnits() != QgsUnitTypes.DistanceUnit.DistanceMeters or not np.allclose([gt[2],gt[4]],0) or gt[1] <= 0 or gt[5] >= 0 or not np.isclose(gt[1],-gt[5]) or not np.isfinite(grid.values).all():
         raise QgsProcessingException(label('metric'))
     return grid
 

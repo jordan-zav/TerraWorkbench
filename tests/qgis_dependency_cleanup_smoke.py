@@ -70,7 +70,7 @@ def main():
                     assert all("TerraWorkbench/" + key in box.text() for key in keys)
                     box.show()
                     app.processEvents()
-                    suffix = "cancel" if answer == QMessageBox.No else "confirm"
+                    suffix = "cancel" if answer == QMessageBox.StandardButton.No else "confirm"
                     box.grab().save(str(root / f"cleanup-{locale}-{suffix}.png"))
                     box.hide()
                     return answer
@@ -112,7 +112,7 @@ def main():
                 loaded.__file__ = str(root / "outside.pyd")
 
                 def load_during_confirmation(box):
-                    answer = confirm(box, QMessageBox.Yes)
+                    answer = confirm(box, QMessageBox.StandardButton.Yes)
                     loaded.__file__ = str(target / "locked.pyd")
                     return answer
 
@@ -134,12 +134,12 @@ def main():
                     assert "profile fixture unavailable" in warning.call_args.args[2]
                 unchanged()
 
-                with patch.object(QMessageBox, "warning", abort_error), patch.object(QMessageBox, "exec", lambda box: confirm(box, QMessageBox.No)):
+                with patch.object(QMessageBox, "warning", abort_error), patch.object(QMessageBox, "exec", lambda box: confirm(box, QMessageBox.StandardButton.No)):
                     assert dialog.cleanup() is False
                 assert (target / "payload.dat").exists()
                 unchanged()
                 plugin_keys = [key for key in before_keys if key.startswith("TerraWorkbench/")]
-                with patch.object(QMessageBox, "warning", abort_error), patch.object(QMessageBox, "exec", lambda box: confirm(box, QMessageBox.Yes)), patch.object(QMessageBox, "information") as info:
+                with patch.object(QMessageBox, "warning", abort_error), patch.object(QMessageBox, "exec", lambda box: confirm(box, QMessageBox.StandardButton.Yes)), patch.object(QMessageBox, "information") as info:
                     assert dialog.cleanup() is True
                     assert info.called
                 settings.sync()

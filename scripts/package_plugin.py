@@ -103,6 +103,19 @@ PLUGIN_FILES = (
     "qgis_plugin/survey_dem_raster.py",
     "qgis_plugin/survey_dem_source.py",
     "qgis_plugin/scene_clip_box.py",
+    "qgis_plugin/scene_native_render.py",
+    "qgis_plugin/scene_tubes.py",
+    "ui/scene_image_dialog.py",
+    "terraworkbench_core/scene_tubes.py",
+    "terraworkbench_core/scene_levels.py",
+    "terraworkbench_core/scene_depth.py",
+    "qgis_plugin/scene_levels.py",
+    "qgis_plugin/scene_depth.py",
+    "qgis_plugin/scene_compare.py",
+    "qgis_plugin/scene_script.py",
+    "ui/scene_levels.py",
+    "ui/scene_depth.py",
+    "ui/scene_compare.py",
     "qgis_plugin/scene_drop_import.py",
     "qgis_plugin/scene_dem.py",
     "qgis_plugin/scene_drop_gx.py",
@@ -288,6 +301,7 @@ PLUGIN_FILES = (
     "compat/radiometry.py",
     "compat/survey_corrections.py",
     "compat/preprocessing.py",
+    "qgis_plugin/bootstrap.py",
     "qgis_plugin/dependencies.py",
     "ui/dependency_dialog.py",
     "ui/settings_dialog.py",
@@ -496,10 +510,12 @@ def validate_source() -> list[str]:
         errors.append(
             "about must explain the external requirements/base.txt dependency"
         )
-    if general.get("qgisMaximumVersion", "").strip() != "3.99":
-        errors.append(
-            "qgisMaximumVersion must remain 3.99 until QGIS 4 runtime tests exist"
-        )
+    if general.get("qgisMinimumVersion", "").strip() != "3.44":
+        errors.append("qgisMinimumVersion must be 3.44")
+    if general.get("qgisMaximumVersion", "").strip() != "4.99":
+        errors.append("qgisMaximumVersion must be 4.99")
+    if "supportsQt6" in general:
+        errors.append("supportsQt6 is obsolete; use qgisMaximumVersion")
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     if (
         f"Version {version}" not in readme

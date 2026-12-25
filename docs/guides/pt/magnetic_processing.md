@@ -67,3 +67,5 @@ Informar o azimute das linhas de voo, aplicar a [decorrugação](../../manuals/p
 ## Filtro casado (camada rasa / profunda)
 
 Aplicar o [filtro casado](../../manuals/pt/10_magnetometria.md#filtro-casado-camada-rasa--profunda) à grade magnética, revisar as profundidades ajustadas e comparar as saídas rasa e profunda.
+
+[Solução de problemas · A RTP produz faixas em baixa inclinação](troubleshooting.md#a-rtp-produz-faixas-em-baixa-inclinação)

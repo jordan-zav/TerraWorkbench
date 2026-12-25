@@ -180,7 +180,7 @@ class SurveyAdvicePanel:
         grid = self.grid_checks
         managed = (grid.controls, grid.advanced, grid.advanced_actions, grid.results, self.dialog.message)
         for index in reversed(range(form.rowCount())):
-            item = form.itemAt(index, QFormLayout.FieldRole) or form.itemAt(index, QFormLayout.SpanningRole)
+            item = form.itemAt(index, QFormLayout.ItemRole.FieldRole) or form.itemAt(index, QFormLayout.ItemRole.SpanningRole)
             field = item.widget() if item is not None else None
             if field is not None and field not in managed and field.isHidden():
                 row = form.takeRow(index)

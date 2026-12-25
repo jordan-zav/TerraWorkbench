@@ -99,7 +99,7 @@ class GridCheckPanel:
         self.sectors, sectors_form = self.section()
         self.sector_layer = QgsMapLayerComboBox(self.sectors)
         self.sector_layer.setProject(dialog.project)
-        self.sector_layer.setFilters(QgsMapLayerProxyModel.PolygonLayer)
+        self.sector_layer.setFilters(QgsMapLayerProxyModel.Filter.PolygonLayer)
         self.sector_layer.setAllowEmptyLayer(True)
         self.sector_layer.setLayer(None)
         sectors_form.addRow(text("Sectors (optional)", "Sectores (opcional)", "Setores (opcional)"), self.sector_layer)
@@ -145,7 +145,7 @@ class GridCheckPanel:
         widget = QWidget(self.controls)
         form = QFormLayout(widget)
         form.setContentsMargins(0, 0, 0, 0)
-        form.setFormAlignment(Qt.AlignTop)
+        form.setFormAlignment(Qt.AlignmentFlag.AlignTop)
         self.layout.addWidget(widget)
         return widget, form
 
@@ -154,7 +154,7 @@ class GridCheckPanel:
         label.setWordWrap(True)
         # Nested form layouts give wrapped labels a single line otherwise.
         label.setMinimumHeight(2 * label.fontMetrics().lineSpacing())
-        label.setAlignment(Qt.AlignLeft | Qt.AlignTop)
+        label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
         (self.form if form is None else form).addRow(label)
         return label
 
@@ -162,7 +162,7 @@ class GridCheckPanel:
         layout = self.form if form is None else form
         combo = QgsMapLayerComboBox(layout.parentWidget())
         combo.setProject(self.dialog.project)
-        combo.setFilters(QgsMapLayerProxyModel.RasterLayer)
+        combo.setFilters(QgsMapLayerProxyModel.Filter.RasterLayer)
         layout.addRow(label, combo)
         return combo
 

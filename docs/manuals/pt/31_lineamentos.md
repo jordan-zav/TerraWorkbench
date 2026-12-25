@@ -44,7 +44,7 @@ Selecione Perfil validado em sintéticos para usar a calibração instalada. Nes
 
 Wavelets agora reflete o suporte completo do filtro antes de recortar e normalizar; a supressão de cristas também exige curvatura negativa. Isso evita bordas artificiais do preenchimento com zeros e flancos convexos sem alterar coordenadas de mapa. A comparação científica usa 3000 cenas físicas disjuntas e três sementes TEED, seleção apenas em validação e intervalos pareados com margem para erro de posição. O banco público mede cobertura de falhas publicadas a 250/500/1000 m, densidade de detecções sem falha próxima e concordância axial de azimute. São medidas de concordância cartográfica, não precisão geológica nem prova de que toda falha tenha borda magnética. As três regiões australianas compartilham compilação nacional e não representam provedores independentes.
 
-## Contrato operacional 1.2.0
+## Contrato operacional
 
 MIRAGE exige Python >=3.11. O plugin fixa mirage-geo==1.4.1 (import mirage); pip install mirage é outro nome. Exige NumPy >=1.26,<3, SciPy >=1.11,<2, scikit-image >=0.22,<0.27, Shapely >=2,<3 e PyProj >=3.6,<4. TerraWorkbench eleva SciPy para >=1.12. io/gui opcionais exigem Rasterio >=1.3,<2, GeoPandas >=0.14,<2 e Fiona >=1.9,<2; gui também Pillow >=10,<14. wavelets usa PyWavelets >=1.6,<2; nn usa ONNX Runtime >=1.18,<2, CPU neste plugin. Não se instalam pesos. A instalação em perfil limpo deve passar diagnóstico funcional após reinício, sem substituir binários incompatíveis do anfitrião.
 

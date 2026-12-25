@@ -116,7 +116,7 @@ As células usam limites semiabertos: a face inferior pertence à célula e a su
 
 Implementação: [inversion_viewer](../../../terraworkbench_core/inversion_viewer.py). Consulte [convenções de inversão](15_inversao_potenciais.md) e [MVI e modelos conjuntos](16_mvi_conjunta.md).
 
-## Contrato operacional 1.2.0
+## Contrato operacional
 
 Carga, comparação e seções executam-se como tarefas canceláveis no plugin; o cancelamento é cooperativo entre operações e não interrompe chamada NumPy/GDAL ativa. Eixos e precisão adaptativa permitem revisão numérica e os controles admitem edição completa. open_result síncrono permanece para scripts; o plugin usa open_result_async. As seções são salvas em viewer-sections e restauradas ao reabrir o projeto. Mantêm-se rasters, estilos, manifesto e NPZ; verificam-se caminhos após mover o projeto. O projeto não é um arquivo portável com todas as fontes.
 
@@ -158,7 +158,7 @@ Pela API do visualizador 3D, um raster escalar da mesma área e no SRC do modelo
 
 Módulos de origem · [inversion_cartography](../../../terraworkbench_core/inversion_cartography.py).
 
-O [módulo de estilo de raster](../../../terraworkbench_core/scene_raster_style.py) calcula o realce de cores e o sombreamento para a [cena 3D integrada](../../guides/pt/integrated_3d_scene.md).
+O [módulo de estilo de raster](../../../terraworkbench_core/scene_raster_style.py) calcula o realce de cores e o sombreamento para a [cena 3D integrada](../../guides/pt/integrated_3d_scene.md). O [módulo de tubos](../../../terraworkbench_core/scene_tubes.py) constrói a malha em torno do traço das sondagens. O [módulo de limiares](../../../terraworkbench_core/scene_levels.py) classifica as células por limiar e o de [profundidade](../../../terraworkbench_core/scene_depth.py) localiza o primeiro contato de cada sondagem com o modelo.
 
 ## Exploração interativa e exportações
 

@@ -4,6 +4,7 @@ from qgis.PyQt.QtCore import Qt
 from qgis.core import QgsProject, QgsVectorLayer
 from qgis.gui import QgsMapToolIdentify
 
+from .qgis_compat import event_point
 from .qgis_compat import qt_enum
 from .survey_map_layers import survey_layer_database
 
@@ -29,7 +30,7 @@ class ProfileMapTool(QgsMapToolIdentify):
         if not layers:
             return
         mode = qt_enum(QgsMapToolIdentify, "IdentifyMode", "TopDownAll")
-        for hit in self.identify(event.x(), event.y(), layers, mode):
+        for hit in self.identify(event_point(event).x(), event_point(event).y(), layers, mode):
             if self.open_profile(
                 hit.mLayer,
                 hit.mFeature,

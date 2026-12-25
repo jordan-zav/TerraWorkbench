@@ -18,6 +18,7 @@ from qgis.core import (
 from qgis.gui import QgsMapCanvas, QgsMapToolEmitPoint, QgsMapToolIdentify, QgsRubberBand
 from qgis.PyQt.QtGui import QColor
 
+from ..qgis_plugin.qgis_compat import event_point, flags_without
 from .host_errors import host_error
 from .i18n import translate, inversion_property_label, language, text
 from .inversion_transect import CAPTIONS, create_transect_widget
@@ -30,6 +31,7 @@ from ..terraworkbench_core.inversion_viewer import (
     display_statistics, section_coordinates, section_distance, section_table,
     ColorState, format_display, section_exaggeration, default_color_limits,
 )
+from ..qgis_plugin.processing_history import full_paths
 from ..qgis_plugin.inversion_layers import (
     write_section, write_section_data, load_section, add_section, style_section, result_group, load_observations,
     unique_section_path, update_profile_trace,
@@ -61,11 +63,15 @@ class CompactValueSpinBox(QDoubleSpinBox):
     """Keep numeric precision while displaying ordinary values without zero padding."""
 
     def textFromValue(self, value):
-        # Editing retains all stored decimals; the resting view uses six significant digits.
+        # Editing retains all stored decimals; the resting view is compact.
         if self.hasFocus():
             return super().textFromValue(value)
         if getattr(self, "display_precision", 6) == 3:
             return format_display(value).replace(".", self.locale().decimalPoint())
+        if 1e3 <= abs(value) < 1e9:
+            # Projected coordinates: plain metres, without exponent or thousands separators.
+            text = format(value, ".3f").rstrip("0").rstrip(".")
+            return text.replace(".", self.locale().decimalPoint())
         return self.locale().toString(value, "g", getattr(self,"display_precision",6))
 
     def focusInEvent(self, event):
@@ -108,10 +114,10 @@ class SectionMapTool(QgsMapToolEmitPoint):
         self.band.setWidth(2)
 
     def canvasReleaseEvent(self, event):
-        if event.button() == Qt.RightButton:
+        if event.button() == Qt.MouseButton.RightButton:
             self.finish()
             return
-        self.add_vertex(self.toMapCoordinates(event.pos()))
+        self.add_vertex(self.toMapCoordinates(event_point(event)))
 
     def add_vertex(self, point):
         """Transform a map vertex to survey coordinates without desktop input."""
@@ -136,7 +142,7 @@ class SectionMapTool(QgsMapToolEmitPoint):
             self.viewer.render_section("line", polyline=points)
 
     def keyPressEvent(self, event):
-        if event.key() == Qt.Key_Escape:
+        if event.key() == Qt.Key.Key_Escape:
             self.viewer.stop_pick()
 
     def dispose(self):
@@ -163,13 +169,13 @@ class ResidualMapTool(QgsMapToolIdentify):
         active = self.viewer.iface.activeLayer() if hasattr(self.viewer.iface, "activeLayer") else None
         if active in layers:
             layers = [active]
-        matches = self.identify(event.x(), event.y(), layers, QgsMapToolIdentify.TopDownStopAtFirst)
+        matches = self.identify(event_point(event).x(), event_point(event).y(), layers, QgsMapToolIdentify.IdentifyMode.TopDownStopAtFirst)
         if matches:
             hit = matches[0]
             hit.mLayer.selectByIds([hit.mFeature.id()])
 
     def keyPressEvent(self, event):
-        if event.key() == Qt.Key_Escape:
+        if event.key() == Qt.Key.Key_Escape:
             self.viewer.stop_pick()
 
     def dispose(self):
@@ -194,10 +200,10 @@ class TransectMapTool(QgsMapToolEmitPoint):
         self.band.setWidth(2)
 
     def canvasReleaseEvent(self, event):
-        if event.button() == Qt.RightButton:
+        if event.button() == Qt.MouseButton.RightButton:
             self.finish()
             return
-        point = self.toMapCoordinates(event.pos())
+        point = self.toMapCoordinates(event_point(event))
         transform = QgsCoordinateTransform(
             self.canvas().mapSettings().destinationCrs(),
             QgsCoordinateReferenceSystem(self.viewer.model.crs), QgsProject.instance())
@@ -216,7 +222,7 @@ class TransectMapTool(QgsMapToolEmitPoint):
             self.on_trace(points)
 
     def keyPressEvent(self, event):
-        if event.key() == Qt.Key_Escape:
+        if event.key() == Qt.Key.Key_Escape:
             self.viewer.stop_pick()
 
     def dispose(self):
@@ -267,7 +273,7 @@ class InversionViewerDock(QDockWidget):
         root = QWidget(self)
         root_layout = QVBoxLayout(root)
         root_layout.setContentsMargins(4, 4, 4, 4)
-        self.splitter = QSplitter(Qt.Vertical)
+        self.splitter = QSplitter(Qt.Orientation.Vertical)
         root_layout.addWidget(self.splitter, 1)
         self.tabs = QTabWidget()
         self.splitter.addWidget(self.tabs)
@@ -275,13 +281,13 @@ class InversionViewerDock(QDockWidget):
             body = body or QWidget()
             page = QScrollArea()
             page.setWidgetResizable(True)
-            page.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-            page.setFrameShape(QScrollArea.NoFrame)
+            page.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+            page.setFrameShape(QScrollArea.Shape.NoFrame)
             page.setWidget(body)
             self.tabs.addTab(page, translate(title))
             return QVBoxLayout(body) if body.layout() is None else body.layout()
         tab("Model", widget)
-        from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg
+        from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
         from qgis.PyQt import QtWidgets
         from ..terraworkbench_core import api as core_api
         self.transect = create_transect_widget(
@@ -344,7 +350,7 @@ class InversionViewerDock(QDockWidget):
         layout.addWidget(self.mode)
         self.level = self.spin()
         layout.addWidget(self.level)
-        self.slider = QSlider(Qt.Horizontal)
+        self.slider = QSlider(Qt.Orientation.Horizontal)
         self.slider.setRange(0, 1000)
         self.depth_label = QLabel(translate("Depth below mesh top (m)"))
         layout.addWidget(self.depth_label)
@@ -427,7 +433,7 @@ class InversionViewerDock(QDockWidget):
         row.addWidget(self.ramp, 1)
         row.addWidget(self.log_scale)
         layout.addLayout(row)
-        self.opacity = QSlider(Qt.Horizontal)
+        self.opacity = QSlider(Qt.Orientation.Horizontal)
         self.opacity.setRange(0, 100)
         self.opacity.setValue(100)
         row = QHBoxLayout()
@@ -533,7 +539,7 @@ class InversionViewerDock(QDockWidget):
         self.map_marker = QgsVertexMarker(self.iface.mapCanvas())
         self.section_marker = QgsVertexMarker(self.canvas)
         for marker in (self.map_marker, self.section_marker):
-            marker.setIconType(QgsVertexMarker.ICON_CROSS)
+            marker.setIconType(QgsVertexMarker.IconType.ICON_CROSS)
             marker.setColor(QColor("#111111"))
             marker.setIconSize(16)
             marker.setPenWidth(2)
@@ -760,7 +766,7 @@ class InversionViewerDock(QDockWidget):
         self.apply_colors()
 
     def eventFilter(self, watched, event):
-        if watched is getattr(self, "canvas", None) and event.type() == QEvent.Resize:
+        if watched is getattr(self, "canvas", None) and event.type() == QEvent.Type.Resize:
             self.section_fit_timer.start()
         return super().eventFilter(watched, event)
 
@@ -972,13 +978,14 @@ class InversionViewerDock(QDockWidget):
         if plane == "xy" and self.mode.currentIndex() == 0:
             coordinate = float(model.bounds[1, 2] - coordinate)
         output = unique_section_path(self.output, plane)
+        use_full_paths = full_paths()
         def work(task):
             if task.isCanceled():
                 return None
             section = model.section(property, plane, coordinate, **options)
             if task.isCanceled():
                 return None
-            write_section_data(section, output, model_path=model_path)
+            write_section_data(section, output, model_path=model_path, use_full_paths=use_full_paths)
             if task.isCanceled():
                 Path(output).unlink(missing_ok=True)
                 return None
@@ -1007,9 +1014,7 @@ class InversionViewerDock(QDockWidget):
                     and previous.customProperty("TerraWorkbench/property") == property else None)
             try:
                 state = self.color_state(property)
-                resolved = state.limits
-                layer = load_section(section, output, name=name, limits=resolved)
-                style_section(layer, state=state)
+                layer = load_section(section, output, name=name, state=state)
             except (ValueError,OSError) as failure:
                 self.status.setText(host_error(failure))
                 return
@@ -1052,36 +1057,54 @@ class InversionViewerDock(QDockWidget):
         canvas.setRenderFlag(False)
         canvas.waitWhileRendering()
         canvas.setLayers([])
+        previous_id = getattr(canvas, "tw_section_preview_id", None)
+        previous_key = getattr(canvas, "tw_section_preview_key", None)
+        preview_key = None
         preview = layer
         if not layer.crs().isValid():
             # QGIS otherwise inserts the geographic project's main annotation
             # layer into every render, including this engineering section.
-            canvas.setFlags(canvas.flags() & ~Qgis.MapCanvasFlag.ShowMainAnnotationLayer)
+            canvas.setFlags(flags_without(canvas.flags(), Qgis.MapCanvasFlag.ShowMainAnnotationLayer))
             from osgeo import gdal
             # QGIS render contexts attempt geographic distance transforms even
             # for an engineering LOCAL_CS. This metric grid is ONLY a renderer
             # frame: no coordinates are transformed and it is never assigned
             # to the published section, exports or the survey project.
             local = QgsCoordinateReferenceSystem("EPSG:3857")
-            display_path = Path(layer.source()).with_suffix(".preview.vrt")
-            dataset = gdal.Translate(str(display_path),layer.source(),format="VRT",outputSRS=local.toWkt())
-            if dataset is None:
-                raise OSError(translate("Cannot create local section preview"))
-            transform = list(dataset.GetGeoTransform())
-            transform[3] *= exaggeration
-            transform[5] *= exaggeration
-            dataset.SetGeoTransform(transform)
-            dataset.SetMetadataItem("TW_DISPLAY_ONLY", "YES; section axes have no geographic meaning")
-            dataset = None
-            options = QgsRasterLayer.LayerOptions()
-            options.skipCrsValidation = True
-            preview = QgsRasterLayer(str(display_path), layer.name(), "gdal", options)
-            preview.setCustomProperty("TerraWorkbench/displayOnlySectionFrame",True)
+            preview_key = (layer.id(), float(exaggeration))
+            if previous_id and previous_key == preview_key:
+                preview = canvas.tw_section_project.mapLayer(previous_id)
+            else:
+                source = Path(layer.source())
+                display_path = source.with_suffix(f".preview-{float(exaggeration).hex()}.vrt")
+                if not display_path.is_file():
+                    dataset = gdal.Translate(str(display_path), str(source), format="VRT", outputSRS=local.toWkt())
+                    if dataset is None:
+                        raise OSError(translate("Cannot create local section preview"))
+                    transform = list(dataset.GetGeoTransform())
+                    transform[3] *= exaggeration
+                    transform[5] *= exaggeration
+                    dataset.SetGeoTransform(transform)
+                    dataset.SetMetadataItem("TW_DISPLAY_ONLY", "YES; section axes have no geographic meaning")
+                    dataset = None
+                options = QgsRasterLayer.LayerOptions()
+                options.skipCrsValidation = True
+                preview = QgsRasterLayer(str(display_path), layer.name(), "gdal", options)
+                if not preview.isValid():
+                    raise OSError(translate("Cannot create local section preview"))
+                preview.setCustomProperty("TerraWorkbench/displayOnlySectionFrame", True)
+                if not hasattr(canvas, "tw_section_project"):
+                    # A sibling outlives the canvas: destroying a child project
+                    # signals its half-destroyed parent canvas in QGIS 4.
+                    canvas.tw_section_project = QgsProject(canvas.parentWidget())
+                    canvas.setProject(canvas.tw_section_project)
+                canvas.tw_section_project.setCrs(preview.crs())
+                canvas.tw_section_project.addMapLayer(preview, False)
             preview.setRenderer(layer.renderer().clone())
-            if not hasattr(canvas,"tw_section_project"):
-                canvas.tw_section_project = QgsProject(canvas)
-                canvas.setProject(canvas.tw_section_project)
-            canvas.tw_section_project.setCrs(preview.crs())
+        if previous_id and previous_key != preview_key:
+            canvas.tw_section_project.removeMapLayer(previous_id)
+        canvas.tw_section_preview_key = preview_key
+        canvas.tw_section_preview_id = preview.id() if preview_key is not None else None
         canvas.setDestinationCrs(preview.crs())
         canvas.setLayers([preview])
         canvas.setExtent(extent if extent is not None else preview.extent())
@@ -1119,7 +1142,7 @@ class InversionViewerDock(QDockWidget):
             return
         from .inversion_review import InversionReviewDialog
         dialog = InversionReviewDialog(self)
-        dialog.setAttribute(Qt.WA_DeleteOnClose)
+        dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         dialog.show()
         return dialog
 
@@ -1148,6 +1171,7 @@ class InversionViewerDock(QDockWidget):
         fixed = None if self.automatic.isChecked() else (self.minimum.value(), self.maximum.value())
         selected_state = self.color_state()
         paths = [unique_section_path(self.output, "compare") for _ in range(2)]
+        use_full_paths = full_paths()
         def work(task):
             other = load_inversion_result(path)
             if key not in other.properties or model.units[key] != other.units[key]:
@@ -1166,7 +1190,7 @@ class InversionViewerDock(QDockWidget):
             for section, output, source in zip(sections, paths, (model_path, path)):
                 if task.isCanceled():
                     return None
-                write_section_data(section, output, model_path=source)
+                write_section_data(section, output, model_path=source, use_full_paths=use_full_paths)
             return other, sections, state, paths, inversion_review(other, Path(path).parent), z, key
         def finished(error, prepared=None):
             if self.comparison_task is not task or task.isCanceled() or self.model is not model or error or prepared is None:
@@ -1249,7 +1273,7 @@ class InversionViewerDock(QDockWidget):
         legend.set_layer(layers[0])
         layout.addWidget(legend)
         dialog.resize(1040, 790)
-        dialog.setAttribute(Qt.WA_DeleteOnClose)
+        dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         dialog.show()
         diagnostics.fit_table()
         # Row wrapping changes the required height after the first layout.
@@ -1318,7 +1342,7 @@ class InversionViewerDock(QDockWidget):
         try:
             state = ColorState.from_shader(key, (renderer.classificationMin(), renderer.classificationMax()),
                 [(i.value, i.color.name()) for i in items],
-                discrete=renderer.shader().rasterShaderFunction().colorRampType() == QgsColorRampShader.Discrete,
+                discrete=renderer.shader().rasterShaderFunction().colorRampType() == QgsColorRampShader.Type.Discrete,
                 logarithmic=bool(layer.customProperty("TerraWorkbench/logScale", False)), opacity=renderer.opacity())
         except ValueError as error:
             self.status.setText(host_error(error))

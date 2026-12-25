@@ -57,9 +57,9 @@ class DemAreaDialog(QDialog):
                                      "La escena usa alturas elipsoidales. Unifica los datums verticales antes de comparar cotas.",
                                      "A cena usa alturas elipsoidais. Alinhe os referenciais verticais antes de comparar cotas."))
         self.add_note(form, ATTRIBUTION)
-        self.buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        self.buttons.button(QDialogButtonBox.Ok).setText(text("Download DEM", "Descargar DEM", "Baixar MDE"))
-        self.buttons.button(QDialogButtonBox.Cancel).setText(text("Cancel", "Cancelar", "Cancelar"))
+        self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        self.buttons.button(QDialogButtonBox.StandardButton.Ok).setText(text("Download DEM", "Descargar DEM", "Baixar MDE"))
+        self.buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(text("Cancel", "Cancelar", "Cancelar"))
         self.buttons.accepted.connect(self.accept)
         self.buttons.rejected.connect(self.reject)
         form.addRow(self.buttons)
@@ -98,7 +98,7 @@ def obtain_dem(parent, scene, crs=None, extent=None, *, finished=None, margin=0.
     vertical = getattr(owner, "asset", {}).get("vertical") or getattr(getattr(owner, "model", None), "metadata", {}).get(
         "vertical_reference", "unknown") or "unknown"
     dialog = DemAreaDialog(parent, crs, extent, vertical, margin)
-    accepted = dialog.exec() == QDialog.Accepted
+    accepted = dialog.exec() == QDialog.DialogCode.Accepted
     area = dialog.extent
     dialog.deleteLater()
     if not accepted:
@@ -118,7 +118,7 @@ def obtain_dem(parent, scene, crs=None, extent=None, *, finished=None, margin=0.
     caption = text("Getting Copernicus GLO-30 DEM…", "Obteniendo DEM Copernicus GLO-30…",
                    "Obtendo MDE Copernicus GLO-30…")
     progress = QProgressDialog(caption, text("Cancel", "Cancelar", "Cancelar"), 0, 100, parent)
-    progress.setWindowModality(Qt.WindowModal)
+    progress.setWindowModality(Qt.WindowModality.WindowModal)
     progress.setAutoClose(False)
     progress.setAutoReset(False)
 

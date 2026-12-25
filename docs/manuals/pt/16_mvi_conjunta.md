@@ -87,6 +87,8 @@ Cabeçalhos históricos são preservados; aliases e sidecars de colunas indicam 
 
 ![Corte horizontal da amplitude sintética MVI a 625 m abaixo do topo da malha, no QGIS.](../assets/shared/release120-mvi-map.png)
 
+Exemplo com dados públicos: [inversão escalar e vetorial em Lightning Creek](../../guides/pt/mvi_lightning_creek.md).
+
 ---
 
 [Índice](README.md) · [Anterior](15_inversao_potenciais.md) · [Próximo](17_resolucao_incerteza.md)

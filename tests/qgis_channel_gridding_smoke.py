@@ -30,8 +30,8 @@ def main():
     from qgis.PyQt.QtCore import QCoreApplication, QPoint, QSettings, QTranslator
     from qgis.PyQt.QtWidgets import QDialogButtonBox, QScrollArea
     from qgis.PyQt.QtGui import QFont, QFontDatabase
-    QSettings.setDefaultFormat(QSettings.IniFormat)
-    QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, str(profile / "settings"))
+    QSettings.setDefaultFormat(QSettings.Format.IniFormat)
+    QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, str(profile / "settings"))
     QCoreApplication.setOrganizationName("TWGrid11")
     QCoreApplication.setApplicationName("Isolated")
     QgsApplication.setPrefixPath(os.environ["QGIS_PREFIX_PATH"], True)
@@ -132,7 +132,7 @@ def main():
         set_language(language)
         algorithm = QgsApplication.processingRegistry().createAlgorithmById("grid11:grid_survey_points")
         check(algorithm.parameterDefinition("METHOD").defaultValue() == 0, "Processing API keeps IDW default " + language)
-        check(all(algorithm.parameterDefinition(key).flags() & QgsProcessingParameterDefinition.FlagAdvanced
+        check(all(algorithm.parameterDefinition(key).flags() & QgsProcessingParameterDefinition.Flag.FlagAdvanced
                   for key in set().union(*METHOD_PARAMETERS.values()) - set(METHOD_PARAMETERS[0])), "nondefault controls advanced " + language)
         d = algorithm.createCustomParametersWidget()
         check(isinstance(d, ChannelGriddingDialog), "own form " + language)
@@ -141,7 +141,7 @@ def main():
         d.setParameters({"INPUT": points.id(), "VALUE_FIELD": "z", "LINE_FIELD": "line", "EXCLUDE_LINES": "CONTROL", "OUTPUT": str(evidence / (language + ".tif"))})
         d.show()
         app.processEvents()
-        check(d.buttonBox().button(QDialogButtonBox.Close).text() == {
+        check(d.buttonBox().button(QDialogButtonBox.StandardButton.Close).text() == {
             "en": "Close", "es": "Cerrar", "pt": "Fechar",
         }[language], "plugin language controls Close " + language)
         for method in range(7):

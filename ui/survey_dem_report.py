@@ -101,7 +101,7 @@ def result_layers(result):
             stats = result["statistics"]
             scale = max(.1, abs(stats["p05"]), abs(stats["p95"]))
             shader = QgsColorRampShader(-scale, scale)
-            shader.setColorRampType(QgsColorRampShader.Interpolated)
+            shader.setColorRampType(QgsColorRampShader.Type.Interpolated)
             shader.setColorRampItemList([
                 QgsColorRampShader.ColorRampItem(value, QColor(color), f"{value:,.1f} m")
                 for value, color in ((-scale, "#08519c"), (0., "#f7f7f7"), (scale, "#b2182b"))
@@ -126,10 +126,10 @@ class SurveyDemReport(QDialog):
         layout = QVBoxLayout(self)
         self.output = QPlainTextEdit(report)
         self.output.setReadOnly(True)
-        self.output.setFont(QFontDatabase.systemFont(QFontDatabase.FixedFont))
+        self.output.setFont(QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont))
         layout.addWidget(self.output)
         self.setToolTip(str(directory))
-        buttons = QDialogButtonBox(QDialogButtonBox.Close)
-        buttons.button(QDialogButtonBox.Close).setText(text("Close", "Cerrar", "Fechar"))
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        buttons.button(QDialogButtonBox.StandardButton.Close).setText(text("Close", "Cerrar", "Fechar"))
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)

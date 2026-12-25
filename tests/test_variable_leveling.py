@@ -1,4 +1,4 @@
-﻿"""Focused checks for optional, control-validated variable leveling."""
+"""Focused checks for optional, control-validated variable leveling."""
 
 import numpy as np
 import pytest

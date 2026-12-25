@@ -79,3 +79,5 @@ Open the **Profiles** dock, choose a line and select two channels. In this examp
 Continue with [databases, lines and channels](database_channels.md), [gridding](gridding.md) or [headless workflows](headless_python_cli.md).
 
 [← Workflow index](README.md) · [Manual](../../manuals/en/README.md)
+
+[Troubleshooting · The import shows a single column](troubleshooting.md#the-import-shows-a-single-column)

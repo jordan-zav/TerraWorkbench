@@ -358,7 +358,7 @@ class RtpTiltAlgorithm(ReductionToPoleIgrfAlgorithm):
     TILT_LOWPASS = "TILT_LOWPASS"
     TILT_HORIZONTAL_METHOD = "TILT_HORIZONTAL_METHOD"
     def flags(self):
-        return super().flags() | QgsProcessingAlgorithm.FlagHideFromToolbox | QgsProcessingAlgorithm.FlagDeprecated
+        return super().flags() | QgsProcessingAlgorithm.Flag.FlagHideFromToolbox | QgsProcessingAlgorithm.Flag.FlagDeprecated
 
     def name(self):
         return "rtp_tilt"

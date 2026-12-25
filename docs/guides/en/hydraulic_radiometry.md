@@ -151,3 +151,5 @@ In the same job, add **Level with accepted controls** separately for each calibr
 The A9 flight archive has **251 233** samples in **EPSG:2157**. Start from the released **C_POT_DLU**, **C_THO_DLU** and **C_URA_DLU** to check gridding independently of instrument corrections. IDW at the official **50 m** cell centres gives **r = 0.9903 / 0.9924 / 0.9979** for K / eTh / eU. The figure renders both sets of grids on their shared support with physical limits from P2–P98 of the official grids. In **Ternary image — K/eTh/eU**, enter limits of **0.585–2.018 %**, **2.558–10.733 ppm** and **0.328–1.472 ppm** in K, eTh, eU order to approximate that stretch. [Tellus A9 download, height cuts and licence](../../datasets/en/gsi_tellus_a9.md)
 
 ![Tellus ternaries from official 50 m grids and from IDW of final line concentrations](../images/tellus-ternary-comparison.png)
+
+[Troubleshooting · The grid has many gaps or looks too smooth](troubleshooting.md#the-grid-has-many-gaps-or-looks-too-smooth)

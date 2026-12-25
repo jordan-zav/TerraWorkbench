@@ -47,8 +47,8 @@
       "file": "02_instalacion.md",
       "versions": {
         "es": {
-          "sha256_lf": "eede3ba9e3e6d884e706bc1be37883623b305be4d4af1aeaed013e5e99943810",
-          "words": 1253,
+          "sha256_lf": "50c40aa861caf9b7fb2d5e7bf4b6f513b13b1e51268d1c024da72cc414ba4bf9",
+          "words": 1459,
           "sections": 9,
           "images": 4,
           "table_rows": 11,
@@ -56,8 +56,8 @@
           "external_urls": []
         },
         "en": {
-          "sha256_lf": "9e581ec33a6862acd5d67c3a3da19c2b12127456d04597ff508ba34fc702712f",
-          "words": 1133,
+          "sha256_lf": "c2727d2578a507ad76a990d8b2ca07bbac19c852c27fe4e461446820a81828ed",
+          "words": 1329,
           "sections": 9,
           "images": 4,
           "table_rows": 11,
@@ -65,8 +65,8 @@
           "external_urls": []
         },
         "pt": {
-          "sha256_lf": "7a8f0dcf2e8cc0927af213a7129c4be741a654d6f775d3649ead3dbd2213647b",
-          "words": 1216,
+          "sha256_lf": "e2bd3dc78d9e1ab91ad631aebe7362402621e5ab7b069034ad06bf4d0d5412ce",
+          "words": 1424,
           "sections": 9,
           "images": 4,
           "table_rows": 11,
@@ -247,8 +247,8 @@
       "file": "06_perfiles_qc.md",
       "versions": {
         "es": {
-          "sha256_lf": "c76e4eeed416974ee2126b0e23b0b8e0ea6e79cd2350c8298e0083bc41046ab8",
-          "words": 1627,
+          "sha256_lf": "c6eeffd9242e28c572495648d5a3b0738fcbe6c906d6e7ec307e29c25ffbb828",
+          "words": 1626,
           "sections": 8,
           "images": 7,
           "table_rows": 17,
@@ -266,8 +266,8 @@
           ]
         },
         "en": {
-          "sha256_lf": "c434a2df1d6cb32d3cde6451ca226910f145b748abc0320bff9373dada5bb948",
-          "words": 1430,
+          "sha256_lf": "bbe01399ba2107332805acfc7e879d1214915ea639d9affcc13ad1db0a16c4e8",
+          "words": 1429,
           "sections": 8,
           "images": 7,
           "table_rows": 17,
@@ -285,8 +285,8 @@
           ]
         },
         "pt": {
-          "sha256_lf": "06b86864efd3673fa76af619761a1eb57a323f529b118fad6364d258d7c1cda4",
-          "words": 1534,
+          "sha256_lf": "35a165786eae4f26001d064b13df9861082d906e4e7da6c9c656c8d0646edbfd",
+          "words": 1533,
           "sections": 8,
           "images": 7,
           "table_rows": 17,
@@ -418,8 +418,8 @@
       "file": "09_fft_espectros.md",
       "versions": {
         "es": {
-          "sha256_lf": "bb1692aaa6e2f67e6a0068f54f626e35178949d700ca63117523519e6fbc2bdc",
-          "words": 993,
+          "sha256_lf": "3671b858c57b2d89ee6fdd14663dd8262d0904aa34b44fb72101cb774f77b62d",
+          "words": 992,
           "sections": 6,
           "images": 2,
           "table_rows": 0,
@@ -433,8 +433,8 @@
           "external_urls": []
         },
         "en": {
-          "sha256_lf": "e496bd9e32b24dde25b6ab884620c010940cb324a1c0b86f6c06bd7964b237cc",
-          "words": 854,
+          "sha256_lf": "9967162b4ce38749fad3452f3d08b32d4c454369ebd13421be4213f64ab60bc8",
+          "words": 853,
           "sections": 6,
           "images": 2,
           "table_rows": 0,
@@ -448,8 +448,8 @@
           "external_urls": []
         },
         "pt": {
-          "sha256_lf": "c0bdd886f55c041eb2e97f1304bf635185d3ae0d4c5d4721c6c69298f4625914",
-          "words": 908,
+          "sha256_lf": "8358abf355ddcfda756053ff8f8064f8db20fb15be15b8e457731be853d8d98e",
+          "words": 907,
           "sections": 6,
           "images": 2,
           "table_rows": 0,
@@ -807,8 +807,8 @@
       "file": "16_mvi_conjunta.md",
       "versions": {
         "es": {
-          "sha256_lf": "6dc12eab1280bb362ae939cf5cc756a5885786ff905d73eb9d7474db996f9af2",
-          "words": 1300,
+          "sha256_lf": "8a271b20dca61dac5f6b907b514e84886086975caa4af9994876dec2b61a7770",
+          "words": 1311,
           "sections": 7,
           "images": 8,
           "table_rows": 10,
@@ -818,8 +818,8 @@
           "external_urls": []
         },
         "en": {
-          "sha256_lf": "278c7990b43258f13ed8da7d91ebf1eb00b0865693b43b6b339c4b8183637ff0",
-          "words": 1078,
+          "sha256_lf": "2ba36cc792764b38bde2eaf93b556b497caedaa193efbcbd84706bddc81bde15",
+          "words": 1089,
           "sections": 7,
           "images": 8,
           "table_rows": 10,
@@ -829,8 +829,8 @@
           "external_urls": []
         },
         "pt": {
-          "sha256_lf": "538a8fe6d88b83fb9dcf14b258251e1192c772e00353d1c137f8618ea1bcfd72",
-          "words": 1195,
+          "sha256_lf": "8d23af7db8986af9fbf347a74877318fb80960600e13dd6d51edb805639c1412",
+          "words": 1206,
           "sections": 7,
           "images": 8,
           "table_rows": 10,
@@ -1318,8 +1318,8 @@
       "file": "27_tutoriales.md",
       "versions": {
         "es": {
-          "sha256_lf": "9cb9c6d9f24b5163340c1cd41496f7d58e00ca1a476cb94209efcdfe1e944b21",
-          "words": 1938,
+          "sha256_lf": "47930555b9850cbc377358fa1c77c1d2615e062f9be8438c3b509abf5bb4735f",
+          "words": 1963,
           "sections": 8,
           "images": 2,
           "table_rows": 0,
@@ -1329,8 +1329,8 @@
           ]
         },
         "en": {
-          "sha256_lf": "7e8bf6680791b48e4243eb4af35e201bac34930d5766b69f6693ced2919f9b0b",
-          "words": 1910,
+          "sha256_lf": "ced6304949ca778b953593b331cc54aa33b978ff40e8bf48f28f62d025f3fe87",
+          "words": 1933,
           "sections": 8,
           "images": 2,
           "table_rows": 0,
@@ -1340,8 +1340,8 @@
           ]
         },
         "pt": {
-          "sha256_lf": "2b9e86f4bfa507fe025c0349239b48f4b7c5ce604d4d942ad9d5571229a0e3c7",
-          "words": 1753,
+          "sha256_lf": "4f9a71bf9020ca4874258b7deb2bafd2818175d4198d3485d1dd36b432560a0f",
+          "words": 1778,
           "sections": 8,
           "images": 2,
           "table_rows": 0,
@@ -1388,15 +1388,18 @@
       "file": "29_visor_inversiones.md",
       "versions": {
         "es": {
-          "sha256_lf": "264bc6727b2adf577c9942f01a21fc57426384d16c9b9d1bed92d05a6701e4bc",
-          "words": 4629,
+          "sha256_lf": "741055b2fa30da01ebc4f4be0feafe5b896c2dbba04c27a3477314ebcb80a4a8",
+          "words": 4665,
           "sections": 15,
           "images": 18,
           "table_rows": 10,
           "source_modules": [
             "inversion_cartography.py",
             "inversion_viewer.py",
-            "scene_raster_style.py"
+            "scene_depth.py",
+            "scene_levels.py",
+            "scene_raster_style.py",
+            "scene_tubes.py"
           ],
           "external_urls": [
             "https://apeiron.technology/openlog/",
@@ -1407,15 +1410,18 @@
           ]
         },
         "en": {
-          "sha256_lf": "a65b815480a98fb3499d71397c56a40771e969dec5e815b2bba81009816e56af",
-          "words": 4057,
+          "sha256_lf": "9cb50bba00108b08054e78d434c06ce2f8ce85f91cd58cae297a6b908b666f10",
+          "words": 4088,
           "sections": 15,
           "images": 18,
           "table_rows": 10,
           "source_modules": [
             "inversion_cartography.py",
             "inversion_viewer.py",
-            "scene_raster_style.py"
+            "scene_depth.py",
+            "scene_levels.py",
+            "scene_raster_style.py",
+            "scene_tubes.py"
           ],
           "external_urls": [
             "https://apeiron.technology/openlog/",
@@ -1426,15 +1432,18 @@
           ]
         },
         "pt": {
-          "sha256_lf": "8f596478cac7c37ad7d60d02fcf636e32d559d6d7910cba9079880452636e65a",
-          "words": 4463,
+          "sha256_lf": "b42f5166a427bcf2efa4e6e82912f258b96e68801416aa36092da7019368be51",
+          "words": 4498,
           "sections": 15,
           "images": 18,
           "table_rows": 10,
           "source_modules": [
             "inversion_cartography.py",
             "inversion_viewer.py",
-            "scene_raster_style.py"
+            "scene_depth.py",
+            "scene_levels.py",
+            "scene_raster_style.py",
+            "scene_tubes.py"
           ],
           "external_urls": [
             "https://apeiron.technology/openlog/",
@@ -1482,8 +1491,8 @@
       "file": "31_lineamientos.md",
       "versions": {
         "es": {
-          "sha256_lf": "98685b1c3a6d0445c8cbc82da007855480d40588018c7fca363ed541dce30528",
-          "words": 1120,
+          "sha256_lf": "d01d2069a7db78714af438b64dd588dbd52a7a36ec882b878124f11ee30828d3",
+          "words": 1119,
           "sections": 9,
           "images": 1,
           "table_rows": 0,
@@ -1496,8 +1505,8 @@
           ]
         },
         "en": {
-          "sha256_lf": "493c2c03429fb98d441d54d23bf74dcaba996c7adc2dd49de308fd4597f9c305",
-          "words": 1001,
+          "sha256_lf": "fd868beb43d5e8006b3f6c7ae277336bbec6e9a5c77c36185388969fea27113f",
+          "words": 1000,
           "sections": 9,
           "images": 1,
           "table_rows": 0,
@@ -1510,8 +1519,8 @@
           ]
         },
         "pt": {
-          "sha256_lf": "f3c48285f673f723ea58d6fb53d58bf778d0030d150001020b2dd3ac9d033ffe",
-          "words": 1093,
+          "sha256_lf": "60b622ec7420a525f8920b1a225cb5fffbb51d367c686e59ca9b310255c20a43",
+          "words": 1092,
           "sections": 9,
           "images": 1,
           "table_rows": 0,

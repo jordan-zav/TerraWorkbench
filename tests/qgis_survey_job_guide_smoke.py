@@ -42,12 +42,12 @@ def main():
     from processing.core.Processing import Processing
     from TerraWorkbench.qgis_plugin.provider import TerraWorkbenchProvider
 
-    QSettings.setDefaultFormat(QSettings.IniFormat)
-    QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, str(profile / "settings"))
+    QSettings.setDefaultFormat(QSettings.Format.IniFormat)
+    QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, str(profile / "settings"))
     QgsApplication.setPrefixPath(os.environ["QGIS_PREFIX_PATH"], True)
     app = QgsApplication([], True, str(profile))
     app.initQgis()
-    assert app.platformName() == "offscreen" and Qgis.QGIS_VERSION.startswith("3.44.12")
+    assert app.platformName() == "offscreen" and Qgis.QGIS_VERSION.split("-", 1)[0] == os.environ.get("TW_QGIS_EXPECTED", "3.44.12")
     if os.name == "nt":
         QFontDatabase.addApplicationFont(str(Path(os.environ["WINDIR"]) / "Fonts/arial.ttf"))
     app.setFont(QFont("Arial", 10))

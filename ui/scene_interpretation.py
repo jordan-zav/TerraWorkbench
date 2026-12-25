@@ -9,6 +9,7 @@ from qgis.PyQt.QtWidgets import (
     QApplication, QComboBox, QDialog, QHBoxLayout, QLabel, QPlainTextEdit, QPushButton, QVBoxLayout, QWidget,
 )
 
+from ..qgis_plugin.qgis_compat import event_point
 from ..qgis_plugin.inversion_scene import scene_image_parameters
 from ..qgis_plugin.inversion_scene_image import camera_projection, render_scene_image
 from ..qgis_plugin.scene_identify import ground_at, hit_value, pick, vertical_reference
@@ -36,7 +37,7 @@ class ResultPanel(QWidget):
         layout.addWidget(self.output, 1)
         copy = QPushButton(text("Copy", "Copiar", "Copiar"))
         copy.clicked.connect(lambda: QApplication.clipboard().setText(self.output.toPlainText()))
-        layout.addWidget(copy, alignment=Qt.AlignTop)
+        layout.addWidget(copy, alignment=Qt.AlignmentFlag.AlignTop)
 
 
 class SceneInterpretation(QObject):
@@ -56,7 +57,7 @@ class SceneInterpretation(QObject):
         self.mode, self.first, self.pressed = mode, None, None
         self.panel.setVisible(mode is not None)
         if not sip.isdeleted(self.scene.canvas):
-            self.scene.canvas.setCursor(Qt.CrossCursor if mode else Qt.ArrowCursor)
+            self.scene.canvas.setCursor(Qt.CursorShape.CrossCursor if mode else Qt.CursorShape.ArrowCursor)
         if mode:
             self.panel.output.setPlainText(prompt(mode))
 
@@ -77,15 +78,15 @@ class SceneInterpretation(QObject):
         if watched is not self.scene.canvas or self.mode is None or not self.scene.alive:
             return False
         kind = event.type()
-        if kind == QEvent.KeyPress and event.key() == Qt.Key_Escape:
+        if kind == QEvent.Type.KeyPress and event.key() == Qt.Key.Key_Escape:
             self.start()
             return True
-        if kind == QEvent.MouseButtonPress and event.button() == Qt.LeftButton:
-            self.pressed = event.pos()
+        if kind == QEvent.Type.MouseButtonPress and event.button() == Qt.MouseButton.LeftButton:
+            self.pressed = event_point(event)
             return True
-        if kind == QEvent.MouseButtonRelease and event.button() == Qt.LeftButton and self.pressed is not None:
+        if kind == QEvent.Type.MouseButtonRelease and event.button() == Qt.MouseButton.LeftButton and self.pressed is not None:
             point, self.pressed = self.pressed, None
-            if (event.pos() - point).manhattanLength() <= 4:
+            if (event_point(event) - point).manhattanLength() <= 4:
                 args, options = scene_image_parameters(self.scene.canvas)
                 rect = QRectF(0, 0, watched.width(), watched.height())
                 project = camera_projection(*args[3:5], rect, args[5], orthographic=options["orthographic"],
@@ -167,8 +168,8 @@ class ScenePreview(QDialog):
         row.addStretch()
         layout.addLayout(row)
         self.image = QLabel()
-        self.image.setAlignment(Qt.AlignLeft | Qt.AlignTop)
-        self.image.setCursor(Qt.CrossCursor)
+        self.image.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
+        self.image.setCursor(Qt.CursorShape.CrossCursor)
         self.image.installEventFilter(self)
         layout.addWidget(self.image)
         self.panel = ResultPanel(self)
@@ -192,18 +193,18 @@ class ScenePreview(QDialog):
         if not scene.alive or not scene.entries:
             return
         args, options = scene_image_parameters(scene.canvas)
-        image, self.project = render_scene_image(*args, size=(1000, 620), **options)
+        image, self.project = render_scene_image(*args, size=(1000, 620), engine="painter", **options)
         self.pixmap = QPixmap.fromImage(image)
         self.layers = tuple(scene.canvas.tw_visible_layers)
         self.reset()
 
     def eventFilter(self, watched, event):
-        if (watched is self.image and event.type() == QEvent.MouseButtonRelease and event.button() == Qt.LeftButton
+        if (watched is self.image and event.type() == QEvent.Type.MouseButtonRelease and event.button() == Qt.MouseButton.LeftButton
                 and self.project is not None and self.controller.scene.alive):
             if self.layers != tuple(self.controller.scene.canvas.tw_visible_layers):
                 self.refresh()
                 return True
-            position = event.pos()
+            position = event_point(event)
             mode = self.mode.currentData()
             native_first, self.controller.first = self.controller.first, self.first
             try:
@@ -222,7 +223,7 @@ class ScenePreview(QDialog):
     def draw_marks(self):
         pixmap = self.pixmap.copy()
         painter = QPainter(pixmap)
-        painter.setRenderHint(QPainter.Antialiasing)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         for color, width in (("#182431", 4), ("#ffffff", 1.5)):
             painter.setPen(QPen(QColor(color), width))
             if len(self.marks) == 2:

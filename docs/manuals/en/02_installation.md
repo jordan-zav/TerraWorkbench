@@ -39,9 +39,19 @@ Obtain a ZIP validated by scripts/package_plugin.py and install it using QGIS's 
 
 GRD, GeoTIFF, FileGDB and layer adapters require a compatible native runtime. Optional Geosoft GeoDatabase access uses its read/export bridge; that bridge is not the Core numerical engine. A Geosoft GeoDatabase and an Esri FileGDB are different formats.
 
+### First start and dependencies
+
+1. When required packages are missing, the dependency manager opens as QGIS loads the plugin. Review the list, accept the installation and wait for the result.
+2. If SciPy is missing, only the dependency manager is available, also from **Raster → TerraWorkbench → Dependencies…**. The complete plugin starts in the same session once SciPy is installed. Restart QGIS after installing the remaining packages.
+3. Installation needs pip in the Python environment used by QGIS. The manager reports its absence before writing to the profile. In that case, use a QGIS distribution that includes pip.
+
+### QGIS 3.44 and QGIS 4
+
+The plugin accepts QGIS 3.44 to 4.99 and has been checked on Windows with 3.44.12 and 4.4.1. Each major version keeps its own profiles, so the plugin and its dependencies are installed separately in each one. In the tested OSGeo4W build of QGIS 4.4.1, the PyArrow 25.0.1 package from PyPI failed alongside the Arrow 26.0.1 libraries included in QGIS. Survey databases worked with PyArrow 26.0.1 from PyPI and from OSGeo4W. The dependency manager requests PyArrow 26 only when QGIS provides NumPy 2 or later.
+
 ### Installation from a Windows checkout
 
-Run <code>scripts/install_update_open_qgis.bat --check</code> to verify QGIS discovery, then run <code>scripts/install_update_open_qgis.bat</code> to install or update the active profile. Add <code>--no-launch</code> to skip opening QGIS. Set <code>QGIS_ROOT</code> when discovery selects a different installation.
+Run <code>scripts/install_update_open_qgis.bat --check</code> to verify QGIS discovery, then run <code>scripts/install_update_open_qgis.bat</code> to install or update the active profile of the detected QGIS version (3 or 4). Add <code>--no-launch</code> to skip opening QGIS. Set <code>QGIS_ROOT</code> when discovery selects a different installation.
 
 To build a ZIP from source, run <code>python scripts/package_plugin.py</code> or the interactive Windows <code>scripts/build_dist.bat</code>. The packager validates the checkout and writes the ZIP under dist using the version from metadata.txt. The complete plugin has been tested on Windows. The [inversion validation](../../validation/reports/inversion3d_extensions.md) records Linux CI for the inversion component.
 
@@ -84,7 +94,7 @@ On shared-resource machines, separate reusable caches from per-run temporaries a
 
 Details: [scientific Core](../../guides/technical/scientific_core.md), [dependencies](../../../requirements/base.txt) and [third-party licences](../../legal/THIRD_PARTY_LICENSES.md).
 
-## 1.2.0 operating contract
+## Operating contract
 
 The dependency manager performs functional diagnostics, not just package-name discovery. It installs missing dependencies only and refuses replacement of host binaries. Restart QGIS and repeat the diagnostic after installation; a successful pip exit alone does not establish readiness. NumPy, SciPy, Qt and GDAL provided by QGIS must remain compatible. Optional-engine failure leaves unrelated tools available.
 

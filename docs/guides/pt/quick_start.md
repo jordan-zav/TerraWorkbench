@@ -79,3 +79,5 @@ Abra **Perfis**, escolha uma linha e selecione dois canais. Neste exemplo o K é
 Continue com [bancos, linhas e canais](database_channels.md), [interpolação em grade](gridding.md) ou [fluxos sem QGIS](headless_python_cli.md).
 
 [← Índice de fluxos](README.md) · [Manual](../../manuals/pt/README.md)
+
+[Solução de problemas · A importação mostra uma única coluna](troubleshooting.md#a-importação-mostra-uma-única-coluna)

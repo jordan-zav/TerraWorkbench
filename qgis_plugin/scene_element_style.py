@@ -76,8 +76,13 @@ def set_element_style(layer, options, record, model):
             settings = QgsPalLayerSettings()
             fields = {field.name().casefold(): field.name() for field in layer.fields()}
             name = next((fields[key] for key in ("name", "nombre", "nome", "label", "value") if key in fields), None)
-            settings.fieldName = name or QgsExpression.quotedString(layer.name())
-            settings.isExpression = name is None
+            attribute = record.get("label_attribute")
+            if attribute:
+                key = QgsExpression.quotedString(attribute)
+                settings.fieldName = f'map_get(json_to_map("source_attributes"), {key})'
+            else:
+                settings.fieldName = name or QgsExpression.quotedString(layer.name())
+            settings.isExpression = bool(attribute) or name is None
             layer.setLabeling(QgsVectorLayerSimpleLabeling(settings))
         layer.setLabelsEnabled(options["labels"])
     layer.setCustomProperty(STYLE_KEY, options)

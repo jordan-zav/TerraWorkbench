@@ -114,7 +114,7 @@ class SourceDepthAlgorithm(ProcessingAlgorithmBase):
             QgsProcessingParameterFeatureSource(
                 "POINTS",
                 translate("Input points"),
-                [QgsProcessing.TypeVectorPoint],
+                [QgsProcessing.SourceType.TypeVectorPoint],
                 optional=True,
             )
         )
@@ -123,7 +123,7 @@ class SourceDepthAlgorithm(ProcessingAlgorithmBase):
                 "FIELD",
                 translate("Observation field"),
                 parentLayerParameterName="POINTS",
-                type=QgsProcessingParameterField.Numeric,
+                type=QgsProcessingParameterField.DataType.Numeric,
                 optional=True,
             )
         )
@@ -273,7 +273,7 @@ class SourceDepthAlgorithm(ProcessingAlgorithmBase):
             QgsProcessingParameterFeatureSink(
                 "OUTPUT",
                 translate("Source depth catalogue"),
-                QgsProcessing.TypeVectorPoint,
+                QgsProcessing.SourceType.TypeVectorPoint,
             )
         )
         self.addOutput(
@@ -444,7 +444,7 @@ class SourceDepthAlgorithm(ProcessingAlgorithmBase):
         for name in ('run_id', 'group_id', 'supported_runs', 'run_fraction', 'stable'):
             fields.append(QgsField(name, FIELD_TYPE_DOUBLE))
         sink, destination = self.parameterAsSink(
-            parameters, "OUTPUT", context, fields, QgsWkbTypes.Point, crs
+            parameters, "OUTPUT", context, fields, QgsWkbTypes.Type.Point, crs
         )
         if sink is None:
             raise QgsProcessingException(self.invalidSinkError(parameters, "OUTPUT"))
@@ -470,7 +470,7 @@ class SourceDepthAlgorithm(ProcessingAlgorithmBase):
                 [row.get(name) for name in _METRICS]
                 + [result["recipe"]["method"], row_provenance, solution_id] + robustness
             )
-            if not sink.addFeature(feature, QgsFeatureSink.FastInsert):
+            if not sink.addFeature(feature, QgsFeatureSink.Flag.FastInsert):
                 raise QgsProcessingException(
                     self.writeFeatureError(sink, parameters, "OUTPUT")
                 )

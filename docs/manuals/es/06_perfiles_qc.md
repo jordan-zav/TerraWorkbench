@@ -76,7 +76,7 @@ Ver [adquisición independiente](../../guides/technical/standalone_acquisition.m
 
 [channel_filters](../../../terraworkbench_core/channel_filters.py), [profile_distance](../../../terraworkbench_core/profile_distance.py), [profile_preparation](../../../terraworkbench_core/profile_preparation.py), [preprocessing](../../../terraworkbench_core/preprocessing.py), [survey_corrections](../../../terraworkbench_core/survey_corrections.py), [survey_correction_pipeline](../../../terraworkbench_core/survey_correction_pipeline.py), [magnetic_compensation](../../../terraworkbench_core/magnetic_compensation.py)
 
-## Contrato operativo 1.2.0
+## Contrato operativo
 
 En un trabajo conectado se añade Flight QC después de normalizar relojes y segmentar trayectorias. Se seleccionan tiempo, línea, sensor, geometría y alturas declaradas originales. Se revisan todos los umbrales y unidades antes de ejecutar. Se abre la capa QC y su leyenda por combinación de bits; se inspeccionan fuente de cada bandera, muestras sin geometría y selección. Se conserva el resumen por línea/sensor, las filas señaladas, umbrales y versiones fuente. Una bandera ausente no acredita un control sin configurar. La corrección de un perfil crea una versión y nunca edita la tabla original.
 

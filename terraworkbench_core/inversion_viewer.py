@@ -244,8 +244,8 @@ def load_inversion_result(path, manifest=None):
         declination = np.degrees(np.arctan2(x, y)) % 360
         inclination[amplitude == 0] = np.nan
         declination[(amplitude == 0) | (np.hypot(x, y) == 0)] = np.nan
-        add("inclination", inclination, "degrees")
-        add("declination", declination, "degrees")
+        add("inclination", inclination, "°")
+        add("declination", declination, "°")
     declared_units = metadata.get("model_field_units", metadata.get("units", {}))
     for name in properties:
         if name in declared_units and declared_units[name] != units[name]:
@@ -375,7 +375,8 @@ def format_display(value, *, significant=3, trailing=True):
     if value == 0:
         return "0"
     if not trailing:
-        return format(value, f".{significant}g")
+        text = format(value, f".{significant}g")
+        return f"{float(text):.0f}" if 1e3 <= abs(float(text)) < 1e6 else text
     decimals = significant - 1 - int(np.floor(np.log10(abs(value))))
     if -3 <= decimals <= 8:
         return format(round(value, decimals), f".{max(0, decimals)}f")

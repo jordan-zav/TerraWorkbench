@@ -33,6 +33,8 @@ Connected airborne radiometry / Radiometría aérea conectada / Radiometria aér
 
 Low-latitude Altiplano / Altiplano de baja latitud / Altiplano de baixa latitude · [English](en/altiplano_low_latitude.md) · [Español](es/altiplano_low_latitude.md) · [Português](pt/altiplano_low_latitude.md).
 
+Lightning Creek MVI · [English](en/mvi_lightning_creek.md) · [Español](es/mvi_lightning_creek.md) · [Português](pt/mvi_lightning_creek.md) · [Dataset](../datasets/en/lightning_creek.md).
+
 Search III / Kemess — [English](en/search_iii_kemess.md) · [Español](es/search_iii_kemess.md) · [Português](pt/search_iii_kemess.md) · [Dataset](../datasets/en/search_phase_iii.md).
 
 | Workflow diagrams / Diagramas de flujo / Diagramas de fluxo | English | Español | Português |
@@ -45,3 +47,7 @@ Search III / Kemess — [English](en/search_iii_kemess.md) · [Español](es/sear
 ## Technical guides / Guías técnicas / Guias técnicas
 
 [Technical guides / Guías técnicas / Guias técnicas](technical/README.md)
+
+## Troubleshooting / Solución de problemas / Solução de problemas
+
+[English](en/troubleshooting.md) · [Español](es/troubleshooting.md) · [Português](pt/troubleshooting.md)

@@ -148,7 +148,9 @@ def main():
     config.raster.setCurrentIndex(config.raster.findData(dem.id()))
     config.units.setText("m")
     config.accept()
-    assert config.result() == config.Accepted, config.status.text()
+    from qgis.PyQt.QtWidgets import QDialog
+
+    assert config.result() == QDialog.DialogCode.Accepted, config.status.text()
     dialog.context_selection, dialog.context_snapshot = config.selection, config.snapshot
     vectors, terrain, _drape = config.snapshot
     assert len(vectors[0].records) == 3 and len(vectors[1].records) == 25
@@ -178,7 +180,9 @@ def main():
         assert layer.renderer3D() is not None
         feature = next(layer.getFeatures())
         canonical = QgsVectorLayer(layer.customProperty("TerraWorkbench/canonicalXYZ"), "", "ogr")
-        true_z = next(next(canonical.getFeatures()).geometry().vertices()).z()
+        # Keep the feature referenced: its vertex iterator does not own the geometry.
+        source = next(canonical.getFeatures())
+        true_z = next(source.geometry().vertices()).z()
         assert true_z == z
         shown_z = next(feature.geometry().vertices()).z()
         pivot = controls.record["pivot"]

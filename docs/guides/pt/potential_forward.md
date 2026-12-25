@@ -10,6 +10,8 @@ Construa uma seção de corpos poligonais e compare respostas independentes de g
 
 No QGIS: Raster → TerraWorkbench → Modelo de perfil GRAV–MAG 2D. No Desktop: Levantamento → Modelo de perfil GRAV–MAG 2D. Ambos usam o mesmo editor público e o Core independente. O painel Perfis também oferece o botão GRAV–MAG 2D: seleciona-se uma linha e associam-se explicitamente canais, unidades e datum vertical. O perfil deve aproximar uma seção reta. A distância é acumulada; o azimute deve corresponder ao sentido positivo do perfil.
 
+![Editor do modelo de perfil no QGIS com um corpo sintético](../images/potential-forward-qgis-pt.png)
+
 A associação aceita unidades declaradas m, mGal e nT. A seleção é independente para elevação dos receptores, topografia opcional, anomalia de gravidade e anomalia magnética. Plano z=0 é uma escolha explícita. As observações magnéticas devem ser anomalias em relação a um fundo adequado; importar campo total bruto não remove o campo principal.
 
 Na tabela superior, seleciona-se o corpo e editam-se densidade em kg/m³ e susceptibilidade SI. Os vértices x/z são editados na tabela inferior. Os botões adicionam ou removem linhas e corpos. A prévia atualiza após 250 ms. Cruzamentos, contatos não adjacentes, vértices repetidos, área zero, sobreposição de arestas adjacentes e receptores dentro ou sobre corpos são rejeitados. Uma edição inválida remove a prévia e desativa a exportação; é preciso corrigir as células para continuar. Polígonos côncavos e ambas as orientações são aceitos.
@@ -64,3 +66,5 @@ terraworkbench run parameters.json --operation potential.profile_forward --outpu
 A captura é sintética, com alturas variáveis dos receptores, topografia e deslocamentos observados conhecidos. A reprodução usa scripts/check_potential_forward_ui.py, argumento desktop ou qgis e diretório novo, com QT_QPA_PLATFORM=offscreen. Testes: tests/test_potential_forward.py e tests/test_2d_expansion.py. Limites: 128 corpos, 1024 vértices por corpo e dois milhões de interações receptor-aresta para magnetismo. A prévia é síncrona dentro desse orçamento. Não se afirma revisão manual do Desktop.
 
 Esta feature não habilita gradiometria medida. O [inventário de evidências](../../validation/measured_gradiometry_inventory.md) identifica catálogos públicos, mas os metadados e amostras acessíveis não estabeleceram um contrato completo e reproduzível de componentes medidas durante esta tarefa. Derivadas de grades nunca são apresentadas como tensores medidos.
+
+[Solução de problemas · A inversão ajusta pouco ou demais](troubleshooting.md#a-inversão-ajusta-pouco-ou-demais)

@@ -2441,7 +2441,7 @@ _PT_EXACT.update({key: value[1] for key, value in _VIEWER_CARTOGRAPHY.items()})
 
 
 def inversion_scene_part_label(key):
-    labels = {"isosurfaces":"Isosurfaces", "voxels":"Voxel centers", "vectors":"MVI arrows",
+    labels = {"isosurfaces":"Isosurfaces", "blocks": "Cell boxes", "voxels":"Voxel centers", "vectors":"MVI arrows",
               "section":"Section", "terrain":"Terrain", "mesh_box":"Mesh box",
               "mesh_ticks": "Coordinate ticks", "cage_labels": "Coordinate labels", "north_arrow": "Grid north",
               "drape": "Draped grid", "drape_contours": "Drape contours"}
@@ -2449,6 +2449,7 @@ def inversion_scene_part_label(key):
 
 
 _VIEWER_ROUND2 = {
+    "Cell boxes": ("Cajas de celdas", "Caixas de células"),
     "Fit section to panel": ("Ajustar sección al panel", "Ajustar seção ao painel"),
     "Drag the histogram limits": ("Arrastre los límites del histograma", "Arraste os limites do histograma"),
     "Normalized residual": ("Residual normalizado", "Resíduo normalizado"),

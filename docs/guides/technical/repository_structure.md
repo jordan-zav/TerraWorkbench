@@ -17,9 +17,9 @@ The repository provides a QGIS plugin and the independent terraworkbench package
 | scripts | Development, packaging, export and reproducible benchmarks |
 | tests | Scientific regressions, manifest guards and explicit QGIS smoke scripts |
 
-Independent applications use canonical terraworkbench_core imports. UI resources resolve through ui/_paths.py. QGIS loads classFactory from the root __init__.py; legacy qualified imports remain lazy aliases to canonical modules.
+Independent applications use canonical terraworkbench_core imports. UI resources resolve through ui/_paths.py. QGIS loads classFactory from the root __init__.py. If SciPy is unavailable, it returns the small plugin in qgis_plugin/bootstrap.py, which opens the dependency manager and then starts the complete plugin; legacy qualified imports remain lazy aliases to canonical modules.
 
-Development can run in any suitable isolated Python environment. Command arguments and documented environment variables configure caches, outputs and profiles. The Core distribution and plugin both use 1.2.0; their metadata are maintained separately. No workstation-specific launcher is needed.
+Development can run in any suitable isolated Python environment. Command arguments and documented environment variables configure caches, outputs and profiles. The plugin version is declared in metadata.txt and the Core version in pyproject.toml; both are maintained separately. No workstation-specific launcher is needed.
 
 The public manifest is the explicit source allowlist; the packager only includes its declared public runtime subset. The exporter creates a new directory and validates links, imports, privacy, tests and the extracted ZIP. The development archive keeps editorial documents, original execution records, third-party data and private workflows outside that boundary. See [the documentation index](../../README.md), [scripts](../../../scripts/README.md) and [tests](../../../tests/README.md).
 

@@ -15,6 +15,7 @@ Instalación de Desktop independiente (compilación local, sin QGIS): [English](
 | Magnetometría aérea | [Search Phase III / Kemess](guides/en/search_iii_kemess.md) | [Search Phase III / Kemess](guides/es/search_iii_kemess.md) | [Search Phase III / Kemess](guides/pt/search_iii_kemess.md) |
 | Magnetometría aérea de baja latitud | [Bolivian Altiplano](guides/en/altiplano_low_latitude.md) | [Altiplano boliviano](guides/es/altiplano_low_latitude.md) | [Altiplano boliviano](guides/pt/altiplano_low_latitude.md) |
 | Gravimetría terrestre e inversión 3D | [Carson Sink CG-5 / USGS 3DEP](guides/en/carson_sink_gravity.md) | [Carson Sink CG-5 / USGS 3DEP](guides/es/carson_sink_gravity.md) | [Carson Sink CG-5 / USGS 3DEP](guides/pt/carson_sink_gravity.md) |
+| Inversión magnética escalar y vectorial | [Lightning Creek](guides/en/mvi_lightning_creek.md) | [Lightning Creek](guides/es/mvi_lightning_creek.md) | [Lightning Creek](guides/pt/mvi_lightning_creek.md) |
 | Espectrometría gamma aérea y mapa ternario RGBA | [NRCan Hydraulic / GSI Tellus A9](guides/en/hydraulic_radiometry.md) | [NRCan Hydraulic / GSI Tellus A9](guides/es/hydraulic_radiometry.md) | [NRCan Hydraulic / GSI Tellus A9](guides/pt/hydraulic_radiometry.md) |
 | Python y CLI sin QGIS | [Headless workflows](guides/en/headless_python_cli.md) | [Flujos sin QGIS](guides/es/headless_python_cli.md) | [Fluxos sem QGIS](guides/pt/headless_python_cli.md) |
 | Perfiles editables GRAV–MAG 2D | [Forward modelling](guides/en/potential_forward.md) | [Modelado directo](guides/es/potential_forward.md) | [Modelagem direta](guides/pt/potential_forward.md) |
@@ -37,9 +38,10 @@ El manual completo de 31 capítulos abarca importación, procesamiento, inversi�
   - [Search Phase III / Kemess](datasets/es/search_phase_iii.md)
   - [NOAA NCEI 0530-004 (Altiplano boliviano)](datasets/es/noaa_bolivian_altiplano.md)
   - [Carson Sink CG-5 / USGS 3DEP](datasets/es/usgs_carson_sink.md)
+  - [Lightning Creek](datasets/es/lightning_creek.md)
   - [NRCan Hydraulic](datasets/es/nrcan_hydraulic.md)
   - [GSI Tellus A9](datasets/es/gsi_tellus_a9.md)
-  - [NRCan Toodoggone](https://open.canada.ca/data/en/dataset/64d48f52-6552-53c0-a471-796c28da87f9)
+  - [NRCan Toodoggone](datasets/es/nrcan_toodoggone.md)
   - [Gravimetría terrestre de África austral](datasets/es/southern_africa_gravity.md)
 - [Información legal](legal/README.md) con avisos de terceros.
 

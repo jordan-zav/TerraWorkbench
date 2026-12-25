@@ -35,7 +35,7 @@ class LineamentsDialog(QDialog):
         form = QFormLayout()
         layout.addLayout(form)
         self.input = QgsMapLayerComboBox()
-        self.input.setFilters(QgsMapLayerProxyModel.RasterLayer)
+        self.input.setFilters(QgsMapLayerProxyModel.Filter.RasterLayer)
         form.addRow(label('input'),self.input)
         self.route = QComboBox()
         for key in ('geomatic','neural'):
@@ -237,7 +237,7 @@ class LineamentsDialog(QDialog):
         values = result.strength
         gray = np.ascontiguousarray(np.clip(values,0,1)*255,dtype=np.uint8)
         ny,nx = gray.shape
-        image = QImage(gray.data,nx,ny,nx,QImage.Format_Grayscale8).copy()
+        image = QImage(gray.data,nx,ny,nx,QImage.Format.Format_Grayscale8).copy()
         pixmap = QPixmap.fromImage(image)
         painter = QPainter(pixmap)
         painter.setPen(QPen(QColor('red'),1))

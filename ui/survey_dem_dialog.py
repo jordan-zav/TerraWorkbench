@@ -55,7 +55,7 @@ class SurveyDemDialog(QDialog):
         self.source = self.combo(text("Point or line layer", "Capa de puntos o líneas", "Camada de pontos ou linhas"))
         for layer in self.project.mapLayers().values():
             if (isinstance(layer, QgsVectorLayer) and not layer.customProperty("TerraWorkbench/scenePart")
-                    and layer.geometryType() in (QgsWkbTypes.PointGeometry, QgsWkbTypes.LineGeometry)):
+                    and layer.geometryType() in (QgsWkbTypes.GeometryType.PointGeometry, QgsWkbTypes.GeometryType.LineGeometry)):
                 self.source.addItem(layer.name(), layer.id())
         active = iface.activeLayer()
         if active and (index := self.source.findData(active.id())) >= 0:
@@ -90,7 +90,7 @@ class SurveyDemDialog(QDialog):
         self.undulation = QLineEdit()
         validator = QDoubleValidator(-200., 200., 6, self.undulation)
         validator.setLocale(self.undulation.locale())
-        validator.setNotation(QDoubleValidator.StandardNotation)
+        validator.setNotation(QDoubleValidator.Notation.StandardNotation)
         self.undulation.setValidator(validator)
         self.form.addRow(text("Geoid N = h − H (m)", "Geoide N = h − H (m)", "Geoide N = h − H (m)"), self.undulation)
         self.geoid_status = QLabel()
@@ -120,10 +120,10 @@ class SurveyDemDialog(QDialog):
         self.message = QLabel()
         self.message.setWordWrap(True)
         self.form.addRow(self.message)
-        buttons = self.buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        self.run_button = buttons.button(QDialogButtonBox.Ok)
+        buttons = self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        self.run_button = buttons.button(QDialogButtonBox.StandardButton.Ok)
         self.run_button.setText(text("Run", "Ejecutar", "Executar"))
-        buttons.button(QDialogButtonBox.Cancel).setText(text("Cancel", "Cancelar", "Cancelar"))
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(text("Cancel", "Cancelar", "Cancelar"))
         buttons.accepted.connect(self.submit)
         buttons.rejected.connect(self.reject)
         self.form.addRow(buttons)
@@ -308,13 +308,13 @@ class SurveyDemDialog(QDialog):
         if self.process is not None:
             self.process.kill()
             return
-        box = QMessageBox(QMessageBox.Question, "EGM2008",
+        box = QMessageBox(QMessageBox.Icon.Question, "EGM2008",
                           text("Download the NGA grid (80.6 MB) from PROJ to the PROJ user directory?",
                                "¿Descargar la grilla de NGA (80,6 MB) desde PROJ al directorio de usuario de PROJ?",
                                "Baixar a grade da NGA (80,6 MB) do PROJ para o diretório de usuário do PROJ?"),
                           parent=self)
-        box.addButton(text("Cancel", "Cancelar", "Cancelar"), QMessageBox.RejectRole)
-        download = box.addButton(text("Download", "Descargar", "Baixar"), QMessageBox.AcceptRole)
+        box.addButton(text("Cancel", "Cancelar", "Cancelar"), QMessageBox.ButtonRole.RejectRole)
+        download = box.addButton(text("Download", "Descargar", "Baixar"), QMessageBox.ButtonRole.AcceptRole)
         box.exec()
         if box.clickedButton() != download:
             return
@@ -495,7 +495,7 @@ class SurveyDemDialog(QDialog):
                 self.iface.messageBar().pushWarning("TerraWorkbench", text("Flight stations below the clearance threshold.",
                     "Hay estaciones de vuelo bajo el umbral de altura libre.", "Há estações de voo abaixo do limite de altura livre."))
             dialog = SurveyDemReport(self.iface.mainWindow(), report, result["directory"])
-            dialog.setAttribute(Qt.WA_DeleteOnClose)
+            dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
             dialog.open()
         except (OSError, RuntimeError, ValueError) as error:
             self.iface.messageBar().pushWarning("TerraWorkbench", host_error(error))
@@ -505,5 +505,5 @@ def open_survey_dem(iface, scene=None, survey=None, *, initial_mode=None):
     dialog = SurveyDemDialog(iface, scene, survey)
     if initial_mode is not None:
         dialog.mode.setCurrentIndex(dialog.mode.findData(initial_mode))
-    dialog.setAttribute(Qt.WA_DeleteOnClose)
+    dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
     dialog.open()

@@ -33,3 +33,5 @@ Para testar o fluxo, usar **BC_2004_G_Hydraulic_dem.GRD**. O raster tem 298 colu
 Trabalho aberto anterior: GRD_Loader e SGTool de Mark Jessell. TerraWorkbench usa Harmonica; consultar os [créditos](../../../README.md).
 
 [← Índice de fluxos](README.md) · [Manual](../../manuals/pt/README.md)
+
+[Solução de problemas · O mapa aparece deslocado](troubleshooting.md#o-mapa-aparece-deslocado)

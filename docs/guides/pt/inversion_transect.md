@@ -62,3 +62,5 @@ A **Prancha de seção** apresenta distância projetada acumulada, elevação f�
 ![Prancha de Cottonwood com rótulos em espanhol, elevação física e localização do traçado](../images/cottonwood-3d-section-sheet-pt.png)
 
 A amostragem é trilinear quando os centros das células ativas vizinhas formam uma grade local regular. Nos limites ou nas transições de tamanho, usa-se o valor da célula que contém a amostra. Para a inclinação e a declinação MVI, usa-se o valor da célula. Fora do volume ativo, o PNG mostra um fundo hachurado e o CSV deixa o valor vazio. O exagero vertical afeta a apresentação e o CSV conserva as elevações físicas.
+
+[Solução de problemas · O modelo fica colado à borda da malha](troubleshooting.md#o-modelo-fica-colado-à-borda-da-malha)

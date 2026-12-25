@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import importlib
+import importlib.util
 from importlib import metadata
 import json
 import os
@@ -15,6 +16,8 @@ import tempfile
 
 from packaging.markers import default_environment
 from packaging.requirements import Requirement
+from packaging.specifiers import SpecifierSet
+from packaging.version import Version
 from qgis.core import Qgis, QgsApplication, QgsMessageLog
 
 from ..ui.i18n import text
@@ -109,6 +112,18 @@ def activate_dependency_path():
     return target
 
 
+def _match_host_numpy(requirement):
+    """Avoid PyArrow 26 on NumPy 1: it needs NumPy 2 but its metadata omits it."""
+    if requirement.name.casefold() == "pyarrow":
+        try:
+            host_numpy = Version(metadata.version("numpy"))
+        except metadata.PackageNotFoundError:
+            return requirement
+        if host_numpy < Version("2"):
+            requirement.specifier &= SpecifierSet("<26")
+    return requirement
+
+
 def read_requirements(include_inversion=False):
     """Parse core requirements and, only when requested, the optional 3D stack."""
     environment = default_environment()
@@ -124,7 +139,7 @@ def read_requirements(include_inversion=False):
             requirement = Requirement(line)
             if requirement.marker and not requirement.marker.evaluate(environment):
                 continue
-            requirements.append(requirement)
+            requirements.append(_match_host_numpy(requirement))
     return tuple(requirements)
 
 
@@ -212,6 +227,25 @@ def install_requirements(
             text("All compatible TerraWorkbench dependency files are satisfied.", "Todos los archivos de dependencias compatibles de TerraWorkbench están satisfechos."),
         )
         return True
+
+    if importlib.util.find_spec("pip") is None:
+        QMessageBox.warning(
+            parent,
+            text(
+                "TerraWorkbench dependencies",
+                "Dependencias de TerraWorkbench",
+                "Dependências do TerraWorkbench",
+            ),
+            text(
+                "This QGIS Python installation is missing pip. Use a QGIS distribution "
+                "that includes pip or ask your administrator to enable pip for QGIS Python.",
+                "A esta instalación de Python de QGIS le falta pip. Usa una distribución "
+                "de QGIS que incluya pip o pide a tu administrador que lo habilite en Python de QGIS.",
+                "Falta pip nesta instalação do Python do QGIS. Use uma distribuição "
+                "do QGIS que inclua pip ou peça ao administrador para habilitá-lo no Python do QGIS.",
+            ),
+        )
+        return False
 
     answer = QMessageBox.question(
         parent,

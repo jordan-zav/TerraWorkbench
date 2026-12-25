@@ -116,7 +116,7 @@ Cell boxes use half-open bounds: the lower face belongs to the cell, the upper f
 
 Implementation: [inversion_viewer](../../../terraworkbench_core/inversion_viewer.py). See [inversion conventions](15_potential_field_inversion.md) and [MVI and joint models](16_mvi_joint_inversion.md).
 
-## 1.2.0 operating contract
+## Operating contract
 
 Loading, variant comparison and sections run as cancellable tasks in the plugin; cancellation is cooperative between operations and does not interrupt an active NumPy/GDAL call. Axis ticks and adaptive precision support numeric review; the controls allow full value editing. The historical synchronous open_result remains available for scripts; plugin controls use open_result_async. Sections are saved under viewer-sections and restored when the project is reopened. Rasters, styles, result manifest and source NPZ remain together; paths require verification after moving a project. A project is not a self-contained portable source archive.
 
@@ -157,7 +157,7 @@ Through the 3D viewer API, a colocated scalar raster in the model CRS can be dra
 
 Source modules · [inversion_cartography](../../../terraworkbench_core/inversion_cartography.py).
 
-The [scene raster styling module](../../../terraworkbench_core/scene_raster_style.py) calculates colour stretch and shading for the [integrated 3D scene](../../guides/en/integrated_3d_scene.md).
+The [scene raster styling module](../../../terraworkbench_core/scene_raster_style.py) calculates colour stretch and shading for the [integrated 3D scene](../../guides/en/integrated_3d_scene.md). The [tube module](../../../terraworkbench_core/scene_tubes.py) builds the mesh around the drillhole traces. The [threshold module](../../../terraworkbench_core/scene_levels.py) sorts the cells by threshold and the [depth module](../../../terraworkbench_core/scene_depth.py) finds the first contact of each drillhole with the model.
 
 ## Interactive exploration and exports
 

@@ -112,9 +112,9 @@ def main():
         assert iface.canvas.mapTool() is tool
         for x, y in ((543110, 5880110), (543988, 5879540), (544570, 5879280), (546010, 5879010)):
             xy = iface.canvas.getCoordinateTransform().transform(x, y)
-            tool.canvasReleaseEvent(SimpleNamespace(button=lambda: Qt.LeftButton,
+            tool.canvasReleaseEvent(SimpleNamespace(button=lambda: Qt.MouseButton.LeftButton,
                                                     pos=lambda: QPoint(round(xy.x()), round(xy.y()))))
-        tool.canvasReleaseEvent(SimpleNamespace(button=lambda: Qt.RightButton))
+        tool.canvasReleaseEvent(SimpleNamespace(button=lambda: Qt.MouseButton.RightButton))
         assert viewer.tool is None
         settle()
         assert len(sections.visible_layers()) == 1 and len(sections.trace) == 4

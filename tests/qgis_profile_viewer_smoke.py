@@ -92,6 +92,10 @@ def synthetic(evidence):
 
 def main():
     app = QgsApplication([], True)
+    import sys
+    import traceback
+
+    sys.excepthook = traceback.print_exception
     with qgis_smoke_application(app):
         exercise(app)
     print("PASS: qgis_profile_viewer_smoke", flush=True)
@@ -143,9 +147,9 @@ def exercise(app):
     plugin.profile_tool.canvasReleaseEvent(
         event := QgsMapMouseEvent(
             iface.canvas,
-            QEvent.MouseButtonRelease,
+            QEvent.Type.MouseButtonRelease,
             click,
-            Qt.LeftButton,
+            Qt.MouseButton.LeftButton,
         )
     )
     assert plugin.profile_dock is not None, (event.mapPoint(), layer.extent(), click)
@@ -186,9 +190,9 @@ def exercise(app):
     dock.edit("redo")
     dock.edit("linear")
     assert np.isfinite(dock._data["mag"].values[50000])
-    QTest.keyClick(dock.plot, Qt.Key_Right)
+    QTest.keyClick(dock.plot, Qt.Key.Key_Right)
     wait(app, lambda: dock.line.currentText() == "L200" and bool(dock._data))
-    QTest.keyClick(dock.plot, Qt.Key_Left)
+    QTest.keyClick(dock.plot, Qt.Key.Key_Left)
     wait(app, lambda: dock.line.currentText() == "L100" and bool(dock._data))
     dock._select_channel("mag")
     dock.plot._select(49500, 50500)
@@ -225,10 +229,15 @@ def exercise(app):
         wait(app, lambda: bool(dock._data))
         assert dock.grab().save(str(evidence / "perfiles-mount-polley.png"))
 
+    from qgis.PyQt import sip
+
     plugin.unload()
     QThreadPool.globalInstance().waitForDone()
-    project.clear()
+    iface.canvas.waitWhileRendering()
+    iface.canvas.setLayers([])
     iface.window.close()
+    sip.delete(iface.window)
+    project.clear()
     app.processEvents()
 
 

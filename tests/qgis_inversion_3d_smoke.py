@@ -101,7 +101,7 @@ def convert(case, prepared, result, output, crs, *, kind):
 
 def capture(canvas, path):
     """Capture Qt3D's rendered frame, never a desktop or QWidget screenshot."""
-    from PyQt5.Qt3DRender import QRenderCapture, QRenderSettings, QNoDraw
+    from qgis.PyQt.Qt3DRender import QRenderCapture, QRenderSettings, QNoDraw
     root = canvas.scene()
     while root.parent():
         root = root.parent()
@@ -143,7 +143,7 @@ def close_canvas(name, canvas):
     canvas.tw_release()
     iface.closeMapCanvas3D(name)
     QgsApplication.processEvents()
-    QCoreApplication.sendPostedEvents(None,QEvent.DeferredDelete)
+    QCoreApplication.sendPostedEvents(None,QEvent.Type.DeferredDelete)
     assert sip.isdeleted(canvas)
 
 
@@ -376,7 +376,7 @@ def main():
             assert field.decimals() == 12
             assert field.textFromValue(1.) == "1"
         # Keep native control text at its original size on a full evidence frame.
-        frame = QImage(1600, 1000, QImage.Format_ARGB32)
+        frame = QImage(1600, 1000, QImage.Format.Format_ARGB32)
         frame.fill(QColor("#182431"))
         painter = QPainter(frame)
         controls = localized.grab()
@@ -408,7 +408,7 @@ def guarded():
         iface.mapCanvas().setLayers([])
         QgsProject.instance().clear()
         QgsProject.instance().setDirty(False)
-        QCoreApplication.sendPostedEvents(None,QEvent.DeferredDelete)
+        QCoreApplication.sendPostedEvents(None,QEvent.Type.DeferredDelete)
         iface.mainWindow().close()
 
 

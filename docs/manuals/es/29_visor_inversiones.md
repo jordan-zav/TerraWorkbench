@@ -116,7 +116,7 @@ Las celdas usan límites semiabiertos: la cara inferior pertenece a la celda y l
 
 Implementación: [inversion_viewer](../../../terraworkbench_core/inversion_viewer.py). Consulte [convenciones de inversión](15_inversion_potencial.md) y [MVI y modelos conjuntos](16_mvi_conjunta.md).
 
-## Contrato operativo 1.2.0
+## Contrato operativo
 
 Carga, comparación y cortes se ejecutan como tareas cancelables en el plugin; la cancelación es cooperativa entre operaciones y no interrumpe una llamada NumPy/GDAL activa. Los ejes y la precisión adaptativa permiten revisión numérica y los controles admiten edición completa. open_result síncrono sigue disponible para scripts; el plugin utiliza open_result_async. Los cortes se guardan en viewer-sections y se restauran al reabrir el proyecto. Se conservan rasters, estilos, manifiesto y NPZ; se comprueban rutas tras mover el proyecto. El proyecto no es un archivo portable con todas las fuentes.
 
@@ -158,7 +158,7 @@ Mediante la API del visor 3D, se puede proyectar sobre el terreno registrado un 
 
 Módulos de origen · [inversion_cartography](../../../terraworkbench_core/inversion_cartography.py).
 
-El [estilo de rásteres en la escena](../../../terraworkbench_core/scene_raster_style.py) calcula el estirado de color y el sombreado para la [escena 3D integrada](../../guides/es/integrated_3d_scene.md).
+El [estilo de rásteres en la escena](../../../terraworkbench_core/scene_raster_style.py) calcula el estirado de color y el sombreado para la [escena 3D integrada](../../guides/es/integrated_3d_scene.md). El [módulo de tubos](../../../terraworkbench_core/scene_tubes.py) construye la malla que rodea la traza de los sondajes. El [módulo de umbrales](../../../terraworkbench_core/scene_levels.py) clasifica las celdas por umbral y el de [profundidad](../../../terraworkbench_core/scene_depth.py) localiza el primer contacto de cada sondaje con el modelo.
 
 ## Exploración interactiva y exportaciones
 

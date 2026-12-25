@@ -10,6 +10,8 @@ El editor construye una sección de cuerpos poligonales y compara sus respuestas
 
 En QGIS se abre desde **Ráster → TerraWorkbench → Modelo de perfil GRAV–MAG 2D**. En Desktop se abre desde **Levantamiento → Modelo de perfil GRAV–MAG 2D**. El panel de Perfiles también incluye **GRAV–MAG 2D**. Allí se selecciona una línea y se asignan explícitamente los canales, sus unidades y el datum vertical. El perfil debe aproximar una sección recta. La distancia es acumulada y el azimut se ajusta a su sentido positivo.
 
+![Editor del modelo de perfil en QGIS con un cuerpo sintético](../images/potential-forward-qgis-es.png)
+
 La asignación admite unidades declaradas m, mGal y nT. Seleccione por separado elevación de receptores, topografía opcional, anomalía de gravedad y anomalía magnética. Plano z=0 es una opción explícita. Las observaciones magnéticas deben ser anomalías respecto a un fondo apropiado: importar campo total crudo no elimina el campo principal.
 
 La tabla superior permite seleccionar un cuerpo y editar su densidad en kg/m³ y susceptibilidad SI. En la tabla inferior se editan los vértices x/z. Los botones permiten añadir o quitar filas y cuerpos. La vista se actualiza tras 250 ms. Se rechazan cruces, contactos de aristas no adyacentes, vértices repetidos, área cero, solapes de aristas adyacentes y receptores dentro o sobre los cuerpos. Una edición inválida retira la vista y desactiva la exportación; se requiere corregir las celdas para continuar. Se admiten cuerpos cóncavos y ambos sentidos de recorrido.
@@ -64,3 +66,5 @@ terraworkbench run parameters.json --operation potential.profile_forward --outpu
 La captura es sintética, con alturas variables de receptores, topografía y desfases observados conocidos. Se reproduce con scripts/check_potential_forward_ui.py, argumento desktop o qgis y directorio nuevo, con QT_QPA_PLATFORM=offscreen. Pruebas: tests/test_potential_forward.py y tests/test_2d_expansion.py. Límites: 128 cuerpos, 1024 vértices por cuerpo y dos millones de interacciones receptor-arista para magnetismo. La evaluación de vista es síncrona dentro de ese presupuesto. No se afirma revisión manual de escritorio.
 
 El flujo usa anomalías escalares. Las derivadas de grillas son productos calculados. El [inventario de gradiometría medida](../../validation/measured_gradiometry_inventory.md) recoge los catálogos y las limitaciones de los datos disponibles.
+
+[Solución de problemas · La inversión no ajusta o ajusta demasiado](troubleshooting.md#la-inversión-no-ajusta-o-ajusta-demasiado)

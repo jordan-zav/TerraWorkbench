@@ -39,7 +39,7 @@ def test_plugin_keeps_runtime_index_and_public_export_keeps_provenance(tmp_path)
         "https://raw.githubusercontent.com/"
     )
     assert destinations["docs/reference/catalogues/en/qgis.md"] == (
-        "https://github.com/jordan-zav/TerraWorkbench/blob/v1.6.0/docs/reference/catalogues/en/qgis.md"
+        "https://github.com/jordan-zav/TerraWorkbench/blob/v1.7.0/docs/reference/catalogues/en/qgis.md"
     )
     for relative, url in destinations.items():
         parsed = urlsplit(url)

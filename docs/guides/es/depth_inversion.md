@@ -64,6 +64,8 @@ Abre **Ver en 3D**, elige una representación y confirma **Ver en 3D** para abri
 
 ![Escena 3D nativa de QGIS con el modelo de densidad de Carson Sink](../images/carson-visual-es-06-scene.png)
 
-Completa los recorridos de [inversión magnética vectorial en Kemess](search_iii_kemess.md) y [gravedad e inversión de densidad en Carson Sink](carson_sink_gravity.md). Para ejecuciones por lotes, consulta [Python y CLI](headless_python_cli.md).
+Completa los recorridos de [inversión escalar y vectorial en Lightning Creek](mvi_lightning_creek.md), [inversión magnética vectorial en Kemess](search_iii_kemess.md) y [gravedad e inversión de densidad en Carson Sink](carson_sink_gravity.md). Para ejecuciones por lotes, consulta [Python y CLI](headless_python_cli.md).
 
 [← Índice de flujos](README.md) · [Manual](../../manuals/es/README.md)
+
+[Solución de problemas · La inversión no ajusta o ajusta demasiado](troubleshooting.md#la-inversión-no-ajusta-o-ajusta-demasiado)

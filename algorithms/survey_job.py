@@ -52,7 +52,7 @@ class SurveyJobAlgorithm(ProcessingAlgorithmBase):
                     "Carpeta del workspace",
                     "Pasta do workspace",
                 ),
-                behavior=QgsProcessingParameterFile.Folder,
+                behavior=QgsProcessingParameterFile.Behavior.Folder,
             )
         )
         self.addParameter(

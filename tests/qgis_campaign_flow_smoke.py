@@ -315,10 +315,10 @@ def main():
     prefix = Path(os.environ["QGIS_PREFIX_PATH"])
     sys.path.insert(0, str(prefix / "python/plugins"))
     print("Starting isolated QGIS")
-    QSettings.setDefaultFormat(QSettings.IniFormat)
+    QSettings.setDefaultFormat(QSettings.Format.IniFormat)
     QSettings.setPath(
-        QSettings.IniFormat,
-        QSettings.UserScope,
+        QSettings.Format.IniFormat,
+        QSettings.Scope.UserScope,
         str(Path(os.environ["QGIS_CUSTOM_CONFIG_PATH"]) / "settings"),
     )
     QCoreApplication.setOrganizationName("TerraWorkbenchCampaignSmoke")
@@ -344,9 +344,9 @@ def exercise(app, args):
     from TerraWorkbench.qgis_plugin.provider import TerraWorkbenchProvider
     from TerraWorkbench.ui import i18n
     from TerraWorkbench.ui.evidence_api import capture_widget
-    from processing.gui.AlgorithmDialog import AlgorithmDialog
+    from TerraWorkbench.qgis_plugin.qgis_compat import processing_dialog_class
 
-    assert Qgis.QGIS_VERSION.startswith("3.44.12"), Qgis.QGIS_VERSION
+    assert Qgis.QGIS_VERSION.split("-", 1)[0] == os.environ.get("TW_QGIS_EXPECTED", "3.44.12"), Qgis.QGIS_VERSION
     if os.name == "nt":
         for name in ("arial.ttf", "arialbd.ttf"):
             assert (
@@ -465,7 +465,7 @@ def exercise(app, args):
         folder = args.output / locale
         folder.mkdir()
         alg = registry.createAlgorithmById("terraworkbench:source_depth_euler")
-        dialog = AlgorithmDialog(alg)
+        dialog = processing_dialog_class()(alg)
         assert (
             dialog.setParameters({"RASTER": grid.id(), "INDEX": 3.0, "ELEVATION": 50.5})
             is not False

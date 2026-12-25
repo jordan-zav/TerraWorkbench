@@ -1,4 +1,4 @@
-﻿"""Offscreen BAS menu verification; run only in an isolated QGIS process."""
+"""Offscreen BAS menu verification; run only in an isolated QGIS process."""
 import importlib.util
 import json
 import os
@@ -33,8 +33,8 @@ def main():
     import numpy as np
     import pyarrow as pa
 
-    QSettings.setDefaultFormat(QSettings.IniFormat)
-    QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, str(profile / 'settings'))
+    QSettings.setDefaultFormat(QSettings.Format.IniFormat)
+    QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, str(profile / 'settings'))
     QCoreApplication.setOrganizationName('TWDatabaseAudit')
     QCoreApplication.setApplicationName('Isolated')
     QgsApplication.setPrefixPath(os.environ['QGIS_PREFIX_PATH'], True)

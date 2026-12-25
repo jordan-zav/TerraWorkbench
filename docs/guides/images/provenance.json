@@ -2109,39 +2109,6 @@
     ]
   },
   {
-    "asset": "depth.png",
-    "source_sha256": "dc05f180204da2f6d8b406febc2524ab177e6654c92a8d9bf761365b3cc13518",
-    "certification": "OK VISUAL. Accion completada.",
-    "crop_pixels": [
-      1110,
-      0,
-      2312,
-      960
-    ],
-    "size": [
-      1202,
-      960
-    ],
-    "bytes": 36860,
-    "sha256": "4ce7117f5f464ca7ffefd0eaad6706adb93ad87087e34200e988813cf8ab46cd",
-    "source_file": "e2e/047-BAS-profundidad-euler-formulario.png",
-    "source_context": "Earlier isolated QGIS capture",
-    "historical_review": {
-      "order": "66",
-      "name": "047-BAS-profundidad-euler-formulario",
-      "reference": "[047-BAS-profundidad-euler-formulario.png](../../TW-docs-notebooks12-20261121/e2e/047-BAS-profundidad-euler-formulario.png)"
-    },
-    "operations": [
-      {
-        "operation": "lossless_png_optimization",
-        "previous_bytes": 57556,
-        "previous_sha256": "fb69aacacde667f0be38a1f67c4347086f0a737c2eedfb118453d6f34bf353f0",
-        "bytes": 36860,
-        "sha256": "4ce7117f5f464ca7ffefd0eaad6706adb93ad87087e34200e988813cf8ab46cd"
-      }
-    ]
-  },
-  {
     "asset": "en-chain-groups.png",
     "source_file": "e2e/en-chain-groups.png",
     "source_sha256": "fdddb9649892284146bd91fbec152f4e78f26afa3bf0ed32206bbc69b9cdc0fc",
@@ -2196,52 +2163,6 @@
         "previous_sha256": "add63a9b573e957cf3f70aa8e64b7dbbd2becfb161a730f17d391e1a3a508e04",
         "bytes": 9490,
         "sha256": "8f5d1408a7bacd2ba89885ee1434398ddfcb05bb6d563ecca7c4ac82a7b3f8c3"
-      }
-    ]
-  },
-  {
-    "asset": "en-depth-euler.png",
-    "source_file": "e2e/en-depth-euler.png",
-    "source_sha256": "e97647348a63a308a7d0accd8f980a0b874024d0d1751368e9d12f93e40f6ecb",
-    "certification": "OK VISUAL; REVISADA INDIVIDUALMENTE",
-    "locale": "en",
-    "crop_pixels": [
-      0,
-      0,
-      1150,
-      900
-    ],
-    "size": [
-      1150,
-      900
-    ],
-    "bytes": 31278,
-    "sha256": "b3794e2600b562911a3cab0e0db81e6aa79efeb6fd80e70abe9bf0e6e1a1582b",
-    "privacy_redaction": {
-      "date": "2026-11-22",
-      "input_sha256": "a95530d56989a32f7cb08a1e5ef8aa6d8685adcbb3ac80f6eac6d200a52a8e38",
-      "operation": "neutral_rectangle",
-      "rectangle_xyxy": [
-        21,
-        80,
-        770,
-        102
-      ],
-      "fill_rgb": [
-        239,
-        239,
-        239
-      ],
-      "reason": "Local input raster path"
-    },
-    "source_context": "Trilingual tutorial capture",
-    "operations": [
-      {
-        "operation": "lossless_png_optimization",
-        "previous_bytes": 52998,
-        "previous_sha256": "1a0cb25f8a748cae1b66b642e31a2b28d1c6d7f569b6b6a794a4b48a99b41cc5",
-        "bytes": 31278,
-        "sha256": "b3794e2600b562911a3cab0e0db81e6aa79efeb6fd80e70abe9bf0e6e1a1582b"
       }
     ]
   },
@@ -3284,52 +3205,6 @@
         "previous_sha256": "85d9ecb681d2a642c6e207f8818c0685aead12cfcda338d35ef4868fefd29cf6",
         "bytes": 9943,
         "sha256": "5228b23b102fd6429847a97c102b690ad5bd4842e8e6b29f868cf7e9da6b5e14"
-      }
-    ]
-  },
-  {
-    "asset": "es-depth-euler.png",
-    "source_file": "e2e/es-depth-euler.png",
-    "source_sha256": "35a764dc0ae08f86847b840947d4bb5c6363ca0bb0e8909abaf11365b37227cb",
-    "certification": "OK VISUAL; REVISADA INDIVIDUALMENTE",
-    "locale": "es",
-    "crop_pixels": [
-      0,
-      0,
-      1150,
-      900
-    ],
-    "size": [
-      1150,
-      900
-    ],
-    "bytes": 32604,
-    "sha256": "bd6e2fbab1d1162f00c0311644ce0d7a1ced3d2038951dc4d1242b182b5b1f30",
-    "privacy_redaction": {
-      "date": "2026-11-22",
-      "input_sha256": "cba636bf53da5ce4b92791ff2552dd60c2d81068485c8e5cb0210f183509b911",
-      "operation": "neutral_rectangle",
-      "rectangle_xyxy": [
-        21,
-        80,
-        770,
-        102
-      ],
-      "fill_rgb": [
-        239,
-        239,
-        239
-      ],
-      "reason": "Local input raster path"
-    },
-    "source_context": "Trilingual tutorial capture",
-    "operations": [
-      {
-        "operation": "lossless_png_optimization",
-        "previous_bytes": 55032,
-        "previous_sha256": "0149d0d274bd5b65c7885e77111e6f35c4bc7065771f685f752e600e713e6ed8",
-        "bytes": 32604,
-        "sha256": "bd6e2fbab1d1162f00c0311644ce0d7a1ced3d2038951dc4d1242b182b5b1f30"
       }
     ]
   },
@@ -5886,110 +5761,110 @@
   {
     "asset": "inversion-130-en-data.png",
     "source_file": "inversion-130-en-data.png",
-    "source_sha256": "c35db1012c40301fa253be0de4650beae9edebb7510449089af3ddb85d2c3a93",
+    "source_sha256": "ae09190e4a82e46bec6c55998146f35ac8b614a30af98dce9bc54a9893c3fd13",
     "locale": "en",
     "qgis": "3.44.12",
-    "source_revision": "019d671",
+    "source_revision": "ac3690b2",
     "method": "Actual QGIS 3.44.12 plugin widgets captured with Qt offscreen in an isolated profile.",
     "source_context": "Synthetic SimPEG gravity density inversion from the headless guide.",
-    "generator": "capture_guides.py (delivery evidence)",
+    "generator": "capture_sections.py (delivery evidence)",
     "certification": "Reviewed offscreen capture with a neutral display path and an isolated QGIS profile.",
     "size": [
       1230,
       790
     ],
-    "bytes": 42805,
-    "sha256": "c35db1012c40301fa253be0de4650beae9edebb7510449089af3ddb85d2c3a93"
+    "bytes": 41467,
+    "sha256": "d5fe0ebe347539d17e243f63bddda7cb6ccba6b8c692a7bee176909496cb2846"
   },
   {
     "asset": "inversion-130-en-section.png",
     "source_file": "inversion-130-en-section.png",
-    "source_sha256": "e4e02d8d285e850653583c849ccc6064f206efc9b0f90b2963dfaed9bfbd3987",
+    "source_sha256": "8b5e432f77456f285e6bec030c3b15ec20be64d1fb39faaf7abf1a0466d5e68e",
     "locale": "en",
     "qgis": "3.44.12",
-    "source_revision": "019d671",
+    "source_revision": "ac3690b2",
     "method": "Actual QGIS 3.44.12 plugin widgets captured with Qt offscreen in an isolated profile.",
     "source_context": "Synthetic SimPEG gravity density inversion from the headless guide.",
-    "generator": "capture_guides.py (delivery evidence)",
+    "generator": "capture_sections.py (delivery evidence)",
     "certification": "Reviewed offscreen capture with a neutral display path and an isolated QGIS profile.",
     "size": [
       1230,
       790
     ],
-    "bytes": 47062,
-    "sha256": "e4e02d8d285e850653583c849ccc6064f206efc9b0f90b2963dfaed9bfbd3987"
+    "bytes": 44559,
+    "sha256": "794902f69da86d908f3289868b724655a4dd8fab5faaa8f4db12737c7c6188ce"
   },
   {
     "asset": "inversion-130-es-data.png",
     "source_file": "inversion-130-es-data.png",
-    "source_sha256": "920b118a2ebffc1237d3ebb196d742b604ce40090499b0062d4fc7ad0135584d",
+    "source_sha256": "499da46900f58a5f7208142c622556431e42cb83e61b208dfba684245c2163a1",
     "locale": "es",
     "qgis": "3.44.12",
-    "source_revision": "019d671",
+    "source_revision": "ac3690b2",
     "method": "Actual QGIS 3.44.12 plugin widgets captured with Qt offscreen in an isolated profile.",
     "source_context": "Synthetic SimPEG gravity density inversion from the headless guide.",
-    "generator": "capture_guides.py (delivery evidence)",
+    "generator": "capture_sections.py (delivery evidence)",
     "certification": "Reviewed offscreen capture with a neutral display path and an isolated QGIS profile.",
     "size": [
       1230,
       790
     ],
-    "bytes": 44725,
-    "sha256": "920b118a2ebffc1237d3ebb196d742b604ce40090499b0062d4fc7ad0135584d"
+    "bytes": 43358,
+    "sha256": "4bcb584891226d2c22887877352378c75bb9f058b10f209b67c825b77c47edee"
   },
   {
     "asset": "inversion-130-es-section.png",
     "source_file": "inversion-130-es-section.png",
-    "source_sha256": "5bfa004e33ddee80e134b8bc6f0c552d019e997bd1ef37248343028d2af5f9aa",
+    "source_sha256": "f7e59f81a2f0378923dee21fe00014655c946fd05e2b223b7bff13247d7d43a7",
     "locale": "es",
     "qgis": "3.44.12",
-    "source_revision": "019d671",
+    "source_revision": "ac3690b2",
     "method": "Actual QGIS 3.44.12 plugin widgets captured with Qt offscreen in an isolated profile.",
     "source_context": "Synthetic SimPEG gravity density inversion from the headless guide.",
-    "generator": "capture_guides.py (delivery evidence)",
+    "generator": "capture_sections.py (delivery evidence)",
     "certification": "Reviewed offscreen capture with a neutral display path and an isolated QGIS profile.",
     "size": [
       1230,
       790
     ],
-    "bytes": 47649,
-    "sha256": "5bfa004e33ddee80e134b8bc6f0c552d019e997bd1ef37248343028d2af5f9aa"
+    "bytes": 45796,
+    "sha256": "c277964b55301cffea6f5f1415c01eb5e27275f3d136ded16dbcd5fdbe2d3605"
   },
   {
     "asset": "inversion-130-pt-data.png",
     "source_file": "inversion-130-pt-data.png",
-    "source_sha256": "e048e7f34db2b06e49ec56e073b03ed206d8818807a7a1a71250f9aad7633ae3",
+    "source_sha256": "e49a7d6032d7319d026e1bd978a3445a12d120200ad9f55442dbd1a2f988250d",
     "locale": "pt",
     "qgis": "3.44.12",
-    "source_revision": "019d671",
+    "source_revision": "ac3690b2",
     "method": "Actual QGIS 3.44.12 plugin widgets captured with Qt offscreen in an isolated profile.",
     "source_context": "Synthetic SimPEG gravity density inversion from the headless guide.",
-    "generator": "capture_guides.py (delivery evidence)",
+    "generator": "capture_sections.py (delivery evidence)",
     "certification": "Reviewed offscreen capture with a neutral display path and an isolated QGIS profile.",
     "size": [
       1230,
       790
     ],
-    "bytes": 44878,
-    "sha256": "e048e7f34db2b06e49ec56e073b03ed206d8818807a7a1a71250f9aad7633ae3"
+    "bytes": 43414,
+    "sha256": "6b519e9fc13b697c7181a850484b28391b65c2b88232e2092aa8e2edfdd3b232"
   },
   {
     "asset": "inversion-130-pt-section.png",
     "source_file": "inversion-130-pt-section.png",
-    "source_sha256": "fcdc62d18a66e33fce9fc6e0263f1a105c97371cd44d8baea82815c9c08e7388",
+    "source_sha256": "1cc7bedb84df3b71e324c98365e2ddb315d1a4e145efd7da643bc59c300c1ef5",
     "locale": "pt",
     "qgis": "3.44.12",
-    "source_revision": "019d671",
+    "source_revision": "ac3690b2",
     "method": "Actual QGIS 3.44.12 plugin widgets captured with Qt offscreen in an isolated profile.",
     "source_context": "Synthetic SimPEG gravity density inversion from the headless guide.",
-    "generator": "capture_guides.py (delivery evidence)",
+    "generator": "capture_sections.py (delivery evidence)",
     "certification": "Reviewed offscreen capture with a neutral display path and an isolated QGIS profile.",
     "size": [
       1230,
       790
     ],
-    "bytes": 48685,
-    "sha256": "fcdc62d18a66e33fce9fc6e0263f1a105c97371cd44d8baea82815c9c08e7388"
+    "bytes": 46088,
+    "sha256": "980e056ec4f9b6478475d4d80f5d9d866478b40654f1bbb0714e47c652dd1448"
   },
   {
     "asset": "kemess-es-grid.png",
@@ -6069,52 +5944,6 @@
         "previous_sha256": "6fe0163a63655fb68c494a77716c2e869f3bad15e0912484219bd41fed0f6f92",
         "bytes": 9970,
         "sha256": "0c3d2f995badca2882a0b9729d9caab8dc375f716596455da7cc2782e3c93fe7"
-      }
-    ]
-  },
-  {
-    "asset": "pt-depth-euler.png",
-    "source_file": "e2e/pt-depth-euler.png",
-    "source_sha256": "1eb33d2fe194a50d61466fb8c2982a75bbefdc44f1c0758976a1fd68d64648f0",
-    "certification": "OK VISUAL; REVISADA INDIVIDUALMENTE",
-    "locale": "pt",
-    "crop_pixels": [
-      0,
-      0,
-      1150,
-      900
-    ],
-    "size": [
-      1150,
-      900
-    ],
-    "bytes": 32219,
-    "sha256": "412235dbe9e23f9a0320e836804f4488f81fec9fe4080e9975eb1b8ac460fcde",
-    "privacy_redaction": {
-      "date": "2026-11-22",
-      "input_sha256": "ff6ef18155fe4d03d01bc9e9ac85a1549b7e333a343952dde3bb790bcfac28c9",
-      "operation": "neutral_rectangle",
-      "rectangle_xyxy": [
-        21,
-        80,
-        770,
-        102
-      ],
-      "fill_rgb": [
-        239,
-        239,
-        239
-      ],
-      "reason": "Local input raster path"
-    },
-    "source_context": "Trilingual tutorial capture",
-    "operations": [
-      {
-        "operation": "lossless_png_optimization",
-        "previous_bytes": 54247,
-        "previous_sha256": "c315c6b2ec152c2ebc1cca1c7ec78aac07030fa35b54acdf9c5ea2d8bf6e9334",
-        "bytes": 32219,
-        "sha256": "412235dbe9e23f9a0320e836804f4488f81fec9fe4080e9975eb1b8ac460fcde"
       }
     ]
   },
@@ -8612,5 +8441,59 @@
     "bytes": 26507,
     "sha256": "a2d4f3f637fb372cceed93db3d6f894cd9ef725d7f43c202dfbe39b25eee4595",
     "source_sha256": "a2d4f3f637fb372cceed93db3d6f894cd9ef725d7f43c202dfbe39b25eee4595"
+  },
+  {
+    "asset": "potential-forward-qgis-es.png",
+    "locale": "es",
+    "source_context": "Synthetic single-body GRAV-MAG profile from walkthrough-profile.json.",
+    "source_file": "potential-forward-qgis-es.png",
+    "source_sha256": "8565bc73228f4ea887afacde30c165f459d9880609ad804ffd788e395d2c3522",
+    "qgis": "3.44.12",
+    "source_revision": "ac3690b2",
+    "method": "Actual QGIS 3.44.12 plugin widgets captured with Qt offscreen in an isolated profile.",
+    "generator": "check_potential_forward_ui.py",
+    "certification": "Reviewed offscreen capture with a neutral display path and an isolated QGIS profile.",
+    "size": [
+      776,
+      545
+    ],
+    "bytes": 43510,
+    "sha256": "84211b1733b12c82349855e6fb7a755283348bcf53b77fb44c416d76ea78bf1c"
+  },
+  {
+    "asset": "potential-forward-qgis-en.png",
+    "locale": "en",
+    "source_context": "Synthetic single-body GRAV-MAG profile from walkthrough-profile.json.",
+    "source_file": "potential-forward-qgis-en.png",
+    "source_sha256": "2a83756a9dc11df05c50ba946dbcef8a712d9f0160f91bf568600c3d183fd41a",
+    "qgis": "3.44.12",
+    "source_revision": "ac3690b2",
+    "method": "Actual QGIS 3.44.12 plugin widgets captured with Qt offscreen in an isolated profile.",
+    "generator": "check_potential_forward_ui.py",
+    "certification": "Reviewed offscreen capture with a neutral display path and an isolated QGIS profile.",
+    "size": [
+      776,
+      545
+    ],
+    "bytes": 42802,
+    "sha256": "441146234a93e0fca9ad87c86b40c94bcd5972e5e779c980181e60bd6936467b"
+  },
+  {
+    "asset": "potential-forward-qgis-pt.png",
+    "locale": "pt",
+    "source_context": "Synthetic single-body GRAV-MAG profile from walkthrough-profile.json.",
+    "source_file": "potential-forward-qgis-pt.png",
+    "source_sha256": "5a71be0949930a4e234df63558e18ed46f21f5e99c8f9f94008db55ba16a1975",
+    "qgis": "3.44.12",
+    "source_revision": "ac3690b2",
+    "method": "Actual QGIS 3.44.12 plugin widgets captured with Qt offscreen in an isolated profile.",
+    "generator": "check_potential_forward_ui.py",
+    "certification": "Reviewed offscreen capture with a neutral display path and an isolated QGIS profile.",
+    "size": [
+      776,
+      545
+    ],
+    "bytes": 43647,
+    "sha256": "e6ae6f783301a9b23b3dd6f6f4688ce548c33edb126c600c15ad7171aea6773d"
   }
 ]

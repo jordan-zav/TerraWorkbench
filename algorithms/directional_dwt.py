@@ -30,8 +30,8 @@ class DirectionalDwtAlgorithm(RasterAlgorithmBase):
             ("FIRST", text("First attenuated level", "Primer nivel atenuado", "Primeiro nível atenuado"), 1),
             ("LAST", text("Last attenuated level", "Último nivel atenuado", "Último nível atenuado"), 3),
         ):
-            self.addParameter(QgsProcessingParameterNumber(key, label, type=QgsProcessingParameterNumber.Integer, defaultValue=default, minValue=1, maxValue=8))
-        self.addParameter(QgsProcessingParameterNumber("STRENGTH", text("Attenuation strength (0–1)", "Fuerza de atenuación (0–1)", "Força de atenuação (0–1)"), type=QgsProcessingParameterNumber.Double, defaultValue=.25, minValue=0, maxValue=1))
+            self.addParameter(QgsProcessingParameterNumber(key, label, type=QgsProcessingParameterNumber.Type.Integer, defaultValue=default, minValue=1, maxValue=8))
+        self.addParameter(QgsProcessingParameterNumber("STRENGTH", text("Attenuation strength (0–1)", "Fuerza de atenuación (0–1)", "Força de atenuação (0–1)"), type=QgsProcessingParameterNumber.Type.Double, defaultValue=.25, minValue=0, maxValue=1))
         self.addParameter(QgsProcessingParameterRasterDestination("REMOVED", text("Removed signal GeoTIFF", "GeoTIFF de señal retirada", "GeoTIFF do sinal removido")))
         self.addParameter(QgsProcessingParameterRasterDestination("MASK", text("Valid support mask GeoTIFF", "GeoTIFF de máscara de soporte válido", "GeoTIFF da máscara de suporte válido")))
 

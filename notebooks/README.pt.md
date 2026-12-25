@@ -16,9 +16,9 @@ Use Jupyter com TerraWorkbench Core sem QGIS. Os percursos sintéticos funcionam
 
 Para o notebook 07, prepare o CSV conforme a [ficha do conjunto de dados](../docs/datasets/pt/search_phase_iii.md). Defina TW_KEMESS_CSV com a localização do arquivo ou use o nome indicado no notebook se o abrir diretamente no Jupyter. Para executar a suíte com dados de campo, use o caminho absoluto. O executor atribui um diretório de trabalho a cada kernel. Se o CSV estiver ausente, o notebook explica como obtê-lo e pula os cálculos de campo. Os resultados versionados contêm somente diagnósticos agregados.
 
-Com Python 3.11 ou posterior, terraworkbench==1.6.0 no PyPI com seus extras inclui os fluxos dos notebooks 01 a 09, incluindo as cadeias de gravimetria e radiometria. Instale-o no ambiente do kernel do Jupyter. Os notebooks 08 e 09 geram suas entradas sintéticas.
+Com Python 3.11 ou posterior, terraworkbench==1.7.0 no PyPI com seus extras inclui os fluxos dos notebooks 01 a 09, incluindo as cadeias de gravimetria e radiometria. Instale-o no ambiente do kernel do Jupyter. Os notebooks 08 e 09 geram suas entradas sintéticas.
 
-    python -m pip install "terraworkbench[all]==1.6.0" nbformat nbclient ipykernel
+    python -m pip install "terraworkbench[all]==1.7.0" nbformat nbclient ipykernel
 
     python -m pip install ".[all]" nbformat nbclient ipykernel
 

@@ -427,7 +427,7 @@ class DependencyDialog(QDialog):
         )
         self.cleanup_completed = False
         available = self.screen().availableGeometry()
-        self.resize(min(760, available.width() - 24), min(580, available.height() - 55))
+        self.resize(min(760, available.width() - 24), min(580, available.height() - 30))
 
         frame = QVBoxLayout(self)
         scroll = QScrollArea(self)
@@ -436,12 +436,13 @@ class DependencyDialog(QDialog):
         scroll.setWidget(content)
         frame.addWidget(scroll, 1)
         layout = QVBoxLayout(content)
+        layout.setSpacing(4)
         self.heading = QLabel()
         self.heading.setStyleSheet("font-size: 15px; font-weight: 600; margin: 4px;")
         layout.addWidget(self.heading)
 
         self.browser = QTextBrowser(self)
-        self.browser.setMinimumHeight(140)
+        self.browser.setMinimumHeight(100)
         self.browser.setOpenExternalLinks(True)
         layout.addWidget(self.browser, 1)
 
@@ -731,23 +732,23 @@ class DependencyDialog(QDialog):
         keys = tuple(sorted(key for key in settings.allKeys() if key.startswith("TerraWorkbench/")))
         try:
             settings.sync()
-            if settings.status() != QSettings.NoError or not settings.isWritable():
+            if settings.status() != QSettings.Status.NoError or not settings.isWritable():
                 raise OSError("The active settings store is not writable")
             plan = cleanup_plan(_active_profile_root(), dependency_directory(),
                                 f"{sys.version_info.major}.{sys.version_info.minor}", keys)
             ensure_dependencies_not_in_use(plan.target)
             box = QMessageBox(self)
             box.setWindowTitle(text("Confirm cleanup", "Confirmar limpieza"))
-            box.setIcon(QMessageBox.Warning)
+            box.setIcon(QMessageBox.Icon.Warning)
             box.setTextFormat(_qt_enum(Qt, "TextFormat", "PlainText", "PlainText"))
             box.setText(text(
                 "Folder: {path}\nFiles: {count}\nSize: {size} bytes\nSettings keys:\n{keys}\n\nRemove these dependencies and preferences?",
                 "Carpeta: {path}\nArchivos: {count}\nTamaño: {size} bytes\nClaves de configuración:\n{keys}\n\n¿Eliminar estas dependencias y preferencias?"
             ).format(path=plan.target, count=plan.file_count, size=plan.total_bytes,
                      keys="\n".join(plan.setting_keys) or "—"))
-            box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
-            box.setDefaultButton(QMessageBox.No)
-            if box.exec() != QMessageBox.Yes:
+            box.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+            box.setDefaultButton(QMessageBox.StandardButton.No)
+            if box.exec() != QMessageBox.StandardButton.Yes:
                 return False
             if (_active_profile_root() != plan.profile or dependency_directory() != plan.target
                     or QSettings().fileName() != settings.fileName()):
@@ -759,7 +760,7 @@ class DependencyDialog(QDialog):
             for key in plan.setting_keys:
                 settings.remove(key)
             settings.sync()
-            if settings.status() != QSettings.NoError:
+            if settings.status() != QSettings.Status.NoError:
                 raise OSError("Could not save the cleaned settings")
         except DependenciesInUseError:
             QMessageBox.warning(self, abort_title, in_use_message)

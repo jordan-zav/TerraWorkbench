@@ -36,9 +36,9 @@ class LineamentsAlgorithm(QgsProcessingAlgorithm):
         self.addParameter(QgsProcessingParameterEnum('METHOD',label('method'),options=[label(key) for key in self.methods],defaultValue=self.methods.index(self.fixed_method or 'calibrated')))
         self.preparations = ['none','rtp','tilt','thdr','dx','dy','dz']
         self.addParameter(QgsProcessingParameterEnum('PREPARE',label('prepare'),options=[label(key) for key in self.preparations],defaultValue=0))
-        self.addParameter(QgsProcessingParameterNumber('THRESHOLD',label('threshold_auto'),type=QgsProcessingParameterNumber.Double,defaultValue=None,optional=True,minValue=0,maxValue=1))
+        self.addParameter(QgsProcessingParameterNumber('THRESHOLD',label('threshold_auto'),type=QgsProcessingParameterNumber.Type.Double,defaultValue=None,optional=True,minValue=0,maxValue=1))
         for key, name, default, minimum, maximum in [('LENGTH','length',4,2,100000),('INCLINATION','inclination',55,-90,90),('DECLINATION','declination',0,-360,360)]:
-            self.addParameter(QgsProcessingParameterNumber(key,label(name),type=QgsProcessingParameterNumber.Double,defaultValue=default,minValue=minimum,maxValue=maximum))
+            self.addParameter(QgsProcessingParameterNumber(key,label(name),type=QgsProcessingParameterNumber.Type.Double,defaultValue=default,minValue=minimum,maxValue=maximum))
         self.addParameter(QgsProcessingParameterString('HEIGHTS',label('heights'),defaultValue='0,50,100'))
         self.addParameter(QgsProcessingParameterString('SCALES',label('scales'),defaultValue='25,50,100'))
         self.addParameter(QgsProcessingParameterFile('MODEL',optional_description(label('model')),optional=True,extension='json'))

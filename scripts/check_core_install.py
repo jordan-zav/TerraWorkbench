@@ -1,4 +1,4 @@
-﻿"""Build and verify core distributions outside the checkout.
+"""Build and verify core distributions outside the checkout.
 
 --installed tests the active environment (never injects source paths).
 Otherwise build wheel and sdist from a minimal source copy, install each in a

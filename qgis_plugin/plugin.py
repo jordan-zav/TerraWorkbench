@@ -5,7 +5,7 @@ from pathlib import Path
 
 from qgis.PyQt.QtCore import QSettings, Qt, QTimer
 from qgis.PyQt.QtGui import QIcon
-from qgis.PyQt.QtWidgets import QAction
+from .qgis_compat import QAction
 from qgis.core import Qgis, QgsApplication, QgsProject
 
 from ..ui.dependency_dialog import open_dependency_dialog, show_dependency_dialog
@@ -550,11 +550,11 @@ class TerraWorkbenchPlugin:
         try:
             store = SurveyStore(context[0])
             database = context[1]
-            if "line_id" in fields and layer.geometryType() == QgsWkbTypes.LineGeometry:
+            if "line_id" in fields and layer.geometryType() == QgsWkbTypes.GeometryType.LineGeometry:
                 line = feature["line_id"]
             else:
                 roles, _ = survey_map_channels(store, database)
-                if roles.line not in fields or layer.geometryType() != QgsWkbTypes.PointGeometry:
+                if roles.line not in fields or layer.geometryType() != QgsWkbTypes.GeometryType.PointGeometry:
                     return False
                 line = feature[roles.line]
             self._open_profiles(store, dict(database=database, line=line, point=(point, crs)))
@@ -573,9 +573,9 @@ class TerraWorkbenchPlugin:
         geometry = feature.geometry()
         if geometry.isEmpty():
             return
-        if layer.geometryType() == QgsWkbTypes.LineGeometry:
+        if layer.geometryType() == QgsWkbTypes.GeometryType.LineGeometry:
             point = geometry.interpolate(geometry.length() / 2)
-        elif layer.geometryType() == QgsWkbTypes.PointGeometry:
+        elif layer.geometryType() == QgsWkbTypes.GeometryType.PointGeometry:
             point = geometry
         else:
             return

@@ -334,3 +334,5 @@ The TerraWorkbench Workflow names products **base > filter > filter**, using sho
 ## Public example with absolute gravity
 
 Use [Southern Africa ground-based gravity v1](../../datasets/en/southern_africa_gravity.md). The source supplies longitude, latitude, sea-level height and absolute gravity. Assign the source coordinate interpretation explicitly and reproject to a suitable metre CRS before gridding. For the documented 620-row subset the recipe uses EPSG:32735, then normal gravity, free air, simple Bouguer and a 5000 m IDW grid. The published CSV has no meter-clock, tide or base series. Apply only the reductions supported by the input metadata.
+
+[Troubleshooting · The Bouguer correction barely changes the anomaly](troubleshooting.md#the-bouguer-correction-barely-changes-the-anomaly)

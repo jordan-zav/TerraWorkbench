@@ -14,7 +14,7 @@ These notes are available in their original language. Las notas se conservan en 
 - [Parámetros de interpolación de levantamientos](gridding_parameters.md)
 - [Language coverage and scientific documentation](localization.md)
 - [Repository structure](repository_structure.md)
-- [Shared scientific core: 1.3.0 candidate and extraction history](scientific_core.md)
+- [Shared scientific core: contract and extraction history](scientific_core.md)
 - [Adquisicion y terreno independientes del host](standalone_acquisition.md)
 - [Standalone potential-field inversion](standalone_inversion.md)
 - [Database explorer](survey_explorer.md)

@@ -193,7 +193,7 @@ def run_products(args, store, database, record, translate, metrics):
             raise RuntimeError(params[-1])
 
         with ExitStack() as stack:
-            stack.enter_context(patch.object(QMessageBox, "information", return_value=QMessageBox.Ok))
+            stack.enter_context(patch.object(QMessageBox, "information", return_value=QMessageBox.StandardButton.Ok))
             for message in ("critical", "warning"):
                 stack.enter_context(patch.object(QMessageBox, message, side_effect=fail))
             dock.run_stack()

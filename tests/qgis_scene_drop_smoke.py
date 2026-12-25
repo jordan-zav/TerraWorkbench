@@ -87,10 +87,10 @@ def smoke():
     mime = QMimeData()
     mime.setUrls([QUrl.fromLocalFile(str(path)) for path in paths[1:]])
     target = scene.tree.viewport()
-    enter = QDragEnterEvent(QPoint(6, 6), Qt.CopyAction, mime, Qt.LeftButton, Qt.NoModifier)
+    enter = QDragEnterEvent(QPoint(6, 6), Qt.DropAction.CopyAction, mime, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
     QApplication.sendEvent(target, enter)
     assert enter.isAccepted()
-    event = QDropEvent(QPointF(6, 6), Qt.CopyAction, mime, Qt.LeftButton, Qt.NoModifier)
+    event = QDropEvent(QPointF(6, 6), Qt.DropAction.CopyAction, mime, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
     QTimer.singleShot(150, accept_next)
     QApplication.sendEvent(target, event)
     assert event.isAccepted()
@@ -101,15 +101,21 @@ def smoke():
     assert {e.record["units"] for e in scene.entries} == {"SI", "1", "%", "g/cm³"}
     assert any(key[1] == "isosurfaces" for key in scene.elements())
     assert any(key[1] == "blocks" for key in scene.elements())
-    captions = [scene.legends.itemAt(i).widget().text() for i in range(scene.legends.count())
-                if isinstance(scene.legends.itemAt(i).widget(), import_ui.QLabel)]
+    captions = [
+        label.text()
+        for i in range(scene.legends.count())
+        if (widget := scene.legends.itemAt(i).widget()) is not None
+        for label in ([widget] if isinstance(widget, import_ui.QLabel)
+                      else widget.findChildren(import_ui.QLabel))
+        if label.text()
+    ]
     print(f"MIXED_LEGENDS {captions}", flush=True)
     assert scene.frame_bounds[0, 0] <= 479800 and scene.frame_bounds[1, 0] >= 480255
     assert scene.frame_bounds[1, 1] >= 4500190
     capture_scene_image(scene.canvas, SESSION / "escena_mixta_render.png")
     frame = QImage(str(SESSION / "escena_mixta_render.png"))
     panel = scene.grab().toImage()
-    combined = QImage(frame.width()+panel.width(), max(frame.height(), panel.height()), QImage.Format_RGB32)
+    combined = QImage(frame.width()+panel.width(), max(frame.height(), panel.height()), QImage.Format.Format_RGB32)
     combined.fill(scene.palette().window().color())
     painter = QPainter(combined)
     painter.drawImage(0, 0, frame)
@@ -178,7 +184,7 @@ def smoke():
     from qgis.PyQt.QtCore import QCoreApplication, QEvent
 
     scene.shutdown()
-    QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
     assert project.read(str(SESSION / "importacion.qgz"))
     helpers["wait_for"](lambda: IntegratedScene.current(iface) is not None)
     restored = IntegratedScene.current(iface)
@@ -211,7 +217,7 @@ if __name__ == "__main__":
             traceback.print_exc()
         finally:
             plugin._close_integrated_scene()
-            QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+            QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
             app = QgsApplication.instance()
             if not completed:
                 app.exit(1)

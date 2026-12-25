@@ -204,7 +204,7 @@ def choose_settings(parent, database, geometry, rows, value, line, method, cell,
         form.accept()
 
     use = QPushButton(text("Use settings", "Usar ajustes", "Usar configurações"))
-    form.buttonBox().addButton(use, QDialogButtonBox.ActionRole)
+    form.buttonBox().addButton(use, QDialogButtonBox.ButtonRole.ActionRole)
     use.clicked.connect(accept)
     try:
         form.exec()

@@ -1,4 +1,4 @@
-﻿"""Regenerate capture hashes, retaining the union of supplied Git records.
+"""Regenerate capture hashes, retaining the union of supplied Git records.
 
 Run after capture_documentation.py and the relevant offscreen UI smokes.
 Hashes describe the checked-out sources; they are not field validation.

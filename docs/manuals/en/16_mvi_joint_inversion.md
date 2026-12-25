@@ -87,6 +87,8 @@ Historical column names are preserved; display aliases and column sidecars carry
 
 ![Horizontal slice of the synthetic MVI amplitude, 625 m below the mesh top, in QGIS.](../assets/shared/release120-mvi-map.png)
 
+Example with public data: [scalar and vector inversion at Lightning Creek](../../guides/en/mvi_lightning_creek.md).
+
 ---
 
 [Contents](README.md) · [Previous](15_potential_field_inversion.md) · [Next](17_resolution_uncertainty.md)

@@ -116,7 +116,7 @@ def exercise(app):
             assert centre.launch.isEnabled()
             launched = []
             original_exec = processing.execAlgorithmDialog
-            from processing.gui.AlgorithmDialog import AlgorithmDialog
+            from TerraWorkbench.qgis_plugin.qgis_compat import processing_dialog_class
             from qgis.PyQt.QtWidgets import QMessageBox
 
             original_warning = QMessageBox.warning
@@ -125,7 +125,7 @@ def exercise(app):
                 raise AssertionError(str(args[-1]))
 
             def open_without_running(key, parameters):
-                form = AlgorithmDialog(
+                form = processing_dialog_class()(
                     QgsApplication.processingRegistry().createAlgorithmById(key),
                     parent=None,
                 )

@@ -71,9 +71,13 @@ def test_info():
 def test_invalid_command_arguments(command, message):
     result = call(command)
     assert result.returncode == 2 and result.stdout == ""
-    assert json.loads(result.stderr) == {
-        "error": "ValueError", "message": message, "exit_code": 2,
-    }
+    error = json.loads(result.stderr)
+    # Recent Python releases list the argparse choices without quotes.
+    found, expected = error.pop("message"), message
+    if command == "unknown":
+        found, expected = found.replace("'", ""), expected.replace("'", "")
+    assert found == expected
+    assert error == {"error": "ValueError", "exit_code": 2}
 
 
 @pytest.mark.parametrize("text", ['{"steps":[]}', '{"steps":[],"steps":[]}', '{"a":NaN}'])

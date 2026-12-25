@@ -8,7 +8,7 @@ Generated from source. Signatures, IDs and original docstrings retain their tech
 
 [API / CLI](../../manuals/en/25_api_workflows.md#package-api)
 
-160 module · 781 definitions · 128 registered operations.
+163 module · 793 definitions · 128 registered operations.
 
 | Module | Chapter | Definitions | Registered operations |
 | --- | --- | ---: | ---: |
@@ -120,11 +120,14 @@ Generated from source. Signatures, IDs and original docstrings retain their tech
 | recovery_metrics | [17](../../manuals/en/17_resolution_uncertainty.md) | 1 | 1 |
 | regularization_profiles | [15](../../manuals/en/15_potential_field_inversion.md) | 1 | 0 |
 | rendering | [25](../../manuals/en/25_api_workflows.md) | 3 | 3 |
+| scene_depth | [29](../../manuals/en/29_inversion_viewer.md) | 5 | 0 |
 | scene_drop_detect | [29](../../manuals/en/29_inversion_viewer.md) | 8 | 0 |
 | scene_drop_read | [29](../../manuals/en/29_inversion_viewer.md) | 11 | 0 |
 | scene_export | [29](../../manuals/en/29_inversion_viewer.md) | 4 | 0 |
 | scene_interpretation | [29](../../manuals/en/29_inversion_viewer.md) | 8 | 0 |
+| scene_levels | [29](../../manuals/en/29_inversion_viewer.md) | 4 | 0 |
 | scene_raster_style | [29](../../manuals/en/29_inversion_viewer.md) | 9 | 0 |
+| scene_tubes | [29](../../manuals/en/29_inversion_viewer.md) | 3 | 0 |
 | self_potential | [21](../../manuals/en/21_self_potential.md) | 3 | 3 |
 | self_potential_pde | [21](../../manuals/en/21_self_potential.md) | 2 | 2 |
 | sensor_despike | [06](../../manuals/en/06_profiles_qc.md) | 1 | 0 |
@@ -5717,6 +5720,64 @@ With map_frame enabled, page_orientation can be "auto", "landscape", or
 "portrait". Automatic sheets fit the largest map at its original aspect.
 
 
+## scene_depth
+
+Depth where a drillhole first enters cells that reach a threshold.
+
+[Source](../../../terraworkbench_core/scene_depth.py) · [Chapter](../../manuals/en/29_inversion_viewer.md)
+
+### Hole
+
+    class Hole
+
+Trajectory from the collar down, with the measured depth of each vertex.
+
+Annotated class fields:
+
+    name: str
+    points: np.ndarray
+    depths: np.ndarray
+
+### Entry
+
+    class Entry
+
+First contact with a cell at or above the threshold. All lengths in metres.
+
+Annotated class fields:
+
+    point: np.ndarray
+    depth: float
+    vertical_depth: float
+    cell_height: float
+    value: float
+
+### build_holes
+
+    build_holes(segments)
+
+Join (name, points, from_depth or None) segments into one trajectory per hole.
+
+With recorded depths the segments follow them. Otherwise the collar is the
+highest end and the depth is the length along the trajectory. Intervals
+without geometry are crossed in a straight line.
+
+### first_entry
+
+    first_entry(hole, lower, upper, values)
+
+Find the first of the given cell boxes along the hole, or None.
+
+The boxes must already be limited to active cells that reach the threshold.
+Contacts are computed on the cell faces, without sampling the trajectory.
+
+### threshold_entries
+
+    threshold_entries(holes, lower, upper, values, threshold)
+
+Return (hole, Entry or None) for every hole.
+
+
 ## scene_drop_detect
 
 Bounded, QGIS-independent inspection of files offered to the 3D scene.
@@ -5967,6 +6028,47 @@ Keep the left side of an oriented XY line.
 Round down to a readable 1, 2 or 5 interval.
 
 
+## scene_levels
+
+Classes of cells between several display thresholds, independent of QGIS.
+
+[Source](../../../terraworkbench_core/scene_levels.py) · [Chapter](../../manuals/en/29_inversion_viewer.md)
+
+### normalize_levels
+
+    normalize_levels(levels)
+
+Sort and validate display levels.
+
+Each level is a number or a mapping with threshold, color ("" keeps the
+colour ramp) and opacity from 0 to 1. A level holds the cells from its
+threshold up to the next one.
+
+### default_levels
+
+    default_levels(thresholds)
+
+Propose levels that show the highest class through the lower ones.
+
+### level_index
+
+    level_index(values, thresholds, *, exact=False)
+
+Return the class of each value, or -1 below the first threshold.
+
+exact assigns the nearest threshold, for surfaces that carry their isovalue.
+
+### exposed_faces
+
+    exposed_faces(triangles, classes, solid, *, tolerance=0.001)
+
+Mark the faces to draw where cells of several classes touch.
+
+A face shared with a higher class belongs to that class. A face between two
+cells of the same translucent class is internal and would darken the body.
+Opaque classes keep theirs, so a clipped body still looks filled.
+
+
 ## scene_raster_style
 
 Scalar raster classification and colour calculations for scene maps.
@@ -6029,6 +6131,34 @@ Map scene XY to raster UV with its origin at the upper-left pixel edge.
     mask_drape_faces(triangles, valid, extent)
 
 Clip triangles to valid texture cells while retaining planar terrain Z.
+
+
+## scene_tubes
+
+Closed tube meshes around 3D polylines, in the units of their coordinates.
+
+[Source](../../../terraworkbench_core/scene_tubes.py) · [Chapter](../../manuals/en/29_inversion_viewer.md)
+
+### clean_line
+
+    clean_line(points)
+
+Drop repeated vertices, which have no direction.
+
+### tube_faces
+
+    tube_faces(points, radius, sides=12)
+
+Return side quads and two end caps for one polyline.
+
+Rings are carried from one segment to the next without twist and lie on the
+bisecting plane of each bend, so consecutive segments share their edges.
+
+### tube_sides
+
+    tube_sides(segments, tubes, limit)
+
+Choose the roundest section whose face count stays within the scene limit.
 
 
 ## self_potential

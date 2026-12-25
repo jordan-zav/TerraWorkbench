@@ -119,3 +119,5 @@ Abre **TerraWorkbench → Ver historial de procesamiento** en el menú de la cap
 ![Radiometría aérea conectada en QGIS](../images/radiometry-es-result.png)
 
 [IAEA-TECDOC-1363, capítulo 5](https://www-pub.iaea.org/MTCD/Publications/PDF/te_1363_web.pdf) · [Grasty y Minty, AGSO Record 1995/60, §4](https://www.ga.gov.au/image_cache/GA7667.pdf)
+
+[Solución de problemas · La grilla queda llena de vacíos o demasiado suave](troubleshooting.md#la-grilla-queda-llena-de-vacíos-o-demasiado-suave)

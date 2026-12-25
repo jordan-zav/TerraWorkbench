@@ -25,9 +25,9 @@ def main():
     from qgis.PyQt.QtCore import QSettings, QCoreApplication, QThreadPool, QPoint, Qt
     from qgis.PyQt.QtWidgets import QInputDialog, QMessageBox, QMenu
 
-    QSettings.setDefaultFormat(QSettings.IniFormat)
+    QSettings.setDefaultFormat(QSettings.Format.IniFormat)
     QSettings.setPath(
-        QSettings.IniFormat, QSettings.UserScope, str(S / "qgis-profile/settings")
+        QSettings.Format.IniFormat, QSettings.Scope.UserScope, str(S / "qgis-profile/settings")
     )
     QCoreApplication.setOrganizationName("TWGui9Tests")
     QCoreApplication.setApplicationName("Isolated")
@@ -102,7 +102,7 @@ def main():
     d.show()
     pump()
     check(
-        bool(d.windowFlags() & Qt.WindowMinMaxButtonsHint), "A2 minimize/maximize flags"
+        bool(d.windowFlags() & Qt.WindowType.WindowMinMaxButtonsHint), "A2 minimize/maximize flags"
     )
     d.databases_list.clearSelection()
     check(d.selected_databases() == [database], "A1 sole database fallback")
@@ -188,10 +188,10 @@ def main():
     check(len(d.store.databases()) == 2, "B database duplicate")
     d.select_database(store.root, database)
     pump()
-    with patch.object(QMessageBox, "question", return_value=QMessageBox.No):
+    with patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.No):
         d.database_action("delete")
     check(len(d.store.databases()) == 2, "B destructive confirmation cancellation")
-    with patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
+    with patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Yes):
         d.database_action("delete")
     check(len(d.store.databases()) == 1, "B database delete")
     with patch.object(QInputDialog, "getItem", return_value=("Renamed", True)):
@@ -210,7 +210,7 @@ def main():
     pump()
     check("mag" in d._channel_info, "B channel rename and units")
     d._sheet_channel = "mag"
-    with patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
+    with patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Yes):
         d.delete_channel()
     pump()
     check("mag" not in d._channel_info, "B channel delete")

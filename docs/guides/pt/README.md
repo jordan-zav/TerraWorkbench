@@ -26,6 +26,7 @@ Escopo: são tutoriais de interface, não validação científica ou de campo. D
 
 - [Gravimetria aérea, terrestre e costeira conectada no QGIS](gravity_workflow.md) · [Diagrama](../images/pt-workflow-gravity.svg)
 - [Gravimetria terrestre e inversão 3D de densidade com Carson Sink CG-5](carson_sink_gravity.md) · [Ficha de dados](../../datasets/pt/usgs_carson_sink.md) · [Preparador](../../../scripts/prepare_carson_sink.py)
+- [Inversão magnética escalar e vetorial em Lightning Creek](mvi_lightning_creek.md) · [Ficha de dados](../../datasets/pt/lightning_creek.md) · [Preparador](../../../scripts/prepare_lightning_creek.py)
 - [Radiometria aérea conectada e mapas ternários no QGIS](radiometry_workflow.md) · [Diagrama](../images/pt-workflow-radiometry.svg)
 - [Radiometria aérea em Hydraulic e Tellus A9](hydraulic_radiometry.md) · [Hydraulic](../../datasets/pt/nrcan_hydraulic.md#download-and-prepare-hydraulic-radiometry) · [Tellus A9](../../datasets/pt/gsi_tellus_a9.md) · [Preparador](../../../scripts/prepare_hydraulic_radiometry.py)
 
@@ -39,3 +40,7 @@ Escopo: são tutoriais de interface, não validação científica ou de campo. D
 
 - [Perfis editáveis GRAV–MAG 2D](potential_forward.md)
 - [Guias técnicas](../technical/README.md)
+
+## Solução de problemas
+
+[Buscar por sintoma](troubleshooting.md)

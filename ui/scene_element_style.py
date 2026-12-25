@@ -10,7 +10,7 @@ from .i18n import text
 
 
 class ElementStyleDialog(QDialog):
-    def __init__(self, parent, layer, options, *, allow_ramp):
+    def __init__(self, parent, layer, options, *, allow_ramp, tubes=None, levels=False):
         super().__init__(parent)
         self.layer, self.initial = layer, options
         self.setWindowTitle(layer.name())
@@ -45,17 +45,25 @@ class ElementStyleDialog(QDialog):
             self.size.setValue(options.get("size", 0.))
             form.addRow(text("Point size (m)", "Tamaño de punto (m)", "Tamanho do ponto (m)") if point else
                         text("Line width (px)", "Grosor de línea (px)", "Espessura da linha (px)"), self.size)
+        self.tube_controls = None
+        if tubes is not None:
+            self.add_tube_controls(form, tubes)
         self.labels = QCheckBox(text("Show layer labels", "Mostrar etiquetas de la capa", "Mostrar rótulos da camada"))
         self.labels.setChecked(options.get("labels", layer.labelsEnabled()))
         self.labels.setEnabled(self.size is not None or layer.labeling() is not None)
         form.addRow(self.labels)
+        if levels:
+            thresholds = QPushButton(text("Thresholds, colours and opacity…", "Umbrales, colores y opacidad…",
+                                          "Limiares, cores e opacidade…"))
+            thresholds.clicked.connect(lambda: self.done(3))
+            form.addRow(thresholds)
         native = QPushButton(text("QGIS layer properties…", "Propiedades de capa de QGIS…",
                                   "Propriedades da camada do QGIS…"))
         native.clicked.connect(lambda: self.done(2))
         form.addRow(native)
-        actions = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        actions.button(QDialogButtonBox.Ok).setText(text("Apply", "Aplicar", "Aplicar"))
-        actions.button(QDialogButtonBox.Cancel).setText(text("Cancel", "Cancelar", "Cancelar"))
+        actions = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        actions.button(QDialogButtonBox.StandardButton.Ok).setText(text("Apply", "Aplicar", "Aplicar"))
+        actions.button(QDialogButtonBox.StandardButton.Cancel).setText(text("Cancel", "Cancelar", "Cancelar"))
         actions.accepted.connect(self.accept)
         actions.rejected.connect(self.reject)
         form.addRow(actions)
@@ -68,6 +76,44 @@ class ElementStyleDialog(QDialog):
         if picked.isValid():
             self.color = picked
             self.swatch.setStyleSheet(f"border-bottom: 4px solid {self.color.name()}")
+
+    def add_tube_controls(self, form, tubes):
+        from ..qgis_plugin.scene_point_scale import numeric_fields
+        from ..qgis_plugin.scene_tubes import attribute_names, hole_field
+
+        radius = QDoubleSpinBox()
+        radius.setDecimals(2)
+        radius.setRange(0., 1000.)
+        radius.setSpecialValueText(text("Lines", "Líneas", "Linhas"))
+        radius.setValue(tubes.get("radius", 0.))
+        field, label = QComboBox(), QComboBox()
+        field.addItem(text("Current values", "Valores actuales", "Valores atuais"), "")
+        for name in numeric_fields(self.layer):
+            if name != "value":
+                field.addItem(name, name)
+        label.addItem(text("No label", "Sin etiqueta", "Sem rótulo"), "")
+        names = attribute_names(self.layer)
+        for name in names:
+            label.addItem(name, name)
+        field.setCurrentIndex(max(0, field.findData(tubes.get("field", ""))))
+        label.setCurrentIndex(max(0, label.findData(tubes.get("label", "") if tubes else hole_field(names))))
+        form.addRow(text("Tube radius (m)", "Radio del tubo (m)", "Raio do tubo (m)"), radius)
+        form.addRow(text("Colour tubes by", "Colorear tubos por", "Colorir tubos por"), field)
+        form.addRow(text("Drillhole label", "Etiqueta del pozo", "Rótulo do furo"), label)
+
+        def update():
+            field.setEnabled(radius.value() > 0)
+            label.setEnabled(radius.value() > 0)
+
+        radius.valueChanged.connect(update)
+        update()
+        self.tube_controls = radius, field, label
+
+    def tube_options(self):
+        radius, field, label = self.tube_controls
+        if not radius.value():
+            return {"radius": 0., "field": "", "label": ""}
+        return {"radius": radius.value(), "field": field.currentData(), "label": label.currentData()}
 
     def options(self):
         options = {}

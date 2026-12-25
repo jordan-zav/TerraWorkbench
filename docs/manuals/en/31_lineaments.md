@@ -44,7 +44,7 @@ Select Validated synthetic profile to use the installed calibration. Continuatio
 
 Wavelets now reflect the full filter support before cropping and normalizing; ridge suppression also requires negative curvature. This avoids artificial zero-padding borders and convex flanks without changing map coordinates. Scientific comparison uses 3000 disjoint physical scenes and three TEED seeds, validation-only selection, and paired confidence intervals with a position-error margin. The public benchmark measures coverage of mapped faults at 250/500/1000 m, unmatched detection density and axial azimuth agreement. These are cartographic concordance measures, not geological precision or proof that every mapped fault has a magnetic edge. The three Australian regions share a national compilation and are not independent data providers.
 
-## 1.2.0 operating contract
+## Operating contract
 
 MIRAGE requires Python >=3.11. The plugin fixes mirage-geo==1.4.1 (import mirage); pip install mirage is a different name. Its base requirements are NumPy >=1.26,<3, SciPy >=1.11,<2, scikit-image >=0.22,<0.27, Shapely >=2,<3 and PyProj >=3.6,<4. TerraWorkbench itself raises SciPy to >=1.12. Optional io/gui need Rasterio >=1.3,<2, GeoPandas >=0.14,<2 and Fiona >=1.9,<2; gui also Pillow >=10,<14. The wavelets extra uses PyWavelets >=1.6,<2; nn uses ONNX Runtime >=1.18,<2, CPU in this plugin. No model weights are installed. A clean-profile installation must pass functional diagnostics after restart; incompatible host binaries are not replaced.
 

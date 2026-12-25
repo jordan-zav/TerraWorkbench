@@ -39,6 +39,11 @@ def qgis_smoke_application(app):
     original_widgets = set(app.topLevelWidgets())
     try:
         yield
+    except Exception:
+        import traceback
+
+        traceback.print_exc()
+        raise
     finally:
         import time
 

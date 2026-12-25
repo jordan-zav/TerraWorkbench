@@ -167,13 +167,13 @@ def main():
     progress_dialog.deleteLater()
 
     process_dialog = PipInstallProgressDialog(
-        [_python_command(), "-um", "pip", "--version"],
+        [_python_command(), "-uc", "import sys; print(sys.version.split()[0])"],
         ["packaging"],
         "testing embedded QProcess execution",
         lambda _message: None,
     )
     process_code, process_cancelled, _process_output = process_dialog.execute()
-    if process_code != 0 or process_cancelled:
+    if process_code != 0 or process_cancelled or _process_output.strip() != sys.version.split()[0]:
         raise AssertionError("Embedded dependency QProcess execution failed")
     process_dialog.deleteLater()
 
@@ -311,7 +311,7 @@ def main():
             from qgis.PyQt.QtWidgets import QFileDialog
 
             legacy = QgsApplication.processingRegistry().algorithmById(joint_id)
-            assert legacy.flags() & QgsProcessingAlgorithm.FlagHideFromToolbox
+            assert legacy.flags() & QgsProcessingAlgorithm.Flag.FlagHideFromToolbox
             assert joint_id not in {algorithm.id() for algorithm in available_algorithms()}
             old_recipe = temporary_path / "old-stack.json"
             old_recipe.write_text(json.dumps({

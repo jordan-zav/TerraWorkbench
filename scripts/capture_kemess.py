@@ -65,8 +65,8 @@ def main():
     )
     from qgis.gui import QgsMapCanvas
 
-    QSettings.setDefaultFormat(QSettings.IniFormat)
-    QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, str(profile / "settings"))
+    QSettings.setDefaultFormat(QSettings.Format.IniFormat)
+    QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, str(profile / "settings"))
     QgsApplication.setPrefixPath(os.environ["QGIS_PREFIX_PATH"], True)
     app = QgsApplication([], True, str(profile))
     app.initQgis()
@@ -76,7 +76,8 @@ def main():
     if translator.load(str(Path(os.environ["QGIS_PREFIX_PATH"]) / f"i18n/qgis_{qt_locale}.qm")):
         app.installTranslator(translator)
     qt_translator = QTranslator()
-    if qt_translator.load("qtbase_" + qt_locale, QLibraryInfo.location(QLibraryInfo.TranslationsPath)):
+    if qt_translator.load("qtbase_" + qt_locale, (QLibraryInfo.path if hasattr(QLibraryInfo, "path") else QLibraryInfo.location)(
+            getattr(QLibraryInfo, "LibraryPath", QLibraryInfo).TranslationsPath)):
         app.installTranslator(qt_translator)
     if os.name == "nt":
         assert QFontDatabase.addApplicationFont(str(Path(os.environ["WINDIR"]) / "Fonts/arial.ttf")) >= 0
@@ -402,7 +403,7 @@ def main():
         return
     dock.final_extent_edit.clear()
     dock.output_directory.setText(str(profile / "stack-full"))
-    with (patch.object(QMessageBox, "information", return_value=QMessageBox.Ok),
+    with (patch.object(QMessageBox, "information", return_value=QMessageBox.StandardButton.Ok),
           patch.object(QMessageBox, "critical", side_effect=lambda *a: print(a[-1], flush=True))):
         dock.run_stack()
     tilt_layer = project.mapLayersByName("Kemess RMI > RTP > " + text("Tilt angle", "Ángulo Tilt", "Ângulo Tilt"))[0]
@@ -488,11 +489,11 @@ def main():
         filename, = args.grids.glob("Search_III_50m_MAGge_RMI_2017_HeliMAG_UTM09n.*")
         # Open the regular Qt chooser offscreen with its local navigation hidden.
         chooser = QFileDialog()
-        chooser.setOption(QFileDialog.DontUseNativeDialog)
+        chooser.setOption(QFileDialog.Option.DontUseNativeDialog)
         chooser.setWindowTitle(text("Import survey grid", "Importar grilla de levantamiento",
                                     "Importar grade de levantamento"))
         chooser.setDirectory(str(args.grids))
-        chooser.setFileMode(QFileDialog.ExistingFile)
+        chooser.setFileMode(QFileDialog.FileMode.ExistingFile)
         chooser.setNameFilter("Geosoft GRD (*.grd *.GRD)")
         chooser.selectFile(filename.name)
         for name in ("lookInCombo", "sidebar", "backButton", "forwardButton", "toParentButton"):

@@ -79,3 +79,5 @@ Abre **Perfiles**, elige una línea y selecciona dos canales. En el ejemplo, K s
 Continúa con [bases, líneas y canales](database_channels.md), [grillado](gridding.md) o [flujos sin QGIS](headless_python_cli.md).
 
 [← Índice de flujos](README.md) · [Manual](../../manuals/es/README.md)
+
+[Solución de problemas · La importación muestra una sola columna](troubleshooting.md#la-importación-muestra-una-sola-columna)

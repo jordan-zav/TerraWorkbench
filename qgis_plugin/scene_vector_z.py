@@ -23,7 +23,7 @@ def export_vector_z(layer, formula, offset, destination):
     options.driverName = "GPKG"
     writer = QgsVectorFileWriter.create(str(path), layer.fields(), QgsWkbTypes.addZ(layer.wkbType()),
                                         layer.crs(), project.transformContext(), options)
-    if writer.hasError() != QgsVectorFileWriter.NoError:
+    if writer.hasError() != QgsVectorFileWriter.WriterError.NoError:
         raise ValueError(writer.errorMessage())
     for feature in layer.getFeatures():
         if not feature.hasGeometry():
@@ -39,7 +39,7 @@ def export_vector_z(layer, formula, offset, destination):
         geometry = feature.geometry()
         geometry.get().addZValue(z if isfinite(z) else offset)
         feature.setGeometry(geometry)
-        if not writer.addFeature(feature, QgsFeatureSink.FastInsert):
+        if not writer.addFeature(feature, QgsFeatureSink.Flag.FastInsert):
             raise ValueError(writer.lastError())
     del writer
     return path

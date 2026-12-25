@@ -35,7 +35,7 @@ class LoadInversionResultAlgorithm(ProcessingAlgorithmBase):
 
     def flags(self):
         # GDAL styling/project publication is owned by QGIS's main thread.
-        return super().flags() | QgsProcessingAlgorithm.FlagNoThreading
+        return super().flags() | QgsProcessingAlgorithm.Flag.FlagNoThreading
 
     def initAlgorithm(self, config=None):
         self.addParameter(QgsProcessingParameterFile("INPUT", translate("Inversion result (NPZ)"), extension="npz"))

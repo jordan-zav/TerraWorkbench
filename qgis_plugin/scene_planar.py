@@ -19,7 +19,7 @@ from .scene_raster_style import raster_ramp, style_samples
 
 
 MAX_MAP_CELLS = 30_000
-TEXTURE_CELL_THRESHOLD = MAX_MAP_CELLS
+TEXTURE_CELL_THRESHOLD = 256
 MAX_TEXTURE_SIDE = 2048
 
 

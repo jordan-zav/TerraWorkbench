@@ -24,8 +24,8 @@ def main():
     from qgis.PyQt.QtCore import QCoreApplication, QSettings, QThreadPool
     from qgis.PyQt.QtGui import QFont, QFontDatabase
 
-    QSettings.setDefaultFormat(QSettings.IniFormat)
-    QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, str(profile / "settings"))
+    QSettings.setDefaultFormat(QSettings.Format.IniFormat)
+    QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, str(profile / "settings"))
     QCoreApplication.setOrganizationName("TWMenus10")
     QCoreApplication.setApplicationName("Isolated")
     QgsApplication.setPrefixPath(os.environ["QGIS_PREFIX_PATH"], True)

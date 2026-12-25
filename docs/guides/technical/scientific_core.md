@@ -1,12 +1,12 @@
-# Shared scientific core: 1.3.0 candidate and extraction history
+# Shared scientific core: contract and extraction history
 
-## The 1.3.0 contract
+## Current contract
 
-Distribution terraworkbench 1.3.0, import terraworkbench_core, stable facade terraworkbench_core.api and CLI terraworkbench. The stable facade is terraworkbench_core.api; compatible additions are allowed in 1.x. Removal or incompatible changes require a major version and at least one preceding minor release with DeprecationWarning. Runtime units, signed removed components and provenance are explicit. Profile editing creates versions; the table preview does not edit source cells.
+Distribution terraworkbench, import terraworkbench_core, stable facade terraworkbench_core.api and CLI terraworkbench. The stable facade is terraworkbench_core.api; compatible additions are allowed in 1.x. Removal or incompatible changes require a major version and at least one preceding minor release with DeprecationWarning. Runtime units, signed removed components and provenance are explicit. Profile editing creates versions; the table preview does not edit source cells.
 
-The plugin declares QGIS 3.44–3.99; only QGIS 3.44.12 on Windows has been tested. GeoRamp is the declared QGIS plugin dependency. Installation from ZIP may require it separately. External scientific dependencies are diagnosed in the active QGIS profile, preserving host Python/Qt/GDAL packages. Installing the standalone package does not install the plugin or QGIS.
+The plugin declares QGIS 3.44–4.99. Windows offscreen checks cover QGIS 3.44.12 (Qt 5) and 4.4.1 (Qt 6). GeoRamp is an optional editor for QGIS colour ramps. Survey storage in the tested QGIS 4.4.1 OSGeo4W build uses OSGeo4W PyArrow 26.0.1, linked to the host Arrow libraries. External scientific dependencies are diagnosed in the active QGIS profile, preserving host Python/Qt/GDAL packages. Installing the standalone package does not install the plugin or QGIS.
 
-Profile editing publishes derived channel versions; the paginated table is a preview and does not overwrite source cells. Original channels remain immutable. Connected jobs cover magnetics, gravity and radiometry. See the [1.3.0 candidate notes](../../releases/en/1.3.0.md) for supported flows and limits.
+Profile editing publishes derived channel versions; the paginated table is a preview and does not overwrite source cells. Original channels remain immutable. Connected jobs cover magnetics, gravity and radiometry. See the [1.3.0 release notes](../../releases/en/1.3.0.md) for supported flows and limits.
 
 The [package guide](../../manuals/en/25_api_workflows.md), [source inventory](../../reference/api/core_inventory.json) and [QGIS catalogue](../../reference/catalogues/en/qgis.md) describe the integrated state. Earlier extraction descriptions below are historical milestones; they do not override the current contract. Numerical tests are software evidence, not independent geological validation.
 

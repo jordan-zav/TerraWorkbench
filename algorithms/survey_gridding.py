@@ -374,7 +374,7 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
         else:
             self.addParameter(QgsProcessingParameterField(
                 "GRADIENT_FIELD", gradient_label, optional=True,
-                parentLayerParameterName=self.INPUT, type=QgsProcessingParameterField.Numeric,
+                parentLayerParameterName=self.INPUT, type=QgsProcessingParameterField.DataType.Numeric,
             ))
         self.addParameter(QgsProcessingParameterBoolean(
             "LINE_TREND", self.tr("Remove and restore a planar trend"), defaultValue=False))
@@ -386,7 +386,7 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
                 key, self.tr(label), type=PROCESSING_NUMBER_DOUBLE, defaultValue=0.0, minValue=0.0))
         self.addParameter(QgsProcessingParameterFeatureSource(
             "BOUNDARY", self.tr("Survey coverage polygon (survey_boundary)"),
-            types=[QgsProcessing.TypeVectorPolygon], optional=True))
+            types=[QgsProcessing.SourceType.TypeVectorPolygon], optional=True))
         self.addParameter(QgsProcessingParameterBoolean(
             "RANGRID_AVERAGE", self.tr("Average observations within each cell before minimum curvature"),
             defaultValue=True))
@@ -401,7 +401,7 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
             defaultValue=False,
         )
         allow_large_grid.setFlags(
-            allow_large_grid.flags() | QgsProcessingParameterDefinition.FlagAdvanced
+            allow_large_grid.flags() | QgsProcessingParameterDefinition.Flag.FlagAdvanced
         )
         self.addParameter(allow_large_grid)
         self.addParameter(QgsProcessingParameterNumber(
@@ -459,10 +459,10 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
 
         for key in set().union(*METHOD_PARAMETERS.values()) - set(METHOD_PARAMETERS[0]):
             parameter = self.parameterDefinition(key)
-            parameter.setFlags(parameter.flags() | QgsProcessingParameterDefinition.FlagAdvanced)
+            parameter.setFlags(parameter.flags() | QgsProcessingParameterDefinition.Flag.FlagAdvanced)
 
     def _add_hidden(self, parameter):
-        parameter.setFlags(parameter.flags() | QgsProcessingParameterDefinition.FlagHidden)
+        parameter.setFlags(parameter.flags() | QgsProcessingParameterDefinition.Flag.FlagHidden)
         self.addParameter(parameter)
 
     def _add_source_field(self, key, label, role, optional=False):
@@ -947,7 +947,7 @@ class SurveyPointGriddingAlgorithm(ProcessingAlgorithmBase):
             geometry = feature.geometry()
             if not geometry or geometry.isEmpty():
                 continue
-            point = geometry.asPoint() if geometry.type() == QgsWkbTypes.PointGeometry and not geometry.isMultipart() else geometry.centroid().asPoint()
+            point = geometry.asPoint() if geometry.type() == QgsWkbTypes.GeometryType.PointGeometry and not geometry.isMultipart() else geometry.centroid().asPoint()
             if transform is not None:
                 point = transform.transform(point)
             if clip and not extent.contains(point):

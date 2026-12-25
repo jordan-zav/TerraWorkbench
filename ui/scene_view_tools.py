@@ -36,7 +36,7 @@ def number_form(parent, title, fields):
         control.setValue(value)
         layout.addRow(label, control)
         controls.append(control)
-    buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+    buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
     buttons.accepted.connect(dialog.accept)
     buttons.rejected.connect(dialog.reject)
     layout.addRow(buttons)
@@ -106,7 +106,7 @@ class SceneViewTools(QPushButton):
         title = text("Create fault ribbon", "Crear cinta de falla", "Criar faixa de falha")
         lines = {f"{layer.name()} · {i}": layer
                  for i, layer in enumerate(QgsProject.instance().mapLayers().values(), 1)
-                 if isinstance(layer, QgsVectorLayer) and layer.geometryType() == QgsWkbTypes.LineGeometry
+                 if isinstance(layer, QgsVectorLayer) and layer.geometryType() == QgsWkbTypes.GeometryType.LineGeometry
                  and layer.customProperty("TerraWorkbench/scenePart")
                  not in {"mesh_box", "mesh_ticks", "north_arrow", "cage_labels"}}
         if not lines:
@@ -180,7 +180,7 @@ class SceneViewTools(QPushButton):
         from .scene_map_dialog import SceneMapDialog, map_title
 
         dialog = SceneMapDialog(self.scene)
-        if dialog.exec() == QDialog.Accepted:
+        if dialog.exec() == QDialog.DialogCode.Accepted:
             source, destination, placement = dialog.result_map
             ramp = next((entry.record["drape_state"] for entry in self.scene.entries
                          if entry.record.get("drape_state") and entry.source and entry.source == Path(source)), None)

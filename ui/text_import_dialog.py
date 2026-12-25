@@ -89,7 +89,7 @@ class ImportFieldLabel(QLabel):
             # that minimum plus descent grows the dialog on every layout pass.
             width = max(1, self.contentsRect().width() - 2 * self.margin())
             height = self.fontMetrics().boundingRect(
-                0, 0, width, 100000, Qt.TextWordWrap, self.text()
+                0, 0, width, 100000, Qt.TextFlag.TextWordWrap, self.text()
             ).height()
             height = max(self.fontMetrics().height(), height)
             height += 2 * self.fontMetrics().descent()
@@ -104,7 +104,7 @@ class ImportFieldLabel(QLabel):
 
     def changeEvent(self, event):
         super().changeEvent(event)
-        if event.type() in (QEvent.FontChange, QEvent.StyleChange):
+        if event.type() in (QEvent.Type.FontChange, QEvent.Type.StyleChange):
             self._fit_height()
 
 
@@ -322,7 +322,7 @@ class TextImportDialog(QDialog):
         )
         self.channels = QTableWidget(0, 4)
         self.channels.setWordWrap(False)
-        self.channels.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
+        self.channels.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         self.channels.setHorizontalHeaderLabels(
             [
                 tr("Name", "Nombre", "Nome"),
@@ -335,7 +335,7 @@ class TextImportDialog(QDialog):
         self.tabs.addTab(channel_tab, tr("Channels", "Canales", "Canais"))
         self.sample = QTableWidget()
         self.sample.setWordWrap(False)
-        self.sample.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
+        self.sample.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         self.sample.setEditTriggers(
             qt_enum(QAbstractItemView, "EditTrigger", "NoEditTriggers")
         )

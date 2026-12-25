@@ -64,6 +64,8 @@ Open **View in 3D**, select a representation and confirm **View in 3D** to open 
 
 ![Native QGIS 3D scene showing the Carson Sink density model](../images/carson-visual-en-06-scene.png)
 
-Work through [Kemess magnetic vector inversion](search_iii_kemess.md) and [Carson Sink gravity and density inversion](carson_sink_gravity.md) for field examples. For batch execution, see [Python and CLI](headless_python_cli.md).
+Work through [scalar and vector inversion at Lightning Creek](mvi_lightning_creek.md), [Kemess magnetic vector inversion](search_iii_kemess.md) and [Carson Sink gravity and density inversion](carson_sink_gravity.md) for field examples. For batch execution, see [Python and CLI](headless_python_cli.md).
 
 [← Workflow index](README.md) · [Manual](../../manuals/en/README.md)
+
+[Troubleshooting · The inversion underfits or overfits](troubleshooting.md#the-inversion-underfits-or-overfits)

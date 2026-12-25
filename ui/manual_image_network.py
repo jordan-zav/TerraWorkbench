@@ -17,7 +17,7 @@ def decode_image(data):
         return QImage()
     buffer = QBuffer()
     buffer.setData(QByteArray(data))
-    buffer.open(QIODevice.ReadOnly)
+    buffer.open(QIODevice.OpenModeFlag.ReadOnly)
     reader = QImageReader(buffer)
     if reader.format() not in (b"png", b"jpeg"):
         return QImage()
@@ -40,17 +40,17 @@ class ManualImageRequest(QObject):
         self.url = url
         self.data = bytearray()
         request = QNetworkRequest(QUrl(url))
-        request.setAttribute(QNetworkRequest.RedirectPolicyAttribute, QNetworkRequest.ManualRedirectPolicy)
-        request.setAttribute(QNetworkRequest.CacheLoadControlAttribute, QNetworkRequest.AlwaysNetwork)
-        request.setAttribute(QNetworkRequest.CacheSaveControlAttribute, False)
+        request.setAttribute(QNetworkRequest.Attribute.RedirectPolicyAttribute, QNetworkRequest.RedirectPolicy.ManualRedirectPolicy)
+        request.setAttribute(QNetworkRequest.Attribute.CacheLoadControlAttribute, QNetworkRequest.CacheLoadControl.AlwaysNetwork)
+        request.setAttribute(QNetworkRequest.Attribute.CacheSaveControlAttribute, False)
         for attribute in (
-            QNetworkRequest.CookieLoadControlAttribute,
-            QNetworkRequest.CookieSaveControlAttribute,
-            QNetworkRequest.AuthenticationReuseAttribute,
+            QNetworkRequest.Attribute.CookieLoadControlAttribute,
+            QNetworkRequest.Attribute.CookieSaveControlAttribute,
+            QNetworkRequest.Attribute.AuthenticationReuseAttribute,
         ):
-            request.setAttribute(attribute, QNetworkRequest.Manual)
+            request.setAttribute(attribute, QNetworkRequest.LoadControl.Manual)
         request.setRawHeader(b"Accept", b"image/png, image/jpeg")
-        request.setPriority(QNetworkRequest.LowPriority)
+        request.setPriority(QNetworkRequest.Priority.LowPriority)
         self.reply = QgsNetworkAccessManager.instance().get(request)
         self.reply.setParent(self)
         self.reply.setReadBufferSize(64 * 1024)
@@ -76,8 +76,8 @@ class ManualImageRequest(QObject):
     def _finish(self):
         self.timeout.stop()
         success = (
-            self.reply.error() == QNetworkReply.NoError
-            and self.reply.attribute(QNetworkRequest.HttpStatusCodeAttribute) == 200
+            self.reply.error() == QNetworkReply.NetworkError.NoError
+            and self.reply.attribute(QNetworkRequest.Attribute.HttpStatusCodeAttribute) == 200
             and len(self.data) <= MAX_IMAGE_BYTES
         )
         data = b""

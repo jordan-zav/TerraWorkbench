@@ -57,7 +57,10 @@ def voxels(model, property, threshold, **kwargs):
 
 def block_faces(model, property, threshold, *, limit, cancel=None):
     """Triangulate the physical dimensions of selected axis-aligned cells."""
-    ids, _ = selected_cells(model, property, threshold, limit=limit, cancel=cancel)
+    ids, sampling = selected_cells(model, property, threshold, limit=limit, cancel=cancel)
+    if sampling["eligible"] > len(ids):
+        raise ValueError(f"3D cell limit exceeded: {sampling['eligible']} cells reach the threshold "
+                         f"and the limit is {limit}. Raise the threshold or the limit.")
     corners = np.array(list(product((-0.5, 0.5), repeat=3)))
     faces = np.array(((0, 1, 3), (0, 3, 2), (4, 6, 7), (4, 7, 5), (0, 4, 5), (0, 5, 1),
                       (2, 3, 7), (2, 7, 6), (0, 2, 6), (0, 6, 4), (1, 5, 7), (1, 7, 3)))
@@ -180,11 +183,11 @@ def build_scene(model, property, representation, levels, *, resolution=None, str
     if representation == "surfaces":
         scene["surfaces"] = isosurfaces(model, property, levels, resolution=resolution, cancel=cancel)
     elif representation == "voxels":
-        scene["voxels"] = voxels(model, property, levels[0], stride=stride, limit=limit, cancel=cancel)
+        scene["voxels"] = voxels(model, property, min(levels), stride=stride, limit=limit, cancel=cancel)
     elif representation == "blocks":
-        scene["blocks"] = block_faces(model, property, levels[0], limit=limit, cancel=cancel)
+        scene["blocks"] = block_faces(model, property, min(levels), limit=limit, cancel=cancel)
     elif representation == "vectors":
-        scene["vectors"] = vector_glyphs(model, levels[0], scale=vector_scale, stride=stride, limit=limit, cancel=cancel)
+        scene["vectors"] = vector_glyphs(model, min(levels), scale=vector_scale, stride=stride, limit=limit, cancel=cancel)
         scene["property"], scene["units"] = "amplitude", model.units["amplitude"]
     else:
         raise ValueError("Unknown representation")

@@ -98,7 +98,7 @@ def exercise(app):
         dialog.setParameters({**params, "OUTPUT": dialog_output})
         accepted = []
         results = []
-        dialog.algorithmFinished.connect(lambda ok, result: results.append((ok, result)))
+        dialog.algorithmFinished.connect(lambda ok, result, *_: results.append((ok, result)))
 
         def answer_limit():
             prompt = QApplication.activeModalWidget()

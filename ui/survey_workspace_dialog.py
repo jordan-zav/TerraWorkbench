@@ -3829,7 +3829,7 @@ class SurveyWorkspaceDialog(QDialog):
     def _open_workspace_process(self, store, result, process, defaults, filters,
                                 row_key=None, versions=None, *, survey_source=None):
         from ..qgis_plugin.survey_map_layers import add_survey_map
-        from processing.gui.AlgorithmDialog import AlgorithmDialog
+        from ..qgis_plugin.qgis_compat import processing_dialog_class
         from .channel_gridding_dialog import ChannelGriddingDialog
         from qgis.core import (
             QgsApplication,
@@ -3867,7 +3867,7 @@ class SurveyWorkspaceDialog(QDialog):
                     QgsProject.instance(), store, database, layer_name, package,
                     replace_existing=process != "flight_line_quality_control",
                 )["samples"]
-                dialog = AlgorithmDialog(algorithm, parent=self)
+                dialog = processing_dialog_class()(algorithm, parent=self)
                 fields = package[2]["sample_fields"]
                 params = {key: fields[name] for key, name in defaults.items()
                           if name and name in fields and algorithm.parameterDefinition(key) is not None}
@@ -3985,7 +3985,7 @@ class SurveyWorkspaceDialog(QDialog):
                     self.fail(str(error))
 
             dialog.algorithmAboutToRun.connect(prepare)
-            dialog.algorithmFinished.connect(record)
+            dialog.algorithmFinished.connect(lambda ok, result, *_: record(ok, result))
             dialog.show()
         except Exception as error:
             self.fail(str(error))

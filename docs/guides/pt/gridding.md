@@ -58,3 +58,5 @@ Em **Trabalho conectado do levantamento**, adicione uma etapa de **Grade** e vin
 Siga o [fluxo de radiometria](radiometry_workflow.md) ou [repita as receitas no terminal](headless_python_cli.md).
 
 [← Índice de fluxos](README.md) · [Manual](../../manuals/pt/README.md)
+
+[Solução de problemas · A grade fica cheia de vazios ou suave demais](troubleshooting.md#a-grade-fica-cheia-de-vazios-ou-suave-demais)

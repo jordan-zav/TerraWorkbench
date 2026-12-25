@@ -1,12 +1,17 @@
 """Compatibility values shared by supported QGIS releases."""
 
 from qgis.PyQt.QtCore import QMetaType, QVariant
+from qgis.PyQt import QtGui, QtWidgets
 
 from qgis.core import (
     Qgis,
+    QgsMapLayer,
     QgsProcessingParameterDefinition,
     QgsProcessingParameterNumber,
 )
+
+
+QAction = getattr(QtGui, "QAction", None) or QtWidgets.QAction
 
 
 def qt_enum(container, scoped_name, member_name):
@@ -15,6 +20,21 @@ def qt_enum(container, scoped_name, member_name):
     if scoped_enum is not None:
         return getattr(scoped_enum, member_name)
     return getattr(container, member_name)
+
+
+def event_point(event):
+    """Read integer widget coordinates from either Qt mouse event API."""
+    return event.position().toPoint() if hasattr(event, "position") else event.pos()
+
+
+def flags_without(flags, flag):
+    """SIP can return an int for QFlags operations in PyQt6."""
+    updated = flags & ~flag
+    return updated if isinstance(updated, type(flags)) else type(flags)(updated)
+
+
+def make_layer_nonremovable(layer):
+    layer.setFlags(flags_without(layer.flags(), QgsMapLayer.LayerFlag.Removable))
 
 
 def dispose_with_workers(widget):
@@ -51,7 +71,7 @@ def processing_parameter_is_optional(parameter):
     if scoped_enum is not None:
         optional_flag = scoped_enum.Optional
     else:
-        optional_flag = QgsProcessingParameterDefinition.FlagOptional
+        optional_flag = QgsProcessingParameterDefinition.Flag.FlagOptional
     return bool(parameter.flags() & optional_flag)
 
 
@@ -84,3 +104,23 @@ FIELD_TYPE_STRING = _field_type("QString")
 FIELD_TYPE_DOUBLE = _field_type("Double")
 FIELD_TYPE_INTEGER = _field_type("Int")
 FIELD_TYPE_BOOL = _field_type("Bool")
+
+
+def processing_dialog_class():
+    """Select the Processing runner exposed by the QGIS host."""
+    from qgis import gui
+
+    if hasattr(gui, "QgsProcessingAlgorithmWidget"):
+        from processing.gui.algorithm_widget import AlgorithmWidget
+        from qgis.PyQt.QtWidgets import QMainWindow
+
+        class ProcessingDialog(AlgorithmWidget):
+            def __init__(self, algorithm, parent=None):
+                window = parent.window() if parent is not None else None
+                super().__init__(algorithm, parent=window if isinstance(window, QMainWindow) else None)
+
+        return ProcessingDialog
+
+    from processing.gui.AlgorithmDialog import AlgorithmDialog
+
+    return AlgorithmDialog

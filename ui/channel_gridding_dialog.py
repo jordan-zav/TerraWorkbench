@@ -6,7 +6,6 @@ cancellation, progress and postprocessing, including workspace recipe signals.
 
 import math
 
-from processing.gui.wrappers import WidgetWrapperFactory
 from qgis.core import (
     QgsApplication, QgsCoordinateReferenceSystem, QgsCoordinateTransform, QgsProcessingContext,
     QgsProcessingException, QgsProcessingParameterDefinition, QgsProject, QgsTask,
@@ -18,7 +17,9 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from .i18n import text, translate
-from .survey_gridding_dialog import SurveyGriddingDialog, SurveyGriddingParametersPanel
+from .survey_gridding_dialog import (
+    NATIVE_PROCESSING_PANEL, SurveyGriddingDialog, SurveyGriddingParametersPanel,
+)
 from ..terraworkbench_core.gridding_parameters import (
     AUTOMATIC_BLANKING, BLANKING_PARAMETERS, COMMON_PARAMETERS, parameters_for_method,
 )
@@ -39,7 +40,26 @@ def visible_parameters(method):
 class ChannelGriddingPanel(SurveyGriddingParametersPanel):
     """Own Qt form; standard QGIS wrappers preserve parameter serialization."""
 
+    def _channel_wrapper(self, parameter, context):
+        if NATIVE_PROCESSING_PANEL:
+            wrapper = self.wrapper(parameter.name())
+            label = wrapper.wrappedLabel()
+            if label is not None:
+                label.hide()
+            return wrapper, wrapper.wrappedWidget()
+        from processing.gui.wrappers import WidgetWrapperFactory
+
+        wrapper = WidgetWrapperFactory.create_wrapper(parameter, self.parent())
+        wrapper.setWidgetContext(context)
+        wrapper.registerProcessingContextGenerator(self.context_generator)
+        wrapper.registerProcessingParametersGenerator(self)
+        self.wrappers[parameter.name()] = wrapper
+        return wrapper, wrapper.createWrappedWidget(self.processing_context)
+
     def initWidgets(self):
+        if NATIVE_PROCESSING_PANEL:
+            super().initWidgets()
+        self.channel_wrappers = {}
         self.rows = {}
         self.visible_parameters = set()
         self.preview_task = None
@@ -52,10 +72,10 @@ class ChannelGriddingPanel(SurveyGriddingParametersPanel):
         self.timer.setInterval(200)
         self.timer.timeout.connect(self.update_preview)
         content = QWidget(self)
-        content.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
+        content.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
         self.form = QFormLayout(content)
-        self.form.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
-        self.form.setFormAlignment(Qt.AlignTop)
+        self.form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+        self.form.setFormAlignment(Qt.AlignmentFlag.AlignTop)
         self.addExtraWidget(content)
         # QGIS appends extra widgets after an expanding spacer. Disable that
         # spacer for this complete form and keep spare height below its rows.
@@ -64,8 +84,8 @@ class ChannelGriddingPanel(SurveyGriddingParametersPanel):
         for index in range(layout.count()):
             spacer = layout.itemAt(index).spacerItem()
             if spacer is not None:
-                spacer.changeSize(0, 0, QSizePolicy.Minimum, QSizePolicy.Minimum)
-        layout.setAlignment(Qt.AlignTop)
+                spacer.changeSize(0, 0, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Minimum)
+        layout.setAlignment(Qt.AlignmentFlag.AlignTop)
         context = QgsProcessingParameterWidgetContext()
         context.setProject(QgsProject.instance())
         context.setMessageBar(self.parent().messageBar())
@@ -74,13 +94,9 @@ class ChannelGriddingPanel(SurveyGriddingParametersPanel):
         order = list(COMMON_PARAMETERS) + [k for k in definitions if k not in COMMON_PARAMETERS]
         for key in order:
             parameter = definitions[key]
-            if parameter.flags() & QgsProcessingParameterDefinition.FlagHidden:
+            if parameter.flags() & QgsProcessingParameterDefinition.Flag.FlagHidden:
                 continue
-            wrapper = WidgetWrapperFactory.create_wrapper(parameter, self.parent())
-            wrapper.setWidgetContext(context)
-            wrapper.registerProcessingContextGenerator(self.context_generator)
-            wrapper.registerProcessingParametersGenerator(self)
-            widget = wrapper.createWrappedWidget(self.processing_context)
+            wrapper, widget = self._channel_wrapper(parameter, context)
             short_labels = {
                 "TARGET_CRS": translate("Projected output CRS"),
                 "VALUE_FIELD": translate("Channel"),
@@ -103,14 +119,15 @@ class ChannelGriddingPanel(SurveyGriddingParametersPanel):
             label.setBuddy(widget)
             self.form.addRow(label, widget)
             self.rows[key] = (label, widget)
-            self.wrappers[key] = wrapper
+            self.channel_wrappers[key] = wrapper
             wrapper.widgetValueHasChanged.connect(self.changed)
             if key == "CELL_SIZE":
                 self.preview_label = QLabel(translate("Calculating automatic cell size…"), content)
                 self.preview_label.setWordWrap(True)
                 self.form.addRow(self.preview_label)
-        for wrapper in self.wrappers.values():
-            wrapper.postInitialize(list(self.wrappers.values()))
+        if not NATIVE_PROCESSING_PANEL:
+            for wrapper in self.channel_wrappers.values():
+                wrapper.postInitialize(list(self.channel_wrappers.values()))
         self.changed()
 
     def raw_parameters(self):
@@ -123,9 +140,9 @@ class ChannelGriddingPanel(SurveyGriddingParametersPanel):
         self.changed()
 
     def changed(self, *_args):
-        method = int(self.wrappers["METHOD"].parameterValue() or 0)
+        method = int(self.channel_wrappers["METHOD"].parameterValue() or 0)
         self.visible_parameters = visible_parameters(method)
-        if int(self.wrappers["CROSS_METHOD"].parameterValue() or 0) not in (2, 4):
+        if int(self.channel_wrappers["CROSS_METHOD"].parameterValue() or 0) not in (2, 4):
             self.visible_parameters.discard("GRADIENT_FIELD")
         if self.algorithm().survey_source:
             self.visible_parameters -= {"INPUT", "VALUE_FIELD", "LINE_FIELD"}
@@ -142,7 +159,7 @@ class ChannelGriddingPanel(SurveyGriddingParametersPanel):
         # Debounce and cancel stale previews. Only one preview is active at once.
         self.preview_size = None
         self.preview_signature = None
-        if float(self.wrappers["CELL_SIZE"].parameterValue() or 0) > 0:
+        if float(self.channel_wrappers["CELL_SIZE"].parameterValue() or 0) > 0:
             self.timer.stop()
             if self.preview_task is not None:
                 self.preview_task.cancel()
@@ -204,7 +221,7 @@ class ChannelGriddingPanel(SurveyGriddingParametersPanel):
             self.preview_task = None
             if self.preview_closed:
                 return
-            if float(self.wrappers["CELL_SIZE"].parameterValue() or 0) > 0:
+            if float(self.channel_wrappers["CELL_SIZE"].parameterValue() or 0) > 0:
                 self.preview_pending = False
                 return
             if self.preview_pending or signature != self.preview_key(self.raw_parameters()):
@@ -246,7 +263,15 @@ class ChannelGriddingPanel(SurveyGriddingParametersPanel):
         ))
 
     def createProcessingParameters(self, flags=QgsProcessingParametersGenerator.Flags()):
-        parameters = super().createProcessingParameters(flags)
+        return self._resolve_cell_size(super().createProcessingParameters(flags), flags)
+
+    def createAndValidateParameters(self, flags):
+        parameters, validation = super().createAndValidateParameters(flags)
+        if not validation:
+            parameters = self._resolve_cell_size(parameters, flags)
+        return parameters, validation
+
+    def _resolve_cell_size(self, parameters, flags):
         if flags & QgsProcessingParametersGenerator.Flag.SkipValidation:
             return parameters
         crs = self.algorithm().parameterAsCrs(parameters, "TARGET_CRS", self.processing_context)
@@ -284,9 +309,9 @@ class ChannelGriddingDialog(SurveyGriddingDialog):
                 self.buttonBox().removeButton(button)
                 button.hide()
         self.changeParametersButton().setText(translate("Change parameters"))
-        self.buttonBox().button(QDialogButtonBox.Close).setText(text("Close", "Cerrar", "Fechar"))
+        self.buttonBox().button(QDialogButtonBox.StandardButton.Close).setText(text("Close", "Cerrar", "Fechar"))
         self.advanced_button = QPushButton(translate("Advanced…"), self)
-        self.buttonBox().addButton(self.advanced_button, self.buttonBox().ButtonRole.ActionRole)
+        self.buttonBox().addButton(self.advanced_button, QDialogButtonBox.ButtonRole.ActionRole)
         self.advanced_button.clicked.connect(self.open_advanced)
         self.advanced_dialog = None
         crs = QgsProject.instance().crs()
@@ -300,8 +325,7 @@ class ChannelGriddingDialog(SurveyGriddingDialog):
             **({"TARGET_CRS": crs} if crs.isValid() and not crs.isGeographic() else {}),
         })
 
-    def getParametersPanel(self, algorithm, parent):
-        return ChannelGriddingPanel(parent, algorithm)
+    panel_class = ChannelGriddingPanel
 
     def setParameters(self, parameters):
         parameters = dict(parameters)
@@ -329,7 +353,7 @@ class ChannelGriddingDialog(SurveyGriddingDialog):
         if self.advanced_dialog is None:
             self.advanced_dialog = SurveyGriddingDialog(self.algorithm().create(), parent=self)
             self.advanced_dialog.setWindowTitle(self.windowTitle())
-            self.advanced_dialog.setAttribute(Qt.WA_DeleteOnClose)
+            self.advanced_dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
             self.advanced_dialog.destroyed.connect(self._advanced_destroyed)
             self.advanced_dialog.algorithmAboutToRun.connect(self.algorithmAboutToRun.emit)
             self.advanced_dialog.algorithmFinished.connect(self.algorithmFinished.emit)

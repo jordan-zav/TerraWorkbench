@@ -22,7 +22,9 @@ def test_metadata_declares_processing_provider():
         r"\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?", parser["general"]["version"]
     )
     assert parser["general"].get("plugin_dependencies", "").strip() == ""
-    assert parser["general"]["qgismaximumversion"] == "3.99"
+    assert parser["general"]["qgisminimumversion"] == "3.44"
+    assert parser["general"]["qgismaximumversion"] == "4.99"
+    assert "supportsQt6" not in parser["general"]
     assert parser["general"]["experimental"] == "False"
     assert "requirements/base.txt" in parser["general"]["about"]
     assert parser["general"]["author"] == "Jordan Zavaleta (GisGeo Dev)"

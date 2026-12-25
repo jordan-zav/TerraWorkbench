@@ -119,3 +119,5 @@ Abra **TerraWorkbench → Ver histórico de processamento** no menu da camada ra
 ![Radiometria aérea conectada no QGIS](../images/radiometry-pt-result.png)
 
 [IAEA-TECDOC-1363, capítulo 5](https://www-pub.iaea.org/MTCD/Publications/PDF/te_1363_web.pdf) · [Grasty e Minty, AGSO Record 1995/60, §4](https://www.ga.gov.au/image_cache/GA7667.pdf)
+
+[Solução de problemas · A grade fica cheia de vazios ou suave demais](troubleshooting.md#a-grade-fica-cheia-de-vazios-ou-suave-demais)

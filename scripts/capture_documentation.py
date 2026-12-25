@@ -165,9 +165,9 @@ def main():
     from TerraWorkbench.terraworkbench_core.survey_store import SurveyStore
     from TerraWorkbench.qgis_plugin.provider import TerraWorkbenchProvider
 
-    QSettings.setDefaultFormat(QSettings.IniFormat)
+    QSettings.setDefaultFormat(QSettings.Format.IniFormat)
     QSettings.setPath(
-        QSettings.IniFormat, QSettings.UserScope, str(profile / "settings")
+        QSettings.Format.IniFormat, QSettings.Scope.UserScope, str(profile / "settings")
     )
     QCoreApplication.setOrganizationName("TerraWorkbenchDocumentation")
     QCoreApplication.setApplicationName("IsolatedEvidence")

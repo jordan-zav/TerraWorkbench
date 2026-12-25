@@ -58,3 +58,5 @@ En **Trabajo conectado del levantamiento**, añade un paso de **Grilla** y vincu
 Sigue el [flujo de radiometría](radiometry_workflow.md) o [repite las recetas en terminal](headless_python_cli.md).
 
 [← Índice de flujos](README.md) · [Manual](../../manuals/es/README.md)
+
+[Solución de problemas · La grilla queda llena de vacíos o demasiado suave](troubleshooting.md#la-grilla-queda-llena-de-vacíos-o-demasiado-suave)

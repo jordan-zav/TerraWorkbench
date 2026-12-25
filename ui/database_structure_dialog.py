@@ -53,7 +53,7 @@ class DatabaseStructureDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.setAlignment(qt_enum(Qt, 'AlignmentFlag', 'AlignTop'))
         form = QFormLayout()
-        form.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
+        form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
         layout.addLayout(form)
 
         def combo(labels, value='', numeric=False):
@@ -129,7 +129,7 @@ class DatabaseStructureDialog(QDialog):
                 self.heading.setEnabled(False)
             if operation == 'clip':
                 self.polygon = QgsMapLayerComboBox(self)
-                self.polygon.setFilters(QgsMapLayerProxyModel.PolygonLayer)
+                self.polygon.setFilters(QgsMapLayerProxyModel.Filter.PolygonLayer)
                 form.addRow(tr('QGIS polygon layer (all features)', 'Capa poligonal QGIS (todas las entidades)', 'Camada poligonal QGIS (todas as feições)'), self.polygon)
             if operation in ('resample', 'kinematics'):
                 roles = self.metadata.get('channel_roles', {})

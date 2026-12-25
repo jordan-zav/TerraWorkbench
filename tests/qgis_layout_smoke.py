@@ -30,7 +30,7 @@ def overflow(window):
         option.initFrom(widget)
         option.text = widget.text()
         rectangle = widget.style().subElementRect(
-            QStyle.SE_PushButtonContents, option, widget
+            QStyle.SubElement.SE_PushButtonContents, option, widget
         )
         if (
             max(

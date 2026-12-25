@@ -87,7 +87,7 @@ def comparison_layers(store, database, plan, step, record, project=None):
             options.driverName = "GPKG"
             options.layerName = "samples"
             written = QgsVectorFileWriter.writeAsVectorFormatV3(layer, str(destination), QgsCoordinateTransformContext(), options)
-            if written[0] != QgsVectorFileWriter.NoError:
+            if written[0] != QgsVectorFileWriter.WriterError.NoError:
                 raise OSError("Could not preserve compensation comparison points: " + str(written))
             layer = QgsVectorLayer(str(destination)+"|layername=samples", layer.name(), "ogr")
             if not layer.isValid():

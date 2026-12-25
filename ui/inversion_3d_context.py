@@ -83,7 +83,7 @@ class ContextDialog(QDialog):
             if not item.isValid() or item.customProperty("TerraWorkbench/scene3D", False):
                 continue
             if isinstance(item, QgsVectorLayer) and item.geometryType() in (
-                    QgsWkbTypes.LineGeometry, QgsWkbTypes.PointGeometry):
+                    QgsWkbTypes.GeometryType.LineGeometry, QgsWkbTypes.GeometryType.PointGeometry):
                 self.layer.addItem(item.name(), item.id())
             if isinstance(item, QgsRasterLayer):
                 for combo in (self.dem, self.raster):
@@ -115,7 +115,7 @@ class ContextDialog(QDialog):
         self.status = QLabel()
         self.status.setWordWrap(True)
         form.addRow(self.status)
-        buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         form.addRow(buttons)
@@ -207,7 +207,7 @@ class ContextLegend(QWidget):
         for part, (name, field, _geometry, state) in record.get("context", {}).items():
             if part in visible_parts and field:
                 label = QLabel(f"{name} · {field}")
-                label.setTextFormat(Qt.PlainText)
+                label.setTextFormat(Qt.TextFormat.PlainText)
                 label.setWordWrap(True)
                 bar = ColorBar()
                 bar.set_state(state, "")

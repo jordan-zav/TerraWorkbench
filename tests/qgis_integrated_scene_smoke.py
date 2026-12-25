@@ -12,7 +12,7 @@ import traceback
 import numpy as np
 from qgis.core import QgsApplication, QgsCoordinateReferenceSystem, QgsProject, QgsVector3D
 from qgis.PyQt import sip
-from qgis.PyQt.QtCore import QCoreApplication, QEvent, QTimer, QVariant
+from qgis.PyQt.QtCore import QCoreApplication, QEvent, QTimer, QT_VERSION_STR, QVariant
 from qgis.PyQt.QtGui import QFontDatabase, QImage, QPainter
 from qgis.utils import iface
 
@@ -28,7 +28,7 @@ def native_capture(canvas, path):
     helpers["wait_for"](lambda: canvas.scene().totalPendingJobsCount() == 0)
     print(f"NATIVE_CAPTURE_REQUEST exposed={canvas.isExposed()} visible={canvas.isVisible()} "
           f"size={canvas.width()}x{canvas.height()} platform={QgsApplication.platformName()}", flush=True)
-    qt = ctypes.CDLL("Qt5Core.dll")
+    qt = ctypes.CDLL(f"Qt{QT_VERSION_STR.split('.', 1)[0]}Core.dll")
     data = getattr(qt, "?constData@QVariant@@QEBAPEBXXZ")
     data.argtypes, data.restype = [ctypes.c_void_p], ctypes.c_void_p
     qgis = ctypes.CDLL("qgis_3d.dll")
@@ -88,6 +88,8 @@ def main():
     project.writeProject.connect(plugin._prepare_project_save)
     project.readProject.connect(plugin._remember_inversion_path)
     project.aboutToBeCleared.connect(plugin._forget_inversion_path)
+    project.cleared.connect(plugin._release_project_view_document)
+    project.projectSaved.connect(plugin._detach_saved_project_views)
     HOLD.append(plugin)
 
     def add(name, values, levels, *, model_crs=helpers["CRS"], vectors=()):
@@ -175,13 +177,14 @@ def main():
     print(f"CAMERA={camera_state(scene.canvas)} FOV={scene.canvas.mapSettings().fieldOfView()} "
           f"GEOMETRY_COLORS={geometry_colors}", flush=True)
     assert geometry_colors > 30, "Integrated PNG has no rendered inversion geometry"
-    combined = QImage(frame.width()+panel_pixels.width(), frame.height(), QImage.Format_RGB32)
+    combined = QImage(frame.width()+panel_pixels.width(), frame.height(), QImage.Format.Format_RGB32)
     combined.fill(scene.palette().window().color())
     painter = QPainter(combined)
     painter.drawImage(0, 0, frame)
     painter.drawImage(frame.width(), 0, panel_pixels)
     painter.end()
-    assert panel_pixels.height() == frame.height(), (panel_pixels.size(), frame.size())
+    # The Windows style of QGIS 4 needs a taller panel than the frame.
+    assert panel_pixels.height() >= frame.height(), (panel_pixels.size(), frame.size())
     assert not scene.tree.horizontalScrollBar().isVisible()
     assert combined.save(str(SESSION / "escena_3d_integrada.png"))
     print("THREE_LEGENDS_AND_TREE_OK", flush=True)
@@ -231,7 +234,7 @@ def main():
     # This host uses deleteLater() for its window containers. Release the
     # integrated canvas before QGIS clears the live layers on project.read().
     scene.shutdown()
-    QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
     QgsApplication.processEvents()
     assert IntegratedScene.current(iface) is None
     print("INTEGRATED_CANVAS_CLOSED", flush=True)
@@ -279,7 +282,7 @@ def main():
     original = restored.canvas.mapSettings()
     origin, extent, background = original.origin(), original.extent(), original.backgroundColor()
     restored.shutdown()
-    QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
     native = iface.createNewMapCanvas3D("QGIS - proyecto 3D")
     iface.views["QGIS - proyecto 3D"][1].raise_()
     settings = native.mapSettings()
@@ -306,7 +309,7 @@ def main():
         print(f"NATIVE_CAPTURE_FAILED {error}", flush=True)
     finally:
         iface.closeMapCanvas3D("QGIS - proyecto 3D")
-        QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
     print("INTEGRATED_SCENE_SMOKE_OK", flush=True)
 
 

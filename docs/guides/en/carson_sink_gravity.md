@@ -164,3 +164,5 @@ The offscreen run opened the native view and checked its three layers. The previ
 **If you see this, check…** If all local values remain near −90 mGal, confirm that you subtracted the median after sampling and used the spatial Airy residual. A low normalized RMS measures fit to this subset. Interpreting density or depth requires testing sensitivity to regional removal, regularization, resolution and independent geological constraints.
 
 [Connected gravity tutorial](gravity_workflow.md) · [Inversion Viewer manual](../../manuals/en/29_inversion_viewer.md)
+
+[Troubleshooting · GNSS height does not match the terrain](troubleshooting.md#gnss-height-does-not-match-the-terrain)

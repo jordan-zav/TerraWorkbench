@@ -31,9 +31,9 @@ def is_cuttable_terrain(layer, record):
 
 def display_copy(source, bounds=None, offset=0., point_size=None, triangle_limit=None, plane=None):
     kinds = {
-        QgsWkbTypes.PointGeometry: ("PointZ", "voxels"),
-        QgsWkbTypes.LineGeometry: ("LineStringZ", "vectors"),
-        QgsWkbTypes.PolygonGeometry: ("PolygonZ", "section"),
+        QgsWkbTypes.GeometryType.PointGeometry: ("PointZ", "voxels"),
+        QgsWkbTypes.GeometryType.LineGeometry: ("LineStringZ", "vectors"),
+        QgsWkbTypes.GeometryType.PolygonGeometry: ("PolygonZ", "section"),
     }
     uri, kind = kinds[source.geometryType()]
     layer = QgsVectorLayer(uri, source.name(), "memory")

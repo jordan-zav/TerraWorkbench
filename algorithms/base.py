@@ -91,7 +91,7 @@ class ProcessingAlgorithmBase(QgsProcessingAlgorithm):
     def addParameter(self, parameter, createOutput=True):
         from ..ui.processing_labels import optional_description
 
-        if parameter.flags() & QgsProcessingParameterDefinition.FlagOptional:
+        if parameter.flags() & QgsProcessingParameterDefinition.Flag.FlagOptional:
             parameter.setDescription(optional_description(parameter.description(), language()))
         return super().addParameter(parameter, createOutput)
 

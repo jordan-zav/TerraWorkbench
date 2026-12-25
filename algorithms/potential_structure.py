@@ -37,8 +37,8 @@ class ConnectWormsAlgorithm(QgsProcessingAlgorithm):
                   'Use lineamentos MIRAGE 1.4.1 com altura. Divida em NoData. Z é altura de continuação, não profundidade. Ligações ambíguas permanecem candidatas. Inspecione linhas e candidatos em vista 3D com Z absoluto.')
 
     def initAlgorithm(self, config=None):
-        self.addParameter(QgsProcessingParameterFeatureSource('INPUT', tr('Lineaments by height', 'Lineamientos por altura', 'Lineamentos por altura'), [QgsProcessing.TypeVectorLine]))
-        self.addParameter(QgsProcessingParameterField('HEIGHT', tr('Continuation height (m)', 'Altura de continuación (m)', 'Altura de continuação (m)'), defaultValue='height', parentLayerParameterName='INPUT', type=QgsProcessingParameterField.Numeric))
+        self.addParameter(QgsProcessingParameterFeatureSource('INPUT', tr('Lineaments by height', 'Lineamientos por altura', 'Lineamentos por altura'), [QgsProcessing.SourceType.TypeVectorLine]))
+        self.addParameter(QgsProcessingParameterField('HEIGHT', tr('Continuation height (m)', 'Altura de continuación (m)', 'Altura de continuação (m)'), defaultValue='height', parentLayerParameterName='INPUT', type=QgsProcessingParameterField.DataType.Numeric))
         self.addParameter(QgsProcessingParameterField('SUPPORTED', tr('Support flag (0 excludes)', 'Soporte (0 excluye)', 'Suporte (0 exclui)'), parentLayerParameterName='INPUT', optional=True))
         self.addParameter(QgsProcessingParameterString('FRAME', tr('Height reference frame', 'Marco de referencia de altura', 'Referencial de altura'), defaultValue='relative_to_input_observation_plane'))
         self.addParameter(QgsProcessingParameterString('LEVELS', tr('All continuation heights (m; comma separated)', 'Todas las alturas de continuación (m; separadas por comas)', 'Todas as alturas de continuação (m; separadas por vírgulas)'), defaultValue='0,50,100'))
@@ -48,7 +48,7 @@ class ConnectWormsAlgorithm(QgsProcessingAlgorithm):
                 ('STEP', tr('Sampling step (m; <= distance/2)', 'Paso de muestreo (m; <= distancia/2)', 'Passo de amostragem (m; <= distância/2)'), 25., 0.001, 1e6),
                 ('OVERLAP', tr('Minimum reciprocal overlap', 'Solape recíproco mínimo', 'Sobreposição recíproca mínima'), .5, .001, 1.),
                 ('ANGLE', tr('Maximum direction difference (degrees)', 'Diferencia de dirección máxima (grados)', 'Diferença máxima de direção (graus)'), 30., 0., 89.9)):
-            self.addParameter(QgsProcessingParameterNumber(key, title, QgsProcessingParameterNumber.Double, defaultValue=default, minValue=minimum, maxValue=maximum))
+            self.addParameter(QgsProcessingParameterNumber(key, title, QgsProcessingParameterNumber.Type.Double, defaultValue=default, minValue=minimum, maxValue=maximum))
         self.addParameter(QgsProcessingParameterFileDestination('OUTPUT', tr('3D worms GeoPackage', 'Worms 3D GeoPackage', 'Worms 3D GeoPackage'), fileFilter='GeoPackage (*.gpkg)'))
         self.addOutput(QgsProcessingOutputString('SUMMARY', tr('Connection summary', 'Resumen de conexión', 'Resumo de conexão')))
 

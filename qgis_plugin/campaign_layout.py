@@ -129,7 +129,7 @@ def create_campaign_layout(
     layout = QgsPrintLayout(project)
     layout.initializeDefaults()
     layout.setName(title)
-    layout.pageCollection().pages()[0].setPageSize("A4", QgsLayoutItemPage.Landscape)
+    layout.pageCollection().pages()[0].setPageSize("A4", QgsLayoutItemPage.Orientation.Landscape)
     heading = template_names()[KINDS.index(kind)]
     _label(layout, "title", title, 12, 7, 270, 12, 17)
     _label(layout, "template", heading, 12, 19, 270, 8, 10)
@@ -159,11 +159,11 @@ def create_campaign_layout(
     root.removeAllChildren()
     for layer in layers:
         root.addLayer(layer)
-    legend.rstyle(QgsLegendStyle.Title).setFont(QFont("Arial", 11))
+    legend.rstyle(QgsLegendStyle.Style.Title).setFont(QFont("Arial", 11))
     for style in (
-        QgsLegendStyle.Group,
-        QgsLegendStyle.Subgroup,
-        QgsLegendStyle.SymbolLabel,
+        QgsLegendStyle.Style.Group,
+        QgsLegendStyle.Style.Subgroup,
+        QgsLegendStyle.Style.SymbolLabel,
     ):
         legend.rstyle(style).setFont(QFont("Arial", 8))
     _place(layout, legend, 219, 45, 66, 53)
@@ -175,7 +175,7 @@ def create_campaign_layout(
     bar.setStyle("Single Box")
     bar.setLinkedMap(map_item)
     bar.applyDefaultSize()
-    bar.setUnits(QgsUnitTypes.DistanceMeters)
+    bar.setUnits(QgsUnitTypes.DistanceUnit.DistanceMeters)
     bar.setUnitsPerSegment(interval)
     bar.setNumberOfSegments(2)
     bar.setNumberOfSegmentsLeft(0)
@@ -268,7 +268,7 @@ def export_campaign_layout(layout, folder, extension):
         result = exporter.exportToPdf(
             str(output), QgsLayoutExporter.PdfExportSettings()
         )
-    if result != QgsLayoutExporter.Success:
+    if result != QgsLayoutExporter.ExportResult.Success:
         raise OSError(translate("QGIS could not export the layout."))
     map_item = layout.itemById("map")
     if isinstance(map_item, QgsLayoutItemMap):

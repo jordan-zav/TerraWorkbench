@@ -32,7 +32,7 @@ def vector_context(layer, target_crs, *, field="", elevation="", fixed_z=None, l
     """Copy points or lines. Transform XY only and keep explicit metre elevations."""
     kind = layer.geometryType()
     has_z = QgsWkbTypes.hasZ(layer.wkbType())
-    if kind not in (QgsWkbTypes.PointGeometry, QgsWkbTypes.LineGeometry) or not (elevation or has_z or fixed_z is not None):
+    if kind not in (QgsWkbTypes.GeometryType.PointGeometry, QgsWkbTypes.GeometryType.LineGeometry) or not (elevation or has_z or fixed_z is not None):
         raise ValueError(text("Select points or lines with Z or an elevation field.",
                               "Se requiere una capa de puntos o líneas con Z o con un campo de elevación.",
                               "Selecione pontos ou linhas com Z ou um campo de elevação."))
@@ -58,7 +58,7 @@ def vector_context(layer, target_crs, *, field="", elevation="", fixed_z=None, l
                 vertex_count += 1
                 if vertex_count > limit * 5:
                     raise ValueError(_limit_message(limit))
-            minimum = 1 if kind == QgsWkbTypes.PointGeometry else 2
+            minimum = 1 if kind == QgsWkbTypes.GeometryType.PointGeometry else 2
             if (len(points) >= minimum and np.isfinite(np.asarray(points)[:, :2]).all()
                     and (allow_missing_z or np.isfinite(points).all())):
                 records.append((points, value, feature.id()))
@@ -81,7 +81,7 @@ def vector_context(layer, target_crs, *, field="", elevation="", fixed_z=None, l
     colors = ("#43c8ff", "#7775ff", "#ef64bf", "#ffd166") if field else ("#27a9bc",) * 4
     limits = default_color_limits("context", finite)
     state = ColorState("context", limits, "custom", stops=tuple(zip(np.linspace(*limits, len(colors)), colors)))
-    return VectorContext(layer.name(), field, "point" if kind == QgsWkbTypes.PointGeometry else "line",
+    return VectorContext(layer.name(), field, "point" if kind == QgsWkbTypes.GeometryType.PointGeometry else "line",
                          records, attributes, state, category)
 
 
@@ -137,11 +137,12 @@ def raster_grid(layer, target_crs, bounds, *, band=1, nodes=48):
     y = np.linspace(footprint.yMinimum(), footprint.yMaximum(), 2 * nodes + 1)[1::2]
     transform = _transform(target_crs, layer.crs())
     provider = layer.dataProvider()
+    nodata = provider.sourceNoDataValue(band) if provider.sourceHasNoDataValue(band) else None
     values = np.full((nodes, nodes), np.nan)
     for row, north in enumerate(y):
         for col, east in enumerate(x):
             value, valid = provider.sample(transform.transform(QgsPointXY(east, north)), band)
-            if valid and np.isfinite(value):
+            if valid and np.isfinite(value) and value != nodata:
                 values[row, col] = value
     if not np.isfinite(values).any():
         raise ValueError(text("No valid raster samples in the model footprint.",

@@ -79,6 +79,10 @@ _MESSAGES = {
         "Se superó el límite de muestras 3D. Aumenta el espaciado de muestreo.",
         "O limite de amostras 3D foi excedido. Aumente o espaçamento de amostragem.",
     ),
+    "Provide one to eight different finite thresholds with opacity from 0 to 1": (
+        "Se requieren de uno a ocho umbrales finitos distintos, con opacidad de 0 a 1.",
+        "Informe de um a oito limiares finitos distintos, com opacidade de 0 a 1.",
+    ),
     "3D triangle limit exceeded; increase sampling spacing": (
         "Se superó el límite de triángulos 3D. Aumenta el espaciado de muestreo.",
         "O limite de triângulos 3D foi excedido. Aumente o espaçamento de amostragem.",
@@ -316,6 +320,9 @@ _PARAMETERIZED = (
     (r"Wavelet levels must satisfy 1 <= first <= last <= decomposition <= (\d+)\.",
      "Los niveles deben cumplir 1 <= primero <= último <= descomposición <= {0}.",
      "Os níveis devem cumprir 1 <= primeiro <= último <= decomposição <= {0}."),
+    (r"3D cell limit exceeded: (\d+) cells reach the threshold and the limit is (\d+)\. Raise the threshold or the limit\.",
+     "{0} celdas alcanzan el umbral y el límite 3D es {1}. Se requiere subir el umbral o el límite.",
+     "{0} células atingem o limiar e o limite 3D é {1}. Aumente o limiar ou o limite."),
     (r"(.+) must be positive\.", "{0} debe ser positivo.", "{0} deve ser positivo."),
 )
 

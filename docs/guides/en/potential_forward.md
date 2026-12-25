@@ -10,6 +10,8 @@ The editor builds a cross-section with simple polygon bodies and compares indepe
 
 In QGIS, the editor is under Raster → TerraWorkbench → 2D GRAV–MAG profile model. In Desktop, it is under Survey → 2D GRAV–MAG profile model. Both use the same public editor source and the independent Core. The Profiles panel also has a 2D GRAV–MAG button: the current line is selected and channels, units and elevation datum are mapped explicitly. The profile must approximate a straight section. Distance is cumulative along the profile; the section azimuth must match its positive direction.
 
+![Forward-model editor in QGIS with one synthetic body](../images/potential-forward-qgis-en.png)
+
 The channel mapping accepts declared m, mGal and nT units only. Receiver elevation, optional terrain elevation, gravity anomaly and magnetic anomaly are selected separately. Flat z=0 is an explicit option. Magnetic observations must already be anomalies relative to an appropriate background; importing raw total field does not remove the main field.
 
 The upper table selects a body and allows edits to density in kg/m³ and susceptibility in SI. Its x/z vertices are edited in the lower table. The buttons add or remove rows and bodies. The preview refreshes after 250 ms. Crossing, touching nonadjacent edges, repeated vertices, zero area, adjacent overlap and receivers within/on bodies are rejected. An invalid edit clears the preview and disables export. The cells must be corrected before work can continue. Polygons may be concave and supplied in either winding order.
@@ -64,3 +66,5 @@ terraworkbench run parameters.json --operation potential.profile_forward --outpu
 The synthetic screenshot includes explicit variable receiver heights, topography and known observation offsets. The capture can be reproduced with scripts/check_potential_forward_ui.py using desktop or qgis and a new output directory, with QT_QPA_PLATFORM=offscreen. Tests are in tests/test_potential_forward.py and tests/test_2d_expansion.py. Limits: 128 bodies, 1024 vertices/body and two million receiver-edge interactions for magnetics. Preview evaluation is synchronous within this budget. No manual desktop interaction is claimed.
 
 Measured gradiometry is not enabled by this feature. See the [evidence inventory](../../validation/measured_gradiometry_inventory.md): public survey catalogues exist, but accessible metadata and samples did not establish a complete, reproducible measured-component contract during this task. Grid derivatives are never presented as measured tensors.
+
+[Troubleshooting · The inversion underfits or overfits](troubleshooting.md#the-inversion-underfits-or-overfits)

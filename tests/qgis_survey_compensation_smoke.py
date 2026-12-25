@@ -46,8 +46,8 @@ from TerraWorkbench.ui.evidence_api import capture_widget
 from TerraWorkbench.qgis_plugin.provider import TerraWorkbenchProvider
 from TerraWorkbench.qgis_plugin.survey_compensation_layers import comparison_layers
 
-QSettings.setDefaultFormat(QSettings.IniFormat)
-QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, str(SESSION / "settings"))
+QSettings.setDefaultFormat(QSettings.Format.IniFormat)
+QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, str(SESSION / "settings"))
 def wait():
     deadline = time.monotonic()+600
     while owner.worker is not None and time.monotonic() < deadline:
@@ -310,7 +310,7 @@ def main():
     app = QgsApplication([], False, str(SESSION / "qgis-profile"))
     with qgis_smoke_application(app):
         assert app.platformName() == "offscreen"
-        assert Qgis.QGIS_VERSION.startswith("3.44.12")
+        assert Qgis.QGIS_VERSION.split("-", 1)[0] == os.environ.get("TW_QGIS_EXPECTED", "3.44.12")
         QFontDatabase.addApplicationFont(str(Path(os.environ["WINDIR"]) / "Fonts/arial.ttf"))
         app.setFont(QFont("Arial", 10))
         Processing.initialize()

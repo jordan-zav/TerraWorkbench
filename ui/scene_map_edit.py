@@ -28,9 +28,9 @@ class EditMapDialog(QDialog):
         self.message = QLabel()
         self.message.setWordWrap(True)
         layout.addWidget(self.message)
-        self.buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        self.buttons.button(QDialogButtonBox.Ok).setText(text("Apply", "Aplicar", "Aplicar"))
-        self.buttons.button(QDialogButtonBox.Cancel).setText(text("Cancel", "Cancelar", "Cancelar"))
+        self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        self.buttons.button(QDialogButtonBox.StandardButton.Ok).setText(text("Apply", "Aplicar", "Aplicar"))
+        self.buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(text("Cancel", "Cancelar", "Cancelar"))
         self.buttons.accepted.connect(self.submit)
         self.buttons.rejected.connect(self.reject)
         layout.addWidget(self.buttons)
@@ -53,7 +53,7 @@ def edit_map(scene, key, entry):
                                 "Já existe uma importação em andamento."))
         return
     dialog = EditMapDialog(scene, entry)
-    if dialog.exec() != QDialog.Accepted:
+    if dialog.exec() != QDialog.DialogCode.Accepted:
         dialog.deleteLater()
         return
     settings = dialog.result_settings

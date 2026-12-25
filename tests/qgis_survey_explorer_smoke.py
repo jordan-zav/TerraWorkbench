@@ -95,7 +95,7 @@ def exercise(app):
                 dialog.page_next.click()
                 wait()
                 assert dialog._page_offset == 200
-                assert dialog.table.model().headerData(0, Qt.Vertical) == "201"
+                assert dialog.table.model().headerData(0, Qt.Orientation.Vertical) == "201"
                 choose(dialog.profile_group, "line")
                 choose(dialog.profile_sensor, "sensor")
                 dialog.load_group_values()

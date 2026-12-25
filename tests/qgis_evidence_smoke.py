@@ -22,8 +22,8 @@ def main():
     # mkdtemp preserves screenshots for debugging. The caller controls TEMP.
     folder = Path(tempfile.mkdtemp(prefix="tw_evidence_"))
     assert os.environ.get("QT_QPA_PLATFORM") == "offscreen"
-    QSettings.setDefaultFormat(QSettings.IniFormat)
-    QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, str(folder / "settings"))
+    QSettings.setDefaultFormat(QSettings.Format.IniFormat)
+    QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, str(folder / "settings"))
     QCoreApplication.setOrganizationName("TerraWorkbenchEvidenceTest")
     QCoreApplication.setApplicationName("Offscreen")
     app = QApplication([])

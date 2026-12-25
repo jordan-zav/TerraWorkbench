@@ -33,3 +33,5 @@ To try this workflow, use **BC_2004_G_Hydraulic_dem.GRD**. The raster has 298 co
 Prior open work: GRD_Loader and SGTool by Mark Jessell. TerraWorkbench uses Harmonica; see the [credits](../../../README.md).
 
 [← Workflow index](README.md) · [Manual](../../manuals/en/README.md)
+
+[Troubleshooting · The map is offset](troubleshooting.md#the-map-is-offset)

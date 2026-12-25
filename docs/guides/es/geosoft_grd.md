@@ -33,3 +33,5 @@ Para probar el flujo, usar **BC_2004_G_Hydraulic_dem.GRD**. El ráster tiene 298
 Trabajo abierto previo: GRD_Loader y SGTool de Mark Jessell. TerraWorkbench usa Harmonica; consultar los [créditos](../../../README.md).
 
 [← Índice de flujos](README.md) · [Manual](../../manuals/es/README.md)
+
+[Solución de problemas · El mapa aparece desplazado](troubleshooting.md#el-mapa-aparece-desplazado)

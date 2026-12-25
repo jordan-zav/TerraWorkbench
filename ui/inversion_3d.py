@@ -55,6 +55,7 @@ def scene_legend(parent, record, model, layers, canvas=None):
 
     scales = [scale(low, high, colors)]
     representation = "Isosurfaces" if any("isosurfaces_display" in layer.source() for layer in layers) else (
+        "Cell boxes" if any("blocks_display" in layer.source() for layer in layers) else
         "Voxel centers" if any("voxels_display" in layer.source() for layer in layers) else "MVI arrows")
     if canvas is None:
         label(translate(representation))
@@ -86,7 +87,7 @@ def scene_legend(parent, record, model, layers, canvas=None):
     def visibility():
         parts = {layer.customProperty("TerraWorkbench/scenePart") for layer in
                  getattr(canvas, "tw_visible_layers", layers)}
-        scales[0].setVisible(bool(parts & {"voxels", "vectors", "isosurfaces"}))
+        scales[0].setVisible(bool(parts & {"voxels", "vectors", "isosurfaces", "blocks"}))
         drape_title.setVisible("drape" in parts)
         drape_bar.setVisible("drape" in parts)
         if section_title is not None:
@@ -113,7 +114,7 @@ def scene_legend(parent, record, model, layers, canvas=None):
     scroll.setWidget(content)
     dock.setWidget(scroll)
     dock.setMinimumWidth(300)
-    parent.addDockWidget(Qt.RightDockWidgetArea, dock)
+    parent.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
     viewer = parent.findChild(QDockWidget, "TerraWorkbenchInversionViewer")
     if viewer is not None and not viewer.isFloating():
         parent.tabifyDockWidget(viewer, dock)
@@ -133,16 +134,16 @@ class SceneControls(QWidget):
         self.scene = scene
         self.alive = True
         form = QFormLayout(self)
-        form.setRowWrapPolicy(QFormLayout.WrapLongRows)
+        form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
         self.representation = QComboBox()
-        for title,key in (("Isosurfaces","surfaces"),("Voxel centers","voxels"),("MVI arrows","vectors")):
+        for title,key in (("Isosurfaces","surfaces"),("Cell boxes","blocks"),("Voxel centers","voxels"),("MVI arrows","vectors")):
             if key != "vectors" or "amplitude" in model.properties:
                 self.representation.addItem(translate(title),key)
-        part = "surfaces" if any(layer.customProperty("TerraWorkbench/scenePart") == "isosurfaces" for layer in layers) else "vectors" if any(layer.customProperty("TerraWorkbench/scenePart") == "vectors" for layer in layers) else "voxels"
+        part = "surfaces" if any(layer.customProperty("TerraWorkbench/scenePart") == "isosurfaces" for layer in layers) else "vectors" if any(layer.customProperty("TerraWorkbench/scenePart") == "vectors" for layer in layers) else "blocks" if any(layer.customProperty("TerraWorkbench/scenePart") == "blocks" for layer in layers) else "voxels"
         self.representation.setCurrentIndex(self.representation.findData(part))
         self.representation.currentIndexChanged.connect(self.change_representation)
         form.addRow(translate("Representation"),self.representation)
-        self.threshold = QSlider(Qt.Horizontal)
+        self.threshold = QSlider(Qt.Orientation.Horizontal)
         self.threshold.setRange(0, 100)
         self.threshold.setValue(90)
         self.threshold_label = QLabel()
@@ -158,12 +159,12 @@ class SceneControls(QWidget):
         self.threshold_timer.setInterval(250)
         self.threshold_timer.timeout.connect(self.update_threshold)
         self.threshold.valueChanged.connect(lambda: self.threshold_timer.start())
-        self.opacity = QSlider(Qt.Horizontal)
+        self.opacity = QSlider(Qt.Orientation.Horizontal)
         self.opacity.setRange(0,100)
         self.opacity.setValue(round(record["color_state"].opacity*100) if record.get("color_state") else 100)
         form.addRow(translate("Opacity (%)"),self.opacity)
         self.opacity.valueChanged.connect(self.update_opacity)
-        self.terrain_opacity = QSlider(Qt.Horizontal)
+        self.terrain_opacity = QSlider(Qt.Orientation.Horizontal)
         self.terrain_opacity.setRange(0, 100)
         self.terrain_opacity.setValue(round(record.get("terrain_opacity", .45)*100))
         has_terrain = any(layer.customProperty("TerraWorkbench/scenePart") == "terrain" for layer in layers)
@@ -181,7 +182,7 @@ class SceneControls(QWidget):
         self.theme.currentIndexChanged.connect(self.update_theme)
         form.addRow(translate("Background"), self.theme)
         self.visibility = {}
-        for key in ("isosurfaces", "voxels", "vectors", "terrain", "drape", "drape_contours", "mesh_box"):
+        for key in ("isosurfaces", "blocks", "voxels", "vectors", "terrain", "drape", "drape_contours", "mesh_box"):
             check = QCheckBox(inversion_scene_part_label(key))
             present = any(layer.customProperty("TerraWorkbench/scenePart") == key for layer in layers)
             check.setChecked(present)
@@ -322,7 +323,7 @@ class SceneControls(QWidget):
             dialog.start(reuse=self.canvas)
         else:
             for layer in self.layers:
-                if layer.customProperty("TerraWorkbench/scenePart") in ("voxels","vectors"):
+                if layer.customProperty("TerraWorkbench/scenePart") in ("voxels","vectors","blocks"):
                     layer.setSubsetString(f'"value" >= {threshold:.17g}')
                     layer.trigger3DUpdate()
             self.sections.clip_key = None
@@ -468,7 +469,8 @@ class Inversion3DDialog(QDialog):
         self.property.setCurrentIndex(self.property.findData(viewer.property.currentData()))
         form.addRow(translate("Property"), self.property)
         self.kind = QComboBox()
-        for title, key in (("Isosurfaces", "surfaces"), ("Voxel centers", "voxels"), ("MVI arrows", "vectors")):
+        for title, key in (("Isosurfaces", "surfaces"), ("Cell boxes", "blocks"), ("Voxel centers", "voxels"),
+                           ("MVI arrows", "vectors")):
             if key != "vectors" or "amplitude" in self.model.properties:
                 self.kind.addItem(translate(title), key)
         form.addRow(translate("Representation"), self.kind)
@@ -519,7 +521,7 @@ class Inversion3DDialog(QDialog):
 
     def configure_context(self):
         dialog = ContextDialog(self, self.context_selection)
-        if dialog.exec() != QDialog.Accepted:
+        if dialog.exec() != QDialog.DialogCode.Accepted:
             return False
         self.context_selection = dialog.selection
         self.context_snapshot = dialog.snapshot
@@ -756,7 +758,7 @@ class Inversion3DDialog(QDialog):
         self.deleteLater()
 
     def eventFilter(self, watched, event):
-        if watched is self.viewer.iface.mainWindow() and event.type() == QEvent.Close:
+        if watched is self.viewer.iface.mainWindow() and event.type() == QEvent.Type.Close:
             self.dispose()
         return super().eventFilter(watched, event)
 

@@ -86,3 +86,5 @@ Os formulários Calcular, Dividir linhas, Unir linhas e Estatísticas por linha 
 [← Índice de fluxos](README.md) · [Manual](../../manuals/pt/README.md)
 
 Os papéis mostram as declarações do assistente de importação; a geometria ativa e o canal de linha escolhido na planilha têm prioridade. Também é possível declarar os papéis magnético, IGRF e diurna no assistente. Sem declarações, aparecem apenas os papéis de navegação resolvidos pelo mapa; as outras células ficam vazias. Latitude e Longitude podem ser declaradas para as coordenadas geográficas de origem, mesmo com geometria X/Y ativa projetada. A data de importação aparece na hora local do computador; o JSON mantém UTC.
+
+[Solução de problemas · A importação mostra uma única coluna](troubleshooting.md#a-importação-mostra-uma-única-coluna)

@@ -147,7 +147,8 @@ def main():
     derived = publish_vector_z(flight, path, "Evaluated flight height")
     apply_layer_elevation(flight, "absolute", 12., expression=expression)
     derived_id = derived.id()
-    assert next(next(derived.getFeatures()).geometry().vertices()).z() == 127
+    moved = next(derived.getFeatures())
+    assert next(moved.geometry().vertices()).z() == 127
     save("04-height-expression")
     bounds = dem.extent()
     placement = dict(mode="horizontal", coordinates=[
@@ -208,13 +209,13 @@ def main():
 
     state = scene.snapshot()
     scene.shutdown()
-    QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
     session = SceneSession()
     session.checkpoint(state)
     marker, = session.markers
     recovery = json.loads(marker.read_text(encoding="utf-8"))
     marker.write_text(json.dumps(recovery | {"pid": 0}), encoding="utf-8")
-    with patch.object(QMessageBox, "exec", return_value=QMessageBox.Yes):
+    with patch.object(QMessageBox, "exec", return_value=QMessageBox.StandardButton.Yes):
         scene = IntegratedScene.restore_project(iface, None)
     assert scene is not None and scene.safe_mode
     settle(scene)

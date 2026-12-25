@@ -62,3 +62,5 @@ The **Section sheet** shows cumulative projected distance, physical elevation, v
 ![Cottonwood section sheet showing physical elevation and the trace location](../images/cottonwood-3d-section-sheet-en.png)
 
 Sampling is trilinear where neighbouring active centres form a regular local grid. At its boundaries or at changes in cell size, sampling uses the value of the containing cell. MVI directions retain their cell values. Outside the active volume, the PNG uses a hatched background and the CSV leaves the value blank. Vertical exaggeration affects the display, and the CSV retains physical elevations.
+
+[Troubleshooting · The model sticks to the edge of the mesh](troubleshooting.md#the-model-sticks-to-the-edge-of-the-mesh)

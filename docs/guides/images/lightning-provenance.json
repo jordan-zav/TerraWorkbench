@@ -1,0 +1,186 @@
+{
+  "dataset": "Lightning Creek, Geoscience Australia P1029, 10.5281/zenodo.7079711",
+  "license": "CC-BY-4.0",
+  "host": "QGIS 3.44.12-Solothurn, Windows offscreen, isolated profile per language",
+  "simpeg": "0.25.2",
+  "igrf": {
+    "model": "IGRF-14",
+    "date": "1990-07-01",
+    "lon_lat": [
+      140.77006094470045,
+      -21.806084329148327
+    ]
+  },
+  "preparation": {
+    "sha256": "d83f5d89f82cee128227746e2edab4498d37a3904c4770752135b7972d64629f",
+    "crs": "32754",
+    "source_projection": "proj=utm zone=54 south datum=WGS84 units=m no_defs ellps=WGS84 towgs84=0,0,0",
+    "source_license": "Creative Commons Attribution 4.0 International Licence",
+    "shape": [
+      370,
+      346
+    ],
+    "geotransform": [
+      465508.31767976715,
+      50.0,
+      0.0,
+      7594843.82029097,
+      0.0,
+      -50.0
+    ],
+    "pack_scale": 0.1,
+    "pack_offset": -1785.300048828125,
+    "nT_range": [
+      -1785.300048828125,
+      3798.0999511718755
+    ],
+    "height_range_m": [
+      500.0,
+      500.0
+    ],
+    "observations": 289,
+    "sample_easting_m": [
+      474233.31767976715,
+      478233.31767976715
+    ],
+    "sample_northing_m": [
+      7586618.82029097,
+      7590618.82029097
+    ],
+    "sample_nT_range": [
+      -1758.100048828125,
+      3779.699951171875
+    ],
+    "sigma_nT": 50.0,
+    "ground_m": 250.0
+  },
+  "points_csv_sha256": "21b374685b0613eaee5c0aa1aeea5339d1cf75fe8b00c69e9bcfd715c70ca6c1",
+  "runs": {
+    "scalar": {
+      "settings": {
+        "INPUT": "lightning_creek_points.csv",
+        "DATA_FIELD": "tmi_nt",
+        "UNCERTAINTY_FIELD": "sigma_nt",
+        "ELEVATION_FIELD": "receiver_m",
+        "TOPOGRAPHY_FIELD": "ground_m",
+        "CELL_XY": 250,
+        "CELL_Z": 200,
+        "DEPTH": 1000,
+        "PADDING": 2,
+        "MAX_CELLS": 4000,
+        "ITERATIONS": 20,
+        "MESH_TYPE": 0,
+        "REFINEMENT_LEVELS": 2,
+        "LOWER": 0.0,
+        "UPPER": 1.0,
+        "DISK_SENSITIVITIES": false,
+        "OUTPUT": "scalar",
+        "FIELD_AMPLITUDE": 51874.5,
+        "FIELD_INCLINATION": -52.97,
+        "FIELD_DECLINATION": 6.68,
+        "REGULARIZATION_NORM": 2,
+        "IRLS_ITERATIONS": 0,
+        "REFERENCE_VALUE": 0
+      },
+      "active_cells": 2205,
+      "iterations": 5,
+      "weighted_rms": 0.8531726725080627,
+      "rms_nt": 42.658633625403134,
+      "seconds": 4.41,
+      "peak_rss_mib": 364
+    },
+    "mvi": {
+      "settings": {
+        "INPUT": "lightning_creek_points.csv",
+        "DATA_FIELD": "tmi_nt",
+        "UNCERTAINTY_FIELD": "sigma_nt",
+        "ELEVATION_FIELD": "receiver_m",
+        "TOPOGRAPHY_FIELD": "ground_m",
+        "CELL_XY": 250,
+        "CELL_Z": 200,
+        "DEPTH": 1000,
+        "PADDING": 2,
+        "MAX_CELLS": 4000,
+        "ITERATIONS": 20,
+        "MESH_TYPE": 0,
+        "REFINEMENT_LEVELS": 2,
+        "LOWER": -1.0,
+        "UPPER": 1.0,
+        "DISK_SENSITIVITIES": false,
+        "OUTPUT": "mvi",
+        "FIELD_AMPLITUDE": 51874.5,
+        "FIELD_INCLINATION": -52.97,
+        "FIELD_DECLINATION": 6.68,
+        "MVI_REGULARIZATION": 0
+      },
+      "active_cells": 2205,
+      "iterations": 4,
+      "weighted_rms": 0.6534659868163304,
+      "rms_nt": 32.67329934081652,
+      "seconds": 3.25,
+      "peak_rss_mib": 378
+    },
+    "amplitude": {
+      "settings": {
+        "INPUT": "lightning_creek_points.csv",
+        "DATA_FIELD": "tmi_nt",
+        "UNCERTAINTY_FIELD": "sigma_nt",
+        "ELEVATION_FIELD": "receiver_m",
+        "TOPOGRAPHY_FIELD": "ground_m",
+        "CELL_XY": 250,
+        "CELL_Z": 200,
+        "DEPTH": 1000,
+        "PADDING": 2,
+        "MAX_CELLS": 4000,
+        "ITERATIONS": 20,
+        "MESH_TYPE": 0,
+        "REFINEMENT_LEVELS": 2,
+        "LOWER": -1.0,
+        "UPPER": 1.0,
+        "DISK_SENSITIVITIES": false,
+        "OUTPUT": "amplitude",
+        "FIELD_AMPLITUDE": 51874.5,
+        "FIELD_INCLINATION": -52.97,
+        "FIELD_DECLINATION": 6.68,
+        "MVI_REGULARIZATION": 1
+      },
+      "active_cells": 2205,
+      "iterations": 4,
+      "weighted_rms": 0.7053504881996954,
+      "rms_nt": 35.26752440998477,
+      "seconds": 3.36,
+      "peak_rss_mib": 375
+    }
+  },
+  "images": {
+    "lightning-declination-en.png": "219953b84a9852705f152e7e48c3579d7d682304be28aac8673b64e2a34a3e03",
+    "lightning-declination-es.png": "7c80b754a132b884e74c9fceaafbd0c16b67bbe1d80ee2863cce13c5a7a69d68",
+    "lightning-declination-pt.png": "e1e9f364f9fbce1e1fa6df0b185e5500c810ea2a2071c41512edfa929fa04f82",
+    "lightning-grid.png": "1b0a96bd6d8e76152ad18d862f35b2129dcaad6d27364ce1c9109fa3212a091f",
+    "lightning-inclination-en.png": "449bf61996ea165a4a8ca7048bce62d135f886acde79bc5bd96a5f8336a9ac48",
+    "lightning-inclination-es.png": "85144a7b81cc5211fea0715d2f250688ce1d5330e420b49100eb584ebc43836b",
+    "lightning-inclination-pt.png": "e0c152e372abff6d083169cda16047fc9e4935bd7af5b5af42dacd5e64369393",
+    "lightning-mvi-fit-en.png": "44dcb539634f5146f1bb09160ef62be595359c4eeb61b7cbba131c67b9e4b5c2",
+    "lightning-mvi-fit-es.png": "4a7cb1c37baf90e95717f99d061a747bd0dc54c6760ba4d1c0643d7e6f2d3f89",
+    "lightning-mvi-fit-pt.png": "3d3c27a15399796151c50490f0b831ff8628956e35ac21e0b96f09c4a3584b6f",
+    "lightning-mvi-section-en.png": "5758573cdba9a05333ec772d00678665499c79c63fd2a461e94f4c7d4236ed84",
+    "lightning-mvi-section-es.png": "fc88557609025232e4562d47f6d0089624261fe6308201991b787f4858e65f6d",
+    "lightning-mvi-section-pt.png": "b104eb9678dcc1f37db9bc8d7b2d4b8d8203490b78742784b8c4a4d7c1628d47",
+    "lightning-mvi-setup-en.png": "b2504fbf4ad8c19460278a2d091734738bc764a5bd782e0730e8a44745481737",
+    "lightning-mvi-setup-es.png": "c2d5d462ddd264a25b45caf71d56307acc0aee5a85a7f33160bb3381155db324",
+    "lightning-mvi-setup-pt.png": "e65eb9af4e59fe4461d10baab4b3e284ec61a8a4da577a012f5f5ecd75de7c69",
+    "lightning-points.png": "270f0e30592b92c89fb2a3e258491a4ffc7c930af5c160f3e19eecc59a8f1238",
+    "lightning-regularization-en.png": "feaad316a0f217b9702109f2131c8ff4339a42f27327f08e58d0b5fbc4a86626",
+    "lightning-regularization-es.png": "d0ac53a7f659d37ed5e578d5f872a1019eb06262e1cb2ec438c3ce404539c9c8",
+    "lightning-regularization-pt.png": "75c584b7783874216eae9e95283aed4caba2959cdca589741b2327d219c3eafe",
+    "lightning-scalar-fit-en.png": "9817e5341d28026d2cd9632bb8b10598bc2157a82153886f6dc0b7fcdd619fab",
+    "lightning-scalar-fit-es.png": "c9a94c321624b251de3cbe02a1f2633f2acb53593189e795f1e42235df43b525",
+    "lightning-scalar-fit-pt.png": "18ea472bc32df17abdf041f68fb6b88d4dc9b2e37db25093cff5cae68f62c7f9",
+    "lightning-scalar-section-en.png": "3ade2f0f890c25ec166e83d992c60d32a6b99316d68e9840605a996e198bf63c",
+    "lightning-scalar-section-es.png": "65a32ab14d66bcd94eee47c66bd4798398dbcf9a5442b392e59ce3ae42ffdc81",
+    "lightning-scalar-section-pt.png": "90d3132410378af27042b41c0f1d5547200da4737fbc0eb8e81ccbf47c2b7eb4",
+    "lightning-scalar-setup-en.png": "ec78f0f2c9d7af6a204d057e606b8467a27908683bdd0310a2f2ce4a94fdf0a0",
+    "lightning-scalar-setup-es.png": "5773949e68632fcc6d105ad5ac92a18a7ed7482bc944e4f724ebf1b626c089ef",
+    "lightning-scalar-setup-pt.png": "6a2e6563c3e2096009acdb39929b76566ae8f6282734e1248526f7c11a9cbdd3"
+  }
+}

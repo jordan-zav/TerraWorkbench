@@ -34,7 +34,7 @@ def drillhole_layers(project):
         if (not isinstance(layer, QgsVectorLayer) or not layer.isValid()
                 or layer.customProperty("TerraWorkbench/scene3D", False)
                 or not QgsWkbTypes.hasZ(layer.wkbType())
-                or layer.geometryType() not in (QgsWkbTypes.PointGeometry, QgsWkbTypes.LineGeometry)):
+                or layer.geometryType() not in (QgsWkbTypes.GeometryType.PointGeometry, QgsWkbTypes.GeometryType.LineGeometry)):
             continue
         markers = [layer.providerType(), layer.name()]
         groups = []

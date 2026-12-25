@@ -199,11 +199,11 @@ def main():
             pass
 
     dock = FilterStackDock(window, iface=Iface())
-    window.addDockWidget(Qt.RightDockWidgetArea, dock)
+    window.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
     window.resize(1280, 900)
     window.show()
     app.processEvents()
-    window.resizeDocks([dock], [460], Qt.Horizontal)
+    window.resizeDocks([dock], [460], Qt.Orientation.Horizontal)
     item = QListWidgetItem()
     dock._set_item_step(item, step)
     dock.step_list.addItem(item)
@@ -228,7 +228,7 @@ def main():
             # Use QGIS's own public style catalogue; no GeoRamp palette is copied.
             ramp = QgsStyle.defaultStyle().colorRamp("Spectral")
             shader = QgsColorRampShader(-250, 250)
-            shader.setColorRampType(QgsColorRampShader.Interpolated)
+            shader.setColorRampType(QgsColorRampShader.Type.Interpolated)
             shader.setColorRampItemList(
                 [
                     QgsColorRampShader.ColorRampItem(-250 + i * 5, ramp.color(i / 100))

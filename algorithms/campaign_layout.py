@@ -26,7 +26,7 @@ from ..ui.i18n import translate
 
 class CampaignLayoutBase(ProcessingAlgorithmBase):
     def flags(self):
-        return super().flags() | QgsProcessingAlgorithm.FlagNoThreading
+        return super().flags() | QgsProcessingAlgorithm.Flag.FlagNoThreading
 
     def createInstance(self):
         return type(self)()
@@ -61,7 +61,7 @@ class CreateCampaignLayoutAlgorithm(CampaignLayoutBase):
         )
         self.addParameter(
             QgsProcessingParameterMultipleLayers(
-                "LAYERS", translate("Map layers"), QgsProcessing.TypeMapLayer
+                "LAYERS", translate("Map layers"), QgsProcessing.SourceType.TypeMapLayer
             )
         )
         for name, label in (

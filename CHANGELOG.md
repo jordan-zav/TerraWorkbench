@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.0 — 2026-12-25
+
+TerraWorkbench runs on QGIS 4 and QGIS 3.44. The integrated 3D scene exports images at a printed size and resolution, adds thresholds, drillhole tubes, depth to a threshold and comparison figures, uses UV-textured raster draping by default (>256 cells), and places horizontal axes on front edges with full legend captions. A magnetic inversion tutorial and a troubleshooting guide are new.
+[Release notes](docs/releases/en/1.7.0.md)
+
 ## 1.6.0 — 2026-12-19
 
 Survey workspace lineage and workflow recipes can be exported as diagrams. The four field tutorials include diagrams generated from recorded runs, and the workflow and gridding screenshots have been updated.

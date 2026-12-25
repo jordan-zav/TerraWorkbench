@@ -14,15 +14,19 @@ import qgis.utils
 
 S = Path(os.environ["TW_LIFECYCLE_DIR"])
 faulthandler.enable()
+if os.name == "nt":
+    # Qt 6 ships no fonts for the offscreen platform; QGIS 4 draws 3D axis labels
+    # and Qt3D dereferences the null raw font when none is available.
+    os.environ.setdefault("QT_QPA_FONTDIR", str(Path(os.environ["WINDIR"]) / "Fonts"))
 surface = QSurfaceFormat()
-surface.setRenderableType(QSurfaceFormat.OpenGL)
+surface.setRenderableType(QSurfaceFormat.RenderableType.OpenGL)
 surface.setVersion(4, 3)
-surface.setProfile(QSurfaceFormat.CompatibilityProfile)
+surface.setProfile(QSurfaceFormat.OpenGLContextProfile.CompatibilityProfile)
 surface.setDepthBufferSize(24)
 surface.setStencilBufferSize(8)
 surface.setSamples(4)
 QSurfaceFormat.setDefaultFormat(surface)
-QCoreApplication.setAttribute(Qt.AA_ShareOpenGLContexts)
+QCoreApplication.setAttribute(Qt.ApplicationAttribute.AA_ShareOpenGLContexts)
 app = QgsApplication([], True, os.environ.get("TW_SCENE_PROFILE", str(S / "profiles/isolated")))
 app.initQgis()
 app.setQuitOnLastWindowClosed(False)
@@ -108,7 +112,7 @@ class Host(QObject):
         sip.transferto(settings, canvas)
         configure(sip.unwrapinstance(canvas), sip.unwrapinstance(settings))
         if os.environ.get("TW_SCENE_TRANSPARENT") == "1":
-            canvas.setFlags(Qt.Tool | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput)
+            canvas.setFlags(Qt.WindowType.Tool | Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowDoesNotAcceptFocus | Qt.WindowType.WindowTransparentForInput)
             canvas.setOpacity(0.)
             canvas.resize(780, 650)
             canvas.show()
@@ -145,7 +149,7 @@ elif os.environ.get("TW_SCENE_OFF_DESKTOP") == "1":
 qgis.utils.iface.window.show()
 runpy.run_path(str(Path(os.environ["TW_LIFECYCLE_SCRIPT"])), run_name="__main__")
 code = app.exec()
-QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
 assert not qgis.utils.iface.views
 QgsProject.instance().clear()
 app.exitQgis()

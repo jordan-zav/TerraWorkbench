@@ -27,6 +27,7 @@ Los tutoriales muestran el uso de la interfaz. La interpretación de cada conjun
 
 - [Gravimetría aérea, terrestre y costera conectada en QGIS](gravity_workflow.md) · [Diagrama](../images/es-workflow-gravity.svg)
 - [Gravimetría terrestre e inversión 3D de densidad con Carson Sink CG-5](carson_sink_gravity.md) · [Ficha de datos](../../datasets/es/usgs_carson_sink.md) · [Preparador](../../../scripts/prepare_carson_sink.py)
+- [Inversión magnética escalar y vectorial en Lightning Creek](mvi_lightning_creek.md) · [Ficha de datos](../../datasets/es/lightning_creek.md) · [Preparador](../../../scripts/prepare_lightning_creek.py)
 - [Radiometría aérea conectada y mapas ternarios en QGIS](radiometry_workflow.md) · [Diagrama](../images/es-workflow-radiometry.svg)
 - [Radiometría aérea en Hydraulic y Tellus A9](hydraulic_radiometry.md) · [Hydraulic](../../datasets/es/nrcan_hydraulic.md#download-and-prepare-hydraulic-radiometry) · [Tellus A9](../../datasets/es/gsi_tellus_a9.md) · [Preparador](../../../scripts/prepare_hydraulic_radiometry.py)
 
@@ -40,3 +41,7 @@ Los tutoriales muestran el uso de la interfaz. La interpretación de cada conjun
 
 - [Perfiles editables GRAV–MAG 2D](potential_forward.md)
 - [Guías técnicas](../technical/README.md)
+
+## Solución de problemas
+
+[Buscar por síntoma](troubleshooting.md)

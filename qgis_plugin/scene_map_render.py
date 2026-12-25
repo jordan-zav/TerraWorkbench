@@ -32,7 +32,7 @@ def render_map_layer(layer, extent, crs, resolution, destination, *, progress=No
         raise ValueError("; ".join(error.message for error in errors))
     image = job.renderedImage()
     if render_side != resolution:
-        image = image.scaled(resolution, resolution, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        image = image.scaled(resolution, resolution, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
     path = destination / f"project-map-{uuid4().hex}.png"
     if not image.save(str(path)):
         raise OSError(str(path))

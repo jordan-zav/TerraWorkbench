@@ -93,7 +93,7 @@ def main():
             pass
 
     dock = FilterStackDock(window, iface=Iface())
-    window.addDockWidget(Qt.RightDockWidgetArea, dock)
+    window.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
     window.resize(1100, 800)
     window.show()
     dock.layer_combo.setCurrentIndex(dock.layer_combo.findData(layer.id()))
@@ -161,7 +161,7 @@ def main():
     # Native Apply goes through the real dock action and provenance publisher.
     dock.output_directory.setText(str(root / "native"))
     before_ids = set(project.mapLayers())
-    QMessageBox.information = lambda *args: QMessageBox.Ok
+    QMessageBox.information = lambda *args: QMessageBox.StandardButton.Ok
     QMessageBox.critical = lambda *args: (_ for _ in ()).throw(
         AssertionError(str(args))
     )
@@ -320,8 +320,13 @@ def main():
         ),
         encoding="utf-8",
     )
+    from qgis.PyQt import sip
+
     dock.disconnect_project()
     window.close()
+    canvas.waitWhileRendering()
+    canvas.setLayers([])
+    sip.delete(window)
     project.clear()
     QgsApplication.processingRegistry().removeProvider(provider)
     app.processEvents()

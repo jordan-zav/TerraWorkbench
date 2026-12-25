@@ -271,7 +271,7 @@ def temporary_import_smoke(app, source, evidence):
 
         def extract(box):
             return next(button for button in box.buttons()
-                        if box.buttonRole(button) == QMessageBox.AcceptRole)
+                        if box.buttonRole(button) == QMessageBox.ButtonRole.AcceptRole)
 
         with (
             patch.object(dock, "_geosoft_runtime", return_value=SimpleNamespace(standalone=False, python="mock")),

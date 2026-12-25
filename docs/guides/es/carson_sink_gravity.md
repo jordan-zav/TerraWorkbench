@@ -164,3 +164,5 @@ La corrida offscreen abrió la vista nativa y comprobó sus tres capas. La vista
 **Si ves esto, revisa…** Si los datos siguen alrededor de −90 mGal, revisa la resta de la mediana después del muestreo y que usaste Airy espacial. El RMS normalizado evalúa el ajuste del subconjunto. Interpretar densidad o profundidad requiere evaluar sensibilidad al regional, regularización, resolución y controles geológicos independientes.
 
 [Tutorial de gravimetría conectada](gravity_workflow.md) · [Manual del Visor de inversiones](../../manuals/es/29_visor_inversiones.md)
+
+[Solución de problemas · La altura GNSS no coincide con el terreno](troubleshooting.md#la-altura-gnss-no-coincide-con-el-terreno)

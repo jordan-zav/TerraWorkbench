@@ -56,8 +56,8 @@ def main():
         QgsDatumTransform, QgsPointXY, QgsProject, Qgis,
     )
 
-    QSettings.setDefaultFormat(QSettings.IniFormat)
-    QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, profile)
+    QSettings.setDefaultFormat(QSettings.Format.IniFormat)
+    QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, profile)
     QgsApplication.setPrefixPath(prefix, True)
     app = QgsApplication([], True, profile)
     app.initQgis()

@@ -41,7 +41,7 @@ def catalogue(provider):
             assert original.defaultValue() == parameter.defaultValue(), (
                 key, parameter.name(), repr(original.defaultValue()), repr(parameter.defaultValue())
             )
-            if parameter.flags() & QgsProcessingParameterDefinition.FlagOptional:
+            if parameter.flags() & QgsProcessingParameterDefinition.Flag.FlagOptional:
                 assert not re.search(r"\b(optional|opcional)\b", parameter.description(), re.I), (
                     key, parameter.name(), parameter.description()
                 )

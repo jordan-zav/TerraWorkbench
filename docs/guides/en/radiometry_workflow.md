@@ -119,3 +119,5 @@ Open **TerraWorkbench → View processing history** from the K raster layer menu
 ![Connected airborne radiometry in QGIS](../images/radiometry-en-result.png)
 
 [IAEA-TECDOC-1363, chapter 5](https://www-pub.iaea.org/MTCD/Publications/PDF/te_1363_web.pdf) · [Grasty and Minty, AGSO Record 1995/60, §4](https://www.ga.gov.au/image_cache/GA7667.pdf)
+
+[Troubleshooting · The grid has many gaps or looks too smooth](troubleshooting.md#the-grid-has-many-gaps-or-looks-too-smooth)

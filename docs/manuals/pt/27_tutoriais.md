@@ -22,6 +22,8 @@ O [tutorial visual de gravimetria](../../guides/pt/gravity_workflow.md) percorre
 
 O [tutorial Carson Sink CG-5](../../guides/pt/carson_sink_gravity.md) usa ocupações de campo, uma rede multibase e reduções publicadas, e inverte um residual Airy local para obter contraste de densidade 3D.
 
+O [tutorial de Lightning Creek](../../guides/pt/mvi_lightning_creek.md) ajusta a mesma anomalia magnética pública com suscetibilidade escalar e com MVI e compara resíduos, seções, direção e duas regularizações.
+
 O [roteiro Hydraulic e Tellus A9](../../guides/pt/hydraulic_radiometry.md) acompanha dados reais de radiometria aérea, da importação e do controle de qualidade aos mapas de radioelementos e à composição ternária.
 
 ## Tutorial A. Base e canais

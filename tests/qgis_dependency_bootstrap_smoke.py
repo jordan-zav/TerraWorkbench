@@ -3,6 +3,7 @@
 import importlib.abc
 import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 from unittest.mock import Mock
@@ -79,6 +80,10 @@ def check_language_and_layout(app):
         dialog.show()
         app.processEvents()
         assert dialog.width() == 760
+        # Offscreen backends expose different screen heights. Exercise the
+        # complete layout at its intended 760 × 580 size on either backend.
+        dialog.resize(760, 580)
+        app.processEvents()
         assert dialog.location.isReadOnly()
         assert dialog.location.toPlainText() == dialog.location.toolTip() == str(dependency_directory())
         button_rectangles = []
@@ -88,7 +93,7 @@ def check_language_and_layout(app):
             option = QStyleOptionButton()
             option.initFrom(button)
             option.text = button.text()
-            area = button.style().subElementRect(QStyle.SE_PushButtonContents, option, button)
+            area = button.style().subElementRect(QStyle.SubElement.SE_PushButtonContents, option, button)
             assert area.width() >= button.fontMetrics().horizontalAdvance(button.text()), (
                 locale, button.text(), area.width()
             )
@@ -113,6 +118,9 @@ def main():
     app = QgsApplication([], False)
     app.initQgis()
     check_language_and_layout(app)
+    check_dependency_python()
+    check_missing_pip()
+    check_pyarrow_matches_host_numpy()
     check_core_install_excludes_geosoft()
     blocker = MissingXMLDependency()
     saved = {key: sys.modules.pop(key) for key in list(sys.modules)
@@ -126,7 +134,11 @@ def main():
         from TerraWorkbench.ui.i18n import set_language, text
         from packaging.requirements import Requirement
         from qgis.PyQt.QtWidgets import QTextBrowser
-        plugin = classFactory(None)
+        from types import SimpleNamespace
+        from qgis.PyQt.QtWidgets import QMainWindow
+
+        window = QMainWindow()
+        plugin = classFactory(SimpleNamespace(mainWindow=lambda: window))
         assert plugin.provider is None
         with tempfile.TemporaryDirectory(prefix="tw_bootstrap_") as folder:
             source = Path(folder) / "survey.grd"
@@ -168,6 +180,64 @@ def main():
         app.exitQgis()
 
 
+def check_dependency_python():
+    from TerraWorkbench.embedded_qpip import manager
+
+    profile = Path(QgsApplication.qgisSettingsDirPath()).resolve()
+    isolated = Path(os.environ["QGIS_CUSTOM_CONFIG_PATH"]).resolve()
+    assert profile.is_relative_to(isolated), profile
+    version = f"{sys.version_info.major}.{sys.version_info.minor}"
+    assert manager.dependency_directory() == profile / "python/dependencies/TerraWorkbench" / version
+    result = subprocess.run(
+        [manager.python_command(), "-c", "import sys; print(sys.version.split()[0])"],
+        check=True, capture_output=True, text=True, timeout=15,
+    )
+    assert result.stdout.strip() == sys.version.split()[0]
+    print(f"PASS: isolated profile and executable for Python {version}")
+
+
+def check_missing_pip():
+    from packaging.requirements import Requirement
+    from TerraWorkbench.embedded_qpip import manager
+    from TerraWorkbench.ui.i18n import set_language
+
+    status = manager.RequirementStatus(Requirement("harmonica>=0.7,<0.8"), None, False)
+    with (
+        patch.object(manager, "dependency_status", return_value=(status,)),
+        patch.object(manager, "QMessageBox") as prompt,
+        patch.object(manager.importlib.util, "find_spec", return_value=None) as find_spec,
+        patch.object(manager, "PipInstallProgressDialog") as progress,
+        patch.object(manager, "dependency_directory") as dependency_directory,
+    ):
+        for language, message in (
+            ("en", "This QGIS Python installation is missing pip."),
+            ("es", "A esta instalación de Python de QGIS le falta pip."),
+            ("pt", "Falta pip nesta instalação do Python do QGIS."),
+        ):
+            set_language(language)
+            assert not manager.install_requirements()
+            find_spec.assert_called_with("pip")
+            assert prompt.warning.call_args.args[2].startswith(message)
+        assert prompt.warning.call_count == 3
+        prompt.question.assert_not_called()
+        dependency_directory.assert_not_called()
+        progress.assert_not_called()
+    print("PASS: missing pip message in en/es/pt before profile writes or child processes")
+
+
+def check_pyarrow_matches_host_numpy():
+    from TerraWorkbench.embedded_qpip import manager
+
+    def accepts(numpy_version):
+        with patch.object(manager.metadata, "version", return_value=numpy_version):
+            requirement = next(item for item in manager.read_requirements() if item.name == "pyarrow")
+        return requirement.specifier.contains("25.0.1"), requirement.specifier.contains("26.0.1")
+
+    assert accepts("1.26.4") == (True, False)
+    assert accepts("2.5.5") == (True, True)
+    print("PASS: PyArrow 26 is requested only with NumPy 2 or later")
+
+
 def check_core_install_excludes_geosoft():
     from packaging.requirements import Requirement
     from TerraWorkbench.embedded_qpip import manager
@@ -181,6 +251,7 @@ def check_core_install_excludes_geosoft():
         progress.return_value.execute.return_value = (1, True, "")
         with (
             patch.object(manager, "dependency_status", return_value=statuses),
+            patch.object(manager.importlib.util, "find_spec", return_value=object()),
             patch.object(manager, "QMessageBox") as prompt,
             patch.object(manager, "PipInstallProgressDialog", progress),
             tempfile.TemporaryDirectory() as target,

@@ -214,3 +214,5 @@ Open each GRD under **Import > Survey grid file**. Compare the cubic grid withou
 [View the Tilt angle recalculated on both grids with the same filter](../images/kemess-tilt-publicada-en.png) · [Geoscience BC](../../datasets/en/search_phase_iii.md#source-citation-and-use)
 
 Data source: Geoscience BC. CGG Canada Services Ltd. (2018). *Search Project Phase III: MIDAS High Resolution Magnetic and Radiometric Survey, project 701503*. Geoscience BC Report 2018-02, 72 pp.
+
+[Troubleshooting · The residual shifts after IGRF removal](troubleshooting.md#the-residual-shifts-after-igrf-removal)

@@ -26,6 +26,7 @@ Scope: these are interface tutorials, not scientific or field validation. Review
 
 - [Connected airborne, ground and coastal gravity in QGIS](gravity_workflow.md) · [Diagram](../images/en-workflow-gravity.svg)
 - [Carson Sink CG-5 ground gravity and 3D density inversion](carson_sink_gravity.md) · [Dataset](../../datasets/en/usgs_carson_sink.md) · [Preparer](../../../scripts/prepare_carson_sink.py)
+- [Scalar and vector magnetic inversion at Lightning Creek](mvi_lightning_creek.md) · [Dataset record](../../datasets/en/lightning_creek.md) · [Preparer](../../../scripts/prepare_lightning_creek.py)
 - [Connected airborne radiometry and ternary maps in QGIS](radiometry_workflow.md) · [Diagram](../images/en-workflow-radiometry.svg)
 - [Airborne radiometry at Hydraulic and Tellus A9](hydraulic_radiometry.md) · [Hydraulic](../../datasets/en/nrcan_hydraulic.md#download-and-prepare-hydraulic-radiometry) · [Tellus A9](../../datasets/en/gsi_tellus_a9.md) · [Preparer](../../../scripts/prepare_hydraulic_radiometry.py)
 
@@ -39,3 +40,7 @@ Scope: these are interface tutorials, not scientific or field validation. Review
 
 - [Editable 2D GRAV–MAG profiles](potential_forward.md)
 - [Technical guides](../technical/README.md)
+
+## Troubleshooting
+
+[Find by symptom](troubleshooting.md)

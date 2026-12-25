@@ -36,7 +36,7 @@ class DatabaseToolDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.setAlignment(qt_enum(Qt, "AlignmentFlag", "AlignTop"))
         self.form = QFormLayout()
-        self.form.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
+        self.form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
         layout.addLayout(self.form)
 
         def combo(labels, selected=""):

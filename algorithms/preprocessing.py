@@ -117,7 +117,7 @@ class MagneticIgrfRemovalAlgorithm(PreprocessingBase):
             QgsProcessingParameterFeatureSource(
                 self.INPUT,
                 self.tr("Magnetic survey point layer"),
-                [QgsProcessing.TypeVectorPoint],
+                [QgsProcessing.SourceType.TypeVectorPoint],
             )
         )
         self.addParameter(
@@ -125,7 +125,7 @@ class MagneticIgrfRemovalAlgorithm(PreprocessingBase):
                 self.VALUE_FIELD,
                 self.tr("Total magnetic field (nT)"),
                 parentLayerParameterName=self.INPUT,
-                type=QgsProcessingParameterField.Numeric,
+                type=QgsProcessingParameterField.DataType.Numeric,
             )
         )
         self.addParameter(
@@ -133,7 +133,7 @@ class MagneticIgrfRemovalAlgorithm(PreprocessingBase):
                 self.ALTITUDE_FIELD,
                 self.tr("Ellipsoidal altitude field (m, optional)"),
                 parentLayerParameterName=self.INPUT,
-                type=QgsProcessingParameterField.Numeric,
+                type=QgsProcessingParameterField.DataType.Numeric,
                 optional=True,
             )
         )
@@ -284,7 +284,7 @@ class MagneticIgrfRemovalAlgorithm(PreprocessingBase):
             if feature.hasGeometry():
                 output.setGeometry(feature.geometry())
             output.setAttributes(feature.attributes() + list(results.get(feature.id(), empty)))
-            if not sink.addFeature(output, QgsFeatureSink.FastInsert):
+            if not sink.addFeature(output, QgsFeatureSink.Flag.FastInsert):
                 raise QgsProcessingException(
                     "Could not write an IGRF-corrected magnetic feature. "
                     + (sink.lastError() if hasattr(sink, "lastError") else "")
@@ -330,7 +330,7 @@ class FlightLineQcAlgorithm(PreprocessingBase):
             QgsProcessingParameterFeatureSource(
                 self.INPUT,
                 self.tr("Ordered survey point layer"),
-                [QgsProcessing.TypeVectorPoint],
+                [QgsProcessing.SourceType.TypeVectorPoint],
             )
         )
         self.addParameter(
@@ -338,7 +338,7 @@ class FlightLineQcAlgorithm(PreprocessingBase):
                 self.TIME_FIELD,
                 self.tr("Numeric time field (seconds on one continuous scale)"),
                 parentLayerParameterName=self.INPUT,
-                type=QgsProcessingParameterField.Numeric,
+                type=QgsProcessingParameterField.DataType.Numeric,
             )
         )
         self.addParameter(
@@ -357,7 +357,7 @@ class FlightLineQcAlgorithm(PreprocessingBase):
                     name,
                     self.tr(label),
                     parentLayerParameterName=self.INPUT,
-                    type=QgsProcessingParameterField.Numeric,
+                    type=QgsProcessingParameterField.DataType.Numeric,
                     optional=True,
                 )
             )
@@ -400,7 +400,7 @@ class FlightLineQcAlgorithm(PreprocessingBase):
             )
         try:
             unit_factor = QgsUnitTypes.fromUnitToUnitFactor(
-                source.sourceCrs().mapUnits(), QgsUnitTypes.DistanceMeters
+                source.sourceCrs().mapUnits(), QgsUnitTypes.DistanceUnit.DistanceMeters
             )
         except AttributeError:
             unit_factor = 1.0
@@ -551,7 +551,7 @@ class FlightLineQcAlgorithm(PreprocessingBase):
             self.SUMMARY,
             context,
             summary_fields,
-            QgsWkbTypes.NoGeometry,
+            QgsWkbTypes.Type.NoGeometry,
             source.sourceCrs(),
         )
         if sink is None or summary_sink is None:
@@ -573,13 +573,13 @@ class FlightLineQcAlgorithm(PreprocessingBase):
             pending.append(output)
             if len(pending) < 4096 and index + 1 < len(features):
                 continue
-            if not sink.addFeatures(pending, QgsFeatureSink.FastInsert):
+            if not sink.addFeatures(pending, QgsFeatureSink.Flag.FastInsert):
                 raise QgsProcessingException("Could not write a flight-QC point.")
             pending.clear()
         for values in summaries:
             output = QgsFeature(summary_fields)
             output.setAttributes(list(values))
-            if not summary_sink.addFeature(output, QgsFeatureSink.FastInsert):
+            if not summary_sink.addFeature(output, QgsFeatureSink.Flag.FastInsert):
                 raise QgsProcessingException("Could not write a flight-QC summary row.")
         feedback.pushInfo(
             "QC flag bits: 1 invalid, 2 time gap, 4 spacing, 8 speed, "
@@ -617,7 +617,7 @@ class RepeatLineQcAlgorithm(PreprocessingBase):
             QgsProcessingParameterFeatureSource(
                 self.INPUT,
                 self.tr("Survey point layer with repeated lines"),
-                [QgsProcessing.TypeVectorPoint],
+                [QgsProcessing.SourceType.TypeVectorPoint],
             )
         )
         self.addParameter(
@@ -625,7 +625,7 @@ class RepeatLineQcAlgorithm(PreprocessingBase):
                 self.VALUE_FIELD,
                 self.tr("Observed field channel"),
                 parentLayerParameterName=self.INPUT,
-                type=QgsProcessingParameterField.Numeric,
+                type=QgsProcessingParameterField.DataType.Numeric,
             )
         )
         self.addParameter(
@@ -677,7 +677,7 @@ class RepeatLineQcAlgorithm(PreprocessingBase):
             )
         try:
             unit_factor = QgsUnitTypes.fromUnitToUnitFactor(
-                source.sourceCrs().mapUnits(), QgsUnitTypes.DistanceMeters
+                source.sourceCrs().mapUnits(), QgsUnitTypes.DistanceUnit.DistanceMeters
             )
         except AttributeError:
             unit_factor = 1.0
@@ -756,7 +756,7 @@ class RepeatLineQcAlgorithm(PreprocessingBase):
             self.SUMMARY,
             context,
             summary_fields,
-            QgsWkbTypes.NoGeometry,
+            QgsWkbTypes.Type.NoGeometry,
             source.sourceCrs(),
         )
         if sink is None or summary_sink is None:
@@ -767,12 +767,12 @@ class RepeatLineQcAlgorithm(PreprocessingBase):
             if feature.hasGeometry():
                 output.setGeometry(feature.geometry())
             output.setAttributes(feature.attributes() + list(results.get(feature.id(), empty)))
-            if not sink.addFeature(output, QgsFeatureSink.FastInsert):
+            if not sink.addFeature(output, QgsFeatureSink.Flag.FastInsert):
                 raise QgsProcessingException("Could not write a repeat-line QC point.")
         for values in summaries:
             output = QgsFeature(summary_fields)
             output.setAttributes(list(values))
-            if not summary_sink.addFeature(output, QgsFeatureSink.FastInsert):
+            if not summary_sink.addFeature(output, QgsFeatureSink.Flag.FastInsert):
                 raise QgsProcessingException("Could not write a repeat-line summary row.")
         feedback.pushInfo(
             "The line with most valid samples in each repeat group is the reference; ties use "
@@ -811,7 +811,7 @@ class AutomaticLagAlgorithm(PreprocessingBase):
             (self.RESPONSE_FIELD, "Delayed response channel"),
             (self.REFERENCE_FIELD, "Reference channel"),
         ):
-            self.addParameter(QgsProcessingParameterField(name, self.tr(label), parentLayerParameterName=self.INPUT, type=QgsProcessingParameterField.Numeric))
+            self.addParameter(QgsProcessingParameterField(name, self.tr(label), parentLayerParameterName=self.INPUT, type=QgsProcessingParameterField.DataType.Numeric))
         self.addParameter(QgsProcessingParameterNumber(self.MAXIMUM_LAG, self.tr("Maximum absolute lag (s)"), type=PROCESSING_NUMBER_DOUBLE, defaultValue=5.0, minValue=0.0))
         self.addParameter(QgsProcessingParameterNumber(self.LAG_STEP, self.tr("Lag search step (s)"), type=PROCESSING_NUMBER_DOUBLE, defaultValue=0.1, minValue=0.000001))
         self.addParameter(QgsProcessingParameterBoolean(self.USE_DERIVATIVE, self.tr("Correlate channel derivatives"), defaultValue=False))
@@ -852,7 +852,7 @@ class AutomaticLagAlgorithm(PreprocessingBase):
         curve_fields = QgsFields()
         for name, kind in (("lag_s", FIELD_TYPE_DOUBLE), ("correlation", FIELD_TYPE_DOUBLE), ("overlap", FIELD_TYPE_INTEGER), ("selected", FIELD_TYPE_BOOL)):
             curve_fields.append(QgsField(name, kind))
-        curve_sink, curve_id = self.parameterAsSink(parameters, self.CURVE, context, curve_fields, QgsWkbTypes.NoGeometry, source.sourceCrs())
+        curve_sink, curve_id = self.parameterAsSink(parameters, self.CURVE, context, curve_fields, QgsWkbTypes.Type.NoGeometry, source.sourceCrs())
         if sink is None or curve_sink is None:
             raise QgsProcessingException("Could not create lag outputs.")
         for feature in features:
@@ -861,12 +861,12 @@ class AutomaticLagAlgorithm(PreprocessingBase):
                 output.setGeometry(feature.geometry())
             corrected = corrected_time.get(feature.id())
             output.setAttributes(feature.attributes() + [estimate["lag"], corrected, estimate["correlation"]])
-            if not sink.addFeature(output, QgsFeatureSink.FastInsert):
+            if not sink.addFeature(output, QgsFeatureSink.Flag.FastInsert):
                 raise QgsProcessingException("Could not write a lag-corrected feature.")
         for lag, correlation, overlap in zip(estimate["lags"], estimate["correlations"], estimate["counts"]):
             output = QgsFeature(curve_fields)
             output.setAttributes([float(lag), float(correlation) if np.isfinite(correlation) else None, int(overlap), bool(np.isclose(lag, estimate["lag"]))])
-            curve_sink.addFeature(output, QgsFeatureSink.FastInsert)
+            curve_sink.addFeature(output, QgsFeatureSink.Flag.FastInsert)
         feedback.pushInfo(f"Estimated lag: {estimate['lag']:.6g} s; correlation {estimate['correlation']:.6g}; overlap {estimate['overlap']} samples. Positive lag shifts response timestamps earlier.")
         return {self.OUTPUT: sink_id, self.CURVE: curve_id}
 
@@ -896,8 +896,8 @@ class BaseStationQcAlgorithm(PreprocessingBase):
     def initAlgorithm(self, config=None):
         del config
         self.addParameter(QgsProcessingParameterFeatureSource(self.INPUT, self.tr("Base-station observations")))
-        self.addParameter(QgsProcessingParameterField(self.TIME_FIELD, self.tr("Numeric UTC/time-of-day field (s)"), parentLayerParameterName=self.INPUT, type=QgsProcessingParameterField.Numeric))
-        self.addParameter(QgsProcessingParameterField(self.VALUE_FIELD, self.tr("Base magnetic field (nT)"), parentLayerParameterName=self.INPUT, type=QgsProcessingParameterField.Numeric))
+        self.addParameter(QgsProcessingParameterField(self.TIME_FIELD, self.tr("Numeric UTC/time-of-day field (s)"), parentLayerParameterName=self.INPUT, type=QgsProcessingParameterField.DataType.Numeric))
+        self.addParameter(QgsProcessingParameterField(self.VALUE_FIELD, self.tr("Base magnetic field (nT)"), parentLayerParameterName=self.INPUT, type=QgsProcessingParameterField.DataType.Numeric))
         self.addParameter(QgsProcessingParameterBoolean(self.UNWRAP, self.tr("Unwrap midnight rollover (86400 s)"), defaultValue=True))
         for name, label, default, number_type in (
             (self.MAX_GAP, "Maximum time gap (s; 0 disables)", 2.0, PROCESSING_NUMBER_DOUBLE),
@@ -941,7 +941,7 @@ class BaseStationQcAlgorithm(PreprocessingBase):
         summary_fields = QgsFields()
         for name, kind in (("samples", FIELD_TYPE_INTEGER), ("flagged", FIELD_TYPE_INTEGER), ("coverage_s", FIELD_TYPE_DOUBLE), ("max_gap_s", FIELD_TYPE_DOUBLE), ("drift_nt_s", FIELD_TYPE_DOUBLE)):
             summary_fields.append(QgsField(name, kind))
-        summary_sink, summary_id = self.parameterAsSink(parameters, self.SUMMARY, context, summary_fields, QgsWkbTypes.NoGeometry, source.sourceCrs())
+        summary_sink, summary_id = self.parameterAsSink(parameters, self.SUMMARY, context, summary_fields, QgsWkbTypes.Type.NoGeometry, source.sourceCrs())
         if sink is None or summary_sink is None:
             raise QgsProcessingException("Could not create base-station QC outputs.")
         empty = (None, None, None, None, None, BASE_INVALID, False)
@@ -950,10 +950,10 @@ class BaseStationQcAlgorithm(PreprocessingBase):
             if feature.hasGeometry():
                 output.setGeometry(feature.geometry())
             output.setAttributes(feature.attributes() + list(result.get(feature.id(), empty)))
-            sink.addFeature(output, QgsFeatureSink.FastInsert)
+            sink.addFeature(output, QgsFeatureSink.Flag.FastInsert)
         summary = QgsFeature(summary_fields)
         summary.setAttributes(base_station_summary(time, metrics))
-        summary_sink.addFeature(summary, QgsFeatureSink.FastInsert)
+        summary_sink.addFeature(summary, QgsFeatureSink.Flag.FastInsert)
         feedback.pushInfo("QC bits: 1 invalid, 2 time gap, 4 robust local spike, 8 field rate, 16 whole-record linear drift. Geomagnetic-storm status requires an external observatory/index and is intentionally not inferred here.")
         return {self.OUTPUT: sink_id, self.SUMMARY: summary_id}
 
@@ -980,7 +980,7 @@ class InterlineSpacingQcAlgorithm(PreprocessingBase):
 
     def initAlgorithm(self, config=None):
         del config
-        self.addParameter(QgsProcessingParameterFeatureSource(self.INPUT, self.tr("Survey point layer"), [QgsProcessing.TypeVectorPoint]))
+        self.addParameter(QgsProcessingParameterFeatureSource(self.INPUT, self.tr("Survey point layer"), [QgsProcessing.SourceType.TypeVectorPoint]))
         self.addParameter(QgsProcessingParameterField(self.LINE_FIELD, self.tr("Line identifier"), parentLayerParameterName=self.INPUT))
         self.addParameter(QgsProcessingParameterNumber(self.EXPECTED, self.tr("Expected line spacing (m; 0 = robust automatic)"), type=PROCESSING_NUMBER_DOUBLE, defaultValue=0.0, minValue=0.0))
         self.addParameter(QgsProcessingParameterNumber(self.TOLERANCE, self.tr("Allowed spacing deviation (%)"), type=PROCESSING_NUMBER_DOUBLE, defaultValue=25.0, minValue=0.0))
@@ -990,7 +990,7 @@ class InterlineSpacingQcAlgorithm(PreprocessingBase):
         source = self.parameterAsSource(parameters, self.INPUT, context)
         if source is None or not source.sourceCrs().isValid() or source.sourceCrs().isGeographic():
             raise QgsProcessingException("Line-spacing QC requires a projected survey CRS.")
-        unit_factor = QgsUnitTypes.fromUnitToUnitFactor(source.sourceCrs().mapUnits(), QgsUnitTypes.DistanceMeters)
+        unit_factor = QgsUnitTypes.fromUnitToUnitFactor(source.sourceCrs().mapUnits(), QgsUnitTypes.DistanceUnit.DistanceMeters)
         line_field = self.parameterAsString(parameters, self.LINE_FIELD, context)
         groups = {}
         for feature in source.getFeatures():
@@ -1009,7 +1009,7 @@ class InterlineSpacingQcAlgorithm(PreprocessingBase):
         fields = QgsFields()
         for name, kind in (("line", FIELD_TYPE_STRING), ("samples", FIELD_TYPE_INTEGER), ("azimuth", FIELD_TYPE_DOUBLE), ("offset_m", FIELD_TYPE_DOUBLE), ("spacing_m", FIELD_TYPE_DOUBLE), ("nominal_m", FIELD_TYPE_DOUBLE), ("gap_ratio", FIELD_TYPE_DOUBLE), ("qc_flag", FIELD_TYPE_BOOL)):
             fields.append(QgsField(name, kind))
-        sink, sink_id = self.parameterAsSink(parameters, self.OUTPUT, context, fields, QgsWkbTypes.Point, source.sourceCrs())
+        sink, sink_id = self.parameterAsSink(parameters, self.OUTPUT, context, fields, QgsWkbTypes.Type.Point, source.sourceCrs())
         if sink is None:
             raise QgsProcessingException("Could not create line-spacing output.")
         for index, name in enumerate(names):
@@ -1018,7 +1018,7 @@ class InterlineSpacingQcAlgorithm(PreprocessingBase):
             output.setGeometry(QgsGeometry.fromPointXY(QgsPointXY(*display_centers[index])))
             spacing = quality["spacing"][index]
             output.setAttributes([name, counts[index], float(azimuths[index]), float(quality["offset"][index]), _optional(spacing), _optional(quality["nominal"]), _optional(ratios[index]), bool(quality["flag"][index])])
-            sink.addFeature(output, QgsFeatureSink.FastInsert)
+            sink.addFeature(output, QgsFeatureSink.Flag.FastInsert)
         feedback.pushInfo(f"Survey line azimuth {quality['survey_azimuth']:.3f} degrees; nominal spacing {quality['nominal']:.3f} m. A ratio near 2 commonly indicates one missing line, but the flag only reports spacing deviation.")
         return {self.OUTPUT: sink_id}
 
@@ -1046,8 +1046,8 @@ class DrapeDemQcAlgorithm(PreprocessingBase):
 
     def initAlgorithm(self, config=None):
         del config
-        self.addParameter(QgsProcessingParameterFeatureSource(self.INPUT, self.tr("Survey point layer"), [QgsProcessing.TypeVectorPoint]))
-        self.addParameter(QgsProcessingParameterField(self.ALTITUDE_FIELD, self.tr("Platform altitude field (m)"), parentLayerParameterName=self.INPUT, type=QgsProcessingParameterField.Numeric))
+        self.addParameter(QgsProcessingParameterFeatureSource(self.INPUT, self.tr("Survey point layer"), [QgsProcessing.SourceType.TypeVectorPoint]))
+        self.addParameter(QgsProcessingParameterField(self.ALTITUDE_FIELD, self.tr("Platform altitude field (m)"), parentLayerParameterName=self.INPUT, type=QgsProcessingParameterField.DataType.Numeric))
         self.addParameter(QgsProcessingParameterRasterLayer(self.DEM, self.tr("Terrain DEM (m, same vertical datum as altitude)")))
         self.addParameter(QgsProcessingParameterBand(self.BAND, self.tr("DEM band"), parentLayerParameterName=self.DEM, defaultValue=1))
         for name, label, default in ((self.TARGET, "Target clearance (m; 0 disables target test)", 0.0), (self.TOLERANCE, "Target-clearance tolerance (m)", 25.0), (self.MINIMUM, "Minimum clearance (m; 0 disables)", 0.0), (self.MAXIMUM, "Maximum clearance (m; 0 disables)", 0.0)):
@@ -1087,7 +1087,7 @@ class DrapeDemQcAlgorithm(PreprocessingBase):
         summary_fields = QgsFields()
         for name, kind in (("samples", FIELD_TYPE_INTEGER), ("valid", FIELD_TYPE_INTEGER), ("flagged", FIELD_TYPE_INTEGER), ("mean_clear", FIELD_TYPE_DOUBLE), ("min_clear", FIELD_TYPE_DOUBLE), ("max_clear", FIELD_TYPE_DOUBLE), ("rmse_target", FIELD_TYPE_DOUBLE)):
             summary_fields.append(QgsField(name, kind))
-        summary_sink, summary_id = self.parameterAsSink(parameters, self.SUMMARY, context, summary_fields, QgsWkbTypes.NoGeometry, source.sourceCrs())
+        summary_sink, summary_id = self.parameterAsSink(parameters, self.SUMMARY, context, summary_fields, QgsWkbTypes.Type.NoGeometry, source.sourceCrs())
         if sink is None or summary_sink is None:
             raise QgsProcessingException("Could not create drape QC outputs.")
         for feature in features:
@@ -1095,10 +1095,10 @@ class DrapeDemQcAlgorithm(PreprocessingBase):
             if feature.hasGeometry():
                 output.setGeometry(feature.geometry())
             output.setAttributes(feature.attributes() + list(results[feature.id()]))
-            sink.addFeature(output, QgsFeatureSink.FastInsert)
+            sink.addFeature(output, QgsFeatureSink.Flag.FastInsert)
         summary = QgsFeature(summary_fields)
         summary.setAttributes(summary_values)
-        summary_sink.addFeature(summary, QgsFeatureSink.FastInsert)
+        summary_sink.addFeature(summary, QgsFeatureSink.Flag.FastInsert)
         feedback.pushInfo("Drape QC bits: 1 invalid/DEM nodata, 2 outside target tolerance, 4 below minimum, 8 above maximum. Altitude and DEM must share the same vertical datum and units.")
         return {self.OUTPUT: sink_id, self.SUMMARY: summary_id}
 

@@ -560,7 +560,10 @@
       "scene_drop_detect",
       "scene_drop_read",
       "inversion_cartography",
-      "scene_raster_style"
+      "scene_raster_style",
+      "scene_tubes",
+      "scene_levels",
+      "scene_depth"
     ],
     "titles": {
       "en": "Viewing inversion models",

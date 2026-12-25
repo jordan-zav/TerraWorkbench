@@ -99,7 +99,8 @@ def _finite_band(layer):
     # Native cells preserve the same percentiles and population as a headless
     # render of the layer. QGIS masks both source and user-declared NoData.
     width, height = layer.width(), layer.height()
-    block = layer.dataProvider().block(1, layer.extent(), width, height)
+    provider = layer.dataProvider()
+    block = provider.block(1, layer.extent(), width, height)
     if not block or not block.isValid():
         raise ValueError("The raster could not be read for styling.")
     from qgis.core import Qgis
@@ -201,7 +202,7 @@ def open_georamp(iface, layer, algorithm_id="", plugins=None, *, preset=None):
         from qgis.core import QgsRasterBandStats
 
         stats = layer.dataProvider().bandStatistics(
-            1, QgsRasterBandStats.All, layer.extent(), 65536
+            1, QgsRasterBandStats.Stats.All, layer.extent(), 65536
         )
         limit = max(abs(stats.minimumValue), abs(stats.maximumValue))
         if limit > 0:
@@ -288,7 +289,7 @@ def _apply_preset_renderer(layer, preset, *, ramp=None, units=None):
     else:
         positions = np.unique(np.linspace(low, high, 1025))
     shader_function = QgsColorRampShader(low, high)
-    shader_function.setColorRampType(QgsColorRampShader.Interpolated)
+    shader_function.setColorRampType(QgsColorRampShader.Type.Interpolated)
     shader_function.setClip(False)
     shader_function.setColorRampItemList([
         QgsColorRampShader.ColorRampItem(float(value), QColor(*map(int, rgba)), f"{value:.6g}")

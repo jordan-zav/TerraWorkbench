@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 1.7.0 — 2026-12-25
+
+O TerraWorkbench funciona no QGIS 4 e no QGIS 3.44. A cena 3D integrada exporta imagens com tamanho de impressão e resolução, acrescenta limiares, sondagens como tubos, profundidade a um limiar e figuras comparativas, usa drapeamento por textura UV por padrão (>256 células) e posiciona os eixos horizontais nas bordas frontais com legendas completas. Há um novo tutorial de inversão magnética e um guia de solução de problemas.
+[Notas de versão](docs/releases/pt/1.7.0.md)
+
 ## 1.6.0 — 2026-12-19
 
 A linhagem do levantamento e as receitas do editor de grafos podem ser exportadas como diagramas. Os quatro tutoriais de campo incluem diagramas gerados de execuções registradas, e as capturas de fluxos e interpolação foram atualizadas.

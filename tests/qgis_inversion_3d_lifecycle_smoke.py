@@ -46,7 +46,7 @@ def pump(seconds):
     deadline = time.monotonic() + seconds
     while time.monotonic() < deadline:
         QgsApplication.processEvents()
-        QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
         time.sleep(0.01)
 
 

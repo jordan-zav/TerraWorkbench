@@ -194,7 +194,10 @@ def main():
             print("PASS: filter source list follows layer renames and preserves the selected ID")
             with patch.object(QFileDialog, "getSaveFileName", new=unexpected):
                 dock.save_import_action.trigger()
-            assert Path(output.source()).is_relative_to(work)
+            assert Path(output.source()).is_relative_to(work), (
+                output.source(), work, dock._active_work_directory(), dock.save_import_action.isEnabled(),
+                output.customProperty("TerraWorkbench/temporaryImportRoot"),
+            )
             assert linked.source() == output.source() and linked.renderer().type() == "hillshade"
 
             field = Path(os.environ.get("TW_HILLSHADE_MAGNETIC", str(
@@ -206,9 +209,9 @@ def main():
             magnetic_shade = effect_layer(project, magnetic)
             render([magnetic], evidence / "02-classic-unshaded.png")
             render([magnetic_shade, magnetic], evidence / "03-multiply.png")
-            magnetic_shade.setBlendMode(QPainter.CompositionMode_Overlay)
+            magnetic_shade.setBlendMode(QPainter.CompositionMode.CompositionMode_Overlay)
             render([magnetic_shade, magnetic], evidence / "04-overlay.png")
-            magnetic_shade.setBlendMode(QPainter.CompositionMode_Multiply)
+            magnetic_shade.setBlendMode(QPainter.CompositionMode.CompositionMode_Multiply)
             assert (evidence / "02-classic-unshaded.png").read_bytes() != (evidence / "03-multiply.png").read_bytes()
 
             directions = (0, 90, 180, 270, 315)

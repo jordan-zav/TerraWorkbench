@@ -94,15 +94,15 @@ class SurveyCorrectionBase(ProcessingAlgorithmBase):
     def add_survey_parameters(self, value_label):
         self.addParameter(QgsProcessingParameterFeatureSource(
             self.INPUT, self.tr("Ordered survey point layer"),
-            [QgsProcessing.TypeVectorPoint],
+            [QgsProcessing.SourceType.TypeVectorPoint],
         ))
         self.addParameter(QgsProcessingParameterField(
             self.VALUE_FIELD, self.tr(value_label), parentLayerParameterName=self.INPUT,
-            type=QgsProcessingParameterField.Numeric,
+            type=QgsProcessingParameterField.DataType.Numeric,
         ))
         self.addParameter(QgsProcessingParameterField(
             self.TIME_FIELD, self.tr("Numeric time field (seconds on one continuous scale)"),
-            parentLayerParameterName=self.INPUT, type=QgsProcessingParameterField.Numeric,
+            parentLayerParameterName=self.INPUT, type=QgsProcessingParameterField.DataType.Numeric,
         ))
         self.addParameter(QgsProcessingParameterField(
             self.LINE_FIELD, self.tr("Line identifier"), parentLayerParameterName=self.INPUT,
@@ -143,12 +143,12 @@ class MagneticSurveyCorrectionAlgorithm(SurveyCorrectionBase):
         ))
         self.addParameter(QgsProcessingParameterField(
             self.BASE_TIME, self.tr("Base-station numeric time field"),
-            parentLayerParameterName=self.BASE, type=QgsProcessingParameterField.Numeric,
+            parentLayerParameterName=self.BASE, type=QgsProcessingParameterField.DataType.Numeric,
             optional=True,
         ))
         self.addParameter(QgsProcessingParameterField(
             self.BASE_VALUE, self.tr("Base-station magnetic field (nT)"),
-            parentLayerParameterName=self.BASE, type=QgsProcessingParameterField.Numeric,
+            parentLayerParameterName=self.BASE, type=QgsProcessingParameterField.DataType.Numeric,
             optional=True,
         ))
         self.addParameter(QgsProcessingParameterNumber(
@@ -295,7 +295,7 @@ class MagneticSurveyCorrectionAlgorithm(SurveyCorrectionBase):
             if feature.hasGeometry():
                 output.setGeometry(feature.geometry())
             output.setAttributes(feature.attributes() + list(values))
-            if not sink.addFeature(output, QgsFeatureSink.FastInsert):
+            if not sink.addFeature(output, QgsFeatureSink.Flag.FastInsert):
                 detail = sink.lastError() if hasattr(sink, "lastError") else ""
                 raise QgsProcessingException(
                     "Could not write a corrected magnetic feature. " + detail
@@ -334,7 +334,7 @@ class GravitySurveyCorrectionAlgorithm(SurveyCorrectionBase):
         self.add_survey_parameters("Observed moving-platform gravity (mGal)")
         self.addParameter(QgsProcessingParameterField(
             self.TIDE_FIELD, self.tr("Supplied tide contribution (mGal, subtracted)"),
-            parentLayerParameterName=self.INPUT, type=QgsProcessingParameterField.Numeric,
+            parentLayerParameterName=self.INPUT, type=QgsProcessingParameterField.DataType.Numeric,
             optional=True,
         ))
         self.addParameter(QgsProcessingParameterEnum(
@@ -347,7 +347,7 @@ class GravitySurveyCorrectionAlgorithm(SurveyCorrectionBase):
         ))
         self.addParameter(QgsProcessingParameterField(
             self.TIDE_HEIGHT, self.tr("Observation height above sea level (m, for Longman)"),
-            parentLayerParameterName=self.INPUT, type=QgsProcessingParameterField.Numeric, optional=True,
+            parentLayerParameterName=self.INPUT, type=QgsProcessingParameterField.DataType.Numeric, optional=True,
         ))
         self.addParameter(QgsProcessingParameterNumber(
             self.TIDE_FACTOR, self.tr("Gravimetric amplitude factor (for Longman)"),
@@ -371,7 +371,7 @@ class GravitySurveyCorrectionAlgorithm(SurveyCorrectionBase):
             raise QgsProcessingException("Moving-gravity correction requires a projected survey CRS.")
         try:
             unit_factor = QgsUnitTypes.fromUnitToUnitFactor(
-                source.sourceCrs().mapUnits(), QgsUnitTypes.DistanceMeters
+                source.sourceCrs().mapUnits(), QgsUnitTypes.DistanceUnit.DistanceMeters
             )
         except AttributeError:
             unit_factor = 1.0
@@ -468,7 +468,7 @@ class GravitySurveyCorrectionAlgorithm(SurveyCorrectionBase):
             if feature.hasGeometry():
                 output.setGeometry(feature.geometry())
             output.setAttributes(feature.attributes() + list(values))
-            if not sink.addFeature(output, QgsFeatureSink.FastInsert):
+            if not sink.addFeature(output, QgsFeatureSink.Flag.FastInsert):
                 detail = sink.lastError() if hasattr(sink, "lastError") else ""
                 raise QgsProcessingException(
                     "Could not write a corrected gravity feature. " + detail
@@ -500,7 +500,7 @@ class CoastalBouguerAlgorithm(SurveyCorrectionBase):
 
     def initAlgorithm(self, config=None):
         self.addParameter(QgsProcessingParameterFeatureSource(
-            self.INPUT, self.tr("Coastal station point layer"), [QgsProcessing.TypeVectorPoint],
+            self.INPUT, self.tr("Coastal station point layer"), [QgsProcessing.SourceType.TypeVectorPoint],
         ))
         self.addParameter(QgsProcessingParameterEnum(
             self.METHOD, self.tr("Bouguer reduction"),
@@ -515,7 +515,7 @@ class CoastalBouguerAlgorithm(SurveyCorrectionBase):
         ):
             self.addParameter(QgsProcessingParameterField(
                 key, self.tr(label), parentLayerParameterName=self.INPUT,
-                type=QgsProcessingParameterField.Numeric, optional=optional,
+                type=QgsProcessingParameterField.DataType.Numeric, optional=optional,
             ))
         self.addParameter(QgsProcessingParameterRasterLayer(
             self.DEM, self.tr("Combined land and seabed DEM (m; band 1; complete)"), optional=True,
@@ -591,7 +591,7 @@ class CoastalBouguerAlgorithm(SurveyCorrectionBase):
             output = QgsFeature(output_fields)
             output.setGeometry(feature.geometry())
             output.setAttributes(feature.attributes() + [float(v) if np.isfinite(v) else None for v in row])
-            if not sink.addFeature(output, QgsFeatureSink.FastInsert):
+            if not sink.addFeature(output, QgsFeatureSink.Flag.FastInsert):
                 raise QgsProcessingException(self.tr("Could not write a Bouguer station."))
         sink.finalize()
 

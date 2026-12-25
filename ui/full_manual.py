@@ -31,8 +31,8 @@ INTERNET_NOTICE = {
     "es": "El texto del manual y las guías funciona sin conexión. Las figuras se cargan del repositorio público o de la caché local.",
     "pt": "O texto do manual e dos guias funciona off-line. As figuras são carregadas do repositório público ou do cache local.",
 }
-FIGURE_URL = QTextFormat.UserProperty + 1
-FIGURE_CAPTION = QTextFormat.UserProperty + 2
+FIGURE_URL = QTextFormat.Property.UserProperty + 1
+FIGURE_CAPTION = QTextFormat.Property.UserProperty + 2
 MAX_REQUESTS = 4
 
 
@@ -60,7 +60,7 @@ class ResponsiveManualBrowser(QTextBrowser):
         self._fit_timer.timeout.connect(self.fit_images)
 
     def loadResource(self, kind, url):
-        if kind == QTextDocument.ImageResource:
+        if kind == QTextDocument.ResourceType.ImageResource:
             path = _image_path(url)
             if path is None or not path.is_file():
                 return None
@@ -80,7 +80,7 @@ class ResponsiveManualBrowser(QTextBrowser):
     def _selection(self, position, length):
         cursor = QTextCursor(self.document())
         cursor.setPosition(position)
-        cursor.setPosition(position + length, QTextCursor.KeepAnchor)
+        cursor.setPosition(position + length, QTextCursor.MoveMode.KeepAnchor)
         return cursor
 
     def set_document(self, path, content, manifest, locale):
@@ -110,7 +110,7 @@ class ResponsiveManualBrowser(QTextBrowser):
                 target = public_document_url(relative, manifest) if relative in manifest else None
                 inline_url = public_inline_image_url(relative, manifest)
             filename = url.fileName() or fmt.toImageFormat().name()
-            caption = fmt.stringProperty(QTextFormat.ImageAltText).strip() or filename
+            caption = fmt.stringProperty(QTextFormat.Property.ImageAltText).strip() or filename
             label, target = figure_placeholder(caption, filename, target, locale)
             placeholders.append((fragment.position(), fragment.length(), caption, label, target, inline_url))
             if inline_url:
@@ -165,7 +165,7 @@ class ResponsiveManualBrowser(QTextBrowser):
 
     def _insert_image(self, url, image):
         resource = QUrl("tw-manual-image:" + url)
-        self.document().addResource(QTextDocument.ImageResource, resource, image)
+        self.document().addResource(QTextDocument.ResourceType.ImageResource, resource, image)
         replacements = [
             (fragment.position(), fragment.length(), fragment.charFormat().stringProperty(FIGURE_CAPTION))
             for fragment in self._fragments()
@@ -174,7 +174,7 @@ class ResponsiveManualBrowser(QTextBrowser):
         for position, length, caption in reversed(replacements):
             fmt = QTextImageFormat()
             fmt.setName(resource.toString())
-            fmt.setProperty(QTextFormat.ImageAltText, caption)
+            fmt.setProperty(QTextFormat.Property.ImageAltText, caption)
             self._selection(position, length).insertImage(fmt)
         self._fit_timer.start(0)
 
@@ -210,7 +210,7 @@ class ResponsiveManualBrowser(QTextBrowser):
     @staticmethod
     def _image_size(document, url, path, available, image):
         if url.scheme() == "tw-manual-image":
-            cached = document.resource(QTextDocument.ImageResource, url)
+            cached = document.resource(QTextDocument.ResourceType.ImageResource, url)
             return cached.size() if isinstance(cached, QImage) else None
         if path is None:
             return None
@@ -252,15 +252,15 @@ class FullManualWidget(QWidget):
             self.locale_combo.addItem(label, key)
         self.chapter_combo = QComboBox()
         self.chapter_combo.setMinimumContentsLength(12)
-        self.chapter_combo.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
-        self.chapter_combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
+        self.chapter_combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.chapter_combo.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
         controls.addWidget(self.title)
         controls.addWidget(self.locale_combo)
         controls.addWidget(self.chapter_combo, 1)
         layout.addLayout(controls)
         self.browser = ResponsiveManualBrowser()
         option = self.browser.document().defaultTextOption()
-        option.setWrapMode(QTextOption.WrapAtWordBoundaryOrAnywhere)
+        option.setWrapMode(QTextOption.WrapMode.WrapAtWordBoundaryOrAnywhere)
         self.browser.document().setDefaultTextOption(option)
         self.browser.setOpenLinks(False)
         self.browser.setOpenExternalLinks(False)
@@ -354,9 +354,9 @@ class FullManualWidget(QWidget):
         if target is not None:
             url = QUrl(target)
             if original is not None and original.hasQuery():
-                url.setQuery(original.query(QUrl.FullyEncoded), QUrl.StrictMode)
+                url.setQuery(original.query(QUrl.ComponentFormattingOption.FullyEncoded), QUrl.ParsingMode.StrictMode)
             if original is not None and original.hasFragment():
-                url.setFragment(original.fragment(QUrl.FullyEncoded), QUrl.StrictMode)
+                url.setFragment(original.fragment(QUrl.ComponentFormattingOption.FullyEncoded), QUrl.ParsingMode.StrictMode)
             QDesktopServices.openUrl(url)
 
     def open_link(self, url):

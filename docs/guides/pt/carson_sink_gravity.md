@@ -164,3 +164,5 @@ A execução offscreen abriu a vista nativa e conferiu suas três camadas. A pr�
 **Se vir isto, verifique…** Se os valores continuarem perto de −90 mGal, confira a subtração da mediana após a amostragem e o uso do residual espacial Airy. O RMS normalizado mede o ajuste ao subconjunto. A interpretação da densidade ou profundidade exige estudar a sensibilidade à remoção do regional, à regularização, à resolução e aos controles geológicos independentes.
 
 [Tutorial de gravimetria conectada](gravity_workflow.md) · [Manual do Visualizador de inversões](../../manuals/pt/29_visualizador_inversoes.md)
+
+[Solução de problemas · A altura GNSS diverge do terreno](troubleshooting.md#a-altura-gnss-diverge-do-terreno)

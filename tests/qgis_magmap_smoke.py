@@ -38,8 +38,8 @@ def main():
     from qgis.PyQt import sip
     from qgis.PyQt.QtCore import QSettings
     from qgis.PyQt.QtWidgets import QDialog
-    QSettings.setDefaultFormat(QSettings.IniFormat)
-    QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, str(profile/'settings'))
+    QSettings.setDefaultFormat(QSettings.Format.IniFormat)
+    QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, str(profile/'settings'))
     QgsApplication.setPrefixPath(os.environ['QGIS_PREFIX_PATH'], True)
     app = QgsApplication([], False, str(profile))
     with qgis_smoke_application(app), ExitStack() as layer_cleanup:

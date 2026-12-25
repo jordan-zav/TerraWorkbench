@@ -2,14 +2,14 @@
   "schema_version": 2,
   "scope": "AST inventory; not all definitions are stable user API or registered GUI processes",
   "source_hash_scheme": "sha256 UTF-8 source with LF newlines",
-  "module_count": 160,
+  "module_count": 163,
   "registered_operation_count": 128,
-  "definition_count": 781,
+  "definition_count": 793,
   "modules": [
     {
       "module": "__init__",
       "chapter": "01_inicio.md",
-      "source_sha256": "8bd8f934e4748c01a110dd463c10ce70f24a921157da9e232faaec551e29881c",
+      "source_sha256": "a5db5e31c4b9fad7ddd53332c3815ffc49973caadeb44d74b3bb860de61b203e",
       "description": "Shared scientific kernels, with no QGIS/Qt dependency.\n\nImport individual modules to avoid loading optional scientific libraries.",
       "summary": "Shared scientific kernels, with no QGIS/Qt dependency.",
       "definitions": [],
@@ -2877,7 +2877,7 @@
     {
       "module": "inversion_scene",
       "chapter": "29_visor_inversiones.md",
-      "source_sha256": "e31da0a17a7ffca8fe5038d4e6e9b516a6e701c97f3be4a7ac80d0bb70c230bb",
+      "source_sha256": "3b3257d12a885986b8e39baabb476b02403a7b09901bca325bc429052d85a4dc",
       "description": "Bounded, host-independent geometry for inversion scenes (metres, Z up).\n\nSurfaces interpolate a containing-cell regular sampling, not a new inversion.\nOnly cubes with eight finite active samples contribute. Boundaries remain open.",
       "summary": "Bounded, host-independent geometry for inversion scenes (metres, Z up).",
       "definitions": [
@@ -2941,7 +2941,7 @@
         },
         {
           "name": "vector_glyphs",
-          "line": 68,
+          "line": 71,
           "signature": "vector_glyphs(model, threshold, *, scale=1.0, **kwargs)",
           "description": "Segments preserve Cartesian direction; length = amplitude * scale metres/SI.",
           "description_origin": "source_docstring",
@@ -2950,7 +2950,7 @@
         },
         {
           "name": "isosurfaces",
-          "line": 79,
+          "line": 82,
           "signature": "isosurfaces(model, property, levels, *, resolution=None, max_samples=2000000, max_faces=100000, cancel=None)",
           "description": "Marching cubes on real XYZ samples; reject oversized grids before allocation.\n\nAdaptive meshes use an explicit regular spacing. No inactive/undefined sample\nparticipates in a triangle, including around terrain and holes.",
           "description_origin": "source_docstring",
@@ -2959,7 +2959,7 @@
         },
         {
           "name": "mesh_box",
-          "line": 149,
+          "line": 152,
           "signature": "mesh_box(model)",
           "description": "Return the twelve real-coordinate edges of the full cell mesh bounds.",
           "description_origin": "source_docstring",
@@ -2968,7 +2968,7 @@
         },
         {
           "name": "terrain_surface",
-          "line": 156,
+          "line": 159,
           "signature": "terrain_surface(points, *, limit=20000, cancel=None)",
           "description": "Triangulate recorded terrain XYZ only, never infer ground from receivers.",
           "description_origin": "source_docstring",
@@ -2977,7 +2977,7 @@
         },
         {
           "name": "build_scene",
-          "line": 169,
+          "line": 172,
           "signature": "build_scene(model, property, representation, levels, *, resolution=None, stride=1, limit=20000, vector_scale=1.0, vertical_axis='elevation', drape=None, terrain_override=None, cancel=None)",
           "description": "Build plain arrays only; callers create host layers after task completion.",
           "description_origin": "source_docstring",
@@ -3090,7 +3090,7 @@
     {
       "module": "inversion_viewer",
       "chapter": "29_visor_inversiones.md",
-      "source_sha256": "c0c216a79c9ae06607aed678d540d27854ccdedd6eedaf7b4abe3ad698f96098",
+      "source_sha256": "4680210a7a8434f32d7b17d930cc22c34947bcd92484b92cc751eabbde2c2019",
       "description": "Read inversion cell models and sample exact containing-cell sections.\n\nCoordinates are projected metres with positive-up elevation. Cells use half-open\nbounds [lower, upper); the outer upper boundary is outside. No interpolation is\nperformed. MVI inclination is positive down, declination clockwise from grid\nnorth, and Cartesian z is positive up. Zero vectors have undefined directions.",
       "summary": "Read inversion cell models and sample exact containing-cell sections.",
       "definitions": [
@@ -3203,7 +3203,7 @@
         },
         {
           "name": "default_color_limits",
-          "line": 385,
+          "line": 386,
           "signature": "default_color_limits(key, values, *, logarithmic=False)",
           "description": "Robust display range only; outliers keep their saturated endpoint color.\n\nSigned MVI uses P98(abs(value)), independently of the sign population.\nEmpty and constant inputs retain a finite, nonzero transfer interval.",
           "description_origin": "source_docstring",
@@ -3212,7 +3212,7 @@
         },
         {
           "name": "display_ticks",
-          "line": 403,
+          "line": 404,
           "signature": "display_ticks(low, high, count=5, *, match_count=True)",
           "description": "Round physical ticks to convenient steps within the requested range.",
           "description_origin": "source_docstring",
@@ -3221,7 +3221,7 @@
         },
         {
           "name": "ColorState",
-          "line": 439,
+          "line": 440,
           "signature": "class ColorState",
           "description": "One immutable transfer function for every 2D/3D layer of a property.\n\nPositions are physical values, colors are hex strings. Explicit stops also\nsupport external ramp editors without introducing a Qt dependency.",
           "description_origin": "source_docstring",
@@ -3238,7 +3238,7 @@
         },
         {
           "name": "ColorState.from_values",
-          "line": 474,
+          "line": 475,
           "signature": "ColorState.from_values(cls, key, values, *, limits=None, ramp=None, logarithmic=False, opacity=1.0)",
           "description": "Resolve one property-wide range and its perceptual default transfer.",
           "description_origin": "source_docstring",
@@ -3247,7 +3247,7 @@
         },
         {
           "name": "ColorState.with_limits",
-          "line": 485,
+          "line": 486,
           "signature": "ColorState.with_limits(self, limits)",
           "description": "Rebase the transfer range, retaining palette, classes, log and opacity.\n\nCustom class edges retain their relative positions in linear or log\nspace. This changes presentation only, without touching model values.",
           "description_origin": "source_docstring",
@@ -3256,7 +3256,7 @@
         },
         {
           "name": "ColorState.colors",
-          "line": 507,
+          "line": 508,
           "signature": "ColorState.colors(self)",
           "description": "Hex colors for the common palette or externally supplied stops.",
           "description_origin": "source_docstring",
@@ -3265,7 +3265,7 @@
         },
         {
           "name": "ColorState.from_shader",
-          "line": 514,
+          "line": 515,
           "signature": "ColorState.from_shader(cls, key, limits, stops, *, discrete=False, logarithmic=False, opacity=1.0)",
           "description": "Normalize an external ramp, including a discrete infinity sentinel.\n\nClassification limits define the finite physical range. Discrete stops\nare upper class bounds; the common state stores lower class edges and\na final finite endpoint. No host objects enter this contract.",
           "description_origin": "source_docstring",
@@ -3274,7 +3274,7 @@
         },
         {
           "name": "ColorState.positions",
-          "line": 547,
+          "line": 548,
           "signature": "ColorState.positions(self)",
           "description": "Palette stops in physical units, including logarithmic spacing.",
           "description_origin": "source_docstring",
@@ -3283,7 +3283,7 @@
         },
         {
           "name": "ColorState.rgba",
-          "line": 553,
+          "line": 554,
           "signature": "ColorState.rgba(self, values)",
           "description": "Identical interpolated color and opacity, including log/custom ramps.",
           "description_origin": "source_docstring",
@@ -3292,7 +3292,7 @@
         },
         {
           "name": "section_exaggeration",
-          "line": 572,
+          "line": 573,
           "signature": "section_exaggeration(width, height, panel_width, panel_height)",
           "description": "Fit model bounds to a panel without white margins, preserving physical XYZ.",
           "description_origin": "source_docstring",
@@ -3301,7 +3301,7 @@
         },
         {
           "name": "display_statistics",
-          "line": 579,
+          "line": 580,
           "signature": "display_statistics(values, *, percentiles=(2.0, 98.0), bins=48, logarithmic=False)",
           "description": "Finite-cell histogram and robust limits, without changing model values.\n\nLogarithmic display accepts positive finite values only. Histogram edges and\nlimits remain in physical units. Counts refer to cells, not cell volumes.",
           "description_origin": "source_docstring",
@@ -3310,7 +3310,7 @@
         },
         {
           "name": "default_thresholds",
-          "line": 602,
+          "line": 603,
           "signature": "default_thresholds(values, key, *, surfaces=True)",
           "description": "Readable two-significant-digit display defaults, independent of Qt.",
           "description_origin": "source_docstring",
@@ -3319,7 +3319,7 @@
         },
         {
           "name": "display_thresholds",
-          "line": 618,
+          "line": 619,
           "signature": "display_thresholds(values, percentile, *, surfaces=False)",
           "description": "Physical display thresholds at a cell percentile; surfaces retain both signs.",
           "description_origin": "source_docstring",
@@ -3328,7 +3328,7 @@
         },
         {
           "name": "section_coordinates",
-          "line": 630,
+          "line": 631,
           "signature": "section_coordinates(plane, u, v, coordinate=None, *, polyline=None)",
           "description": "Convert section axes (survey horizontal ordinate or line distance, Z) to XYZ.",
           "description_origin": "source_docstring",
@@ -3337,7 +3337,7 @@
         },
         {
           "name": "section_distance",
-          "line": 654,
+          "line": 655,
           "signature": "section_distance(xy, plane, *, polyline=None)",
           "description": "Project map points onto section axes; polylines use the nearest segment.",
           "description_origin": "source_docstring",
@@ -3346,7 +3346,7 @@
         },
         {
           "name": "section_table",
-          "line": 676,
+          "line": 677,
           "signature": "section_table(section, coordinate=None, *, polyline=None)",
           "description": "Return lossless section rows: u, v, X, Y, Z, cell_id, value (including NoData).",
           "description_origin": "source_docstring",
@@ -3355,7 +3355,7 @@
         },
         {
           "name": "fit_diagnostics",
-          "line": 686,
+          "line": 687,
           "signature": "fit_diagnostics(xyz, observed, predicted, sigma=None)",
           "description": "Validate recorded fit arrays; residual is observed minus total prediction.\n\nUnknown uncertainty stays unknown: normalized residuals and WRMS are None.\nPredictions must have the same datum/regional treatment as observed values.",
           "description_origin": "source_docstring",
@@ -3364,7 +3364,7 @@
         },
         {
           "name": "load_fit_diagnostics",
-          "line": 774,
+          "line": 775,
           "signature": "load_fit_diagnostics(folder, *, model_crs='', survey=None)",
           "description": "Read saved fit.npz, self-contained model NPZ or CSV; never run a solver.\n\nPrefer predicted_total; predicted_residual requires the recorded regional.\nMissing fit data returns None, while malformed recorded arrays raise errors.\nSelect \"gravity\" or \"magnetics\" to read only that joint Processing fit.",
           "description_origin": "source_docstring",
@@ -3373,7 +3373,7 @@
         },
         {
           "name": "require_metric_crs",
-          "line": 867,
+          "line": 868,
           "signature": "require_metric_crs(left, right)",
           "description": "Require explicit equivalent projected metre CRSs, including their datum.\n\nNo coordinate transformation is implicit. Install the coordinates extra to\nvalidate CRS definitions; vertical reference metadata is checked separately.",
           "description_origin": "source_docstring",
@@ -3382,7 +3382,7 @@
         },
         {
           "name": "transect_fit",
-          "line": 882,
+          "line": 883,
           "signature": "transect_fit(model, fit, polyline, tolerance, *, line=None)",
           "description": "Project original rows to the closest finite segment, never interpolate data.\n\nEnd caps are bounded by tolerance too. At a bend/self crossing the first\nclosest segment wins deterministically. IDs are source IDs or zero-based\nsource-row strings; sorting/filtering never changes them.",
           "description_origin": "source_docstring",
@@ -3391,7 +3391,7 @@
         },
         {
           "name": "compare_transect",
-          "line": 938,
+          "line": 939,
           "signature": "compare_transect(a, b, property, polyline, *, resolution=None, max_pixels=2000000)",
           "description": "A/B/B-A on A's distance/elevation grid using containing cells in both.\n\nDisplay values are restricted to the finite common footprint. Resolution is\nexplicit sample spacing, never an improvement of either native mesh.",
           "description_origin": "source_docstring",
@@ -3400,7 +3400,7 @@
         },
         {
           "name": "recorded_support",
-          "line": 972,
+          "line": 973,
           "signature": "recorded_support(model, folder)",
           "description": "Read optional hash-bound fixed-linear matrix-free evidence, never solve.\n\nProducers must serialize the existing matrix_free_resolution result and\nbind it to the exact model NPZ. Unsupported/incomplete scope is unavailable.\nThis quantity is model resolution support, not DOI or uncertainty.",
           "description_origin": "source_docstring",
@@ -3409,7 +3409,7 @@
         },
         {
           "name": "save_transect_support",
-          "line": 1012,
+          "line": 1013,
           "signature": "save_transect_support(model_path, parameterization, result, *, cg_rtol, fixed_unconstrained_linear)",
           "description": "Bind an existing matrix-free result to a scalar NPZ without overwriting.\n\nThe caller must attest the fixed unconstrained linear regime and supply the\nunmodified stochastic_linear_resolution result. This helper never estimates\nsupport from a fitted model alone and never changes the inversion solver.",
           "description_origin": "source_docstring",
@@ -3418,7 +3418,7 @@
         },
         {
           "name": "section_quads",
-          "line": 1055,
+          "line": 1056,
           "signature": "section_quads(model, property, axis, coordinate)",
           "description": "Bounded moving-plane tiles in canonical XYZ, preserving containing-cell values.",
           "description_origin": "source_docstring",
@@ -6205,6 +6205,71 @@
       ]
     },
     {
+      "module": "scene_depth",
+      "chapter": "29_visor_inversiones.md",
+      "source_sha256": "dd936eb5d06b956afbd3580c40dcb8b0eaf1d3a0268e9820615603f070673d4a",
+      "description": "Depth where a drillhole first enters cells that reach a threshold.",
+      "summary": "Depth where a drillhole first enters cells that reach a threshold.",
+      "definitions": [
+        {
+          "name": "Hole",
+          "line": 11,
+          "signature": "class Hole",
+          "description": "Trajectory from the collar down, with the measured depth of each vertex.",
+          "description_origin": "source_docstring",
+          "fields": [
+            "name: str",
+            "points: np.ndarray",
+            "depths: np.ndarray"
+          ],
+          "summary": "Trajectory from the collar down, with the measured depth of each vertex."
+        },
+        {
+          "name": "Entry",
+          "line": 19,
+          "signature": "class Entry",
+          "description": "First contact with a cell at or above the threshold. All lengths in metres.",
+          "description_origin": "source_docstring",
+          "fields": [
+            "point: np.ndarray",
+            "depth: float",
+            "vertical_depth: float",
+            "cell_height: float",
+            "value: float"
+          ],
+          "summary": "First contact with a cell at or above the threshold. All lengths in metres."
+        },
+        {
+          "name": "build_holes",
+          "line": 28,
+          "signature": "build_holes(segments)",
+          "description": "Join (name, points, from_depth or None) segments into one trajectory per hole.\n\nWith recorded depths the segments follow them. Otherwise the collar is the\nhighest end and the depth is the length along the trajectory. Intervals\nwithout geometry are crossed in a straight line.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Join (name, points, from_depth or None) segments into one trajectory per hole."
+        },
+        {
+          "name": "first_entry",
+          "line": 61,
+          "signature": "first_entry(hole, lower, upper, values)",
+          "description": "Find the first of the given cell boxes along the hole, or None.\n\nThe boxes must already be limited to active cells that reach the threshold.\nContacts are computed on the cell faces, without sampling the trajectory.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Find the first of the given cell boxes along the hole, or None."
+        },
+        {
+          "name": "threshold_entries",
+          "line": 93,
+          "signature": "threshold_entries(holes, lower, upper, values, threshold)",
+          "description": "Return (hole, Entry or None) for every hole.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Return (hole, Entry or None) for every hole."
+        }
+      ],
+      "operations": []
+    },
+    {
       "module": "scene_drop_detect",
       "chapter": "29_visor_inversiones.md",
       "source_sha256": "a927945e7aff1a108672d0b6b1f78ebb1e0bbcd14cbec62d4596670f2c6a4b7c",
@@ -6552,6 +6617,52 @@
       "operations": []
     },
     {
+      "module": "scene_levels",
+      "chapter": "29_visor_inversiones.md",
+      "source_sha256": "5ee7d4b19249eab775d79f9ed28d352e9b7009afea2c0a43722af562470ac06e",
+      "description": "Classes of cells between several display thresholds, independent of QGIS.",
+      "summary": "Classes of cells between several display thresholds, independent of QGIS.",
+      "definitions": [
+        {
+          "name": "normalize_levels",
+          "line": 8,
+          "signature": "normalize_levels(levels)",
+          "description": "Sort and validate display levels.\n\nEach level is a number or a mapping with threshold, color (\"\" keeps the\ncolour ramp) and opacity from 0 to 1. A level holds the cells from its\nthreshold up to the next one.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Sort and validate display levels."
+        },
+        {
+          "name": "default_levels",
+          "line": 28,
+          "signature": "default_levels(thresholds)",
+          "description": "Propose levels that show the highest class through the lower ones.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Propose levels that show the highest class through the lower ones."
+        },
+        {
+          "name": "level_index",
+          "line": 36,
+          "signature": "level_index(values, thresholds, *, exact=False)",
+          "description": "Return the class of each value, or -1 below the first threshold.\n\nexact assigns the nearest threshold, for surfaces that carry their isovalue.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Return the class of each value, or -1 below the first threshold."
+        },
+        {
+          "name": "exposed_faces",
+          "line": 48,
+          "signature": "exposed_faces(triangles, classes, solid, *, tolerance=0.001)",
+          "description": "Mark the faces to draw where cells of several classes touch.\n\nA face shared with a higher class belongs to that class. A face between two\ncells of the same translucent class is internal and would darken the body.\nOpaque classes keep theirs, so a clipped body still looks filled.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Mark the faces to draw where cells of several classes touch."
+        }
+      ],
+      "operations": []
+    },
+    {
       "module": "scene_raster_style",
       "chapter": "29_visor_inversiones.md",
       "source_sha256": "c0f1271aefc7d4c466739054aabb67377f7941613a1990479e4152eb27169263",
@@ -6638,6 +6749,43 @@
           "description_origin": "source_docstring",
           "fields": [],
           "summary": "Clip triangles to valid texture cells while retaining planar terrain Z."
+        }
+      ],
+      "operations": []
+    },
+    {
+      "module": "scene_tubes",
+      "chapter": "29_visor_inversiones.md",
+      "source_sha256": "9f1822524cd8f0e00e7377cad83a7e4acb0f16a80a29381db90e9b07edab4123",
+      "description": "Closed tube meshes around 3D polylines, in the units of their coordinates.",
+      "summary": "Closed tube meshes around 3D polylines, in the units of their coordinates.",
+      "definitions": [
+        {
+          "name": "clean_line",
+          "line": 9,
+          "signature": "clean_line(points)",
+          "description": "Drop repeated vertices, which have no direction.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Drop repeated vertices, which have no direction."
+        },
+        {
+          "name": "tube_faces",
+          "line": 16,
+          "signature": "tube_faces(points, radius, sides=12)",
+          "description": "Return side quads and two end caps for one polyline.\n\nRings are carried from one segment to the next without twist and lie on the\nbisecting plane of each bend, so consecutive segments share their edges.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Return side quads and two end caps for one polyline."
+        },
+        {
+          "name": "tube_sides",
+          "line": 59,
+          "signature": "tube_sides(segments, tubes, limit)",
+          "description": "Choose the roundest section whose face count stays within the scene limit.",
+          "description_origin": "source_docstring",
+          "fields": [],
+          "summary": "Choose the roundest section whose face count stays within the scene limit."
         }
       ],
       "operations": []

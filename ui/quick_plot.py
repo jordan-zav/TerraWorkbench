@@ -198,7 +198,7 @@ def run_quick_plot(dock):
     if isinstance(layer, QgsRasterLayer) and layer.isValid():
         kind = "raster"
     elif isinstance(layer, QgsVectorLayer) and layer.isValid():
-        kind = {QgsWkbTypes.PointGeometry: "point", QgsWkbTypes.LineGeometry: "line"}.get(layer.geometryType())
+        kind = {QgsWkbTypes.GeometryType.PointGeometry: "point", QgsWkbTypes.GeometryType.LineGeometry: "line"}.get(layer.geometryType())
         fields = [field.name() for field in layer.fields() if field.isNumeric()]
     route = plot_route(kind, band_count=layer.bandCount() if kind == "raster" else 0, fields=fields)
     if route is None:

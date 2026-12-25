@@ -74,7 +74,7 @@ def settle(canvas):
     canvas.refresh()
     loop = QEventLoop()
     QTimer.singleShot(300, loop.quit)
-    loop.exec_()
+    loop.exec()
     canvas.waitWhileRendering()
     app.processEvents()
 
@@ -94,7 +94,7 @@ def explore_controls(dock, folder):
         wait_sections(dock)
         loop = QEventLoop()
         QTimer.singleShot(60,loop.quit)
-        loop.exec_()
+        loop.exec()
         assert dock.load_task is None and not dock.cancel_button.isVisible()
     for index in range(6):
         dock.tabs.setCurrentIndex(index)
@@ -111,7 +111,7 @@ def explore_controls(dock, folder):
     dock.play.click()
     loop = QEventLoop()
     QTimer.singleShot(850,loop.quit)
-    loop.exec_()
+    loop.exec()
     dock.play.click()
     wait_sections(dock)
     assert not dock.animation.isActive()
@@ -316,7 +316,7 @@ def processing_review(output):
     return records
 
 def exercise():
-    assert Qgis.QGIS_VERSION.startswith("3.44.12"), Qgis.QGIS_VERSION
+    assert Qgis.QGIS_VERSION.split("-", 1)[0] == os.environ.get("TW_QGIS_EXPECTED", "3.44.12"), Qgis.QGIS_VERSION
     assert str(SESSION).casefold() in QgsApplication.qgisSettingsDirPath().casefold()
     # Explicit fictitious engineering CRS: synthetic coordinates are not a real site.
     crs = QgsCoordinateReferenceSystem()
@@ -388,7 +388,7 @@ def exercise():
         group = QgsProject.instance().layerTreeRoot().findGroup(case)
         assert group is not None and len(group.children()) == 3
         dock = InversionViewerDock(host, host.window)
-        host.addDockWidget(Qt.RightDockWidgetArea, dock)
+        host.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
         assert dock.open_result(folder / "model.npz"), dock.status.text()
         wait_sections(dock)
         dock.timer.stop()
@@ -436,7 +436,7 @@ def exercise():
     for locale in ("en", "es", "pt"):
         set_language(locale)
         dock = InversionViewerDock(host, host.window)
-        host.addDockWidget(Qt.RightDockWidgetArea, dock)
+        host.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
         assert dock.open_result(folder / "model.npz"), dock.status.text()
         wait_sections(dock)
         dock.timer.stop()
@@ -494,7 +494,7 @@ def exercise():
         options.driverName, options.layerName = "GPKG", "lineaments"
         error = QgsVectorFileWriter.writeAsVectorFormatV3(lines, algorithm._style_output,
                                                         QgsProject.instance().transformContext(), options)
-        assert error[0] == QgsVectorFileWriter.NoError
+        assert error[0] == QgsVectorFileWriter.WriterError.NoError
         algorithm.postProcessAlgorithm(QgsProcessingContext(), QgsProcessingFeedback())
         styled = QgsVectorLayer(algorithm._style_output + "|layername=lineaments", "Styled MIRAGE", "ogr")
         assert styled.renderer().symbol().symbolLayerCount() == 2
@@ -593,7 +593,7 @@ def exercise():
         settle(host.canvas)
         dock.start_residual_pick()
         point = dock.tool.toCanvasCoordinates(QgsPointXY(50, 50))
-        dock.tool.canvasReleaseEvent(SimpleNamespace(x=point.x, y=point.y))
+        dock.tool.canvasReleaseEvent(SimpleNamespace(pos=lambda: point))
         assert residual.selectedFeatureCount() == 1
         assert all(value in dock.observation_label.text() for value in ("  10", "  9", "  1"))
         dock.stop_pick()
@@ -618,7 +618,7 @@ def exercise():
              active=active,model=np.zeros(3*int(active.sum())))
     (zero/"viewer_manifest.json").write_text((folder/"viewer_manifest.json").read_text())
     empty=InversionViewerDock(host,host.window)
-    host.addDockWidget(Qt.RightDockWidgetArea,empty)
+    host.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea,empty)
     assert empty.open_result(zero/"model.npz")
     wait_sections(empty)
     for key in ("inclination","declination"):

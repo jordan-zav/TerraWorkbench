@@ -36,7 +36,7 @@ class SceneFlightDialog(QDialog):
         self.layer = self.combo(text("Survey layer", "Capa del levantamiento", "Camada do levantamento"))
         for layer in QgsProject.instance().mapLayers().values():
             if (isinstance(layer, QgsVectorLayer) and not layer.customProperty("TerraWorkbench/scenePart")
-                    and layer.geometryType() in (QgsWkbTypes.PointGeometry, QgsWkbTypes.LineGeometry)):
+                    and layer.geometryType() in (QgsWkbTypes.GeometryType.PointGeometry, QgsWkbTypes.GeometryType.LineGeometry)):
                 self.layer.addItem(layer.name(), layer.id())
         self.mode = self.combo(text("Sensor height", "Altura del sensor", "Altura do sensor"), [
             (text("Absolute elevation", "Cota absoluta", "Cota absoluta"), False),
@@ -74,9 +74,9 @@ class SceneFlightDialog(QDialog):
         self.message = QLabel()
         self.message.setWordWrap(True)
         self.form.addRow(self.message)
-        buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        buttons.button(QDialogButtonBox.Ok).setText(text("Add to scene", "Agregar a la escena", "Adicionar à cena"))
-        buttons.button(QDialogButtonBox.Cancel).setText(text("Cancel", "Cancelar", "Cancelar"))
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        buttons.button(QDialogButtonBox.StandardButton.Ok).setText(text("Add to scene", "Agregar a la escena", "Adicionar à cena"))
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(text("Cancel", "Cancelar", "Cancelar"))
         buttons.accepted.connect(self.submit)
         buttons.rejected.connect(self.reject)
         self.form.addRow(buttons)
@@ -141,7 +141,7 @@ class SceneFlightDialog(QDialog):
         survey = self.project_layer()
         profile = bool(self.profile.currentData())
         radar = self.mode.currentData()
-        points = survey is not None and survey.geometryType() == QgsWkbTypes.PointGeometry
+        points = survey is not None and survey.geometryType() == QgsWkbTypes.GeometryType.PointGeometry
         self.dem.setEnabled(radar or self.posts.isChecked())
         inherit = radar and not self.dem.currentData()
         self.reference.setEnabled(not inherit)
@@ -162,7 +162,7 @@ class SceneFlightDialog(QDialog):
             return
         radar, posts, profile = self.mode.currentData(), self.posts.isChecked(), self.profile.currentData()
         field, group, order = self.color.currentData(), self.group.currentData(), self.order.currentData()
-        if profile and (not field or (layer.geometryType() == QgsWkbTypes.PointGeometry and not group)):
+        if profile and (not field or (layer.geometryType() == QgsWkbTypes.GeometryType.PointGeometry and not group)):
             self.message.setText(text("Profiles need a numeric field and a line ID for point surveys.",
                                       "Los perfiles requieren un campo numérico y un ID de línea en levantamientos de puntos.",
                                       "Os perfis exigem um campo numérico e um ID de linha para levantamentos de pontos."))

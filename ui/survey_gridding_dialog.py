@@ -1,26 +1,69 @@
 """Interactive retry for the minimum-curvature node limit."""
 
-from processing.gui.AlgorithmDialog import AlgorithmDialog
-from processing.gui.ParametersPanel import ParametersPanel
+from qgis import gui
+from qgis.gui import QgsProcessingContextGenerator
 from qgis.PyQt.QtCore import QTimer
 from qgis.PyQt.QtWidgets import QMessageBox
 
 from .i18n import translate
+from ..qgis_plugin.qgis_compat import processing_dialog_class
+
+
+NATIVE_PROCESSING_PANEL = hasattr(gui, "QgsProcessingAlgorithmWidget")
+if NATIVE_PROCESSING_PANEL:
+    ParametersPanel = gui.QgsProcessingParametersWidget
+else:
+    from processing.gui.ParametersPanel import ParametersPanel
+
+
+AlgorithmDialog = processing_dialog_class()
+
+
+class _PanelContext(QgsProcessingContextGenerator):
+    def __init__(self, context):
+        super().__init__()
+        self.context = context
+
+    def processingContext(self):
+        return self.context
 
 
 class SurveyGriddingParametersPanel(ParametersPanel):
-    def createProcessingParameters(self, *args, **kwargs):
-        parameters = super().createProcessingParameters(*args, **kwargs)
+    def __init__(self, parent, algorithm, in_place=False, active_layer=None, message_bar=None):
+        if NATIVE_PROCESSING_PANEL:
+            super().__init__(algorithm, in_place, active_layer, message_bar, parent)
+            from processing.tools.dataobjects import createContext
+
+            self.processing_context = createContext()
+            self.context_generator = _PanelContext(self.processing_context)
+            self.registerProcessingContextGenerator(self.context_generator)
+            self.initWidgets()
+        else:
+            super().__init__(parent, algorithm, in_place, active_layer)
+
+    def _survey_parameters(self, parameters):
         algorithm = self.algorithm()
         if algorithm.survey_source:
             for key in ("SURVEY_SOURCE", "VALUE_FIELD", "LINE_FIELD"):
                 parameters[key] = algorithm.parameterDefinition(key).defaultValue()
         return parameters
 
+    def createProcessingParameters(self, *args, **kwargs):
+        return self._survey_parameters(super().createProcessingParameters(*args, **kwargs))
+
+    def createAndValidateParameters(self, flags):
+        parameters, validation = super().createAndValidateParameters(flags)
+        return self._survey_parameters(parameters), validation
+
 
 class SurveyGriddingDialog(AlgorithmDialog):
+    panel_class = SurveyGriddingParametersPanel
+
     def getParametersPanel(self, algorithm, parent):
-        return SurveyGriddingParametersPanel(parent, algorithm)
+        return self.panel_class(parent, algorithm)
+
+    def createParametersPanel(self, in_place, active_layer, message_bar):
+        return self.panel_class(self, self.algorithm(), in_place, active_layer, message_bar)
 
     def finish(self, successful, result, context, feedback, in_place=False):
         algorithm = self.algorithm()

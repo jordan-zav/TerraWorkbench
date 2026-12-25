@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.7.0 — 2026-12-25
+
+TerraWorkbench funciona en QGIS 4 y QGIS 3.44. La escena 3D integrada exporta imágenes con tamaño de impresión y resolución, incorpora umbrales, sondajes como tubos, profundidad a un umbral y figuras comparativas, usa drapeado por textura UV por defecto (>256 celdas) y coloca los ejes horizontales en los bordes frontales con leyendas completas. Se añaden un tutorial de inversión magnética y una guía de solución de problemas.
+[Notas de versión](docs/releases/es/1.7.0.md)
+
 ## 1.6.0 — 2026-12-19
 
 Se pueden exportar diagramas del linaje del levantamiento y de las recetas del editor de grafos. Los cuatro tutoriales de campo incorporan diagramas de ejecuciones registradas y se actualizaron las capturas de flujos y grillado.

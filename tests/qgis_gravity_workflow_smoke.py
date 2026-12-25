@@ -126,18 +126,19 @@ def main():
     from qgis.PyQt.QtWidgets import QWidget
     from qgis.core import Qgis, QgsApplication, QgsProject
 
-    QSettings.setDefaultFormat(QSettings.IniFormat)
-    QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, str(profile / "settings"))
+    QSettings.setDefaultFormat(QSettings.Format.IniFormat)
+    QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, str(profile / "settings"))
     QgsApplication.setPrefixPath(os.environ["QGIS_PREFIX_PATH"], True)
     app = QgsApplication([], True, str(profile))
     app.initQgis()
-    assert app.platformName() == "offscreen" and Qgis.QGIS_VERSION.startswith("3.44.12")
+    assert app.platformName() == "offscreen" and Qgis.QGIS_VERSION.split("-", 1)[0] == os.environ.get("TW_QGIS_EXPECTED", "3.44.12")
     locale = "pt_BR" if args.language == "pt" else args.language
     qgis_translator = QTranslator()
     if qgis_translator.load(str(Path(os.environ["QGIS_PREFIX_PATH"]) / f"i18n/qgis_{locale}.qm")):
         app.installTranslator(qgis_translator)
     qt_translator = QTranslator()
-    if qt_translator.load("qtbase_" + locale, QLibraryInfo.location(QLibraryInfo.TranslationsPath)):
+    if qt_translator.load("qtbase_" + locale, (QLibraryInfo.path if hasattr(QLibraryInfo, "path") else QLibraryInfo.location)(
+            getattr(QLibraryInfo, "LibraryPath", QLibraryInfo).TranslationsPath)):
         app.installTranslator(qt_translator)
     if os.name == "nt":
         arial = Path(os.environ["WINDIR"]) / "Fonts" / "arial.ttf"

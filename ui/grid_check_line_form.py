@@ -72,7 +72,7 @@ class GridCheckLineForm:
         self.step = number(1e-9, 1e9, 1.)
         form.addRow(text("Gradient step (m)", "Paso de gradiente (m)", "Passo do gradiente (m)"), self.step)
         self.note = panel.note("", form)
-        self.method.setSizeAdjustPolicy(QComboBox.AdjustToContents)
+        self.method.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
         self.source_key = self.proposal_key = None
         self.proposal_task = None
         self.settings = {}

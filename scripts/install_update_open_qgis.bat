@@ -6,8 +6,6 @@ set "QGIS_ROOT_OVERRIDE=%QGIS_ROOT%"
 set "QGIS_ROOT="
 set "PLUGIN_ID=TerraWorkbench"
 set "PLUGIN_SOURCE=%~dp0.."
-set "PROFILES_ROOT=%APPDATA%\QGIS\QGIS3\profiles"
-set "PROFILES_INI=%PROFILES_ROOT%\profiles.ini"
 set "PROFILE_NAME=default"
 
 for /f "usebackq delims=" %%Q in (`powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0find_qgis.ps1" "%QGIS_ROOT_OVERRIDE%"`) do set "QGIS_ROOT=%%Q"
@@ -30,6 +28,17 @@ if not exist "%PLUGIN_SOURCE%\metadata.txt" (
     pause
     exit /b 1
 )
+
+rem QGIS 3 and QGIS 4 keep separate profile roots and settings files.
+set "QGIS_MAJOR="
+for /f "delims=" %%V in ('call "%QGIS_PYTHON%" "%PLUGIN_SOURCE%\scripts\qgis_major_version.py"') do set "QGIS_MAJOR=%%V"
+if not defined QGIS_MAJOR (
+    echo ERROR: The QGIS version could not be detected.
+    pause
+    exit /b 1
+)
+set "PROFILES_ROOT=%APPDATA%\QGIS\QGIS%QGIS_MAJOR%\profiles"
+set "PROFILES_INI=%PROFILES_ROOT%\profiles.ini"
 
 if exist "%PROFILES_INI%" (
     for /f "tokens=1,* delims==" %%A in ('findstr /B /I "lastProfile=" "%PROFILES_INI%"') do set "PROFILE_NAME=%%B"
@@ -68,7 +77,7 @@ if not errorlevel 1 (
 )
 
 set "PLUGIN_DEST=%PROFILES_ROOT%\%PROFILE_NAME%\python\plugins\%PLUGIN_ID%"
-set "PROFILE_SETTINGS=%PROFILES_ROOT%\%PROFILE_NAME%\QGIS\QGIS3.ini"
+set "PROFILE_SETTINGS=%PROFILES_ROOT%\%PROFILE_NAME%\QGIS\QGIS%QGIS_MAJOR%.ini"
 
 rem A source-tree update must not retain removed modules or the legacy _vendor tree.
 if exist "%PLUGIN_DEST%" rmdir /S /Q "%PLUGIN_DEST%"
@@ -106,7 +115,7 @@ if not errorlevel 1 (
 )
 
 echo [3/4] Enabling %PLUGIN_ID% in QGIS...
-call "%QGIS_PYTHON%" -c "from qgis.PyQt.QtCore import QSettings; s=QSettings(r'%PROFILE_SETTINGS%', QSettings.IniFormat); s.setValue('PythonPlugins/GeofisQ', False); s.setValue('PythonPlugins/%PLUGIN_ID%', True); s.sync(); raise SystemExit(0 if s.status() == QSettings.NoError else 1)"
+call "%QGIS_PYTHON%" -c "from qgis.PyQt.QtCore import QSettings; s=QSettings(r'%PROFILE_SETTINGS%', QSettings.Format.IniFormat); s.setValue('PythonPlugins/GeofisQ', False); s.setValue('PythonPlugins/%PLUGIN_ID%', True); s.sync(); raise SystemExit(0 if s.status() == QSettings.Status.NoError else 1)"
 if errorlevel 1 (
     echo ERROR: The plugin was copied, but could not be enabled in profile "%PROFILE_NAME%".
     pause

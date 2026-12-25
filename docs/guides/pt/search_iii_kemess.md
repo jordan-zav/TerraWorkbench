@@ -214,3 +214,5 @@ Abre-se cada GRD em **Importar > Arquivo de grade de levantamento**. Compara-se 
 [Ver o Ângulo Tilt recalculado nas duas grades com o mesmo filtro](../images/kemess-tilt-publicada-pt.png) · [Geoscience BC](../../datasets/pt/search_phase_iii.md#source-citation-and-use)
 
 Fonte dos dados: Geoscience BC. CGG Canada Services Ltd. (2018). *Search Project Phase III: MIDAS High Resolution Magnetic and Radiometric Survey, project 701503*. Geoscience BC Report 2018-02, 72 pp.
+
+[Solução de problemas · O campo residual fica deslocado após remover o IGRF](troubleshooting.md#o-campo-residual-fica-deslocado-após-remover-o-igrf)

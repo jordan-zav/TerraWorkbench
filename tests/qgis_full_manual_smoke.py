@@ -43,7 +43,7 @@ class SimulatedReply(QNetworkReply):
         self.setRequest(request)
         self.setUrl(request.url())
         self.data = data
-        self.open(QIODevice.ReadOnly | QIODevice.Unbuffered)
+        self.open(QIODevice.OpenModeFlag.ReadOnly | QIODevice.OpenModeFlag.Unbuffered)
         self.timer = QTimer(self)
         self.timer.setSingleShot(True)
         self.timer.timeout.connect(self.deliver)
@@ -51,17 +51,17 @@ class SimulatedReply(QNetworkReply):
 
     def deliver(self):
         if self.data:
-            self.setAttribute(QNetworkRequest.HttpStatusCodeAttribute, 200)
+            self.setAttribute(QNetworkRequest.Attribute.HttpStatusCodeAttribute, 200)
             self.readyRead.emit()
         else:
-            self.setError(QNetworkReply.HostNotFoundError, "Simulated offline")
+            self.setError(QNetworkReply.NetworkError.HostNotFoundError, "Simulated offline")
         self.setFinished(True)
         self.finished.emit()
 
     def abort(self):
         if not self.isFinished():
             self.timer.stop()
-            self.setError(QNetworkReply.OperationCanceledError, "Canceled")
+            self.setError(QNetworkReply.NetworkError.OperationCanceledError, "Canceled")
             self.setFinished(True)
             self.finished.emit()
 
@@ -87,16 +87,16 @@ class SimulatedNetwork(QNetworkAccessManager):
     def check_requests(self, base_url):
         # Assert from the Python smoke, where failures can report normally.
         manual_settings = (
-            QNetworkRequest.CookieLoadControlAttribute,
-            QNetworkRequest.CookieSaveControlAttribute,
-            QNetworkRequest.AuthenticationReuseAttribute,
+            QNetworkRequest.Attribute.CookieLoadControlAttribute,
+            QNetworkRequest.Attribute.CookieSaveControlAttribute,
+            QNetworkRequest.Attribute.AuthenticationReuseAttribute,
         )
         for request in self.requests:
             url = request.url().toString()
             assert url.startswith(base_url), (url, base_url)
-            assert request.attribute(QNetworkRequest.RedirectPolicyAttribute) == QNetworkRequest.ManualRedirectPolicy
+            assert request.attribute(QNetworkRequest.Attribute.RedirectPolicyAttribute) == QNetworkRequest.RedirectPolicy.ManualRedirectPolicy
             for setting in manual_settings:
-                assert request.attribute(setting) == QNetworkRequest.Manual
+                assert request.attribute(setting) == QNetworkRequest.LoadControl.Manual
 
 
 def check_packaged_document_navigation(reader):
@@ -139,8 +139,8 @@ def main():
     profile = folder / "qgis"
     profile.mkdir()
     os.environ["QGIS_CUSTOM_CONFIG_PATH"] = str(profile)
-    QSettings.setDefaultFormat(QSettings.IniFormat)
-    QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, str(folder))
+    QSettings.setDefaultFormat(QSettings.Format.IniFormat)
+    QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, str(folder))
     QCoreApplication.setOrganizationName("TerraWorkbenchManualTest")
     QCoreApplication.setApplicationName("Offscreen")
     app = QgsApplication([], False, str(profile))
@@ -344,7 +344,7 @@ def assert_inline_image(browser, url):
     ]
     resource = QUrl("tw-manual-image:" + url)
     assert resource in resources, (resource, resources)
-    image = browser.document().resource(QTextDocument.ImageResource, resource)
+    image = browser.document().resource(QTextDocument.ResourceType.ImageResource, resource)
     assert isinstance(image, QImage) and not image.isNull()
 
 

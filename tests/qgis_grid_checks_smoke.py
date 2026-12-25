@@ -277,7 +277,7 @@ if __name__ == "__main__":
 
     output = Path(tempfile.mkdtemp(prefix="tw-grid-checks-"))
     application = QgsApplication([], True, str(output / "profile"))
-    QSettings.setDefaultFormat(QSettings.IniFormat)
-    QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, str(output / "settings"))
+    QSettings.setDefaultFormat(QSettings.Format.IniFormat)
+    QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, str(output / "settings"))
     with qgis_smoke_application(application):
         main(application, output)

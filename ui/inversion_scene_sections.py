@@ -43,7 +43,7 @@ class SceneSections(QGroupBox):
         self.timer = QTimer(self, interval=180, singleShot=True)
         self.timer.timeout.connect(self.refresh)
         for axis, title in enumerate(("Easting", "Northing", "Elevation")):
-            check, slider, label, side = QCheckBox(translate(title)), QSlider(Qt.Horizontal), QLabel(), QComboBox()
+            check, slider, label, side = QCheckBox(translate(title)), QSlider(Qt.Orientation.Horizontal), QLabel(), QComboBox()
             slider.setRange(1, 999)
             slider.setValue(500)
             slider.setAccessibleName(translate(title))
@@ -207,7 +207,7 @@ class SceneSections(QGroupBox):
     def update_clips(self):
         cuts = self.cuts()
         sources = {layer.id(): layer for layer in self.controls.layers
-                   if layer.customProperty("TerraWorkbench/scenePart") in ("voxels", "vectors", "isosurfaces")}
+                   if layer.customProperty("TerraWorkbench/scenePart") in ("voxels", "vectors", "isosurfaces", "blocks")}
         previous = [self.clips.pop(key) for key in list(self.clips) if key not in sources]
         retire_scene_layers(self.controls.canvas, previous)
         clip_key = (cuts, tuple(sources), self.record["exaggeration"])
@@ -235,7 +235,7 @@ class SceneSections(QGroupBox):
                 self.record["exaggeration"])
 
     def show_sheet(self):
-        from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg
+        from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
         from matplotlib.figure import Figure
 
         if self.sheet is None:

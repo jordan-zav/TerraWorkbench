@@ -151,3 +151,5 @@ No mesmo trabalho, adicione **Nivelar com controles aceitos** para cada elemento
 O arquivo A9 tem **251 233** amostras em **EPSG:2157**. Use as concentrações publicadas **C_POT_DLU**, **C_THO_DLU** e **C_URA_DLU** para avaliar a interpolação independentemente das correções instrumentais. IDW nos centros oficiais de **50 m** fornece **r = 0,9903 / 0,9924 / 0,9979** para K / eTh / eU. A figura mostra os ternários no suporte comum com limites físicos do P2–P98 das grades oficiais. Em **Imagem ternária — K/eTh/eU**, informe **0,585–2,018 %**, **2,558–10,733 ppm** e **0,328–1,472 ppm** na ordem K, eTh, eU para aproximar o realce. [Download, cortes de altura e licença de Tellus A9](../../datasets/pt/gsi_tellus_a9.md)
 
 ![Ternários Tellus das grades oficiais e do IDW das concentrações finais](../images/tellus-ternary-comparison.png)
+
+[Solução de problemas · A grade fica cheia de vazios ou suave demais](troubleshooting.md#a-grade-fica-cheia-de-vazios-ou-suave-demais)

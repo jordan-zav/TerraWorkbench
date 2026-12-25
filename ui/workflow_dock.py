@@ -1613,6 +1613,7 @@ class FilterStackDock(QDockWidget):
         self.step_list.model().rowsMoved.connect(self._update_stack_state)
         self.step_list.currentRowChanged.connect(self._update_stack_state)
         self.layer_combo.currentIndexChanged.connect(self._update_stack_state)
+        self.layer_combo.currentIndexChanged.connect(self._update_import_actions)
         self._update_stack_state()
 
     def _update_stack_state(self, *_args):

@@ -172,11 +172,13 @@ class Operation:
 
 
 @contextmanager
-def recording(kind, title, tool, parameters, sources=(), *, folder=None, feedback=None, separate=False):
+def recording(kind, title, tool, parameters, sources=(), *, folder=None, feedback=None,
+              separate=False, use_full_paths=None):
     old = _SCOPE.get()
     owner = old is None or separate
     run = Run(title, folder, keep_open=True) if owner else old.run
-    operation = Operation(kind, title, tool, parameters, tuple(dict.fromkeys(sources)), run)
+    operation = Operation(kind, title, tool, parameters, tuple(dict.fromkeys(sources)), run,
+                          use_full_paths=use_full_paths)
     inherited_feedback = not owner and old.records_feedback
     operation.records_feedback = inherited_feedback or feedback is not None
     token = _SCOPE.set(operation)

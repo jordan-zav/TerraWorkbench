@@ -50,7 +50,7 @@ def style_section(layer, limits=None, *, ramp=None, logarithmic=False, opacity=1
         colors = [QColor(c) for c in state.colors[:-1]]
         positions[-1] = float("inf")
     color_shader = QgsColorRampShader()
-    color_shader.setColorRampType(QgsColorRampShader.Discrete if state.discrete else QgsColorRampShader.Interpolated)
+    color_shader.setColorRampType(QgsColorRampShader.Type.Discrete if state.discrete else QgsColorRampShader.Type.Interpolated)
     color_shader.setClip(False)
     color_shader.setMinimumValue(float(low))
     color_shader.setMaximumValue(float(high))
@@ -76,17 +76,21 @@ def style_section(layer, limits=None, *, ramp=None, logarithmic=False, opacity=1
     layer.setCustomProperty("TerraWorkbench/logScale", logarithmic)
     layer.setRenderer(renderer)
     # Smooth display magnification only; exported cells and physical values stay exact.
-    layer.resampleFilter().setZoomedInResampler(QgsBilinearRasterResampler())
+    resample_filter = layer.resampleFilter()
+    resampler = QgsBilinearRasterResampler()
+    resample_filter.setZoomedInResampler(resampler)
     layer.triggerRepaint()
 
 
 def write_section(section, output, name=None, limits=None, *, model_path=None):
     """Write lossless Float64 GeoTIFF, preserving NaN NoData and section CRS."""
-    write_section_data(section, output, model_path=model_path)
+    from .processing_history import full_paths
+
+    write_section_data(section, output, model_path=model_path, use_full_paths=full_paths())
     return load_section(section, output, name, limits)
 
 
-def write_section_data(section, output, *, model_path=None):
+def write_section_data(section, output, *, model_path=None, use_full_paths):
     """Worker-safe GDAL I/O: no Qt object is constructed or accessed."""
     output = Path(output)
     if output.exists():
@@ -116,14 +120,14 @@ def write_section_data(section, output, *, model_path=None):
     sources = [str(model_path)] if model_path else []
     parameters = {"plane": section.plane, "property": section.property, "transform": section.transform}
     with recording("inversion", "Inversion section", "terraworkbench:inversion_section",
-                   parameters, sources) as (operation, _):
+                   parameters, sources, use_full_paths=use_full_paths) as (operation, _):
         attach(dataset, output, [section.values], operation=operation)
     dataset.FlushCache()
     dataset = None
     return str(output)
 
 
-def load_section(section, output, name=None, limits=None):
+def load_section(section, output, name=None, limits=None, *, state=None):
     """Create and style QGIS objects only on the main thread."""
     output = Path(output)
     # Suppress QGIS's fallback project CRS for deliberately non-geographic sections.
@@ -137,7 +141,7 @@ def load_section(section, output, name=None, limits=None):
     layer.setCustomProperty("TerraWorkbench/sectionPlane", section.plane)
     layer.setCustomProperty("TerraWorkbench/units", section.units)
     layer.setCustomProperty("TerraWorkbench/property", section.property)
-    style_section(layer, limits)
+    style_section(layer, limits, state=state)
     from .processing_history import apply_layer_history
 
     apply_layer_history(layer)
@@ -352,7 +356,7 @@ def update_profile_trace(layer, model, plane, coordinate, polyline, output, grou
         if path.exists():
             path = path.with_name("profile-trace-" + uuid.uuid4().hex + ".gpkg")
         error = QgsVectorFileWriter.writeAsVectorFormatV3(memory, str(path), project.transformContext(), options)
-        if error[0] != QgsVectorFileWriter.NoError:
+        if error[0] != QgsVectorFileWriter.WriterError.NoError:
             raise OSError(str(error))
         layer = QgsVectorLayer(str(path), memory.name(), "ogr")
         if not layer.isValid():
@@ -366,8 +370,8 @@ def update_profile_trace(layer, model, plane, coordinate, polyline, output, grou
             settings.fieldName, settings.isExpression = "'" + caption.replace("'", "''") + "'", True
             settings.geometryGeneratorEnabled = True
             settings.geometryGenerator = expression
-            settings.geometryGeneratorType = QgsWkbTypes.PointGeometry
-            settings.placement = QgsPalLayerSettings.OrderedPositionsAroundPoint
+            settings.geometryGeneratorType = QgsWkbTypes.GeometryType.PointGeometry
+            settings.placement = QgsPalLayerSettings.Placement.OrderedPositionsAroundPoint
             settings.dist = 2
             settings.displayAll = True
             fmt = QgsTextFormat()

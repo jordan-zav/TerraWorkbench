@@ -15,6 +15,7 @@ Instalação do Desktop independente (compilação local, sem QGIS): [English](.
 | Magnetometria aérea | [Search Phase III / Kemess](guides/en/search_iii_kemess.md) | [Search Phase III / Kemess](guides/es/search_iii_kemess.md) | [Search Phase III / Kemess](guides/pt/search_iii_kemess.md) |
 | Aeromagnetometria de baixa latitude | [Bolivian Altiplano](guides/en/altiplano_low_latitude.md) | [Altiplano boliviano](guides/es/altiplano_low_latitude.md) | [Altiplano boliviano](guides/pt/altiplano_low_latitude.md) |
 | Gravimetria terrestre e inversão 3D | [Carson Sink CG-5 / USGS 3DEP](guides/en/carson_sink_gravity.md) | [Carson Sink CG-5 / USGS 3DEP](guides/es/carson_sink_gravity.md) | [Carson Sink CG-5 / USGS 3DEP](guides/pt/carson_sink_gravity.md) |
+| Inversão magnética escalar e vetorial | [Lightning Creek](guides/en/mvi_lightning_creek.md) | [Lightning Creek](guides/es/mvi_lightning_creek.md) | [Lightning Creek](guides/pt/mvi_lightning_creek.md) |
 | Espectrometria gama aérea e mapa ternário RGBA | [NRCan Hydraulic / GSI Tellus A9](guides/en/hydraulic_radiometry.md) | [NRCan Hydraulic / GSI Tellus A9](guides/es/hydraulic_radiometry.md) | [NRCan Hydraulic / GSI Tellus A9](guides/pt/hydraulic_radiometry.md) |
 | Python e CLI sem QGIS | [Headless workflows](guides/en/headless_python_cli.md) | [Flujos sin QGIS](guides/es/headless_python_cli.md) | [Fluxos sem QGIS](guides/pt/headless_python_cli.md) |
 | MDE do levantamento | [Survey DEM and Copernicus check](guides/en/integrated_3d_scene.md#survey-dem-and-copernicus-check) | [DEM del levantamiento y control Copernicus](guides/es/integrated_3d_scene.md#dem-del-levantamiento-y-control-copernicus) | [MDE do levantamento e controle Copernicus](guides/pt/integrated_3d_scene.md#mde-do-levantamento-e-controle-copernicus) |
@@ -36,9 +37,10 @@ O manual completo de 31 capítulos abrange importação, processamento, inversã
   - [Search Phase III / Kemess](datasets/pt/search_phase_iii.md)
   - [NOAA NCEI 0530-004 (Altiplano boliviano)](datasets/pt/noaa_bolivian_altiplano.md)
   - [Carson Sink CG-5 / USGS 3DEP](datasets/pt/usgs_carson_sink.md)
+  - [Lightning Creek](datasets/pt/lightning_creek.md)
   - [NRCan Hydraulic](datasets/pt/nrcan_hydraulic.md)
   - [GSI Tellus A9](datasets/pt/gsi_tellus_a9.md)
-  - [NRCan Toodoggone](https://open.canada.ca/data/en/dataset/64d48f52-6552-53c0-a471-796c28da87f9)
+  - [NRCan Toodoggone](datasets/pt/nrcan_toodoggone.md)
   - [Gravimetria terrestre da África Austral](datasets/pt/southern_africa_gravity.md)
 - [Informações legais](legal/README.md) com avisos de terceiros.
 

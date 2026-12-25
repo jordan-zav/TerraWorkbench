@@ -4,17 +4,17 @@
 
 Workflow reports produced by the HTML exporter use English labels. CLI help and default profile titles are also in English. The CLI language option localizes generated labels on maps and magnetograms.
 
-Run versioned surveys in a terminal, server or notebook with the [TerraWorkbench distribution on PyPI](https://pypi.org/project/terraworkbench/1.6.0/). The distribution is **terraworkbench**, and the Python import is **terraworkbench_core**.
+Run versioned surveys in a terminal, server or notebook with the [TerraWorkbench distribution on PyPI](https://pypi.org/project/terraworkbench/1.7.0/). The distribution is **terraworkbench**, and the Python import is **terraworkbench_core**.
 
 ## 1. Install and check the engines
 
-Use a writable working folder and activate an isolated Python environment. This walkthrough uses the TerraWorkbench 1.6.0 wheel. Use Python 3.10 or later for the base package and Python 3.11 or later for inversion and lineaments.
+Use a writable working folder and activate an isolated Python environment. This walkthrough uses the TerraWorkbench 1.7.0 wheel. Use Python 3.10 or later for the base package and Python 3.11 or later for inversion and lineaments.
 
-    python -m pip install terraworkbench==1.6.0
+    python -m pip install terraworkbench==1.7.0
 
 Install the extras used for survey storage, coordinates, GeoTIFF export, inversion and figures.
 
-    python -m pip install "terraworkbench[storage,tables,coordinates,export,inversion,documentation]==1.6.0"
+    python -m pip install "terraworkbench[storage,tables,coordinates,export,inversion,documentation]==1.7.0"
 
 | Extra | Capability |
 | --- | --- |
@@ -28,7 +28,7 @@ Install the extras used for survey storage, coordinates, GeoTIFF export, inversi
 | **all** | All extras except the separately installed **native-export** |
 | **export** | Rasterio and Fiona for portable raster and vector output |
 
-Run **terraworkbench --version** to confirm 1.6.0 and **terraworkbench --help** for commands. Running **terraworkbench** without arguments shows which optional modules were found. **terraworkbench info** returns the API and the operation catalogue as JSON.
+Run **terraworkbench --version** to confirm 1.7.0 and **terraworkbench --help** for commands. Running **terraworkbench** without arguments shows which optional modules were found. **terraworkbench info** returns the API and the operation catalogue as JSON.
 
 ## 2. Import a CSV into a versioned workspace
 
@@ -165,7 +165,7 @@ Check **run.json** for the fit and **data.csv** for observed, predicted and resi
 
 ## 5. Read portable history, replay RGBA and append a day from Python
 
-Run this from the same folder with Core 1.6.0. It reads the GeoTIFF metadata with Rasterio, extracts the original connected recipe, runs **run_survey_job** against the same source versions and checks all four bands for pixel equality. Append the new day after replay. The daily CSV contains all original channels. Here **allow_missing_channels=True** pads the already derived channels with nulls in the new rows. **append_file** validates the existing channel schema and returns the added row count and new versions. Pin a new recipe to use the appended observations.
+Run this from the same folder with Core 1.7.0. It reads the GeoTIFF metadata with Rasterio, extracts the original connected recipe, runs **run_survey_job** against the same source versions and checks all four bands for pixel equality. Append the new day after replay. The daily CSV contains all original channels. Here **allow_missing_channels=True** pads the already derived channels with nulls in the new rows. **append_file** validates the existing channel schema and returns the added row count and new versions. Pin a new recipe to use the appended observations.
 
     import json
     from pathlib import Path
@@ -417,3 +417,5 @@ Jupyter notebooks
 **survey-advice KIND RECIPE.json** returns JSON diagnostics. Kinds are spacing, microlevel, tilt, datum, directions and the three grid checks linked below. Supply arrays in JSON or as NPZ references with --input. For spacing, datum and directions, declare a projected metre crs, xy coordinates and tracks of row indices in flight order. For spacing, provide confirmed clearance or altitude with a local elevation_file, a DTM or DSM model_type and a shared vertical_reference. For datum, provide barometric and radar arrays, a local elevation_file and model provenance. candidate_datum accepts an EPSG CRS. For directions, supply stages, sectors, minimum_overlap and sample_step. gradient_channel and maximum_gradient are optional and go together. For tilt, review_grid is a separate diagnostic from the Tilt angle.
 
 **grid-lines · grid-compare · grid-review** · [Grid checks](../../manuals/en/07_leveling_gridding.md#grid-checks)
+
+[Troubleshooting · A tool reports missing dependencies](troubleshooting.md#a-tool-reports-missing-dependencies)

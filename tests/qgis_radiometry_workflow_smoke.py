@@ -42,8 +42,8 @@ def main():
     from processing.core.Processing import Processing
     from TerraWorkbench.qgis_plugin.provider import TerraWorkbenchProvider
 
-    QSettings.setDefaultFormat(QSettings.IniFormat)
-    QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, str(profile / "settings"))
+    QSettings.setDefaultFormat(QSettings.Format.IniFormat)
+    QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, str(profile / "settings"))
     QgsApplication.setPrefixPath(os.environ["QGIS_PREFIX_PATH"], True)
     app = QgsApplication([], True, str(profile))
     app.initQgis()
@@ -52,7 +52,8 @@ def main():
     locale = "pt_BR" if args.language == "pt" else args.language
     for catalog, directory in (
         (f"qgis_{args.language}", str(Path(os.environ["QGIS_PREFIX_PATH"]) / "i18n")),
-        (f"qtbase_{locale}", QLibraryInfo.location(QLibraryInfo.TranslationsPath)),
+        (f"qtbase_{locale}", (QLibraryInfo.path if hasattr(QLibraryInfo, "path") else QLibraryInfo.location)(
+            getattr(QLibraryInfo, "LibraryPath", QLibraryInfo).TranslationsPath)),
     ):
         translator = QTranslator()
         if translator.load(catalog, directory):

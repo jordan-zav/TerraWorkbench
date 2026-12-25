@@ -54,7 +54,7 @@ See [spectral analysis and scope](../../reference/methods/core_implementation_sc
 
 [spectral](../../../terraworkbench_core/spectral.py), [spectral_analysis](../../../terraworkbench_core/spectral_analysis.py), [radial_filters](../../../terraworkbench_core/radial_filters.py), [filter_recipes](../../../terraworkbench_core/filter_recipes.py), [classic_style](../../../terraworkbench_core/classic_style.py)
 
-## 1.2.0 operating contract
+## Operating contract
 
 The directional_dwt operation uses the wavelets extra (PyWavelets). The recipe records family, decomposition levels, direction in grid axes, strength and mask. Review covers corrected values and the removed signal under the same physical color range. This discrete-wavelet filter differs from MIRAGE Gaussian derivative wavelets. Directional attenuation may remove real geological anomalies; parameter choices and original data require comparison.
 

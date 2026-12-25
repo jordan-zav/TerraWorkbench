@@ -14,6 +14,7 @@ from qgis.PyQt.QtWidgets import QFileDialog, QTreeWidgetItemIterator
 from ..qgis_plugin.inversion_cartography import CAGE_PARTS, scene_palette
 from ..qgis_plugin.inversion_scene_image import colorbars, legend_ticks, point_size_legends
 from ..qgis_plugin.scene_element_style import STYLE_KEY, element_transfer, styled_transfer
+from ..qgis_plugin.scene_levels import LEVEL_KEY, level_parts
 from ..terraworkbench_core.inversion_scene import checkpoint
 from ..terraworkbench_core.scene_export import (
     PORTABLE_VERTEX_BUDGET, VERTICES_PER_PRIMITIVE, PortableLayer, export_portable_scene,
@@ -81,16 +82,23 @@ def _snapshot(scene):
     active = set(scene.canvas.tw_visible_layers)
     labels = _tree_labels(scene.tree)
     layers, omitted = [], []
+    displayed = []
     for key, (entry, _, display) in scene.elements().items():
         layer = scene.box_layers.get(key, display)
+        if layer in active and layer.customProperty(LEVEL_KEY):
+            displayed.extend((key, entry, single, (color, opacity, title))
+                             for single, color, opacity, title in level_parts(layer))
+        elif layer in active:
+            displayed.append((key, entry, layer, None))
+    for key, entry, layer, level in displayed:
         part = layer.customProperty("TerraWorkbench/scenePart")
-        if layer not in active or part in CAGE_PARTS:
+        if part in CAGE_PARTS:
             continue
         if not hasattr(layer, "geometryType"):
             omitted.append(layer.name())
             continue
-        mode = {QgsWkbTypes.PointGeometry: 0, QgsWkbTypes.LineGeometry: 1,
-                QgsWkbTypes.PolygonGeometry: 4}.get(layer.geometryType())
+        mode = {QgsWkbTypes.GeometryType.PointGeometry: 0, QgsWkbTypes.GeometryType.LineGeometry: 1,
+                QgsWkbTypes.GeometryType.PolygonGeometry: 4}.get(layer.geometryType())
         count = layer.featureCount()
         if mode is None or count == 0:
             continue
@@ -104,14 +112,21 @@ def _snapshot(scene):
             fixed = None
         palette = ({int(value): QColor(color).getRgb() for value, color in record.get("map_palette", {}).items()}
                    if part in record.get("context", {}) and not ramp else {})
-        custom_color = style.get("color")
+        custom_color = level[0] if level else style.get("color")
         color = QColor(custom_color or fixed).getRgb() if custom_color or fixed else None
         opacity = layer.customProperty("TerraWorkbench/integratedOpacity")
         if opacity is None and part == "terrain":
             opacity = record.get("terrain_opacity", .45)
         name, category, leaf = labels.get(key, (layer.name(), None, layer.name()))
+        if level:
+            opacity = level[1]
+            name = f"{name} {level[2]}"
         legends = [_legend(state, leaf if record.get("legend_categorical") else label)
                    for state, label in colorbars(record, model, {part}, layers=[layer])]
+        if level:
+            legends = ([] if level[0] else
+                       [_legend(state, label) for state, label in colorbars(record, model, {part}, layers=[layer])
+                        if state is not None and not isinstance(state, str)])
         if color and not legends:
             legends.append({"label": name, "color": QColor(*color).name()})
         metadata = getattr(model, "metadata", {})

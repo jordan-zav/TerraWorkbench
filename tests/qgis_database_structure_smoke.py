@@ -106,10 +106,10 @@ def main():
     window.resize(1680, 1120)
     window.setWindowTitle("QGIS — TerraWorkbench 1.2.0 — BAS")
     d = SurveyWorkspaceDialog(iface=iface)
-    d.setWindowFlags(Qt.Widget)
+    d.setWindowFlags(Qt.WindowType.Widget)
     dock = QDockWidget("TerraWorkbench — BAS", window)
     dock.setWidget(d)
-    window.addDockWidget(Qt.BottomDockWidgetArea, dock)
+    window.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, dock)
     d.fail = errors.append
     d.set_project(workspace)
     window.show()
@@ -223,7 +223,7 @@ def main():
         panel = QGroupBox(dialog.windowTitle(), window)
         panel.setAutoFillBackground(True)
         panel_layout = QVBoxLayout(panel)
-        dialog.setParent(panel, Qt.Widget)
+        dialog.setParent(panel, Qt.WindowType.Widget)
         panel_layout.addWidget(dialog)
         dialog.show()
         panel.adjustSize()
@@ -251,7 +251,7 @@ def main():
             )
         )
         dialog.hide()
-        dialog.setParent(d, Qt.Dialog)
+        dialog.setParent(d, Qt.WindowType.Dialog)
         panel.hide()
         panel.deleteLater()
 
@@ -316,7 +316,7 @@ def main():
                         for i in range(dialog.selected.count()):
                             item = dialog.selected.item(i)
                             if number_text(
-                                float(item.data(Qt.UserRole))
+                                float(item.data(Qt.ItemDataRole.UserRole))
                             ) == number_text(first):
                                 item.setSelected(True)
                     elif operation in ("resample", "kinematics"):
@@ -327,9 +327,9 @@ def main():
                     if language == "es":
                         dialog.accept()
                         assert dialog.request is not None
-                        return QDialog.Accepted
+                        return QDialog.DialogCode.Accepted
                     dialog.reject()
-                    return QDialog.Rejected
+                    return QDialog.DialogCode.Rejected
 
                 with patch.object(DatabaseStructureDialog, "exec", accept):
                     action.trigger()
@@ -444,9 +444,9 @@ def main():
                         dialog.channel.setCurrentIndex(dialog.channel.findData("MagR"))
                         dialog.line.setCurrentIndex(dialog.line.findData(source_line))
                         dialog.accept()
-                        return QDialog.Accepted
+                        return QDialog.DialogCode.Accepted
                     dialog.reject()
-                    return QDialog.Rejected
+                    return QDialog.DialogCode.Rejected
 
                 with patch.object(DatabaseToolDialog, "exec", compact):
                     action.trigger()
@@ -513,9 +513,9 @@ def main():
                 if language == "es":
                     dialog.accept()
                     assert dialog.options.mode == "geosoft"
-                    return QDialog.Accepted
+                    return QDialog.DialogCode.Accepted
                 dialog.reject()
-                return QDialog.Rejected
+                return QDialog.DialogCode.Rejected
 
             action = next(
                 a

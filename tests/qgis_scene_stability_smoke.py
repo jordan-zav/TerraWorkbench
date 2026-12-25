@@ -115,7 +115,7 @@ def exercise(iface, scene, file, wait_for):
         assert project.write()
         scene.dispose()
         wait_for(lambda: not scene.alive)
-        QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
         closed_canvases.append(weakref.ref(canvas))
         del canvas
         assert project.read(str(file))
@@ -138,7 +138,7 @@ def exercise(iface, scene, file, wait_for):
     absolute_state = scene.scene_state(type(project.pathResolver())(), scene.last_camera)
     marker = next(iter(scene.session.markers))
     scene.shutdown()
-    QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
     if os.environ.get("TW_SCENE_SEED_RECOVERY") == "1":
         _atomic_json(marker, {"active": True, "pid": os.getpid(), "scene": absolute_state})
         print(f"RECOVERY_SEEDED pid={os.getpid()} marker={marker}", flush=True)
@@ -149,7 +149,7 @@ def exercise(iface, scene, file, wait_for):
     def accept_recovery():
         dialog = QApplication.activeModalWidget()
         assert isinstance(dialog, QMessageBox)
-        dialog.button(QMessageBox.Yes).click()
+        dialog.button(QMessageBox.StandardButton.Yes).click()
 
     QTimer.singleShot(0, accept_recovery)
     safe = IntegratedScene.restore_project(iface, state)

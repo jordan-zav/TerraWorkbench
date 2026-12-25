@@ -2,11 +2,14 @@
 
 from pathlib import Path
 
-from qgis.PyQt.QtWidgets import QFileDialog, QHBoxLayout, QMenu, QPushButton
+from qgis.PyQt.QtCore import Qt
+from qgis.PyQt.QtWidgets import QApplication, QDialog, QFileDialog, QHBoxLayout, QMenu, QPushButton
 
 from .host_errors import host_error
 from .i18n import text
+from .scene_compare import SceneCompareDialog, compare_title, comparison as render_comparison
 from .scene_dem_dialog import dem_title, obtain_dem
+from .scene_depth import choose_depth, depth_title
 from .scene_flight import choose_flight, flight_title
 from .scene_interpretation import SceneInterpretation, tools
 from .scene_layer_elevation import SceneLayerElevationDialog, elevation_title
@@ -62,8 +65,9 @@ def add_scene_actions(layout, scene):
                                  "Ferramentas de interpretação"))
     export = menu_button(row, text("Export", "Exportar", "Exportar"),
                          text("Export the scene", "Exportar la escena", "Exportar a cena"))
-    preview = action(export, text("Save preview (PNG)…", "Guardar vista previa (PNG)…", "Salvar prévia (PNG)…"),
+    preview = action(export, text("Export image (PNG)…", "Exportar imagen (PNG)…", "Exportar imagem (PNG)…"),
                      lambda: export_preview(scene))
+    comparison = action(export, compare_title(), lambda: export_comparison(scene))
     animation = action(export, text("Export animation…", "Exportar animación…", "Exportar animação…"),
                        scene.view_tools.animate)
     action(export, text("Copy 3D diagnostics", "Copiar diagnóstico 3D", "Copiar diagnóstico 3D"), scene.copy_diagnostics)
@@ -83,6 +87,7 @@ def add_scene_actions(layout, scene):
     stop = action(interpret, text("Finish picking", "Terminar consulta", "Encerrar consulta"),
                   lambda: scene.interpretation.start())
     interpret.addSeparator()
+    action(interpret, depth_title(), lambda: choose_depth(scene))
     action(interpret, flight_title(), lambda: choose_flight(scene))
     action(interpret, terrain_title() + "…", lambda: edit_terrain_cut(scene))
     reverse = action(interpret, text("Reverse terrain cut", "Invertir corte del terreno", "Inverter corte do terreno"),
@@ -92,7 +97,7 @@ def add_scene_actions(layout, scene):
 
     def update_actions():
         populated = bool(scene.entries)
-        for command in (*add.actions()[1:], preview, animation, web, gltf, cloud):
+        for command in (*add.actions()[1:], preview, comparison, animation, web, gltf, cloud):
             command.setEnabled(populated or command in (dem, survey_dem))
 
     add.aboutToShow.connect(update_actions)
@@ -118,11 +123,40 @@ def export_portable(scene, extension, caption):
 def export_preview(scene):
     from ..qgis_plugin.inversion_scene import capture_scene_image
 
-    filename, _ = QFileDialog.getSaveFileName(scene, text("Save preview", "Guardar vista previa", "Salvar prévia"),
+    export_image(scene, "image", {}, lambda path, options: capture_scene_image(scene.canvas, path, **options))
+
+
+def export_comparison(scene):
+    from ..qgis_plugin.inversion_scene_image import save_png
+
+    dialog = SceneCompareDialog(scene)
+    if dialog.exec() == QDialog.DialogCode.Accepted:
+        export_image(scene, "comparison", {"width": 24., "height": 14.}, lambda path, options: save_png(
+            render_comparison(scene, dialog.panels(), **options), path))
+    dialog.deleteLater()
+
+
+def export_image(scene, name, defaults, save):
+    """Ask for the size and the file, and keep the options with the scene."""
+    from .scene_image_dialog import SceneImageDialog, image_arguments
+
+    dialog = SceneImageDialog(scene, defaults | (scene.view_tools.state.get(name) or {}))
+    accepted = dialog.exec() == QDialog.DialogCode.Accepted
+    options = dialog.options()
+    dialog.deleteLater()
+    if not accepted:
+        return
+    filename, _ = QFileDialog.getSaveFileName(scene, text("Export image", "Exportar imagen", "Exportar imagem"),
                                               "", "PNG (*.png)")
-    if filename:
-        try:
-            path = Path(filename)
-            capture_scene_image(scene.canvas, path if path.suffix.lower() == ".png" else path.with_suffix(".png"))
-        except (ValueError, OSError, RuntimeError) as error:
-            scene.render_error(host_error(error))
+    if not filename:
+        return
+    scene.view_tools.state[name] = options
+    path = Path(filename)
+    path = path if path.suffix.lower() == ".png" else path.with_suffix(".png")
+    QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+    try:
+        save(path, image_arguments(options))
+    except (ValueError, OSError, RuntimeError, MemoryError) as error:
+        scene.render_error(host_error(error))
+    finally:
+        QApplication.restoreOverrideCursor()

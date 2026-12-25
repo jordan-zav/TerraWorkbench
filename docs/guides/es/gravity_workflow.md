@@ -334,3 +334,5 @@ El Flujo de trabajo TerraWorkbench nombra los productos **base > filtro > filtro
 ## Ejemplo público con gravedad absoluta
 
 Usa [Gravimetría terrestre de África austral v1](../../datasets/es/southern_africa_gravity.md). La fuente aporta longitud, latitud, altura sobre el nivel del mar y gravedad absoluta. Declara cómo interpretas las coordenadas de origen y reproyecta a un SRC métrico adecuado antes de interpolar. En el recorte documentado de 620 filas se usa EPSG:32735, gravedad normal, aire libre, Bouguer simple y una grilla IDW de 5000 m. El CSV publicado carece de reloj del instrumento, marea y series de base. Aplica las reducciones respaldadas por los metadatos.
+
+[Solución de problemas · La corrección de Bouguer casi no cambia la anomalía](troubleshooting.md#la-corrección-de-bouguer-casi-no-cambia-la-anomalía)

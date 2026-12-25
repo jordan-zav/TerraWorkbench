@@ -62,3 +62,5 @@ Con **Dibujar cortina en el mapa de QGIS** se marcan los vértices de la traza. 
 ![Lámina de Cottonwood con elevación física y ubicación de la traza](../images/cottonwood-3d-section-sheet-es.png)
 
 El muestreo es trilineal donde los centros vecinos activos forman una cuadrícula local regular. En los bordes y en las transiciones entre tamaños de celda se usa el valor de la celda que contiene la muestra. Las direcciones de magnetización conservan los valores de celda. Fuera del volumen activo, el PNG muestra un fondo tramado y el campo **value** queda vacío en el CSV. La exageración vertical se aplica a la presentación. El CSV conserva las elevaciones físicas.
+
+[Solución de problemas · El modelo queda pegado al borde de la malla](troubleshooting.md#el-modelo-queda-pegado-al-borde-de-la-malla)

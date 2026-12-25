@@ -39,9 +39,19 @@ Obtener un ZIP validado con scripts/package_plugin.py y cargarlo con el mecanism
 
 Los adaptadores de GRD, GeoTIFF, FileGDB y capas requieren un runtime nativo compatible. El acceso opcional a una GeoDatabase Geosoft usa su puente de lectura/exportación, no constituye el motor numérico del Core. Una GeoDatabase Geosoft y una Esri FileGDB no son el mismo formato.
 
+### Primer inicio y dependencias
+
+1. Si faltan paquetes requeridos, el gestor de dependencias se abre cuando QGIS carga el complemento. Revisar la lista, aceptar la instalación y esperar el resultado.
+2. Si falta SciPy, solo está disponible el gestor de dependencias, también desde **Ráster → TerraWorkbench → Dependencias…**. El complemento completo se inicia en la misma sesión cuando SciPy queda instalado. Reiniciar QGIS después de instalar los demás paquetes.
+3. La instalación necesita pip en el Python de QGIS. El gestor avisa si falta antes de escribir en el perfil. En ese caso, usar una distribución de QGIS que incluya pip.
+
+### QGIS 3.44 y QGIS 4
+
+El complemento admite QGIS 3.44 a 4.99 y se comprobó en Windows con 3.44.12 y 4.4.1. Cada versión principal tiene sus propios perfiles, por lo que el complemento y sus dependencias se instalan por separado en cada una. En la compilación OSGeo4W probada de QGIS 4.4.1, el paquete PyArrow 25.0.1 de PyPI falló junto a las bibliotecas Arrow 26.0.1 incluidas en QGIS. Las bases de levantamientos funcionaron con PyArrow 26.0.1 de PyPI y de OSGeo4W. El gestor de dependencias solicita PyArrow 26 solo cuando QGIS incluye NumPy 2 o posterior.
+
 ### Instalación desde una copia local en Windows
 
-Ejecuta <code>scripts/install_update_open_qgis.bat --check</code> para comprobar la detección de QGIS. Luego ejecuta <code>scripts/install_update_open_qgis.bat</code> para instalar o actualizar el perfil activo. Añade <code>--no-launch</code> para evitar que se abra QGIS. Configura <code>QGIS_ROOT</code> si la detección elige otra instalación.
+Ejecuta <code>scripts/install_update_open_qgis.bat --check</code> para comprobar la detección de QGIS. Luego ejecuta <code>scripts/install_update_open_qgis.bat</code> para instalar o actualizar el perfil activo de la versión de QGIS detectada (3 o 4). Añade <code>--no-launch</code> para evitar que se abra QGIS. Configura <code>QGIS_ROOT</code> si la detección elige otra instalación.
 
 Para preparar un ZIP desde el código, ejecuta <code>python scripts/package_plugin.py</code> o la alternativa interactiva de Windows <code>scripts/build_dist.bat</code>. El empaquetador valida el código y guarda el ZIP en dist con la versión de metadata.txt. Las pruebas del complemento completo se realizaron en Windows. La [validación de inversión](../../validation/reports/inversion3d_extensions.md) documenta las pruebas de ese componente en Linux mediante CI.
 
@@ -84,7 +94,7 @@ Primero abre el gestor de dependencias de TerraWorkbench y pulsa **Eliminar depe
 
 Alternativa manual: cierra QGIS y elimina únicamente <code>PERFIL_ACTIVO/python/dependencies/TerraWorkbench/PYTHON_MAJOR.MINOR</code>, usando el perfil que informa QGIS, incluida una raíz de perfiles personalizada. Elimina solo las claves bajo <code>TerraWorkbench/</code> de la configuración QSettings de ese perfil: defaultOutputDirectory, keepIntermediate, defaultBand, openInspectorAfterAdd, confirmClearStack, addFinalResultToProject, showScientificTooltips, geosoftLocation, localTestDataDirectory, language, dependencyDialogVersion y surveyWorkspace. Revisa cualquier clave adicional del mismo espacio. Conserva otros perfiles, versiones de Python y complementos. La acción automática rechaza enlaces y uniones; nunca borra al ejecutar unload ni al desactivar el complemento. En Windows, las DLL cargadas pueden impedir el borrado; deja de usar el complemento, reinicia QGIS y aplica la alternativa manual si hace falta.
 
-## Contrato operativo 1.2.0
+## Contrato operativo
 
 El gestor realiza diagnóstico funcional, además de descubrir nombres de paquetes. Instala solo dependencias ausentes y rechaza sustituir binarios del anfitrión. Tras instalar se reinicia QGIS y se repite el diagnóstico; un pip exitoso no demuestra disponibilidad funcional. NumPy, SciPy, Qt y GDAL de QGIS deben seguir siendo compatibles. La ausencia de un motor opcional permite usar las demás herramientas.
 

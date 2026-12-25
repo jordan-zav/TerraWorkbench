@@ -1,0 +1,271 @@
+{
+  "qgis": "3.44.12-Solothurn",
+  "seed": 14251,
+  "license": "CC0-1.0",
+  "generator_sha256": "d15d4b31c8e9ea2032bbc362037e31db477ab948fd935fc8b370263d09593a59",
+  "source_sha256": "2bf7d02cef14a4eb9a0b0bf08ff4aed8290a2c316a1860937d0ba625369e1105",
+  "columns": {
+    "es": [
+      1,
+      3
+    ],
+    "en": [
+      1,
+      3
+    ],
+    "pt": [
+      1,
+      3
+    ]
+  },
+  "dependencies": {
+    "failure": "The optional SimPEG inversion stack is not installed in the Python environment used by QGIS. Use TerraWorkbench's built-in dependency manager to install requirements/inversion.txt, restart QGIS, and run the inversion again. The 2D tools do not require this dependency set.",
+    "validated_modules": [
+      "simpeg",
+      "discretize"
+    ]
+  },
+  "crs": {
+    "source": "EPSG:24878",
+    "target": "EPSG:32718",
+    "wrong_zone": "EPSG:32719",
+    "datum_rms_m": 432.18194309418,
+    "zone_rms_m": 653482.3953269655,
+    "fixed_rms_m": 0.006794197563677407
+  },
+  "stripes": {
+    "cell_m": 25,
+    "azimuth": 0,
+    "across_m": 400,
+    "along_m": 1200,
+    "input_rms": 0.24748737341529164,
+    "output_rms": 0.0018529586393448171,
+    "correction_rms": 0.24741077777253076
+  },
+  "fft": {
+    "padding_percent": [
+      0,
+      25
+    ],
+    "taper_percent": 100,
+    "detrend": [
+      -1,
+      1
+    ],
+    "edge_rms": [
+      0.037730043165280364,
+      0.00019350745912215323
+    ],
+    "ringing_cutoff_m": 175,
+    "ringing_rms": [
+      0.007372402006396474,
+      4.027703146298682e-05
+    ]
+  },
+  "rtp": {
+    "source_inclination": 4,
+    "declination": 0,
+    "max_gain": 100,
+    "targets": [
+      90,
+      0
+    ],
+    "rms": [
+      0.17294033249864912,
+      0.0007036826854315419
+    ]
+  },
+  "tilt": {
+    "cutoff_m": [
+      0,
+      250
+    ],
+    "angle_limit": 70,
+    "feature_mask_minimum": 0.06,
+    "extreme_fraction": [
+      0.7982099267697315,
+      0.03336045565500407
+    ]
+  },
+  "grid": {
+    "parameters": [
+      [
+        4,
+        4,
+        2
+      ],
+      [
+        32,
+        50,
+        0.5
+      ],
+      [
+        4,
+        12,
+        2
+      ]
+    ],
+    "missing_fraction": [
+      0.6862745098039216,
+      0.0,
+      0.0
+    ],
+    "unobserved_peak": [
+      0.8237078189849854,
+      0.43946728110313416,
+      0.8071631193161011
+    ]
+  },
+  "igrf": {
+    "dates": [
+      "2024-06-01",
+      "2020-01-01"
+    ],
+    "height_km": [
+      1.3,
+      0.0
+    ],
+    "rms_nt": [
+      24562.466995797247,
+      299.1573927989328,
+      14.278256955734278,
+      1.168391303367055e-12
+    ],
+    "version": "2.2.0",
+    "model": {
+      "date_utc": "2024-06-01T00:00:00",
+      "coordinate_system": "geodetic",
+      "height_units": "km",
+      "field_units": "nT",
+      "axes": "east,north,up",
+      "coefficient_file": "IGRF14.shc",
+      "coefficient_sha256": "717f6dce821a8f2bfcc6a77f79cc227ba91f61aeb458d5433e8c72450d48f8e0",
+      "epoch_range": [
+        1900.0,
+        2030.0
+      ],
+      "chunk_size": 2048,
+      "scope": "No CRS or vertical-datum transformation; no extrapolation"
+    }
+  },
+  "bouguer": {
+    "density_kg_m3": [
+      2.67,
+      2670
+    ],
+    "max_height_m": 560,
+    "correction_mgal": [
+      0.06270250339782366,
+      62.70250339782366
+    ]
+  },
+  "height": {
+    "undulation_m": -23,
+    "rms_m": [
+      23.0,
+      0.0
+    ]
+  },
+  "crossovers": {
+    "accepted": [
+      0,
+      4
+    ],
+    "residual_rms": [
+      null,
+      9.42055475210265e-16
+    ]
+  },
+  "inversion": {
+    "sigma_mgal": 0.015,
+    "wrms": [
+      6.501302036377818,
+      0.3752199324550465,
+      0.8189172570294198
+    ],
+    "clean_rms_mgal": [
+      0.09535766278451373,
+      0.011361888102332624,
+      0.00971723038555084
+    ],
+    "target_chi": 1.05,
+    "iterations": [
+      1,
+      24,
+      15
+    ]
+  },
+  "mesh": {
+    "padding": [
+      0,
+      3
+    ],
+    "peak_on_eastern_column": [
+      true,
+      false
+    ],
+    "eastern_model_fraction": [
+      0.5987804778052126,
+      0.07510396144830508
+    ],
+    "weighted_rms": [
+      0.6341554639941179,
+      0.7635905677187882
+    ]
+  },
+  "scene": {
+    "thresholds": [
+      0.42351072264496037,
+      0.2420061272256916
+    ],
+    "shown": [
+      0,
+      3
+    ]
+  },
+  "versions": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "matplotlib": "3.10.9",
+    "pandas": "3.0.3",
+    "ppigrf": "2.2.0",
+    "harmonica": "0.7.0",
+    "simpeg": "0.25.2",
+    "discretize": "0.12.0"
+  },
+  "images": {
+    "bouguer.png": "74c499bdd90b96857d3ce707656b06d49bdb861a0b6927853a62da82d6797042",
+    "columns-en-bad.png": "c3e0f02321022dd2430a9dd869689025d1ed236a5e11c82d39bf1d0d66fd2b5c",
+    "columns-en-fixed.png": "b1472e56d69a67180e04e0dc9c1eb2d9706565e4f01ddd6583b6b15efdef68d3",
+    "columns-es-bad.png": "8686df0521b70a43ec301997b0ee17750433a3e2637e708a60eb6b5c9ba88cbc",
+    "columns-es-fixed.png": "6e5aad33368e800d2cf4b4cfd292b2db63f999d72b69d5f626c31f2e7e4b9872",
+    "columns-pt-bad.png": "586693f68feb3d387a0ec8f4021e4cb34927910b612a0d938f6a16023698378c",
+    "columns-pt-fixed.png": "81c8cf0303ba6dc4b0b5f521a4fb310116b0fc0fdbf6f4c6d1a455f0cd7a80c4",
+    "crossovers.png": "c405223a7e79e553f02f6fc49d98ad1b327107a893135d54c2cd23715a45f798",
+    "datum.png": "6e81435f31438a70e63abfb7e51a4028ee061dd775cb9491450e56cd4919f86c",
+    "dependencies-en-bad.png": "7149e2fdd9ed5c8ba221b93e8017051a8f98a3a3a4aa4cb7eb4806ad82f3c40e",
+    "dependencies-en-fixed.png": "6050a1aa86ae50adae86a9160815216233d0f49aa56870f7be1ebb8e6f061d42",
+    "dependencies-es-bad.png": "20ba2f6a7e59666ad379fe5aa9246572353560154f1571184a5a3173249203e0",
+    "dependencies-es-fixed.png": "e512f41b45e6960cf232a8ab32e49f4ab916f6499921ee5a6d82ac9720cf3f5f",
+    "dependencies-pt-bad.png": "8368c7a4633429b800df4a7a15a89b87ba916b2a747757ed3ae9d1f71cbd53e9",
+    "dependencies-pt-fixed.png": "44af91e1d4cab6f110a78d95396bb1e5e8dab6d8a67324bd2006c3cf68fdc800",
+    "fft-ringing.png": "25acaa62487a8531c0f82331cfa84a116834c12ab3874d5f5759ab281413138e",
+    "fft.png": "1d66add53d5ae9825db4c906e0918e4bfee5f90923f66564ca482c91872dceac",
+    "grid.png": "d55d84dc95e3169a03b92dfa41b6679af4d9b1c67391b891975f6f428210963b",
+    "height.png": "65890570ee41d99be2cb5bc64b7b1d498bc19ea37e32c55f2b30258f2e8bd29d",
+    "igrf-double.png": "59b0ae3a0476aa5d77fc5b255209b4a836d93b13d3e05d53db12ab52b94378c7",
+    "igrf-reference.png": "7ffaf917f65e28c89377df23043d09697b6a4aa3435a87ae8ca21cd49107a439",
+    "inversion.png": "ec0d3e0008079a00162da17729124f0d18f4d6f9c5bbcfcd8ff2de1349892819",
+    "mesh.png": "cdacb19f7f4c3d05adad99291a756a5de856351d3b6b486b827a2277624b0d05",
+    "rtp.png": "8dbe2e94472dbcc37b1ca5568ee80c47c14f95892eed443df34005c13e68397f",
+    "scene-en-bad.png": "1d98e2c625734eb8f74aea46d4efae936a7a01eec04bc29f4dc2023e4801a5f3",
+    "scene-en-fixed.png": "295f163689c56f01d5ea10b37b7ce400b9f06968b615ccd7edbe6568acc35f16",
+    "scene-es-bad.png": "516adda520e225ce4be2cfceba00ef41ee7b8498f9cdd369ea571eb8dac05ba8",
+    "scene-es-fixed.png": "5b9af9afec515afe156c48b7527036d078c54383f587a1faecd7ea1e2d2b7629",
+    "scene-pt-bad.png": "20f9b4c707cab260117999ad048002b0e20ea11c56759e4dc93fab69446e795a",
+    "scene-pt-fixed.png": "dca82ee5d883feb60d6a186f3fbbb9383fbba8ee9c403a7b725c7dd7ccbda93b",
+    "stripes.png": "b92d2fbb3e2d922339f097c18d3d7d587cf15e7f9bebf94188dbf697e5b41a9c",
+    "tilt.png": "e77d43d30d1c15c370d95953fcb9288a991e5be432e69ad6418a9dc5f64aaa53",
+    "zone.png": "1ce0847cf205e4d88dca85f74586a154bf7aaabd67200c13f73e082763287718"
+  }
+}

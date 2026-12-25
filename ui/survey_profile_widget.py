@@ -2,7 +2,7 @@
 
 import numpy as np
 from qgis.PyQt.QtCore import QPointF, QRectF, Qt, pyqtSignal
-from qgis.PyQt.QtGui import QColor, QPainter, QPen, QPolygonF, QPalette
+from qgis.PyQt.QtGui import QBrush, QColor, QPainter, QPen, QPolygonF, QPalette
 from qgis.PyQt.QtWidgets import QComboBox, QWidget
 
 from ..qgis_plugin.qgis_compat import qt_enum
@@ -285,7 +285,7 @@ class SurveyProfileWidget(QWidget):
                 box.left() + fraction * box.width(),
                 box.bottom() - fraction * box.height(),
             )
-            painter.setPen(QPen(grid, 1))
+            painter.setPen(QPen(QBrush(grid), 1))
             painter.drawLine(QPointF(px, box.top()), QPointF(px, box.bottom()))
             painter.drawLine(QPointF(box.left(), py), QPointF(box.right(), py))
             painter.setPen(palette.text().color())
@@ -311,7 +311,7 @@ class SurveyProfileWidget(QWidget):
         painter.save()
         painter.setClipRect(box)
         for segment in segments:
-            painter.setPen(QPen(colors[segment["label"]], 1.4))
+            painter.setPen(QPen(QBrush(colors[segment["label"]]), 1.4))
             points = QPolygonF(
                 [
                     QPointF(
@@ -322,13 +322,13 @@ class SurveyProfileWidget(QWidget):
                 ]
             )
             if segment.get("markers") or len(points) == 1:
-                painter.setPen(QPen(colors[segment["label"]], 4, cap=qt_enum(Qt, "PenCapStyle", "RoundCap")))
+                painter.setPen(QPen(QBrush(colors[segment["label"]]), 4, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
                 painter.drawPoints(points)
             else:
                 painter.drawPolyline(points)
         if self.selected_sample is not None:
             x = box.left() + (self.selected_sample - low_x) / (high_x - low_x) * box.width()
-            painter.setPen(QPen(palette.text().color(), 1.25, qt_enum(Qt, "PenStyle", "DashLine")))
+            painter.setPen(QPen(palette.text(), 1.25, Qt.PenStyle.DashLine))
             painter.drawLine(QPointF(x, box.top()), QPointF(x, box.bottom()))
         painter.restore()
         painter.setPen(palette.text().color())

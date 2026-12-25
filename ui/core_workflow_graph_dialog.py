@@ -44,6 +44,7 @@ from qgis.PyQt.QtWidgets import (
     QWidget,
 )
 
+from ..qgis_plugin.qgis_compat import event_point
 from ..qgis_plugin.qgis_compat import qt_enum
 from ..terraworkbench_core import api
 from ..terraworkbench_core import workflow_graph as _wg
@@ -250,7 +251,7 @@ class _GraphView(QGraphicsView):
         if self._wheel_anchor and self._camera_animation.isActive():
             queued_scale = self._camera_end[0]
         target = self._clamp_scale(queued_scale * 1.25 ** (delta / 120))
-        point = event.position().toPoint() if hasattr(event, "position") else event.pos()
+        point = event_point(event)
         self._animate_camera(target, self._center(), wheel_anchor=(self.mapToScene(point), point))
         event.accept()
 
@@ -474,7 +475,7 @@ class _Canvas(_GraphView):
     def mousePressEvent(self, event):
         self.stop_layout()
         self._camera_animation.stop()
-        port = self.itemAt(event.pos())
+        port = self.itemAt(event_point(event))
         if (
             event.button() == qt_enum(Qt, "MouseButton", "LeftButton")
             and isinstance(port, _Port)
@@ -495,7 +496,7 @@ class _Canvas(_GraphView):
         if self.source is None:
             super().mouseMoveEvent(event)
         else:
-            self._preview_at(event.pos())
+            self._preview_at(event_point(event))
 
     def nearest_input(self, source, position, radius=22):
         nearest, limit = None, radius**2
@@ -506,7 +507,7 @@ class _Canvas(_GraphView):
             for name, port in card.inputs.items():
                 if (key, name) in wired:
                     continue
-                offset = position - self.viewportTransform().map(port.scenePos())
+                offset = QPointF(position) - self.viewportTransform().map(port.scenePos())
                 distance = offset.x() ** 2 + offset.y() ** 2
                 if distance <= limit:
                     nearest, limit = port, distance
@@ -536,7 +537,7 @@ class _Canvas(_GraphView):
             self.graph._update_bounds()
             return
         source = self.source
-        port = self.nearest_input(source, event.pos())
+        port = self.nearest_input(source, event_point(event))
         self.cancel_wire()
         if port is not None:
             self.graph.connect_ports(source, port)

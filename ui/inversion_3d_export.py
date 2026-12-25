@@ -14,7 +14,7 @@ from .i18n import text, translate
 
 def add_exports(form, controls):
     status = QLabel()
-    status.setTextFormat(Qt.PlainText)
+    status.setTextFormat(Qt.TextFormat.PlainText)
     status.setWordWrap(True)
     labels = {
         "csv": text("Export blocks (CSV)", "Exportar bloques (CSV)", "Exportar blocos (CSV)"),

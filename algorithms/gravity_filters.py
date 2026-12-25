@@ -66,8 +66,8 @@ class LegacyFilter:
         return self.legacy_id
 
     def flags(self):
-        return (super().flags() | QgsProcessingAlgorithm.FlagHideFromToolbox
-                | QgsProcessingAlgorithm.FlagHideFromModeler | QgsProcessingAlgorithm.FlagDeprecated)
+        return (super().flags() | QgsProcessingAlgorithm.Flag.FlagHideFromToolbox
+                | QgsProcessingAlgorithm.Flag.FlagHideFromModeler | QgsProcessingAlgorithm.Flag.FlagDeprecated)
 
     def tags(self):
         return []

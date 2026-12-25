@@ -103,9 +103,9 @@ def pick(scene, project, xy, *, native=False):
         mode = layer.geometryType()
         features = list(layer.getFeatures())
         points = [geometry_points(feature) for feature in features]
-        if mode == QgsWkbTypes.PolygonGeometry:
+        if mode == QgsWkbTypes.GeometryType.PolygonGeometry:
             result = polygon_hit(points, eye, direction)
-        elif mode == QgsWkbTypes.PointGeometry:
+        elif mode == QgsWkbTypes.GeometryType.PointGeometry:
             result = point_hit(points, project, xy)
         else:
             result = line_hit(points, project, xy)

@@ -115,7 +115,7 @@ class PotentialFieldInversionBase(ProcessingAlgorithmBase):
             QgsProcessingParameterFeatureSource(
                 self.INPUT,
                 self.tr("Observation point layer"),
-                [QgsProcessing.TypeVectorPoint],
+                [QgsProcessing.SourceType.TypeVectorPoint],
             )
         )
         self.addParameter(
@@ -683,7 +683,7 @@ class JointGravityMagneticInversionAlgorithm(ProcessingAlgorithmBase):
                 QgsProcessingParameterFeatureSource(
                     input_name,
                     self.tr("Gravity observation points" if prefix == "GRAVITY" else "Magnetic observation points"),
-                    [QgsProcessing.TypeVectorPoint],
+                    [QgsProcessing.SourceType.TypeVectorPoint],
                 )
             )
             self.addParameter(

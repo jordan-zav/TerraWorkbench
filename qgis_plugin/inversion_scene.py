@@ -5,6 +5,7 @@ import json
 
 import numpy as np
 
+from .qgis_compat import FIELD_TYPE_DOUBLE
 from ..terraworkbench_core.inversion_scene import checkpoint
 from .inversion_cartography import CONTEXT_LINES, scene_palette
 from ..terraworkbench_core.inversion_viewer import ColorState, default_color_limits, format_display
@@ -14,6 +15,7 @@ def build_display_record(model, key, kind, levels, path, *, context=(), terrain=
                          vertical_axis="elevation", exaggeration=1., pivot=None, section_z=None,
                          controls, cancel=None):
     from ..terraworkbench_core.inversion_scene import build_scene
+    from ..terraworkbench_core.scene_levels import default_levels
     from .inversion_cartography import cage_label_lines
 
     sampling = {name: value for name, value in controls.items() if name != "voxel_size"}
@@ -25,7 +27,9 @@ def build_display_record(model, key, kind, levels, path, *, context=(), terrain=
     record.update(section_z=section_z, controls=controls, display_thresholds=list(levels),
                   export_surfaces=scene["surfaces"])
     if kind != "surfaces":
-        record["selection_threshold"] = levels[0]
+        record["selection_threshold"] = min(levels)
+    if kind in ("blocks", "voxels") and len(set(levels)) > 1:
+        record["levels"] = {kind: default_levels(levels)}
     return record
 
 
@@ -317,9 +321,9 @@ def set_scene_layer_opacity(layer, opacity):
         layer.setOpacity(opacity)
         return
     symbol_type = {
-        QgsWkbTypes.LineGeometry: QgsLine3DSymbol,
-        QgsWkbTypes.PointGeometry: QgsPoint3DSymbol,
-        QgsWkbTypes.PolygonGeometry: QgsPolygon3DSymbol,
+        QgsWkbTypes.GeometryType.LineGeometry: QgsLine3DSymbol,
+        QgsWkbTypes.GeometryType.PointGeometry: QgsPoint3DSymbol,
+        QgsWkbTypes.GeometryType.PolygonGeometry: QgsPolygon3DSymbol,
     }[layer.geometryType()]
     for symbol in symbols:
         if symbol is None:
@@ -341,6 +345,7 @@ def set_scene_layer_opacity(layer, opacity):
 
 
 def load_scene(record, model, group, *, opacity=.92, voxel_size=10., layer_names=None):
+    """Load the display layers; group None keeps them out of the project."""
     from qgis.core import (
         Qgis, QgsProject, QgsVectorLayer, QgsSingleSymbolRenderer, QgsMarkerSymbol,
         QgsLineSymbol, QgsFillSymbol, QgsGraduatedSymbolRenderer, QgsRendererRange,
@@ -442,8 +447,9 @@ def load_scene(record, model, group, *, opacity=.92, voxel_size=10., layer_names
         restyle_scene_layer(layer, scene_color_state(record, model))
         if name == "terrain":
             set_terrain_opacity(layer, record.get("terrain_opacity", .45))
-        QgsProject.instance().addMapLayer(layer, False)
-        group.addLayer(layer)
+        if group is not None:
+            QgsProject.instance().addMapLayer(layer, False)
+            group.addLayer(layer)
         layer.saveNamedStyle(record["path"]+f".{name}.qml")
         layers.append(layer)
     return layers
@@ -565,19 +571,19 @@ def open_canvas(iface, model, layers, record, name, *, legend_factory=None, zoom
     return canvas
 
 
-DEFAULT_SCENE_LIGHT = (26.565051, 19.685, 1.)
+DEFAULT_SCENE_LIGHT = (315., 45., 1.)
 
 
 def set_scene_light(settings, light):
-    """Convert the incoming light from map azimuth/elevation to Qt3D axes."""
+    """Convert the incoming light from map azimuth/elevation to scene axes (Z up)."""
     from qgis._3d import QgsDirectionalLightSettings
     from qgis.core import QgsVector3D
 
     azimuth, elevation = np.deg2rad(light[:2])
     horizontal = np.cos(elevation)
     key = QgsDirectionalLightSettings()
-    key.setDirection(QgsVector3D(-float(np.sin(azimuth) * horizontal), -float(np.sin(elevation)),
-                                float(np.cos(azimuth) * horizontal)))
+    key.setDirection(QgsVector3D(-float(np.sin(azimuth) * horizontal), -float(np.cos(azimuth) * horizontal),
+                                 -float(np.sin(elevation))))
     key.setIntensity(light[2])
     fill = QgsDirectionalLightSettings()
     fill.setDirection(QgsVector3D(.7, .2, -.4))
@@ -656,14 +662,13 @@ def retire_scene_layers(canvas, layers):
 def section_layer(model, record, name):
     """Create a reusable PolygonZ layer for a plane or curtain."""
     from qgis.core import QgsVectorLayer, QgsField, QgsCoordinateReferenceSystem
-    from qgis.PyQt.QtCore import QVariant
     from qgis._3d import QgsPolygon3DSymbol, QgsPhongMaterialSettings, QgsRuleBased3DRenderer
     from qgis.core import Qgis
     from qgis.PyQt.QtGui import QColor
     layer = QgsVectorLayer("PolygonZ", name, "memory")
     layer.setCrs(QgsCoordinateReferenceSystem(model.crs))
     provider = layer.dataProvider()
-    provider.addAttributes([QgsField("value", QVariant.Double)])
+    provider.addAttributes([QgsField("value", FIELD_TYPE_DOUBLE)])
     layer.updateFields()
     low,high,colors = scene_ramp(record,model,section=True)
     root = QgsRuleBased3DRenderer.Rule(None)
@@ -740,9 +745,9 @@ def clipped_scene_layer(source, layer, cuts):
     from ..terraworkbench_core.inversion_sections import clip_face
 
     part = source.customProperty("TerraWorkbench/scenePart")
-    polygon = part == "isosurfaces"
+    polygon = part in ("isosurfaces", "blocks")
     if layer is None:
-        geometry_type = {"isosurfaces": "PolygonZ", "voxels": "PointZ", "vectors": "LineStringZ"}[part]
+        geometry_type = {"isosurfaces": "PolygonZ", "blocks": "PolygonZ", "voxels": "PointZ", "vectors": "LineStringZ"}[part]
         layer = QgsVectorLayer(geometry_type, source.name(), "memory")
         layer.setCrs(source.crs())
         layer.setCustomProperty("TerraWorkbench/scenePart", part)
@@ -799,12 +804,13 @@ def moving_section_layer(model, record, axis, coordinate):
     return layer
 
 
-def capture_scene_image(canvas, path, *, title=None, size=None, view=None):
-    """Export the visible scene with the active QGIS camera and transfer functions."""
+def capture_scene_image(canvas, path, *, title=None, size=None, view=None, **image_options):
+    """Export the visible scene with the active QGIS camera, lights and materials."""
     from .inversion_scene_image import export_scene_image
 
     args, options = scene_image_parameters(canvas, view)
-    return export_scene_image(path, *args, size=size, title=title, **options)
+    return export_scene_image(path, *args, size=size, title=title, settings=canvas.mapSettings(),
+                              **options, **image_options)
 
 
 def scene_image_parameters(canvas, view=None):

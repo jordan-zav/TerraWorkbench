@@ -68,3 +68,5 @@ Set the flight-line azimuth, run [decorrugation](../../manuals/en/10_magnetometr
 ## Matched filter (shallow / deep layer)
 
 Run the [matched filter](../../manuals/en/10_magnetometry.md#matched-filter-shallow--deep-layer) on the magnetic grid, check the fitted depths and compare the shallow and deep outputs.
+
+[Troubleshooting · RTP produces bands at low inclination](troubleshooting.md#rtp-produces-bands-at-low-inclination)

@@ -10,6 +10,10 @@ if __package__:
 
 def classFactory(iface):
     """Create the QGIS plugin instance."""
+    from .qgis_plugin.bootstrap import DependencyBootstrapPlugin, startup_ready
+
+    if not startup_ready():
+        return DependencyBootstrapPlugin(iface)
     from .qgis_plugin.plugin import TerraWorkbenchPlugin
 
     return TerraWorkbenchPlugin(iface)

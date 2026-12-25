@@ -64,6 +64,8 @@ Abra **Ver em 3D**, escolha uma representação e confirme **Ver em 3D** para ab
 
 ![Cena 3D nativa do QGIS com o modelo de densidade de Carson Sink](../images/carson-visual-pt-06-scene.png)
 
-Percorra os guias de [inversão magnética vetorial em Kemess](search_iii_kemess.md) e [gravidade e inversão de densidade em Carson Sink](carson_sink_gravity.md). Para execução em lote, consulte [Python e CLI](headless_python_cli.md).
+Percorra os guias de [inversão escalar e vetorial em Lightning Creek](mvi_lightning_creek.md), [inversão magnética vetorial em Kemess](search_iii_kemess.md) e [gravidade e inversão de densidade em Carson Sink](carson_sink_gravity.md). Para execução em lote, consulte [Python e CLI](headless_python_cli.md).
 
 [← Índice de fluxos](README.md) · [Manual](../../manuals/pt/README.md)
+
+[Solução de problemas · A inversão ajusta pouco ou demais](troubleshooting.md#a-inversão-ajusta-pouco-ou-demais)

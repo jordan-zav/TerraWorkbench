@@ -86,3 +86,5 @@ Los formularios Calcular, Partir líneas, Unir líneas y Estadísticas por líne
 [← Índice de flujos](README.md) · [Manual](../../manuals/es/README.md)
 
 Los roles muestran las declaraciones del asistente de importación; tienen prioridad la geometría activa y el canal de línea elegido en la hoja. También puedes declarar los roles magnético, IGRF y diurna en el asistente. Sin declaraciones solo se muestran los roles de navegación que resuelve el mapa; las otras celdas quedan vacías. Puedes declarar Latitud y Longitud para las coordenadas geográficas de origen aunque la geometría X/Y activa sea proyectada. La fecha de importación aparece en hora local del equipo; el JSON conserva UTC.
+
+[Solución de problemas · La importación muestra una sola columna](troubleshooting.md#la-importación-muestra-una-sola-columna)

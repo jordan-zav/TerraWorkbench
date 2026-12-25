@@ -4,17 +4,17 @@
 
 Los informes de flujo de trabajo HTML usan rótulos en inglés. La ayuda de la CLI y los títulos predeterminados de perfiles también están en inglés. La opción de idioma de la CLI localiza los rótulos generados en mapas y magnetogramas.
 
-Ejecuta flujos versionados en terminal, servidor o cuaderno con la [distribución TerraWorkbench en PyPI](https://pypi.org/project/terraworkbench/1.6.0/). El paquete se instala como **terraworkbench** y se importa como **terraworkbench_core**.
+Ejecuta flujos versionados en terminal, servidor o cuaderno con la [distribución TerraWorkbench en PyPI](https://pypi.org/project/terraworkbench/1.7.0/). El paquete se instala como **terraworkbench** y se importa como **terraworkbench_core**.
 
 ## 1. Instalar y comprobar los motores
 
-Use una carpeta de trabajo con permiso de escritura y active un entorno Python aislado. Este recorrido usa la rueda de TerraWorkbench 1.6.0. El paquete base requiere Python 3.10 o posterior. La inversión y los lineamientos requieren Python 3.11 o posterior.
+Use una carpeta de trabajo con permiso de escritura y active un entorno Python aislado. Este recorrido usa la rueda de TerraWorkbench 1.7.0. El paquete base requiere Python 3.10 o posterior. La inversión y los lineamientos requieren Python 3.11 o posterior.
 
-    python -m pip install terraworkbench==1.6.0
+    python -m pip install terraworkbench==1.7.0
 
 Instale los extras para el almacén de levantamientos, las coordenadas, la exportación GeoTIFF, la inversión y las figuras.
 
-    python -m pip install "terraworkbench[storage,tables,coordinates,export,inversion,documentation]==1.6.0"
+    python -m pip install "terraworkbench[storage,tables,coordinates,export,inversion,documentation]==1.7.0"
 
 | Extra | Capacidad |
 | --- | --- |
@@ -28,7 +28,7 @@ Instale los extras para el almacén de levantamientos, las coordenadas, la expor
 | **all** | Todos los extras salvo **native-export**, de instalación separada |
 | **export** | Rasterio y Fiona para exportar rásteres y vectores portables |
 
-Ejecute **terraworkbench --version** para confirmar la versión 1.6.0 y **terraworkbench --help** para consultar los comandos. **terraworkbench** sin argumentos muestra los módulos opcionales detectados. **terraworkbench info** devuelve la API y el catálogo de operaciones en JSON.
+Ejecute **terraworkbench --version** para confirmar la versión 1.7.0 y **terraworkbench --help** para consultar los comandos. **terraworkbench** sin argumentos muestra los módulos opcionales detectados. **terraworkbench info** devuelve la API y el catálogo de operaciones en JSON.
 
 ## 2. Importar un CSV a una carpeta de trabajo versionada
 
@@ -165,7 +165,7 @@ Consulta el ajuste en **run.json** y los valores observados, predichos y residuo
 
 ## 5. Leer el historial portable, repetir RGBA y anexar un día desde Python
 
-Ejecuta el bloque en la misma carpeta con Core 1.6.0. Lee los metadatos del GeoTIFF con Rasterio, recupera la receta conectada, ejecuta **run_survey_job** con las mismas versiones y comprueba la igualdad de píxeles en las cuatro bandas. Anexa el nuevo día después de repetir la receta. El CSV diario incluye todos los canales originales. Aquí **allow_missing_channels=True** deja nulos los canales derivados en las nuevas filas. **append_file** valida el esquema existente y devuelve el conteo de filas añadidas y las nuevas versiones. Guarda otra receta con las versiones nuevas para usar las observaciones anexadas.
+Ejecuta el bloque en la misma carpeta con Core 1.7.0. Lee los metadatos del GeoTIFF con Rasterio, recupera la receta conectada, ejecuta **run_survey_job** con las mismas versiones y comprueba la igualdad de píxeles en las cuatro bandas. Anexa el nuevo día después de repetir la receta. El CSV diario incluye todos los canales originales. Aquí **allow_missing_channels=True** deja nulos los canales derivados en las nuevas filas. **append_file** valida el esquema existente y devuelve el conteo de filas añadidas y las nuevas versiones. Guarda otra receta con las versiones nuevas para usar las observaciones anexadas.
 
     import json
     from pathlib import Path
@@ -417,3 +417,5 @@ Cuadernos Jupyter
 El comando **survey-advice TIPO RECETA.json** devuelve diagnósticos en JSON. Los tipos son spacing, microlevel, tilt, datum, directions y las tres pruebas de grilla enlazadas abajo. Los arreglos pueden venir del JSON o de un NPZ con la opción --input. Para spacing, datum y directions, declarar el SRC proyectado en metros, las coordenadas xy y las listas tracks de índices en orden de vuelo. Para spacing se admite clearance confirmada o altitude con elevation_file local, model_type DTM o DSM y vertical_reference común. Para datum se requieren barometric y radar, elevation_file local y la procedencia del modelo. candidate_datum admite un CRS EPSG. Para directions, declarar stages, sectors, minimum_overlap y sample_step. gradient_channel y maximum_gradient son opcionales y se indican juntos. Para tilt, la salida review_grid es independiente del Ángulo Tilt.
 
 **grid-lines · grid-compare · grid-review** · [Pruebas de la grilla](../../manuals/es/07_nivelacion_gridding.md#pruebas-de-la-grilla)
+
+[Solución de problemas · La herramienta avisa que faltan dependencias](troubleshooting.md#la-herramienta-avisa-que-faltan-dependencias)

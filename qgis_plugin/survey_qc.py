@@ -114,7 +114,7 @@ def qc_map(store, database, plan, step, record, project=None, *, publish=True,
     options = QgsVectorFileWriter.SaveVectorOptions()
     options.driverName, options.layerName = "GPKG", "samples"
     written = QgsVectorFileWriter.writeAsVectorFormatV3(layer, str(destination), QgsCoordinateTransformContext(), options)
-    if written[0] != QgsVectorFileWriter.NoError:
+    if written[0] != QgsVectorFileWriter.WriterError.NoError:
         raise OSError(str(written))
     layer = QgsVectorLayer(str(destination) + "|layername=samples", layer.name(), "ogr")
     categories = []

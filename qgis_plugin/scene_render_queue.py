@@ -71,7 +71,7 @@ class SceneRenderQueue(QObject):
             self.before(key)
             operation()
         except (OSError, RuntimeError, ValueError, TypeError, KeyError, AttributeError) as error:
-            QgsMessageLog.logMessage(f"{key}: {error}", "TerraWorkbench 3D", Qgis.Warning)
+            QgsMessageLog.logMessage(f"{key}: {error}", "TerraWorkbench 3D", Qgis.MessageLevel.Warning)
             self.report(str(error))
         finally:
             self.applying = False

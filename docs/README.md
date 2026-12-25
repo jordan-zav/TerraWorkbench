@@ -15,6 +15,7 @@ Standalone Desktop installation (local build, without QGIS): [English](../deskto
 | Airborne magnetics / Magnetometría aérea / Magnetometria aérea | [Search Phase III / Kemess](guides/en/search_iii_kemess.md) | [Search Phase III / Kemess](guides/es/search_iii_kemess.md) | [Search Phase III / Kemess](guides/pt/search_iii_kemess.md) |
 | Low-latitude airborne magnetics | [Bolivian Altiplano](guides/en/altiplano_low_latitude.md) | [Altiplano boliviano](guides/es/altiplano_low_latitude.md) | [Altiplano boliviano](guides/pt/altiplano_low_latitude.md) |
 | Ground gravity and 3D inversion / Gravimetría terrestre e inversión 3D / Gravimetria terrestre e inversão 3D | [Carson Sink CG-5 / USGS 3DEP](guides/en/carson_sink_gravity.md) | [Carson Sink CG-5 / USGS 3DEP](guides/es/carson_sink_gravity.md) | [Carson Sink CG-5 / USGS 3DEP](guides/pt/carson_sink_gravity.md) |
+| Scalar and vector magnetic inversion / Inversión magnética escalar y vectorial / Inversão magnética escalar e vetorial | [Lightning Creek](guides/en/mvi_lightning_creek.md) | [Lightning Creek](guides/es/mvi_lightning_creek.md) | [Lightning Creek](guides/pt/mvi_lightning_creek.md) |
 | Airborne gamma-ray spectrometry and RGBA ternary / Espectrometría gamma aérea y ternario RGBA / Espectrometria gama aérea e ternário RGBA | [NRCan Hydraulic / GSI Tellus A9](guides/en/hydraulic_radiometry.md) | [NRCan Hydraulic / GSI Tellus A9](guides/es/hydraulic_radiometry.md) | [NRCan Hydraulic / GSI Tellus A9](guides/pt/hydraulic_radiometry.md) |
 | Python and CLI without QGIS / Python y CLI sin QGIS / Python e CLI sem QGIS | [Headless workflows](guides/en/headless_python_cli.md) | [Flujos sin QGIS](guides/es/headless_python_cli.md) | [Fluxos sem QGIS](guides/pt/headless_python_cli.md) |
 | Editable 2D GRAV–MAG profiles / Perfiles editables / Perfis editáveis | [Forward modelling](guides/en/potential_forward.md) | [Modelado directo](guides/es/potential_forward.md) | [Modelagem direta](guides/pt/potential_forward.md) |
@@ -40,9 +41,10 @@ Documentation is separated by purpose:
   - [Search Phase III / Kemess](datasets/en/search_phase_iii.md)
   - [NOAA NCEI 0530-004 (Bolivian Altiplano)](datasets/en/noaa_bolivian_altiplano.md)
   - [Carson Sink CG-5 / USGS 3DEP](datasets/en/usgs_carson_sink.md)
+  - [Lightning Creek](datasets/en/lightning_creek.md)
   - [NRCan Hydraulic](datasets/en/nrcan_hydraulic.md)
   - [GSI Tellus A9](datasets/en/gsi_tellus_a9.md)
-  - [NRCan Toodoggone](https://open.canada.ca/data/en/dataset/64d48f52-6552-53c0-a471-796c28da87f9)
+  - [NRCan Toodoggone](datasets/en/nrcan_toodoggone.md)
   - [Southern Africa ground gravity](datasets/en/southern_africa_gravity.md)
 - [Legal](legal/README.md): third-party notices.
 

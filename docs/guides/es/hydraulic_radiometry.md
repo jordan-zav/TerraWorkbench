@@ -151,3 +151,5 @@ En el mismo trabajo, agrega **Nivelar con controles aceptados** para cada elemen
 El archivo A9 tiene **251 233** muestras en **EPSG:2157**. Usa las concentraciones publicadas **C_POT_DLU**, **C_THO_DLU** y **C_URA_DLU** para evaluar la interpolación con independencia de la corrección instrumental. IDW en los centros oficiales de **50 m** obtiene **r = 0,9903 / 0,9924 / 0,9979** para K / eTh / eU. La figura muestra ambos ternarios sobre el mismo soporte con cotas físicas derivadas del P2–P98 de las grillas oficiales. En **Imagen ternaria — K/eTh/eU**, indica **0,585–2,018 %**, **2,558–10,733 ppm** y **0,328–1,472 ppm** en orden K, eTh, eU para aproximar ese realce. [Descarga, cortes de altura y licencia de Tellus A9](../../datasets/es/gsi_tellus_a9.md)
 
 ![Ternarios Tellus de las grillas oficiales y del IDW de concentraciones finales](../images/tellus-ternary-comparison.png)
+
+[Solución de problemas · La grilla queda llena de vacíos o demasiado suave](troubleshooting.md#la-grilla-queda-llena-de-vacíos-o-demasiado-suave)

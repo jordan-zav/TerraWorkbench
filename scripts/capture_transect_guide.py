@@ -106,7 +106,7 @@ def qgis(args):
     host.canvas.setDestinationCrs(crs)
     QgsProject.instance().setCrs(crs)
     viewer = InversionViewerDock(host)
-    host.window.addDockWidget(Qt.RightDockWidgetArea, viewer)
+    host.window.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, viewer)
     host.window.resize(1420, 950)
     host.window.show()
     # The QGIS viewer writes rendered sections beside A. Keep the fixture immutable.

@@ -105,3 +105,5 @@ As camadas recebem renderizadores nativos 2D e 3D com Z absoluto. Vínculos acei
 ![Diagnóstico público MAG por continuação](../assets/potential_structure/MAG-worms-3d.png)
 
 As figuras derivam de [Bushveld](https://github.com/fatiando-data/bushveld-gravity), Santiago R. Soler e Leonardo Uieda, CC BY 4.0, originais NOAA/ETOPO1 em domínio público; e da [magnetometria britânica](https://github.com/fatiando-data/britain-magnetic), Fatiando a Terra, CC BY 4.0, contendo materiais do British Geological Survey © UKRI 2021 sob Open Government Licence. A compilação britânica converte explicitamente o datum para WGS84. Aqui foram acrescentados recorte, projeção, interpolação linear, continuação e conexão conservadora. São exemplos de processamento sem profundidade geológica verificada independentemente.
+
+[Solução de problemas · A FFT produz uma borda falsa e oscilações](troubleshooting.md#a-fft-produz-uma-borda-falsa-e-oscilações)

@@ -2,6 +2,7 @@
 
 import numpy as np
 from qgis.core import QgsCoordinateReferenceSystem
+from ..qgis_plugin.qgis_compat import event_point
 from .profile_ticks import profile_ticks
 from qgis.PyQt.QtCore import QPointF, QRectF, Qt, pyqtSignal
 from qgis.PyQt.QtGui import QColor, QPainter, QPen, QPolygonF
@@ -114,11 +115,11 @@ class ComparisonDiagnostics(QTabWidget):
         columns = [dict(review_rows(review)) for review in reviews]
         headings = list(dict.fromkeys(heading for column in columns for heading in column))
         self.table = QTableWidget(len(headings), 3, self)
-        self.table.setEditTriggers(QTableWidget.NoEditTriggers)
-        self.table.setSelectionMode(QTableWidget.NoSelection)
+        self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        self.table.setSelectionMode(QTableWidget.SelectionMode.NoSelection)
         self.table.verticalHeader().hide()
         self.table.setHorizontalHeaderLabels([translate("Diagnostics"), translate("Current result"), translate("Comparison result")])
-        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         for row, heading in enumerate(headings):
             for col, value in enumerate([heading, *[column.get(heading, "—") for column in columns]]):
                 item = QTableWidgetItem(value)
@@ -156,7 +157,7 @@ class ConvergencePlot(QWidget):
 
     def paintEvent(self, event):
         painter = QPainter(self)
-        painter.setRenderHint(QPainter.Antialiasing)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         metrics = (("phi_d", translate("Data misfit (φd)"), "#2166ac"),
                    ("phi_m", translate("Regularization (φm)"), "#b2182b"))
         for index, (key, label, color) in enumerate(metrics):
@@ -175,11 +176,11 @@ class ConvergencePlot(QWidget):
             painter.drawText(76, int(rect.top()) - 5, label)
             painter.drawRect(rect)
             for value, pos in ((y_low, rect.bottom()), (y_high, rect.top())):
-                painter.drawText(QRectF(0, pos - 8, 72, 16), Qt.AlignRight, format_display(value))
-            painter.drawText(rect.adjusted(0, rect.height() + 4, 0, 22), Qt.AlignLeft, str(x_low))
+                painter.drawText(QRectF(0, pos - 8, 72, 16), Qt.AlignmentFlag.AlignRight, format_display(value))
+            painter.drawText(rect.adjusted(0, rect.height() + 4, 0, 22), Qt.AlignmentFlag.AlignLeft, str(x_low))
             if x_high != x_low:
-                painter.drawText(rect.adjusted(0, rect.height() + 4, 0, 22), Qt.AlignRight, str(x_high))
-            painter.drawText(rect.adjusted(0, rect.height() + 4, 0, 22), Qt.AlignHCenter, translate("Iteration"))
+                painter.drawText(rect.adjusted(0, rect.height() + 4, 0, 22), Qt.AlignmentFlag.AlignRight, str(x_high))
+            painter.drawText(rect.adjusted(0, rect.height() + 4, 0, 22), Qt.AlignmentFlag.AlignHCenter, translate("Iteration"))
             points = QPolygonF([
                 QPointF(rect.left() + (a - x_low) / max(x_high - x_low, 1) * rect.width(),
                         rect.bottom() - (b - y_low) / (y_high - y_low) * rect.height())
@@ -212,7 +213,7 @@ class ColorBar(QWidget):
             self.state = ColorState.from_shader(layer.customProperty("TerraWorkbench/property", ""),
                 (renderer.classificationMin(), renderer.classificationMax()),
                 [(i.value, i.color.name()) for i in self.items],
-                discrete=renderer.shader().rasterShaderFunction().colorRampType() == QgsColorRampShader.Discrete,
+                discrete=renderer.shader().rasterShaderFunction().colorRampType() == QgsColorRampShader.Type.Discrete,
                 logarithmic=bool(layer.customProperty("TerraWorkbench/logScale", False)), opacity=renderer.opacity())
         self.update()
 
@@ -241,7 +242,7 @@ class ColorBar(QWidget):
         for value, color in zip(positions, colors):
             gradient.setColorAt((value-low)/(high-low), color)
         painter.setPen(self.palette().text().color())
-        painter.drawText(QRectF(margin, 0, width, 18), Qt.AlignRight, self.units)
+        painter.drawText(QRectF(margin, 0, width, 18), Qt.AlignmentFlag.AlignRight, self.units)
         painter.fillRect(QRectF(margin, 20, width, 10), gradient)
         from ..qgis_plugin.inversion_scene_image import layout_legend_ticks
 
@@ -252,13 +253,13 @@ class ColorBar(QWidget):
         ):
             rect = QRectF(left, 35, text_width, 18)
             painter.drawLine(QPointF(x, 30), QPointF(x, 34))
-            painter.drawText(rect, Qt.AlignCenter, label)
+            painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, label)
             self.tick_rects.append(rect)
 
 
 def plain_label(value):
     label = QLabel(value)
-    label.setTextFormat(Qt.PlainText)
+    label.setTextFormat(Qt.TextFormat.PlainText)
     label.setWordWrap(True)
     return label
 
@@ -296,11 +297,11 @@ class SectionAxis(QWidget):
                 y = (1 - fraction) * self.height()
                 painter.drawLine(self.width() - 5, int(y), self.width(), int(y))
                 painter.drawText(QRectF(18, max(0., min(y-10, self.height()-20)), self.width() - 26, 20),
-                                 Qt.AlignVCenter | Qt.AlignRight, label)
+                                 Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignRight, label)
             painter.translate(12, self.height() / 2)
             painter.rotate(-90)
             painter.drawText(QRectF(-self.height() / 2, -12, self.height(), 18),
-                             Qt.AlignCenter, translate("Elevation (m)"))
+                             Qt.AlignmentFlag.AlignCenter, translate("Elevation (m)"))
         else:
             low = extent.xMinimum() - self.origin
             span = extent.width()
@@ -309,8 +310,8 @@ class SectionAxis(QWidget):
                 x = fraction * self.width()
                 painter.drawLine(int(x), 0, int(x), 5)
                 left = max(0., min(x-38, self.width()-76))
-                painter.drawText(QRectF(left, 7, 76, 18), Qt.AlignCenter, label)
-            painter.drawText(QRectF(0, 27, self.width(), 18), Qt.AlignCenter, translate("Distance (m)"))
+                painter.drawText(QRectF(left, 7, 76, 18), Qt.AlignmentFlag.AlignCenter, label)
+            painter.drawText(QRectF(0, 27, self.width(), 18), Qt.AlignmentFlag.AlignCenter, translate("Distance (m)"))
 
 
 class HistogramPlot(QWidget):
@@ -344,14 +345,14 @@ class HistogramPlot(QWidget):
     def mousePressEvent(self, event):
         if self.statistics is None or self.limits is None:
             return
-        self.dragging = int(np.argmin([abs(event.x()-self.position(v)) for v in self.limits]))
+        self.dragging = int(np.argmin([abs(event_point(event).x()-self.position(v)) for v in self.limits]))
         self.mouseMoveEvent(event)
 
     def mouseMoveEvent(self, event):
         if self.dragging is None:
             return
         edges = self.statistics["edges"]
-        fraction = np.clip((event.x()-12)/max(self.width()-24, 1), 0, 1)
+        fraction = np.clip((event_point(event).x()-12)/max(self.width()-24, 1), 0, 1)
         logarithmic = np.all(edges > 0) and np.allclose(np.diff(np.log(edges)), np.diff(np.log(edges))[0])
         value = (np.exp(np.log(edges[0])+fraction*np.log(edges[-1]/edges[0])) if logarithmic else
                  edges[0]+fraction*(edges[-1]-edges[0]))
@@ -367,12 +368,12 @@ class HistogramPlot(QWidget):
     def paintEvent(self, event):
         if self.statistics is None:
             p = QPainter(self)
-            p.drawText(self.rect(),Qt.AlignCenter,translate("NoData"))
+            p.drawText(self.rect(),Qt.AlignmentFlag.AlignCenter,translate("NoData"))
             return
         p = QPainter(self)
         rect = QRectF(12, 24, self.width()-24, self.height()-50)
         counts = self.statistics["counts"]
-        p.setPen(Qt.NoPen)
+        p.setPen(Qt.PenStyle.NoPen)
         p.setBrush(QColor("#3687a5"))
         for i, count in enumerate(counts):
             height = rect.height()*count/max(float(counts.max()), 1.)
@@ -381,8 +382,8 @@ class HistogramPlot(QWidget):
         p.setPen(self.palette().text().color())
         p.drawText(QRectF(12, 0, self.width()-24, 22), translate("Histogram (cell count)"))
         low, high = self.statistics["edges"][[0,-1]]
-        p.drawText(QRectF(12, self.height()-22, self.width()-24, 20), Qt.AlignLeft, format_display(low))
-        p.drawText(QRectF(12, self.height()-22, self.width()-24, 20), Qt.AlignRight, format_display(high))
+        p.drawText(QRectF(12, self.height()-22, self.width()-24, 20), Qt.AlignmentFlag.AlignLeft, format_display(low))
+        p.drawText(QRectF(12, self.height()-22, self.width()-24, 20), Qt.AlignmentFlag.AlignRight, format_display(high))
         if self.limits:
             p.setPen(QPen(QColor("#c34c1b"), 2))
             for value in self.limits:
@@ -429,18 +430,18 @@ class FitPlots(QWidget):
         from ..terraworkbench_core.inversion_viewer import ColorState
         from qgis.PyQt.QtGui import QLinearGradient
         p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.fillRect(self.rect(), self.palette().base())
         ink = self.palette().text().color()
         d = self.data
         w, h = self.width(), self.height()
 
-        def text(rect, value, alignment=Qt.AlignCenter):
+        def text(rect, value, alignment=Qt.AlignmentFlag.AlignCenter):
             p.setPen(ink)
             p.drawText(rect, alignment, value)
 
         def axes(rect, xlim, ylim, xlabel, ylabel, *, km=False):
-            p.setBrush(Qt.NoBrush)
+            p.setBrush(Qt.BrushStyle.NoBrush)
             p.setPen(ink)
             p.drawRect(rect)
             for limits, horizontal in ((xlim, True), (ylim, False)):
@@ -454,7 +455,7 @@ class FitPlots(QWidget):
                     else:
                         y = rect.bottom()-fraction*rect.height()
                         p.drawLine(QPointF(rect.left()-4, y), QPointF(rect.left(), y))
-                        text(QRectF(rect.left()-62, y-9, 55, 18), label, Qt.AlignRight)
+                        text(QRectF(rect.left()-62, y-9, 55, 18), label, Qt.AlignmentFlag.AlignRight)
             text(QRectF(rect.left()-5, rect.bottom()+24, rect.width()+10, 20), xlabel)
             p.save()
             p.translate(rect.left()-65, rect.center().y())
@@ -479,7 +480,7 @@ class FitPlots(QWidget):
             axes(rect, (lowxy[0], highxy[0]), (lowxy[1], highxy[1]), "X (km)", "Y (km)", km=True)
             state = ColorState("", d["residual_limits"] if key == "residual" else d["limits"],
                                "diverging" if key == "residual" else "sequential")
-            p.setPen(Qt.NoPen)
+            p.setPen(Qt.PenStyle.NoPen)
             for point, rgba in zip(xy, state.rgba(d[key])):
                 p.setBrush(QColor(*map(int, rgba)))
                 p.drawEllipse(QPointF(rect.left()+(point[0]-lowxy[0])*scale, rect.bottom()-(point[1]-lowxy[1])*scale), 2.8, 2.8)
@@ -488,8 +489,8 @@ class FitPlots(QWidget):
             for pos, color in zip(np.linspace(0, 1, len(state.colors)), state.colors):
                 gradient.setColorAt(float(pos), QColor(color))
             p.fillRect(bar, gradient)
-            text(QRectF(bar.left(), bar.bottom()+2, bar.width(), 20), format_display(state.limits[0]), Qt.AlignLeft)
-            text(QRectF(bar.left(), bar.bottom()+2, bar.width(), 20), format_display(state.limits[1]), Qt.AlignRight)
+            text(QRectF(bar.left(), bar.bottom()+2, bar.width(), 20), format_display(state.limits[0]), Qt.AlignmentFlag.AlignLeft)
+            text(QRectF(bar.left(), bar.bottom()+2, bar.width(), 20), format_display(state.limits[1]), Qt.AlignmentFlag.AlignRight)
             text(QRectF(bar.left(), bar.bottom()+20, bar.width(), 18), self.unit)
         text(QRectF(20, h*.32+127, w-40, 22), self.crs_caption)
         top = max(h*.55, h*.32+215)
@@ -506,14 +507,14 @@ class FitPlots(QWidget):
             expected = len(normalized)*np.diff(edges)[0]*np.exp(-xref*xref/2)/np.sqrt(2*np.pi)
             ymax = max(float(counts.max()), float(expected.max()), 1.)*1.12
             axes(histogram, (-bound, bound), (0., ymax), translate("Normalized residual"), translate("Count"))
-            p.setPen(Qt.NoPen)
+            p.setPen(Qt.PenStyle.NoPen)
             p.setBrush(QColor("#3687a5"))
             for i, count in enumerate(counts):
                 bh = histogram.height()*count/ymax
                 p.drawRect(QRectF(histogram.left()+i*histogram.width()/len(counts), histogram.bottom()-bh, histogram.width()/len(counts), bh))
             p.setPen(QPen(QColor("#bf3f35"), 2))
             p.drawPolyline(QPolygonF([QPointF(histogram.left()+(x+bound)/(2*bound)*histogram.width(), histogram.bottom()-y/ymax*histogram.height()) for x, y in zip(xref, expected)]))
-            p.setPen(QPen(ink, 1, Qt.DashLine))
+            p.setPen(QPen(ink, 1, Qt.PenStyle.DashLine))
             p.drawLine(int(histogram.center().x()), int(histogram.top()), int(histogram.center().x()), int(histogram.bottom()))
             stats = (f"μ = {format_display(d['normalized_mean'])} · σ = {format_display(d['normalized_std'])} · "
                      f"χ²/N = {format_display(d['chi2_per_sample'])} · N(0,1)")
@@ -524,9 +525,9 @@ class FitPlots(QWidget):
         text(QRectF(w*.5+30, top-52, w*.5-40, 22), translate("Observed vs predicted"))
         r2 = "—" if d["r2"] is None else format_display(d["r2"])
         text(QRectF(w*.5+30, top-30, w*.5-40, 22), f"RMS = {format_display(d['rms'])} {self.unit} · R² = {r2}")
-        p.setPen(QPen(QColor("#bf3f35"), 1.5, Qt.DashLine))
+        p.setPen(QPen(QColor("#bf3f35"), 1.5, Qt.PenStyle.DashLine))
         p.drawLine(rect.bottomLeft(), rect.topRight())
-        text(QRectF(rect.left()+5, rect.top()+4, rect.width()-10, 20), translate("1:1 reference"), Qt.AlignLeft)
+        text(QRectF(rect.left()+5, rect.top()+4, rect.width()-10, 20), translate("1:1 reference"), Qt.AlignmentFlag.AlignLeft)
         p.setPen(QColor("#2166ac"))
         for observed, predicted in zip(d["observed"], d["predicted"]):
             p.drawEllipse(QPointF(rect.left()+(observed-lo)/(hi-lo)*rect.width(), rect.bottom()-(predicted-lo)/(hi-lo)*rect.height()), 2.2, 2.2)
@@ -582,7 +583,7 @@ class InversionReviewDialog(QDialog):
                 charts.append(convergence)
             for chart in charts:
                 buffer = QBuffer()
-                buffer.open(QIODevice.WriteOnly)
+                buffer.open(QIODevice.OpenModeFlag.WriteOnly)
                 chart.grab().save(buffer, "PNG")
                 encoded = base64.b64encode(bytes(buffer.data())).decode("ascii")
                 images.append('<img alt="'+escape(translate("Data fit"))+'" src="data:image/png;base64,'+encoded+'">')

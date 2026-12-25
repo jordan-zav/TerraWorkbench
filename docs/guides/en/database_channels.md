@@ -86,3 +86,5 @@ Calculate, Split lines, Join lines and Line statistics forms group fields and he
 [← Workflow index](README.md) · [Manual](../../manuals/en/README.md)
 
 Roles show the declarations made in the import wizard, with active geometry and the line channel selected in the sheet taking precedence. Magnetic, IGRF and diurnal roles can also be declared in the wizard. Without declarations, only the navigation roles actually resolved by the map are shown; other cells remain blank. Latitude and Longitude can be declared for geographic source coordinates, even when active X/Y geometry is projected. The import date is displayed in the computer’s local time; JSON retains UTC.
+
+[Troubleshooting · The import shows a single column](troubleshooting.md#the-import-shows-a-single-column)

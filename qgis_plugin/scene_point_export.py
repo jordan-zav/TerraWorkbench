@@ -42,8 +42,8 @@ def point_sources(scene):
             continue
         flight = record.get("import_kind") == "flight" and part == "context_0"
         if not hasattr(layer, "geometryType") or not (
-            layer.geometryType() == QgsWkbTypes.PointGeometry and part in record.get("context", {})
-            or flight and layer.geometryType() == QgsWkbTypes.LineGeometry
+            layer.geometryType() == QgsWkbTypes.GeometryType.PointGeometry and part in record.get("context", {})
+            or flight and layer.geometryType() == QgsWkbTypes.GeometryType.LineGeometry
         ):
             continue
         pivot = float(layer.customProperty("TerraWorkbench/zPivot", record["pivot"]))

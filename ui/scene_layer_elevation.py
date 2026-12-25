@@ -57,9 +57,9 @@ class SceneLayerElevationDialog(QDialog):
         self.message = QLabel()
         self.message.setWordWrap(True)
         self.form.addRow(self.message)
-        self.buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        self.buttons.button(QDialogButtonBox.Ok).setText(text("Apply", "Aplicar", "Aplicar"))
-        self.buttons.button(QDialogButtonBox.Cancel).setText(text("Cancel", "Cancelar", "Cancelar"))
+        self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        self.buttons.button(QDialogButtonBox.StandardButton.Ok).setText(text("Apply", "Aplicar", "Aplicar"))
+        self.buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(text("Cancel", "Cancelar", "Cancelar"))
         self.form.addRow(self.buttons)
         self.buttons.accepted.connect(self.submit)
         self.buttons.rejected.connect(self.reject)
@@ -73,7 +73,7 @@ class SceneLayerElevationDialog(QDialog):
 
     def load_layer(self):
         layer = self.project_layer()
-        self.buttons.button(QDialogButtonBox.Ok).setEnabled(layer is not None)
+        self.buttons.button(QDialogButtonBox.StandardButton.Ok).setEnabled(layer is not None)
         self.mode.clear()
         if isinstance(layer, QgsVectorLayer):
             for key, label in (

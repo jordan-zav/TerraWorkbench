@@ -105,3 +105,5 @@ Las capas reciben renderizadores nativos 2D y 3D con Z absoluta. Los vínculos a
 ![Diagnóstico público MAG por continuación](../assets/potential_structure/MAG-worms-3d.png)
 
 Las figuras derivan de [Bushveld](https://github.com/fatiando-data/bushveld-gravity), Santiago R. Soler y Leonardo Uieda, CC BY 4.0, originales NOAA/ETOPO1 de dominio público; y de [magnetometría británica](https://github.com/fatiando-data/britain-magnetic), Fatiando a Terra, CC BY 4.0, con materiales del British Geological Survey © UKRI 2021 bajo Open Government Licence. La compilación británica convierte explícitamente su datum a WGS84. Aquí se añadieron recorte, proyección, interpolación lineal, continuación y conexión conservadora. Son ejemplos de procesamiento sin profundidad geológica verificada independientemente.
+
+[Solución de problemas · La FFT produce un borde falso y rizado](troubleshooting.md#la-fft-produce-un-borde-falso-y-rizado)

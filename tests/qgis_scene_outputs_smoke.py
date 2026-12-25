@@ -72,7 +72,7 @@ def main():
         def offer():
             box = dialog.findChild(QMessageBox)
             grab(box, f"grid-offer-{locale}")
-            next(button for button in box.buttons() if box.buttonRole(button) == QMessageBox.RejectRole).click()
+            next(button for button in box.buttons() if box.buttonRole(button) == QMessageBox.ButtonRole.RejectRole).click()
 
         dialog.show()
         QTimer.singleShot(0, offer)

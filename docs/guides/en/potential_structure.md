@@ -105,3 +105,5 @@ The layers receive native 2D and absolute-Z 3D renderers. Accepted links are gre
 ![Public MAG continuation diagnostic](../assets/potential_structure/MAG-worms-3d.png)
 
 Derived illustrations use [Bushveld gravity](https://github.com/fatiando-data/bushveld-gravity) by Santiago R. Soler and Leonardo Uieda, CC BY 4.0, original NOAA/ETOPO1 public-domain data; and [Britain magnetic data](https://github.com/fatiando-data/britain-magnetic), Fatiando a Terra, CC BY 4.0, containing British Geological Survey materials © UKRI 2021 under the Open Government Licence. The Britain compilation explicitly converts the datum to WGS84. These figures add cropping, projection, linear interpolation, continuation and conservative linking. They are processing examples and have no independently verified geological source depths.
+
+[Troubleshooting · The FFT produces a false edge and ringing](troubleshooting.md#the-fft-produces-a-false-edge-and-ringing)

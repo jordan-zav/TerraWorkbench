@@ -212,3 +212,5 @@ Cada GRD se abre en **Importar > Archivo de grilla de levantamiento**. Se coteja
 [Ver el Ángulo Tilt recalculado sobre ambas grillas con el mismo filtro](../images/kemess-tilt-publicada-es.png) · [Geoscience BC](../../datasets/es/search_phase_iii.md#source-citation-and-use)
 
 Fuente de los datos: Geoscience BC. CGG Canada Services Ltd. (2018). *Search Project Phase III: MIDAS High Resolution Magnetic and Radiometric Survey, project 701503*. Geoscience BC Report 2018-02, 72 pp.
+
+[Solución de problemas · El campo residual queda desplazado al retirar IGRF](troubleshooting.md#el-campo-residual-queda-desplazado-al-retirar-igrf)

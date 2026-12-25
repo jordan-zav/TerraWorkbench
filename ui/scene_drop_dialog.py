@@ -216,7 +216,7 @@ class SourceForm(QWidget):
                 grid = QTableWidget(len(table.columns), 2)
                 grid.setHorizontalHeaderLabels([text("File column", "Columna del archivo", "Coluna do arquivo"),
                                                 text("Field", "Campo", "Campo")])
-                grid.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+                grid.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
                 grid.verticalHeader().hide()
                 roles = dict.fromkeys((*DRILL_TABLES[table.role], *table.mapping))
                 if table.role == "intervals":
@@ -226,7 +226,7 @@ class SourceForm(QWidget):
                 combos = {}
                 for row, column in enumerate(table.columns):
                     item = QTableWidgetItem(column)
-                    item.setFlags(item.flags() & ~Qt.ItemIsEditable)
+                    item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
                     grid.setItem(row, 0, item)
                     combos[column] = _combo(fields, by_column.get(column))
                     grid.setCellWidget(row, 1, combos[column])
@@ -445,7 +445,7 @@ class SceneImportDialog(QDialog):
                 for index, (path, table) in enumerate(zip(detection.paths, detection.tables)):
                     child = QTreeWidgetItem(node, [path.name, _labels()[table.role], ""])
                     child.setToolTip(0, str(path))
-                    child.setData(0, Qt.UserRole, index)
+                    child.setData(0, Qt.ItemDataRole.UserRole, index)
                 node.setExpanded(True)
             form = SourceForm(detection, project.crs(), scene)
             self.forms.append(form)
@@ -466,9 +466,9 @@ class SceneImportDialog(QDialog):
         self.tree.setCurrentItem(self.tree.topLevelItem(0))
         header = self.tree.header()
         header.setStretchLastSection(False)
-        header.setSectionResizeMode(0, QHeaderView.Stretch)
-        header.setSectionResizeMode(1, QHeaderView.ResizeToContents)
-        header.setSectionResizeMode(2, QHeaderView.ResizeToContents)
+        header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        header.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
         footer = QFormLayout()
         self.ve = CompactDoubleSpinBox()
         self.ve.setRange(.1, 20.)
@@ -490,10 +490,10 @@ class SceneImportDialog(QDialog):
         self.message = QLabel()
         self.message.setWordWrap(True)
         layout.addWidget(self.message)
-        buttons = QDialogButtonBox(QDialogButtonBox.Cancel)
-        buttons.button(QDialogButtonBox.Cancel).setText(text("Cancel", "Cancelar", "Cancelar"))
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(text("Cancel", "Cancelar", "Cancelar"))
         self.import_button = buttons.addButton(text("Import all", "Importar todo", "Importar tudo"),
-                                               QDialogButtonBox.AcceptRole)
+                                               QDialogButtonBox.ButtonRole.AcceptRole)
         buttons.rejected.connect(self.reject)
         self.import_button.setDefault(True)
         self.import_button.clicked.connect(self.submit)
@@ -506,7 +506,7 @@ class SceneImportDialog(QDialog):
         index = self.tree.indexOfTopLevelItem(parent or node)
         self.stack.setCurrentIndex(index)
         if parent is not None:
-            self.forms[index].drill_tabs.setCurrentIndex(node.data(0, Qt.UserRole))
+            self.forms[index].drill_tabs.setCurrentIndex(node.data(0, Qt.ItemDataRole.UserRole))
 
     def submit(self):
         self.plans, self.drills = [], []
@@ -540,7 +540,7 @@ class SceneImportDialog(QDialog):
                  "{n:,} células · ≤{t:,} triângulos · ~{m:.0f} MiB"
                  ).format(n=d.cells, t=5 * d.cells, m=160 * d.cells / 2**20)
             if d.cells else f"{d.path.stat().st_size / 2**20:.1f} MiB")
-                      for d in large)) != QMessageBox.Yes:
+                      for d in large)) != QMessageBox.StandardButton.Yes:
             return
         self.accept()
 
@@ -649,7 +649,7 @@ def import_paths(iface, paths, scene=None):
     dialog = SceneImportDialog(iface, paths, scene)
     window.tw_scene_import = dialog
     try:
-        if dialog.exec() != QDialog.Accepted:
+        if dialog.exec() != QDialog.DialogCode.Accepted:
             return
         for detection in dialog.drills:
             open_drillholes(iface, detection, window)
@@ -752,7 +752,7 @@ def scene_drop_event(iface, scene, event):
     if not paths:
         return False
     event.acceptProposedAction()
-    if event.type() == QEvent.Drop:
+    if event.type() == QEvent.Type.Drop:
         QTimer.singleShot(0, lambda: import_paths(iface, paths, scene) if scene.alive else None)
     return True
 

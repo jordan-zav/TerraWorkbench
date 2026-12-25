@@ -84,7 +84,7 @@ class RadiometricSurveyCorrectionAlgorithm(ProcessingAlgorithmBase):
         del config
         self.addParameter(QgsProcessingParameterFeatureSource(
             self.INPUT, self.tr("Radiometric survey point layer"),
-            [QgsProcessing.TypeVectorPoint],
+            [QgsProcessing.SourceType.TypeVectorPoint],
         ))
         for name, label in (
             (self.K_FIELD, "Raw K-window count-rate field"),
@@ -93,17 +93,17 @@ class RadiometricSurveyCorrectionAlgorithm(ProcessingAlgorithmBase):
         ):
             self.addParameter(QgsProcessingParameterField(
                 name, self.tr(label), parentLayerParameterName=self.INPUT,
-                type=QgsProcessingParameterField.Numeric,
+                type=QgsProcessingParameterField.DataType.Numeric,
             ))
         self.addParameter(QgsProcessingParameterField(
             self.HEIGHT_FIELD, self.tr("Terrain-clearance field (m, optional)"),
             parentLayerParameterName=self.INPUT,
-            type=QgsProcessingParameterField.Numeric, optional=True,
+            type=QgsProcessingParameterField.DataType.Numeric, optional=True,
         ))
         self.addParameter(QgsProcessingParameterField(
             self.TOTAL_FIELD, self.tr("Total-count field for dead-time correction (optional if dead time is zero)"),
             parentLayerParameterName=self.INPUT,
-            type=QgsProcessingParameterField.Numeric, optional=True,
+            type=QgsProcessingParameterField.DataType.Numeric, optional=True,
         ))
         self.addParameter(QgsProcessingParameterNumber(
             self.DEAD_TIME, self.tr("Detector dead time (seconds)"),
@@ -242,7 +242,7 @@ class RadiometricSurveyCorrectionAlgorithm(ProcessingAlgorithmBase):
             if feature.hasGeometry():
                 output_feature.setGeometry(feature.geometry())
             output_feature.setAttributes(feature.attributes() + values + [valid])
-            sink.addFeature(output_feature, QgsFeatureSink.FastInsert)
+            sink.addFeature(output_feature, QgsFeatureSink.Flag.FastInsert)
             corrected_count += int(valid)
             invalid_count += int(not valid)
             feedback.setProgress(100.0 * (index + 1) / total)

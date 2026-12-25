@@ -42,7 +42,7 @@ def main():
     dotnet_ready = [True]
     installed = [False, False]
     messages, progress = [], []
-    answer = [QMessageBox.No]
+    answer = [QMessageBox.StandardButton.No]
     reenter = [None]
     real_exec = QMessageBox.exec
     real_find_spec = module.importlib.util.find_spec
@@ -66,7 +66,7 @@ def main():
             reenter[0]()
         box.show()
         app.processEvents()
-        if box.standardButtons() == (QMessageBox.Yes | QMessageBox.No) and "345 MiB" in box.text():
+        if box.standardButtons() == (QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No) and "345 MiB" in box.text():
             assert "BSD-2-Clause" in box.informativeText()
             assert "https://geosoftgxdev.atlassian.net/" in box.informativeText()
             assert box.checkBox() is not None
@@ -74,7 +74,7 @@ def main():
             capture = evidence / f"confirmation-{locale}.png"
             if not capture.exists():
                 assert box.grab().save(str(capture))
-        selected = box.button(answer[0]) or box.button(QMessageBox.Cancel)
+        selected = box.button(answer[0]) or box.button(QMessageBox.StandardButton.Cancel)
         assert selected is not None, box.text()
         QTimer.singleShot(0, selected.click)
         return real_exec(box)
@@ -155,8 +155,8 @@ def main():
                     watchdog.setSingleShot(True)
                     watchdog.timeout.connect(lambda d=dialog: QDialog.reject(d))
                     watchdog.start(2000)
-                    QTimer.singleShot(0, lambda d=dialog: QTest.mouseClick(d.close_button, Qt.LeftButton))
-                    assert dialog.exec() == QDialog.Rejected
+                    QTimer.singleShot(0, lambda d=dialog: QTest.mouseClick(d.close_button, Qt.MouseButton.LeftButton))
+                    assert dialog.exec() == QDialog.DialogCode.Rejected
                     assert watchdog.isActive(), "Close timed out"
                     watchdog.stop()
                     assert closed == [True] and not dialog.isVisible()
@@ -175,7 +175,7 @@ def main():
             installed[:] = [True, False]
             manager = module.DependencyDialog()
             with patch.object(module, "prepare_gdb_support", return_value=False) as shared:
-                QTest.mouseClick(manager.gdb_button, Qt.LeftButton)
+                QTest.mouseClick(manager.gdb_button, Qt.MouseButton.LeftButton)
                 shared.assert_called_once_with(manager)
             manager.close()
             manager.deleteLater()
@@ -200,7 +200,7 @@ def main():
                 reenter[0] = None
 
                 # One consent, package/runtime progress, then the actual import choices.
-                answer[0] = QMessageBox.Yes
+                answer[0] = QMessageBox.StandardButton.Yes
                 installed[:] = [False, False]
                 before = len(messages)
                 dock.import_geosoft_gdb("synthetic.gdb")
@@ -209,14 +209,14 @@ def main():
                 assert "345 MiB" in messages[-2] and "345 MiB" not in messages[-1]
                 results.append("one_consent_installs_both_and_resumes_import")
 
-                answer[0] = QMessageBox.Cancel
+                answer[0] = QMessageBox.StandardButton.Cancel
                 QSettings().remove("TerraWorkbench/gxConversionNoticeHidden")
                 before = len(messages)
                 assert dock._geosoft_runtime() is None
                 assert len(messages) == before + 1
                 assert "While app is running" in messages[-1]
                 results.append("cancelled_factual_notice_stops_ready_import")
-                answer[0] = QMessageBox.Yes
+                answer[0] = QMessageBox.StandardButton.Yes
 
                 dotnet_ready[0] = False
                 before = len(messages)
@@ -248,7 +248,7 @@ def main():
 
                 # Hidden Seequent notice never implies consent to a new download.
                 installed[:] = [False, False]
-                answer[0] = QMessageBox.No
+                answer[0] = QMessageBox.StandardButton.No
                 before = len(messages)
                 assert module.prepare_gdb_support(dock) is False
                 assert len(messages) == before + 1

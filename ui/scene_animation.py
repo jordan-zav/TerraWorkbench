@@ -55,7 +55,7 @@ class AnimationExport(QObject):
         self.index = 0
         self.progress = QProgressDialog(text("Rendering animation", "Generando fotogramas", "Renderizando animação"),
                                         text("Cancel", "Cancelar", "Cancelar"), 0, len(frames), scene)
-        self.progress.setWindowModality(Qt.WindowModal)
+        self.progress.setWindowModality(Qt.WindowModality.WindowModal)
         self.progress.setAutoClose(False)
         self.progress.setAutoReset(False)
         self.progress.setValue(0)

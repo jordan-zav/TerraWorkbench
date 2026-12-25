@@ -87,6 +87,8 @@ Se conservan cabeceras históricas; los alias y los archivos auxiliares de colum
 
 ![Corte horizontal de la amplitud sintética MVI a 625 m bajo el techo de la malla, en QGIS.](../assets/shared/release120-mvi-map.png)
 
+Ejemplo con datos públicos: [inversión escalar y vectorial en Lightning Creek](../../guides/es/mvi_lightning_creek.md).
+
 ---
 
 [Índice](README.md) · [Anterior](15_inversion_potencial.md) · [Siguiente](17_resolucion_incertidumbre.md)

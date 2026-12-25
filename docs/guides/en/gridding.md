@@ -58,3 +58,5 @@ In **Connected survey job**, add a **Grid** step and bind the line and numeric t
 Follow the full [radiometry workflow](radiometry_workflow.md) or [repeat the recipes from the terminal](headless_python_cli.md).
 
 [← Workflow index](README.md) · [Manual](../../manuals/en/README.md)
+
+[Troubleshooting · The grid has many gaps or looks too smooth](troubleshooting.md#the-grid-has-many-gaps-or-looks-too-smooth)

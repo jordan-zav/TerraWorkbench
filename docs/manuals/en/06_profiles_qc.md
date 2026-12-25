@@ -76,7 +76,7 @@ See [standalone acquisition](../../guides/technical/standalone_acquisition.md), 
 
 [channel_filters](../../../terraworkbench_core/channel_filters.py), [profile_distance](../../../terraworkbench_core/profile_distance.py), [profile_preparation](../../../terraworkbench_core/profile_preparation.py), [preprocessing](../../../terraworkbench_core/preprocessing.py), [survey_corrections](../../../terraworkbench_core/survey_corrections.py), [survey_correction_pipeline](../../../terraworkbench_core/survey_correction_pipeline.py), [magnetic_compensation](../../../terraworkbench_core/magnetic_compensation.py)
 
-## 1.2.0 operating contract
+## Operating contract
 
 A Connected survey job includes Flight QC after clock normalization and track segmentation. Its inputs identify original time, line, sensor, geometry and declared height channels. Every threshold and unit requires review before execution. The resulting QC layer provides a bit-combination legend, flag sources, missing-geometry counts and selection. The per-line/per-sensor summary, flagged rows, thresholds and source versions remain part of the review record. A missing flag is not evidence that an unconfigured check passed. Correcting a profile creates a versioned output, never an in-place table edit.
 

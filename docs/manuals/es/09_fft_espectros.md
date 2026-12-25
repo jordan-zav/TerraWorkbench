@@ -54,7 +54,7 @@ Ver [análisis espectral y alcance](../../reference/methods/core_implementation_
 
 [spectral](../../../terraworkbench_core/spectral.py), [spectral_analysis](../../../terraworkbench_core/spectral_analysis.py), [radial_filters](../../../terraworkbench_core/radial_filters.py), [filter_recipes](../../../terraworkbench_core/filter_recipes.py), [classic_style](../../../terraworkbench_core/classic_style.py)
 
-## Contrato operativo 1.2.0
+## Contrato operativo
 
 La operación directional_dwt usa el extra wavelets (PyWavelets). Se registran familia, niveles, dirección en ejes de grilla, fuerza y máscara. Se inspeccionan resultado y señal retirada con el mismo rango físico de colores. Este filtro discreto difiere de las wavelets gaussianas derivativas de MIRAGE. La atenuación direccional puede retirar anomalías geológicas reales; se comparan parámetros y originales.
 

@@ -32,6 +32,8 @@ from ..terraworkbench_core.inversion_viewer import ColorState, load_inversion_re
 from ..qgis_plugin.scene_render_queue import MAX_LAYERS, MAX_TRIANGLES, SAFE_LAYERS, SAFE_TRIANGLES, SceneRenderQueue
 from ..qgis_plugin.scene_texture import NativeDrapeTextures
 from ..qgis_plugin.scene_session import SceneSession
+from ..qgis_plugin.scene_levels import LEVEL_PARTS
+from ..qgis_plugin.scene_tubes import set_tube_settings
 from ..qgis_plugin.scene_element_style import STYLE_KEY, set_element_style
 from .host_errors import host_error
 from .i18n import inversion_property_label, inversion_scene_part_label, text, translate
@@ -57,10 +59,10 @@ class SceneAsset(QWidget):
         layout = QVBoxLayout(self)
         route = str(self.source)
         label = QLabel(route.replace("\\", "\\\u200b").replace("/", "/\u200b"))
-        label.setTextFormat(Qt.PlainText)
+        label.setTextFormat(Qt.TextFormat.PlainText)
         label.setWordWrap(True)
         label.setToolTip(route)
-        label.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Minimum)
+        label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Minimum)
         layout.addWidget(label)
         from .scene_drop_dialog import vertical_labels
 
@@ -118,6 +120,7 @@ class IntegratedScene(QDockWidget):
         self.frame, self.frame_bounds = {}, None
         self.frame_transform = None
         self.old_frames = []
+        self.tube_layers, self.level_layers = {}, {}
         self.box_layers = {}
         self.alive, self.tool = True, None
         self.restoring = False
@@ -148,8 +151,8 @@ class IntegratedScene(QDockWidget):
         row_height = self.tree.fontMetrics().height() + 4
         header_height = self.tree.header().sizeHint().height()
         self.tree.setMinimumHeight(header_height + 7 * row_height + 2 * self.tree.frameWidth())
-        self.tree.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.tree.setTextElideMode(Qt.ElideRight)
+        self.tree.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.tree.setTextElideMode(Qt.TextElideMode.ElideRight)
         self.tree.itemChanged.connect(self.toggle_item)
         self.tree.itemSelectionChanged.connect(self.select_entry)
         tree_layout.addWidget(self.tree, 1)
@@ -159,7 +162,7 @@ class IntegratedScene(QDockWidget):
         tree_layout.addWidget(self.empty)
         row = QHBoxLayout()
         self.opacity_label = QLabel(translate("Opacity (%)"))
-        self.opacity_slider = QSlider(Qt.Horizontal)
+        self.opacity_slider = QSlider(Qt.Orientation.Horizontal)
         self.opacity_slider.setAccessibleName(translate("Opacity (%)"))
         self.opacity_slider.setToolTip(text("Selected element opacity", "Opacidad del elemento seleccionado",
                                             "Opacidade do elemento selecionado"))
@@ -199,26 +202,26 @@ class IntegratedScene(QDockWidget):
         add_scene_actions(layout, self)
         self.status = QLabel()
         self.status.setWordWrap(True)
-        self.status.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Minimum)
+        self.status.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Minimum)
         layout.addWidget(self.status)
         self.vertical_status = QLabel()
         self.vertical_status.setWordWrap(True)
-        self.vertical_status.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Minimum)
+        self.vertical_status.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Minimum)
         self.vertical_status.hide()
         layout.addWidget(self.vertical_status)
         self.stack = QStackedWidget()
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
-        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         scroll.setWidget(self.stack)
-        scroll.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Ignored)
+        scroll.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Ignored)
         scroll.setMinimumHeight(145)
         layout.insertWidget(1, scroll, 1)
         self.setFocusProxy(self.tree)
         self.setWidget(content)
-        parent.addDockWidget(Qt.RightDockWidgetArea, self)
+        parent.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self)
         self.show()
-        parent.resizeDocks([self], [470], Qt.Horizontal)
+        parent.resizeDocks([self], [470], Qt.Orientation.Horizontal)
         for target in (self, self.empty, self.tree, self.tree.viewport(), canvas):
             if hasattr(target, "setAcceptDrops"):
                 target.setAcceptDrops(True)
@@ -268,7 +271,7 @@ class IntegratedScene(QDockWidget):
             "Double the display limits? This can increase GPU memory use and make QGIS unstable.",
             "¿Duplicar los límites de visualización? Puede aumentar el uso de memoria de GPU y causar inestabilidad.",
             "Dobrar os limites de exibição? Isso pode aumentar o uso de memória da GPU e causar instabilidade.",
-        )) != QMessageBox.Yes:
+        )) != QMessageBox.StandardButton.Yes:
             return
         self.advanced_limits = not self.advanced_limits
         self.refresh_layers()
@@ -320,7 +323,12 @@ class IntegratedScene(QDockWidget):
             layer.setCustomProperty("TerraWorkbench/units", record["units"])
             layer.setCustomProperty("TerraWorkbench/importKind", record.get("import_kind", ""))
         if not restoring:
-            scene.refresh_layers(fit=True)
+            for layer in layers:
+                part = layer.customProperty("TerraWorkbench/scenePart")
+                if style := record.get("element_styles", {}).get(part):
+                    scene.options[entry.scene_id, part] = {"style": dict(style)}
+                    set_element_style(layer, style, record, model)
+            scene.refresh_layers(fit=record.get("import_kind") != "depth")
         return scene
 
     current = staticmethod(active_scene)
@@ -342,16 +350,16 @@ class IntegratedScene(QDockWidget):
         recovery = SceneSession.recovery()
         if recovery is None:
             return cls.restore(iface, state) if state is not None else None
-        message = QMessageBox(QMessageBox.Warning, scene_title(), text(
+        message = QMessageBox(QMessageBox.Icon.Warning, scene_title(), text(
             "A 3D session ended unexpectedly. Restore the last scene in safe mode? Safe mode lowers the display "
             "limits and disables terrain draping and point clouds.",
             "Una sesión 3D terminó inesperadamente. ¿Restaurar la última escena en modo seguro, "
             "con límites reducidos y sin rásteres proyectados sobre el terreno ni nubes de puntos?",
             "Uma sessão 3D terminou inesperadamente. Restaurar a última cena em modo seguro, "
             "com limites reduzidos e sem sobreposição de raster no terreno nem nuvens de pontos?",
-        ), QMessageBox.Yes | QMessageBox.No, iface.mainWindow())
-        message.setDefaultButton(QMessageBox.Yes)
-        if message.exec() == QMessageBox.Yes:
+        ), QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, iface.mainWindow())
+        message.setDefaultButton(QMessageBox.StandardButton.Yes)
+        if message.exec() == QMessageBox.StandardButton.Yes:
             snapshot = recovery.get("scene") or state
             return cls.restore(iface, snapshot, safe=True) if snapshot is not None else None
         return None
@@ -600,7 +608,26 @@ class IntegratedScene(QDockWidget):
         terrain_cut = self.view_tools.state.get("terrain_cut") or {}
         records = {entry.scene_id: entry.record for entry in self.entries}
         display = []
+        tubes, self.tube_layers = self.tube_layers, {}
+        levels, self.level_layers = self.level_layers, {}
+        elements = self.elements()
         for key, layer in layers:
+            settings = records.get(key[0], {}).get("levels", {}).get(key[1])
+            if settings:
+                self.level_layers[key] = drawn = self.level_display(
+                    key, *elements[key][:2], settings, box, triangle_limit, levels.get(key))
+                if drawn[1] is not None:
+                    self.box_layers[key] = drawn[1]
+                    display.append(drawn[1])
+                continue
+            settings = records.get(key[0], {}).get("tubes", {}).get(key[1])
+            if settings:
+                self.tube_layers[key] = drawn = self.tube_display(
+                    key, layer, settings, records[key[0]], box, triangle_limit, tubes.get(key))
+                if drawn[1] is not None:
+                    self.box_layers[key] = drawn[1]
+                    display.append(drawn[1])
+                    continue
             options = self.options.get(key, {})
             offset, size = options.get("z_offset", 0.), options.get("point_size")
             terrain = terrain_cut if terrain_cut and is_cuttable_terrain(layer, records.get(key[0], {})) else {}
@@ -650,7 +677,7 @@ class IntegratedScene(QDockWidget):
 
         key = self.selected()
         element = self.elements().get(key)
-        if element and hasattr(element[1], "geometryType") and element[1].geometryType() == QgsWkbTypes.PointGeometry:
+        if element and hasattr(element[1], "geometryType") and element[1].geometryType() == QgsWkbTypes.GeometryType.PointGeometry:
             return key, element[1]
         return None
 
@@ -676,7 +703,7 @@ class IntegratedScene(QDockWidget):
             return False
         if layer.type() == QgsMapLayerType.PointCloudLayer:
             return not self.safe_mode
-        return (not hasattr(layer, "geometryType") or layer.geometryType() != QgsWkbTypes.PolygonGeometry
+        return (not hasattr(layer, "geometryType") or layer.geometryType() != QgsWkbTypes.GeometryType.PolygonGeometry
                 or layer.featureCount() <= triangle_limit)
 
     def refresh_tree(self, elements):
@@ -710,7 +737,7 @@ class IntegratedScene(QDockWidget):
                         asset_groups[category] = branch(self.tree, categories[category])
                     target = asset_groups[category]
                 parent = branch(target, self.label(entry))
-                parent.setData(0, Qt.UserRole, (entry.scene_id, ""))
+                parent.setData(0, Qt.ItemDataRole.UserRole, (entry.scene_id, ""))
                 entries[entry.scene_id] = parent
                 if selected == (entry.scene_id, ""):
                     self.tree.setCurrentItem(parent)
@@ -730,8 +757,6 @@ class IntegratedScene(QDockWidget):
                           if isinstance(entry, SceneAsset) or part in MODEL_PARTS or part.startswith("section/")
                           else context_groups[self.context_branch(entry, part)])
                 label = inversion_scene_part_label(part) if part in MODEL_PARTS else source.name()
-                if part == "blocks":
-                    label = text("Cell boxes", "Cajas de celdas", "Caixas de células")
                 if isinstance(entry, SceneAsset) and entry.asset["category"] == "surfaces":
                     kind = entry.record.get("import_kind")
                     if part in ("isosurfaces", "drape"):
@@ -755,9 +780,9 @@ class IntegratedScene(QDockWidget):
                                  f"{prefix} · {label[match.end():].rstrip(']')}")
                 item = QTreeWidgetItem(parent, [label])
                 item.setToolTip(0, label if label != inversion_scene_part_label(part) else source.name())
-                item.setData(0, Qt.UserRole, key)
+                item.setData(0, Qt.ItemDataRole.UserRole, key)
                 option = self.options.get(key, {})
-                item.setCheckState(0, Qt.Checked if option.get("visible", True) else Qt.Unchecked)
+                item.setCheckState(0, Qt.CheckState.Checked if option.get("visible", True) else Qt.CheckState.Unchecked)
                 if key == selected:
                     self.tree.setCurrentItem(item)
             for group in context_groups.values():
@@ -780,7 +805,7 @@ class IntegratedScene(QDockWidget):
         bars.extend(point_size_legends(layers))
         for state, title in sorted(bars, key=context_legend):
             label = QLabel(title)
-            label.setTextFormat(Qt.PlainText)
+            label.setTextFormat(Qt.TextFormat.PlainText)
             label.setWordWrap(True)
             if isinstance(state, str):
                 row = QWidget()
@@ -800,6 +825,90 @@ class IntegratedScene(QDockWidget):
                 bar.set_state(state, "")
                 self.legends.addWidget(bar)
 
+    def tube_display(self, key, layer, settings, record, box, limit, previous):
+        """Rebuild the tubes only when something that shapes them has changed."""
+        from ..qgis_plugin.scene_clip_box import display_copy
+        from ..qgis_plugin.scene_tubes import tube_layer
+
+        offset = self.options.get(key, {}).get("z_offset", 0.)
+        signature = repr((layer.id(), settings, box, offset, limit, layer.customProperty(STYLE_KEY),
+                          layer.customProperty("TerraWorkbench/integratedOpacity"), record["context"][key[1]][3]))
+        if previous is not None and previous[0] == signature:
+            return previous
+        source = layer
+        if box is not None or offset:
+            pivot, scale = record["pivot"], record["exaggeration"]
+            bounds = None if box is None else np.array(box, dtype=float)
+            if bounds is not None:
+                bounds[:, 2] = pivot + (bounds[:, 2] - pivot) * scale
+            source = display_copy(layer, bounds, offset * scale)
+        return signature, tube_layer(source, settings, record["context"][key[1]][3], limit=limit)
+
+    def level_display(self, key, entry, source, settings, box, limit, previous):
+        """Rebuild the classes of a model element only when something in them has changed."""
+        from ..qgis_plugin.scene_levels import level_layer
+
+        record = entry.record
+        state = scene_color_state(record, entry.model)
+        cuts = () if isinstance(entry, SceneAsset) else entry.sections.cuts()
+        offset = self.options.get(key, {}).get("z_offset", 0.)
+        signature = repr((source.id(), source.subsetString(), settings, state, cuts, box, offset, limit,
+                          record["exaggeration"], source.customProperty(STYLE_KEY),
+                          source.customProperty("TerraWorkbench/integratedOpacity")))
+        if previous is not None and previous[0] == signature:
+            return previous
+        return signature, self.clip_display(key, entry, level_layer(source, settings, state), limit)
+
+    def clip_display(self, key, entry, layer, limit=None):
+        """Apply the section cuts, the clip box and the offset to a display copy."""
+        from ..qgis_plugin.inversion_scene import clipped_scene_layer
+        from ..qgis_plugin.scene_clip_box import display_copy
+
+        record, box = entry.record, self.view_tools.state.get("clip_box")
+        cuts = () if isinstance(entry, SceneAsset) else entry.sections.cuts()
+        offset = self.options.get(key, {}).get("z_offset", 0.)
+        if cuts:
+            cut = clipped_scene_layer(layer, None, cuts)
+            for name in layer.customPropertyKeys():
+                cut.setCustomProperty(name, layer.customProperty(name))
+            layer = cut
+        if box is not None or offset:
+            pivot, scale = record["pivot"], record["exaggeration"]
+            bounds = None if box is None else np.array(box, dtype=float)
+            if bounds is not None:
+                bounds[:, 2] = pivot + (bounds[:, 2] - pivot) * scale
+            layer = display_copy(layer, bounds, offset * scale, None, limit)
+        return layer
+
+    def set_levels(self, key, levels):
+        """Show an element with several thresholds, or with a single style when levels is None."""
+        from ..qgis_plugin.scene_levels import set_level_settings
+
+        if self.defer(("levels", key), lambda: self.set_levels(key, levels)):
+            return
+        element = self.elements().get(key)
+        if element is None:
+            return
+        entry, source, _ = element
+        set_level_settings(entry.record, key[1], levels)
+        levels = entry.record["levels"].get(key[1])
+        if levels and not isinstance(entry, SceneAsset):
+            wanted = [level["threshold"] for level in levels]
+            present = sorted(entry.record.get("display_thresholds", ()))
+            # Surfaces need one geometry per threshold. Cells are stored from the lowest one.
+            if wanted != present if key[1] == "isosurfaces" else not present or wanted[0] < present[0]:
+                self.rebuild(entry, wanted)
+                return
+        self.refresh_layers()
+
+    def set_tubes(self, key, settings):
+        """Draw a line element as tubes, or as lines again when settings is None."""
+        if self.defer(("tubes", key), lambda: self.set_tubes(key, settings)):
+            return
+        if element := self.elements().get(key):
+            set_tube_settings(element[0].record, key[1], element[1], settings)
+            self.refresh_layers()
+
     def image_entries(self, layers=None):
         visible = self.canvas.tw_visible_layers if layers is None else layers
         elements = self.elements()
@@ -812,7 +921,7 @@ class IntegratedScene(QDockWidget):
 
     def selected(self):
         row = self.tree.currentItem()
-        return row.data(0, Qt.UserRole) if row is not None else None
+        return row.data(0, Qt.ItemDataRole.UserRole) if row is not None else None
 
     def select_entry(self):
         key = self.selected()
@@ -836,9 +945,9 @@ class IntegratedScene(QDockWidget):
                 self.stack.setCurrentWidget(entry)
 
     def toggle_item(self, item, column):
-        key = item.data(0, Qt.UserRole)
+        key = item.data(0, Qt.ItemDataRole.UserRole)
         if key and key[1]:
-            self.options.setdefault(key, {})["visible"] = item.checkState(column) == Qt.Checked
+            self.options.setdefault(key, {})["visible"] = item.checkState(column) == Qt.CheckState.Checked
             self.refresh_layers(tree=False)
 
     def move(self, offset):
@@ -894,10 +1003,19 @@ class IntegratedScene(QDockWidget):
                 edit_map(self, key, entry)
                 return
             options = self.options.get(key, {}).get("style", {})
-            dialog = ElementStyleDialog(self, layer, options, allow_ramp=not entry.record.get("map_palette"))
+            context = entry.record.get("context", {}).get(key[1])
+            can_tube = bool(context) and context[2] == "line" and entry.record.get("import_kind") != "flight"
+            tubes = entry.record.get("tubes", {}).get(key[1], {}) if can_tube else None
+            dialog = ElementStyleDialog(self, layer, options, allow_ramp=not entry.record.get("map_palette"),
+                                        tubes=tubes, levels=key[1] in LEVEL_PARTS)
             result = dialog.exec()
-            if result == QDialog.Accepted:
+            if result == QDialog.DialogCode.Accepted:
                 self.set_element_style(key, dialog.options())
+                if can_tube and dialog.tube_options() != {name: tubes.get(name, empty) for name, empty in
+                                                          (("radius", 0.), ("field", ""), ("label", ""))}:
+                    self.set_tubes(key, dialog.tube_options())
+            elif result == 3:
+                self.edit_levels(key)
             elif result == 2:
                 self.iface.showLayerProperties(layer)
                 layer.trigger3DUpdate()
@@ -931,6 +1049,18 @@ class IntegratedScene(QDockWidget):
             entry.apply_color_state(ColorState.from_values(
                 state.property, entry.model.properties[state.property], limits=state.limits,
                 ramp=ramp, opacity=state.opacity, logarithmic=state.logarithmic))
+
+    def edit_levels(self, key):
+        from ..qgis_plugin.scene_levels import current_levels
+        from .scene_levels import LevelsDialog
+
+        entry, layer, _ = self.elements()[key]
+        record, state = entry.record, scene_color_state(entry.record, entry.model)
+        dialog = LevelsDialog(self, current_levels(record, key[1], layer), state, record["units"],
+                              fixed=key[1] == "isosurfaces" and isinstance(entry, SceneAsset))
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            self.set_levels(key, dialog.levels())
+        dialog.deleteLater()
 
     def apply_opacity_options(self, entry):
         for key, (owner, _, _) in self.elements().items():
@@ -1030,7 +1160,7 @@ class IntegratedScene(QDockWidget):
         parent = entry
         parent.viewer = SimpleNamespace(iface=self.iface)
         dialog = ContextDialog(parent, entry.selection)
-        if dialog.exec() == dialog.Accepted:
+        if dialog.exec() == QDialog.DialogCode.Accepted:
             entry.selection = dialog.selection
             self.rebuild(entry, entry.record.get("display_thresholds"), snapshot=dialog.snapshot)
 
@@ -1054,6 +1184,12 @@ class IntegratedScene(QDockWidget):
         size = record["controls"]["voxel_size"]
         kind, prop, axis = entry.representation.currentData(), self.target_property(entry), record["vertical_axis"]
         levels = [float(level) for level in levels]
+        part = "isosurfaces" if kind == "surfaces" else kind
+        # The styles remain while they describe the requested thresholds.
+        kept = {}
+        stored = record.get("levels", {}).get(part)
+        if stored and [level["threshold"] for level in stored] == sorted(set(levels)):
+            kept["levels"] = {part: stored}
         path = Path(record["path"]).with_name("scene-" + uuid.uuid4().hex[:16] + ".gpkg")
         def work(task):
             result = build_display_record(
@@ -1079,6 +1215,7 @@ class IntegratedScene(QDockWidget):
             try:
                 result["theme"] = record.get("theme", "dark")
                 result["terrain_opacity"] = record.get("terrain_opacity", .45)
+                result.update(kept)
                 if prop == record["property"]:
                     result["color_state"] = scene_color_state(record, model)
                 result["section_limits"] = scene_color_state(result, model).limits
@@ -1093,6 +1230,10 @@ class IntegratedScene(QDockWidget):
                     group.findLayer(layer.id()).setItemVisibilityChecked(
                         exposed and (part not in CAGE_PARTS or entry is self.frame_owner)
                         and self.options.get(key, {}).get("visible", True))
+                parts = {layer.customProperty("TerraWorkbench/scenePart"): layer for layer in entry.layers}
+                for name, saved in record.get("tubes", {}).items():
+                    if name in parts and result["context"][name][:2] == tuple(saved["base"][:2]):
+                        set_tube_settings(result, name, parts[name], saved)
                 entry.record = result
                 entry.sections.refresh()
                 entry.apply_color_state(scene_color_state(result, model))
@@ -1269,13 +1410,13 @@ class IntegratedScene(QDockWidget):
                 entry.task.cancel()
 
     def eventFilter(self, watched, event):
-        if watched is self.parentWidget() and event.type() == QEvent.Close:
+        if watched is self.parentWidget() and event.type() == QEvent.Type.Close:
             self.shutdown()
-        if watched is self.canvas and event.type() == QEvent.Close and self.alive and not self.closing:
+        if watched is self.canvas and event.type() == QEvent.Type.Close and self.alive and not self.closing:
             event.ignore()
             self.dispose()
             return True
-        if self.alive and event.type() in (QEvent.DragEnter, QEvent.DragMove, QEvent.Drop):
+        if self.alive and event.type() in (QEvent.Type.DragEnter, QEvent.Type.DragMove, QEvent.Type.Drop):
             from .scene_drop_dialog import scene_drop_event
 
             if scene_drop_event(self.iface, self, event):
@@ -1316,7 +1457,7 @@ class IntegratedScene(QDockWidget):
         self.dispose()
         deadline = monotonic() + 2
         while self.alive and monotonic() < deadline:
-            QApplication.processEvents(QEventLoop.ExcludeUserInputEvents)
+            QApplication.processEvents(QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents)
             sleep(.01)
         if self.alive:
             self.session.log("host shutdown while awaiting chunks", pending=self.render_queue.pending_jobs())

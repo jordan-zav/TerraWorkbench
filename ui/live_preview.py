@@ -32,6 +32,7 @@ from ..qgis_plugin.georamp import (
     PRESET_PROPERTY, apply_default_ramp, installed_georamp, open_georamp, product_preset,
 )
 from ..terraworkbench_core.live_preview import LatestRequest, preview_window
+from ..qgis_plugin.qgis_compat import QAction, make_layer_nonremovable
 from .i18n import text
 
 
@@ -566,9 +567,8 @@ class LivePreview(QObject):
             self.layer = QgsRasterLayer(self.path, self.layer_default_name)
             apply_default_ramp(self.layer, algorithm_id)
             self.layer.setCustomProperty("TerraWorkbench/livePreview", True)
-            self.layer.setFlags(self.layer.flags() & ~QgsRasterLayer.Removable)
+            make_layer_nonremovable(self.layer)
             QgsProject.instance().addMapLayer(self.layer)
-            from qgis.PyQt.QtWidgets import QAction
 
             self.action = QAction(self.colours.text(), self.layer)
             self.action.triggered.connect(self.adjust_colours)

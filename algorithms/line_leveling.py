@@ -61,7 +61,7 @@ def _is_tie(value, requested):
 def _intersection_points(geometry):
     if geometry.isEmpty():
         return []
-    if QgsWkbTypes.geometryType(geometry.wkbType()) == QgsWkbTypes.PointGeometry:
+    if QgsWkbTypes.geometryType(geometry.wkbType()) == QgsWkbTypes.GeometryType.PointGeometry:
         return [QgsPointXY(vertex) for vertex in geometry.vertices()]
     return [QgsPointXY(vertex) for vertex in geometry.vertices()]
 
@@ -105,7 +105,7 @@ class CrossoverLevelingAlgorithm(ProcessingAlgorithmBase):
             QgsProcessingParameterFeatureSource(
                 self.INPUT,
                 self.tr("Survey point layer"),
-                [QgsProcessing.TypeVectorPoint],
+                [QgsProcessing.SourceType.TypeVectorPoint],
             )
         )
         self.addParameter(
@@ -113,7 +113,7 @@ class CrossoverLevelingAlgorithm(ProcessingAlgorithmBase):
                 self.VALUE_FIELD,
                 self.tr("Observed field channel"),
                 parentLayerParameterName=self.INPUT,
-                type=QgsProcessingParameterField.Numeric,
+                type=QgsProcessingParameterField.DataType.Numeric,
             )
         )
         self.addParameter(
@@ -142,7 +142,7 @@ class CrossoverLevelingAlgorithm(ProcessingAlgorithmBase):
             self.HEIGHT_FIELD, text("Observation height in a common datum (m)",
                                     "Altura de observación en un datum común (m)",
                                     "Altura da observação em datum comum (m)"),
-            parentLayerParameterName=self.INPUT, type=QgsProcessingParameterField.Numeric, optional=True,
+            parentLayerParameterName=self.INPUT, type=QgsProcessingParameterField.DataType.Numeric, optional=True,
         ))
         self.addParameter(
             QgsProcessingParameterString(
@@ -371,7 +371,7 @@ class CrossoverLevelingAlgorithm(ProcessingAlgorithmBase):
             self.CROSSOVERS,
             context,
             cross_fields,
-            QgsWkbTypes.Point,
+            QgsWkbTypes.Type.Point,
             source.sourceCrs(),
         )
         correction_fields = QgsFields()
@@ -386,7 +386,7 @@ class CrossoverLevelingAlgorithm(ProcessingAlgorithmBase):
             self.CORRECTIONS,
             context,
             correction_fields,
-            QgsWkbTypes.NoGeometry,
+            QgsWkbTypes.Type.NoGeometry,
             source.sourceCrs(),
         )
         if not corrected_sink or not cross_sink or not correction_sink:
@@ -407,7 +407,7 @@ class CrossoverLevelingAlgorithm(ProcessingAlgorithmBase):
             output_feature = QgsFeature(corrected_fields)
             output_feature.setGeometry(feature.geometry())
             output_feature.setAttributes(attributes + [correction, corrected_value])
-            corrected_sink.addFeature(output_feature, QgsFeatureSink.FastInsert)
+            corrected_sink.addFeature(output_feature, QgsFeatureSink.Flag.FastInsert)
         counts = {name: 0 for name in corrections}
         for accepted, row, advice in zip(keep, rows, review["misties"]):
             traverse, tie, residual, point, vt, vi, position_traverse, position_tie = row
@@ -431,7 +431,7 @@ class CrossoverLevelingAlgorithm(ProcessingAlgorithmBase):
                     ", ".join(advice["review_reasons"]),
                 ]
             )
-            cross_sink.addFeature(feature, QgsFeatureSink.FastInsert)
+            cross_sink.addFeature(feature, QgsFeatureSink.Flag.FastInsert)
         for name, coefficients in sorted(corrections.items()):
             feature = QgsFeature(correction_fields)
             padded = np.pad(
@@ -441,7 +441,7 @@ class CrossoverLevelingAlgorithm(ProcessingAlgorithmBase):
             feature.setAttributes(
                 [name, float(padded[0]), float(padded[1]), float(padded[2]), order, counts[name]]
             )
-            correction_sink.addFeature(feature, QgsFeatureSink.FastInsert)
+            correction_sink.addFeature(feature, QgsFeatureSink.Flag.FastInsert)
         feedback.pushInfo(
             f"Accepted crossovers: {stats['count']}; RMS {stats['rms_before']:.4g} -> {stats['rms_after']:.4g} field units."
         )
