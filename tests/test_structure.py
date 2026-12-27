@@ -27,7 +27,7 @@ def test_metadata_declares_processing_provider():
     assert "supportsQt6" not in parser["general"]
     assert parser["general"]["experimental"] == "False"
     assert "requirements/base.txt" in parser["general"]["about"]
-    assert parser["general"]["author"] == "Jordan Zavaleta (GisGeo Dev)"
+    assert parser["general"]["author"] == "Jordan Zavaleta"
     assert parser["general"]["email"] == "jordanzav@gisgeo.dev"
 
 

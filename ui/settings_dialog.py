@@ -437,7 +437,7 @@ class SettingsDialog(QDialog):
         self.about_label.setText(
             "<h2>TerraWorkbench</h2>"
             f"<p><b>{text('Version', 'Versión')}:</b> {plugin_version()}</p>"
-            "<p><b>Jordan Zavaleta (GisGeo Dev)</b><br>"
+            "<p><b>Jordan Zavaleta</b><br>"
             '<a href="mailto:jordanzav@gisgeo.dev">jordanzav@gisgeo.dev</a></p>'
             f"<p>{text('Open-source QGIS plugin for magnetic, gravity, spectral, survey-preparation and 3D inversion workflows.', 'Complemento QGIS de código abierto para flujos magnéticos, gravimétricos, espectrales, preparación de levantamientos e inversión 3D.')}</p>"
             f'<p><a href="{metadata.get("repository")}">{text("Source repository", "Repositorio del código")}</a><br>'

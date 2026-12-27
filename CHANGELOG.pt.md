@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 1.7.1 — 2026-12-27
+
+O complemento e seu painel Sobre exibem Jordan Zavaleta como autor. A funcionalidade e os resultados numéricos permanecem iguais aos da versão 1.7.0.
+[Notas de versão](docs/releases/pt/1.7.1.md)
+
 ## 1.7.0 — 2026-12-25
 
 O TerraWorkbench funciona no QGIS 4 e no QGIS 3.44. A cena 3D integrada exporta imagens com tamanho de impressão e resolução, acrescenta limiares, sondagens como tubos, profundidade a um limiar e figuras comparativas, usa drapeamento por textura UV por padrão (>256 células) e posiciona os eixos horizontais nas bordas frontais com legendas completas. Há um novo tutorial de inversão magnética e um guia de solução de problemas.

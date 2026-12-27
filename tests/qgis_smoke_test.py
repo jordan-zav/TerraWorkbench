@@ -1617,7 +1617,7 @@ def main():
             if (
                 plugin.filter_stack_dock.settings_button.text() != "Configuración…"
                 or "Derivada al este" not in magnetic_dx.displayName()
-                or "Jordan Zavaleta (GisGeo Dev)"
+                or "Jordan Zavaleta"
                 not in plugin.filter_stack_dock.settings_dialog.about_label.text()
                 or "jordanzav@gisgeo.dev"
                 not in plugin.filter_stack_dock.settings_dialog.about_label.text()

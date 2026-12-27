@@ -588,7 +588,7 @@
     "ui/scene_point_export.py": "e992bdca52b01164392591b983da072c8d2f4fdc16f3513aeebf55b838562af0",
     "ui/scene_portable_export.py": "c6512765f84f1a4319257c464d895e84dcc20bc9ae1ca4746749b351b421233e",
     "ui/scene_terrain_cut.py": "cc6664a712b2d6ddf8029ece434f263a4e2dc89476eb4b46736a0e06160bc16d",
-    "ui/settings_dialog.py": "bfab86f933a2bc3fdac5c0cd6928a6b222a53552adecaf1f16dbb4ac56d5599b",
+    "ui/settings_dialog.py": "88db79e8b3ee3bff8e6bdfef739ff7336239276201230ca133ce89e323581487",
     "ui/survey_advice_panel.py": "bcafb974b28afc5786d944c305d665869eeee5107e5278d3c4239034c89d931c",
     "ui/survey_compensation_dialog.py": "ae1897bb76a0518982e5f15479445adb3008bb4f1a3d253722423b1f28dd5619",
     "ui/survey_dem_dialog.py": "f35e8de9f12e76010ff16b9afda7e2c1a68ee54b1f3f8d7da6d75e838ab8ea38",

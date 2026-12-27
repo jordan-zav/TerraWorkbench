@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.1 — 2026-12-27
+
+The plugin and its About panel display the author as Jordan Zavaleta. The functionality and numerical results are unchanged from 1.7.0.
+[Release notes](docs/releases/en/1.7.1.md)
+
 ## 1.7.0 — 2026-12-25
 
 TerraWorkbench runs on QGIS 4 and QGIS 3.44. The integrated 3D scene exports images at a printed size and resolution, adds thresholds, drillhole tubes, depth to a threshold and comparison figures, uses UV-textured raster draping by default (>256 cells), and places horizontal axes on front edges with full legend captions. A magnetic inversion tutorial and a troubleshooting guide are new.
